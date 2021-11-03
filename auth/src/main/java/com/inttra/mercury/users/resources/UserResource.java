@@ -467,13 +467,14 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void suspendUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserByLogin(user.getLoginName());
+        User targetUser = userService.getUserById(user.getUserId());
+
         verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
-            ptuiUserService.suspendUser(user.getLoginName());
+            ptuiUserService.suspendUser(user.getLegacyUserId());
         } else {
-            userService.suspendUser(user.getLoginName());
+            userService.suspendUser(user.getUserId());
         }
     }
 
@@ -483,13 +484,13 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unsuspendUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserByLogin(user.getLoginName());
+        User targetUser = userService.getUserById(user.getUserId());
         verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
-            ptuiUserService.unsuspend(user.getLoginName());
+            ptuiUserService.unsuspend(user.getLegacyUserId());
         } else {
-            userService.unsuspendUser(user.getLoginName());
+            userService.unsuspendUser(user.getUserId());
         }
     }
 

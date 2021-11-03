@@ -247,23 +247,23 @@ public class PTUIUserService {
         ptuiUserDao.resetLoginFailCounter(userId);
     }
 
-    public void suspendUser(String loginName) {
-        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
+    public void suspendUser(int userId) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForUserId(userId);
         if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_SUSPENDED)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        ptuiUserDao.suspendUser(loginName);
+        ptuiUserDao.suspendUser(userId);
     }
 
-    public void unsuspend(String loginName) {
-        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
+    public void unsuspend(int userId) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForUserId(userId);
         if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE) ||
                 ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        ptuiUserDao.unsuspendUser(loginName);
+        ptuiUserDao.unsuspendUser(userId);
     }
 
     public void unlockUser(String loginName) {

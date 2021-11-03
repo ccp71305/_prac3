@@ -199,7 +199,7 @@ public class UserServiceTest {
                 .userStatus("Active")
                 .primaryPhone("1234567").mobilePhone("1233421312").build();
         when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY.toString());
-        when(userDao.getUserbyLogin(anyString())).thenReturn(user);
+        when(userDao.getUserById(anyInt())).thenReturn(user);
         when(accuityValidationService.checkOFACHit("testf", "testm", "tests", 999)).thenReturn(Boolean.TRUE);
         UserService testUserService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
@@ -235,7 +235,7 @@ public class UserServiceTest {
                 .userStatus("Active")
                 .primaryPhone("1234567").mobilePhone("1233421312").build();
         when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS.toString());
-        when(userDao.getUserbyLogin(anyString())).thenReturn(user);
+        when(userDao.getUserById(anyInt())).thenReturn(user);
         PartnerOutboundResponse response = PartnerOutboundResponse.builder()
                 .integrationMessageControl(IntegrationMessageControl.builder().action(Action.PARTIAL_UPDATE).businessKey(BusinessKey.builder().partnerId("999").build()).build())
                 .partnerOut(PartnerOut.builder().status(RpsStatus.HOLD).build()).build();

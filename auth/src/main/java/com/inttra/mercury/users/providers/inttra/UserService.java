@@ -376,9 +376,9 @@ public class UserService {
                 tokenService.invalidateActiveOTTForUser(user.getUserId());
                 if ((!USER_STATUS_STAGED.equals(user.getUserStatus())) && (!USER_STATUS_SUSPENDED.equals(user.getUserStatus()))) {
                     if (user.isLegacyUser()) {
-                        ptuiUserService.suspendUser(user.getLoginName());
+                        ptuiUserService.suspendUser(user.getLegacyUserId());
                     } else {
-                        suspendUser(user.getLoginName());
+                        suspendUser(user.getUserId());
                     }
                 }
                 UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
@@ -824,23 +824,23 @@ public class UserService {
         userDao.resetLoginFailCounter(userId);
     }
 
-    public void suspendUser(String loginName) {
-        User user = userDao.getUserbyLogin(loginName);
+    public void suspendUser(int userId) {
+        User user = userDao.getUserById(userId);
         if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        userDao.suspendUser(loginName);
+        userDao.suspendUser(userId);
     }
 
-    public void unsuspendUser(String loginName) {
-        User user = userDao.getUserbyLogin(loginName);
+    public void unsuspendUser(int userId) {
+        User user = userDao.getUserById(userId);
         if (user.getUserStatus().equals(USER_STATUS_ACTIVE) ||
                 user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        userDao.unsuspendUser(loginName);
+        userDao.unsuspendUser(userId);
     }
 
     public void unlockUser(String loginName) {

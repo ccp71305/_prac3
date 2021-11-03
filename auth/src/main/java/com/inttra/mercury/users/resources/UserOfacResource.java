@@ -163,9 +163,9 @@ public class UserOfacResource {
     private void unsuspendUser(User user) {
         if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
             if (user.isLegacyUser()) {
-                ptuiUserService.unsuspend(user.getLoginName());
+                ptuiUserService.unsuspend(user.getLegacyUserId());
             } else {
-                userService.unsuspendUser(user.getLoginName());
+                userService.unsuspendUser(user.getUserId());
             }
         } else if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
             userService.sendActivationEmail(user, false);
