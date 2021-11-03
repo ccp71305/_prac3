@@ -38,6 +38,9 @@ public interface PTUIUserMapper {
     @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = 0 where USER_ID = #{userId}")
     void resetLoginFailCounter(Integer userId);
 
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT', LOGIN_FAILURE = 0 where LOGIN_NAME = #{loginName}")
+    void activateUser(String loginName);
+
     @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT', LOGIN_FAILURE = 0 where USER_ID = #{userId}")
     void activateUser(int userId);
 

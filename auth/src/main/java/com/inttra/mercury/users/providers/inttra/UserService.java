@@ -376,9 +376,9 @@ public class UserService {
                 tokenService.invalidateActiveOTTForUser(user.getUserId());
                 if ((!USER_STATUS_STAGED.equals(user.getUserStatus())) && (!USER_STATUS_SUSPENDED.equals(user.getUserStatus()))) {
                     if (user.isLegacyUser()) {
-                        ptuiUserService.suspendUser(user.getLoginName());
+                        ptuiUserService.suspendUser(user.getUserId());
                     } else {
-                        suspendUser(user.getLoginName());
+                        suspendUser(user.getUserId());
                     }
                 }
                 UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());

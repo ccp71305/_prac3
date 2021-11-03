@@ -88,6 +88,9 @@ public interface UserMapper {
     @Update("Update Network.User set loginFailure = 0 where userId = #{userId}")
     void resetLoginFailCounter(Integer userId);
 
+    @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where login = #{loginName}")
+    void activateUser(String loginName);
+
     @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where userId = #{userId}")
     void activateUser(int userId);
 
