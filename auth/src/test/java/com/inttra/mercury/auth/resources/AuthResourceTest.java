@@ -455,6 +455,7 @@ public class AuthResourceTest {
                 .contextSwitchType(ContextSwitchType.AdminUserSwitch)
                 .switchCompanyId(1000)
                 .switchLoginName("devsuperadmin@inttra.com")
+                .switchUserId(1234567)
                 .build();
 
         Token switchContextToken = authenticationResource.switchContext(mock(SecurityContext.class), token.getAccessToken(), contextSwitchRequest);
