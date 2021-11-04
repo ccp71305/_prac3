@@ -64,7 +64,7 @@ public class SSOHelper {
     }
 
     public static Cookie getScopeCookie(String scope) {
-        Cookie cookie = new Cookie(COOKIE_NAME_SCOPE, scope);
+        Cookie cookie = new Cookie(COOKIE_NAME_SCOPE, " " + scope + " ");  // Adding leading and trailing space due to double quotes.
         cookie.setDomain(COOKIE_DOMAIN);
         cookie.setPath(COOKIE_PATH);
         cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
