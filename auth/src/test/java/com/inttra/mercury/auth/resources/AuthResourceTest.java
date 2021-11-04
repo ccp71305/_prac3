@@ -450,12 +450,14 @@ public class AuthResourceTest {
             Expected result : SwitchContext is not allowed
             Throws WebApplication Exception with 403 (forbidden) error.
          */
+
+        User superAdminUser = userService.getUserByLogin("devsuperadmin@inttra.com");
         Token token = authenticationResource.authenticate(AuthRequest.builder().username("devsudoadmin@inttra.com").password("Password-1").grantType("password").build(), null);
         ContextSwitchRequest contextSwitchRequest = ContextSwitchRequest.builder()
                 .contextSwitchType(ContextSwitchType.AdminUserSwitch)
                 .switchCompanyId(1000)
-                .switchLoginName("devsuperadmin@inttra.com")
-                .switchUserId(1234567)
+                .switchLoginName(superAdminUser.getLoginName())
+                .switchUserId(superAdminUser.getUserId())
                 .build();
 
         Token switchContextToken = authenticationResource.switchContext(mock(SecurityContext.class), token.getAccessToken(), contextSwitchRequest);
