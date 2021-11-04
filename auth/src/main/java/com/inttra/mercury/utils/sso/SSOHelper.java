@@ -59,6 +59,7 @@ public class SSOHelper {
         cookie.setDomain(COOKIE_DOMAIN);
         cookie.setPath(COOKIE_PATH);
         cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        cookie.setVersion(0);
         return cookie;
     }
 
@@ -67,6 +68,7 @@ public class SSOHelper {
         cookie.setDomain(COOKIE_DOMAIN);
         cookie.setPath(COOKIE_PATH);
         cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        cookie.setVersion(0);
         return cookie;
     }
 }
