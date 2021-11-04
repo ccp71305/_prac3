@@ -8,9 +8,11 @@ server:
   applicationConnectors:
     - type: http
       port: 8080
+      responseCookieCompliance: RFC2965
   adminConnectors:
     - type: http
       port: 8081
+      responseCookieCompliance: RFC2965
 
 # Database settings.
 database:
