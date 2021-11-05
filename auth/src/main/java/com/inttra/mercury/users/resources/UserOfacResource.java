@@ -104,14 +104,7 @@ public class UserOfacResource {
         }
 
         User user = userService.getUserById(userId);
-        user.setFirstName(userOfacStatus.getFirstName());
-        user.setSurName(userOfacStatus.getSurName());
-        user.setMiddleName(userOfacStatus.getMiddleName());
-        user.setLastModifiedDateUtc(new Date());
-        user.setLastModifiedBy(loggedInUser.getId());
-
         userService.checkOFACHit(user, loggedInUser.getId());
-        user = userService.updateUser(user, user);
 
         unsuspendUser(user);
         userService.activateSSOUser(user);

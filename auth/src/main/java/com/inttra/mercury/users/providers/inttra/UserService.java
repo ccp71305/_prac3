@@ -390,6 +390,9 @@ public class UserService {
                     userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
                     userOfacStatus.setLastModifiedBy(requestingPrincipalId);
                     userOfacStatus.setLastModifiedDateUtc(new Date());
+                    userOfacStatus.setFirstName(user.getFirstName());
+                    userOfacStatus.setMiddleName(user.getMiddleName());
+                    userOfacStatus.setSurName(user.getSurName());
                     userDao.updateUserOfacStatus(userOfacStatus);
                 }
                 throw new WebApplicationException("User OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
@@ -398,6 +401,9 @@ public class UserService {
                 if (null != userOfacStatus) {
                     userOfacStatus.setLastModifiedBy(requestingPrincipalId);
                     userOfacStatus.setLastModifiedDateUtc(new Date());
+                    userOfacStatus.setFirstName(user.getFirstName());
+                    userOfacStatus.setMiddleName(user.getMiddleName());
+                    userOfacStatus.setSurName(user.getSurName());
                     if (USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
                         userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
                         userDao.updateUserOfacStatus(userOfacStatus);
@@ -414,6 +420,9 @@ public class UserService {
                 userOfacStatus.setLastModifiedBy(requestingPrincipalId);
                 userOfacStatus.setLastModifiedDateUtc(new Date());
                 userOfacStatus.setOfacStatus(OfacStatusType.OFAC_CHECK_ERROR);
+                userOfacStatus.setFirstName(user.getFirstName());
+                userOfacStatus.setMiddleName(user.getMiddleName());
+                userOfacStatus.setSurName(user.getSurName());
                 userDao.updateUserOfacStatus(userOfacStatus);
             } else {
                 userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
@@ -869,7 +878,7 @@ public class UserService {
         if (user != null
                 && !Strings.isNullOrEmpty(user.getIdpProvider())
                 && !IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
-            userDao.activateUser(user.getLoginName());
+            userDao.activateUser(user.getUserId());
         }
     }
 
