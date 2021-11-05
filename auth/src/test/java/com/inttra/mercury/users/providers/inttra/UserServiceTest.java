@@ -250,10 +250,10 @@ public class UserServiceTest {
                 .userStatus("Active")
                 .primaryPhone("1234567").mobilePhone("1233421312").build();
         userService.activateSSOUser(user);
-        verify(userDao, times(0)).activateUser("testUser@email.com");
+        verify(userDao, times(0)).activateUser(999);
 
         user.setIdpProvider("GOOGLE");
         userService.activateSSOUser(user);
-        verify(userDao, times(1)).activateUser("testUser@email.com");
+        verify(userDao, times(1)).activateUser(999);
     }
 }

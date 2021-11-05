@@ -234,6 +234,10 @@ public class UserDao {
         mapper.activateUser(loginName);
     }
 
+    public void activateUser(int userId) {
+        mapper.activateUserById(userId);
+    }
+
     public void unlockUser(String loginName) {
         mapper.activateUser(loginName);
     }
