@@ -46,12 +46,10 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
         if (assertion != null) {
             User user = (User) inttraPrincipal;
 
-            if (inttraPrincipal.getName() != null && !isEmailAddress(inttraPrincipal.getName())) {
-                String suffix = this.customization.getCustomizationNamedParameterValue(SUFFIX_PARAMETER_NAME);
-                Attribute suffixAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_SUFFIX_STR, Attribute.BASIC,
-                        Collections.singletonList(suffix));
-                attributeStatement.getAttributes().add(suffixAtt);
-            }
+            String suffix = this.customization.getCustomizationNamedParameterValue(SUFFIX_PARAMETER_NAME);
+            Attribute suffixAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_SUFFIX_STR, Attribute.BASIC,
+                    Collections.singletonList(suffix));
+            attributeStatement.getAttributes().add(suffixAtt);
 
             Attribute firstNameAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_FIRST_NAME_STR, Attribute.BASIC,
                     Collections.singletonList(user.getFirstName()));
@@ -115,12 +113,5 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
                 }
             }
         }
-    }
-
-    private boolean isEmailAddress(String emailAddress) {
-        String regexPattern = "^(.+)@(\\S+)$";
-        return Pattern.compile(regexPattern)
-                .matcher(emailAddress)
-                .matches();
     }
 }
