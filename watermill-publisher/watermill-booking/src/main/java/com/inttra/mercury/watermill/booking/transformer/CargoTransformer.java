@@ -30,7 +30,10 @@ public class CargoTransformer {
                           List<PackageDetails> packageDetails) {
 
         for (PackageDetails packageDetail : packageDetails) {
-            CargoLine.Builder cargoLineBuilder = CargoLine.newBuilder().setLineNumber(packageDetail.getLineNumber());
+            CargoLine.Builder cargoLineBuilder = CargoLine.newBuilder();
+            if (packageDetail.getLineNumber() != null) {
+                cargoLineBuilder.setLineNumber(packageDetail.getLineNumber());
+            }
             CargoLine.OuterPackage.Builder outerPackageBuilder = CargoLine.OuterPackage.newBuilder();
             CargoLine.OuterPackage.InnerPackage.Builder innerPackageBuilder = CargoLine.OuterPackage.InnerPackage.newBuilder();
             com.e2open.watermill.proto.logistics.PackageDetails packageDetailsPB;
