@@ -141,7 +141,7 @@ public class EquipmentTransformer {
         if (equipment.getAirFlow() != null) {
             com.e2open.watermill.proto.logistics.ReeferHandling.AirFlow airFlow = com.e2open.watermill.proto.logistics.ReeferHandling.AirFlow.newBuilder()
                     .setType(AirFlowTypeMap.resolve(equipment.getAirFlow().getType()))
-                    .setValue(Double.parseDouble(equipment.getTemperature().getValue()))
+                    .setValue(equipment.getAirFlow().getValue())
                     .build();
 
             reeferBuilder.setAirFlow(airFlow);

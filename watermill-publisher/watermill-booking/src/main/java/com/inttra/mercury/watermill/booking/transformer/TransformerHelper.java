@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.watermill.booking.type.ContactTypeMap;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class TransformerHelper {
     public static PartyDetails buildPartyDetails(TransactionParty party) {
@@ -93,11 +95,11 @@ public class TransformerHelper {
         if (contact.getContactType() != null)
             protoContactBuilder.setContactType(ContactTypeMap.resolve(contact.getContactType()));
         if (contact.getEmails() != null)
-            protoContactBuilder.addAllEmails(contact.getEmails());
+            protoContactBuilder.addAllEmails(contact.getEmails().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         if (contact.getFaxes() != null)
-            protoContactBuilder.addAllFaxes(contact.getFaxes());
+            protoContactBuilder.addAllFaxes(contact.getFaxes().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         if (contact.getPhones() != null)
-            protoContactBuilder.addAllPhones(contact.getPhones());
+            protoContactBuilder.addAllPhones(contact.getPhones().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         return protoContactBuilder.build();
     }
 
