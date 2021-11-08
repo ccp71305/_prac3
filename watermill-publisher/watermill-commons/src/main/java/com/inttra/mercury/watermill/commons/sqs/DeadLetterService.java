@@ -27,20 +27,24 @@ public class DeadLetterService implements Runnable {
     public void run() {
         int retry = 0;
         log.info("Executing DeadLetterService...");
-        while (retry < 3) {
-            ReceiveMessageRequest receiveMessageRequest = new ReceiveMessageRequest(sourceQueue);
-            receiveMessageRequest.setWaitTimeSeconds(20);
-            receiveMessageRequest.setMaxNumberOfMessages(10);
-            List<Message> messages = sqsListener.receiveMessage(receiveMessageRequest).getMessages();
-            if (messages != null && messages.size() > 0) {
-                for (Message message : messages) {
-                    log.info("Moving SQS Message to DLQ -" + message.getMessageId());
-                    sqsSender.sendMessage(targetQueue, message.getBody());
-                    sqsSender.deleteMessage(sourceQueue, message.getReceiptHandle());
+        try {
+            while (retry < 3) {
+                ReceiveMessageRequest receiveMessageRequest = new ReceiveMessageRequest(sourceQueue);
+                receiveMessageRequest.setWaitTimeSeconds(20);
+                receiveMessageRequest.setMaxNumberOfMessages(10);
+                List<Message> messages = sqsListener.receiveMessage(receiveMessageRequest).getMessages();
+                if (messages != null && messages.size() > 0) {
+                    for (Message message : messages) {
+                        log.info("Moving SQS Message to DLQ -" + message.getMessageId());
+                        sqsSender.sendMessage(targetQueue, message.getBody());
+                        sqsSender.deleteMessage(sourceQueue, message.getReceiptHandle());
+                    }
+                } else {
+                    ++retry;
                 }
-            } else {
-                ++retry;
             }
+        } catch (Exception ex) {
+            log.error("Error in DeadLetterService :"  + ex.getMessage(), ex);
         }
     }
 }
