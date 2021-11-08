@@ -11,7 +11,7 @@ public enum PartyTypeMap {
     FREIGHT_PAYER("FreightPayer", PartyType.FREIGHT_PAYER),
     BOOKER("Booker", PartyType.BOOKER),
     SHIPPER("Shipper", PartyType.SHIPPER),
-    MESSAGE_RECIPIENT("Recipient", PartyType.MESSAGE_RECIPIENT),
+    MESSAGE_RECIPIENT("MessageRecipient", PartyType.MESSAGE_RECIPIENT),
     MAIN_NOTIFY_PARTY("MainNotifyParty", PartyType.MAIN_NOTIFY_PARTY),
     FIRST_ADDITIONAL_NOTIFY_PARTY("FirstAdditionalNotifyParty", PartyType.FIRST_ADDITIONAL_NOTIFY_PARTY),
     SECOND_ADDITIONAL_NOTIFY_PARTY("SecondAdditionalNotifyParty", PartyType.SECOND_ADDITIONAL_NOTIFY_PARTY),
