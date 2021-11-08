@@ -21,6 +21,7 @@ import com.inttra.mercury.watermill.commons.s3.S3WorkspaceService;
 import com.inttra.mercury.watermill.commons.s3.WorkspaceService;
 import com.inttra.mercury.watermill.commons.sqs.DeadLetterService;
 import com.inttra.mercury.watermill.commons.sqs.ListenerManager;
+import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import com.inttra.mercury.watermill.commons.sqs.SQSListener;
 import com.inttra.mercury.watermill.commons.sqs.SQSListenerClient;
 import com.inttra.mercury.watermill.commons.threaddispatcher.AsyncDispatcher;
@@ -72,6 +73,18 @@ public class WatermillBKApplicationInjector extends AbstractModule {
         return sqsListeners;
     }
 
+    @Provides
+    @Singleton
+    public DeadLetterService getDLQService(final SQSListenerClient sqsListener, final SQSClient sqsSender) {
+        final SQSConfig pickupSqsConfig = config.getSqsPickupConfig();
+        return new DeadLetterService(
+                sqsListener,
+                sqsSender,
+                pickupSqsConfig.getQueueUrl() + "_dlq",
+                pickupSqsConfig.getQueueUrl()
+        );
+    }
+
     @Override
     public void configure() {
         bind(Clock.class).toInstance(Clock.systemUTC());
@@ -112,6 +125,6 @@ public class WatermillBKApplicationInjector extends AbstractModule {
     @Provides
     @Singleton
     protected EventPublisher createEventPublisher(WatermillBookingConfig config, final SNSClient snsClient) {
-        return  new SNSEventPublisher(config.getSnsEventTopicArn(), snsClient);
+        return new SNSEventPublisher(config.getSnsEventTopicArn(), snsClient);
     }
 }
