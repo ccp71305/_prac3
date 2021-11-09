@@ -116,7 +116,8 @@ environmentConfig:
   visibilityPortalUrl: https://visibility-test.inttra.com
   loginPortalUrl: https://login-test.inttra.com
   ssoErrorUrl: https://my-test.inttra.com/error
-  paycargoUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoShipAndPayUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
   paycargoLinkEnabled: ${awsps:/inttra2/cvt/mercuryservices/payment/paycargolink/enable}
   paycargoEnabledCountries: [UNITED STATES]
 
