@@ -47,10 +47,9 @@ public class WatermillBKTask implements Task {
                 String fileContent = workspaceService.getContent(metaData.getBucket(), metaData.getFileName(),
                         StandardCharsets.ISO_8859_1);
 
-                ConfirmPendingMessage confirm = Json.fromJsonString(fileContent, ConfirmPendingMessage.class);
-
                 BookingConfirmationChangeEvent bkConfirmStatusChangeEvent = null;
                 try {
+                    ConfirmPendingMessage confirm = Json.fromJsonString(fileContent, ConfirmPendingMessage.class);
                     bkConfirmStatusChangeEvent = transformer.transform(confirm);
                 } catch (Exception ex) {
                     sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
