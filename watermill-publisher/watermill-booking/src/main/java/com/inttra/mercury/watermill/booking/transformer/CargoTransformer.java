@@ -121,11 +121,13 @@ public class CargoTransformer {
         return packageDetailBuilder.build();
     }
 
-    private com.e2open.watermill.proto.logistics.PackageDetails buildPackageDetail(PackageDetails packageDetail, int count, String typeCode,
+    private com.e2open.watermill.proto.logistics.PackageDetails buildPackageDetail(PackageDetails packageDetail, Integer count, String typeCode,
                                                                                    String typeDescription) {
         com.e2open.watermill.proto.logistics.PackageDetails.Builder packageDetailBuilder =
                 com.e2open.watermill.proto.logistics.PackageDetails.newBuilder();
-        packageDetailBuilder.setPackageCount(count);
+        if (count != null) {
+            packageDetailBuilder.setPackageCount(count);
+        }
         if (typeCode != null) {
             packageDetailBuilder.setPackageTypeCode(typeCode);
         }
