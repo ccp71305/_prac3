@@ -86,9 +86,7 @@ public class EquipmentTransformer {
             }
 
             ReeferHandling reeferHandling = equipment.getReeferHandling();
-            if (reeferHandling != null) {
-                transformReeferHandling(equipmentBuilder, equipment, reeferHandling);
-            }
+            transformReeferHandling(equipmentBuilder, equipment, reeferHandling);
 
             if (equipment.getSpecialServices() != null) {
                 transformSpecialServices(equipmentBuilder, equipment);
@@ -125,12 +123,6 @@ public class EquipmentTransformer {
                 com.e2open.watermill.proto.logistics.ReeferHandling.newBuilder()
                         .setInactiveReeferIndicator(equipment.isNonActiveReefer());
 
-        if (reeferHandling.isVentOpened()) {
-            reeferBuilder.setVentSetting(VentSettings.VENT_SETTINGS_OPEN);
-        } else {
-            reeferBuilder.setVentSetting(VentSettings.VENT_SETTINGS_CLOSED);
-        }
-
         if (equipment.getTemperature() != null) {
             com.e2open.watermill.proto.logistics.Temperature temp = com.e2open.watermill.proto.logistics.Temperature.newBuilder()
                     .setType(TemperatureTypeMap.resolve(equipment.getTemperature().getType()))
@@ -143,15 +135,9 @@ public class EquipmentTransformer {
                     .setType(AirFlowTypeMap.resolve(equipment.getAirFlow().getType()))
                     .setValue(equipment.getAirFlow().getValue())
                     .build();
-
             reeferBuilder.setAirFlow(airFlow);
         }
-
-        reeferBuilder.setHumidificationRequested(reeferHandling.isHumidity());
         setHumidityPercentOfMoistureInAir(reeferBuilder, equipment);
-        reeferBuilder.setGensetRequested(reeferHandling.isGenSetRequired());
-        reeferBuilder.setControlledAtmosphereRequested(reeferHandling.isEquipmentControlledAtmosphere());
-
         List<Atmosphere> atmosphereList = equipment.getAtmosphere();
         if (atmosphereList != null) {
             for (Atmosphere atmosphere : atmosphereList) {
@@ -172,19 +158,29 @@ public class EquipmentTransformer {
             }
         }
 
-        reeferBuilder.setSuperFreezerRequested(reeferHandling.isSuperFreezerService());
-        reeferBuilder.setInTransitColdSterilizationRequested(reeferHandling.isInTransitColdSterilization());
-        if (reeferHandling.getNumberOfUSDProbesForIctService() != null) {
-            reeferBuilder.setUSDProbesCount(reeferHandling.getNumberOfUSDProbesForIctService());
-        }
-        if (reeferHandling.getNumberOfTemperatureProbesRequested() != null) {
-            reeferBuilder.setReeferProbesCount(reeferHandling.getNumberOfTemperatureProbesRequested());
-        }
-        if (reeferHandling.getTemperatureVariance() != null) {
-            reeferBuilder.setTemperatureVariance(reeferHandling.getTemperatureVariance());
-        }
-        if (reeferHandling.getComments() != null) {
-            reeferBuilder.setTemperatureControlInstructions(reeferHandling.getComments());
+        if (reeferHandling != null) {
+            if (reeferHandling.isVentOpened()) {
+                reeferBuilder.setVentSetting(VentSettings.VENT_SETTINGS_OPEN);
+            } else {
+                reeferBuilder.setVentSetting(VentSettings.VENT_SETTINGS_CLOSED);
+            }
+            reeferBuilder.setHumidificationRequested(reeferHandling.isHumidity());
+            reeferBuilder.setGensetRequested(reeferHandling.isGenSetRequired());
+            reeferBuilder.setControlledAtmosphereRequested(reeferHandling.isEquipmentControlledAtmosphere());
+            reeferBuilder.setSuperFreezerRequested(reeferHandling.isSuperFreezerService());
+            reeferBuilder.setInTransitColdSterilizationRequested(reeferHandling.isInTransitColdSterilization());
+            if (reeferHandling.getNumberOfUSDProbesForIctService() != null) {
+                reeferBuilder.setUSDProbesCount(reeferHandling.getNumberOfUSDProbesForIctService());
+            }
+            if (reeferHandling.getNumberOfTemperatureProbesRequested() != null) {
+                reeferBuilder.setReeferProbesCount(reeferHandling.getNumberOfTemperatureProbesRequested());
+            }
+            if (reeferHandling.getTemperatureVariance() != null) {
+                reeferBuilder.setTemperatureVariance(reeferHandling.getTemperatureVariance());
+            }
+            if (reeferHandling.getComments() != null) {
+                reeferBuilder.setTemperatureControlInstructions(reeferHandling.getComments());
+            }
         }
         equipmentBuilder.setReeferHandling(reeferBuilder.build());
     }
