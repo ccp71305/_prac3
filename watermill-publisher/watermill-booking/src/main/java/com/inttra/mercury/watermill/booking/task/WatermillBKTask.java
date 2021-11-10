@@ -8,6 +8,7 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
 import com.inttra.mercury.watermill.booking.grpc.BookingConfirmGrpcClient;
 import com.inttra.mercury.watermill.booking.transformer.BKConfirmProtobufTransformer;
+import com.inttra.mercury.watermill.commons.logging.EventLogHandler;
 import com.inttra.mercury.watermill.commons.s3.WorkspaceService;
 import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import com.inttra.mercury.watermill.commons.support.Json;
@@ -15,6 +16,7 @@ import com.inttra.mercury.watermill.commons.task.Task;
 import lombok.extern.slf4j.Slf4j;
 
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 
 @Slf4j
@@ -24,18 +26,21 @@ public class WatermillBKTask implements Task {
     private final SQSClient sqsClient;
     private final WatermillBookingConfig configuration;
     private final BookingConfirmGrpcClient grpcClient;
+    private EventLogHandler eventLogHandler;
 
     @Inject
     public WatermillBKTask(final WorkspaceService workspaceService,
                            final BKConfirmProtobufTransformer transformer,
                            final SQSClient sqsClient,
                            final BookingConfirmGrpcClient grpcClient,
-                           final WatermillBookingConfig configuration) {
+                           final WatermillBookingConfig configuration,
+                           final EventLogHandler eventLogHandler) {
         this.workspaceService = workspaceService;
         this.transformer = transformer;
         this.sqsClient = sqsClient;
         this.grpcClient = grpcClient;
         this.configuration = configuration;
+        this.eventLogHandler = eventLogHandler;
     }
 
     @Override
@@ -54,6 +59,9 @@ public class WatermillBKTask implements Task {
                 } catch (Exception ex) {
                     sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
                     log.error("Transformation Error -> MetaData: " + metaData, ex);
+                    eventLogHandler.logEvent(metaData, com.inttra.mercury.messaging.util.Json.toJsonString(metaData),
+                            "watermill-publisher-booking", false,
+                            new HashMap<>(), ex);
                 }
 
                 if (bkConfirmStatusChangeEvent != null)
