@@ -53,9 +53,14 @@ public class LocationTransformer {
             locationDetailsBuilder.setSubDivision(location.getSubdivision());
         }
         if (location.getCountry() != null) {
-            Country country = Country.newBuilder().setCountryName(location.getCountry().getCountryName())
-                    .setCodeValue(location.getCountry().getCountryCodeValue())
-                    .build();
+            Country.Builder countryBuilder = Country.newBuilder();
+            if(location.getCountry().getCountryName() != null) {
+                countryBuilder.setCountryName(location.getCountry().getCountryName());
+            }
+            if(location.getCountry().getCountryCodeValue() != null) {
+                countryBuilder.setCodeValue(location.getCountry().getCountryCodeValue());
+            }
+            Country country = countryBuilder.build();
             locationDetailsBuilder.setCountry(country);
         }
         if (location.getLocationSystemLiteral() != null) {
