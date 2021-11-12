@@ -9,7 +9,6 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -26,7 +25,14 @@ import com.inttra.mercury.rps.model.PartnerTypeType;
 import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
-import com.inttra.mercury.users.model.*;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.GLVParticipantModule;
+import com.inttra.mercury.users.model.InttraCurrentUser;
+import com.inttra.mercury.users.model.OfacStatusType;
+import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
@@ -328,12 +334,14 @@ public class UserService {
             user.setRoles(getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
         }
 
+        /* Regressed to avoid UserAttribute dependency.
         List<UserAttribute> userAttributes = userDao.getUserAttributes(
                 user.isLegacyUser() ? user.getLegacyUserId() : user.getUserId(),
                 user.isLegacyUser());
         if(userAttributes != null && userAttributes.size() > 0) {
             user.setUserAttributes(userAttributes);
         }
+         */
         return user;
     }
 
