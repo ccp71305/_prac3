@@ -16,6 +16,7 @@ import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -39,7 +40,8 @@ public class UserDao {
     }
 
     public List<UserAttribute> getUserAttributes(int userId, boolean isLegacyUser) {
-        return mapperReadOnly.getUserAttribute(userId, isLegacyUser);
+        //return mapperReadOnly.getUserAttribute(userId, isLegacyUser);
+        return Collections.emptyList();
     }
 
     public User getUserbyLogin(String loginName) {
