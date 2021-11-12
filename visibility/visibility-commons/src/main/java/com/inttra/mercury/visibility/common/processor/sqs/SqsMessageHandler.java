@@ -84,7 +84,7 @@ public class SqsMessageHandler {
     }
 
     // Get messages from SQS
-    private List<Message> getMessages() {
+    protected List<Message> getMessages() {
         return sqsClient.receiveMessage(
                 sqsConfig.getUrl(),
                 sqsConfig.getMessagesPerRead(),
