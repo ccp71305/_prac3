@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.matcher.processor;
 
 
-import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -20,6 +19,7 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.S
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +44,7 @@ public abstract class AbstractMatcher {
     protected final FormatService formatService;
     protected final SQSConfig outboundSQS;
     protected final EventLogHandler eventLogHandler;
+    protected final ContainerEventPendingDao containerEventPendingDao;
 
     @Inject
     public AbstractMatcher(SQSClient sqsClient,
@@ -55,7 +56,8 @@ public abstract class AbstractMatcher {
                            ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                            FormatService formatService,
                            SQSConfig outboundSQS,
-                           EventLogHandler eventLogHandler) {
+                           EventLogHandler eventLogHandler,
+                           ContainerEventPendingDao containerEventPendingDao) {
         this.sqsClient = sqsClient;
         this.transactionSearchService = transactionSearchService;
         this.integrationSubscriptionService = integrationSubscriptionService;
@@ -66,6 +68,7 @@ public abstract class AbstractMatcher {
         this.formatService = formatService;
         this.outboundSQS = outboundSQS;
         this.eventLogHandler = eventLogHandler;
+        this.containerEventPendingDao = containerEventPendingDao;
     }
 
     abstract protected String getMetadataComponentName();
@@ -77,13 +80,13 @@ public abstract class AbstractMatcher {
      * @param subscriptions - List of subscriptions
      * @param metaData - Details about the inbound container event transactions - used for Transaction Tracking
      * @param inboundTokens - Additional details about the process or transactions - used for Transaction Tracking
-     * @param sqsMessage - Inbound message which initiate the process - used for Transaction Tracking
+     * @param eventLoggerContent - Inbound message which initiate the process - used for Transaction Tracking
      */
     protected void processOutbound(ContainerEvent containerEvent,
                                    Set<Subscription> subscriptions,
                                    MetaData metaData,
                                    Map<String, String> inboundTokens,
-                                   Message sqsMessage) {
+                                   String eventLoggerContent) {
         integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions)
                 .forEach( (integrationProfileFormat, subscription) -> {
                     MetaData outboundMetaData = null;
@@ -103,16 +106,16 @@ public abstract class AbstractMatcher {
                         } else {
                             outboundMetaData = sendToOutboundSqs(tokens, metaData, containerEventOutbound);
                         }
-                        eventLogHandler.logEvent(outboundMetaData, sqsMessage.getBody(), getMetadataComponentName(), true, tokens, null);
+                        eventLogHandler.logEvent(outboundMetaData, eventLoggerContent, getMetadataComponentName(), true, tokens, null);
                     } catch (Exception e) {
                         String ceOutId = (containerEventOutbound != null)
-                            ? "CE Outbound -> " + containerEventOutbound.getHashKey() + "," + containerEventOutbound.getSortKey()
-                            : "Container Event Outbound not created";
+                                ? "CE Outbound -> " + containerEventOutbound.getHashKey() + "," + containerEventOutbound.getSortKey()
+                                : "Container Event Outbound not created";
                         log.error("CE Inbound {} -> {} File to create outbound message", containerEvent.getHashKey(),ceOutId, e);
                         if (outboundMetaData == null) {
                             outboundMetaData = metaData;
                         }
-                        eventLogHandler.logEvent(outboundMetaData, sqsMessage.getBody(), getMetadataComponentName(), false, tokens, e);
+                        eventLogHandler.logEvent(outboundMetaData, eventLoggerContent, getMetadataComponentName(), false, tokens, e);
                     }
                 });
     }

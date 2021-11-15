@@ -1,38 +1,51 @@
 package com.inttra.mercury.visibility.pending.processor;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.amazonaws.services.sqs.model.MessageSystemAttributeName;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.processor.AbstractMatcher;
 import com.inttra.mercury.visibility.matcher.processor.IntegrationSubscriptionService;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import com.inttra.mercury.visibility.pending.config.PendingProcessorConfig;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.common.Strings;
 
+import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class PendingSqsProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
+    public static final List<String> PREFIX = List.of(
+            "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+            "a", "b", "c", "d", "e", "f",
+            "A", "B", "C", "D", "E", "F"
+    );
+    public static final List<String> PREFIX_LIST =
+            PREFIX.stream()
+                    .flatMap(firstChar -> PREFIX.stream().map(secondChar -> ContainerEvent.PRIMARY_KEY_PREFIX + firstChar + secondChar))
+                    .collect(Collectors.toList());
+
     public static final String COMPONENT = "visibility-pending";
     private static final int VISIBILITY_TIMEOUT_IN_HOURS = 12;
     // Maximum number of weeks to retry matching
@@ -42,7 +55,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
     // With a 12-hour visibility timeout: 2 times per day * 7 days per week * # weeks
     private static final double MAX_READ_ATTEMPTS = HOURS_IN_MAX_WEEKS / VISIBILITY_TIMEOUT_IN_HOURS;
     private final PendingProcessorConfig config;
-    private final PendingSqsHandler sqsMessageHandler;
+    private final SqsMessageHandler sqsMessageHandler;
 
     @Inject
     public PendingSqsProcessor(SQSClient sqsClient,
@@ -54,7 +67,8 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                                ContainerEventOutboundDao containerEventOutboundDao,
                                ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                                FormatService formatService,
-                               EventLogHandler eventLogHandler) {
+                               EventLogHandler eventLogHandler,
+                               ContainerEventPendingDao containerEventPendingDao) {
         super(sqsClient,
                 transactionSearchService,
                 integrationSubscriptionService,
@@ -64,9 +78,14 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 containerEventOutboundThresholdDao,
                 formatService,
                 config.getOutboundSqsConfig(),
-                eventLogHandler);
+                eventLogHandler,
+                containerEventPendingDao);
         this.config = config;
-        this.sqsMessageHandler = new PendingSqsHandler(sqsClient, config.getInboundSqsConfig(), config.getSqsThreadPoolConfig(), this::process);
+        this.sqsMessageHandler = new PendingSqsHandler(
+                sqsClient,
+                config.getInboundSqsConfig(),
+                config.getSqsThreadPoolConfig(),
+                this::process);
     }
 
     @Override
@@ -84,64 +103,60 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
         return this.config.isEnabled();
     }
 
-    @Override
-    public void process(Message sqsMessage) throws ProcessingException {
-        try {
-            MetaData metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
-            if (stopProcessing(sqsMessage, metaData)) {
-                cancelMessage(sqsMessage, metaData);
-            } else {
-                processMessage(sqsMessage, metaData);
-            }
-        } catch (Exception e) {
-            log.error("Failed Pending Processor", e);
-            throw new ProcessingException(e);
-        }
-    }
-
     //AbstractMatcher methods
     @Override
     protected String getMetadataComponentName() {
         return COMPONENT;
     };
 
-    private boolean stopProcessing(Message sqsMessage, MetaData metaData)  {
-        String firstDateValue = (metaData != null && metaData.getProjections() != null)
-                ? metaData.getProjections().getOrDefault(ProcessingConstants.PENDING_START_TIME, null)
-                : null;
-        Instant firstDate = Strings.isNullOrEmpty(firstDateValue)
-                ? Instant.now()
-                : LocalDateTime.parse(firstDateValue).toInstant(ZoneOffset.UTC);
-        log.debug("First Pending Date = {}", firstDate);
-        double durationInHours = Math.ceil(Duration.between(firstDate, Instant.now()).toMinutes() / 60.0);
-
-        String readCountValue = (sqsMessage != null && sqsMessage.getAttributes() != null)
-                ? sqsMessage.getAttributes().getOrDefault(MessageSystemAttributeName.ApproximateReceiveCount.toString(), null)
-                : null;
-        double readCount = Strings.isNullOrEmpty(readCountValue)
-                ? durationInHours / VISIBILITY_TIMEOUT_IN_HOURS
-                : Integer.parseInt(readCountValue);
-        log.debug("Read count = {}", readCount);
-
-        return ( (readCount > MAX_READ_ATTEMPTS ) || (durationInHours > HOURS_IN_MAX_WEEKS) );
+    @Override
+    public void process(Message sqsMessage) throws ProcessingException {
+        LocalDate createDate;
+        try {
+            createDate = LocalDate.parse(sqsMessage.getBody());
+            if (createDate == null) {
+                throw new IllegalArgumentException("Could not get Container Event Pending Create Date from SQS Body " + sqsMessage.getBody());
+            }
+            // get data from Pending DDB in small batches
+            // ID is 'ce:' + UUID, so loop through each hex value
+            PREFIX_LIST.parallelStream().forEach(prefix -> processPending(createDate, prefix));
+        } catch (Exception e) {
+            log.error("Failed Pending Loader Processor for Create Date {}", sqsMessage.getBody(), e);
+            throw new ProcessingException(e);
+        }
     }
 
-    private void cancelMessage(Message sqsMessage, MetaData metaData )  {
-        String containerEventId = getContainerEventIdFromMetaData(metaData);
-        log.info("Failed to find match. Canceling SQS workflowId {} with Container Event DDB ID {}", metaData.getWorkflowId(), containerEventId);
-        sqsClient.deleteMessage(config.getInboundSqsConfig().getUrl(), sqsMessage.getReceiptHandle());
+    private void processPending( LocalDate createDate, String prefix) {
+        List<ContainerEventPending> pendingContainerEventList = containerEventPendingDao.getPendingTransactionsByDate(createDate, prefix);
+        if (pendingContainerEventList.isEmpty()) {
+            return;
+        }
+
+        LocalDateTime startTIme = LocalDateTime.now();
+        pendingContainerEventList
+                .parallelStream()
+                .forEach(this::findMatch);
+        log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (ms): {}", createDate, prefix, pendingContainerEventList.size(), (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
     }
 
-    private void processMessage(Message sqsMessage, MetaData metaData)  throws Exception {
+    private void findMatch( ContainerEventPending containerEventPending) {
+        LocalDateTime startTIme = LocalDateTime.now();
         ContainerEvent containerEvent = null;
         Map<String, String> tokens = null;
+        MetaData metaData = null;
         try {
-            String containerEventId = getContainerEventIdFromMetaData(metaData);
-            log.info("Processing workflowId : {}, Container Event ID : {}", metaData.getWorkflowId(), containerEventId);
+            containerEvent = containerEventDao.getSingleById(containerEventPending.getInboundContainerEventId());
+            if (containerEvent == null) {
+                throw new IllegalArgumentException("Could not find Container Event Id " + containerEventPending.getInboundContainerEventId());
+            }
 
-            containerEvent = containerEventDao.getSingleById(containerEventId);
+            boolean foundMatchedTransactions = transactionSearchService.findMatchingTransactions(containerEvent);
+
             // find matching transactions
-            if (transactionSearchService.findMatchingTransactions(containerEvent)) {
+            if (foundMatchedTransactions) {
+                log.info("Container Event ID: {} matched", containerEventPending.getInboundContainerEventId());
+                metaData = createMetaData(true);
+
                 // Save container event before continuing
                 containerEvent = containerEventDao.save(containerEvent);
                 tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
@@ -149,39 +164,43 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
                 // Get Subscriptions for Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
-                processOutbound(containerEvent, subscriptions, metaData, tokens, sqsMessage);
+                processOutbound(containerEvent, subscriptions, metaData, tokens, containerEventPending.toString());
 
-                log.info("Found match. Deleting SQS workflowId {} with Container Event DDB ID {}", metaData.getWorkflowId(), containerEventId);
-                sqsClient.deleteMessage(config.getInboundSqsConfig().getUrl(), sqsMessage.getReceiptHandle());
-
-            } else {
-                log.debug("No match found. Reprocess Container Event Id: {}", containerEventId);
-                tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
-                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT, true, tokens, null);
+                // remove pending transaction
+                containerEventPendingDao.delete(containerEventPending);
+                log.debug("Deleted {}", containerEventPending.getInboundContainerEventId());
             }
         } catch (Exception e) {
+            log.error("{} - Failed matching process for {}", containerEventPending, e);
             try {
+                if (metaData == null){
+                    metaData = createMetaData(false);
+                }
                 if (tokens == null) {
                     tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
                 }
-                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT, false, tokens, e);
+                eventLogHandler.logEvent(metaData, containerEventPending.toString(), COMPONENT,false, tokens, e);
             } catch (Exception logExp) {
-                log.error("Could not write event ", logExp);
+                log.error("{} - Could not write event ", containerEventPending, logExp);
             }
-            throw e;
         }
+        log.debug("CE: {}, Duration (ms): {}", containerEventPending.getInboundContainerEventId(), (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
     }
 
-    private String getContainerEventIdFromMetaData(MetaData metaData)  {
-        Map<String, String> projections = metaData.getProjections();
-        String containerEventId = (projections != null)
-                ? projections.getOrDefault(ProcessingConstants.CE_DYNAMO_ID, null)
-                : null;
-        if (Strings.isNullOrEmpty(containerEventId)) {
-            log.error("Could not find Container Event DDB ID in MetaData: {}", metaData);
-            throw new IllegalArgumentException("Could not find Container Event DDB ID in MetaData");
-        }
-        return  containerEventId;
+    private MetaData createMetaData(boolean exitStatus) {
+        String rootWorkflowId = randomGenerator.randomUUID();
+        return new MetaData.Builder(
+                rootWorkflowId,
+                rootWorkflowId,
+                rootWorkflowId,
+                null,
+                null,
+                COMPONENT,
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(exitStatus ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE)
+                .setProjections(new HashMap<>())
+                .build();
     }
+
 }
 

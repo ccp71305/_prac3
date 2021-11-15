@@ -7,18 +7,18 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
-import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
@@ -54,7 +54,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                              ContainerEventOutboundDao containerEventOutboundDao,
                              ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                              FormatService formatService,
-                             EventLogHandler eventLogHandler) {
+                             EventLogHandler eventLogHandler,
+                             ContainerEventPendingDao containerEventPendingDao) {
         super(sqsClient,
                 transactionSearchService,
                 integrationSubscriptionService,
@@ -64,7 +65,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 containerEventOutboundThresholdDao,
                 formatService,
                 config.getOutboundSqsConfig(),
-                eventLogHandler);
+                eventLogHandler,
+                containerEventPendingDao);
         this.config = config;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
     }
@@ -112,7 +114,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
 
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
-                processOutbound(containerEvent, subscriptions, metaData, tokens, sqsMessage);
+                processOutbound(containerEvent, subscriptions, metaData, tokens, sqsMessage.getBody());
 
                 // If not matched, then send to pending SQS to be retried
                 if (!foundMatchedTransactions) {
@@ -160,12 +162,12 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                                   MetaData metaData,
                                   Map<String, String> tokens,
                                   Message sqsMessage) throws IOException {
-        log.info("Send Container Event Id: {} to pending SQS", containerEvent.getHashKey());
-        tokens.put(Event.Token.DROP_OFF_QUEUE, this.config.getPendingSqsConfig().getUrl());
+        log.info("Sending Container Event Id: {} to pending table", containerEvent.getHashKey());
+        ContainerEventPending containerEventPending = containerEventPendingDao.save(containerEvent.getHashKey());
 
         Map<String, String> projections = new HashMap<>();
-        projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
-        projections.put(ProcessingConstants.PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
+        projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEventPending.getInboundContainerEventId());
+        projections.put(ProcessingConstants.PENDING_START_TIME, containerEventPending.getHashKey());
         MetaData pendingMetaData =   new MetaData.Builder(
                 randomGenerator.randomUUID(),
                 metaData.getParentWorkflowId(),
@@ -178,8 +180,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 .setProjections(projections)
                 .build();
 
-        log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
-        this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(pendingMetaData));
         eventLogHandler.logEvent(pendingMetaData, sqsMessage.getBody(), COMPONENT,true, tokens, null);
     }
 
