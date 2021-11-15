@@ -38,8 +38,7 @@ import java.util.stream.Collectors;
 public class PendingSqsProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
     public static final List<String> PREFIX = List.of(
             "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-            "a", "b", "c", "d", "e", "f",
-            "A", "B", "C", "D", "E", "F"
+            "a", "b", "c", "d", "e", "f"
     );
     public static final List<String> PREFIX_LIST =
             PREFIX.stream()
@@ -86,9 +85,6 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 config.getInboundSqsConfig(),
                 config.getSqsThreadPoolConfig(),
                 this::process);
-        if (PREFIX_LIST.size() != 484) {
-            log.debug("Prefix list size not as expected: {}", PREFIX_LIST);
-        }
     }
 
     @Override
@@ -123,7 +119,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             }
             // get data from Pending DDB in small batches
             // ID is 'ce:' + UUID, so loop through each hex value
-            PREFIX_LIST.forEach(prefix -> processPending(createDate, prefix));
+            PREFIX_LIST.parallelStream().forEach(prefix -> processPending(createDate, prefix));
         } catch (Exception e) {
             log.error("Failed Pending Loader Processor for Create Date {}", sqsMessage.getBody(), e);
             throw new ProcessingException(e);
