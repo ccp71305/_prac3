@@ -169,7 +169,7 @@ public class MatchingProcessorTest {
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.info("Send Container Event Id: {} to pending table", anyString);
+            logger.info("Sending Container Event Id: {} to pending table", anyString);
         }};
     }
 
