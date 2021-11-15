@@ -17,14 +17,23 @@ public class BoundedThreadPool extends ThreadPoolExecutor {
     private final ThreadLocal<Long> startTime = new ThreadLocal<Long>();
     private final AtomicLong numTasks = new AtomicLong();
     private final AtomicLong totalTime = new AtomicLong();
+    private final int taskLimit;
 
     public BoundedThreadPool(int threadCount) {
         this(threadCount, threadCount * TASK_MULTIPLIER);
     }
 
+    /**
+     * Create a bounded thread pool executor
+     * - Create a unbounded thread pool executor, with a limited number of tasks
+     * @param threadCount - Core Pool Size/Max Pool Size (number of threads made available to Executor)
+     * @param taskLimit - Number of tasks that can be executed at one time.
+     *                    Any task above this limit will be added to a blocking queue
+     */
     @Inject
     public BoundedThreadPool(int threadCount, int taskLimit) {
         super(threadCount, threadCount,0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>());
+        this.taskLimit = taskLimit;
         taskDepth = new Semaphore(taskLimit);
     }
 
@@ -71,6 +80,14 @@ public class BoundedThreadPool extends ThreadPoolExecutor {
 
     public int getRemainingTasks() {
         return taskDepth.availablePermits();
+    }
+
+    /**
+     * The upper bound of executor pool
+     * @return int
+     */
+    public int getTaskLimit() {
+        return taskLimit;
     }
 
     public void shutdownAndAwaitTermination() {

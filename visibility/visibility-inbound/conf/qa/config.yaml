@@ -72,6 +72,10 @@ dynamoDbTableCreationCommandConfig:
     readThroughput: 25
     writeThroughput: 200
     globalSecondaryIndexes:
+  - tableName: container_events_pending
+    readThroughput: 50
+    writeThroughput: 50
+    globalSecondaryIndexes:
 
 logging:
   level: INFO

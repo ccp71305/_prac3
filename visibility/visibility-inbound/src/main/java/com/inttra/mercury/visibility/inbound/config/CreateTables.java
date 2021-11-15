@@ -9,6 +9,7 @@ import net.sourceforge.argparse4j.inf.Namespace;
 public class CreateTables extends ConfiguredCommand<VisibilityInboundApplicationConfig> {
     private DynamoContainerEventsTableCommand containerEventsTable;
     private DynamoContainerEventsOutboundTableCommand containerEventsOutboundTable;
+    private DynamoContainerEventsPendingTableCommand containerEventsPendingTable;
     public CreateTables() {
         super("create-tables", "Create all tables for Container Events");
     }
@@ -26,6 +27,11 @@ public class CreateTables extends ConfiguredCommand<VisibilityInboundApplication
         containerEventsOutboundTable = new DynamoContainerEventsOutboundTableCommand();
         containerEventsOutboundTable.run(bootstrap, namespace, applicationConfig);
         log.info("Done creating containerEventsOutboundTable");
+
+        log.info("Starting creating containerEventsPendingTable");
+        containerEventsPendingTable = new DynamoContainerEventsPendingTableCommand();
+        containerEventsPendingTable.run(bootstrap, namespace, applicationConfig);
+        log.info("Done creating containerEventsPendingTable");
     }
 
 }
