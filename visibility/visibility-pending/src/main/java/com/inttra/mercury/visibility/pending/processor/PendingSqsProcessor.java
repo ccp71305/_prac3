@@ -86,6 +86,9 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 config.getInboundSqsConfig(),
                 config.getSqsThreadPoolConfig(),
                 this::process);
+        if (PREFIX_LIST.size() != 484) {
+            log.debug("Prefix list size not as expected: {}", PREFIX_LIST);
+        }
     }
 
     @Override
@@ -111,6 +114,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
+        LocalDateTime startTIme = LocalDateTime.now();
         LocalDate createDate;
         try {
             createDate = LocalDate.parse(sqsMessage.getBody());
@@ -119,24 +123,29 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             }
             // get data from Pending DDB in small batches
             // ID is 'ce:' + UUID, so loop through each hex value
-            PREFIX_LIST.parallelStream().forEach(prefix -> processPending(createDate, prefix));
+            PREFIX_LIST.forEach(prefix -> processPending(createDate, prefix));
         } catch (Exception e) {
             log.error("Failed Pending Loader Processor for Create Date {}", sqsMessage.getBody(), e);
             throw new ProcessingException(e);
         }
+        log.debug("Create Date: {}, Overall Duration (s): {}", createDate, (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
     }
 
     private void processPending( LocalDate createDate, String prefix) {
-        List<ContainerEventPending> pendingContainerEventList = containerEventPendingDao.getPendingTransactionsByDate(createDate, prefix);
-        if (pendingContainerEventList.isEmpty()) {
-            return;
-        }
-
         LocalDateTime startTIme = LocalDateTime.now();
-        pendingContainerEventList
-                .parallelStream()
-                .forEach(this::findMatch);
-        log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (ms): {}", createDate, prefix, pendingContainerEventList.size(), (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
+        List<ContainerEventPending> pendingContainerEventList = containerEventPendingDao.getPendingTransactionsByDate(createDate, prefix);
+        LocalDateTime endQuery = LocalDateTime.now();
+        if (!pendingContainerEventList.isEmpty()) {
+            pendingContainerEventList
+                    .parallelStream()
+                    .forEach(this::findMatch);
+        }
+        log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}",
+                createDate,
+                prefix,
+                pendingContainerEventList.size(),
+                (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0),
+                (Duration.between(startTIme, endQuery).toMillis()/1000.0));
     }
 
     private void findMatch( ContainerEventPending containerEventPending) {
@@ -184,7 +193,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 log.error("{} - Could not write event ", containerEventPending, logExp);
             }
         }
-        log.debug("CE: {}, Duration (ms): {}", containerEventPending.getInboundContainerEventId(), (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
+        log.debug("CE: {}, Duration (s): {}", containerEventPending.getInboundContainerEventId(), (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
     }
 
     private MetaData createMetaData(boolean exitStatus) {
