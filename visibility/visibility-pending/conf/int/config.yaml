@@ -167,8 +167,8 @@ securityResources:
 pendingProcessorConfig:
   enabled: true
   sqsThreadPoolConfig:
-    threads: 8
-    maximumTasks: 10
+    threads: 1
+    maximumTasks: 1
   inboundSqsConfig:
     messagesPerRead: 10
     waitInSeconds: 10

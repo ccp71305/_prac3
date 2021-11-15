@@ -12,6 +12,7 @@ import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
@@ -23,6 +24,7 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.S
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
@@ -35,6 +37,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -61,6 +64,8 @@ public class MatchingProcessorTest {
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
     @Mocked
     private FormatService formatService;
+    @Mocked
+    private ContainerEventPendingDao containerEventPendingDao;
     @Mocked
     EventLogHandler eventLogHandler;
 
@@ -108,7 +113,8 @@ public class MatchingProcessorTest {
                 containerEventOutboundDao,
                 containerEventOutboundThresholdDao,
                 formatService,
-                eventLogHandler);
+                eventLogHandler,
+                containerEventPendingDao);
     }
 
     @Test
@@ -147,6 +153,10 @@ public class MatchingProcessorTest {
                               @Mocked ProcessingConstants processingConstants) throws Exception {
         ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
+        ContainerEventPending containerEventPending = ContainerEventPending.builder()
+                .createDate(LocalDate.now())
+                .inboundContainerEventId("1")
+                .build();
         new Expectations() {{
             containerEventDao.getSingleById(anyString);;
             result = containerEvent;
@@ -154,10 +164,12 @@ public class MatchingProcessorTest {
             result = false;
             ProcessingConstants.buildContainerEventTokens((ContainerEvent) any);
             result = new HashMap<>();
+            containerEventPendingDao.save(anyString);
+            result = containerEventPending;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.info("Send Container Event Id: {} to pending SQS", anyString);
+            logger.info("Send Container Event Id: {} to pending table", anyString);
         }};
     }
 
