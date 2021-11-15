@@ -120,7 +120,7 @@ public class PendingSqsProcessorTest {
         }};
         pendingSqsProcessor.process(sqsMessage);
         new Verifications() {{
-            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString); times = 484;
+            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString); times = 256;
             logger.info("Find matches for {}-{} - {}", any, anyString, anyInt); times = 0;
         }};
     }
