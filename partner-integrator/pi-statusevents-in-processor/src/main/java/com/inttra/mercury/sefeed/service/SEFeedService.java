@@ -327,6 +327,20 @@ public class SEFeedService {
                 for (TransactionParty transactionParty : latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
                     if (!parties.stream().filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst().isPresent()) {
                         parties.add(transactionParty);
+                    } else {
+                        Optional<TransactionParty> transParty =
+                                parties.stream()
+                                        .filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst();
+                        if(transParty.isPresent()) {
+                            if(transParty.get().getPartyINTTRACompanyId() != null &&
+                                    transactionParty.getPartyINTTRACompanyId() != null &&
+                                    !transParty.get().getPartyINTTRACompanyId().equalsIgnoreCase(transactionParty.getPartyINTTRACompanyId())){
+                                final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
+                                partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
+                                partyVO.setPartyIdentifierValue(transactionParty.getPartyId());
+                                partiesWithAccess.add(partyVO);
+                            }
+                        }
                     }
                 }
             }

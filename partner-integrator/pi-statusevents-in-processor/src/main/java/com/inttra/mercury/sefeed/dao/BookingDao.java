@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ListIterator;
 
@@ -39,6 +41,14 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
             String bookingId = carIdxBkDetails.get(0).getBookingId();
 
             List<BookingDetail> inttraRefIdxBkDetails = findByInttraReferenceNumber(inttraRef);
+            Collections.sort(inttraRefIdxBkDetails, new Comparator<BookingDetail>() {
+                public int compare(BookingDetail bookingDetail1, BookingDetail bookingDetail2) {
+                    long sequenceNumber1 = Long.parseLong(bookingDetail1.getSequenceNumber().split("_")[1]);
+                    long sequenceNumber2 = Long.parseLong(bookingDetail2.getSequenceNumber().split("_")[1]);
+                    return Long.compare(sequenceNumber1, sequenceNumber2);
+                }
+            });
+
             String lastCarrierVersionSequence = lastCarrierVersionSequence(inttraRefIdxBkDetails);
             String lastCustomerVersionSequence = lastCustomerVersionSequence(inttraRefIdxBkDetails);
 
