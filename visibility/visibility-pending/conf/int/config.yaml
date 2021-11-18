@@ -165,6 +165,7 @@ securityResources:
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 pendingProcessorConfig:
+  elasticsearchRequestLimit: 50
   enabled: true
   sqsThreadPoolConfig:
     threads: 1

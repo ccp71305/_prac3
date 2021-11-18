@@ -15,4 +15,5 @@ public class PendingProcessorConfig implements ProcessorStateConfig {
     private ThreadPoolConfig sqsThreadPoolConfig;
     private SQSConfig inboundSqsConfig;
     private SQSConfig outboundSqsConfig;
+    private int elasticsearchRequestLimit = 50;
 }
