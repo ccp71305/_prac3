@@ -13,6 +13,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
+import io.searchbox.core.MultiSearch;
 import io.searchbox.core.Search;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,7 +27,8 @@ import java.util.Set;
 @Slf4j
 @Singleton
 public class TransactionSearchService {
-    private final static String SCROLL_TIMEOUT = "1m";
+    private final TypeReference<Map<String, List<Map<String, Object>>>> MULTI_SEARCH_RESULT_TYPE = new TypeReference<Map<String, List<Map<String, Object>>>>() {};
+    private final TypeReference<Map<String, Object>> SINGLE_SEARCH_RESULT_TYPE = new TypeReference<Map<String, Object>>() {};
     private final JestClient jestClient;
     private final TransactionQueryUtil transactionQueryUtil;
 
@@ -38,26 +40,38 @@ public class TransactionSearchService {
     }
 
     public boolean findMatchingTransactions(ContainerEvent containerEvent) throws IOException {
-        if (containerEvent == null
-                || containerEvent.getContainerEventSubmission() == null
-                || containerEvent.getContainerEventSubmission().getReferences() == null
-                || containerEvent.getContainerEventSubmission().getReferences().isEmpty()) {
-            log.warn("Missing references");
-            return false;
-        } else if (containerEvent.getEnrichedProperties() == null) {
-            log.warn("Missing enrichment properties");
-            return false;
+        if (isInvalid(containerEvent)) {
+            throw new IllegalArgumentException("Container Event is invalid");
         }
         initializeEnrichmentFields(containerEvent.getEnrichedProperties());
-        String matchedTransactions = getMatchedTransactions(containerEvent);
-        if (Strings.isNullOrEmpty(matchedTransactions)) {
-            return false;
-        } else {
-            log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
-            setContainerEventBookingInttraReference(containerEvent);
-            setContainerEventShippingInstructionsInttraReference(containerEvent);
-            return true;
+        Search referenceSearch = transactionQueryUtil.buildSearch(containerEvent);
+        JestResult result = getElasticsearchResults(referenceSearch);
+        Map<String, Object> resultsAsMap = getResultAsMap(result, SINGLE_SEARCH_RESULT_TYPE);
+        return updateContainerEventFromElasticSearchResults(containerEvent, resultsAsMap);
+    }
+
+    public void bulkMatchTransactions(List<ContainerEvent> containerEvents) throws IOException {
+        if (containerEvents == null || containerEvents.isEmpty() || containerEvents.parallelStream().anyMatch(this::isInvalid)) {
+            throw new IllegalArgumentException("Container Event list is invalid");
         }
+        containerEvents.parallelStream().forEach(containerEvent -> initializeEnrichmentFields(containerEvent.getEnrichedProperties()));
+        MultiSearch buildMultiSearch = transactionQueryUtil.buildMultiSearch(containerEvents);
+        JestResult result = getElasticsearchResults(buildMultiSearch);
+        Map<String, List<Map<String, Object>>> resultsAsMap = getResultAsMap(result, MULTI_SEARCH_RESULT_TYPE);
+        if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
+            List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
+            for (int i = 0; i < responses.size(); i++) {
+                ContainerEvent containerEvent = containerEvents.get(i);
+                updateContainerEventFromElasticSearchResults(containerEvent, responses.get(i));            }
+        }
+    }
+
+    private boolean isInvalid(ContainerEvent containerEvent) {
+        return containerEvent == null
+                || containerEvent.getContainerEventSubmission() == null
+                || containerEvent.getContainerEventSubmission().getReferences() == null
+                || containerEvent.getContainerEventSubmission().getReferences().isEmpty()
+                || containerEvent.getEnrichedProperties() == null;
     }
 
     private void initializeEnrichmentFields(ContainerEventEnrichedProperties enrichedProperties) {
@@ -79,6 +93,114 @@ public class TransactionSearchService {
 
         if (enrichedProperties.getMatchedReferences() == null) {
             enrichedProperties.setMatchedReferences(new HashSet<>());
+        }
+    }
+
+    private JestResult getElasticsearchResults(Action<?> request) {
+        JestResult result = null;
+        try {
+            result = jestClient.execute(request);
+            if (result != null) {
+                log.debug("Result = {}", result.getSourceAsString());
+                log.debug("Response code = {}, error message = {}", result.getResponseCode(), result.getErrorMessage());
+                if (result.getResponseCode() != 200) {
+                    throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
+                }
+            } else {
+                log.debug("Result is null");
+            }
+        } catch (Exception e) {
+            log.error("Failed to execute search", e);
+            result = null;
+        }
+        return result;
+    }
+
+    private <T> T getResultAsMap(JestResult result, TypeReference<T> typeReference) {
+        if (result != null &&
+                result.getSourceAsStringList() != null &&
+                !result.getSourceAsStringList().isEmpty()) {
+            return Json.fromJsonArrayString(result.getJsonString(), typeReference);
+        }
+        return null;
+    }
+
+    private boolean updateContainerEventFromElasticSearchResults(ContainerEvent containerEvent, Map<String, Object> resultsAsMap) {
+        if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
+            enrichContainerEvent(containerEvent.getEnrichedProperties(), resultsAsMap);
+            String matchedProducts = listMatchedProducts(containerEvent);
+            if (!Strings.isNullOrEmpty(matchedProducts)) {
+                log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedProducts);
+                setContainerEventBookingInttraReference(containerEvent);
+                setContainerEventShippingInstructionsInttraReference(containerEvent);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void enrichContainerEvent(ContainerEventEnrichedProperties enrichedProperties, Map<String, Object> results) {
+        Map<String, Object> hitResults = (Map<String, Object>) results.getOrDefault(IndexAttributes.HITS, Collections.emptyMap());
+        List<Map<String, Object>> hits = (List<Map<String, Object>>) hitResults.getOrDefault(IndexAttributes.HITS, Collections.emptyList());
+
+        hits.forEach(hit -> {
+            String type = (String) hit.get(IndexAttributes.TYPE_ATTRIBUTE);
+            Map<String, Object> source = (Map<String, Object>) hit.get(IndexAttributes.SOURCE);
+            if (source != null) {
+                addReference(type, source, ReferenceType.CarrierBookingReference, enrichedProperties.getMatchedReferences());
+                addReference(type, source, ReferenceType.BillOfLadingNumber, enrichedProperties.getMatchedReferences());
+                addReference(type, source, ReferenceType.PurchaseOrderNumber, enrichedProperties.getMatchedReferences());
+                addReference(type, source, ReferenceType.ContractPartyReferenceNumber, enrichedProperties.getMatchedReferences());
+                addReference(type, source, ReferenceType.ConsigneeReferenceNumber, enrichedProperties.getMatchedReferences());
+                addReference(type, source, ReferenceType.ShipperReferenceNumber, enrichedProperties.getMatchedReferences());
+                addReference(type, source, ReferenceType.FreightForwarderRefNumber, enrichedProperties.getMatchedReferences());
+                addReference(type, source, ReferenceType.ShipmentID, enrichedProperties.getMatchedReferences());
+                addInttraReference(type, source, enrichedProperties);
+                addCompanyId(type, source, enrichedProperties.getRecipientCompanyIds());
+            }
+        });
+    }
+
+    private void addReference(String type, Map<String, Object> source, ReferenceType referenceType, Set<Reference> references) {
+        String referenceAttribute = transactionQueryUtil.getAttributeNameByReferenceType(type, referenceType);
+        Object referenceValue;
+        if (referenceAttribute != null && ((referenceValue = source.get(referenceAttribute)) != null)) {
+            if (referenceValue instanceof String) {
+                references.add(new Reference(referenceType, (String) referenceValue, false));
+            } else if (referenceValue instanceof List) {
+                ((List<String>) referenceValue)
+                        .forEach(value -> references.add(new Reference(referenceType, value, false)));
+            } else {
+                log.warn("Unknown value type {}. Did not add references", referenceValue.getClass().getName());
+            }
+        }
+    }
+
+    private void addInttraReference(String type, Map<String, Object> source, ContainerEventEnrichedProperties enrichedProperties) {
+        String referenceAttribute = transactionQueryUtil.getAttributeNameByReferenceType(type, ReferenceType.INTTRAReferenceNumber);
+        Object value;
+        if (referenceAttribute != null && ((value = source.get(referenceAttribute)) != null)) {
+            if (transactionQueryUtil.isBookingType(type)) {
+                MatchedBooking matchedBooking = MatchedBooking.builder()
+                        .bookingNumber((String) value)
+                        .nonInttraBooking((Boolean) source.getOrDefault("nonInttraBooking", Boolean.FALSE))
+                        .build();
+                enrichedProperties.getMatchedBookings().add(matchedBooking);
+            } else if (transactionQueryUtil.isShippingInstructions(type)) {
+                enrichedProperties.getMatchedShippingInstructions().add((String) value);
+            } else if (transactionQueryUtil.isBillOfLading(type)) {
+                enrichedProperties.getMatchedBillOfLadings().add((String) value);
+            } else {
+                log.warn("Did not add INTTRA Reference {}, UNKNOWN INDEX {}", value, type);
+            }
+        }
+    }
+
+    private void addCompanyId(String type, Map<String, Object> source, Set<String> companyIds) {
+        String companyIdListAttribute = transactionQueryUtil.getAttributeName(type, IndexAttributes.COMPANY_ID_LIST_ATTRIBUTE_KEY);
+        List<String> value;
+        if (companyIdListAttribute != null && (value = (List<String>) source.get(companyIdListAttribute)) != null) {
+            companyIds.addAll(value);
         }
     }
 
@@ -109,28 +231,7 @@ public class TransactionSearchService {
         }
     }
 
-    private String getMatchedTransactions(ContainerEvent containerEvent) throws IOException {
-        Search referenceSearch = transactionQueryUtil.buildSearch(containerEvent);
-        if (referenceSearch == null) {
-            log.warn("No references were found. Did not build search query");
-            return null;
-        }
-
-        log.debug("Search = {}", referenceSearch);
-        log.debug("Search Build Headers = {}", referenceSearch.getHeaders());
-        log.debug("Search Build URI = {}", referenceSearch.getURI());
-        JestResult result = getElasticsearchResults(referenceSearch);
-        while (result != null &&
-                result.getSourceAsStringList() != null &&
-                result.getSourceAsStringList().size() != 0) {
-            enrichContainerEvent(containerEvent.getEnrichedProperties(), result);
-            String scrollId = result.getJsonObject().get("_scroll_id").getAsString();
-
-            TransactionScrollSearch scroll = new TransactionScrollSearch.Builder(scrollId, SCROLL_TIMEOUT).build();
-            log.debug("Scroll search for ID {} - {} is {}", scrollId.length(), scrollId, scroll);
-            result = getElasticsearchResults(scroll);
-        }
-
+    private String listMatchedProducts(ContainerEvent containerEvent) {
         return String.join("",
                         (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
                                 containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0)
@@ -141,93 +242,7 @@ public class TransactionSearchService {
                         (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
                                 containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0)
                                 ? "Bill Of Lading," : "")
-                .replaceAll(",$","");
-
+                .replaceAll(",$", "");
     }
 
-    private JestResult getElasticsearchResults(Action<?> request) {
-        JestResult result = null;
-        try {
-            result =  jestClient.execute(request);
-            if (result != null) {
-                log.debug("Result = {}", result.getSourceAsString());
-                log.debug("Response code = {}, error message = {}", result.getResponseCode(), result.getErrorMessage());
-                if (result.getResponseCode() != 200) {
-                    throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
-                }
-            } else {
-                log.debug("Result is null");
-            }
-        } catch (Exception e) {
-            log.error("Failed to execute search", e);
-            result = null;
-        }
-        return result;
-    }
-
-    private void enrichContainerEvent(ContainerEventEnrichedProperties enrichedProperties, JestResult result) throws IOException {
-        Map<String, Object> results = Json.fromJsonArrayString(result.getJsonString(), new TypeReference<Map<String, Object>>() {});
-        Map<String, Object> hitResults = (Map<String, Object>)results.getOrDefault(IndexAttributes.HITS, Collections.emptyMap());
-        List<Map<String, Object>> hits = (List<Map<String, Object>>)hitResults.getOrDefault(IndexAttributes.HITS, Collections.emptyList());
-
-        hits.forEach(hit -> {
-            String type = (String)hit.get(IndexAttributes.TYPE_ATTRIBUTE);
-            Map<String, Object> source = (Map<String, Object>) hit.get(IndexAttributes.SOURCE);
-            if (source != null) {
-                addReference(type, source, ReferenceType.CarrierBookingReference, enrichedProperties.getMatchedReferences());
-                addReference(type, source, ReferenceType.BillOfLadingNumber, enrichedProperties.getMatchedReferences());
-                addReference(type, source, ReferenceType.PurchaseOrderNumber, enrichedProperties.getMatchedReferences());
-                addReference(type, source, ReferenceType.ContractPartyReferenceNumber, enrichedProperties.getMatchedReferences());
-                addReference(type, source, ReferenceType.ConsigneeReferenceNumber, enrichedProperties.getMatchedReferences());
-                addReference(type, source, ReferenceType.ShipperReferenceNumber, enrichedProperties.getMatchedReferences());
-                addReference(type, source, ReferenceType.FreightForwarderRefNumber, enrichedProperties.getMatchedReferences());
-                addReference(type, source, ReferenceType.ShipmentID, enrichedProperties.getMatchedReferences());
-                addInttraReference(type, source, enrichedProperties);
-                addCompanyId(type, source, enrichedProperties.getRecipientCompanyIds());
-            }
-        });
-    }
-
-    private void addReference(String type, Map<String, Object> source, ReferenceType referenceType, Set<Reference> references) {
-        String referenceAttribute = transactionQueryUtil.getAttributeNameByReferenceType(type, referenceType);
-        Object referenceValue;
-        if ( referenceAttribute != null && ( (referenceValue = source.get(referenceAttribute)) != null)) {
-            if (referenceValue instanceof String) {
-                references.add(new Reference(referenceType, (String) referenceValue, false));
-            } else if (referenceValue instanceof List) {
-                ((List<String>)referenceValue)
-                        .forEach(value -> references.add(new Reference(referenceType, value, false)));
-            } else {
-                log.warn("Unknown value type {}. Did not add references", referenceValue.getClass().getName());
-            }
-        }
-    }
-
-    private void addInttraReference(String type, Map<String, Object> source, ContainerEventEnrichedProperties enrichedProperties) {
-        String referenceAttribute = transactionQueryUtil.getAttributeNameByReferenceType(type, ReferenceType.INTTRAReferenceNumber);
-        Object value;
-        if ( referenceAttribute != null && ( (value = source.get(referenceAttribute)) != null)) {
-            if (transactionQueryUtil.isBookingType(type)) {
-                MatchedBooking matchedBooking = MatchedBooking.builder()
-                        .bookingNumber((String) value)
-                        .nonInttraBooking((Boolean)source.getOrDefault("nonInttraBooking", Boolean.FALSE))
-                        .build();
-                enrichedProperties.getMatchedBookings().add(matchedBooking);
-            } else if (transactionQueryUtil.isShippingInstructions(type)) {
-                enrichedProperties.getMatchedShippingInstructions().add((String) value);
-            } else if (transactionQueryUtil.isBillOfLading(type)) {
-                enrichedProperties.getMatchedBillOfLadings().add((String) value);
-            } else {
-                log.warn("Did not add INTTRA Reference {}, UNKNOWN INDEX {}", value, type);
-            }
-        }
-    }
-
-    private void addCompanyId(String type, Map<String, Object> source, Set<String> companyIds) {
-        String companyIdListAttribute = transactionQueryUtil.getAttributeName(type, IndexAttributes.COMPANY_ID_LIST_ATTRIBUTE_KEY);
-        List<String> value;
-        if (companyIdListAttribute != null && (value = (List<String>)source.get(companyIdListAttribute)) != null) {
-            companyIds.addAll( value );
-        }
-    }
 }

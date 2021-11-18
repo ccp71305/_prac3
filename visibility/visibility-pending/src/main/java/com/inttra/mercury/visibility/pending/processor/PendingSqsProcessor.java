@@ -28,10 +28,15 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -127,16 +132,20 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
         log.debug("Create Date: {}, Overall Duration (s): {}", createDate, (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
     }
 
-    private void processPending( LocalDate createDate, String prefix) {
+    private void processPending(LocalDate createDate, String prefix) {
         LocalDateTime startTIme = LocalDateTime.now();
         List<ContainerEventPending> pendingContainerEventList = containerEventPendingDao.getPendingTransactionsByDate(createDate, prefix);
         LocalDateTime endQuery = LocalDateTime.now();
-        if (!pendingContainerEventList.isEmpty()) {
-            pendingContainerEventList
-                    .parallelStream()
-                    .forEach(this::findMatch);
-        }
-        log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}",
+        Collection<Map<ContainerEventPending, ContainerEvent>> pendingListOfMap = collectAndGroup(pendingContainerEventList);
+        pendingListOfMap.parallelStream().forEach(pendingMap -> {
+            try {
+                transactionSearchService.bulkMatchTransactions(new ArrayList<>(pendingMap.values()));
+                pendingMap.forEach(this::updatePending);
+            } catch(Exception e) {
+                log.error("Failed to match", e);
+            }
+        });
+        log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}\n\n",
                 createDate,
                 prefix,
                 pendingContainerEventList.size(),
@@ -144,21 +153,15 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 (Duration.between(startTIme, endQuery).toMillis()/1000.0));
     }
 
-    private void findMatch( ContainerEventPending containerEventPending) {
-        LocalDateTime startTIme = LocalDateTime.now();
-        ContainerEvent containerEvent = null;
-        Map<String, String> tokens = null;
-        MetaData metaData = null;
-        try {
-            containerEvent = containerEventDao.getSingleById(containerEventPending.getInboundContainerEventId());
-            if (containerEvent == null) {
-                throw new IllegalArgumentException("Could not find Container Event Id " + containerEventPending.getInboundContainerEventId());
-            }
-
-            boolean foundMatchedTransactions = transactionSearchService.findMatchingTransactions(containerEvent);
-
-            // find matching transactions
-            if (foundMatchedTransactions) {
+    private void updatePending(ContainerEventPending containerEventPending, ContainerEvent containerEvent) {
+        if (containerEventPending != null && containerEvent != null) {
+            boolean matchedTransaction =
+                    containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0 ||
+                            containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0 ||
+                            containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0;
+            MetaData metaData = null;
+            Map<String, String> tokens = null;
+            if (matchedTransaction) {
                 log.info("Container Event ID: {} matched", containerEventPending.getInboundContainerEventId());
                 metaData = createMetaData(true);
 
@@ -173,23 +176,9 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
                 // remove pending transaction
                 containerEventPendingDao.delete(containerEventPending);
-                log.debug("Deleted {}", containerEventPending.getInboundContainerEventId());
-            }
-        } catch (Exception e) {
-            log.error("{} - Failed matching process for {}", containerEventPending, e);
-            try {
-                if (metaData == null){
-                    metaData = createMetaData(false);
-                }
-                if (tokens == null) {
-                    tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
-                }
-                eventLogHandler.logEvent(metaData, containerEventPending.toString(), COMPONENT,false, tokens, e);
-            } catch (Exception logExp) {
-                log.error("{} - Could not write event ", containerEventPending, logExp);
+                log.info("Deleted {}", containerEventPending.getInboundContainerEventId());
             }
         }
-        log.debug("CE: {}, Duration (s): {}", containerEventPending.getInboundContainerEventId(), (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
     }
 
     private MetaData createMetaData(boolean exitStatus) {
@@ -207,5 +196,28 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 .build();
     }
 
+    private Collection<Map<ContainerEventPending, ContainerEvent>> collectAndGroup(List<ContainerEventPending> pendingTransactions) {
+        List<Map<ContainerEventPending, ContainerEvent>> listOfMaps = new ArrayList<>();
+        if (pendingTransactions == null || pendingTransactions.isEmpty()) {
+            return Collections.emptyList();
+        }
+        AtomicInteger counter = new AtomicInteger(0);
+        return pendingTransactions
+                .stream()
+                .map(pending -> {
+                    try {
+                        ContainerEvent containerEvent = containerEventDao.getSingleById(pending.getInboundContainerEventId());
+                        return Map.entry(pending, containerEvent);
+                    } catch (Exception e) {
+                        log.error("Failed to get Container Event from Pending Transaction - {}", pending.getInboundContainerEventId());
+                    }
+                    return null;
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(
+                        entry -> (counter.incrementAndGet() - 1) / config.getElasticsearchRequestLimit(),
+                        Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)))
+                .values();
+    }
 }
 

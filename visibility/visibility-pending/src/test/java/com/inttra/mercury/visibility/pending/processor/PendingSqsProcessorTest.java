@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.pending.processor;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.ActionType;
@@ -8,7 +9,9 @@ import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
+import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
@@ -34,6 +37,7 @@ import org.slf4j.Logger;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -127,19 +131,16 @@ public class PendingSqsProcessorTest {
 
     @Test
     public void noMatch(@Capturing Logger logger) throws Exception {
-        ContainerEvent containerEvent = ContainerEvent.builder()
-                .hashKey(CE_IN_ID)
-                .build();
-        boolean match = false;
+        ContainerEvent containerEvent = TestUtil.newContainerEvent(CE_IN_ID, false);
         List<ContainerEventPending> pendingList = List.of(new ContainerEventPending(LocalDate.of(2021,1,1), CE_IN_ID, new Date()));
 
         new Expectations() {{
             containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
             returns(pendingList, Collections.emptyList());
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent) any);
-            result = match;
+            transactionSearchService.bulkMatchTransactions((List<ContainerEvent>)any);
+            result = null;
         }};
         pendingSqsProcessor.process(sqsMessage);
         new Verifications() {{
@@ -149,10 +150,10 @@ public class PendingSqsProcessorTest {
 
     @Test
     public void match(@Capturing Logger logger) throws Exception {
-        ContainerEvent containerEvent = ContainerEvent.builder()
-                .hashKey(CE_IN_ID)
-                .build();
-        boolean match = true;
+        ContainerEvent containerEvent = TestUtil.newContainerEvent(CE_IN_ID, true);
+        ContainerEventPending containerEventPending = new ContainerEventPending(LocalDate.of(2021,1,1), CE_IN_ID, new Date());
+        List<ContainerEventPending> pendingList = List.of(containerEventPending);
+
         Subscription subscription = Subscription.builder()
                 .activeFlag(true)
                 .actions(List.of(
@@ -163,27 +164,50 @@ public class PendingSqsProcessorTest {
                 ))
                 .hashKey("sub-1")
                 .build();
+        Set<Subscription> subscriptions = new HashSet<>();
+        subscriptions.add(subscription);
+
         IntegrationProfileFormatAttribute batchSizeAttribute = new IntegrationProfileFormatAttribute();
         batchSizeAttribute.setCode(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
         batchSizeAttribute.setValue("1");
 
-        ContainerEventPending containerEventPending = new ContainerEventPending(LocalDate.of(2021,1,1), CE_IN_ID, new Date());
-        List<ContainerEventPending> pendingList = List.of(containerEventPending);
         IntegrationProfileFormat ipf = new IntegrationProfileFormat();
         ipf.setIntegrationProfileId(1);
         ipf.setIntegrationProfileFormatAttributes(List.of(batchSizeAttribute));
         Map<IntegrationProfileFormat, Subscription> ipfSubscriptionMap = Map.of(
                 ipf, subscription
         );
+        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
+                .inboundContainerEventId("1")
+                .integrationProfileFormatId("1")
+                .sequenceNumber("1620073435")
+                .build();
         new Expectations() {{
             containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
             returns(pendingList, Collections.emptyList());
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent) any);
-            result = match;
+            transactionSearchService.bulkMatchTransactions((List<ContainerEvent>)any);
+            result = null;
+            containerEventDao.save((ContainerEvent)any);
+            result = containerEvent;
             integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
+            result = subscriptions;
+            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
+            containerEventOutboundDao.createContainerEventOutbound(anyString, (Subscription)any, anyString, (GISOutboundDetails)any);
+            result = containerEventOutbound;
+            containerEventOutboundDao.save(containerEventOutbound);
+            result = containerEventOutbound;
+            containerEventOutboundDao.createContainerEventOutbound(anyString,
+                    (Subscription) any,
+                    anyString,
+                    (GISOutboundDetails) any);
+            result = containerEventOutbound;
+            sqsClient.sendMessage(anyString, anyString);
+            result = null;
+            eventLogHandler.logEvent((MetaData)any, anyString, anyString, true, (Map<String,String>)any, null);
+            result = null;
         }};
         pendingSqsProcessor.process(sqsMessage);
         new Verifications() {{
