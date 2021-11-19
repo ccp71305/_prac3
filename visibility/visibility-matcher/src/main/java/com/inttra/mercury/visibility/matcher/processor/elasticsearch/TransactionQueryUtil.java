@@ -1,12 +1,12 @@
 package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.model.ElasticsearchTypeName;
+import io.searchbox.core.MultiSearch;
 import io.searchbox.core.Search;
 import io.searchbox.params.Parameters;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +16,8 @@ import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.index.query.TermQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -78,7 +80,6 @@ public class TransactionQueryUtil {
         String queryString = searchSourceBuilder
                 .query(query)
                 .toString();
-        log.debug("queryString = {}", queryString);
         return queryString;
     }
 
@@ -108,18 +109,14 @@ public class TransactionQueryUtil {
     }
 
     /**
-     * Update Elasticsearch Query Template with values from Container Event
-     * Builds an Elasticsearch search for the Container Event
+     * Builds a Search.Builder from Template Query, populated with Container Event details
      * @param containerEvent - Container Event containing the carrier booking number or bl reference to be searched
-     * @return Search - Elasticsearch Search, returns null if there are no references
+     * @return Search.Builder
      */
-    public Search buildSearch(ContainerEvent containerEvent) {
+    private Search.Builder newSearchBuilder(ContainerEvent containerEvent) {
         String carrierId = containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getInttraCompanyId();
         String carrierBookingNumbers = getReferencesAsString(containerEvent.getContainerEventSubmission().getReferences(), ReferenceType.CarrierBookingReference);
         String billOfLadingReferences = getReferencesAsString(containerEvent.getContainerEventSubmission().getReferences(), ReferenceType.BillOfLadingNumber);
-        if (Strings.isNullOrEmpty(carrierBookingNumbers) && Strings.isNullOrEmpty(billOfLadingReferences)) {
-            return null;
-        }
 
         String query = combinedTemplateQuery
                 .replaceAll(CARRIER_ID_PARAMETER, carrierId)
@@ -127,15 +124,52 @@ public class TransactionQueryUtil {
                 .replaceAll(BILL_OF_LADING_REF_PARAMETER, billOfLadingReferences);
         log.debug("Query String = {}", query);
 
-        Search.Builder search = new Search.Builder(query)
+        Search.Builder searchBuilder = new Search.Builder(query)
                 .addIndex("_all")
-                .setParameter(Parameters.SCROLL, SCROLL_TIMEOUT)
                 .setParameter(Parameters.FROM, 0)
                 .setParameter(Parameters.SIZE, RESULT_SIZE);
+        allSourceFields.forEach(searchBuilder::addSourceIncludePattern);
+        return searchBuilder;
+    }
 
-        allSourceFields.forEach(search::addSourceIncludePattern);
+    /**
+     * Builds a Search request from Template Query, populated with Container Event details
+     * @param containerEvent - Container Event containing the carrier booking number or bl reference to be searched
+     * @return Search - Elasticsearch Search, returns null if there are no references
+     */
+    public Search buildSearch(ContainerEvent containerEvent) {
+        if (isInvalid(containerEvent)) {
+            throw new IllegalArgumentException("Container event is invalid");
+        }
 
-        return search.build();
+        Search.Builder searchBuilder = newSearchBuilder(containerEvent);
+        searchBuilder.setParameter(Parameters.SCROLL, SCROLL_TIMEOUT);
+        return searchBuilder.build();
+    }
+
+    private boolean isInvalid(ContainerEvent containerEvent) {
+        return containerEvent == null ||
+               containerEvent.getEnrichedProperties() == null ||
+               containerEvent.getEnrichedProperties().getCarrierNetworkParticipant() == null ||
+               containerEvent.getContainerEventSubmission() == null ||
+               containerEvent.getContainerEventSubmission().getReferences() == null ||
+               !(containerEvent.getContainerEventSubmission().getReferences().stream().anyMatch(ref-> ref.getReferenceType() == ReferenceType.CarrierBookingReference) ||
+               containerEvent.getContainerEventSubmission().getReferences().stream().anyMatch(ref-> ref.getReferenceType() == ReferenceType.BillOfLadingNumber));
+    }
+    /**
+     * Builds a Search request containing multiple Search Queries (one for each Container Event)
+     * @param containerEvents - List of Container Event transactions, which have carrier and bl references to be found in ES
+     * @return MultiSearch - Multisearch request
+     */
+    public MultiSearch buildMultiSearch(List<ContainerEvent> containerEvents) {
+        if (containerEvents == null || containerEvents.isEmpty() || containerEvents.stream().anyMatch(this::isInvalid)) {
+            throw new IllegalArgumentException("Invalid list of containerEvents");
+        }
+        Collection<Search> searchCollection = containerEvents
+                .stream()
+                .map(containerEvent -> newSearchBuilder(containerEvent).build())
+                .collect(Collectors.toList());
+        return new MultiSearch.Builder(searchCollection).build();
     }
 
     /**

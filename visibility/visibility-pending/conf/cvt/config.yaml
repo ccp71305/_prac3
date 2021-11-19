@@ -152,6 +152,7 @@ securityResources:
 
 pendingProcessorConfig:
   enabled: false
+  elasticsearchRequestLimit: 50
   sqsThreadPoolConfig:
     threads: 2
     maximumTasks: 2

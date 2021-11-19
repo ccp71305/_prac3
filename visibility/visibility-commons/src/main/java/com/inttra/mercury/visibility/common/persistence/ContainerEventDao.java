@@ -60,7 +60,7 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 	@Override
 	public  ContainerEvent save(ContainerEvent containerEvent) {
 		if (Strings.isNullOrEmpty(containerEvent.getHashKey())) {
-			containerEvent.setHashKey(ContainerEvent.PRIMARY_KEY_PREFIX + UUID.randomUUID());
+			containerEvent.setHashKey(ContainerEvent.PRIMARY_KEY_PREFIX + UUID.randomUUID().toString().toLowerCase());
 		} else if (!containerEvent.getHashKey().startsWith(ContainerEvent.PRIMARY_KEY_PREFIX)) {
 			containerEvent.setHashKey(ContainerEvent.PRIMARY_KEY_PREFIX + containerEvent.getHashKey());
 		}

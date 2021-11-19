@@ -38,8 +38,9 @@ public class ContainerEventPendingDao extends DynamoDBCrudRepository<ContainerEv
 
     /**
      * Get all pending transactions for a given date
+     *
      * @param createDate Date when pending transaction was inserted
-     * @param prefix Beginning of sort key
+     * @param prefix     Beginning of sort key
      * @return List of pending transactions created on a given date
      */
     public List<ContainerEventPending> getPendingTransactionsByDate(LocalDate createDate, String prefix) {
@@ -47,11 +48,11 @@ public class ContainerEventPendingDao extends DynamoDBCrudRepository<ContainerEv
         ProvisionedThroughputExceededException lastException = null;
         for (int i = 0; i < 3; i++) {
             try {
-                return query(null, date, prefix,"createDate = :hashKeyValue and begins_with(inboundContainerEventId, :sortKeyValue) ", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+                return query(null, date, prefix, "createDate = :hashKeyValue and begins_with(inboundContainerEventId, :sortKeyValue) ", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
             } catch (ProvisionedThroughputExceededException provisionedThroughputExceededException) {
                 lastException = provisionedThroughputExceededException;
                 try {
-                    long timeout = ThreadLocalRandom.current().nextLong(MIN_TIMEOUT_MILLI * i, MIN_TIMEOUT_MILLI * (i+1)) + MIN_TIMEOUT_MILLI;
+                    long timeout = ThreadLocalRandom.current().nextLong(MIN_TIMEOUT_MILLI * i, MIN_TIMEOUT_MILLI * (i + 1)) + MIN_TIMEOUT_MILLI;
                     Thread.sleep(timeout);
                 } catch (InterruptedException interruptedException) {
                     log.warn("Interrupted. Returning empty list");
@@ -62,7 +63,7 @@ public class ContainerEventPendingDao extends DynamoDBCrudRepository<ContainerEv
         throw lastException;
     }
 
-    public  ContainerEventPending save(String inboundContainerEventId) {
+    public ContainerEventPending save(String inboundContainerEventId) {
         ContainerEventPending containerEventPending = ContainerEventPending.builder()
                 .createDate(LocalDate.now(Clock.systemUTC()))
                 .inboundContainerEventId(inboundContainerEventId)
