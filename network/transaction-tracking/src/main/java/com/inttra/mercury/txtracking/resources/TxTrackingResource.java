@@ -37,9 +37,8 @@ import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 import java.io.InputStream;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -200,12 +199,12 @@ public class TxTrackingResource {
     @GET
     @Timed
     @Path("/export")
+    @Produces("text/csv")
     public void exportToCsv(@Context HttpServletResponse response, @Context UriInfo uriInfo) {
-        DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
-        String currentDateTime = dateFormatter.format(new Date());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+        String currentDateTime = formatter.format(LocalDateTime.now());
         String headerKey = "Content-Disposition";
         String headerValue = "attachment; filename=transactions_" + currentDateTime + ".csv";
-        response.setContentType("text/csv");
         response.setHeader(headerKey, headerValue);
 
         MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
@@ -219,7 +218,7 @@ public class TxTrackingResource {
             workflowResponse = service.getWorkflows(getWorkflowsRequest);
             workflowList = service.mapWorkflowDetails(workflowResponse);
 
-            if (!workflowList.isEmpty()) {
+            if (workflowList != null && !workflowList.isEmpty()) {
                 for (WorkflowForBooking workflow : workflowList) {
                     csvWriter.write(workflow, WorkflowForBooking.nameMapping);
                 }

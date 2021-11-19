@@ -114,7 +114,7 @@ public class TxTrackingService {
     public List<WorkflowForBooking> mapWorkflowDetails(GetWorkflowsResult workflowResponse) {
         List<WorkflowForBooking> workflowList = new ArrayList<>();
 
-        if (!workflowResponse.getWorkflows().isEmpty()) {
+        if (workflowResponse.getWorkflows() != null && !workflowResponse.getWorkflows().isEmpty()) {
             List<Map<String, String>> workflowMapList = workflowResponse.getWorkflows();
             workflowMapList.forEach(workflow -> {
                 WorkflowForBooking workflowObject = new WorkflowForBooking();
