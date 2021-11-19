@@ -204,7 +204,7 @@ public class TxTrackingResource {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
         String currentDateTime = formatter.format(LocalDateTime.now());
         String headerKey = "Content-Disposition";
-        String headerValue = "attachment; filename=transactions_" + currentDateTime + ".csv";
+        String headerValue = "attachment; filename=transactions_" + uriInfo.getQueryParameters().get("context") + "_" + currentDateTime + ".csv";
         response.setHeader(headerKey, headerValue);
 
         MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
@@ -212,8 +212,7 @@ public class TxTrackingResource {
         GetWorkflowsResult workflowResponse;
         List<WorkflowForBooking> workflowList;
 
-        try {
-            ICsvBeanWriter csvWriter = new CsvBeanWriter(response.getWriter(), CsvPreference.STANDARD_PREFERENCE);
+        try(ICsvBeanWriter csvWriter = new CsvBeanWriter(response.getWriter(), CsvPreference.STANDARD_PREFERENCE)) {
             csvWriter.writeHeader(WorkflowForBooking.csvHeader);
             workflowResponse = service.getWorkflows(getWorkflowsRequest);
             workflowList = service.mapWorkflowDetails(workflowResponse);
@@ -224,7 +223,6 @@ public class TxTrackingResource {
                 }
             }
             csvWriter.flush();
-            csvWriter.close();
         } catch (Exception e) {
           throw new TxTrackingException(e);
         }
