@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.networkservices.participant;
 
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
@@ -9,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -28,7 +31,7 @@ public class SubmitterPartyValidator {
     }
     
     public boolean submitterPartyInHierarchy(ValidationContext context) {        
-
+        if(!isActorSameAsBooker(context)) {
             NetworkParticipant submitterParty = networkParticipantService.getByInttraCompanyId(context.getActor().getCompanyId().toString())
                 .orElseThrow(() -> new IllegalArgumentException("Network Participant not found for actor" + context.getActor().getCompanyId()));
     
@@ -42,6 +45,33 @@ public class SubmitterPartyValidator {
                 companies = resolveChild(submitterParty);
                 return matchParties(context, companies);
             }
+        }else{
+            // submitter party is same as booker. so align with BookingAuthorizer checkCounterpartyAccess 
+            return context.getBooking() != null ? context.getBooking().calcState() == BookingState.REQUEST : true;                 
+        }
+    }
+    
+    private boolean isActorSameAsBooker(ValidationContext context){
+        
+        if(context.getActor().getCompanyId() == null) throw new IllegalStateException("Actor Principal's company not found"); // not likely, safeguard
+        String actorCompany = context.getActor().getCompanyId().toString();
+        
+        Collection<TransactionParty> resolvedParties = context.getResolvedParties().values();
+        TransactionParty booker = calcBookerParty(resolvedParties); 
+        
+        String bookerId = context.getBooking() == null ? (booker != null ? booker.getPartyId() : null) : context.getBooker().getPartyId();
+        
+        if (bookerId == null) throw new IllegalStateException("Booker id not found in request"); // not likely to happen. just a sageguard
+        return actorCompany.equalsIgnoreCase(bookerId);
+    }
+    
+    private TransactionParty calcBookerParty(Collection<TransactionParty> parties){
+        return parties
+            .stream()
+            .filter(Objects::nonNull)
+            .filter(party -> party.calcPartyRole().equals(PartyRole.Booker))
+            .findFirst()
+            .orElse(null);
     }
     
     private Set<String> resolveParent(NetworkParticipant participant){
