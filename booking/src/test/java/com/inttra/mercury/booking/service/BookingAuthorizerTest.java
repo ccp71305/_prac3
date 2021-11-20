@@ -360,25 +360,4 @@ public class BookingAuthorizerTest {
 
         Assert.assertFalse(testIsActorAssociatedWithCounterParty(actor, CollectionSupport.list(actorOrg)));
     }
-    
-    @Test
-    public void testMultiLocationEntity(){
-        if(!m1() && !m2()){
-            System.out.println("both false");
-        }else{
-            System.out.println("counterparty access false, submitter party in parent-child rel");
-            //System.out.println("counterparty access true, submitter party NOT in parent-child rel, m1()="+m1() +" and m2()="+m2());
-        }
-        
-    }
-    
-    private boolean m1(){
-        System.out.println("m1() called");
-        return false;
-    }
-    
-    private boolean m2(){
-        System.out.println("m2() called");
-        return true;
-    }
 }
