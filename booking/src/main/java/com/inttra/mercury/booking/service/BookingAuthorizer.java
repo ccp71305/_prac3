@@ -156,6 +156,8 @@ public class BookingAuthorizer {
 
                 // #221010: A cancellation may only be submitted by one of the Booker Party, The Shipper Party
                 // or the Forwarder Party as established in the Booking Request
+                // Also allow if the API submitter party is in a parent-child relationship with any of the Booker party, shipper 
+                // party or forwarder party as established in the booking request.
                 if (!isActorAssociatedWithCounterParty(context) && !submitterPartyValidator.submitterPartyInHierarchy(context)) {
                     throw new AuthorizationException(
                     		CODE_221010,
