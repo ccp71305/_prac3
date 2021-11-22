@@ -51,7 +51,7 @@ public class CarriageTransformer {
             if (leg.getVesselName() != null) {
                 builder.setVesselName(leg.getVesselName());
             }
-            if (leg.getVesselFlagCountry() != null) {
+            if (leg.getVesselFlagCountry() != null && leg.getVesselFlagCountry().getCountryCodeValue() != null ) {
                 builder.setVesselFlagCountry(com.e2open.watermill.proto.logistics.Country.newBuilder()
                         .setCodeValue(leg.getVesselFlagCountry().getCountryCodeValue())
                         .build());

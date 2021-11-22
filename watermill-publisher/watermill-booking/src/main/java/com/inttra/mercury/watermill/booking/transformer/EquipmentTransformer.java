@@ -278,9 +278,11 @@ public class EquipmentTransformer {
                     for (HaulageDate date : dates) {
                         com.e2open.watermill.proto.logistics.Equipment.EquipmentHaulage.HaulagePoint.HaulageDate.Builder
                                 haulageDateBuilder = com.e2open.watermill.proto.logistics.Equipment.EquipmentHaulage.HaulagePoint.HaulageDate.newBuilder();
-                        haulageDateBuilder.setDate(buildDateTime(date.getLocalDateTime()));
-                        haulageDateBuilder.setDateType(HaulageDateTypeMap.resolve(date.getDateType()));
-                        haulagePointBuilder.addDates(haulageDateBuilder.build());
+                       if(date.getLocalDateTime() != null) {
+                           haulageDateBuilder.setDate(buildDateTime(date.getLocalDateTime()));
+                           haulageDateBuilder.setDateType(HaulageDateTypeMap.resolve(date.getDateType()));
+                           haulagePointBuilder.addDates(haulageDateBuilder.build());
+                       }
                     }
                 }
                 equipmentHaulageBuilder.addHaulagePoints(haulagePointBuilder.build());
