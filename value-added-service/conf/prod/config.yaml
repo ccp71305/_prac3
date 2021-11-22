@@ -107,7 +107,7 @@ externalVasServices:
       x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
     userId: ${awsps:/inttra2/prod/vas/hapaglloyd/userId}
     password: ${awsps:/inttra2/prod/vas/hapaglloyd/password}
-  - name: hapaglloydRtvsvContract
+  - name: hapaglloydContract
     uri: https://api.hlag.com/v1/quotation-booking-engine/contract-parties/
     method: GET
     headers:
@@ -115,8 +115,8 @@ externalVasServices:
       x-ibm-client-id: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientid}
       x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
       APIM-Debug: ${awsps:/inttra2/prod/vas/hapaglloyd/apimdebug}
-  - name: hapaglloydRtvsvRoutings
-    uri: https://api.hlag.com/test-qa/v1/quotation-booking-engine/routings
+  - name: hapaglloydRoutings
+    uri: https://api.hlag.com/v1/quotation-booking-engine/routings
     method: POST
     headers:
       Authorization: Bearer
