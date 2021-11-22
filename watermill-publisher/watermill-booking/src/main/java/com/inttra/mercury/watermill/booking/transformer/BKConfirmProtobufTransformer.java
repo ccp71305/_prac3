@@ -237,10 +237,12 @@ public class BKConfirmProtobufTransformer {
                 builder.setSplitSpecifics(split.getComments());
             }
 
-            for (SplitReason splitReason : split.getSplitReason()) {
-                BookingConfirmationTransaction.SplitReason.Builder splitReasonBuilder = BookingConfirmationTransaction.SplitReason.newBuilder();
-                splitReasonBuilder.setSplitReasonType(SplitReasonTypeMap.resolve(splitReason)).build();
-                builder.addSplitReason(splitReasonBuilder.build());
+            if(split.getSplitReason() != null) {
+                for (SplitReason splitReason : split.getSplitReason()) {
+                    BookingConfirmationTransaction.SplitReason.Builder splitReasonBuilder = BookingConfirmationTransaction.SplitReason.newBuilder();
+                    splitReasonBuilder.setSplitReasonType(SplitReasonTypeMap.resolve(splitReason)).build();
+                    builder.addSplitReason(splitReasonBuilder.build());
+                }
             }
             confirmBuilder.setSplitDetails(builder.build());
         }
