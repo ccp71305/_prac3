@@ -114,17 +114,17 @@ externalVasServices:
     method: GET
     headers:
       Authorization: Bearer
-      x-ibm-client-id: ${awsps:/inttra/int/vas/hapaglloyd/authclientid}
-      x-ibm-client-secret: ${awsps:/inttra/int/vas/hapaglloyd/authclientsecret}
-      APIM-Debug: ${awsps:/inttra/int/vas/hapaglloyd/apimdebug}
+      x-ibm-client-id: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientid}
+      x-ibm-client-secret: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientsecret}
+      APIM-Debug: ${awsps:/inttra2/qa/vas/hapaglloyd/apimdebug}
   - name: hapaglloydRtvsvRoutings
     uri: https://api-test.hlag.com/test-qa/v1/quotation-booking-engine/routings
     method: POST
     headers:
       Authorization: Bearer
-      x-ibm-client-id: ${awsps:/inttra/int/vas/hapaglloyd/authclientid}
-      x-ibm-client-secret: ${awsps:/inttra/int/vas/hapaglloyd/authclientsecret}
-      APIM-Debug: ${awsps:/inttra/int/vas/hapaglloyd/apimdebug} 
+      x-ibm-client-id: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientid}
+      x-ibm-client-secret: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientsecret}
+      APIM-Debug: ${awsps:/inttra2/qa/vas/hapaglloyd/apimdebug}
 dynamoDbConfig:
   environment: inttra2_qa
 
