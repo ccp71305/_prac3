@@ -116,7 +116,7 @@ externalVasServices:
       x-ibm-client-secret: ${awsps:/inttra/int/vas/hapaglloyd/authclientsecret}
       APIM-Debug: ${awsps:/inttra/int/vas/hapaglloyd/apimdebug}
   - name: hapaglloydRtvsvRoutings
-    uri: https://api-test.hlag.com/test-qa/v1/quotation-booking-engine/routings/
+    uri: https://api-test.hlag.com/test-qa/v1/quotation-booking-engine/routings
     method: POST
     headers:
       Authorization: Bearer
