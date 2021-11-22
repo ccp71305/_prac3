@@ -43,6 +43,13 @@ public class SubmitterPartyValidator {
             } else {
                 // submitter party has a global parent. it is a child in hierarchy  
                 companies = resolveChild(submitterParty);
+                // a child participant company can submit booking for a parent. 
+                // so if the submitter party is a child in hierarchy, include its parent participant's inttracompany id
+                NetworkParticipant globalParent = networkParticipantService.getByNetworkParticipantId(submitterParty.getGlobalParentId())
+                    .orElseThrow(() -> new IllegalArgumentException("Network Participant not found for Global Parent having NP id = "+submitterParty.getGlobalParentId() +
+                        " of Submitter Party having CompanyId =" +submitterParty.getInttraCompanyId()));
+                
+                companies.add(globalParent.getInttraCompanyId());
                 return matchParties(context, companies);
             }
         }else{
@@ -98,8 +105,8 @@ public class SubmitterPartyValidator {
                 .stream()
                 .map(Party::getPartyId)
                 .collect(Collectors.toSet());
-            counterPartyOrgIds.retainAll(companyIds);
-            return !counterPartyOrgIds.isEmpty();
+            companyIds.retainAll(counterPartyOrgIds);
+            return !companyIds.isEmpty();
         } else {
             Set<String> resolvedPartyOrgIds = context.getResolvedParties().values()
                 .stream()
@@ -109,8 +116,8 @@ public class SubmitterPartyValidator {
                     || e.getPartyRole().equalsIgnoreCase(PartyRole.Forwarder.name()))
                 .map(Party::getPartyId)
                 .collect(Collectors.toSet());
-            resolvedPartyOrgIds.retainAll(companyIds);
-            return !resolvedPartyOrgIds.retainAll(companyIds);
+            companyIds.retainAll(resolvedPartyOrgIds);
+            return !companyIds.isEmpty();
         }
     }
 } // EOF
