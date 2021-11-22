@@ -32,5 +32,6 @@
         <module>visibility-outbound</module>
         <module>visibility-pending</module>
         <module>visibility-s3-archiver</module>
+        <module>visibility-pending-start</module>
     </modules>
 </project>
