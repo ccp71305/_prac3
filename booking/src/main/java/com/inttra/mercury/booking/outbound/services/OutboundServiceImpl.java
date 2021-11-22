@@ -496,7 +496,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
 
         // Get values from Booking.
-        Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking);
+        Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking, detail);
 
         Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
 
