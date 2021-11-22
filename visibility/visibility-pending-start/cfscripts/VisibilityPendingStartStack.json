@@ -48,7 +48,7 @@
     }
   },
   "Resources": {
-    "VisibilityPendingStarLambda": {
+    "VisibilityPendingStartLambda": {
       "Type": "AWS::Lambda::Function",
       "Properties": {
         "FunctionName": {
@@ -80,7 +80,7 @@
       "Type": "AWS::Logs::LogGroup",
       "Properties": {
         "LogGroupName": {
-          "Fn::Sub": "/aws/lambda/${VisibilityPendingStarLambda}"
+          "Fn::Sub": "/aws/lambda/${VisibilityPendingStartLambda}"
         },
         "RetentionInDays": {
           "Ref": "LogGroupRetentionInDays"
@@ -94,15 +94,15 @@
         "ScheduleExpression": "cron(10 0 * * ? *)",
         "State": "ENABLED",
         "Targets": [{
-          "Arn": { "Fn::GetAtt": ["VisibilityPendingStarLambda", "Arn"] },
-          "Id": "VisibilityPendingStarTarget"
+          "Arn": { "Fn::GetAtt": ["VisibilityPendingStartLambda", "Arn"] },
+          "Id": "VisibilityPendingStartTarget"
         }]
       }
     },
     "PermissionForEventsToInvokeLambda": {
       "Type": "AWS::Lambda::Permission",
       "Properties": {
-        "FunctionName": { "Ref": "VisibilityPendingStarLambda" },
+        "FunctionName": { "Ref": "VisibilityPendingStartLambda" },
         "Action": "lambda:InvokeFunction",
         "Principal": "events.amazonaws.com",
         "SourceArn": { "Fn::GetAtt": ["VisibilityPendingStartRule", "Arn"] }
