@@ -92,17 +92,13 @@ public class SubscriptionConditionEvaluator {
     }
 
     public Map<String, Object> getValuesForConditionEvaluation(Booking booking) {
-        return getValuesForConditionEvaluation(booking, null);
-    }
-
-    public Map<String, Object> getValuesForConditionEvaluation(Booking booking, BookingDetail detail) {
         Map<String, Object> valuesMap = new HashMap<>();
         Geography placeOfReceipt = getPlaceOfReceipt(booking);
         Geography portOfLoad = getPortOfLoad(booking);
         Geography bookingOffice = getBookingOffice(booking);
         Geography bookersLocation = getBookersLocation(booking);
         Country bookersCountry = getBookersCountry(booking);
-        BookingState bookingState = detail == null ? booking.calcState() : detail.getState();
+        BookingState bookingState = booking.calcState();
 
         valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, bookingState != null ? bookingState.getContextCode() : "");
         
