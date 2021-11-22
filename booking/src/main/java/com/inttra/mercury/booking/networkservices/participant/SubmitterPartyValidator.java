@@ -98,8 +98,8 @@ public class SubmitterPartyValidator {
                 .stream()
                 .map(Party::getPartyId)
                 .collect(Collectors.toSet());
-            counterPartyOrgIds.retainAll(companyIds);
-            return !counterPartyOrgIds.isEmpty();
+            companyIds.retainAll(counterPartyOrgIds);
+            return !companyIds.isEmpty();
         } else {
             Set<String> resolvedPartyOrgIds = context.getResolvedParties().values()
                 .stream()
@@ -109,8 +109,8 @@ public class SubmitterPartyValidator {
                     || e.getPartyRole().equalsIgnoreCase(PartyRole.Forwarder.name()))
                 .map(Party::getPartyId)
                 .collect(Collectors.toSet());
-            resolvedPartyOrgIds.retainAll(companyIds);
-            return !resolvedPartyOrgIds.retainAll(companyIds);
+            companyIds.retainAll(resolvedPartyOrgIds);
+            return !companyIds.isEmpty();
         }
     }
 } // EOF
