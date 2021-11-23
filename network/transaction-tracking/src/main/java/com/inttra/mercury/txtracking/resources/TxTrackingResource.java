@@ -10,6 +10,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
+import com.inttra.mercury.txtracking.model.WorkflowForBooking;
 import com.inttra.mercury.txtracking.report.ReportScheduler;
 import com.inttra.mercury.txtracking.report.ReportService;
 import com.inttra.mercury.txtracking.service.ReprocessException;
@@ -17,7 +18,11 @@ import com.inttra.mercury.txtracking.service.ReprocessService;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataParam;
+import org.supercsv.io.CsvBeanWriter;
+import org.supercsv.io.ICsvBeanWriter;
+import org.supercsv.prefs.CsvPreference;
 
+import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
@@ -32,6 +37,8 @@ import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -186,5 +193,38 @@ public class TxTrackingResource {
             return list.get(0);
         }
         return null;
+    }
+
+
+    @GET
+    @Timed
+    @Path("/export")
+    @Produces("text/csv")
+    public void exportToCsv(@Context HttpServletResponse response, @Context UriInfo uriInfo) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+        String currentDateTime = formatter.format(LocalDateTime.now());
+        String headerKey = "Content-Disposition";
+        String headerValue = "attachment; filename=transactions_" + uriInfo.getQueryParameters().get("context") + "_" + currentDateTime + ".csv";
+        response.setHeader(headerKey, headerValue);
+
+        MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
+        GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
+        GetWorkflowsResult workflowResponse;
+        List<WorkflowForBooking> workflowList;
+
+        try(ICsvBeanWriter csvWriter = new CsvBeanWriter(response.getWriter(), CsvPreference.STANDARD_PREFERENCE)) {
+            csvWriter.writeHeader(WorkflowForBooking.csvHeader);
+            workflowResponse = service.getWorkflows(getWorkflowsRequest);
+            workflowList = service.mapWorkflowDetails(workflowResponse);
+
+            if (workflowList != null && !workflowList.isEmpty()) {
+                for (WorkflowForBooking workflow : workflowList) {
+                    csvWriter.write(workflow, WorkflowForBooking.nameMapping);
+                }
+            }
+            csvWriter.flush();
+        } catch (Exception e) {
+          throw new TxTrackingException(e);
+        }
     }
 }

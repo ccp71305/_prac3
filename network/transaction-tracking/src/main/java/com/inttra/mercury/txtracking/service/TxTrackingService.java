@@ -7,6 +7,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
+import com.inttra.mercury.txtracking.model.WorkflowForBooking;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -16,6 +17,7 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,5 +109,38 @@ public class TxTrackingService {
         } catch (IOException e) {
             throw new RuntimeException("Error while invoking Elastic Search", e);
         }
+    }
+
+    public List<WorkflowForBooking> mapWorkflowDetails(GetWorkflowsResult workflowResponse) {
+        List<WorkflowForBooking> workflowList = new ArrayList<>();
+
+        if (workflowResponse.getWorkflows() != null && !workflowResponse.getWorkflows().isEmpty()) {
+            List<Map<String, String>> workflowMapList = workflowResponse.getWorkflows();
+            workflowMapList.forEach(workflow -> {
+                WorkflowForBooking workflowObject = new WorkflowForBooking();
+
+                workflowObject.setWorkflowId(workflow.get("workflowId"));
+                workflowObject.setBookerId(workflow.get("bookerId"));
+                workflowObject.setBookerName(workflow.get("bookerName"));
+                workflowObject.setBookingId(workflow.get("bookingId"));
+                workflowObject.setCarrierId(workflow.get("carrierId"));
+                workflowObject.setCarrierName(workflow.get("carrierName"));
+                workflowObject.setCarrierReferenceNumber(workflow.get("carrierReferenceNumber"));
+                workflowObject.setChannel(workflow.get("channel"));
+                workflowObject.setContext(workflow.get("context"));
+                workflowObject.setDirection(workflow.get("direction"));
+                workflowObject.setFormat(workflow.get("format"));
+                workflowObject.setFtpDeliveryFileName(workflow.get("ftpDeliveryFileName"));
+                workflowObject.setInttraReferenceNumber(workflow.get("inttraReferenceNumber"));
+                workflowObject.setNotifyMeEmails(workflow.get("notifyMeEmails"));
+                workflowObject.setState(workflow.get("state"));
+                workflowObject.setSubscription(workflow.get("subscription"));
+                workflowObject.setSubscriptionEmails(workflow.get("subscriptionEmails"));
+                workflowObject.setUser(workflow.get("user"));
+
+                workflowList.add(workflowObject);
+            });
+        }
+        return workflowList;
     }
 }
