@@ -28,12 +28,3 @@ public enum ContactTypeMap {
         return DEFAULT.protobufValue;
     }
 }
-/*
-    InformationContact,
-            AlternateContact,
-            NotificationContact,
-            ConfirmedWith,
-            EquipmentContact,
-            EmergencyDangerousGoodsContact;
-
- */

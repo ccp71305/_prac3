@@ -15,10 +15,10 @@ public enum WeightTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.WeightType resolve(WeightType moveType) {
+    public static com.e2open.watermill.proto.logistics.WeightType resolve(WeightType weightType) {
         WeightTypeMap[] values = WeightTypeMap.values();
         for (WeightTypeMap val : values) {
-            if (val.value == moveType)
+            if (val.value == weightType)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

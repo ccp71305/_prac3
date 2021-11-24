@@ -20,10 +20,10 @@ public enum ChargeTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.ChargeType resolve(ChargeType airFlowType) {
+    public static com.e2open.watermill.proto.logistics.ChargeType resolve(ChargeType value) {
         ChargeTypeMap[] values = ChargeTypeMap.values();
         for (ChargeTypeMap val : values) {
-            if (val.value == airFlowType)
+            if (val.value == value)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;
