@@ -148,6 +148,9 @@ public class BookingAuthorizer {
                 // Also allow if the API submitter party is in a parent-child relationship with any of the Booker party, shipper 
                 // party or forwarder party as established in the booking request.
                 if (!isActorAssociatedWithCounterParty(context) && !submitterPartyValidator.submitterPartyInHierarchy(context)) {
+                    if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
+                        resolveActorCompanyName(context);
+                    }
                 	throw new AuthorizationException(
                 			CODE_221009,
                 			messages.resolveMessage(
@@ -164,6 +167,9 @@ public class BookingAuthorizer {
                 // Also allow if the API submitter party is in a parent-child relationship with any of the Booker party, shipper 
                 // party or forwarder party as established in the booking request.
                 if (!isActorAssociatedWithCounterParty(context) && !submitterPartyValidator.submitterPartyInHierarchy(context)) {
+                    if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
+                        resolveActorCompanyName(context);
+                    }
                     throw new AuthorizationException(
                     		CODE_221010,
                     		messages.resolveMessage(
