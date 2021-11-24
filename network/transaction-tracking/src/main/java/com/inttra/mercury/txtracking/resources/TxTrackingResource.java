@@ -206,7 +206,7 @@ public class TxTrackingResource {
         String headerKey = "Content-Disposition";
         String headerValue = "attachment; filename=transactions_" + uriInfo.getQueryParameters().get("context") + "_" + currentDateTime + ".csv";
         response.setHeader(headerKey, headerValue);
-
+        response.setHeader("Access-Control-Allow-Origin", "*");
         MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
         GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
         GetWorkflowsResult workflowResponse;
