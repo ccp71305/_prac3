@@ -3,9 +3,6 @@ package com.inttra.mercury.integrationprofileformat.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.globalcompany.model.GlobalCompany;
-import com.inttra.mercury.globalcompany.persistence.GlobalCompanyRepository;
-import com.inttra.mercury.globalcompany.service.GlobalCompanyInttraService;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
@@ -13,16 +10,16 @@ import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -93,4 +90,11 @@ public class SubscriptionIPFService {
         return subscriptionIPFList;
     }
 
+    public List<SubscriptionIPF> getAllIntegrationProfileFormatByModuleType(ModuleType moduleType) {
+        if (ModuleType.ContainerEvent == moduleType) {
+            return integrationProfileFormatDao.getAllIntegrationProfileFormatsByContextCode("publishContainerEvent");
+        } else {
+            return Collections.emptyList();
+        }
+    }
 }

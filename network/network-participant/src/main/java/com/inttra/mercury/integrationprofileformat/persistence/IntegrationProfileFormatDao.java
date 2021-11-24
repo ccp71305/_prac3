@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
 import lombok.extern.java.Log;
@@ -90,5 +91,9 @@ public class IntegrationProfileFormatDao {
         }
         mapper.updateIntegrationProfileFormatStatus(id, status, loggedInUser.getName());
         return mapper.selectById(id);
+    }
+
+    public List<SubscriptionIPF> getAllIntegrationProfileFormatsByContextCode(String contextCode) {
+        return readOnlyMapper.selectAllByContentCode(contextCode);
     }
 }
