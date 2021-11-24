@@ -45,6 +45,9 @@ public class WatermillBKTask implements Task {
 
     @Override
     public void execute(List<Message> messages, String queueUrl) {
+        //If the line is at the end - then if an error - "Stream is already completed, no further calls are allowed" occurs
+        //the stream is never recreated.
+        grpcClient.handleStreamTermination();
         for (Message message : messages) {
             final MetaData metaData = Json.fromJsonString(message.getBody(), MetaData.class);
             log.info("Processing workflowId :" + metaData.getWorkflowId());
@@ -73,6 +76,5 @@ public class WatermillBKTask implements Task {
                 throw new RuntimeException(e);
             }
         }
-        grpcClient.handleStreamTermination();
     }
 }

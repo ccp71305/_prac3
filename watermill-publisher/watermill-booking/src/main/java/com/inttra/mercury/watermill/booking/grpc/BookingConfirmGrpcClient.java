@@ -57,7 +57,12 @@ public class BookingConfirmGrpcClient {
                         System.currentTimeMillis(), metaData));
         log.info("Sending message " + bkConfirmationChangeEvent.getMessageId());
         log.info("Message :" + jsonFormat.printToString(bkConfirmationChangeEvent).replace("\n", "").replace("\r", ""));
-        requestObserver.onNext(bkConfirmationChangeEvent);
+        try {
+            requestObserver.onNext(bkConfirmationChangeEvent);
+        } catch (Exception ex) {
+            resetStream();
+            throw ex;
+        }
     }
 
     public void handleStreamTermination() {
