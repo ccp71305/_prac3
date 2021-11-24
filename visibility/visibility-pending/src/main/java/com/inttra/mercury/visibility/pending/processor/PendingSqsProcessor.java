@@ -85,7 +85,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 eventLogHandler,
                 containerEventPendingDao);
         this.config = config;
-        this.sqsMessageHandler = new PendingSqsHandler(
+        this.sqsMessageHandler = new SqsMessageHandler(
                 sqsClient,
                 config.getInboundSqsConfig(),
                 config.getSqsThreadPoolConfig(),
