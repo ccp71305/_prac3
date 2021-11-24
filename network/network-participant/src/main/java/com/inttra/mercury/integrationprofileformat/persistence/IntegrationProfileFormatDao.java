@@ -8,6 +8,7 @@ import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileForma
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -93,7 +94,7 @@ public class IntegrationProfileFormatDao {
         return mapper.selectById(id);
     }
 
-    public List<SubscriptionIPF> getAllIntegrationProfileFormatsByContextCode(String contextCode) {
-        return readOnlyMapper.selectAllByContentCode(contextCode);
+    public List<SubscriptionIPF> getAllIntegrationProfileFormatsByModuleType(ModuleType moduleType) {
+        return readOnlyMapper.selectAllByModuleCode(moduleType.name());
     }
 }

@@ -146,14 +146,8 @@ public class SubscriptionIPFResource {
 
 
     @GET
-    @Path("/module/shipping-instruction/all")
-    public List<SubscriptionIPF> getAllShippingInstructionIntegrationProfileFormats() {
-        return subscriptionIPFInttraService.getAllShippingInstructionIntegrationProfileFormats();
-    }
-
-    @GET
     @Path("/module/{moduleType}/all")
-    public List<SubscriptionIPF> getAllIntegrationProfileFormats(@PathParam("moduleType") String moduleType) {
+    public List<SubscriptionIPF> getAllIntegrationProfileFormatsForModule(@PathParam("moduleType") String moduleType) {
         try {
             ModuleType validatedModuleType = ModuleType.fromCode(moduleType);
             if (validatedModuleType == ModuleType.ShippingInstruction) {

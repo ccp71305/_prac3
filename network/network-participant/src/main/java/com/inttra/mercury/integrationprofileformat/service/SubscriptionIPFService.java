@@ -92,7 +92,7 @@ public class SubscriptionIPFService {
 
     public List<SubscriptionIPF> getAllIntegrationProfileFormatByModuleType(ModuleType moduleType) {
         if (ModuleType.ContainerEvent == moduleType) {
-            return integrationProfileFormatDao.getAllIntegrationProfileFormatsByContextCode("publishContainerEvent");
+            return integrationProfileFormatDao.getAllIntegrationProfileFormatsByModuleType(moduleType);
         } else {
             return Collections.emptyList();
         }

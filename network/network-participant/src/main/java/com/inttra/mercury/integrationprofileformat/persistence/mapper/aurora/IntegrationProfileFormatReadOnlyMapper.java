@@ -80,14 +80,14 @@ public interface IntegrationProfileFormatReadOnlyMapper {
             "ediid.value + '_' + f.envelopeCode + '_' + f.format AS refId," ,
             "f.envelopeCode AS envelope" ,
             " FROM " ,
-            "(SELECT contextCode FROM Network.Context WHERE moduleCode = #{moduleCode}) c ",
-            "INNER JOIN Network.Format f on WHERE f.contextCode = c.contextCode " ,
+            "(SELECT * FROM Network.Context WHERE moduleCode = #{moduleCode}) c ",
+            "INNER JOIN Network.Format f ON f.contextCode = c.code " ,
             "INNER JOIN Network.IntegrationProfileFormat ipf ON ipf.formatId = f.Id " ,
             "INNER JOIN  Network.IntegrationProfile ip ON ip.id = ipf.integrationProfileId " ,
             "LEFT OUTER JOIN Network.IntegrationProfileAttribute ediid ON ediid.integrationProfileId = ip.id AND ediid.integrationProfileAttrTypeCode = 'ediId' " ,
             "LEFT OUTER JOIN Network.IntegrationProfileAttribute mftid ON mftid.integrationProfileId = ip.id AND mftid.integrationProfileAttrTypeCode = 'mftId' " ,
             "LEFT OUTER JOIN Network.NetworkParticipant p ON p.Id = ip.networkParticipantId "})
     @Results(id="SubscriptionIPFResult")
-    List<SubscriptionIPF> selectAllByContentCode(String contextCode);
+    List<SubscriptionIPF> selectAllByModuleCode(String moduleCode);
 
 }
