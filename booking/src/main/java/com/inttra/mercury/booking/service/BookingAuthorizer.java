@@ -18,6 +18,8 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
+import org.apache.commons.lang3.StringUtils;
+
 public class BookingAuthorizer {
 
     private static final MessageSupport messages = new MessageSupport("BookingAuthorizer");
@@ -127,6 +129,9 @@ public class BookingAuthorizer {
                             getEnrichedAttributes(context));
                 }
                 if(!submitterPartyValidator.submitterPartyInHierarchy(context)){
+                    if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
+                        resolveActorCompanyName(context);
+                    }
                     throw new AuthorizationException(
                         CODE_200816,
                         messages.resolveMessage(
@@ -178,5 +183,11 @@ public class BookingAuthorizer {
         enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
         enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
         return enrichedAttributes;
+    }
+    
+    private void resolveActorCompanyName(ValidationContext context){
+        context.getActor()
+            .setCompanyName(networkParticipantService.getByInttraCompanyId(context.getActor().getCompanyId().toString())
+                                .map(participant -> participant.getName()).orElse("NoCompanyName"));
     }
 }

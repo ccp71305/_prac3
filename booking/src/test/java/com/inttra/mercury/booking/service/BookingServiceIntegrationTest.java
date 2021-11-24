@@ -1395,7 +1395,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     
     @Test(groups = {"integration"}, 
         expectedExceptions = AuthorizationException.class, 
-        expectedExceptionsMessageRegExp = "API Submitter party '' is not configured or authorized to submit a booking transaction.")
+        expectedExceptionsMessageRegExp = "API Submitter party '.*' is not configured or authorized to submit a booking transaction.")
     public void testAPISubmitterNotRelatedToBookingParties() throws Exception{
 
         User submitterParty = TestSupport.genRandomUser(909094, "BOOKING_RAC");    
@@ -1488,7 +1488,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     
     @Test(groups = {"integration"},
         expectedExceptions = AuthorizationException.class,
-        expectedExceptionsMessageRegExp = "API Submitter party '' is not configured or authorized to submit a booking transaction.")
+        expectedExceptionsMessageRegExp = "API Submitter party '.*' is not configured or authorized to submit a booking transaction.")
     public void testAPISubmitterIsParentOfAnotherHierarchy() throws Exception{
 
         User submitterParty = TestSupport.genRandomUser(802442, "BOOKING_RAC");
@@ -1508,7 +1508,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     
     @Test(groups = {"integration"},
         expectedExceptions = AuthorizationException.class,
-        expectedExceptionsMessageRegExp = "API Submitter party '' is not configured or authorized to submit a booking transaction.")
+        expectedExceptionsMessageRegExp = "API Submitter party '.*' is not configured or authorized to submit a booking transaction.")
     public void testAPISubmitterIsSiblingOfAnotherHierarchy() throws Exception{
 
         User submitterParty = TestSupport.genRandomUser(802441, "BOOKING_RAC");
@@ -1531,7 +1531,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     /////////////////////////////////////////////////////////////////////////////
     @Test (groups = {"integration"}, 
         expectedExceptions = AuthorizationException.class, 
-        expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking")
+        expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking.")
     public void testAPIsubmitterParty_NotRelated_WithBookingParties_CancelBooking() throws Exception{
         
         User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");    
