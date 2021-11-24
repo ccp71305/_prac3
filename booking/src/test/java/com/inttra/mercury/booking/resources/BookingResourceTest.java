@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineRequest;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelRequest;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
@@ -55,10 +56,13 @@ public class BookingResourceTest {
 		SecurityContext securityContext = Mockito.mock(SecurityContext.class);
 		Mockito.when(securityContext.getUserPrincipal()).thenReturn(user);
 		
+		BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+		Mockito.when(contract.getBookingState()).thenReturn(BookingState.AMEND);
+		
 		List<Response> responses = CollectionSupport.list(
 				customerResource.request(securityContext, Mockito.mock(BookingRequestContract.class)),
 				customerResource.cancel(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(CancelRequest.class)),
-				customerResource.amend(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(BookingRequestContract.class)),
+				customerResource.amend(securityContext, TestSupport.genRandomString("INTTRA_REF_"), contract),
 				carrierResource.decline(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineRequest.class)),
 				carrierResource.acknowledge(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
 				carrierResource.confirm(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),

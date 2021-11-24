@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.CancelRequest;
 import com.inttra.mercury.booking.model.Channel;
@@ -132,10 +133,18 @@ public class CustomerBookingResource {
     public Response amend(@Context SecurityContext sc,
                           @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                           BookingRequestContract contract) {
-        contract.setInttraReference(inttraReference);
-        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
-        return BookingResourceUtil.calcResponse(bookingService.amend(actor, contract, null));
+        if(contract.getBookingState() == BookingState.AMEND){
+            contract.setInttraReference(inttraReference);
+            final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+            contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+            return BookingResourceUtil.calcResponse(bookingService.amend(actor, contract, null));
+        }else{
+            throw new IllegalArgumentException(
+            messages.resolveMessage(
+                "illegalBookingState",
+                MessageSupport.newELContext("bookingState", contract.getBookingState().name())));
+        }
+        
     }
 
     @Timed
