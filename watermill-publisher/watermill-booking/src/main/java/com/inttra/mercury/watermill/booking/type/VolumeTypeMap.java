@@ -17,10 +17,10 @@ public enum VolumeTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.VolumeType resolve(VolumeType moveType) {
+    public static com.e2open.watermill.proto.logistics.VolumeType resolve(VolumeType volumeType) {
         VolumeTypeMap[] values = VolumeTypeMap.values();
         for (VolumeTypeMap val : values) {
-            if (val.value == moveType)
+            if (val.value == volumeType)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

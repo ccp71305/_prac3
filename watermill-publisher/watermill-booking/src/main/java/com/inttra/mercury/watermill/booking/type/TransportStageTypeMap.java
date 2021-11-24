@@ -17,10 +17,10 @@ public enum TransportStageTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.TransportStageType resolve(TransportStageType airFlowType) {
+    public static com.e2open.watermill.proto.logistics.TransportStageType resolve(TransportStageType transportStageType) {
         TransportStageTypeMap[] values = TransportStageTypeMap.values();
         for (TransportStageTypeMap val : values) {
-            if (val.value == airFlowType)
+            if (val.value == transportStageType)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

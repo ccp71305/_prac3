@@ -17,10 +17,10 @@ public enum DimentionTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.DimensionType resolve(DimensionType moveType) {
+    public static com.e2open.watermill.proto.logistics.DimensionType resolve(DimensionType value) {
         DimentionTypeMap[] values = DimentionTypeMap.values();
         for (DimentionTypeMap val : values) {
-            if (val.value == moveType)
+            if (val.value == value)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

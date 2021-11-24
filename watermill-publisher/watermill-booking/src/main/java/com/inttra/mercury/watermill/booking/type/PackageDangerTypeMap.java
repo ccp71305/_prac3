@@ -17,10 +17,10 @@ public enum PackageDangerTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.PackageDangerType resolve(DangerType airFlowType) {
+    public static com.e2open.watermill.proto.logistics.PackageDangerType resolve(DangerType dangerType) {
         PackageDangerTypeMap[] values = PackageDangerTypeMap.values();
         for (PackageDangerTypeMap val : values) {
-            if (val.value == airFlowType)
+            if (val.value == dangerType)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

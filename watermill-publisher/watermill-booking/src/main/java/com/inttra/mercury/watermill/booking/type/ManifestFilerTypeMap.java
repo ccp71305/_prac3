@@ -15,10 +15,10 @@ public enum ManifestFilerTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.ManifestFilerType resolve(ManifestFilerType airFlowType) {
+    public static com.e2open.watermill.proto.logistics.ManifestFilerType resolve(ManifestFilerType manifestFilerType) {
         ManifestFilerTypeMap[] values = ManifestFilerTypeMap.values();
         for (ManifestFilerTypeMap val : values) {
-            if (val.value == airFlowType)
+            if (val.value == manifestFilerType)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

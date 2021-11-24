@@ -26,10 +26,10 @@ public enum TransportMeansTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.TransportMeansType resolve(TransportMeansType airFlowType) {
+    public static com.e2open.watermill.proto.logistics.TransportMeansType resolve(TransportMeansType transportMeansType) {
         TransportMeansTypeMap[] values = TransportMeansTypeMap.values();
         for (TransportMeansTypeMap val : values) {
-            if (val.value == airFlowType)
+            if (val.value == transportMeansType)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;
