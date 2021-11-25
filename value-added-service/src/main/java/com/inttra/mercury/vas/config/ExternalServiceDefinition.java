@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Data
-public class ExternalValueAddedServiceDefinition {
+public class ExternalServiceDefinition {
     @Valid
     @NotNull
     private String name;

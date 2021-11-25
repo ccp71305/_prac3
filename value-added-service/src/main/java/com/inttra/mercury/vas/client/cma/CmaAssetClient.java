@@ -4,28 +4,21 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.vas.common.SharedUtil;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.client.utils.URIBuilder;
-import org.apache.http.client.utils.URIUtils;
-import org.apache.http.client.utils.URLEncodedUtils;
-import org.eclipse.jetty.util.URIUtil;
 
 import java.io.UnsupportedEncodingException;
-import java.net.MalformedURLException;
-import java.net.URISyntaxException;
-import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 @Slf4j
 public class CmaAssetClient {
     private static final String SERVICE_KEY_NAME = "cmaAsset";
-    private final ExternalValueAddedServiceDefinition serviceDefinition;
+    private final ExternalServiceDefinition serviceDefinition;
 
     @Inject
-    public CmaAssetClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition) {
+    public CmaAssetClient(@Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition) {
         this.serviceDefinition = serviceDefinition;
     }
 

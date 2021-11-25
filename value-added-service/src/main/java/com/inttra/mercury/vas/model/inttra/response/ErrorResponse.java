@@ -1,0 +1,28 @@
+package com.inttra.mercury.vas.model.inttra.response;
+
+import io.swagger.annotations.ApiModel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ *  Standard error reporting model for HAPAG-LLYOD request
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@ApiModel(description = "Standard error reporting model for a HAPAG request")
+public class ErrorResponse {
+
+    private String type;
+
+    private String title;
+
+    private Integer status;
+
+    private String description;
+
+    private String globalTransactionId;
+}

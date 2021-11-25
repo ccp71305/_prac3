@@ -9,7 +9,7 @@ import java.util.List;
 
 @Data
 public class ValueAddedServiceConfig extends ApplicationConfiguration {
-    List<ExternalValueAddedServiceDefinition> externalVasServices;
+    List<ExternalServiceDefinition> externalVasServices;
 
     private DynamoDbConfig dynamoDbConfig;
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableConfig;

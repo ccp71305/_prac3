@@ -2,7 +2,7 @@ package com.inttra.mercury.vas.mappers.cma;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.vas.client.cma.CmaAssetClient;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.cma.CargoPricedVas;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.PricedVas;
@@ -340,7 +340,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
 
     @Before
     public void setup() {
-        ExternalValueAddedServiceDefinition cmaAssetDef = new ExternalValueAddedServiceDefinition();
+        ExternalServiceDefinition cmaAssetDef = new ExternalServiceDefinition();
         cmaAssetDef.setUri(URL);
         cmaAssetClient = new CmaAssetClient(cmaAssetDef);
     }

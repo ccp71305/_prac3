@@ -33,7 +33,7 @@ public class ValueAddedServiceModule extends AbstractModule {
         if (vasConfig.getExternalVasServices() != null) {
             this.vasConfig.getExternalVasServices().
                     forEach(externalVasDefintion -> {
-                        bind(ExternalValueAddedServiceDefinition.class)
+                        bind(ExternalServiceDefinition.class)
                                 .annotatedWith(Names.named(externalVasDefintion.getName()))
                                 .toInstance(externalVasDefintion);
                     });

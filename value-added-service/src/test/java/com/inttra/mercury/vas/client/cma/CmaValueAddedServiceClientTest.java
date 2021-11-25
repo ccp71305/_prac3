@@ -3,7 +3,7 @@ package com.inttra.mercury.vas.client.cma;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.vas.client.ExternalClient;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.mappers.cma.CmaToInttraValuesAddedServiceResponseMapper;
 import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMapper;
@@ -46,14 +46,14 @@ public class CmaValueAddedServiceClientTest {
 
     @Test
     public void getScacs() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
         assertEquals(definition.getScacs(), cmaClient.getScacs());
     }
 
     @Test
     public void processValidationFailure() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         new Expectations() {{
@@ -70,7 +70,7 @@ public class CmaValueAddedServiceClientTest {
 
     @Test
     public void processRequestMapperFailure() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         new Expectations() {{
@@ -87,7 +87,7 @@ public class CmaValueAddedServiceClientTest {
 
     @Test
     public void processAuthFailure() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         new Expectations() {{
@@ -106,7 +106,7 @@ public class CmaValueAddedServiceClientTest {
 
     @Test
     public void processFailedCmaValueAddedServiceRequest() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         new Expectations() {{
@@ -132,7 +132,7 @@ public class CmaValueAddedServiceClientTest {
 
     @Test
     public void processFailedCmaResponseMapperFailure() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = new CmaValueAddedServiceResponse();
@@ -162,7 +162,7 @@ public class CmaValueAddedServiceClientTest {
 
     @Test
     public void processValid() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = new CmaValueAddedServiceResponse();

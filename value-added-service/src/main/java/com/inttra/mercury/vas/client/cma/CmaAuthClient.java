@@ -6,7 +6,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.common.SharedUtil;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,11 +24,11 @@ public class CmaAuthClient {
     private static final int CMA_AUTH_TOKEN_TTL_IN_SECS = 300;
     private static final String SERVICE_KEY_NAME = "cmaAuth";
     private final ExternalClient client;
-    private final ExternalValueAddedServiceDefinition serviceDefinition;
+    private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, String> authRequestFormData;
     private AuthResponse authResponse;
     @Inject
-    public CmaAuthClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition,
+    public CmaAuthClient(@Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition,
                          ExternalClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;

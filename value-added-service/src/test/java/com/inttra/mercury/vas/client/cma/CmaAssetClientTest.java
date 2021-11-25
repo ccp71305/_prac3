@@ -1,6 +1,6 @@
 package com.inttra.mercury.vas.client.cma;
 
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -16,12 +16,12 @@ import static org.junit.Assert.assertNull;
 
 public class CmaAssetClientTest {
     private static final String ASSERT_URL = "http://www.cma.com/assets";
-    private ExternalValueAddedServiceDefinition serviceDefinition;
+    private ExternalServiceDefinition serviceDefinition;
     private CmaAssetClient cmaAssetClient;
 
     @Before
     public void setup() {
-        serviceDefinition = new ExternalValueAddedServiceDefinition();
+        serviceDefinition = new ExternalServiceDefinition();
         serviceDefinition.setUri(ASSERT_URL);
         cmaAssetClient = new CmaAssetClient(serviceDefinition);
     }

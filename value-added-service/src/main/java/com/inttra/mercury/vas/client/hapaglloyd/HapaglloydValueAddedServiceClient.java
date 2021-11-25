@@ -6,7 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
 import com.inttra.mercury.vas.common.SharedUtil;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapaglloydToInttraValuesAddedServiceResponseMapper;
 import com.inttra.mercury.vas.mappers.hapaglloyd.InttraToHapaglloydValueAddedServiceRequestMapper;
@@ -30,11 +30,9 @@ import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
 @Slf4j
 public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServiceClient {
-    private static final String SERVICE_KEY_NAME = "hapaglloydVas";
-    private static final String TOKEN_TYPE_BEARER = "Bearer";
-    private static final String X_GLOBAL_TRANSACTION_ID = "X-Global-Transaction-ID";
+
     private final MultivaluedMap<String, Object> requestHeaders;
-    private final ExternalValueAddedServiceDefinition serviceDefinition;
+    private final ExternalServiceDefinition serviceDefinition;
     private final InttraToHapaglloydValueAddedServiceRequestMapper requestMapper;
     private final HapaglloydToInttraValuesAddedServiceResponseMapper responseMapper;
     private final InttraValueAddedServiceRequestValidatorForHapaglloyd inttraValueAddedServiceRequestValidator;
@@ -43,7 +41,7 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
     private final ValueAddedServiceDao valueAddedServiceDao;
 
     @Inject
-    public HapaglloydValueAddedServiceClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition,
+    public HapaglloydValueAddedServiceClient(@Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition,
                                              ExternalClient client,
                                              InttraToHapaglloydValueAddedServiceRequestMapper requestMapper,
                                              HapaglloydToInttraValuesAddedServiceResponseMapper responseMapper,

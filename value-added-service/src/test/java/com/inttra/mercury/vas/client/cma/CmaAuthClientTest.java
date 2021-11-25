@@ -1,7 +1,7 @@
 package com.inttra.mercury.vas.client.cma;
 
 import com.inttra.mercury.vas.client.ExternalClient;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.cma.auth.AuthRequest;
 import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
 import mockit.Expectations;
@@ -22,7 +22,7 @@ public class CmaAuthClientTest {
     @Test
     public void createCmaAuthClientWithoutAuthDetails() {
         try {
-            CmaAuthClient cmaAuthClient = new CmaAuthClient(new ExternalValueAddedServiceDefinition(), externalClient);
+            CmaAuthClient cmaAuthClient = new CmaAuthClient(new ExternalServiceDefinition(), externalClient);
         } catch (IllegalArgumentException e) {
             assertEquals("Missing authentication query parameters for CMA", e.getMessage());
         }
@@ -31,7 +31,7 @@ public class CmaAuthClientTest {
     @Test
     public void createCmaAuthClientWithInvalidAuthDetails() {
         try {
-            ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+            ExternalServiceDefinition definition = createExternalVasDefinition();
             Map<String, String> queryParams = Map.of("happy", "v1");
             definition.setQueryParams(queryParams);
             CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
@@ -44,7 +44,7 @@ public class CmaAuthClientTest {
     @Test
     public void sendRequestWithValidServiceDefinition(@Mocked AuthRequest authRequest) {
         AuthResponse authResponse = createAuthResponse();
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
         new Expectations() {{
@@ -64,7 +64,7 @@ public class CmaAuthClientTest {
     @Test
     public void sendRequestFailure() {
         String error = "mocked error";
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
         new Expectations() {{
@@ -88,7 +88,7 @@ public class CmaAuthClientTest {
     @Test
     public void sendRequestNullResponse() {
         String error = "Could not retrieve CMA Auth token";
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
         new Expectations() {{
@@ -114,7 +114,7 @@ public class CmaAuthClientTest {
         AuthResponse authResponse = createAuthResponse();
         authResponse.setAccess_token(null);
         String error = "Could not retrieve CMA Auth token";
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
         new Expectations() {{

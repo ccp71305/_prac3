@@ -2,7 +2,7 @@ package com.inttra.mercury.vas;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.util.JsonSupport;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.constants.Haulage;
@@ -89,8 +89,8 @@ public class TestUtil {
         return valueAddedServiceRequest;
     }
 
-    public static ExternalValueAddedServiceDefinition createExternalVasDefinition() {
-        ExternalValueAddedServiceDefinition definition = new ExternalValueAddedServiceDefinition();
+    public static ExternalServiceDefinition createExternalVasDefinition() {
+        ExternalServiceDefinition definition = new ExternalServiceDefinition();
         definition.setName("vas");
         definition.setUri("/vas");
         definition.setScacs(Set.of("scac"));
