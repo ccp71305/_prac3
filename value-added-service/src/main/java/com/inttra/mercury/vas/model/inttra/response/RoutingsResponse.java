@@ -1,5 +1,6 @@
 package com.inttra.mercury.vas.model.inttra.response;
 
+import com.inttra.mercury.vas.model.inttra.RestrictReason;
 import com.inttra.mercury.vas.model.inttra.ScheduleDetails;
 import com.inttra.mercury.vas.model.inttra.constants.RestrictionCode;
 import com.inttra.mercury.vas.model.inttra.constants.VesselSpaceAvailabilityStatus;
@@ -23,22 +24,34 @@ import java.util.List;
 public class RoutingsResponse {
 
     private String routingId;
+
     private String startLocationCode;
+
     private String startLocationName;
+
     private String endLocationCode;
+
     private String endLocationName;
+
     private String nameOfVesselOnMainCarriage;
+
     private String scheduledVoyageNumberOnMainCarriage;
+
     private String serviceOnMainCarriage;
-    private Date arrivaleDateTime;
+
+    private Date arrivalDateTime;
+
     private Date departureDateTime;
+
     private Integer transitTime;
+
     private List<ScheduleDetails> details;
-    private VesselSpaceAvailabilityStatus availablityStatus;
+
+    private VesselSpaceAvailabilityStatus availabilityStatus;
+
     private Boolean displayRestriction;
-    private List<RestrictionCode> restrictionReason;
 
+    private List<RestrictReason> restrictionReason;
 
-
-
+    private ErrorResponse error;
 }

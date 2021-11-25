@@ -25,11 +25,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 
-@Path("/")
-@Slf4j
-@Consumes(MediaType.APPLICATION_JSON)
-@Produces(MediaType.APPLICATION_JSON)
-@Api(value = "Value Added Service API")
 public class ValueAddedServiceResource {
     private final ValueAddedServiceClientService valueAddedServiceClientService;
 

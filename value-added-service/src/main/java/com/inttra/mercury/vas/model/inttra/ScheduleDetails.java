@@ -20,14 +20,24 @@ import java.util.Date;
 public class ScheduleDetails {
 
     private Date arrivalDateTime;
+
     private Date departureDateTime;
+
     private Location startLocation;
+
     private Location endLocation;
+
     private TransportMode modeOfTransport;
+
     private Integer voyageNumber;
+
     private String scheduledVoyageNumber;
+
     private String vesselName;
+
     private String service;
+
     private String transitTime;
+
     private Boolean isMainCarriage;
 }

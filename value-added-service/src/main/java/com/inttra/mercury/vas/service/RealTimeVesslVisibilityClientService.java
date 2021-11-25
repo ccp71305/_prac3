@@ -13,7 +13,7 @@ public class RealTimeVesslVisibilityClientService {
 
         PartyResponse response = null;
         if (!isValidSCAC(scac) && !isValidContractORTariffNumber(contractOrTariffNumber)){
-            response = PartyResponse.builder().errorResponse(ErrorResponse.builder().status(400).description("Invalid SCAC or Contract Number").build()).build();
+            response = PartyResponse.builder().error(ErrorResponse.builder().status(400).description("Invalid SCAC or Contract Number").build()).build();
         } else {
             //ExternalValueAddedServiceClient valueAddedServiceClient = getClientByScacCode(valueAddedServiceRequest.getScacCode());
         }

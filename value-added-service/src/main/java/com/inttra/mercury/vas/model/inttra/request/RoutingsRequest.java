@@ -22,19 +22,35 @@ import java.util.List;
 @ApiModel(description = "Standard Request model for routing API request")
 public class RoutingsRequest {
 
+    private String scacCode;
+
     private String origin;
+
     private String destination;
+
     private Date earliestDeparture;
+
     private Date latestArrival;
+
     private Integer timeRange;
+
     private ModeOfTransport exportMot;
+
     private ModeOfTransport importMot;
+
     private TransportMode exportHaulage;
+
     private TransportMode importHaulage;
+
     private Boolean onlyDirectRoutes;
+
     private Boolean isHazardous;
+
     private Boolean isReefer;
+
     private Boolean isOutOfGauge;
+
     private List<Container> containerDetails;
+
     private String contractPartyIdentificator;
 }

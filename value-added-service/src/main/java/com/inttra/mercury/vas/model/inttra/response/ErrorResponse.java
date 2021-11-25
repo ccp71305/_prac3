@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel(description = "Standard error reporting model for a HAPAG request")
+@ApiModel(description = "Standard error reporting model for a Real Time Vessel Space Visibility requests")
 public class ErrorResponse {
 
     private String type;

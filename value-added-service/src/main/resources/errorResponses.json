@@ -1,0 +1,38 @@
+[
+  {
+    "title": "INVALID_SYNTAX",
+    "status": 400,
+    "description": "The request could not be understood by the server due to incorrect syntax.",
+    "globalTransactionId": "123456"
+  },
+  {
+    "title": "NO_VALID_AUTHENTICATION",
+    "status": 401,
+    "description": "Indicates that the request requires user authentication information.",
+    "globalTransactionId": "123456"
+  },
+  {
+    "title": "NO_VALID_AUTHENTICATION",
+    "status": 401,
+    "description": "Indicates that the request requires user authentication information.",
+    "globalTransactionId": "123456"
+  },
+  {
+    "title": "NO_CONTRACT_PARTY_FOUND_TO_COMMERCIAL_REFERENCE",
+    "status": 404,
+    "description": "No contract party could be found based on the entered commercial-reference.",
+    "globalTransactionId": "123456"
+  },
+  {
+    "title": "NO_DISTINCT_CONTRACT_PARTY_FOUND_TO_COMMERCIAL_REFERENCE",
+    "status": 409,
+    "description": "No distinct contract party could be found to the entered commercial-reference.",
+    "globalTransactionId": "123456"
+  },
+  {
+    "title": "NO_DISTINCT_CONTRACT_PARTY_FOUND_TO_COMMERCIAL_REFERENCE",
+    "status": 409,
+    "description": "No distinct contract party could be found to the entered commercial-reference.",
+    "globalTransactionId": "123456"
+  }
+]
