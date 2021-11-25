@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.gson.Gson;
 import com.google.gson.stream.JsonReader;
 import com.google.inject.Inject;
+import com.inttra.mercury.vas.DummyData;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
@@ -93,10 +94,7 @@ public class RealTimeVesselVisibilityResource {
      */
     private void generateRoutings(List<RoutingsResponse> routingsTemplate) {
         try {
-            URL url = getClass().getClassLoader().getResource("sample_routing.json");
-            log.info("Sample JSON : ",url.toString());
-            JsonReader reader = new JsonReader(new FileReader(url.toURI().getPath()));
-            RoutingsResponse successResponse = new Gson().fromJson(reader, RoutingsResponse.class);
+            RoutingsResponse successResponse = new Gson().fromJson(DummyData.ROUTINGS, RoutingsResponse.class);
             RoutingsResponse errResponse1 = RoutingsResponse.builder().error(ErrorResponse.builder().title("INVALID_SYNTAX").status(400).description("The request could not be understood by the server due to incorrect syntax.").globalTransactionId("123456").build()).build();
             RoutingsResponse errResponse2 = RoutingsResponse.builder().error(ErrorResponse.builder().title("NO_VALID_AUTHENTICATION").status(401).description("NO_VALID_AUTHENTICATION").globalTransactionId("123456").build()).build();
             RoutingsResponse errResponse3 = RoutingsResponse.builder().error(ErrorResponse.builder().title("FORBIDDEN").status(403).description("The client did not have permission to access the requested resource.").globalTransactionId("123456").build()).build();
@@ -132,6 +130,7 @@ public class RealTimeVesselVisibilityResource {
 
         } catch (Exception e) {
 
+            log.error("Resource Load Exception : ",e);
         }
     }
 }
