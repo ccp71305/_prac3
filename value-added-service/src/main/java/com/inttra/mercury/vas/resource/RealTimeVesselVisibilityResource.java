@@ -94,6 +94,7 @@ public class RealTimeVesselVisibilityResource {
     private void generateRoutings(List<RoutingsResponse> routingsTemplate) {
         try {
             URL url = getClass().getClassLoader().getResource("sample_routing.json");
+            log.info("Sample JSON : ",url.toString());
             JsonReader reader = new JsonReader(new FileReader(url.toURI().getPath()));
             RoutingsResponse successResponse = new Gson().fromJson(reader, RoutingsResponse.class);
             RoutingsResponse errResponse1 = RoutingsResponse.builder().error(ErrorResponse.builder().title("INVALID_SYNTAX").status(400).description("The request could not be understood by the server due to incorrect syntax.").globalTransactionId("123456").build()).build();
@@ -103,7 +104,9 @@ public class RealTimeVesselVisibilityResource {
             RoutingsResponse errResponse5 = RoutingsResponse.builder().error(ErrorResponse.builder().title("CONFLICTING_PARAMETERS").status(409).description("The request body contained parameters that are conflicting.").globalTransactionId("123456").build()).build();
             RoutingsResponse errResponse6 = RoutingsResponse.builder().error(ErrorResponse.builder().title("SERVICE_UNAVAILABLE").status(503).description("Connection timed out.").globalTransactionId("123456").build()).build();
 
-            switch (new Random().ints(0, 7).iterator().nextInt()) {
+            Integer nextRandom = new Random().ints(0, 7).iterator().nextInt();
+            log.info("Next Random Response : ",nextRandom);
+            switch (nextRandom) {
                 case 0:
                     routingsTemplate.add(successResponse);
                     break;
