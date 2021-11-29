@@ -4,9 +4,12 @@ import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.vas.client.EXternalVesselVisibilityClient;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
 import com.inttra.mercury.vas.client.cma.CmaValueAddedServiceClient;
+import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydContractClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapaglloydValueAddedServiceClient;
+import com.inttra.mercury.vas.client.hapaglloyd.HapaglloydVesselVisibilityServiceClient;
 import io.dropwizard.setup.Environment;
 
 public class ValueAddedServiceModule extends AbstractModule {
@@ -42,5 +45,11 @@ public class ValueAddedServiceModule extends AbstractModule {
         Multibinder<ExternalValueAddedServiceClient> multibinder = Multibinder.newSetBinder(binder(), ExternalValueAddedServiceClient.class);
         multibinder.addBinding().to(CmaValueAddedServiceClient.class);
         multibinder.addBinding().to(HapaglloydValueAddedServiceClient.class);
+
+        /*Multibinder<EXternalVesselVisibilityClient> multibinder1 = Multibinder.newSetBinder(binder(), EXternalVesselVisibilityClient.class);
+        multibinder1.addBinding().to(HapaglloydVesselVisibilityServiceClient.class);
+        multibinder1.addBinding().to(HapagLloydContractClient.class);*/
+
+
     }
 }

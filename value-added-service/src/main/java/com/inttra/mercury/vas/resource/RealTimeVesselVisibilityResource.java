@@ -2,14 +2,14 @@ package com.inttra.mercury.vas.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.gson.Gson;
-import com.google.gson.stream.JsonReader;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.DummyData;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
-import com.inttra.mercury.vas.service.RealTimeVesslVisibilityClientService;
+import com.inttra.mercury.vas.service.VesslVisibilityClientService;
 import io.swagger.annotations.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -18,8 +18,6 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.io.FileReader;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -31,11 +29,11 @@ import java.util.Random;
 @Api(value = "Real Time Vessel Space Visibility API")
 public class RealTimeVesselVisibilityResource {
 
-    private final RealTimeVesslVisibilityClientService realTimeVesslVisibilityClientService;
+    private final VesslVisibilityClientService vesslVisibilityClientService;
 
     @Inject
-    public RealTimeVesselVisibilityResource(RealTimeVesslVisibilityClientService realTimeVesslVisibilityClientService) {
-        this.realTimeVesslVisibilityClientService = realTimeVesslVisibilityClientService;
+    public RealTimeVesselVisibilityResource(VesslVisibilityClientService realTimeVesslVisibilityClientService) {
+        this.vesslVisibilityClientService = realTimeVesslVisibilityClientService;
     }
 
     @GET
@@ -43,10 +41,11 @@ public class RealTimeVesselVisibilityResource {
     @ApiOperation(value = "Get the Contract Party information using a contract number from selected carrier")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/contract-parties/{contractOrPartyNumber}/{scacCode}")
-    public PartyResponse getContractParties(@Context SecurityContext sc,
-                                            @ApiParam(name = "contractOrPartyNumber", value = "Contract/Tariff Number from booking", required = true) @PathParam("contractOrPartyNumber") String contractOrPartyNumber,
-                                            @ApiParam(name = "scacCode", value = "SCAC Code of the carrier selected in Booking", required = true) @PathParam("scacCode") String scacCode) {
-
+    public PartyResponse getContractParties(@Context final SecurityContext sc,
+                                            @ApiParam(name = "contractOrPartyNumber", value = "Contract/Tariff Number from booking", required = true) @PathParam("contractOrPartyNumber") final String contractOrPartyNumber,
+                                            @ApiParam(name = "scacCode", value = "SCAC Code of the carrier selected in Booking", required = true) @PathParam("scacCode") final String scacCode) {
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+       // vesslVisibilityClientService.getContractParties(scacCode,contractOrPartyNumber,actor);
         List<PartyResponse> stndResponseTemplates = getPartyResponses();
         return stndResponseTemplates.get(new Random().ints(0, 7).iterator().nextInt());
     }

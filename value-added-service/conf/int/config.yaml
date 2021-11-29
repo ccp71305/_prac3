@@ -13,20 +13,24 @@ server:
       port: 8081
 
 logging:
-  level: INFO
+  level: DEBUG
   loggers:
     "org.eclipse.jetty":
-      level: ERROR
+      level: DEBUG
+    "com.google":
+      level: DEBUG
+    "io.dropwizard":
+      level: DEBUG
     "org.apache.http":
-      level: ERROR
+      level: DEBUG
     "org.coursera.metrics.datadog.transport":
-      level: ERROR
+      level: DEBUG
     "com.amazonaws":
-      level: ERROR
+      level: DEBUG
     "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
-      level: ERROR
+      level: DEBUG
     "com.inttra.mercury":
-      level: INFO
+      level: DEBUG
     "com.inttra.mercury.vas":
       level: DEBUG
   appenders:
@@ -118,6 +122,9 @@ externalVasServices:
       x-ibm-client-id: ${awsps:/inttra/int/vas/hapaglloyd/authclientid}
       x-ibm-client-secret: ${awsps:/inttra/int/vas/hapaglloyd/authclientsecret}
       APIM-Debug: ${awsps:/inttra/int/vas/hapaglloyd/apimdebug}
+    scacs:
+      - HLCU
+      - 0BEL
   - name: hapaglloydRoutings
     uri: https://api-test.hlag.com/test-qa/v1/quotation-booking-engine/routings
     method: POST
@@ -125,7 +132,10 @@ externalVasServices:
       Authorization: Bearer
       x-ibm-client-id: ${awsps:/inttra/int/vas/hapaglloyd/authclientid}
       x-ibm-client-secret: ${awsps:/inttra/int/vas/hapaglloyd/authclientsecret}
-      APIM-Debug: ${awsps:/inttra/int/vas/hapaglloyd/apimdebug}      
+      APIM-Debug: ${awsps:/inttra/int/vas/hapaglloyd/apimdebug}
+    scacs:
+      - HLCU
+      - 0BEL
 dynamoDbConfig:
   environment: inttra_int
 
