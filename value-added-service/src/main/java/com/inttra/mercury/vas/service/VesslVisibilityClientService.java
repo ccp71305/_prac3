@@ -30,7 +30,7 @@ public class VesslVisibilityClientService {
         this.valueAddedServiceDao = valueAddedServiceDao;
         this.valueAddedServiceConfig = valueAddedServiceConfig;
 
-        /*vesselVisibilityClients
+        vesselVisibilityClients
                 .forEach(vesselVisibilityClient -> {
                     if (vesselVisibilityClient.getScacs() != null) {
                         vesselVisibilityClient.getScacs()
@@ -40,7 +40,7 @@ public class VesslVisibilityClientService {
                                     scacToVesselVisibilityServiceClientMap.put(scac.toUpperCase(), vesselVisibilityClient);
                                 });
                     }
-                });*/
+                });
     }
 
     public PartyResponse getContractParties(String scacCode, String contractOrTariffNumber, InttraPrincipal actor) {
@@ -55,7 +55,7 @@ public class VesslVisibilityClientService {
 
     private PartyResponse getPartyResponse(Optional<PartyResponse> response) {
         if (null != response && response.isPresent()) {
-           return response.get();
+            return response.get();
         } else {
             return PartyResponse.builder().error(ErrorResponse.builder().description("Internal Processing Error").status(500).build()).build();
         }
@@ -73,5 +73,4 @@ public class VesslVisibilityClientService {
             return Optional.empty();
         }
     }
-
 }

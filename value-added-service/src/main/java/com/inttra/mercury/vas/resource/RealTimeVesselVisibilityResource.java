@@ -29,13 +29,13 @@ import java.util.Random;
 @Api(value = "Real Time Vessel Space Visibility API")
 public class RealTimeVesselVisibilityResource {
 
-    private final VesslVisibilityClientService vesslVisibilityClientService;
+   /* private final VesslVisibilityClientService vesslVisibilityClientService;
 
     @Inject
-    public RealTimeVesselVisibilityResource(VesslVisibilityClientService realTimeVesslVisibilityClientService) {
-        this.vesslVisibilityClientService = realTimeVesslVisibilityClientService;
+    public RealTimeVesselVisibilityResource(VesslVisibilityClientService vesslVisibilityClientService) {
+        this.vesslVisibilityClientService = vesslVisibilityClientService;
     }
-
+*/
     @GET
     @Timed
     @ApiOperation(value = "Get the Contract Party information using a contract number from selected carrier")
@@ -44,8 +44,8 @@ public class RealTimeVesselVisibilityResource {
     public PartyResponse getContractParties(@Context final SecurityContext sc,
                                             @ApiParam(name = "contractOrPartyNumber", value = "Contract/Tariff Number from booking", required = true) @PathParam("contractOrPartyNumber") final String contractOrPartyNumber,
                                             @ApiParam(name = "scacCode", value = "SCAC Code of the carrier selected in Booking", required = true) @PathParam("scacCode") final String scacCode) {
-        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-       // vesslVisibilityClientService.getContractParties(scacCode,contractOrPartyNumber,actor);
+        //final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        //vesslVisibilityClientService.getContractParties(scacCode,contractOrPartyNumber,actor);
         List<PartyResponse> stndResponseTemplates = getPartyResponses();
         return stndResponseTemplates.get(new Random().ints(0, 7).iterator().nextInt());
     }
@@ -62,8 +62,8 @@ public class RealTimeVesselVisibilityResource {
         return routingsTemplate;
     }
 
+
     /**
-     *
      * Generate dummy Party responses
      *
      * @return
@@ -88,7 +88,8 @@ public class RealTimeVesselVisibilityResource {
     }
 
     /**
-     *  Generate Dummy Routing for testing
+     * Generate Dummy Routing for testing
+     *
      * @param routingsTemplate
      */
     private void generateRoutings(List<RoutingsResponse> routingsTemplate) {
@@ -102,7 +103,7 @@ public class RealTimeVesselVisibilityResource {
             RoutingsResponse errResponse6 = RoutingsResponse.builder().error(ErrorResponse.builder().title("SERVICE_UNAVAILABLE").status(503).description("Connection timed out.").globalTransactionId("123456").build()).build();
 
             Integer nextRandom = new Random().ints(0, 7).iterator().nextInt();
-            log.info("Next Random Response : ",nextRandom);
+            log.info("Next Random Response : ", nextRandom);
             switch (nextRandom) {
                 case 0:
                     routingsTemplate.add(successResponse);
@@ -125,11 +126,9 @@ public class RealTimeVesselVisibilityResource {
                 case 6:
                     routingsTemplate.add(errResponse6);
             }
-
-
         } catch (Exception e) {
 
-            log.error("Resource Load Exception : ",e);
+            log.error("Resource Load Exception : ", e);
         }
     }
 }

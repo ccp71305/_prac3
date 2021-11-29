@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.config;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Inject;
 import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -16,6 +17,7 @@ public class ValueAddedServiceModule extends AbstractModule {
     private final ValueAddedServiceConfig vasConfig;
     private final Environment environment;
 
+    @Inject
     public ValueAddedServiceModule(ValueAddedServiceConfig vasConfig, Environment environment) {
         this.vasConfig = vasConfig;
         this.environment = environment;
@@ -46,9 +48,9 @@ public class ValueAddedServiceModule extends AbstractModule {
         multibinder.addBinding().to(CmaValueAddedServiceClient.class);
         multibinder.addBinding().to(HapaglloydValueAddedServiceClient.class);
 
-        /*Multibinder<EXternalVesselVisibilityClient> multibinder1 = Multibinder.newSetBinder(binder(), EXternalVesselVisibilityClient.class);
+        Multibinder<EXternalVesselVisibilityClient> multibinder1 = Multibinder.newSetBinder(binder(), EXternalVesselVisibilityClient.class);
         multibinder1.addBinding().to(HapaglloydVesselVisibilityServiceClient.class);
-        multibinder1.addBinding().to(HapagLloydContractClient.class);*/
+        multibinder1.addBinding().to(HapagLloydContractClient.class);
 
 
     }

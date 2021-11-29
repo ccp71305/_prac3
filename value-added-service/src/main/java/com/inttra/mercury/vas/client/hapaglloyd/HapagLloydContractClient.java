@@ -6,7 +6,6 @@ import com.inttra.mercury.vas.client.EXternalVesselVisibilityClient;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
-import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
@@ -43,10 +42,9 @@ public class HapagLloydContractClient implements EXternalVesselVisibilityClient 
     @Override
     public Optional<PartyResponse> processContractPartyRequest(String scacCode, String contractOrTariffNumber, InttraPrincipal actor) {
         LocalDateTime startDateTime = LocalDateTime.now();
-        try{
-            hapagLloydValidator.validate(scacCode,contractOrTariffNumber,actor);
-        }catch (Exception e)
-        {
+        try {
+            hapagLloydValidator.validate(scacCode, contractOrTariffNumber, actor);
+        } catch (Exception e) {
 
         }
         return Optional.empty();
