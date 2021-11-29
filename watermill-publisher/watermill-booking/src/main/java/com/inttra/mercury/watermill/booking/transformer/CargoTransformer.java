@@ -304,16 +304,18 @@ public class CargoTransformer {
                         .setValue(dangerousGood.getRadioactivity().getValue()));
 
             List<com.inttra.mercury.booking.model.Common.Artifacts.Contact> contacts = dangerousGood.getContacts();
-            for (com.inttra.mercury.booking.model.Common.Artifacts.Contact dangContact : contacts) {
-                com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.Builder builder =
-                        com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.newBuilder().setName(dangContact.getName());
-                if (dangContact.getEmails() != null)
-                    builder.addAllEmails(dangContact.getEmails());
-                if (dangContact.getFaxes() != null)
-                    builder.addAllFaxes(dangContact.getFaxes());
-                if (dangContact.getPhones() != null)
-                    builder.addAllPhones(dangContact.getPhones());
-                dangerousBuilder.addContacts(builder.build());
+            if(contacts != null) {
+                for (com.inttra.mercury.booking.model.Common.Artifacts.Contact dangContact : contacts) {
+                    com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.Builder builder =
+                            com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.newBuilder().setName(dangContact.getName());
+                    if (dangContact.getEmails() != null)
+                        builder.addAllEmails(dangContact.getEmails());
+                    if (dangContact.getFaxes() != null)
+                        builder.addAllFaxes(dangContact.getFaxes());
+                    if (dangContact.getPhones() != null)
+                        builder.addAllPhones(dangContact.getPhones());
+                    dangerousBuilder.addContacts(builder.build());
+                }
             }
             packageDetailBuilder.addDangerousGoods(dangerousBuilder.build());
         }

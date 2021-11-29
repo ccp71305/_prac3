@@ -16,10 +16,10 @@ public enum StowageTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static StowageValue resolve(StowageType moveType) {
+    public static StowageValue resolve(StowageType stowageType) {
         StowageTypeMap[] values = StowageTypeMap.values();
         for (StowageTypeMap val : values) {
-            if (val.value == moveType)
+            if (val.value == stowageType)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

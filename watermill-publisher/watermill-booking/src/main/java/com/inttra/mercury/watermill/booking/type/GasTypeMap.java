@@ -16,10 +16,10 @@ public enum GasTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.GasType resolve(GasType airFlowType) {
+    public static com.e2open.watermill.proto.logistics.GasType resolve(GasType value) {
         GasTypeMap[] values = GasTypeMap.values();
         for (GasTypeMap val : values) {
-            if (val.value == airFlowType)
+            if (val.value == value)
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

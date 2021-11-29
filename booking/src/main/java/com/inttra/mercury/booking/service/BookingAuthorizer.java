@@ -6,7 +6,6 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -14,9 +13,12 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.SubmitterPartyValidator;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
+
+import org.apache.commons.lang3.StringUtils;
 
 public class BookingAuthorizer {
 
@@ -29,14 +31,19 @@ public class BookingAuthorizer {
     static final String CODE_221010 = "221010";
 
     static final String CODE_224016 = "224016";
+    
+    static final String CODE_200816 = "200816";
 
     private ConnectionsService connectionsService;
     private NetworkParticipantService networkParticipantService;
+    private SubmitterPartyValidator submitterPartyValidator;
 
     @Inject
-    public BookingAuthorizer(NetworkParticipantService networkParticipantService, ConnectionsService connectionsService) {
+    public BookingAuthorizer(NetworkParticipantService networkParticipantService, ConnectionsService connectionsService,
+                             SubmitterPartyValidator submitterPartyValidator) {
         this.connectionsService = connectionsService;
         this.networkParticipantService = networkParticipantService;
+        this.submitterPartyValidator = submitterPartyValidator;
     }
 
     /**
@@ -121,13 +128,29 @@ public class BookingAuthorizer {
                             contract,
                             getEnrichedAttributes(context));
                 }
+                if(!submitterPartyValidator.submitterPartyInHierarchy(context)){
+                    if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
+                        resolveActorCompanyName(context);
+                    }
+                    throw new AuthorizationException(
+                        CODE_200816,
+                        messages.resolveMessage(
+                            CODE_200816, MessageSupport.newELContext("context", context, "input", contract)),
+                        contract, 
+                        getEnrichedAttributes(context));
+                }
                 break;
 
             case AMEND:
 
                 // #221009: An amendment may only be submitted by one of the Booker Party, The Shipper Party or
-                // the Forwarder Party as established in the Booking Request.
-                if (!isActorAssociatedWithCounterParty(context)) {
+                // the Forwarder Party as established in the Booking Request.   
+                // Also allow if the API submitter party is in a parent-child relationship with any of the Booker party, shipper 
+                // party or forwarder party as established in the booking request.
+                if (!isActorAssociatedWithCounterParty(context) && !submitterPartyValidator.submitterPartyInHierarchy(context)) {
+                    if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
+                        resolveActorCompanyName(context);
+                    }
                 	throw new AuthorizationException(
                 			CODE_221009,
                 			messages.resolveMessage(
@@ -141,7 +164,12 @@ public class BookingAuthorizer {
 
                 // #221010: A cancellation may only be submitted by one of the Booker Party, The Shipper Party
                 // or the Forwarder Party as established in the Booking Request
-                if (!isActorAssociatedWithCounterParty(context)) {
+                // Also allow if the API submitter party is in a parent-child relationship with any of the Booker party, shipper 
+                // party or forwarder party as established in the booking request.
+                if (!isActorAssociatedWithCounterParty(context) && !submitterPartyValidator.submitterPartyInHierarchy(context)) {
+                    if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
+                        resolveActorCompanyName(context);
+                    }
                     throw new AuthorizationException(
                     		CODE_221010,
                     		messages.resolveMessage(
@@ -155,12 +183,17 @@ public class BookingAuthorizer {
                 break;
         }
     }
-
-
+    
     private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
         enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
         return enrichedAttributes;
+    }
+    
+    private void resolveActorCompanyName(ValidationContext context){
+        context.getActor()
+            .setCompanyName(networkParticipantService.getByInttraCompanyId(context.getActor().getCompanyId().toString())
+                                .map(participant -> participant.getName()).orElse("NoCompanyName"));
     }
 }

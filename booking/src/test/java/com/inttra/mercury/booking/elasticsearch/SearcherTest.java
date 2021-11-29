@@ -94,7 +94,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		List<QueryComponent<?>> should = companyIds.get().getBool().getShould();
 		
 		Assert.assertNotNull(should);
-		Assert.assertEquals(should.size(), 1);
+		Assert.assertEquals(should.size(), 5);
 	}
 
 	@Test(groups = { "integration" })

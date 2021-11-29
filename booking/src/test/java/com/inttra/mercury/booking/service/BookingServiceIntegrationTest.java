@@ -32,6 +32,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.core.SearchResult;
 import org.testng.Assert;
@@ -50,6 +51,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -57,7 +60,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         return getInstance(BookingService.class);
     }
 
-    private void verifyRequested(BookingService bs, InttraPrincipal booker, Contract contract, BookingResult res)
+    private void verifyRequested(BookingService bs, InttraPrincipal booker, Contract contract, BookingResult res, Channel expectedChannel)
         throws Exception {
 
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
@@ -79,7 +82,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(booking.calcState(), contract.getBookingStateValue());
         Assert.assertNotNull(booking.getExpiresOn());
         Assert.assertNotNull(booking.getChannel());
-        Assert.assertEquals(booking.getChannel(), booker instanceof User ? Channel.WEB : Channel.EDI);
+        Assert.assertEquals(booking.getChannel(), expectedChannel);
         Assert.assertNotNull(booking.calcCreatedBy());
         Assert.assertEquals(booking.calcCreatedBy(), booker.getName());
         Assert.assertNotNull(booking.calcCreatedByFullName());
@@ -98,7 +101,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(detail.getExpiresOn(), booking.getExpiresOn());
         Assert.assertNotNull(detail.getAudit());
         Assert.assertNotNull(detail.getChannel());
-        Assert.assertEquals(detail.getChannel(), booker instanceof User ? Channel.WEB : Channel.EDI);
+        Assert.assertEquals(detail.getChannel(), expectedChannel);
     }
 
     @Test(groups = {"integration"})
@@ -113,7 +116,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertNotNull(res.getBooking().getBookerId());
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
@@ -133,7 +136,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertNotNull(res.getBooking().getBookerId());
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
@@ -152,7 +155,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertNotNull(res.getBooking());
     }
@@ -170,7 +173,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request.setShipmentId(TestSupport.genRandomString("Ship",25));
         BookingResult res = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.EDI);
 
         Assert.assertNotNull(res.getBooking().getBookerId());
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
@@ -189,7 +192,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         request.setChannel(Channel.WEB);
         BookingResult bookingResult = bookingService.request(booker, request, null);
-        verifyRequested(bookingService, booker, request, bookingResult);
+        verifyRequested(bookingService, booker, request, bookingResult, Channel.WEB);
 
 
         String inttraReference = bookingResult.getBooking().getInttraReferenceNumber();
@@ -217,7 +220,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request1.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request1, null);
 
-        verifyRequested(bookingService, booker, request1, res);
+        verifyRequested(bookingService, booker, request1, res, Channel.WEB);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
@@ -231,7 +234,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request2.setChannel(Channel.WEB);
         res = bookingService.request(booker, request2, null);
 
-        verifyRequested(bookingService, booker, request2, res);
+        verifyRequested(bookingService, booker, request2, res, Channel.WEB);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
@@ -257,7 +260,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request1.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request1, null);
 
-        verifyRequested(bookingService, booker, request1, res);
+        verifyRequested(bookingService, booker, request1, res, Channel.WEB);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
@@ -307,7 +310,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertNotNull(res.getBooking().getBookerId());
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
@@ -328,7 +331,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertEquals(res.getBooking().getBookerId(), "999999");
         Assert.assertEquals(res.getBooking().getCarrierId(), "888999");
@@ -347,7 +350,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertNotNull(res.getBooking().getBookerId());
         Assert.assertEquals(res.getBooking().getBookerId(), "999999");
@@ -424,7 +427,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request.setChannel(Channel.WEB);
         BookingResult res0 = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res0);
+        verifyRequested(bookingService, booker, request, res0, Channel.WEB);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -503,7 +506,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res2 = bookingService.cancel(booker, cancel, null);
 
-        verifyCancelled(bookingService, booker, request, cancel, res2);
+        verifyCancelled(bookingService, booker, request, cancel, res2, Channel.WEB);
     }
 
     @Test(groups = { "integration" })
@@ -525,11 +528,11 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res2 = bookingService.cancel(booker, cancel, null);
 
-        verifyCancelled(bookingService, booker, request, cancel, res2);
+        verifyCancelled(bookingService, booker, request, cancel, res2, Channel.WEB);
     }
 
     private void verifyCancelled(
-        BookingService bookingService, InttraPrincipal booker, Contract request, Contract cancel, BookingResult res)
+        BookingService bookingService, InttraPrincipal booker, Contract request, Contract cancel, BookingResult res, Channel expectedChannel)
         throws Exception {
 
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
@@ -546,7 +549,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(booking.calcState());
         Assert.assertEquals(booking.calcState(), BookingState.CANCEL);
         Assert.assertNotNull(booking.getChannel());
-        Assert.assertEquals(booking.getChannel(), booker instanceof User ? Channel.WEB : Channel.EDI);
+        Assert.assertEquals(booking.getChannel(), expectedChannel);
 
         BookingDetailDao bookingDetailDao = bookingService.getBookingDetailDao();
         List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
@@ -695,13 +698,16 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration"})
     public void testChildRequestParentCancel() throws Exception {
 
+        // Submitter party (999994) is child of booker parent (999997)
     	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
-
+    
+        // request_child.json has Booker as 999997 which is the global parent
         BookingRequestContract request = TestSupport.getBookingContractFromResource("request_child.json", BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
-
-        request.setChannel(Channel.WEB);
+    
+        //only in API requests, submitter party can be different than booker party in Booking Requests 
+        request.setChannel(Channel.API);
 
         BookingResult res0 = bookingService.request(booker, request, null);
 
@@ -721,11 +727,12 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         CancelMessage cancel = TestSupport.getBookingContractFromResource("cancel_child.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-
-        cancel.setChannel(Channel.WEB);
+    
+        //only in API requests, submitter party can be different than booker party in Booking RAC 
+        cancel.setChannel(Channel.API);
         BookingResult res2 = bookingService.cancel(bookerParent, cancel, null);
 
-        verifyCancelled(bookingService, booker, request, cancel, res2);
+        verifyCancelled(bookingService, booker, request, cancel, res2, Channel.API);
     }
 
     @Test(groups = { "integration" })
@@ -767,10 +774,13 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
 
+    	// request_child.json has Booker as 999997 which is the global parent
         BookingRequestContract request = TestSupport.getBookingContractFromResource("request_child.json", BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
-        request.setChannel(Channel.WEB);
+    
+        //only in API requests, submitter party can be different than booker party in Booking Requests 
+        request.setChannel(Channel.API); 
 
         BookingResult res0 = bookingService.request(booker, request, null);
 
@@ -785,12 +795,15 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
-        User bookerParent = TestSupport.genRandomUser(999996, "BOOKING_RAC");
+        // API Submitter can submit amend only when the submitter is part of the parent-child relationship
+        // (Submitter company 999998 is not in hierarchy of Global Parent 999997)
+        User bookerParent = TestSupport.genRandomUser(999998, "BOOKING_RAC");
 
         BookingRequestContract amend = TestSupport.getBookingContractFromResource("amend_child.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-
-        amend.setChannel(Channel.WEB);
+    
+        //only in API channel, submitter party can be different than booker party in Booking RAC 
+        amend.setChannel(Channel.API); 
         bookingService.amend(bookerParent, amend, null);
 
     }
@@ -799,12 +812,14 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     public void testUnauthorizedCancel() throws Exception {
 
     	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
-
+    
+        // request_child.json has Booker as 999997 which is the global parent
         BookingRequestContract request = TestSupport.getBookingContractFromResource("request_child.json", BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
-
-        request.setChannel(Channel.WEB);
+    
+        //only in API requests, submitter party can be different than booker party in Booking Requests 
+        request.setChannel(Channel.API);
 
         BookingResult res0 = bookingService.request(booker, request, null);
 
@@ -819,13 +834,16 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
-
-        User bookerParent = TestSupport.genRandomUser(999996, "BOOKING_RAC");
+    
+        // API Submitter can submit cancel only when the submitter is part of the parent-child relationship
+        // (Submitter company 999998 is not in hierarchy of Global Parent 999997)
+        User bookerParent = TestSupport.genRandomUser(999998, "BOOKING_RAC");
 
         CancelMessage cancel = TestSupport.getBookingContractFromResource("cancel_child.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-
-        cancel.setChannel(Channel.WEB);
+    
+        //only in API channel, submitter party can be different than booker party in Booking RAC 
+        cancel.setChannel(Channel.API);
         bookingService.cancel(bookerParent, cancel, null);
     }
 
@@ -849,7 +867,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingService bookingService = newBookingService();
         request.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request, null);
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertNotNull(res.getBooking());
         Assert.assertNotNull(res.getBooking().getBookingId());
@@ -879,7 +897,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingService bookingService = newBookingService();
         request.setChannel(Channel.WEB);
         BookingResult res = bookingService.request(booker, request, null);
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertNotNull(res.getBooking());
         Assert.assertNotNull(res.getBooking().getBookingId());
@@ -916,7 +934,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res);
+        verifyRequested(bookingService, booker, request, res, Channel.WEB);
 
         Assert.assertNotNull(res.getBooking().getBookerId());
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
@@ -983,7 +1001,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, null);
 
-        verifyRequested(bookingService, booker, request, res0);
+        verifyRequested(bookingService, booker, request, res0, Channel.WEB);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -1119,7 +1137,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         cancel.setChannel(Channel.WEB);
         BookingResult res2 = bookingService.cancel(booker, cancel, null);
 
-        verifyCancelled(bookingService, booker, request, cancel, res2);
+        verifyCancelled(bookingService, booker, request, cancel, res2, Channel.WEB);
     }
 
     @Test(groups = {"integration"})
@@ -1352,5 +1370,218 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertTrue(result2.getBooking().getLatestCarrierBookingDetail().getEnrichedAttributes().isBookingWithMigratedParties());
 
     }
+    
+    /**
+     * /////////////////////////////////////////////////////////////////////////////////////
+     * Following API Submitter (MultiLocation Entity use case) tests uses the following 
+     * NetworkParticipant hierarchy structure 
+     * 
+     *  Hierarchy relationship for API Submitter Party use case for Multi-location entities 
+     *  Global Parent Company 999997    Forwarder   NPID 1411   
+     *         Child Company1 999994    Forwarder   NPID 1414   GlobalParentId 1411
+     *         Child Company1 999995    Forwarder   NPID 1413   GlobalParentId 1411
+     *         Child Company1 999996    Forwarder   NPID 1412   GlobalParentId 1411
+     *         Child Company1 999999    Shipper     NPID 1409   GlobalParentId 1411
+     *         
+     *  Unrelated Company 999998 (Shipper) NPID 1410, 909094 (Shipper) NPID 1423 
+     *  
+     *  Another parent child hierarchy 
+     *  Global Parent Company 802441    Shipper   NPID 200   
+     *         Child Company1 802442    Forwarder NPID 201   GlobalParentId 200
+     *         Child Company1 666666    Shipper   NPID 1426  GlobalParentId 200
+     *         
+     *  request.json has Carrier party 888999, Booker party 999999, Shipper party 999999
+     */
+    
+    @Test(groups = {"integration"}, 
+        expectedExceptions = AuthorizationException.class, 
+        expectedExceptionsMessageRegExp = "API Submitter party '.*' is not configured or authorized to submit a booking transaction.")
+    public void testAPISubmitterNotRelatedToBookingParties() throws Exception{
 
+        User submitterParty = TestSupport.genRandomUser(909094, "BOOKING_RAC");    
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        request.setChannel(Channel.API);
+    
+        BookingService bookingService = newBookingService();  
+        // make a booking request 
+        bookingService.request(submitterParty, request, null);
+    }
+    
+    @Test(groups = {"integration"})
+    public void testAPISubmitterIsSiblingToBookingParties() throws Exception{
+        User submitterParty = TestSupport.genRandomUser(999994, "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        request.setChannel(Channel.API);
+        
+        BookingService bookingService = newBookingService();
+        BookingResult result = bookingService.request(submitterParty, request, null);
+        
+        verifyRequested(bookingService, submitterParty, request, result, Channel.API);
+    
+        assertThat(result.getBooking().getBookerId()).isNotNull();
+        assertThat(result.getBooking().getBookerId()).isEqualTo(request.getBookerId());
+        assertThat(result.getBooking().getShipperId()).isNotNull();
+        assertThat(result.getBooking().getShipperId()).isEqualTo(request.getShipperId());
+    }
+    
+    @Test(groups = {"integration"})
+    public void testAPISubmitterIsParentToBookingParties() throws Exception{
+        User submitterParty = TestSupport.genRandomUser(999997, "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        request.setChannel(Channel.API);
+        
+        BookingService bookingService = newBookingService();
+        BookingResult result = bookingService.request(submitterParty, request, null);
+        
+        verifyRequested(bookingService, submitterParty, request, result, Channel.API);
+        
+        assertThat(result.getBooking().getBookerId()).isNotNull();
+        assertThat(result.getBooking().getBookerId()).isEqualTo(request.getBookerId());
+        assertThat(result.getBooking().getShipperId()).isNotNull();
+        assertThat(result.getBooking().getShipperId()).isEqualTo(request.getShipperId());
+    }
+    
+    @Test(groups = {"integration"})
+    public void testAPISubmitterSameAsBookerParty() throws Exception{
+        User submitterParty = TestSupport.genRandomUser(999999, "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        request.setChannel(Channel.API);
+        
+        BookingService bookingService = newBookingService();
+        BookingResult result = bookingService.request(submitterParty, request, null);
+        
+        verifyRequested(bookingService, submitterParty, request, result, Channel.API);
+        
+        assertThat(result.getBooking().getBookerId()).isNotNull();
+        assertThat(result.getBooking().getBookerId()).isEqualTo(request.getBookerId());
+        assertThat(result.getBooking().getShipperId()).isNotNull();
+        assertThat(result.getBooking().getShipperId()).isEqualTo(request.getShipperId());
+    }
+    
+    @Test(groups = {"integration"})
+    public void testAPISubmitterIsChildToShipperParty() throws Exception{
+        User submitterParty = TestSupport.genRandomUser(999994, "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        request.setChannel(Channel.API);
+        
+        request.setParties(CollectionSupport.list(
+            TransactionParty.builder()
+            .partyRole(PartyRole.Booker.name())
+            .partyINTTRACompanyId("999999").build(),
+            TransactionParty.builder()
+                .partyRole(PartyRole.Shipper.name())
+                .partyINTTRACompanyId("999997").build(),
+            TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.name())
+                .partyINTTRACompanyId("888999").build()));
+        
+        BookingService bookingService = newBookingService();
+        BookingResult result = bookingService.request(submitterParty, request, null);
+        
+        verifyRequested(bookingService, submitterParty, request, result, Channel.API);
+        
+        assertThat(result.getBooking().getBookerId()).isNotNull();
+        assertThat(result.getBooking().getBookerId()).isEqualTo(request.getBookerId());
+        assertThat(result.getBooking().getShipperId()).isNotNull();
+        assertThat(result.getBooking().getShipperId()).isEqualTo(request.getShipperId());
+    }
+    
+    @Test(groups = {"integration"},
+        expectedExceptions = AuthorizationException.class,
+        expectedExceptionsMessageRegExp = "API Submitter party '.*' is not configured or authorized to submit a booking transaction.")
+    public void testAPISubmitterIsParentOfAnotherHierarchy() throws Exception{
+
+        User submitterParty = TestSupport.genRandomUser(802442, "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        request.setChannel(Channel.API);
+        
+        BookingService bookingService = newBookingService();
+        BookingResult result = bookingService.request(submitterParty, request, null);
+        
+        verifyRequested(bookingService, submitterParty, request, result, Channel.API);
+        
+        assertThat(result.getBooking().getBookerId()).isNotNull();
+        assertThat(result.getBooking().getBookerId()).isEqualTo(request.getBookerId());
+        assertThat(result.getBooking().getShipperId()).isNotNull();
+        assertThat(result.getBooking().getShipperId()).isEqualTo(request.getShipperId());
+    }
+    
+    @Test(groups = {"integration"},
+        expectedExceptions = AuthorizationException.class,
+        expectedExceptionsMessageRegExp = "API Submitter party '.*' is not configured or authorized to submit a booking transaction.")
+    public void testAPISubmitterIsSiblingOfAnotherHierarchy() throws Exception{
+
+        User submitterParty = TestSupport.genRandomUser(802441, "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        request.setChannel(Channel.API);
+        
+        BookingService bookingService = newBookingService();
+        BookingResult result = bookingService.request(submitterParty, request, null);
+        
+        verifyRequested(bookingService, submitterParty, request, result, Channel.API);
+        
+        assertThat(result.getBooking().getBookerId()).isNotNull();
+        assertThat(result.getBooking().getBookerId()).isEqualTo(request.getBookerId());
+        assertThat(result.getBooking().getShipperId()).isNotNull();
+        assertThat(result.getBooking().getShipperId()).isEqualTo(request.getShipperId());
+    }
+    
+    /////////////////////////////////////////////////////////////////////////////
+    // Submitter Party - Amend and Cancel 
+    /////////////////////////////////////////////////////////////////////////////
+    @Test (groups = {"integration"}, 
+        expectedExceptions = AuthorizationException.class, 
+        expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking.")
+    public void testAPIsubmitterParty_NotRelated_WithBookingParties_CancelBooking() throws Exception{
+        
+        User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");    
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);    
+        
+        BookingService bookingService = newBookingService();    
+        request.setChannel(Channel.API);    
+        BookingResult result = bookingService.request(booker, request, null);    
+        
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");    
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getBookingContractFromResource("acknowledge.json", ConfirmPendingMessage.class);
+        acknowledge.setInttraReference(result.getBooking().getInttraReferenceNumber());    
+        acknowledge.setChannel(Channel.WEB);    
+        BookingResult pending = bookingService.pending(carrier, acknowledge, null);    
+        verifyAcknowleged(bookingService, booker, request, acknowledge, pending);
+    
+        User apiSubmitter = TestSupport.genRandomUser(802441,  "BOOKING_RAC");
+        CancelMessage cancel = TestSupport.getBookingContractFromResource("cancel.json", CancelMessage.class);
+        cancel.setInttraReference(result.getBooking().getInttraReferenceNumber());    
+        cancel.setChannel(Channel.API);
+        // API submitter now submits the cancel request 
+        bookingService.cancel(apiSubmitter, cancel, null);
+    }
+    
+    @Test(groups = {"integration"})
+    public void testAPIsubmitterParty_Related_WithBookingParties_CancelBooking() throws Exception{
+        
+        User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        
+        BookingService bookingService = newBookingService();
+        request.setChannel(Channel.API);
+        BookingResult result = bookingService.request(booker, request, null);
+        
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getBookingContractFromResource("acknowledge.json", ConfirmPendingMessage.class);
+        acknowledge.setInttraReference(result.getBooking().getInttraReferenceNumber());
+        acknowledge.setChannel(Channel.WEB);
+        BookingResult pending = bookingService.pending(carrier, acknowledge, null);
+        verifyAcknowleged(bookingService, booker, request, acknowledge, pending);
+        
+        User apiSubmitter = TestSupport.genRandomUser(999997,  "BOOKING_RAC");
+        CancelMessage cancel = TestSupport.getBookingContractFromResource("cancel.json", CancelMessage.class);
+        cancel.setInttraReference(result.getBooking().getInttraReferenceNumber());
+        cancel.setChannel(Channel.API);
+        // API submitter now submits the cancel request 
+        BookingResult result2 = bookingService.cancel(apiSubmitter, cancel, null);
+        
+        verifyCancelled(bookingService, booker, request, cancel, result2, Channel.API);
+    }
 }

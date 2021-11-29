@@ -45,6 +45,9 @@ public class WatermillBKTask implements Task {
 
     @Override
     public void execute(List<Message> messages, String queueUrl) {
+        //If the line is at the end - then if an error - "Stream is already completed, no further calls are allowed" occurs
+        //the stream is never recreated.
+        grpcClient.handleStreamTermination();
         for (Message message : messages) {
             final MetaData metaData = Json.fromJsonString(message.getBody(), MetaData.class);
             log.info("Processing workflowId :" + metaData.getWorkflowId());
@@ -58,6 +61,7 @@ public class WatermillBKTask implements Task {
                     bkConfirmStatusChangeEvent = transformer.transform(confirm);
                 } catch (Exception ex) {
                     sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
+                    ex.printStackTrace();
                     log.error("Transformation Error -> MetaData: " + metaData, ex);
                     eventLogHandler.logEvent(metaData, com.inttra.mercury.messaging.util.Json.toJsonString(metaData),
                             "watermill-publisher-booking", false,
@@ -73,6 +77,5 @@ public class WatermillBKTask implements Task {
                 throw new RuntimeException(e);
             }
         }
-        grpcClient.handleStreamTermination();
     }
 }

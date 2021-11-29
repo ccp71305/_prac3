@@ -119,7 +119,7 @@ public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
         List<NetworkParticipant> children = serviceImpl.getOrganizations("999997");
 
         Assert.assertNotNull(children);
-        Assert.assertEquals(children.size(), 4);
+        Assert.assertEquals(children.size(), 5);
         Assert.assertEquals(children.get(0).getInttraCompanyId(), "999997");
         Assert.assertTrue(
                 children
@@ -139,6 +139,12 @@ public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
                         .filter(x -> x.getInttraCompanyId().equals("999994"))
                         .findFirst()
                         .isPresent());
+        Assert.assertTrue(
+            children
+                .stream()
+                .filter(x -> x.getInttraCompanyId().equals("999997"))
+                .findFirst()
+                .isPresent());
     }
 
     @Test(groups = {"integration"})

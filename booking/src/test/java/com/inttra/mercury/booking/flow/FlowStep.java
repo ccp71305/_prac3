@@ -242,11 +242,11 @@ public abstract class FlowStep<E extends Contract> {
 		if (config.getAction().isCarrierStatus()) {
 			return TestSupport.genRandomUser(Integer.parseInt(message.getCarrierId()), "BOOKING_CPD");
 		}
-		else if (message.getShipperId() != null) {
-			return TestSupport.genRandomUser(Integer.parseInt(message.getShipperId()), "BOOKING_RAC");
+		else if (message.getBookerId() != null) { // take the actor as Booker for RAC 
+			return TestSupport.genRandomUser(Integer.parseInt(message.getBookerId()), "BOOKING_RAC");
 		}
 		else {
-			return TestSupport.genRandomUser(Integer.parseInt(message.getBookerId()), "BOOKING_RAC");
+			return TestSupport.genRandomUser(Integer.parseInt(message.getShipperId()), "BOOKING_RAC");
 		}
 	}
 

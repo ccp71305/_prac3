@@ -15,10 +15,10 @@ public enum GoodsClassificationTypeMap {
         this.protobufValue = protobufValue;
     }
 
-    public static com.e2open.watermill.proto.logistics.GoodsClassificationType resolve(GoodsClassificationType goodsReferenceType) {
+    public static com.e2open.watermill.proto.logistics.GoodsClassificationType resolve(GoodsClassificationType goodsClassificationType) {
         GoodsClassificationTypeMap[] values = GoodsClassificationTypeMap.values();
         for (GoodsClassificationTypeMap val : values) {
-            if (val.value.equals(goodsReferenceType))
+            if (val.value.equals(goodsClassificationType))
                 return val.protobufValue;
         }
         return DEFAULT.protobufValue;

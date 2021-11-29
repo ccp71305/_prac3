@@ -44,7 +44,7 @@ serviceDefinitions:
     clientId: 1000-85259
     clientSecret: ${awsps:/inttra2/prod/mercuryservices/partner-integration/authclientsecret}
 
-listenerThreads: 2
+listenerThreads: 1
 
 watermillServiceConfig:
   userIdKey: /inttra2/prod/appianway/watermill-grpc/se/username

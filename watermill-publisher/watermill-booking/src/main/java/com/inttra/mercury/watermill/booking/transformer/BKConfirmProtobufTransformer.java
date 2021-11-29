@@ -78,16 +78,16 @@ public class BKConfirmProtobufTransformer {
         if (confirm.getCarrierReferenceNumber() != null) {
             confirmBuilder.setCarrierReferenceNumber(confirm.getCarrierReferenceNumber());
         }
-        if (confirm.getMessageDate() != null) {
+        if (confirm.getMessageDate() != null && confirm.getMessageDate().getLocalDateTime() != null) {
             confirmBuilder.setMessageDate(TransformerHelper.buildDateTime(confirm.getMessageDate().getLocalDateTime()));
         }
-        if (confirm.getCreationDate() != null) {
+        if (confirm.getCreationDate() != null && confirm.getCreationDate().getLocalDateTime() != null) {
             confirmBuilder.setCreationDate(TransformerHelper.buildDateTime(confirm.getCreationDate().getLocalDateTime()));
         }
-        if (confirm.getVgmDueDate() != null) {
+        if (confirm.getVgmDueDate() != null && confirm.getVgmDueDate().getLocalDateTime() != null) {
             confirmBuilder.setVgmDueDate(TransformerHelper.buildDateTime(confirm.getVgmDueDate().getLocalDateTime()));
         }
-        if (confirm.getSiDueDate() != null) {
+        if (confirm.getSiDueDate() != null && confirm.getSiDueDate().getLocalDateTime() != null) {
             confirmBuilder.setSiDueDate(TransformerHelper.buildDateTime(confirm.getSiDueDate().getLocalDateTime()));
         }
         if (confirm.getTransactionContact() != null) {
@@ -237,10 +237,12 @@ public class BKConfirmProtobufTransformer {
                 builder.setSplitSpecifics(split.getComments());
             }
 
-            for (SplitReason splitReason : split.getSplitReason()) {
-                BookingConfirmationTransaction.SplitReason.Builder splitReasonBuilder = BookingConfirmationTransaction.SplitReason.newBuilder();
-                splitReasonBuilder.setSplitReasonType(SplitReasonTypeMap.resolve(splitReason)).build();
-                builder.addSplitReason(splitReasonBuilder.build());
+            if(split.getSplitReason() != null) {
+                for (SplitReason splitReason : split.getSplitReason()) {
+                    BookingConfirmationTransaction.SplitReason.Builder splitReasonBuilder = BookingConfirmationTransaction.SplitReason.newBuilder();
+                    splitReasonBuilder.setSplitReasonType(SplitReasonTypeMap.resolve(splitReason)).build();
+                    builder.addSplitReason(splitReasonBuilder.build());
+                }
             }
             confirmBuilder.setSplitDetails(builder.build());
         }
