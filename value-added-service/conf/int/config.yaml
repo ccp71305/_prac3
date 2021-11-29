@@ -13,24 +13,20 @@ server:
       port: 8081
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: DEBUG
-    "com.google":
-      level: DEBUG
-    "io.dropwizard":
-      level: DEBUG
+      level: ERROR
     "org.apache.http":
-      level: DEBUG
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
-      level: DEBUG
+      level: ERROR
     "com.amazonaws":
-      level: DEBUG
+      level: ERROR
     "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
-      level: DEBUG
+      level: ERROR
     "com.inttra.mercury":
-      level: DEBUG
+      level: INFO
     "com.inttra.mercury.vas":
       level: DEBUG
   appenders:
