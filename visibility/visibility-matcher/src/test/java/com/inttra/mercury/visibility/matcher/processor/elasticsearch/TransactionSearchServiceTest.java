@@ -76,19 +76,17 @@ public class TransactionSearchServiceTest {
 
     @Test
     public void noSingleResult(@Capturing final Logger logger, @Mocked JestResult jestResult) throws Exception {
+        String jsonPayload = TestUtil.loadResource("elasticsearchResults/noResults.json");
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         new Expectations() {{
             jestClient.execute((Action<?>) any);
             result = jestResult;
 
-            jestResult.getSourceAsString();
-            result = "[\"some json string\"]";
+            jestResult.getJsonString();
+            result = jsonPayload;
 
             jestResult.getResponseCode();
             result = 200;
-
-            jestResult.getSourceAsStringList();
-            result = Collections.emptyList();
         }};
         assertFalse(transactionSearchService.findMatchingTransactions(containerEvent));
         assertEquals(0, containerEvent.getEnrichedProperties().getMatchedReferences().size());
@@ -107,17 +105,11 @@ public class TransactionSearchServiceTest {
             jestClient.execute((Action<?>) any);
             result = jestResult;
 
-            jestResult.getSourceAsString();
-            result = "[\"some json string\"]";
+            jestResult.getJsonString();
+            result = jsonPayload;
 
             jestResult.getResponseCode();
             result = response;
-
-            jestResult.getSourceAsStringList();
-            result = List.of("has data");
-
-            jestResult.getJsonString();
-            result = jsonPayload;
         }};
         assertTrue(transactionSearchService.findMatchingTransactions(containerEvent));
         assertEquals(9, containerEvent.getEnrichedProperties().getMatchedReferences().size());
