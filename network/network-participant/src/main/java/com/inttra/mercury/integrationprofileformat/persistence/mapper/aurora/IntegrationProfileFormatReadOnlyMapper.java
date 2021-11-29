@@ -2,6 +2,7 @@ package com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora;
 
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import org.apache.ibatis.annotations.Many;
 import org.apache.ibatis.annotations.One;
 import org.apache.ibatis.annotations.Result;
@@ -63,4 +64,30 @@ public interface IntegrationProfileFormatReadOnlyMapper {
             @Result(property = "lastModifiedByDateUtc", column = "lastModifiedDate"),
     })
     List<IntegrationProfileFormatAttribute> getIntegrationProfileFormatAttributes(int id);
+
+    @Select({"SELECT p.Id AS networkParticipantId," ,
+            "ipf.Id AS integrationProfileFormatId," ,
+            "ip.Id AS integrationProfileId," ,
+            "ediid.value AS ediId," ,
+            "mftid.value AS mftId," ,
+            "f.Id AS formatId," ,
+            "f.format AS formatCode," ,
+            "f.description AS formatDescription," ,
+            "IF((f.active = 1 AND ip.status = 'Active' AND ipf.active = 1), True, False) AS active," ,
+            "null AS createdBy," ,
+            "False AS parent," ,
+            "null AS actionType," ,
+            "ediid.value + '_' + f.envelopeCode + '_' + f.format AS refId," ,
+            "f.envelopeCode AS envelope" ,
+            " FROM " ,
+            "(SELECT * FROM Network.Context WHERE moduleCode = #{moduleCode}) c ",
+            "INNER JOIN Network.Format f ON f.contextCode = c.code " ,
+            "INNER JOIN Network.IntegrationProfileFormat ipf ON ipf.formatId = f.Id " ,
+            "INNER JOIN  Network.IntegrationProfile ip ON ip.id = ipf.integrationProfileId " ,
+            "LEFT OUTER JOIN Network.IntegrationProfileAttribute ediid ON ediid.integrationProfileId = ip.id AND ediid.integrationProfileAttrTypeCode = 'ediId' " ,
+            "LEFT OUTER JOIN Network.IntegrationProfileAttribute mftid ON mftid.integrationProfileId = ip.id AND mftid.integrationProfileAttrTypeCode = 'mftId' " ,
+            "LEFT OUTER JOIN Network.NetworkParticipant p ON p.Id = ip.networkParticipantId "})
+    @Results(id="SubscriptionIPFResult")
+    List<SubscriptionIPF> selectAllByModuleCode(String moduleCode);
+
 }

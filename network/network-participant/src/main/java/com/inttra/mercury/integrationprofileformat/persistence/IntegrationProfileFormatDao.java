@@ -5,8 +5,10 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -90,5 +92,9 @@ public class IntegrationProfileFormatDao {
         }
         mapper.updateIntegrationProfileFormatStatus(id, status, loggedInUser.getName());
         return mapper.selectById(id);
+    }
+
+    public List<SubscriptionIPF> getAllIntegrationProfileFormatsByModuleType(ModuleType moduleType) {
+        return readOnlyMapper.selectAllByModuleCode(moduleType.name());
     }
 }

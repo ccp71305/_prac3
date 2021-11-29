@@ -2,7 +2,6 @@ package com.inttra.mercury.integrationprofileformat.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatInttraDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;

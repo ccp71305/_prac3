@@ -22,6 +22,7 @@ import lombok.extern.java.Log;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
@@ -29,6 +30,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -144,8 +146,17 @@ public class SubscriptionIPFResource {
 
 
     @GET
-    @Path("/module/shipping-instruction/all")
-    public List<SubscriptionIPF> getAllShippingInstructionIntegrationProfileFormats() {
-        return subscriptionIPFInttraService.getAllShippingInstructionIntegrationProfileFormats();
+    @Path("/module/{moduleType}/all")
+    public List<SubscriptionIPF> getAllIntegrationProfileFormatsForModule(@PathParam("moduleType") String moduleType) {
+        try {
+            ModuleType validatedModuleType = ModuleType.fromCode(moduleType);
+            if (validatedModuleType == ModuleType.ShippingInstruction) {
+                return subscriptionIPFInttraService.getAllShippingInstructionIntegrationProfileFormats();
+            } else {
+                return subscriptionIPFService.getAllIntegrationProfileFormatByModuleType(validatedModuleType);
+            }
+        } catch (IllegalArgumentException e) {
+            return Collections.emptyList();
+        }
     }
 }
