@@ -63,6 +63,9 @@ public class SupportService {
             throw new WebApplicationException("Missing value for INTTRA Company Id", Response.Status.BAD_REQUEST);
         }
         NetworkParticipant networkParticipant = getNetworkParticipantFromInttraCompanyId(inttraCompanyId);
+        if (Strings.isNullOrEmpty(networkParticipant.getScacCode())) {
+            throw new WebApplicationException("Invalid INTTRA Company Id.", Response.Status.BAD_REQUEST);
+        }
         return sendInboundErrorReportByCustomer(networkParticipant, startDate, endDate);
     }
 
