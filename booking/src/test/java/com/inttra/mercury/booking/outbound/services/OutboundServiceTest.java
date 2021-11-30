@@ -520,7 +520,7 @@ public class OutboundServiceTest {
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
         conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
-        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
         when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
@@ -577,6 +577,7 @@ public class OutboundServiceTest {
         HashMap<String, Object> conditionValueMap = new HashMap<>();
         conditionValueMap.put("CONDITION_BOOKING_ORIGINATED_CHANNEL",Channel.EDI.name());
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
         when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
@@ -655,7 +656,7 @@ public class OutboundServiceTest {
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
         conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
-        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
         when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
@@ -845,7 +846,8 @@ public class OutboundServiceTest {
 
         SubscriptionConditionEvaluator subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(eq(CollectionSupport.list(subscription)), any(Map.class), any())).thenReturn(Collections.emptyList());
-        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(new HashMap<>());
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(new HashMap<>());
+
 
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
@@ -863,7 +865,7 @@ public class OutboundServiceTest {
         verify(eventLogger).logStartRunEvent(eq(metaData), anyString());
         verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
         verify(subscriptionProvider).findByHashKey(subscriptionHashKey);
-        verify(subscriptionConditionEvaluator).getValuesForConditionEvaluation(any(Booking.class));
+        verify(subscriptionConditionEvaluator).getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class));
         verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(eq(CollectionSupport.list(subscription)), any(Map.class), any());
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
@@ -942,7 +944,7 @@ public class OutboundServiceTest {
         verify(eventLogger, times(2)).logCloseRunEvent(any(), eq(metaData), eq(true), any());
 
         verify(subscriptionProvider).findByHashKey(subscriptionHashKey);
-        verify(subscriptionConditionEvaluator).getValuesForConditionEvaluation(any(Booking.class));
+        verify(subscriptionConditionEvaluator).getValuesForConditionEvaluation(any(Booking.class),any(BookingDetail.class));
         verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(eq(CollectionSupport.list(subscription)), any(Map.class), any());
 
         verify(networkParticipantService).getByInttraCompanyId(eq(bookerID));
@@ -1362,6 +1364,7 @@ public class OutboundServiceTest {
         HashMap<String, Object> conditionValueMap = new HashMap<>();
         conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
         when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
@@ -1480,7 +1483,7 @@ public class OutboundServiceTest {
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
         conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
-        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
         when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
