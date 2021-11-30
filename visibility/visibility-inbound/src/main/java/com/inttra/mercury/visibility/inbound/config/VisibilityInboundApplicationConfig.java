@@ -5,6 +5,7 @@ import com.inttra.mercury.visibility.common.config.VisibilityApplicationConfig;
 public class VisibilityInboundApplicationConfig extends VisibilityApplicationConfig {
 
     private InboundProcessorConfig inboundProcessorConfig;
+    private ErrorEmailProcessorConfig errorEmailProcessorConfig;
     private ESTrackingConfig esTrackingConfig;
     private EmailSenderConfig emailSenderConfig;
 
@@ -25,5 +26,12 @@ public class VisibilityInboundApplicationConfig extends VisibilityApplicationCon
     public EmailSenderConfig getEmailSenderConfig() {return this.emailSenderConfig;}
     public void setEmailSenderConfig(EmailSenderConfig emailSenderConfig) {
         this.emailSenderConfig = emailSenderConfig;
+    }
+
+    public ErrorEmailProcessorConfig getErrorEmailProcessorConfig() {
+        return this.errorEmailProcessorConfig;
+    }
+    public void setErrorEmailProcessorConfig(ErrorEmailProcessorConfig errorEmailProcessorConfig) {
+        this.errorEmailProcessorConfig = errorEmailProcessorConfig;
     }
 }

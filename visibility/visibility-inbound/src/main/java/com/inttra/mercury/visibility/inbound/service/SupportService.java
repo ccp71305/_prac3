@@ -7,11 +7,10 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
-import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
 import com.inttra.mercury.visibility.inbound.email.EmailSender;
+import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
 import joptsimple.internal.Strings;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpStatus;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -19,9 +18,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,8 +27,8 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class SupportService {
+    public static final String REPORT_CONTEXT = "errorReport";
     private static final DateTimeFormatter SUBJECT_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MMM-dd");
-    private static final String REPORT_CONTEXT = "errorReport";
     private static final String EMAIL_STATUS = "emailStatus";
     private static final String EMAIL_DATE = "emailDate";
     private final NetworkParticipantService networkParticipantService;
@@ -55,31 +52,18 @@ public class SupportService {
 
     public Map<String, String> sendInboundErrorReportByScacCode(String scacCode, LocalDate startDate, LocalDate endDate) {
         if (Strings.isNullOrEmpty(scacCode)) {
-            throw new WebApplicationException(String.format("Missing value for %s", CustomerType.scacCode), Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Missing value for SCAC Code", Response.Status.BAD_REQUEST);
         }
-        scacCode = scacCode.toUpperCase();
-        NetworkParticipant networkParticipant = getNetworkParticipantFromScac(scacCode);
-        List<Subscription> subscriptions = subscriptionService.getSubscriptionsByCompanyId(networkParticipant.getInttraCompanyId());
-        Set<String> recipients = getRecipients(subscriptions);
-        String subject = String.format("%s Container Event Errors", scacCode);
-        String body = String.format("Dear %s,\n\nPlease find attached the Container Event Errors.\n", networkParticipant.getName());
-        return sendReport(reportService::getInboundErrorsByScac,
-                CustomerType.scacCode, scacCode, startDate, endDate,
-                recipients, subject, body);
+        NetworkParticipant networkParticipant = getNetworkParticipantFromScac(scacCode.toUpperCase());
+        return sendInboundErrorReportByCustomer(networkParticipant, startDate, endDate);
     }
 
-    public Map<String, String> sendInboundErrorReportByEdiId(String ediId, LocalDate startDate, LocalDate endDate) {
-        if (Strings.isNullOrEmpty(ediId)) {
-            throw new WebApplicationException(String.format("Missing value for %s", CustomerType.ediId), Response.Status.BAD_REQUEST);
+    public Map<String, String> sendInboundErrorReportByInttraCompanyId(String inttraCompanyId, LocalDate startDate, LocalDate endDate) {
+        if (Strings.isNullOrEmpty(inttraCompanyId)) {
+            throw new WebApplicationException("Missing value for INTTRA Company Id", Response.Status.BAD_REQUEST);
         }
-        ediId = ediId.toUpperCase();
-        List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
-        Set<String> recipients = getRecipients(subscriptions);
-        String subject = String.format("%s Container Event Errors", ediId);
-        String body = String.format("Dear %s,\n\nPlease find attached the Container Event Errors.\n", "Customer");
-        return sendReport(reportService::getInboundErrorsByEdiId,
-                CustomerType.ediId, ediId, startDate, endDate,
-                recipients, subject, body);
+        NetworkParticipant networkParticipant = getNetworkParticipantFromInttraCompanyId(inttraCompanyId);
+        return sendInboundErrorReportByCustomer(networkParticipant, startDate, endDate);
     }
 
     private NetworkParticipant getNetworkParticipantFromScac(String scacCode) {
@@ -90,27 +74,55 @@ public class SupportService {
         return optionalNetworkParticipant.get();
     }
 
-    private Set<String> getRecipients(List<Subscription> subscriptions) {
-        Set<String> recipients = blacklistEmailService.validate(
-                subscriptions
-                .stream()
-                .filter(subscription -> REPORT_CONTEXT.equalsIgnoreCase(subscription.getContextCode())
-                        && subscription.getErrorEmailActions().size() > 0)
-                .flatMap(subscription -> subscription.getErrorEmailActions().stream())
-                .map(Action::getRefId)
-                .collect(Collectors.toList())
-        );
-        if (recipients.isEmpty()) {
-            throw new WebApplicationException("Could not find any valid email addresses", Response.Status.BAD_REQUEST);
+    private NetworkParticipant getNetworkParticipantFromInttraCompanyId(String inttraCompanyId) {
+        Optional<NetworkParticipant> optionalNetworkParticipant = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+        if (optionalNetworkParticipant.isEmpty()) {
+            throw new WebApplicationException("Invalid INTTRA Company Id", Response.Status.BAD_REQUEST);
         }
-        return recipients;
+        return optionalNetworkParticipant.get();
+    }
+
+    private Map<String, String> sendInboundErrorReportByCustomer(NetworkParticipant networkParticipant, LocalDate startDate, LocalDate endDate) {
+        List<Subscription> subscriptions = subscriptionService.getSubscriptionsByCompanyId(networkParticipant.getInttraCompanyId());
+        return sendReport(
+                reportService::getInboundErrorsByScac,
+                subscriptions,
+                CustomerType.scacCode,
+                networkParticipant.getScacCode().toUpperCase(),
+                networkParticipant.getName(),
+                startDate,
+                endDate);
+    }
+
+    public Map<String, String> sendInboundErrorReportByEdiId(String ediId, LocalDate startDate, LocalDate endDate) {
+        if (Strings.isNullOrEmpty(ediId)) {
+            throw new WebApplicationException("Missing value for EDI ID", Response.Status.BAD_REQUEST);
+        }
+        ediId = ediId.toUpperCase();
+        List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
+        return sendReport(
+                reportService::getInboundErrorsByScac,
+                subscriptions,
+                CustomerType.ediId,
+                ediId,
+                "Customer",
+                startDate,
+                endDate);
     }
 
     private Map<String, String> sendReport(CheckedTriFunction<String, LocalDateTime, LocalDateTime, List<String>> reportFunction,
-                                           CustomerType customerType, String customer, LocalDate startDate, LocalDate endDate,
-                                           Set<String> recipients, String subject, String body) {
+                                           List<Subscription> subscriptions,
+                                           CustomerType customerType,
+                                           String customerValue,
+                                           String customerName,
+                                           LocalDate startDate,
+                                           LocalDate endDate) {
+        Set<String> recipients = getRecipients(subscriptions);
+        String subject = String.format("%s Container Event Errors", customerValue);
+        String body = String.format("Dear %s,\n\nPlease find attached the Container Event Errors.\n", customerName);
+
         Map<String, String> result = new HashMap<>();
-        result.put(customerType.name(), customer);
+        result.put(customerType.name(), customerValue);
         try {
             LocalDateTime endDateTime = (endDate == null)
                     ? LocalDate.now(Clock.systemUTC()).atStartOfDay()
@@ -123,7 +135,7 @@ public class SupportService {
                     subject,
                     startDateTime.format(SUBJECT_DATE_FORMAT),
                     endDateTime.format(SUBJECT_DATE_FORMAT));
-            List<String> report = reportFunction.apply(customer, startDateTime, endDateTime);
+            List<String> report = reportFunction.apply(customerValue, startDateTime, endDateTime);
             if (report != null && report.size() > 1 && recipients.size() > 0) {
                 recipients.forEach(recipient -> emailSender.sendReport(recipient, emailSubject, body, report));
                 result.put(EMAIL_STATUS, "Successfully sent email");
@@ -132,9 +144,25 @@ public class SupportService {
                 result.put(EMAIL_STATUS, "No errors to report - did not send email");
             }
         } catch (Exception e) {
-            log.error("Failed to send email to {}-{}", customerType, customer, e);
+            log.error("Failed to send email to {}-{}", customerType, customerValue, e);
             result.put(EMAIL_STATUS, String.format("Failed to send email due to processing error - %s", e.getMessage()));
         }
         return result;
+    }
+
+    private Set<String> getRecipients(List<Subscription> subscriptions) {
+        Set<String> recipients = blacklistEmailService.validate(
+                subscriptions
+                        .stream()
+                        .filter(subscription -> REPORT_CONTEXT.equalsIgnoreCase(subscription.getContextCode())
+                                && subscription.getErrorEmailActions().size() > 0)
+                        .flatMap(subscription -> subscription.getErrorEmailActions().stream())
+                        .map(Action::getRefId)
+                        .collect(Collectors.toList())
+        );
+        if (recipients.isEmpty()) {
+            throw new WebApplicationException("Could not find any valid email addresses", Response.Status.BAD_REQUEST);
+        }
+        return recipients;
     }
 }
