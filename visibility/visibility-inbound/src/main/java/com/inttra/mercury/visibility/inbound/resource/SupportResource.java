@@ -61,6 +61,8 @@ public class SupportResource {
             return supportService.sendInboundErrorReportByScacCode(customerCode, sd, ed);
         } else if (CustomerType.ediId == customerType) {
             return supportService.sendInboundErrorReportByEdiId(customerCode, sd, ed);
+        } else if (CustomerType.companyId == customerType) {
+            return supportService.sendInboundErrorReportByInttraCompanyId(customerCode, sd, ed);
         } else {
             throw new WebApplicationException("Invalid customer type", Response.Status.BAD_REQUEST);
         }
