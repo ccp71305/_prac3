@@ -1,7 +1,0 @@
-[
-  {
-    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/tg-pr-visibility-api/88855b5a14ef570f",
-    "containerName": "Visibility-prod-Container",
-    "containerPort": 8080
-  }
-]

@@ -28,9 +28,9 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SupportService {
     public static final String REPORT_CONTEXT = "errorReport";
+    public static final String EMAIL_STATUS = "emailStatus";
+    public static final String EMAIL_DATE = "emailDate";
     private static final DateTimeFormatter SUBJECT_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MMM-dd");
-    private static final String EMAIL_STATUS = "emailStatus";
-    private static final String EMAIL_DATE = "emailDate";
     private final NetworkParticipantService networkParticipantService;
     private final SubscriptionService subscriptionService;
     private final EmailSender emailSender;
