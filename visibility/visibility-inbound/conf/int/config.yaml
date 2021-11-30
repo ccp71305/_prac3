@@ -178,17 +178,6 @@ inboundProcessorConfig:
     url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
     dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate_dlq
 
-errorEmailProcessorConfig:
-  enabled: true
-  threadPoolConfig:
-    threads: 1
-    maximumTasks: 10
-  inboundSqsConfig:
-    messagesPerRead: 1
-    waitInSeconds: 1
-    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_email
-    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_email_dlq
-
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event_ce
   enabled: true
