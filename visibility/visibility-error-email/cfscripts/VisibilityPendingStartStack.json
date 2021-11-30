@@ -1,0 +1,112 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Visibility Pending Start: [EventBridge Cron -> Lambda -> SQS",
+  "Parameters": {
+    "Account": {
+      "Description": "AWS Account component for resource names in this stack, e.g. inttra or inttra2",
+      "Type": "String",
+      "Default": "inttra"
+    },
+    "Environment": {
+      "Description": "Environment component for resource names in this stack, e.g. int, cv, qa",
+      "Type": "String",
+      "Default": "int"
+    },
+    "AccountId": {
+      "Description": "Account Number, e.g. 081020446316, 642960533737",
+      "Type": "String",
+      "Default": "081020446316"
+    },
+    "LambdaRoleName": {
+      "Description": "Name of role per environment",
+      "Type": "String",
+      "Default": "INTTRA-LAMBDA-INT-TT-PENDING-Start"
+    },
+    "Application": {
+      "Description": "Application-specific component for resource names in this stack, e.g. visibility-s3-archive",
+      "Type": "String",
+      "Default": "visibility-pending-start"
+    },
+    "PendingSqs": {
+      "Description": "Name of SQS for pending dates",
+      "Type": "String",
+      "Default": "sqs_ce_pending"
+    },
+    "Region": {
+      "Description": "AWS account region",
+      "Type": "String",
+      "Default": "us-east-1"
+    },
+    "LogGroupRetentionInDays": {
+      "Description": "Retain Lambda logs for this many days",
+      "Type": "Number",
+      "Default": 14
+    },
+    "LambdaCodePath": {
+      "Description": "Lambda Code Path",
+      "Type": "String"
+    }
+  },
+  "Resources": {
+    "VisibilityPendingStartLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
+        },
+        "Runtime": "java11",
+        "Handler": "com.inttra.mercury.visibility.lambda.VisibilityPendingStart::handleRequest",
+        "Role": {
+          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRoleName}"
+        },
+        "Timeout": 300,
+        "MemorySize": 256,
+        "Environment": {
+          "Variables": {
+            "pendingSqsUrl": {
+              "Fn::Sub": "https://sqs.${Region}.amazonaws.com/${AccountId}/${Account}_${Environment}_${PendingSqs}"
+            }
+          }
+        },
+        "Code": {
+          "S3Bucket": "inttra-deployment",
+          "S3Key": {
+            "Ref": "LambdaCodePath"
+          }
+        }
+      }
+    },
+    "LambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${VisibilityPendingStartLambda}"
+        },
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "VisibilityPendingStartRule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "Description": "VisibilityPendingStartRule",
+        "ScheduleExpression": "cron(10 0 * * ? *)",
+        "State": "ENABLED",
+        "Targets": [{
+          "Arn": { "Fn::GetAtt": ["VisibilityPendingStartLambda", "Arn"] },
+          "Id": "VisibilityPendingStartTarget"
+        }]
+      }
+    },
+    "PermissionForEventsToInvokeLambda": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "VisibilityPendingStartLambda" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::GetAtt": ["VisibilityPendingStartRule", "Arn"] }
+      }
+    }
+  }
+}
