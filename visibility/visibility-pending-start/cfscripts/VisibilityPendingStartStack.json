@@ -64,7 +64,7 @@
         "Environment": {
           "Variables": {
             "pendingSqsUrl": {
-              "Fn::Sub": "https://sqs.${Region}.amazonaws.com/${AccountId}/${Account}-${Environment}-${PendingSqs}"
+              "Fn::Sub": "https://sqs.${Region}.amazonaws.com/${AccountId}/${Account}_${Environment}_${PendingSqs}"
             }
           }
         },
