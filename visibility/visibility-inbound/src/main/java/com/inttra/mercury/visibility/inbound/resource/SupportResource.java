@@ -47,7 +47,7 @@ public class SupportResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/report/email/{customerType}/{customerCode}")
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_USER"})
     public Map<String, String> emailCarrierErrorReport(@Context SecurityContext sc,
                                                        @PathParam("customerType") CustomerType customerType,
                                                        @PathParam("customerCode") String customerCode,
