@@ -506,7 +506,7 @@ public class UserResource {
         if (targetUser.isLegacyUser()) {
             ptuiUserService.undelete(user.getLegacyUserId());
         } else {
-            userService.unsuspendUser(user.getUserId());
+            userService.undeleteUser(user.getUserId());
         }
         userService.sendActivationEmail(targetUser, false);
     }
