@@ -94,6 +94,10 @@ public class PTUIUserDao {
         mapper.activateUserById(userId);
     }
 
+    public void undeleteUser(int userId) {
+        mapper.undeleteById(userId);
+    }
+
     public void unlockUser(String loginName) {
         mapper.activateUser(loginName);
     }

@@ -63,8 +63,7 @@ public class PTUIUserSearchSQLBuilder {
                     WHERE("uos.ofacStatus = #{ofacStatus}");
                 }
 
-                WHERE("LU.MIGRATED = 0 and LU.USER_ACCOUNT_STATUS <> 'DEL' ");
-
+                WHERE("LU.MIGRATED = 0");
                 ORDER_BY("LU.FIRST_NAME");
                 ORDER_BY("LU.SURNAME");
             }

@@ -232,6 +232,10 @@ public class UserDao {
         mapper.activateUserById(userId);
     }
 
+    public void undeleteUser(int userId) {
+        mapper.undeleteUserById(userId);
+    }
+
     public void activateUser(String loginName) {
         mapper.activateUser(loginName);
     }

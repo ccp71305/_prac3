@@ -494,6 +494,23 @@ public class UserResource {
         }
     }
 
+    @POST
+    @Timed
+    @Path("/undelete")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void undeleteUser(@Context SecurityContext securityContext, User user){
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        User targetUser = userService.getUserById(user.getUserId());
+        verifyUserCompany(loggedInUser, targetUser);
+
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.undelete(user.getLegacyUserId());
+        } else {
+            userService.unsuspendUser(user.getUserId());
+        }
+        userService.sendActivationEmail(targetUser, false);
+    }
+
     @GET
     @Timed
     @Path("/{userId}/companies")
