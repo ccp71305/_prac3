@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.lambda;
 
-import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
 import com.google.common.base.Strings;
 import com.google.inject.Injector;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
@@ -17,20 +16,23 @@ import java.util.stream.Collectors;
 
 public class VisibilityErrorEmail {
     private static final Logger log = LoggerFactory.getLogger(VisibilityErrorEmail.class);
-    private SubscriptionService subscriptionService;
-    private ErrorEmailService errorEmailService;
+    private final SubscriptionService subscriptionService;
+    private final ErrorEmailService errorEmailService;
 
     public VisibilityErrorEmail() {
-        this(HandlerSupport.getEnvironment());
+        this(HandlerSupport.createInjector(HandlerSupport.getEnvironment()));
     }
 
-    public VisibilityErrorEmail(String env) {
-        final Injector injector = HandlerSupport.createInjector(env);
-        subscriptionService = injector.getInstance(SubscriptionService.class);
-        errorEmailService = injector.getInstance(ErrorEmailService.class);
+    private VisibilityErrorEmail(Injector injector) {
+        this(injector.getInstance(SubscriptionService.class), injector.getInstance(ErrorEmailService.class));
     }
 
-    public void handleRequest(ScheduledEvent scheduledEvent) {
+    public VisibilityErrorEmail(SubscriptionService subscriptionService,  ErrorEmailService errorEmailService) {
+        this.subscriptionService = subscriptionService;
+        this.errorEmailService = errorEmailService;
+    }
+
+    public void handleRequest() {
         log.info("Start automated error email");
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions()
                 .stream()
@@ -48,6 +50,7 @@ public class VisibilityErrorEmail {
                 log.error("Invalid subscription - EDI ID: {} INTTRA Company ID: {}", subscription.getEdiId(), subscription.getInttraCompanyId());
             }
         });
+        log.info("Completed automated error email");
     }
 
 }
