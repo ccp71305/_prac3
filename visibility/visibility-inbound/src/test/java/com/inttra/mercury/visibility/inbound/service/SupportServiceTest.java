@@ -7,6 +7,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.email.EmailSender;
 import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
 import mockit.Expectations;
@@ -104,7 +105,7 @@ public class SupportServiceTest {
         }};
         Map<String, String> result = supportService.sendInboundErrorReportByScacCode(scac, null, null);
         assertEquals(2, result.size());
-        assertEquals("No errors to report - did not send email", result.getOrDefault(SupportService.EMAIL_STATUS, ""));
+        assertEquals("No errors to report - did not send email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
     }
 
     @Test
@@ -136,8 +137,8 @@ public class SupportServiceTest {
         }};
         Map<String, String> result = supportService.sendInboundErrorReportByScacCode(scac, null, null);
         assertEquals(3, result.size());
-        assertEquals("Successfully sent email", result.getOrDefault(SupportService.EMAIL_STATUS, ""));
-        assertTrue(result.containsKey(SupportService.EMAIL_DATE));
+        assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
+        assertTrue(result.containsKey(ProcessingConstants.EMAIL_DATE));
 
     }
 
@@ -170,8 +171,8 @@ public class SupportServiceTest {
         }};
         Map<String, String> result = supportService.sendInboundErrorReportByInttraCompanyId(inttraCompanyId, null, null);
         assertEquals(3, result.size());
-        assertEquals("Successfully sent email", result.getOrDefault(SupportService.EMAIL_STATUS, ""));
-        assertTrue(result.containsKey(SupportService.EMAIL_DATE));
+        assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
+        assertTrue(result.containsKey(ProcessingConstants.EMAIL_DATE));
 
     }
 
@@ -202,8 +203,8 @@ public class SupportServiceTest {
         }};
         Map<String, String> result = supportService.sendInboundErrorReportByEdiId(ediId, null, null);
         assertEquals(3, result.size());
-        assertEquals("Successfully sent email", result.getOrDefault(SupportService.EMAIL_STATUS, ""));
-        assertTrue(result.containsKey(SupportService.EMAIL_DATE));
+        assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
+        assertTrue(result.containsKey(ProcessingConstants.EMAIL_DATE));
     }
 
     private NetworkParticipant createNetworkParticipant(String scac, String companyId) {
@@ -217,7 +218,7 @@ public class SupportServiceTest {
         Subscription subscription = new Subscription();
         subscription.setInttraCompanyId(companyId);
         subscription.setEdiId(ediId);
-        subscription.setContextCode(SupportService.REPORT_CONTEXT);
+        subscription.setContextCode(ProcessingConstants.REPORT_CONTEXT);
         List<Action> actions = List.of(
                 new Action(ActionType.ERROR_EMAIL, "email1"),
                 new Action(ActionType.ERROR_EMAIL, "email2")

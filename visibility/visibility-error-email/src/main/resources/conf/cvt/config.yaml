@@ -1,0 +1,186 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /visibility
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: org.mariadb.jdbc.Driver
+  # the username
+  user: ${awsps:/inttra2/cvt/mercuryservices/db/user}
+  # the password
+  password: ${awsps:/inttra2/cvt/mercuryservices/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aurora://cv-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent
+  properties:
+    trustServerCertificate: true
+    useSSL: true
+    requireSSL: true
+    autoReconnect: true
+    charSet: UTF-8
+    characterEncoding: UTF-8
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+
+dynamoDbConfig:
+  environment: inttra2_test
+
+dynamoDbTableCreationCommandConfig:
+  - tableName: container_events
+    readThroughput: 25
+    writeThroughput: 25
+    globalSecondaryIndexes:
+      - indexName: bkInttraReferenceNumber-equipmentIdentifier-index
+        hashKey: bkInttraReferenceNumber
+        sortKey: equipmentIdentifier
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
+      - indexName: bookingNumber-index
+        hashKey: bookingNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
+      - indexName: siInttraReferenceNumber-index
+        hashKey: siInttraReferenceNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
+      - indexName: equipmentIdentifier-index
+        hashKey: equipmentIdentifier
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
+      - indexName: blNumber-index
+        hashKey: blNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
+  - tableName: container_events_outbound
+    readThroughput: 25
+    writeThroughput: 25
+    globalSecondaryIndexes:
+  - tableName: container_events_pending
+    readThroughput: 25
+    writeThroughput: 25
+    globalSecondaryIndexes:
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+metrics:
+  frequency: 20 second
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/
+      tags:
+        - visibility:test
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-test.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: 1000-82958
+    clientSecret: ${awsps:/inttra2/cvt/visibility/mercuryservices/authclientsecret}
+  - name: geography
+    uri: https://api-test.inttra.com/network/reference/geography
+  - name: reference-data-containertype
+    uri: https://api-test.inttra.com/network/containertype
+  - name: network-participants
+    uri: https://api-test.inttra.com/network/reference/participants
+  - name: geography-partnerlocation
+    uri: https://api-test.inttra.com/network/reference/geography/partnerlocation
+  - name: geography-alias
+    uri: https://api-test.inttra.com/network/geography/aliases
+  - name: subscription
+    uri: https://api-test.inttra.com/network/subscription
+  - name: integrationProfile
+    uri: https://api-test.inttra.com/network/participant/integrationProfile
+  - name: integrationProfileFormat
+    uri: https://api-test.inttra.com/network/participant/integrationProfile/format
+  - name: statusEventCode
+    uri: https://api-test.inttra.com/network/statuseventcode
+  - name: participants-alias
+    uri: https://api-test.inttra.com/network/participants/aliases
+  - name: blacklist-email
+    uri: https://api-test.inttra.com/network/blacklist-email
+
+securityResources:
+  oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
+  userInfoUri: https://api-test.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-test.inttra.com/auth/principal
+
+inboundProcessorConfig:
+  enabled: true
+  threadPoolConfig:
+    threads: 8
+    maximumTasks: 10
+  inboundSqsConfig:
+    messagesPerRead: 10
+    waitInSeconds: 10
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
+
+eventLoggingConfig:
+  snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event_ce
+  enabled: false
+
+esConfiguration:
+  endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+
+esTrackingConfig:
+  endpointUrl: https://search-inttra2-cv-es-tx-tracker-ajsxfyrhwcufgnixvxllrnf3fu.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+  index: txtrack-event-*
+  maxResultSize: 1000
+  maxResults: 100
+
+emailSenderConfig:
+  sourceEmail: no-reply@container-event-test.inttra.com
+  internalEmails:
+    - appianway@inttra.com
