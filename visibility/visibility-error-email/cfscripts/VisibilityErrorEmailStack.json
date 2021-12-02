@@ -1,6 +1,6 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
-  "Description": "Visibility Pending Start: [EventBridge Cron -> Lambda -> SQS",
+  "Description": "Visibility Error Email Start: [EventBridge Cron -> Lambda",
   "Parameters": {
     "Account": {
       "Description": "AWS Account component for resource names in this stack, e.g. inttra or inttra2",
@@ -23,14 +23,9 @@
       "Default": "INTTRA-LAMBDA-INT-TT-PENDING-Start"
     },
     "Application": {
-      "Description": "Application-specific component for resource names in this stack, e.g. visibility-s3-archive",
+      "Description": "Application-specific component for resource names in this stack",
       "Type": "String",
-      "Default": "visibility-pending-start"
-    },
-    "PendingSqs": {
-      "Description": "Name of SQS for pending dates",
-      "Type": "String",
-      "Default": "sqs_ce_pending"
+      "Default": "visibility-error-email"
     },
     "Region": {
       "Description": "AWS account region",
@@ -48,14 +43,14 @@
     }
   },
   "Resources": {
-    "VisibilityPendingStartLambda": {
+    "VisibilityErrorEmailLambda": {
       "Type": "AWS::Lambda::Function",
       "Properties": {
         "FunctionName": {
           "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
         },
         "Runtime": "java11",
-        "Handler": "com.inttra.mercury.visibility.lambda.VisibilityPendingStart::handleRequest",
+        "Handler": "com.inttra.mercury.visibility.lambda.VisibilityErrorEmail::handleRequest",
         "Role": {
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRoleName}"
         },
@@ -63,8 +58,8 @@
         "MemorySize": 256,
         "Environment": {
           "Variables": {
-            "pendingSqsUrl": {
-              "Fn::Sub": "https://sqs.${Region}.amazonaws.com/${AccountId}/${Account}_${Environment}_${PendingSqs}"
+            "env": {
+              "Fn::Sub": "${Environment}"
             }
           }
         },
@@ -80,32 +75,32 @@
       "Type": "AWS::Logs::LogGroup",
       "Properties": {
         "LogGroupName": {
-          "Fn::Sub": "/aws/lambda/${VisibilityPendingStartLambda}"
+          "Fn::Sub": "/aws/lambda/${VisibilityErrorEmailLambda}"
         },
         "RetentionInDays": {
           "Ref": "LogGroupRetentionInDays"
         }
       }
     },
-    "VisibilityPendingStartRule": {
+    "VisibilityErrorEmailRule": {
       "Type": "AWS::Events::Rule",
       "Properties": {
-        "Description": "VisibilityPendingStartRule",
+        "Description": "VisibilityErrorEmailRule",
         "ScheduleExpression": "cron(10 0 * * ? *)",
         "State": "ENABLED",
         "Targets": [{
-          "Arn": { "Fn::GetAtt": ["VisibilityPendingStartLambda", "Arn"] },
-          "Id": "VisibilityPendingStartTarget"
+          "Arn": { "Fn::GetAtt": ["VisibilityErrorEmailLambda", "Arn"] },
+          "Id": "VisibilityErrorEmailTarget"
         }]
       }
     },
     "PermissionForEventsToInvokeLambda": {
       "Type": "AWS::Lambda::Permission",
       "Properties": {
-        "FunctionName": { "Ref": "VisibilityPendingStartLambda" },
+        "FunctionName": { "Ref": "VisibilityErrorEmailLambda" },
         "Action": "lambda:InvokeFunction",
         "Principal": "events.amazonaws.com",
-        "SourceArn": { "Fn::GetAtt": ["VisibilityPendingStartRule", "Arn"] }
+        "SourceArn": { "Fn::GetAtt": ["VisibilityErrorEmailRule", "Arn"] }
       }
     }
   }

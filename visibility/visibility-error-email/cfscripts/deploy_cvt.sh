@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-aws cloudformation deploy --template-file ./VisibilityPendingStartStack.json \
---stack-name VisibilityPendingStartStack-cvt \
+aws cloudformation deploy --template-file ./VisibilityErrorEmailStack.json \
+--stack-name VisibilityErrorEmailStack-cvt \
 --parameter-overrides Account=inttra2 \
 Environment=cv \
 AccountId=642960533737 \
