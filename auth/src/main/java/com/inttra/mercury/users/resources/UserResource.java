@@ -191,7 +191,7 @@ public class UserResource {
                 (loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId()))
                         || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))) {
 
-            // Do not allow updates to StAGED/SUSPENDED users by any one other than INTTRA users w/ Network Admin privs.
+            // Do not allow updates to STAGED/SUSPENDED/DELETED users by any one other than INTTRA users w/ Network Admin privs.
             if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED)
                     || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)
                     || requestedUser.getUserStatus().equals(USER_STATUS_DELETED)) {
