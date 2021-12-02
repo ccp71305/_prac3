@@ -71,6 +71,7 @@ public class UserResource {
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
     public static final String USER_STATUS_STAGED = "STAGED";
     public static final String USER_STATUS_SUSPENDED = "SUSPENDED";
+    public static final String USER_STATUS_DELETED = "DELETED";
     public static final String NEW_USER = "New";
     public static final String MIGRATED_USER = "Migrated";
     public static final String NETWORK_ADMIN = "NETWORK_ADMIN";
@@ -192,7 +193,8 @@ public class UserResource {
 
             // Do not allow updates to StAGED/SUSPENDED users by any one other than INTTRA users w/ Network Admin privs.
             if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED)
-                    || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+                    || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)
+                    || requestedUser.getUserStatus().equals(USER_STATUS_DELETED)) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
 
@@ -504,10 +506,11 @@ public class UserResource {
         verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
-            ptuiUserService.undelete(user.getLegacyUserId());
+            ptuiUserService.undelete(user.getUserId());
         } else {
             userService.undeleteUser(user.getUserId());
         }
+        userService.checkOFACHit(targetUser, loggedInUser.getId());
         userService.sendActivationEmail(targetUser, false);
     }
 
