@@ -165,6 +165,14 @@
           }
         }
       },
+      "TableStreamAllEventsSNSTopic": {
+        "Type": "AWS::SNS::Topic",
+        "Properties": {
+          "TopicName": {
+            "Fn::Sub": "${Account}_${Environment}_sns_dynamodb_container_events"
+          }
+        }
+      },
         "PartnerIntegrationLambda": {
             "Type": "AWS::Lambda::Function",
             "Properties": {
@@ -172,7 +180,7 @@
                     "Fn::Sub": "${Account}_${Environment}_lambda_pi_${Application}_stream"
                 },
                 "Runtime": "java8",
-                "Handler": "com.inttra.mercury.pi.StreamToSnSProcessor::handleRequest",
+                "Handler": "com.inttra.mercury.pi.StreamStatusEventsToSnsProcessor::handleRequest",
                 "Role": {
                     "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
                 },
@@ -182,6 +190,9 @@
                   "Variables": {
                     "snsTopicArn": {
                       "Ref": "TableStreamSNSTopic"
+                    },
+                    "allEventsSnsTopicArn": {
+                      "Ref": "TableStreamAllEventsSNSTopic"
                     }
                   }
                 },
