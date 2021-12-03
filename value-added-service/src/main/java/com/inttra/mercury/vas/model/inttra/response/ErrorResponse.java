@@ -20,9 +20,11 @@ public class ErrorResponse {
 
     private String title;
 
-    private Integer status;
+    private Integer statusCode;
 
-    private String description;
+    private String reasonPhrase;
+
+    private String detail;
 
     private String globalTransactionId;
 }

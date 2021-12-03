@@ -6,7 +6,7 @@ import com.inttra.mercury.vas.client.EXternalVesselVisibilityClient;
 import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
-import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
+import com.inttra.mercury.vas.model.inttra.response.InttraPartyResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.glassfish.jersey.message.internal.MessageBodyProviderNotFoundException;
@@ -26,7 +26,9 @@ public class VesslVisibilityClientService {
     private final ValueAddedServiceConfig valueAddedServiceConfig;
 
     @Inject
-    public VesslVisibilityClientService(Set<EXternalVesselVisibilityClient> vesselVisibilityClients, ValueAddedServiceDao valueAddedServiceDao, ValueAddedServiceConfig valueAddedServiceConfig) {
+    public VesslVisibilityClientService(Set<EXternalVesselVisibilityClient> vesselVisibilityClients,
+                                        ValueAddedServiceDao valueAddedServiceDao,
+                                        ValueAddedServiceConfig valueAddedServiceConfig) {
         this.valueAddedServiceDao = valueAddedServiceDao;
         this.valueAddedServiceConfig = valueAddedServiceConfig;
 
@@ -43,7 +45,7 @@ public class VesslVisibilityClientService {
                 });
     }
 
-    public PartyResponse getContractParties(String scacCode, String contractOrTariffNumber, InttraPrincipal actor) {
+    public InttraPartyResponse getContractParties(String scacCode, String contractOrTariffNumber, InttraPrincipal actor) {
         EXternalVesselVisibilityClient vesselVisibilityClient = getClientByScacCode(scacCode);
         if (vesselVisibilityClient != null) {
             return getPartyResponse(processContractRequest(vesselVisibilityClient, scacCode, contractOrTariffNumber, actor));
@@ -53,11 +55,12 @@ public class VesslVisibilityClientService {
         }
     }
 
-    private PartyResponse getPartyResponse(Optional<PartyResponse> response) {
+    private InttraPartyResponse getPartyResponse(Optional<InttraPartyResponse> response) {
         if (null != response && response.isPresent()) {
             return response.get();
         } else {
-            return PartyResponse.builder().error(ErrorResponse.builder().description("Internal Processing Error").status(500).build()).build();
+            return InttraPartyResponse.builder().error(ErrorResponse.builder().detail("Internal Processing Error").
+                    statusCode(500).build()).build();
         }
     }
 
@@ -65,7 +68,7 @@ public class VesslVisibilityClientService {
         return (scac == null) ? null : scacToVesselVisibilityServiceClientMap.get(scac.toUpperCase());
     }
 
-    private Optional<PartyResponse> processContractRequest(EXternalVesselVisibilityClient vesselVisibilityClient, String scacCode, String contractOrTariffNumber, InttraPrincipal actor) {
+    private Optional<InttraPartyResponse> processContractRequest(EXternalVesselVisibilityClient vesselVisibilityClient, String scacCode, String contractOrTariffNumber, InttraPrincipal actor) {
         try {
             return vesselVisibilityClient.processContractPartyRequest(scacCode, contractOrTariffNumber, actor);
         } catch (WebApplicationException | MessageBodyProviderNotFoundException webApplicationException) {

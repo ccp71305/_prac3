@@ -13,6 +13,8 @@ import com.inttra.mercury.vas.client.hapaglloyd.HapaglloydValueAddedServiceClien
 import com.inttra.mercury.vas.client.hapaglloyd.HapaglloydVesselVisibilityServiceClient;
 import io.dropwizard.setup.Environment;
 
+import javax.ws.rs.core.MultivaluedMap;
+
 public class ValueAddedServiceModule extends AbstractModule {
     private final ValueAddedServiceConfig vasConfig;
     private final Environment environment;
@@ -51,7 +53,5 @@ public class ValueAddedServiceModule extends AbstractModule {
         Multibinder<EXternalVesselVisibilityClient> multibinder1 = Multibinder.newSetBinder(binder(), EXternalVesselVisibilityClient.class);
         multibinder1.addBinding().to(HapaglloydVesselVisibilityServiceClient.class);
         multibinder1.addBinding().to(HapagLloydContractClient.class);
-
-
     }
 }

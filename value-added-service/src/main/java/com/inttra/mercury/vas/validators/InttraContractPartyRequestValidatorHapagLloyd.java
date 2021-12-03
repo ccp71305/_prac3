@@ -45,9 +45,9 @@ public class InttraContractPartyRequestValidatorHapagLloyd implements InttraCont
 
     private String isValidContractORTariffNumber(String contractOrTarfiffNumber) {
         String errorMessage = null;
-        if (StringUtils.isEmpty(contractOrTarfiffNumber)) {
+        if (StringUtils.isEmpty(contractOrTarfiffNumber) ) {
             errorMessage = "Contract/Tariff Number cannot be empty or Null";
-        } else if (contractOrTarfiffNumber.trim().length() > 0) {
+        } else if (contractOrTarfiffNumber.trim().length() == 0) {
             errorMessage = "Invalid Contract/Tariff Number";
         }
 

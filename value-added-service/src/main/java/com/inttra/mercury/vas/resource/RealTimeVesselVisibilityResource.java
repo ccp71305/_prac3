@@ -7,7 +7,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.DummyData;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
-import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
+import com.inttra.mercury.vas.model.inttra.response.InttraPartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import com.inttra.mercury.vas.service.VesslVisibilityClientService;
 import io.swagger.annotations.*;
@@ -29,62 +29,47 @@ import java.util.Random;
 @Api(value = "Real Time Vessel Space Visibility API")
 public class RealTimeVesselVisibilityResource {
 
-   /* private final VesslVisibilityClientService vesslVisibilityClientService;
+    private final VesslVisibilityClientService vesslVisibilityClientService;
 
     @Inject
     public RealTimeVesselVisibilityResource(VesslVisibilityClientService vesslVisibilityClientService) {
         this.vesslVisibilityClientService = vesslVisibilityClientService;
     }
-*/
+
     @GET
     @Timed
     @ApiOperation(value = "Get the Contract Party information using a contract number from selected carrier")
-    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required =
+            true, dataType = "string", paramType = "header")})
     @Path("/contract-parties/{contractOrPartyNumber}/{scacCode}")
-    public PartyResponse getContractParties(@Context final SecurityContext sc,
-                                            @ApiParam(name = "contractOrPartyNumber", value = "Contract/Tariff Number from booking", required = true) @PathParam("contractOrPartyNumber") final String contractOrPartyNumber,
-                                            @ApiParam(name = "scacCode", value = "SCAC Code of the carrier selected in Booking", required = true) @PathParam("scacCode") final String scacCode) {
-        //final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        //vesslVisibilityClientService.getContractParties(scacCode,contractOrPartyNumber,actor);
-        List<PartyResponse> stndResponseTemplates = getPartyResponses();
-        return stndResponseTemplates.get(new Random().ints(0, 7).iterator().nextInt());
+    public InttraPartyResponse getContractParties(@Context final SecurityContext sc,
+                                                  @ApiParam(name = "contractOrPartyNumber",
+                                                          value = "Contract/Tariff Number from booking",
+                                                          required = true)
+                                                  @PathParam("contractOrPartyNumber") final String contractOrPartyNumber,
+                                                  @ApiParam(name = "scacCode",
+                                                          value = "SCAC Code of the carrier selected in Booking",
+                                                          required = true)
+                                                  @PathParam("scacCode") final String scacCode) {
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return vesslVisibilityClientService.getContractParties(scacCode, contractOrPartyNumber, actor);
     }
 
     @POST
     @Timed
     @ApiOperation(value = "Get the Vessel Space Availability schedule for selected request parameters")
-    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>",
+            required = true, dataType = "string", paramType = "header")})
     @Path("/searchSchedules")
-    public List<RoutingsResponse> searchSchedules(@Context SecurityContext sc, @ApiParam(name = "routingsRequest", value = "Search parameters for Real Time Vessel Space Availability check", required = true) @NotNull RoutingsRequest routingsRequest) {
+    public List<RoutingsResponse> searchSchedules(@Context SecurityContext sc,
+                                                  @ApiParam(name = "routingsRequest",
+                                                          value = "Search parameters for Real Time Vessel " +
+                                                                  "Space Availability check",
+                                                          required = true) @NotNull RoutingsRequest routingsRequest) {
 
         List<RoutingsResponse> routingsTemplate = new ArrayList<>();
         generateRoutings(routingsTemplate);
         return routingsTemplate;
-    }
-
-
-    /**
-     * Generate dummy Party responses
-     *
-     * @return
-     */
-    private List<PartyResponse> getPartyResponses() {
-        List<PartyResponse> stndResponseTemplates = new ArrayList<>();
-        PartyResponse successResponse = PartyResponse.builder().contractPartyIdentifier("ABC-1").contractPartyShortName("ABC Company").validityOfContract("2021-11-02").build();
-        PartyResponse errResponse1 = PartyResponse.builder().error(ErrorResponse.builder().title("INVALID_SYNTAX").status(400).description("The request could not be understood by the server due to incorrect syntax.").globalTransactionId("123456").build()).build();
-        PartyResponse errResponse2 = PartyResponse.builder().error(ErrorResponse.builder().title("NO_VALID_AUTHENTICATION").status(401).description("NO_VALID_AUTHENTICATION").globalTransactionId("123456").build()).build();
-        PartyResponse errResponse3 = PartyResponse.builder().error(ErrorResponse.builder().title("FORBIDDEN").status(403).description("The client did not have permission to access the requested resource.").globalTransactionId("123456").build()).build();
-        PartyResponse errResponse4 = PartyResponse.builder().error(ErrorResponse.builder().title("NO_CONTRACT_PARTY_FOUND_TO_COMMERCIAL_REFERENCE").status(404).description("No contract party could be found based on the entered commercial-reference.").globalTransactionId("123456").build()).build();
-        PartyResponse errResponse5 = PartyResponse.builder().error(ErrorResponse.builder().title("NO_DISTINCT_CONTRACT_PARTY_FOUND_TO_COMMERCIAL_REFERENCE").status(409).description("No distinct contract party could be found to the entered commercial-reference.").globalTransactionId("123456").build()).build();
-        PartyResponse errResponse6 = PartyResponse.builder().error(ErrorResponse.builder().title("SERVICE_UNAVAILABLE").status(503).description("Connection timed out.").globalTransactionId("123456").build()).build();
-        stndResponseTemplates.add(successResponse);
-        stndResponseTemplates.add(errResponse1);
-        stndResponseTemplates.add(errResponse2);
-        stndResponseTemplates.add(errResponse3);
-        stndResponseTemplates.add(errResponse4);
-        stndResponseTemplates.add(errResponse5);
-        stndResponseTemplates.add(errResponse6);
-        return stndResponseTemplates;
     }
 
     /**
@@ -95,12 +80,24 @@ public class RealTimeVesselVisibilityResource {
     private void generateRoutings(List<RoutingsResponse> routingsTemplate) {
         try {
             RoutingsResponse successResponse = new Gson().fromJson(DummyData.ROUTINGS, RoutingsResponse.class);
-            RoutingsResponse errResponse1 = RoutingsResponse.builder().error(ErrorResponse.builder().title("INVALID_SYNTAX").status(400).description("The request could not be understood by the server due to incorrect syntax.").globalTransactionId("123456").build()).build();
-            RoutingsResponse errResponse2 = RoutingsResponse.builder().error(ErrorResponse.builder().title("NO_VALID_AUTHENTICATION").status(401).description("NO_VALID_AUTHENTICATION").globalTransactionId("123456").build()).build();
-            RoutingsResponse errResponse3 = RoutingsResponse.builder().error(ErrorResponse.builder().title("FORBIDDEN").status(403).description("The client did not have permission to access the requested resource.").globalTransactionId("123456").build()).build();
-            RoutingsResponse errResponse4 = RoutingsResponse.builder().error(ErrorResponse.builder().title("NO_VOYAGES_FOUND_FOR_ROUTE").status(404).description("No voyages could be found based on the entered scheduling data.").globalTransactionId("123456").build()).build();
-            RoutingsResponse errResponse5 = RoutingsResponse.builder().error(ErrorResponse.builder().title("CONFLICTING_PARAMETERS").status(409).description("The request body contained parameters that are conflicting.").globalTransactionId("123456").build()).build();
-            RoutingsResponse errResponse6 = RoutingsResponse.builder().error(ErrorResponse.builder().title("SERVICE_UNAVAILABLE").status(503).description("Connection timed out.").globalTransactionId("123456").build()).build();
+            RoutingsResponse errResponse1 = RoutingsResponse.builder().error(ErrorResponse.builder().title(
+                    "INVALID_SYNTAX").statusCode(400).detail("The request could not be understood by the server due to " +
+                    "incorrect syntax.").globalTransactionId("123456").build()).build();
+            RoutingsResponse errResponse2 = RoutingsResponse.builder().error(ErrorResponse.builder().title(
+                    "NO_VALID_AUTHENTICATION").statusCode(401).detail("NO_VALID_AUTHENTICATION").globalTransactionId(
+                    "123456").build()).build();
+            RoutingsResponse errResponse3 = RoutingsResponse.builder().error(ErrorResponse.builder().title("FORBIDDEN").
+                    statusCode(403).detail("The client did not have permission to access the requested resource.").
+                    globalTransactionId("123456").build()).build();
+            RoutingsResponse errResponse4 = RoutingsResponse.builder().error(ErrorResponse.builder().title(
+                    "NO_VOYAGES_FOUND_FOR_ROUTE").statusCode(404).detail("No voyages could be found based on the entered" +
+                    " scheduling data.").globalTransactionId("123456").build()).build();
+            RoutingsResponse errResponse5 = RoutingsResponse.builder().error(ErrorResponse.builder().title(
+                    "CONFLICTING_PARAMETERS").statusCode(409).detail("The request body contained parameters that are " +
+                    "conflicting.").globalTransactionId("123456").build()).build();
+            RoutingsResponse errResponse6 = RoutingsResponse.builder().error(ErrorResponse.builder().title(
+                            "SERVICE_UNAVAILABLE").statusCode(503).detail("Connection timed out.").globalTransactionId("123456")
+                    .build()).build();
 
             Integer nextRandom = new Random().ints(0, 7).iterator().nextInt();
             log.info("Next Random Response : ", nextRandom);
