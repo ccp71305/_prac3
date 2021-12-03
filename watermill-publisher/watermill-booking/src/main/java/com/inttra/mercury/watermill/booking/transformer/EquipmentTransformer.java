@@ -108,12 +108,14 @@ public class EquipmentTransformer {
     public void transformEquipmentReference(com.e2open.watermill.proto.logistics.Equipment.Builder equipmentBuilder,
                                             List<EquipmentReference> equipmentReferences) {
         for (EquipmentReference equipmentReference : equipmentReferences) {
-            com.e2open.watermill.proto.logistics.Equipment.EquipmentReference equipReference =
-                    com.e2open.watermill.proto.logistics.Equipment.EquipmentReference.newBuilder()
-                            .setReferenceType(EquipmentReferenceTypeMap.resolve(equipmentReference.getReferenceType()))
-                            .setReferenceValue(equipmentReference.getEquipmentReferenceValue())
-                            .build();
-            equipmentBuilder.addReferences(equipReference);
+            if(equipmentReference.getReferenceType() != null && equipmentReference.getEquipmentReferenceValue() != null) {
+                com.e2open.watermill.proto.logistics.Equipment.EquipmentReference equipReference =
+                        com.e2open.watermill.proto.logistics.Equipment.EquipmentReference.newBuilder()
+                                .setReferenceType(EquipmentReferenceTypeMap.resolve(equipmentReference.getReferenceType()))
+                                .setReferenceValue(equipmentReference.getEquipmentReferenceValue())
+                                .build();
+                equipmentBuilder.addReferences(equipReference);
+            }
         }
     }
 
