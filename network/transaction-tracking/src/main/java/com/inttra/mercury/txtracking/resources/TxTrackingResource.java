@@ -227,14 +227,14 @@ public class TxTrackingResource {
 
 
     private void csvContentWrite(String context, List<WorkflowForBooking> workflowList, ICsvBeanWriter csvWriter) throws IOException {
-        if (context != null && context.equals(WorkflowForBooking.REQUEST_BOOKING)) {
+        if (WorkflowForBooking.REQUEST_BOOKING.equals(context)) {
             csvWriter.writeHeader(WorkflowForBooking.csvRequestBookingHeader);
             if (workflowList != null && !workflowList.isEmpty()) {
                 for (WorkflowForBooking workflow : workflowList) {
                     csvWriter.write(workflow, WorkflowForBooking.nameMappingForRequestBooking);
                 }
             }
-        } else if (context != null && context.equals(WorkflowForBooking.CONFIRM_BOOKING)) {
+        } else if (WorkflowForBooking.CONFIRM_BOOKING.equals(context)) {
             csvWriter.writeHeader(WorkflowForBooking.csvConfirmBookingHeader);
             if (workflowList != null && !workflowList.isEmpty()) {
                 for (WorkflowForBooking workflow : workflowList) {
