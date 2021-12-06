@@ -185,16 +185,18 @@ public class BKConfirmProtobufTransformer {
 
     private void transformReferences(BookingConfirmationTransaction.Builder confirmBuilder, List<BCReference> references) {
         for (BCReference reference : references) {
-            BookingConfirmationTransaction.Reference.Builder refBuilder = BookingConfirmationTransaction.Reference.newBuilder()
-                    .setReferenceType(ReferenceTypeMap.resolve(reference.getReferenceType()))
-                    .setReferenceValue(reference.getReferenceValue());
-            if (reference.getIssueDateLocalDateTime() != null) {
-                refBuilder.setIssueDate(TransformerHelper.buildDateTime(reference.getIssueDateLocalDateTime()));
+            if(reference.getReferenceType() != null && reference.getReferenceValue() != null) {
+                BookingConfirmationTransaction.Reference.Builder refBuilder = BookingConfirmationTransaction.Reference.newBuilder()
+                        .setReferenceType(ReferenceTypeMap.resolve(reference.getReferenceType()))
+                        .setReferenceValue(reference.getReferenceValue());
+                if (reference.getIssueDateLocalDateTime() != null) {
+                    refBuilder.setIssueDate(TransformerHelper.buildDateTime(reference.getIssueDateLocalDateTime()));
+                }
+                if (reference.getExpiryDateLocalDateTime() != null) {
+                    refBuilder.setExpiryDate(TransformerHelper.buildDateTime(reference.getExpiryDateLocalDateTime()));
+                }
+                confirmBuilder.addReferences(refBuilder.build());
             }
-            if (reference.getExpiryDateLocalDateTime() != null) {
-                refBuilder.setExpiryDate(TransformerHelper.buildDateTime(reference.getExpiryDateLocalDateTime()));
-            }
-            confirmBuilder.addReferences(refBuilder.build());
         }
     }
 

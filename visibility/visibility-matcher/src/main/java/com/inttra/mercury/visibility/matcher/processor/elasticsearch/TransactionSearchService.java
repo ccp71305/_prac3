@@ -46,7 +46,7 @@ public class TransactionSearchService {
         initializeEnrichmentFields(containerEvent.getEnrichedProperties());
         Search referenceSearch = transactionQueryUtil.buildSearch(containerEvent);
         JestResult result = getElasticsearchResults(referenceSearch);
-        Map<String, Object> resultsAsMap = getResultAsMap(result, SINGLE_SEARCH_RESULT_TYPE);
+        Map<String, Object> resultsAsMap = getResultAsMap(result.getJsonString(), SINGLE_SEARCH_RESULT_TYPE);
         return updateContainerEventFromElasticSearchResults(containerEvent, resultsAsMap);
     }
 
@@ -57,7 +57,7 @@ public class TransactionSearchService {
         containerEvents.parallelStream().forEach(containerEvent -> initializeEnrichmentFields(containerEvent.getEnrichedProperties()));
         MultiSearch buildMultiSearch = transactionQueryUtil.buildMultiSearch(containerEvents);
         JestResult result = getElasticsearchResults(buildMultiSearch);
-        Map<String, List<Map<String, Object>>> resultsAsMap = getResultAsMap(result, MULTI_SEARCH_RESULT_TYPE);
+        Map<String, List<Map<String, Object>>> resultsAsMap = getResultAsMap(result.getJsonString(), MULTI_SEARCH_RESULT_TYPE);
         if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
             List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
             for (int i = 0; i < responses.size(); i++) {
@@ -101,8 +101,7 @@ public class TransactionSearchService {
         try {
             result = jestClient.execute(request);
             if (result != null) {
-                log.debug("Result = {}", result.getSourceAsString());
-                log.debug("Response code = {}, error message = {}", result.getResponseCode(), result.getErrorMessage());
+                log.debug("Response code = {}, error message = {}, json result = {}", result.getResponseCode(), result.getErrorMessage(), result.getJsonString());
                 if (result.getResponseCode() != 200) {
                     throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
                 }
@@ -116,13 +115,10 @@ public class TransactionSearchService {
         return result;
     }
 
-    private <T> T getResultAsMap(JestResult result, TypeReference<T> typeReference) {
-        if (result != null &&
-                result.getSourceAsStringList() != null &&
-                !result.getSourceAsStringList().isEmpty()) {
-            return Json.fromJsonArrayString(result.getJsonString(), typeReference);
-        }
-        return null;
+    private <T> T getResultAsMap(String sourceString, TypeReference<T> typeReference) {
+        return (Strings.isNullOrEmpty(sourceString))
+                ? null
+                : Json.fromJsonArrayString(sourceString, typeReference);
     }
 
     private boolean updateContainerEventFromElasticSearchResults(ContainerEvent containerEvent, Map<String, Object> resultsAsMap) {

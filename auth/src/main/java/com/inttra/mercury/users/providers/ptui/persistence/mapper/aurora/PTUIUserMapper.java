@@ -84,6 +84,10 @@ public interface PTUIUserMapper {
             "SET USER_ACCOUNT_STATUS = 'DEL', DELETED_DATE = CURRENT_TIMESTAMP, LAST_MODIFIED_BY = #{lastModifiedBy} where USER_ID=#{userId}")
     void softDeleteUser(User.UserBuilder userBuilder);
 
+    @Update("UPDATE Network.LEGACY_USERS " +
+            "SET USER_ACCOUNT_STATUS = 'ACT' where USER_ID=#{userId}")
+    void undeleteById(int userId);
+
     @Insert({
             "<script>",
                 "INSERT INTO Network.Legacy_UserRole (userId, inttraCompanyId, role_id, createdBy, lastModifiedBy) VALUES ",

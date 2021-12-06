@@ -11,9 +11,9 @@ import io.searchbox.core.Search;
 import io.searchbox.params.Parameters;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.MatchPhraseQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.RangeQueryBuilder;
-import org.elasticsearch.index.query.TermQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import java.util.Collection;
@@ -77,10 +77,9 @@ public class TransactionQueryUtil {
                 .forEach(indexAttributes -> query.should(buildIndexQueryTemplate(indexAttributes)));
 
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        String queryString = searchSourceBuilder
+        return searchSourceBuilder
                 .query(query)
                 .toString();
-        return queryString;
     }
 
     /**
@@ -93,17 +92,14 @@ public class TransactionQueryUtil {
                 .rangeQuery(indexAttributes.getAttributeName(IndexAttributes.LAST_MODIFIED_ATTRIBUTE_KEY))
                 .gte("now-400d/d")
                 .to("now/d");
-        TermQueryBuilder typeQuery = QueryBuilders
-                .termQuery(IndexAttributes.TYPE_ATTRIBUTE, indexAttributes.getType());
-        TermQueryBuilder carrierQuery = QueryBuilders
-                .termQuery(indexAttributes.getAttributeName(IndexAttributes.CARRIER_ID_ATTRIBUTE_KEY), CARRIER_ID_PARAMETER);
+        MatchPhraseQueryBuilder carrierQuery = QueryBuilders
+                .matchPhraseQuery(indexAttributes.getAttributeName(IndexAttributes.CARRIER_ID_ATTRIBUTE_KEY), CARRIER_ID_PARAMETER);
         BoolQueryBuilder referenceQuery = new BoolQueryBuilder()
-                .should(QueryBuilders.termsQuery(indexAttributes.getAttributeName(ReferenceType.CarrierBookingReference.name()), CARRIER_BOOKING_REF_PARAMETER))
-                .should(QueryBuilders.termsQuery(indexAttributes.getAttributeName(ReferenceType.BillOfLadingNumber.name()), BILL_OF_LADING_REF_PARAMETER));
+                .should(QueryBuilders.matchPhraseQuery(indexAttributes.getAttributeName(ReferenceType.CarrierBookingReference.name()), CARRIER_BOOKING_REF_PARAMETER))
+                .should(QueryBuilders.matchPhraseQuery(indexAttributes.getAttributeName(ReferenceType.BillOfLadingNumber.name()), BILL_OF_LADING_REF_PARAMETER));
 
         return new BoolQueryBuilder()
                 .must(lastModifiedDateQuery)
-                .must(typeQuery)
                 .must(carrierQuery)
                 .must(referenceQuery);
     }

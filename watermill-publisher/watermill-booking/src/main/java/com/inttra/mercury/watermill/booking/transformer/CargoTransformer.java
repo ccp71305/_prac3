@@ -182,16 +182,18 @@ public class CargoTransformer {
                                                  packageDetailBuilder,
                                          List<GoodsReference> goodsReferences) {
         for (GoodsReference goodsReference : goodsReferences) {
-            com.e2open.watermill.proto.logistics.PackageDetails.GoodsReference.Builder goodsBuilder =
-                    com.e2open.watermill.proto.logistics.PackageDetails.GoodsReference.newBuilder()
-                            .setReferenceType(GoodsReferenceTypeMap.resolve(goodsReference.getType()))
-                            .setReferenceValue(goodsReference.getValue());
-            if (goodsReference.getIssueDateLocalDateTime() != null)
-                goodsBuilder.setIssueDate(buildDateTime(goodsReference.getIssueDateLocalDateTime()));
-            if (goodsReference.getExpiryDateLocalDateTime() != null)
-                goodsBuilder.setExpiryDate(buildDateTime(goodsReference.getExpiryDateLocalDateTime()));
+            if(goodsReference.getType() != null && goodsReference.getValue() != null) {
+                com.e2open.watermill.proto.logistics.PackageDetails.GoodsReference.Builder goodsBuilder =
+                        com.e2open.watermill.proto.logistics.PackageDetails.GoodsReference.newBuilder()
+                                .setReferenceType(GoodsReferenceTypeMap.resolve(goodsReference.getType()))
+                                .setReferenceValue(goodsReference.getValue());
+                if (goodsReference.getIssueDateLocalDateTime() != null)
+                    goodsBuilder.setIssueDate(buildDateTime(goodsReference.getIssueDateLocalDateTime()));
+                if (goodsReference.getExpiryDateLocalDateTime() != null)
+                    goodsBuilder.setExpiryDate(buildDateTime(goodsReference.getExpiryDateLocalDateTime()));
 
-            packageDetailBuilder.addGoodsReferences(goodsBuilder.build());
+                packageDetailBuilder.addGoodsReferences(goodsBuilder.build());
+            }
         }
     }
 

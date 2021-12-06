@@ -94,6 +94,9 @@ public interface UserMapper {
     @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where userId = #{userId}")
     void activateUserById(int userId);
 
+    @Update("Update Network.User set userStatus = 'STAGED', loginFailure = 0 where userId = #{userId}")
+    void undeleteUserById(int userId);
+
     @Update("Update Network.User set userStatus = 'SUSPENDED' where userId = #{userId}")
     void suspendUser(int userId);
 

@@ -12,6 +12,7 @@ import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFInttra
 import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFService;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.Assert;
@@ -24,8 +25,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
 public class SubscriptionIPFResourceTest {
@@ -112,5 +113,53 @@ public class SubscriptionIPFResourceTest {
         assertEquals("MSCUMIG", subscriptionIPFList.get(0).getEdiId());
         assertEquals("EDIFACT", subscriptionIPFList.get(0).getEnvelope());
         assertEquals(null, subscriptionIPFList.get(0).getMftId());
+    }
+
+    @Test
+    public void getIntegrationProfileFormatsForShippingInstructions() {
+
+        int networkParticipantId = 123;
+        List<SubscriptionIPF> subscriptionIPFList = List.of(
+                SubscriptionIPF.builder().networkParticipantId(networkParticipantId).ediId("MSCUMIG").envelope("EDIFACT").build()
+        );
+        when(subscriptionIPFInttraService.getAllShippingInstructionIntegrationProfileFormats()).thenReturn(subscriptionIPFList);
+        subscriptionIPFResource = new SubscriptionIPFResource(networkParticipantService, integrationProfileDao, formatDao, integrationProfileFormatDao, subscriptionIPFService, subscriptionIPFInttraService);
+
+        List<SubscriptionIPF> actualSubscriptionIPFList = subscriptionIPFResource.getAllIntegrationProfileFormatsForModule(ModuleType.ShippingInstruction.getCode());
+        Assert.assertNotNull(actualSubscriptionIPFList);
+        assertEquals(1, actualSubscriptionIPFList.size());
+        assertEquals(networkParticipantId, actualSubscriptionIPFList.get(0).getNetworkParticipantId());
+        assertEquals("MSCUMIG", subscriptionIPFList.get(0).getEdiId());
+        assertEquals("EDIFACT", subscriptionIPFList.get(0).getEnvelope());
+        assertNull(subscriptionIPFList.get(0).getMftId());
+    }
+
+    @Test
+    public void getIntegrationProfileFormatsForInvalidModule() {
+        subscriptionIPFResource = new SubscriptionIPFResource(networkParticipantService, integrationProfileDao, formatDao, integrationProfileFormatDao, subscriptionIPFService, subscriptionIPFInttraService);
+
+        List<SubscriptionIPF> actualSubscriptionIPFList = subscriptionIPFResource.getAllIntegrationProfileFormatsForModule("bad-value");
+        Assert.assertNotNull(actualSubscriptionIPFList);
+        assertEquals(0, actualSubscriptionIPFList.size());
+    }
+
+    @Test
+    public void getIntegrationProfileFormatsForContainerEvent() {
+
+        int networkParticipantId = 123;
+        List<SubscriptionIPF> subscriptionIPFList = List.of(
+                SubscriptionIPF.builder().networkParticipantId(networkParticipantId).ediId("MSCUMIG").envelope("EDIFACT").build()
+        );
+        when(subscriptionIPFService.getAllIntegrationProfileFormatByModuleType(ModuleType.ContainerEvent)).thenReturn(subscriptionIPFList);
+
+        subscriptionIPFResource = new SubscriptionIPFResource(networkParticipantService, integrationProfileDao, formatDao, integrationProfileFormatDao, subscriptionIPFService, subscriptionIPFInttraService);
+
+        List<SubscriptionIPF> actualSubscriptionIPFList = subscriptionIPFResource.getAllIntegrationProfileFormatsForModule(ModuleType.ContainerEvent.getCode());
+        Assert.assertNotNull(actualSubscriptionIPFList);
+        assertEquals(1, actualSubscriptionIPFList.size());
+        assertEquals(networkParticipantId, actualSubscriptionIPFList.get(0).getNetworkParticipantId());
+        assertEquals("MSCUMIG", subscriptionIPFList.get(0).getEdiId());
+        assertEquals("EDIFACT", subscriptionIPFList.get(0).getEnvelope());
+        assertNull(subscriptionIPFList.get(0).getMftId());
     }
 }

@@ -145,12 +145,14 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 log.error("Failed to match", e);
             }
         });
-        log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}\n\n",
-                createDate,
-                prefix,
-                pendingContainerEventList.size(),
-                (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0),
-                (Duration.between(startTIme, endQuery).toMillis()/1000.0));
+        if (pendingContainerEventList != null && pendingContainerEventList.size() > 0) {
+            log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}\n\n",
+                    createDate,
+                    prefix,
+                    pendingContainerEventList.size(),
+                    (Duration.between(startTIme, LocalDateTime.now()).toMillis() / 1000.0),
+                    (Duration.between(startTIme, endQuery).toMillis() / 1000.0));
+        }
     }
 
     private void updatePending(ContainerEventPending containerEventPending, ContainerEvent containerEvent) {
