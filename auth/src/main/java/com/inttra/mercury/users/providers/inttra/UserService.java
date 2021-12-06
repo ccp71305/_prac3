@@ -867,9 +867,7 @@ public class UserService {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         //Set the status to active if the user is a SSO user.
-        if (user != null
-                && !Strings.isNullOrEmpty(user.getIdpProvider())
-                && !IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
+        if (user != null && !IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
             userDao.activateUser(user.getUserId());
         }else {
             // Non SSO user flow.
