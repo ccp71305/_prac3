@@ -10,7 +10,7 @@ import java.util.List;
 public class LocationValidator {
 
     private static final String INVALID_VALUE = "%s has an invalid value %s";
-    private static final String IS_REQUIRED = "%s is required";
+    private static final String IS_REQUIRED = "%s is Required";
 
     private final GeographyClient geographyClient;
 

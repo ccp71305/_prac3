@@ -1,5 +1,6 @@
 package com.inttra.mercury.vas.validators;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import org.apache.commons.lang3.StringUtils;
@@ -15,6 +16,7 @@ public class ContainerValidator {
     public static final String CONTAINER_IS_REQUIRED = "Minimum of One Container is required";
     private final ContainerTypeClient containerTypeClient;
 
+    @Inject
     public ContainerValidator(ContainerTypeClient containerTypeClient) {
         this.containerTypeClient = containerTypeClient;
     }

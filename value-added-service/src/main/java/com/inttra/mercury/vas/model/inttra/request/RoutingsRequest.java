@@ -1,5 +1,6 @@
 package com.inttra.mercury.vas.model.inttra.request;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.constants.TransportMode;
@@ -28,9 +29,11 @@ public class RoutingsRequest {
 
     private String destination;
 
-    private Date earliestDeparture;
+    @JsonFormat(pattern="yyyy-MM-dd")
+    private String earliestDeparture;
 
-    private Date latestArrival;
+    @JsonFormat(pattern="yyyy-MM-dd")
+    private String latestArrival;
 
     private Integer timeRange;
 

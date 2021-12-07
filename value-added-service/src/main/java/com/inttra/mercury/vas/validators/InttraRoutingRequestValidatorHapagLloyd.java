@@ -1,54 +1,112 @@
 package com.inttra.mercury.vas.validators;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
-import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
-import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Validates INTTRA Routing Request to HapagLloyd
  */
 public class InttraRoutingRequestValidatorHapagLloyd implements  InttraRoutingRequestValidation {
 
-    private final GeographyClient geographyClient;
-    private final ContainerTypeClient containerTypeClient;
+    public static final String ORIGIN = "Origin";
+    public static final String DESTINATION = "Destination";
+    public static final String EARLIEST_DEPARTURE = "Earliest Departure";
+    public static final String LATEST_ARRIVAL = "Latest Arrival";
+    public static final String EXPORT_HAULAGE = "Export Haulage";
+    public static final String IMPORT_HAULAGE = "Import Haulage";
+    public static final String DELIMITER_COMMA = ", ";
+    public static final String INVALID_TIME_RANGE = "Invalid Time Range";
+    public static final String SCAC_CODE_CANNOT_BE_EMPTY_OR_NULL = "SCAC Code cannot be empty or Null";
+    public static final String INVALID_SCAC_CODE_LENGTH = "Invalid SCAC Code length";
+    public static final String INVALID_SCAC_CODE = "Invalid SCAC Code";
+    public static final String DIRECT_ROUTES_IS_REQUIRED = "DirectRoutes is Required";
+    public static final String HAZARDOUS_CARGO_INFORMATION_IS_REQUIRED = "Hazardous Cargo information is Required";
+    public static final String OUT_OF_GAUGE_INFORMATION_IS_REQUIRED = "Out of Gauge information is Required";
+    public static final String REEFER_INFORMATION_IS_REQUIRED = "Reefer information is Required";
 
-    public InttraRoutingRequestValidatorHapagLloyd(GeographyClient geographyClient, ContainerTypeClient containerTypeClient) {
-        this.geographyClient = geographyClient;
-        this.containerTypeClient = containerTypeClient;
+
+    private ContainerValidator containerValidator;
+    private LocationValidator locationValidator;
+    private DateValidator dateValidator;
+
+    @Inject
+    public InttraRoutingRequestValidatorHapagLloyd(ContainerValidator containerValidator,
+                                                   LocationValidator locationValidator, DateValidator dateValidator) {
+        this.containerValidator = containerValidator;
+        this.locationValidator = locationValidator;
+        this.dateValidator = dateValidator;
     }
 
     @Override
     public void validate(RoutingsRequest request, InttraPrincipal actor) throws WebApplicationException {
+        if (null != request) {
 
-    }
-
-    private String validateLocation(String locationCode, String fieldName, Boolean isFieldMandary){
-
-        String errorMessage = "";
-        if (isFieldMandary && ((null != locationCode && locationCode.trim().length() == 0) ||
-                                                                                   StringUtils.isEmpty(locationCode))){
-            errorMessage =
-                    new StringBuilder().append(fieldName).append(" is Mandatory for Routing Request").toString();
-        } else if (null != locationCode){
-            if (UNLOC_LENGTH != locationCode.trim().length()) {
-                errorMessage =
-                        new StringBuilder().append(fieldName).append(" with value :").append(fieldName).
-                                append(" is not valid, the length should be ").append(UNLOC_LENGTH).toString();
-            }
-            else if (StringUtils.containsWhitespace(locationCode)) {
-                errorMessage =  new StringBuilder().append(fieldName).append(" with value :").
-                        append(fieldName).append(" is not valid, cannot have whitespaces").toString();
+            List<String> validationErrors = new ArrayList<>();
+            validateRoutingsRequest(request, validationErrors);
+            String errorMessage = validationErrors.stream().filter(Objects::nonNull).collect(Collectors.joining(DELIMITER_COMMA));
+            if (errorMessage.length() > 0) {
+                throw new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
             }
         }
+        else {
+            throw new WebApplicationException("Invalid Routing Request, request cannot be null");
+        }
+    }
 
-        return errorMessage;
+     void validateRoutingsRequest(RoutingsRequest request, List<String> validationErrors) {
+
+        validateScacCode(request.getScacCode(), validationErrors);
+        locationValidator.validateLocation(request.getOrigin(),ORIGIN, validationErrors);
+        locationValidator.validateLocation(request.getDestination(),DESTINATION, validationErrors);
+        dateValidator.validateDate(request.getEarliestDeparture(),EARLIEST_DEPARTURE, validationErrors);
+        dateValidator.validateDate(request.getLatestArrival(), LATEST_ARRIVAL, validationErrors);
+        validateTimeRange(request.getTimeRange(), validationErrors);
+        validateHaulage(request.getExportHaulage(), EXPORT_HAULAGE, validationErrors);
+        validateHaulage(request.getImportHaulage(), IMPORT_HAULAGE, validationErrors);
+        validateDirectRoutes(request.getOnlyDirectRoutes(), validationErrors);
+        validateIsHazardous(request.getIsHazardous(), validationErrors);
+        validateReefer(request.getIsReefer(), validationErrors);
+        validateIsOutOfGauge(request.getIsOutOfGauge(), validationErrors);
+        containerValidator.validateContainers(request.getContainerDetails(), validationErrors);
+    }
+
+    private void validateHaulage(MovementType haulage, String fieldName, List<String> validationErrors){
+        if (haulage == null) {
+            validationErrors.add(fieldName +" is Required");
+        }
+    }
+
+    private void validateDirectRoutes(Boolean isDirectRoute, List<String> validationErrors) {
+        if (isDirectRoute == null) {
+            validationErrors.add(DIRECT_ROUTES_IS_REQUIRED);
+        }
+    }
+
+    private void validateIsHazardous(Boolean isHazardous, List<String> validationErrors) {
+        if (isHazardous == null) {
+            validationErrors.add(HAZARDOUS_CARGO_INFORMATION_IS_REQUIRED);
+        }
+    }
+
+    private void validateReefer(Boolean isReefer, List<String> validationErrors) {
+        if (isReefer == null) {
+            validationErrors.add(REEFER_INFORMATION_IS_REQUIRED);
+        }
+    }
+
+    private void validateIsOutOfGauge(Boolean isOutOfGauge, List<String> validationErrors) {
+        if (isOutOfGauge == null) {
+            validationErrors.add(OUT_OF_GAUGE_INFORMATION_IS_REQUIRED);
+        }
     }
 
     private String validateDate(Date date, String fieldName, Boolean isFieldMandary){
@@ -63,50 +121,19 @@ public class InttraRoutingRequestValidatorHapagLloyd implements  InttraRoutingRe
         return errorMesage;
     }
 
-    private String validateTimeRange(Integer timeRange) {
-        String errorMesage = "";
+    private void validateTimeRange(Integer timeRange, List<String> validationErrors) {
         if (timeRange != null && timeRange.intValue() <= 0) {
-            errorMesage = "Invalid Time Range";
+            validationErrors.add(INVALID_TIME_RANGE);
         }
-
-        return errorMesage;
     }
 
-    private String validateHaulage(MovementType exportHaulage,String mode) {
-        String errorMesage = "";
-        if (exportHaulage == null) {
-            errorMesage = mode + " Haulage is mandatory";
-        }
-
-        return errorMesage;
-    }
-
-    private void validateContainer(Container container, List<String> errorMessages) {
-
-    }
-
-
-    private String validateScacCode(String scacCode) {
-        String errorMessage = null;
+    private void validateScacCode(String scacCode, List<String> validationErrors) {
         if (StringUtils.isEmpty(scacCode)) {
-            errorMessage = "SCAC Code cannot be empty or Null";
+            validationErrors.add(SCAC_CODE_CANNOT_BE_EMPTY_OR_NULL);
         } else if (scacCode.trim().length() != SCAC_CODE_LENGTH) {
-            errorMessage = "Invalid SCAC Code length";
+            validationErrors.add(INVALID_SCAC_CODE_LENGTH);
         } else if (StringUtils.containsWhitespace(scacCode.trim())) {
-            errorMessage = "Invalid SCAC Code";
+            validationErrors.add(INVALID_SCAC_CODE);
         }
-
-        return errorMessage;
-    }
-
-    private String isValidContractORTariffNumber(String contractOrTarfiffNumber) {
-        String errorMessage = null;
-        if (StringUtils.isEmpty(contractOrTarfiffNumber) ) {
-            errorMessage = "Contract/Tariff Number cannot be empty or Null";
-        } else if (contractOrTarfiffNumber.trim().length() == 0) {
-            errorMessage = "Invalid Contract/Tariff Number";
-        }
-
-        return errorMessage;
     }
 }

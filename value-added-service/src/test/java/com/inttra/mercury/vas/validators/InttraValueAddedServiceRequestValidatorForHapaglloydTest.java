@@ -37,7 +37,7 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
         locationValidator = new LocationValidator(geographyClient);
 
         inttraVasRequestValidatorForHL = new InttraValueAddedServiceRequestValidatorForHapaglloyd(
-                locationValidator, containerValidator);
+                locationValidator, containerValidator, new DateValidator());
     }
 
 
