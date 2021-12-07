@@ -18,7 +18,6 @@ import java.time.format.DateTimeParseException;
 
 public class TestUtil {
     public static class CustomDateDeserializer extends JsonDeserializer<OffsetDateTime> {
-
         @Override
         public OffsetDateTime deserialize(JsonParser jsonparser, DeserializationContext context)
                 throws IOException, JsonProcessingException {
