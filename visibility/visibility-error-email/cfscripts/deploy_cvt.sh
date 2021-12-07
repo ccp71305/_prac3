@@ -4,6 +4,6 @@ aws cloudformation deploy --template-file ./VisibilityErrorEmailStack.json \
 --parameter-overrides Account=inttra2 \
 Environment=cv \
 AccountId=642960533737 \
-LambdaRoleName=INTTRA2-LAMBDA-CV-TT-PENDING-Start \
+LambdaRoleName=inttra2_cv_visibility_error_email_lambda \
 LambdaCodePath=LAMBDA_CODE_PATH \
 --no-fail-on-empty-changeset

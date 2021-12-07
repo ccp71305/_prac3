@@ -1,6 +1,6 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
-  "Description": "Visibility Error Email Start: [EventBridge Cron -> Lambda",
+  "Description": "Visibility Error Email Start: [EventBridge Cron -> Lambda]",
   "Parameters": {
     "Account": {
       "Description": "AWS Account component for resource names in this stack, e.g. inttra or inttra2",
@@ -20,7 +20,7 @@
     "LambdaRoleName": {
       "Description": "Name of role per environment",
       "Type": "String",
-      "Default": "INTTRA-LAMBDA-INT-TT-PENDING-Start"
+      "Default": "inttra_int_visibility_error_email_lambda"
     },
     "Application": {
       "Description": "Application-specific component for resource names in this stack",
