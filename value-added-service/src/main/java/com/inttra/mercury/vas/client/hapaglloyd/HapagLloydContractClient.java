@@ -4,16 +4,14 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.util.JsonSupport;
-import com.inttra.mercury.vas.client.EXternalVesselVisibilityClient;
 import com.inttra.mercury.vas.client.ExternalClient;
+import com.inttra.mercury.vas.client.ExternalContractPartyClient;
 import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
-import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
-import com.inttra.mercury.vas.model.inttra.response.InttraPartyResponse;
-import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
+import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.validators.InttraContractPartyRequestValidatorHapagLloyd;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,7 +28,7 @@ import java.util.UUID;
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
 @Slf4j
-public class HapagLloydContractClient implements EXternalVesselVisibilityClient {
+public class HapagLloydContractClient implements ExternalContractPartyClient {
 
     private static final String SERVICE_KEY_NAME = "hapaglloydContract";
     private static final String TOKEN_TYPE_BEARER = "Bearer ";
@@ -59,23 +57,24 @@ public class HapagLloydContractClient implements EXternalVesselVisibilityClient 
     }
 
     @Override
-    public Optional<InttraPartyResponse> processContractPartyRequest(String scacCode, String contractOrTariffNumber,
-                                                                     InttraPrincipal actor) {
+    public Optional<PartyResponse> processContractPartyRequest(String scacCode, String contractOrTariffNumber,
+                                                               InttraPrincipal actor) {
         LocalDateTime startDateTime = LocalDateTime.now();
         try {
             hapagLloydValidator.validate(scacCode, contractOrTariffNumber, actor);
             Response response = sendRequest(contractOrTariffNumber);
 
-            if (Response.Status.OK.getStatusCode() ==  response.getStatus()) {
-                HapagLlyodContractPartyResponse partyResponse = response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {});
+            if (Response.Status.OK.getStatusCode() == response.getStatus()) {
+                HapagLlyodContractPartyResponse partyResponse = response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {
+                });
                 partyResponse.setContractOrTariffNumber(contractOrTariffNumber);
                 partyResponse.setCarrierUniqueResponseId(String.valueOf(response.getHeaders().getFirst(X_GLOBAL_TRANSACTION_ID)));
                 partyResponse.setId(UUID.randomUUID().toString());
-               //valueAddedServiceDao.save(actor, scacCode, partyResponse, partyResponse);
+                //valueAddedServiceDao.save(actor, scacCode, partyResponse, partyResponse);
                 return Optional.of(partyResponse);
-            }
-            else {
-                String errorResponse = response.readEntity(new GenericType<String>(){});
+            } else {
+                String errorResponse = response.readEntity(new GenericType<String>() {
+                });
                 return Optional.empty();
             }
 
@@ -84,17 +83,12 @@ public class HapagLloydContractClient implements EXternalVesselVisibilityClient 
             if (null != wae.getResponse().getEntity()) {
                 ErrorResponse response = JsonSupport.fromJson(wae.getResponse().getEntity().toString(),
                         ErrorResponse.class);
-                return Optional.of(InttraPartyResponse.builder().error(response).build());
+                return Optional.of(PartyResponse.builder().error(response).build());
             }
         } finally {
             log.debug("INTTRA to HapagLloyd Contract Party Determination took {} ms",
                     ChronoUnit.MILLIS.between(startDateTime, LocalDateTime.now()));
         }
-        return Optional.empty();
-    }
-
-    @Override
-    public Optional<RoutingsResponse> processRoutingsRequest(RoutingsRequest request, InttraPrincipal actor) {
         return Optional.empty();
     }
 
@@ -113,11 +107,9 @@ public class HapagLloydContractClient implements EXternalVesselVisibilityClient 
     }
 
     private MultivaluedMap<String, Object> getHeaders() {
-        String token = TOKEN_TYPE_BEARER  + authClient.getToken();
+        String token = TOKEN_TYPE_BEARER + authClient.getToken();
         MultivaluedMap<String, Object> headers = this.requestHeaders;
         headers.putSingle(AUTHORIZATION, token);
-        log.info("Request Header Information : ");
-        headers.entrySet().stream().forEach(e -> log.info("Name : {}, value : {}", e.getKey(), e.getValue()));
         return headers;
     }
 }

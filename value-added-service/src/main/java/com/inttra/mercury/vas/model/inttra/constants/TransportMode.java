@@ -1,8 +1,5 @@
 package com.inttra.mercury.vas.model.inttra.constants;
 
-import com.mysql.cj.x.protobuf.MysqlxDatatypes;
-import lombok.Getter;
-
 public enum TransportMode {
 
     ContainerShip("Container Ship"),

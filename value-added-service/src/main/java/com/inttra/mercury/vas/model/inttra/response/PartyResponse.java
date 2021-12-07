@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @ApiModel(description = "A Party response represents a party information of the company that is associated with the commercial reference of a Quotation/Contract from Carrier")
-public class InttraPartyResponse {
+public class PartyResponse {
 
     private String id;
 

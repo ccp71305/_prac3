@@ -7,7 +7,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.DummyData;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
-import com.inttra.mercury.vas.model.inttra.response.InttraPartyResponse;
+import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import com.inttra.mercury.vas.service.VesslVisibilityClientService;
 import io.swagger.annotations.*;
@@ -42,12 +42,12 @@ public class RealTimeVesselVisibilityResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required =
             true, dataType = "string", paramType = "header")})
     @Path("/contract-parties/{contractOrPartyNumber}/{scacCode}")
-    public InttraPartyResponse getContractParties(@Context final SecurityContext sc,
-                                                  @ApiParam(name = "contractOrPartyNumber",
+    public PartyResponse getContractParties(@Context final SecurityContext sc,
+                                            @ApiParam(name = "contractOrPartyNumber",
                                                           value = "Contract/Tariff Number from booking",
                                                           required = true)
                                                   @PathParam("contractOrPartyNumber") final String contractOrPartyNumber,
-                                                  @ApiParam(name = "scacCode",
+                                            @ApiParam(name = "scacCode",
                                                           value = "SCAC Code of the carrier selected in Booking",
                                                           required = true)
                                                   @PathParam("scacCode") final String scacCode) {
@@ -67,6 +67,8 @@ public class RealTimeVesselVisibilityResource {
                                                                   "Space Availability check",
                                                           required = true) @NotNull RoutingsRequest routingsRequest) {
 
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        vesslVisibilityClientService.getRoutings(routingsRequest,actor);
         List<RoutingsResponse> routingsTemplate = new ArrayList<>();
         generateRoutings(routingsTemplate);
         return routingsTemplate;

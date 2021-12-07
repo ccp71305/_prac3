@@ -1,7 +1,7 @@
 package com.inttra.mercury.vas.model.inttra.request;
 
-import com.inttra.mercury.vas.model.hapaglloyd.constants.ModeOfTransport;
 import com.inttra.mercury.vas.model.inttra.Container;
+import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.constants.TransportMode;
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
@@ -13,7 +13,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- *  Standard Request model for routing API request
+ * Standard Request model for routing API request
  */
 @Data
 @Builder
@@ -34,13 +34,13 @@ public class RoutingsRequest {
 
     private Integer timeRange;
 
-    private ModeOfTransport exportMot;
+    private TransportMode exportMot;
 
-    private ModeOfTransport importMot;
+    private TransportMode importMot;
 
-    private TransportMode exportHaulage;
+    private MovementType exportHaulage;
 
-    private TransportMode importHaulage;
+    private MovementType importHaulage;
 
     private Boolean onlyDirectRoutes;
 

@@ -12,23 +12,32 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForHapaglloyd.CONTAINER_QUANTITY_IS_REQUIRED;
+import static com.inttra.mercury.vas.validators.ContainerValidator.CONTAINER_QUANTITY_IS_REQUIRED;
 import static com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForHapaglloyd.ONE_OF_EARLIEST_DEPARTURE_DATE_LATEST_DELIVERY_DATE_AND_VOYAGE_NUMBER_IS_REQUIRED;
 import static com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForHapaglloyd.PLACE_OF_DELIVERY;
 
 public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
+
     @Mocked
     private GeographyClient geographyClient;
 
     @Mocked
     private ContainerTypeClient containerTypeClient;
 
+    private ContainerValidator containerValidator;
+
+    private LocationValidator locationValidator;
+
     private InttraValueAddedServiceRequestValidatorForHapaglloyd inttraVasRequestValidatorForHL;
+
     @Before
     public void setUp() throws Exception {
+
+        containerValidator = new ContainerValidator(containerTypeClient);
+        locationValidator = new LocationValidator(geographyClient);
+
         inttraVasRequestValidatorForHL = new InttraValueAddedServiceRequestValidatorForHapaglloyd(
-                geographyClient,
-                containerTypeClient);
+                locationValidator, containerValidator);
     }
 
 
@@ -83,35 +92,50 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
 
     @Test
     public void validateContainerType() {
+
+        ValueAddedServiceRequest request =   new ValueAddedServiceRequest();
+        List<String> errorMessages = new ArrayList<>();
+        List<Container> containers = new ArrayList<>();
         Container container = new Container();
         container.setIsoCode(null);
-        List<String> errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerType(container.getIsoCode(), errorMessages);
+        container.setQuantity(1);
+        containers.add(container);
+
+        request.setContainers(containers);
+        inttraVasRequestValidatorForHL.validateContainers(request, errorMessages);
         Assert.assertEquals(errorMessages.size() , 1);
         Assert.assertEquals(errorMessages.get(0), "Container Type 'null' is invalid or missing");
 
-        container = new Container();
+        errorMessages.clear();
         container.setIsoCode("22G0");
-        errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerType(container.getIsoCode(), errorMessages);
+        inttraVasRequestValidatorForHL.validateContainers(request, errorMessages);
         Assert.assertEquals(errorMessages.size() , 0);
     }
 
     @Test
     public void validateContainerQuantity() {
+        ValueAddedServiceRequest request =   new ValueAddedServiceRequest();
         List<String> errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerQuantity(null, errorMessages);
+        List<Container> containers = new ArrayList<>();
+        Container container = new Container();
+
+        container.setIsoCode("22G0");
+        containers.add(container);
+        request.setContainers(containers);
+        inttraVasRequestValidatorForHL.validateContainers(request, errorMessages);
         Assert.assertEquals(errorMessages.size() , 1);
         Assert.assertEquals(errorMessages.get(0), CONTAINER_QUANTITY_IS_REQUIRED);
 
 
-        errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerQuantity(-1, errorMessages);
+        errorMessages.clear();
+        container.setQuantity(-1);
+        inttraVasRequestValidatorForHL.validateContainers(request, errorMessages);
         Assert.assertEquals(errorMessages.size() , 1);
         Assert.assertEquals(errorMessages.get(0), "Invalid Container quantity -1");
 
-        errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerQuantity(10, errorMessages);
+        errorMessages.clear();
+        container.setQuantity(10);
+        inttraVasRequestValidatorForHL.validateContainers(request, errorMessages);
         Assert.assertEquals(errorMessages.size() , 0);
     }
 }
