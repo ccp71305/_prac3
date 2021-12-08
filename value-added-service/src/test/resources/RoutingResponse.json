@@ -1,0 +1,41 @@
+{
+  "id": "2176e4a2-0b68-47bf-a448-eb792e189cf9",
+  "carrierUniqueResponseId": "e8a4d8ef61b0953362087272",
+  "routings": [
+    {
+      "routingId": "DUMMYID",
+      "startLocationCode": null,
+      "startLocationName": "HAMBURG",
+      "endLocationCode": null,
+      "endLocationName": "SINGAPORE",
+      "nameOfVesselOnMainCarriage": "TEST",
+      "scheduledVoyageNumberOnMainCarriage": null,
+      "serviceOnMainCarriage": "FE5",
+      "arrivalDateTime": 1640653260000,
+      "departureDateTime": 1638320460000,
+      "transitTime": 27,
+      "details": null,
+      "availabilityStatus": null,
+      "displayRestriction": null,
+      "restrictionReason": null
+    },
+    {
+      "routingId": "DUMMYID2",
+      "startLocationCode": null,
+      "startLocationName": "HAMBURG",
+      "endLocationCode": null,
+      "endLocationName": "SINGAPORE",
+      "nameOfVesselOnMainCarriage": "2",
+      "scheduledVoyageNumberOnMainCarriage": null,
+      "serviceOnMainCarriage": "FE5",
+      "arrivalDateTime": 1640653260000,
+      "departureDateTime": 1638406860000,
+      "transitTime": 26,
+      "details": null,
+      "availabilityStatus": null,
+      "displayRestriction": null,
+      "restrictionReason": null
+    }
+  ],
+  "error": null
+}
