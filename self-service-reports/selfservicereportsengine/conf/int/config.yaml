@@ -1,0 +1,85 @@
+server:
+  type: default
+  rootPath: /reports
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 15s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: ${awsps:/inttra/int/mercuryservices/registration-api/authclientid}
+    clientSecret: ${awsps:/inttra/int/mercuryservices/registration-api/authclientsecret}
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: company
+    uri: https://api-alpha.inttra.com/network/company
+  - name: np-compliance-screening
+    uri: https://api-alpha.inttra.com/network/participant/compliance
+  - name: user
+    uri: https://api-alpha.inttra.com/network/user/create
+
+dynamoDbConfig:
+  environment: inttra_int_registration
+  readCapacityUnits: 10
+  writeCapacityUnits: 10
+
+emailSenderConfig:
+  sourceEmail: INTTRA Registration <no-reply@registration-alpha.inttra.com>
+
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: org.mariadb.jdbc.Driver #com.mysql.cj.jdbc.Driver
+  # the username
+  user: root
+  # the password
+  password: inttra123
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql://localhost:3306/Network
+  properties:
+    trustServerCertificate: true
+    useSSL: true
+    requireSSL: true
+    autoReconnect: true
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
