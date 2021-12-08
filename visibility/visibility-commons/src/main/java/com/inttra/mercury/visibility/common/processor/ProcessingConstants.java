@@ -39,6 +39,9 @@ public class ProcessingConstants {
     public static final String OUTBOUND_TRANSACTION_COUNT = "outboundTransactionCount";
     public static final String TRANSACTIONS_PER_FILE = "transactionsPerFile";
     public static final String TIME_LIMIT_IN_MINUTES = "timeLimitInMinutes";
+    public static final String REPORT_CONTEXT = "errorReport";
+    public static final String EMAIL_STATUS = "emailStatus";
+    public static final String EMAIL_DATE = "emailDate";
 
     public static Map<String, String> buildContainerEventTokens(ContainerEvent containerEvent) {
         Map<String, String> tokens = new HashMap<>();

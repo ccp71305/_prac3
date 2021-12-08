@@ -1,0 +1,10 @@
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: 1000-19468
+    clientSecret: ${awsps:/inttra/int/visibility/mercuryservices/authclientsecret}
+  - name: container-event-subscription
+    uri: https://api-alpha.inttra.com/network/subscription/ContainerEvent
+  - name: error-email
+    uri: https://api-alpha.inttra.com/visibility/support/report/email
