@@ -94,8 +94,9 @@ public class PTUIUserDao {
         mapper.activateUserById(userId);
     }
 
-    public void undeleteUser(int userId) {
+    public PTUIUserDetails undeleteUser(int userId) {
         mapper.undeleteById(userId);
+        return getUserDetailsForUserIdForUpsert(userId);
     }
 
     public void unlockUser(String loginName) {

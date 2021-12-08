@@ -272,10 +272,8 @@ public class PTUIUserService {
                 ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
-        ptuiUserDao.undeleteUser(userId);
-        UserSearchRequest userSearchRequest = UserSearchRequest.builder().userId(userId).build();
-        return searchUsers(userSearchRequest).get(0);
+        PTUIUserDetails updatedUserDetails = ptuiUserDao.undeleteUser(userId);
+        return buildUserFromLegacyUser(updatedUserDetails);
     }
 
     public void unlockUser(String loginName) {
