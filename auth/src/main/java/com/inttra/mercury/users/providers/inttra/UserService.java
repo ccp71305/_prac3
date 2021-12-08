@@ -860,14 +860,20 @@ public class UserService {
         userDao.unsuspendUser(userId);
     }
 
-    public void undeleteUser(int userId) {
+    public User undeleteUser(int userId) {
         User user = userDao.getUserById(userId);
         if (user.getUserStatus().equals(USER_STATUS_ACTIVE) ||
                 user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
-        userDao.undeleteUser(userId);
+        //Set the status to active if the user is a SSO user.
+        if (user != null && !IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
+            userDao.activateUser(user.getUserId());
+        }else {
+            // Non SSO user flow.
+            userDao.undeleteUser(userId);
+        }
+        return userDao.getUserById(userId);
     }
 
     public void unlockUser(String loginName) {

@@ -1,0 +1,74 @@
+package com.inttra.mercury.visibility.lambda.util;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.common.base.Strings;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.lambda.model.VisibilityErrorEmailConfig;
+import com.inttra.mercury.visibility.lambda.module.VisibilityErrorEmailModule;
+
+import java.io.InputStream;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
+public class HandlerSupport {
+    public static final String ENVIRONMENT = "env";
+
+    public static String getEnvironment() {
+        return getenv(ENVIRONMENT, x -> x);
+    }
+
+    public static <T> T getenv(String key, Function<String, T> convert) {
+        String value = System.getenv(key);
+        if (value != null && value.trim().length() > 0) {
+            try {
+                return convert.apply(value);
+            } catch (Exception e) {
+                throw new IllegalArgumentException(String.format("Environment setting for '%s' could not be retrieved", key), e);
+            }
+        } else {
+            throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", key));
+        }
+    }
+
+    public static VisibilityErrorEmailConfig loadConfig(String env) throws ProcessingException {
+        String resource = "conf/" + env + "/config.yaml";
+        ObjectMapper yamlMapper = new ObjectMapper(new YAMLFactory());
+        try (InputStream inputStream = HandlerSupport.class.getClassLoader().getResourceAsStream(resource)) {
+            return yamlMapper.readValue(inputStream, VisibilityErrorEmailConfig.class);
+        } catch (Exception e) {
+            throw new ProcessingException(e);
+        }
+    }
+
+    private static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions) throws IllegalArgumentException {
+        String authServiceName = "auth";
+        if (serviceDefinitions == null || serviceDefinitions.isEmpty()) {
+            throw new IllegalArgumentException("Service Definition List cannot be null or empty");
+        }
+        if (Strings.isNullOrEmpty(authServiceName)) {
+            throw new IllegalArgumentException("Auth Service Name must be provided");
+        }
+        Optional<ServiceDefinition> optionalAuthService = serviceDefinitions.stream()
+                .filter(serviceDefinition -> authServiceName.equalsIgnoreCase(serviceDefinition.getName()))
+                .findFirst();
+        if (optionalAuthService.isEmpty()) {
+            throw new IllegalArgumentException(String.format("Could not find auth service %s in list of services", authServiceName));
+        }
+        ServiceDefinition authService = optionalAuthService.get();
+        ParameterStoreResolver parameterStoreLookup = new ParameterStoreResolver();
+        String authClientSecret = parameterStoreLookup.lookup(authService.getClientSecret());
+        authService.setClientSecret(authClientSecret);
+    }
+
+    public static Injector createInjector(String env) throws ProcessingException {
+        VisibilityErrorEmailConfig config = loadConfig(env);
+        setClientIdAndClientSecret(config.getServiceDefinitions());
+        return Guice.createInjector(new VisibilityErrorEmailModule(config));
+    }
+
+}

@@ -64,8 +64,10 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 		} else if (!containerEvent.getHashKey().startsWith(ContainerEvent.PRIMARY_KEY_PREFIX)) {
 			containerEvent.setHashKey(ContainerEvent.PRIMARY_KEY_PREFIX + containerEvent.getHashKey());
 		}
-		containerEvent.setCreatedDate(OffsetDateTime.now(Clock.systemUTC()));
-		containerEvent.setExpiresOn(generateExpiryDate());
+		if (containerEvent.getCreatedDate() == null) {
+			containerEvent.setCreatedDate(OffsetDateTime.now(Clock.systemUTC()));
+			containerEvent.setExpiresOn(generateExpiryDate());
+		}
 		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
 		return super.save(containerEvent);
 	}
@@ -74,8 +76,8 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 	public  ContainerEvent update(ContainerEvent containerEvent) {
 		if (containerEvent.getCreatedDate() == null && containerEvent.getHashKey().startsWith(ContainerEvent.PRIMARY_KEY_PREFIX)) {
 			containerEvent.setCreatedDate(containerEvent.getLastModifiedDateUtc());
+			containerEvent.setExpiresOn(generateExpiryDate());
 		}
-		containerEvent.setExpiresOn(generateExpiryDate());
 		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
 		return super.update(containerEvent);
 	}

@@ -30,7 +30,7 @@
     "TableStreamSNSTopic": {
       "Description": "ARN of the topic that publishes streaming events",
       "Type": "String",
-      "Default": "arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents"
+      "Default": "arn:aws:sns:us-east-1:081020446316:inttra_int_sns_dynamodb_container_events"
     },
     "ErrorQueueMessageRetentionPeriod": {
       "Description": "Automatically delete unprocessed messages after this many seconds",
