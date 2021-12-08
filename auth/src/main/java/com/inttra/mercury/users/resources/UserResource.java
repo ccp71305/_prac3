@@ -506,9 +506,9 @@ public class UserResource {
         verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
-            ptuiUserService.undelete(user.getUserId());
+            targetUser = ptuiUserService.undelete(user.getUserId());
         } else {
-            userService.undeleteUser(user.getUserId());
+            targetUser = userService.undeleteUser(user.getUserId());
         }
         userService.checkOFACHit(targetUser, loggedInUser.getId());
         if(!targetUser.isLegacyUser()) {

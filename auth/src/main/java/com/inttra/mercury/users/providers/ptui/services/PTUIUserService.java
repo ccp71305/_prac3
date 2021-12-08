@@ -266,7 +266,7 @@ public class PTUIUserService {
         ptuiUserDao.unsuspendUser(userId);
     }
 
-    public void undelete(int userId) {
+    public User undelete(int userId) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForUserId(userId);
         if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE) ||
                 ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
@@ -274,6 +274,8 @@ public class PTUIUserService {
         }
 
         ptuiUserDao.undeleteUser(userId);
+        UserSearchRequest userSearchRequest = UserSearchRequest.builder().userId(userId).build();
+        return searchUsers(userSearchRequest).get(0);
     }
 
     public void unlockUser(String loginName) {

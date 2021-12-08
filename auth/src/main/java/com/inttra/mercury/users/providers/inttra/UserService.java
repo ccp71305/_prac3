@@ -860,7 +860,7 @@ public class UserService {
         userDao.unsuspendUser(userId);
     }
 
-    public void undeleteUser(int userId) {
+    public User undeleteUser(int userId) {
         User user = userDao.getUserById(userId);
         if (user.getUserStatus().equals(USER_STATUS_ACTIVE) ||
                 user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
@@ -873,6 +873,7 @@ public class UserService {
             // Non SSO user flow.
             userDao.undeleteUser(userId);
         }
+        return userDao.getUserById(userId);
     }
 
     public void unlockUser(String loginName) {
