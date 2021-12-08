@@ -9,16 +9,14 @@ import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
+import com.inttra.mercury.vas.model.inttra.response.RoutingsDetails;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.glassfish.jersey.message.internal.MessageBodyProviderNotFoundException;
 
 import javax.ws.rs.WebApplicationException;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
@@ -125,8 +123,8 @@ public class VesslVisibilityClientService {
     }
 
     private Optional<RoutingsResponse> processRoutingRequest(ExternalRoutingClient routingClient,
-                                                             RoutingsRequest request,
-                                                             InttraPrincipal actor) {
+                                                                  RoutingsRequest request,
+                                                                  InttraPrincipal actor) {
         try {
             return routingClient.processRoutingsRequest(request, actor);
         } catch (WebApplicationException | MessageBodyProviderNotFoundException webApplicationException) {

@@ -10,6 +10,7 @@ import com.inttra.mercury.vas.client.ExternalRoutingClient;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
 import com.inttra.mercury.vas.client.cma.CmaValueAddedServiceClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydContractClient;
+import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydRoutingClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapaglloydValueAddedServiceClient;
 import io.dropwizard.setup.Environment;
 
@@ -55,6 +56,6 @@ public class ValueAddedServiceModule extends AbstractModule {
 
         Multibinder<ExternalRoutingClient> routingClientBinder = Multibinder.newSetBinder(binder(),
                 ExternalRoutingClient.class);
-        routingClientBinder.addBinding().to(ExternalRoutingClient.class);
+        routingClientBinder.addBinding().to(HapagLloydRoutingClient.class);
     }
 }

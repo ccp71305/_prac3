@@ -1,9 +1,7 @@
 package com.inttra.mercury.vas.client;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
-import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 
 import java.util.Optional;
 import java.util.Set;

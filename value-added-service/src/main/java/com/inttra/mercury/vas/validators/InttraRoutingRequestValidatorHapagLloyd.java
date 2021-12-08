@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.validators;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 /**
  * Validates INTTRA Routing Request to HapagLloyd
  */
+@Singleton
 public class InttraRoutingRequestValidatorHapagLloyd implements  InttraRoutingRequestValidation {
 
     public static final String ORIGIN = "Origin";
