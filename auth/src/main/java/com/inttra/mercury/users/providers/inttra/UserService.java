@@ -868,12 +868,11 @@ public class UserService {
         }
         //Set the status to active if the user is a SSO user.
         if (user != null && !IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
-            userDao.activateUser(user.getUserId());
+            return userDao.activateUser(user.getUserId());
         }else {
             // Non SSO user flow.
-            userDao.undeleteUser(userId);
+            return userDao.undeleteUser(userId);
         }
-        return userDao.getUserById(userId);
     }
 
     public void unlockUser(String loginName) {
