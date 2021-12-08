@@ -510,6 +510,7 @@ public class UserResource {
         } else {
             userService.undeleteUser(user.getUserId());
         }
+        targetUser = userService.getUserById(user.getUserId());
         userService.checkOFACHit(targetUser, loggedInUser.getId());
         if(!targetUser.isLegacyUser()) {
             userService.sendActivationEmail(targetUser, false);
