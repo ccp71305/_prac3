@@ -10,11 +10,13 @@ import com.inttra.mercury.messageRegister.model.RegisterRequest;
 import com.inttra.mercury.messageRegister.model.RegisterStateEnum;
 import com.inttra.mercury.messageRegister.model.RegisterUpdateResponse;
 import com.inttra.mercury.messageRegister.model.RegisterUpdateResponseEnum;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
 
+@Slf4j
 public class MessageRegisterService {
     private static final int REGISTER_COMPLETE_TTL_IN_DAYS = 1;
     private MessageRegisterDao messageRegisterDao;
@@ -67,6 +69,7 @@ public class MessageRegisterService {
         } else if (isRegisterProcessingActive(register)) {
             return new RegisterCreateResponse(RegisterCreateResponseEnum.RETRY);
         } else { //MessageRegister present; but Expired
+            log.info("MessageRegister present, but Expired; Key - " + registerRequest.getKey());
             messageRegisterDao.delete(new MessageRegister(registerRequest.getKey()));
             createRegister(registerRequest);
             return new RegisterCreateResponse(RegisterCreateResponseEnum.CREATED);
@@ -90,7 +93,8 @@ public class MessageRegisterService {
                 throw new RuntimeException("unKnown state");
             }
         } else {
-            messageRegisterDao.saveIfNotExist(new MessageRegister(registerRequest.getKey(), now,
+            log.warn("Inconsistent State, Key - " + registerRequest.getKey());
+            messageRegisterDao.save(new MessageRegister(registerRequest.getKey(), now,
                     calcExpiresForRegistrationComplete(now, REGISTER_COMPLETE_TTL_IN_DAYS), RegisterStateEnum.PROCESSING_COMPLETE.toString()));
             return new RegisterUpdateResponse(RegisterUpdateResponseEnum.INCONSISTENT);
         }

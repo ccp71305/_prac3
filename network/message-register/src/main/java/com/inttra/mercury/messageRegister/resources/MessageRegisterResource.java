@@ -37,7 +37,12 @@ public class MessageRegisterResource {
     @POST
     @Timed
     public RegisterCreateResponse registerCreate(@Valid RegisterRequest registerRequest) {
-        return messageRegisterService.createMessageRegister(registerRequest);
+        try {
+            return messageRegisterService.createMessageRegister(registerRequest);
+        } catch (Exception ex) {
+            log.error("Error in registerCreate, registerRequest - " + registerRequest, ex);
+            throw ex;
+        }
     }
 
     @PUT
