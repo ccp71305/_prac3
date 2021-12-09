@@ -198,7 +198,7 @@ public class MatchingProcessorTest {
 
     @Test
     public void outboundWithBatchTransactions() throws Exception {
-        ContainerEvent containerEvent = createContainerEvent("1");
+        ContainerEvent containerEvent = createContainerEvent("ce:1");
         Subscription subscription = Subscription.builder()
                 .activeFlag(true)
                 .actions(List.of(
@@ -222,9 +222,9 @@ public class MatchingProcessorTest {
         );
         Message message = createMessage(SNS_MESSAGE_BODY);
         ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
-                .inboundContainerEventId("1")
+                .inboundContainerEventId("ce:1")
                 .integrationProfileFormatId("1")
-                .sequenceNumber("1620073435")
+                .sequenceNumber("1620073435_ce:1" )
                 .build();
         new Expectations() {{
             containerEventDao.getSingleById(anyString);;
@@ -244,10 +244,12 @@ public class MatchingProcessorTest {
                     anyString,
                     (GISOutboundDetails) any);
             result = containerEventOutbound;
+            containerEventOutboundDao.save((ContainerEventOutbound)any);
+            result = containerEventOutbound;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            containerEventOutboundDao.save((ContainerEventOutbound) any); times = 1;
+            containerEventOutboundThresholdDao.incrementTransactionCount(anyInt, anyInt, anyInt); times = 1;
         }};
     }
 
