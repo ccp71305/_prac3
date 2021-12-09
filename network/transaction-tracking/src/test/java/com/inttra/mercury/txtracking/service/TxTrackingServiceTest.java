@@ -15,6 +15,8 @@ import org.mockito.Mock;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 
+import java.util.HashMap;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -33,7 +35,7 @@ public class TxTrackingServiceTest {
     public void setUp() {
         service = new TxTrackingService(client, new GetWorkflowsResolver(),
                 new GetWorkflowDetailsResolver(new S3SignatureService()),
-                new GetEventDetailsResolver(), indexPatternBuilder);
+                new GetEventDetailsResolver(), indexPatternBuilder, new HashMap<>());
         when(indexPatternBuilder.getAggIndexNamePattern()).thenReturn("");
     }
 

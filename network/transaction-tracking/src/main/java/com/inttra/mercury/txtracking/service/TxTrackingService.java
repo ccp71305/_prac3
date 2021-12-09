@@ -1,6 +1,7 @@
 package com.inttra.mercury.txtracking.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.txtracking.model.Component;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
@@ -8,6 +9,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import com.inttra.mercury.txtracking.model.WorkflowForBooking;
+import com.inttra.mercury.txtracking.service.elasticsearch.ModuleSearch;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -31,19 +33,22 @@ public class TxTrackingService {
     private final GetWorkflowDetailsResolver workflowDetailsResolver;
     private final GetEventDetailsResolver eventDetailsResolver;
     private final IndexPatternBuilder indexPatternBuilder;
+    private final Map<ModuleType, ModuleSearch> moduleSearchMap;
 
     @Inject
     public TxTrackingService(JestClient client,
                              GetWorkflowsResolver workflowResolver,
                              GetWorkflowDetailsResolver workflowDetailsResolver,
                              GetEventDetailsResolver eventDetailsResolver,
-                             IndexPatternBuilder indexPatternBuilder
+                             IndexPatternBuilder indexPatternBuilder,
+                             Map<ModuleType, ModuleSearch> moduleSearchMap
     ) {
         this.client = client;
         this.workflowResolver = workflowResolver;
         this.workflowDetailsResolver = workflowDetailsResolver;
         this.eventDetailsResolver = eventDetailsResolver;
         this.indexPatternBuilder = indexPatternBuilder;
+        this.moduleSearchMap = moduleSearchMap;
     }
 
     public GetWorkflowsResult getWorkflows(GetWorkflowsRequest getWorkflowsRequest) {
@@ -142,5 +147,9 @@ public class TxTrackingService {
             });
         }
         return workflowList;
+    }
+
+    public GetWorkflowsResult performModuleSearch(ModuleType moduleType, MultivaluedMap<String, String> queryParameters) {
+        return moduleSearchMap.get(moduleType).getSearchResults(queryParameters);
     }
 }

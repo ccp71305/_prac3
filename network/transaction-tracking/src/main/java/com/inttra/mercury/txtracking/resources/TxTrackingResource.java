@@ -237,8 +237,8 @@ public class TxTrackingResource {
         try {
             ModuleType validatedModuleType = ModuleType.fromCode(moduleType);
             MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
-            GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
-            response = service.getWorkflows(getWorkflowsRequest);
+            log.debug("Searching for {} with {}", validatedModuleType, queryParams);
+            response = service.performModuleSearch(validatedModuleType, queryParams);
         } catch (Exception e) {
             throw new TxTrackingException(e);
         }
