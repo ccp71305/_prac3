@@ -13,6 +13,8 @@ import com.inttra.mercury.vas.model.inttra.response.RoutingsDetails;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpStatus;
+import org.apache.http.protocol.HTTP;
 import org.glassfish.jersey.message.internal.MessageBodyProviderNotFoundException;
 
 import javax.ws.rs.WebApplicationException;
@@ -72,8 +74,8 @@ public class VesslVisibilityClientService {
     }
 
     public RoutingsResponse getRoutings(RoutingsRequest request, InttraPrincipal actor) {
-        String scacCode = request.getScacCode();
-        if (null != request && StringUtils.isNotEmpty(scacCode)) {
+        if (null != request && StringUtils.isNotEmpty(request.getScacCode())) {
+            String scacCode = request.getScacCode();
             ExternalRoutingClient routingClient = getRoutingClientByScacCode(scacCode);
             if (routingClient != null) {
                 return getRoutingsResponse(processRoutingRequest(routingClient, request, actor));
@@ -83,7 +85,8 @@ public class VesslVisibilityClientService {
             }
         } else {
             log.error("Invalid Request Parameters for routing request: ", request);
-            return getRoutingsResponse(null);
+            return RoutingsResponse.builder().error(ErrorResponse.builder().detail("Invalid Input")
+                    .statusCode(HttpStatus.SC_BAD_REQUEST).build()).build();
         }
     }
 
