@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.OffsetDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -77,12 +78,12 @@ public class MessageRegisterService {
     }
 
     public RegisterUpdateResponse updateMessageRegister(RegisterRequest registerRequest) {
-        Optional<MessageRegister> messageRegister = messageRegisterDao.findOne(new MessageRegister(registerRequest.getKey()));
+        List<MessageRegister> messageRegisters = messageRegisterDao.findMessageRegister(registerRequest.getKey());
         OffsetDateTime now = OffsetDateTime.now();
-        if (messageRegister.isPresent()) {
-            String status = messageRegister.get().getStatus();
+        if (messageRegisters != null && messageRegisters.size() >= 1) {
+            String status = messageRegisters.get(0).getStatus();
             if (RegisterStateEnum.valueOf(status) == RegisterStateEnum.PROCESSING) {
-                MessageRegister updMessageRegister = messageRegister.get();
+                MessageRegister updMessageRegister = messageRegisters.get(0);
                 updMessageRegister.setStatus(RegisterStateEnum.PROCESSING_COMPLETE.toString());
                 updMessageRegister.setExpirationTime(calcExpiresForRegistrationComplete(now, REGISTER_COMPLETE_TTL_IN_DAYS));
                 messageRegisterDao.save(updMessageRegister);
