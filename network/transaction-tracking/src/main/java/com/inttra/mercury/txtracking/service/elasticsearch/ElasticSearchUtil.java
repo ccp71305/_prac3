@@ -3,6 +3,8 @@ package com.inttra.mercury.txtracking.service.elasticsearch;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.txtracking.support.Json;
 import io.searchbox.client.JestClient;
+import io.searchbox.core.MultiSearch;
+import io.searchbox.core.MultiSearchResult;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +53,15 @@ public class ElasticSearchUtil {
             }
         }
         return Collections.emptyList();
+    }
+
+    public MultiSearchResult executeMultiSearch(List<Search> searches) {
+        try {
+            MultiSearch multiSearch = new MultiSearch.Builder(searches).build();
+            return jestClient.execute(multiSearch);
+        } catch (IOException e) {
+            throw new RuntimeException("Error while invoking Elastic Search", e);
+        }
     }
 
 }
