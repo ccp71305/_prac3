@@ -12,9 +12,8 @@ import org.elasticsearch.index.query.MultiMatchQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
-import org.slf4j.Logger;
 
-import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.MultivaluedMap; 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -31,6 +30,8 @@ public class GetWorkflowsResolver {
     private static final String SIZE = "size";
     private static final List<String> STATIC_FIELDS = Arrays.asList(FROM_DATE_TIME, TO_DATE_TIME, FROM, SIZE);
     private static final String[] EXCLUDE_FIELDS = new String[]{"es_metadata_id", "dropOffQueue", "nextRetry"};
+    private static final List<String> MULTI_VALUED_FIELDS = Arrays.asList("inttraReferenceNumber", "carrierReferenceNumber",
+            "shipmentId", "shipperReferenceNumber", "forwardersReferenceNumber", "interchangeControlReferenceNumber");
 
     SearchSourceBuilder buildESRequestToGetWorkflowList(GetWorkflowsRequest getWorkflowsRequest) {
         MultivaluedMap<String, String> queryParams = getWorkflowsRequest.getQueryParams();
@@ -66,8 +67,13 @@ public class GetWorkflowsResolver {
     private void addDynamicQueryParams(MultivaluedMap<String, String> queryParams, BoolQueryBuilder queryBuilder) {
         for (String theKey : queryParams.keySet())
             if (!STATIC_FIELDS.contains(theKey)) {
-                queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder,
-                        theKey + EventStoreConstants.KEYWORD, queryParams.getFirst(theKey));
+                if (MULTI_VALUED_FIELDS.contains(theKey)) {
+                    queryBuilder = QueryBuilderUtil.addMultiValueToQuery(
+                            queryBuilder, theKey + EventStoreConstants.KEYWORD, queryParams.getFirst(theKey));
+                } else {
+                    queryBuilder = QueryBuilderUtil.addToQuery(
+                    queryBuilder, theKey + EventStoreConstants.KEYWORD, queryParams.getFirst(theKey));
+                }
             }
     }
 
