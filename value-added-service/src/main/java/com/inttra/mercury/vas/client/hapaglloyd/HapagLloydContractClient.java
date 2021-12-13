@@ -3,7 +3,6 @@ package com.inttra.mercury.vas.client.hapaglloyd;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalContractPartyClient;
 import com.inttra.mercury.vas.common.SharedUtil;
@@ -53,7 +52,6 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
         this.serviceDefinition = serviceDefinition;
         this.requestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
         serviceDefinition.getHeaders().forEach((key, value) -> log.debug(key + ":" + value));
-        ;
     }
 
     @Override
@@ -64,7 +62,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
             hapagLloydValidator.validate(scacCode, contractOrTariffNumber, actor);
             Response response = sendRequest(contractOrTariffNumber);
 
-            if (Response.Status.OK.getStatusCode() == response.getStatus()) {
+            if (response != null && Response.Status.OK.getStatusCode() == response.getStatus()) {
                 HapagLlyodContractPartyResponse partyResponse = response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {
                 });
                 partyResponse.setContractOrTariffNumber(contractOrTariffNumber);
@@ -73,23 +71,39 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                 //valueAddedServiceDao.save(actor, scacCode, partyResponse, partyResponse);
                 return Optional.of(partyResponse);
             } else {
-                String errorResponse = response.readEntity(new GenericType<String>() {
-                });
-                return Optional.empty();
+                if (null != response) {
+                    return Optional.of(populateErrorResponse(response));
+                } else {
+                    return Optional.empty();
+                }
             }
-
-
         } catch (WebApplicationException wae) {
-            if (null != wae.getResponse().getEntity()) {
-                ErrorResponse response = JsonSupport.fromJson(wae.getResponse().getEntity().toString(),
-                        ErrorResponse.class);
-                return Optional.of(PartyResponse.builder().error(response).build());
+            if (null != wae.getResponse()) {
+                return Optional.of(populateErrorResponse(wae.getResponse()));
+            } else {
+                return Optional.empty();
             }
         } finally {
             log.debug("INTTRA to HapagLloyd Contract Party Determination took {} ms",
                     ChronoUnit.MILLIS.between(startDateTime, LocalDateTime.now()));
         }
-        return Optional.empty();
+    }
+
+    private PartyResponse populateErrorResponse(Response response) {
+        PartyResponse partyResponse = HapagLlyodContractPartyResponse.builder().build();
+        ErrorResponse errorResponse = null;
+        try {
+            errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
+            });
+        } catch (Exception e) {
+            log.error("Error parsing error response from HL", e);
+            errorResponse = ErrorResponse.builder().statusCode(response.getStatus()).build();
+            errorResponse.setReasonPhrase(response.getStatusInfo().getReasonPhrase());
+            errorResponse.setType(response.getStatusInfo().getFamily().name());
+        }
+
+        partyResponse.setError(errorResponse);
+        return partyResponse;
     }
 
     @Override

@@ -79,20 +79,40 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
                 //valueAddedServiceDao.save(actor, scacCode, partyResponse, partyResponse);
                 return Optional.of(routingResponse);
             } else {
-                String errorResponse = response.readEntity(new GenericType<String>() {
-                });
-                return Optional.empty();
+                if (null != response) {
+                    return Optional.of(populateErrorResponse(response));
+                } else {
+                    return Optional.empty();
+                }
             }
         } catch (WebApplicationException wae) {
-
-                return Optional.of(RoutingsResponse.builder().
-                        error(ErrorResponse.builder().detail(wae.getMessage()).
-                                statusCode(wae.getResponse().getStatus()).build()).build());
+            if (null != wae.getResponse()) {
+                return Optional.of(populateErrorResponse(wae.getResponse()));
+            } else {
+                return Optional.empty();
+            }
 
         } finally {
             log.info("INTTRA to HapagLloyd Routing Request took {} ms",
                     ChronoUnit.MILLIS.between(startDateTime, LocalDateTime.now()));
         }
+    }
+
+    private RoutingsResponse populateErrorResponse(Response response) {
+        RoutingsResponse routingsResponse = HapagLlyodRoutingResponse.builder().build();
+        ErrorResponse errorResponse = null;
+        try {
+            errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
+            });
+        } catch (Exception e) {
+            log.error("Error parsing error response from HL", e);
+            errorResponse = ErrorResponse.builder().statusCode(response.getStatus()).build();
+            errorResponse.setReasonPhrase(response.getStatusInfo().getReasonPhrase());
+            errorResponse.setType(response.getStatusInfo().getFamily().name());
+        }
+
+        routingsResponse.setError(errorResponse);
+        return routingsResponse;
     }
 
     @Override
