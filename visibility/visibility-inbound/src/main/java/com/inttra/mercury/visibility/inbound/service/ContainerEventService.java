@@ -37,8 +37,10 @@ public class ContainerEventService {
         this.eventLogHandler = eventLogHandler;
     }
 
-    public ContainerEvent validateAndPersist(ContainerEventSubmission containerEventSubmission) {
+    public ContainerEvent validateAndPersist(ContainerEventSubmission containerEventSubmission, MetaData sourceMetaData) {
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
+        MetaData strippedMetaData = containerEventDao.removeUnwantedAttributes(sourceMetaData);
+        containerEvent.setMetaData(strippedMetaData);
         containerEvent = containerEventDao.save(containerEvent);
         log.info("Created Container Event {}, Create Timestamp: {}", containerEvent.getHashKey(), containerEvent.getCreatedDate());
         return containerEvent;
@@ -56,8 +58,8 @@ public class ContainerEventService {
     }
 
     public ContainerEventResponse createContainerEventResponse(ContainerEventSubmission containerEventSubmission) {
-        ContainerEvent containerEvent = validateAndPersist(containerEventSubmission);
         MetaData metaData = createMetadata();
+        ContainerEvent containerEvent = validateAndPersist(containerEventSubmission, metaData);
         eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
         return new ContainerEventResponse(containerEvent.getHashKey());
     }

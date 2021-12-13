@@ -105,7 +105,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             containerEventSubmission = createContainerEventSubmission(ediContainerEvent);
 
             // create container event (validate and create)
-            containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
+            containerEvent = containerEventService.validateAndPersist(containerEventSubmission, metaData);
 
             logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, null), true, null);
         } catch (Exception e) {
