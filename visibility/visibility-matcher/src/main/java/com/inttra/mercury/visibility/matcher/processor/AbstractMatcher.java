@@ -161,11 +161,11 @@ public abstract class AbstractMatcher {
                 containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),
                 outboundSQS.getUrl());
-        Map<String, String> projections = new HashMap<>();
+        Map<String, String> projections = metaData.getProjections();
         projections.put(ProcessingConstants.CE_OUT_IPF, containerEventOutbound.getHashKey());
         projections.put(ProcessingConstants.CE_OUT_SORT, containerEventOutbound.getSortKey());
         MetaData sqsMetaData =   new MetaData.Builder(
-                randomGenerator.randomUUID(),
+                metaData.getWorkflowId(),
                 metaData.getParentWorkflowId(),
                 metaData.getRootWorkflowId(),
                 metaData.getBucket(),
@@ -193,7 +193,7 @@ public abstract class AbstractMatcher {
                 incrementResult);
         tokens.put(ProcessingConstants.CE_OUT_DELIVERY, "containerEventOutboundDynamoDB");
         return new MetaData.Builder(
-                randomGenerator.randomUUID(),
+                metaData.getWorkflowId(),
                 metaData.getParentWorkflowId(),
                 metaData.getRootWorkflowId(),
                 metaData.getBucket(),
@@ -201,7 +201,33 @@ public abstract class AbstractMatcher {
                 getMetadataComponentName(),
                 LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(new HashMap<>())
+                .setProjections(metaData.getProjections())
+                .build();
+    }
+
+    protected MetaData createMetaData(ContainerEvent containerEvent, boolean exitStatus) {
+        String rootWorkflowId = null;
+        String workflowId = null;
+        Map<String, String> projections = null;
+        if (containerEvent != null && containerEvent.getMetaData() != null) {
+            rootWorkflowId = containerEvent.getMetaData().getRootWorkflowId();
+            workflowId = containerEvent.getMetaData().getWorkflowId();
+            projections = containerEvent.getMetaData().getProjections();
+        } else {
+            rootWorkflowId = randomGenerator.randomUUID();
+            workflowId = rootWorkflowId;
+            projections = new HashMap<>();
+        }
+        return new MetaData.Builder(
+                workflowId,
+                rootWorkflowId,
+                rootWorkflowId,
+                null,
+                null,
+                getMetadataComponentName(),
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(exitStatus ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE)
+                .setProjections(projections)
                 .build();
     }
 
