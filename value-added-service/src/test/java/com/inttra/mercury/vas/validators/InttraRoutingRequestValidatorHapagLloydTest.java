@@ -13,6 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import javax.ws.rs.WebApplicationException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -110,6 +111,28 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
     }
 
     @Test
+    public void validateTimeRange() {
+        request.setTimeRange(0);
+        validationErrors.clear();
+        validator.validateRoutingsRequest(request, validationErrors);
+        Assert.assertNotNull(validationErrors);
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.INVALID_TIME_RANGE));
+
+        request.setTimeRange(-1);
+        validationErrors.clear();
+        validator.validateRoutingsRequest(request, validationErrors);
+        Assert.assertNotNull(validationErrors);
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.INVALID_TIME_RANGE));
+
+        request.setTimeRange(1);
+        validationErrors.clear();
+        validator.validateRoutingsRequest(request, validationErrors);
+        Assert.assertFalse(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.INVALID_TIME_RANGE));
+
+
+    }
+
+    @Test
     public void testDates() {
 
         request.setScacCode("HLCU");
@@ -179,5 +202,21 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         Mockito.when(containerTypeClient.getContainerType("22G0")).thenReturn(new ContainerType());
         validator.validateRoutingsRequest(request, validationErrors);
         Assert.assertTrue(validationErrors.isEmpty());
+    }
+
+    @Test
+    public void testValidate() {
+
+        try {
+            validator.validate(null, null);
+        } catch (WebApplicationException we) {
+            Assert.assertTrue(we.getMessage().contains("Invalid Routing Request, request cannot be null"));
+        }
+
+        try {
+            validator.validate(request, null);
+        } catch (WebApplicationException we) {
+            Assert.assertEquals(Integer.valueOf(10), Integer.valueOf(we.getMessage().split(",").length));
+        }
     }
 }

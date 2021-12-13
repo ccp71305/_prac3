@@ -111,18 +111,6 @@ public class InttraRoutingRequestValidatorHapagLloyd implements  InttraRoutingRe
         }
     }
 
-    private String validateDate(Date date, String fieldName, Boolean isFieldMandary){
-        String errorMesage = "";
-        if (isFieldMandary && date == null) {
-            errorMesage = new StringBuilder().append(fieldName).append(" is Mandatory").toString();
-        } else if (date != null && Calendar.getInstance().getTime().before(date)) {
-            errorMesage = new StringBuilder().append(fieldName).append(date.toString()).
-                            append(" cannot be in the past").toString();
-        }
-
-        return errorMesage;
-    }
-
     private void validateTimeRange(Integer timeRange, List<String> validationErrors) {
         if (timeRange != null && timeRange.intValue() <= 0) {
             validationErrors.add(INVALID_TIME_RANGE);
