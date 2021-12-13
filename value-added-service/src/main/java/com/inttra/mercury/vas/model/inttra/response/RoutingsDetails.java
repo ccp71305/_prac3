@@ -22,6 +22,7 @@ import java.util.List;
 @ApiModel(description = "This represents response to routing request sent by a carrier")
 public class RoutingsDetails {
 
+
     private String routingId;
 
     private String startLocationCode;

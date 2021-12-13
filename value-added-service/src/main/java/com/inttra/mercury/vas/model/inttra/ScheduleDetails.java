@@ -23,9 +23,13 @@ public class ScheduleDetails {
 
     private Date departureDateTime;
 
-    private Location startLocation;
+    private String startLocationName;
 
-    private Location endLocation;
+    private String startLocationCode;
+
+    private String endLocationName;
+
+    private String endLocationCode;
 
     private TransportMode modeOfTransport;
 

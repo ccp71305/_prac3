@@ -14,7 +14,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel(description = "This represents reasons wy container space is not available and possible info on container availability")
+@ApiModel(description = "This represents reasons why container space is not available and possible info on container " +
+        "availability")
 public class RestrictReason {
 
     private RestrictionCode restrictionCode;
