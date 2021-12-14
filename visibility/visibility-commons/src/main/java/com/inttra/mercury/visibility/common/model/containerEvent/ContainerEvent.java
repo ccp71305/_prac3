@@ -15,6 +15,7 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.DateToEpochSecond;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.ContainerEventEnrichedPropertiesConverter;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.ContainerEventSubmissionConverter;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.MetaDataConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -99,5 +100,6 @@ public class ContainerEvent implements DynamoHashKey<String> {
     private String siInttraReferenceNumber;
 
     @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = MetaDataConverter.class)
     private MetaData metaData;
 }
