@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.txtracking.exception.TxTrackingException;
+import com.inttra.mercury.txtracking.model.ContextForDownload;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
@@ -49,6 +50,7 @@ import java.util.Map;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class TxTrackingResource {
+    public static final DateTimeFormatter DOWNLOAD_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
     private final TxTrackingService service;
     private final ReprocessService reprocessService;
     private final ReportService reportService;
@@ -202,8 +204,7 @@ public class TxTrackingResource {
     @Path("/export")
     @Produces("text/csv")
     public void exportToCsv(@Context HttpServletResponse response, @Context UriInfo uriInfo) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-        String currentDateTime = formatter.format(LocalDateTime.now());
+        String currentDateTime = DOWNLOAD_DATE_FORMATTER.format(LocalDateTime.now());
         String context = uriInfo.getQueryParameters().get("context").get(0);
 
         String headerValue = "attachment; filename=transactions_" + context + "_" + currentDateTime + ".csv";
@@ -227,18 +228,18 @@ public class TxTrackingResource {
 
 
     private void csvContentWrite(String context, List<WorkflowForBooking> workflowList, ICsvBeanWriter csvWriter) throws IOException {
-        if (WorkflowForBooking.REQUEST_BOOKING.equals(context)) {
-            csvWriter.writeHeader(WorkflowForBooking.csvRequestBookingHeader);
+        if (ContextForDownload.requestBooking.toString().equals(context)) {
+            csvWriter.writeHeader(WorkflowForBooking.CSV_REQUEST_BOOKING_HEADER);
             if (workflowList != null && !workflowList.isEmpty()) {
                 for (WorkflowForBooking workflow : workflowList) {
-                    csvWriter.write(workflow, WorkflowForBooking.nameMappingForRequestBooking);
+                    csvWriter.write(workflow, WorkflowForBooking.NAME_MAPPING_FOR_REQUEST_BOOKING);
                 }
             }
-        } else if (WorkflowForBooking.CONFIRM_BOOKING.equals(context)) {
-            csvWriter.writeHeader(WorkflowForBooking.csvConfirmBookingHeader);
+    } else if (ContextForDownload.confirmBooking.toString().equals(context)) {
+            csvWriter.writeHeader(WorkflowForBooking.CSV_CONFIRM_BOOKING_HEADER);
             if (workflowList != null && !workflowList.isEmpty()) {
                 for (WorkflowForBooking workflow : workflowList) {
-                    csvWriter.write(workflow, WorkflowForBooking.nameMappingForConfirmBooking);
+                    csvWriter.write(workflow, WorkflowForBooking.NAME_MAPPING_FOR_CONFIRM_BOOKING);
                 }
             }
         }
