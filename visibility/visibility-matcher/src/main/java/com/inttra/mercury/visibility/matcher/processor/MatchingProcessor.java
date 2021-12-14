@@ -31,7 +31,6 @@ import org.elasticsearch.common.Strings;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -105,7 +104,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
 
                 // Save container event before continuing
                 containerEvent = containerEventDao.save(containerEvent);
-                metaData = createMetaData(true);
+                metaData = createMetaData(containerEvent, true);
                 tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
                 tokens.put(ProcessingConstants.MATCH_RESULT, String.valueOf(foundMatchedTransactions));
 
@@ -130,7 +129,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             log.error("{} - Failed Matching Processor", ceId, e);
             try {
                 if (metaData == null) {
-                    metaData = createMetaData(false);
+                    metaData = createMetaData(containerEvent, false);
                 }
                 if (tokens == null) {
                     tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
@@ -165,7 +164,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         log.info("Sending Container Event Id: {} to pending table", containerEvent.getHashKey());
         ContainerEventPending containerEventPending = containerEventPendingDao.save(containerEvent.getHashKey());
 
-        Map<String, String> projections = new HashMap<>();
+        Map<String, String> projections = metaData.getProjections();
         projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEventPending.getInboundContainerEventId());
         projections.put(ProcessingConstants.PENDING_START_TIME, containerEventPending.getHashKey());
         MetaData pendingMetaData =   new MetaData.Builder(
@@ -181,21 +180,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 .build();
 
         eventLogHandler.logEvent(pendingMetaData, sqsMessage.getBody(), COMPONENT,true, tokens, null);
-    }
-
-    private MetaData createMetaData(boolean exitStatus) {
-        String rootWorkflowId = randomGenerator.randomUUID();
-        return new MetaData.Builder(
-                rootWorkflowId,
-                rootWorkflowId,
-                rootWorkflowId,
-                null,
-                null,
-                COMPONENT,
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(exitStatus ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE)
-                .setProjections(new HashMap<>())
-                .build();
     }
 
 }

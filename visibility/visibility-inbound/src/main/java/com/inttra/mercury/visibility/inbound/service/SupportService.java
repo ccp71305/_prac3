@@ -7,6 +7,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.email.EmailSender;
 import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
 import joptsimple.internal.Strings;
@@ -27,9 +28,6 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class SupportService {
-    public static final String REPORT_CONTEXT = "errorReport";
-    public static final String EMAIL_STATUS = "emailStatus";
-    public static final String EMAIL_DATE = "emailDate";
     private static final DateTimeFormatter SUBJECT_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MMM-dd");
     private final NetworkParticipantService networkParticipantService;
     private final SubscriptionService subscriptionService;
@@ -141,14 +139,14 @@ public class SupportService {
             List<String> report = reportFunction.apply(customerValue, startDateTime, endDateTime);
             if (report != null && report.size() > 1 && recipients.size() > 0) {
                 recipients.forEach(recipient -> emailSender.sendReport(recipient, emailSubject, body, report));
-                result.put(EMAIL_STATUS, "Successfully sent email");
-                result.put(EMAIL_DATE,  LocalDateTime.now(Clock.systemUTC()).toString());
+                result.put(ProcessingConstants.EMAIL_STATUS, "Successfully sent email");
+                result.put(ProcessingConstants.EMAIL_DATE,  LocalDateTime.now(Clock.systemUTC()).toString());
             } else {
-                result.put(EMAIL_STATUS, "No errors to report - did not send email");
+                result.put(ProcessingConstants.EMAIL_STATUS, "No errors to report - did not send email");
             }
         } catch (Exception e) {
             log.error("Failed to send email to {}-{}", customerType, customerValue, e);
-            result.put(EMAIL_STATUS, String.format("Failed to send email due to processing error - %s", e.getMessage()));
+            result.put(ProcessingConstants.EMAIL_STATUS, String.format("Failed to send email due to processing error - %s", e.getMessage()));
         }
         return result;
     }
@@ -157,7 +155,7 @@ public class SupportService {
         Set<String> recipients = blacklistEmailService.validate(
                 subscriptions
                         .stream()
-                        .filter(subscription -> REPORT_CONTEXT.equalsIgnoreCase(subscription.getContextCode())
+                        .filter(subscription -> ProcessingConstants.REPORT_CONTEXT.equalsIgnoreCase(subscription.getContextCode())
                                 && subscription.getErrorEmailActions().size() > 0)
                         .flatMap(subscription -> subscription.getErrorEmailActions().stream())
                         .map(Action::getRefId)

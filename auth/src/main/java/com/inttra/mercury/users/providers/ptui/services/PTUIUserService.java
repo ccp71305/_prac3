@@ -266,14 +266,14 @@ public class PTUIUserService {
         ptuiUserDao.unsuspendUser(userId);
     }
 
-    public void undelete(int userId) {
+    public User undelete(int userId) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForUserId(userId);
         if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE) ||
                 ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
-        ptuiUserDao.undeleteUser(userId);
+        PTUIUserDetails updatedUserDetails = ptuiUserDao.undeleteUser(userId);
+        return buildUserFromLegacyUser(updatedUserDetails);
     }
 
     public void unlockUser(String loginName) {

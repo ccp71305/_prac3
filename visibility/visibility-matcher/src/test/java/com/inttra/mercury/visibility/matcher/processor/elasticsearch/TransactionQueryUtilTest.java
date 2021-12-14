@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
+import com.google.gson.Gson;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
@@ -14,7 +15,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.Assert.assertTrue;
+
 public class TransactionQueryUtilTest {
+    private static Gson GSON = new Gson();
     TransactionQueryUtil transactionQueryUtil;
 
     @Before
@@ -92,11 +96,51 @@ public class TransactionQueryUtilTest {
     public void validMultiSearch() {
         List<ContainerEvent> events = List.of(TestUtil.newContainerEvent(), TestUtil.newContainerEvent());
         MultiSearch validSearch = transactionQueryUtil.buildMultiSearch(events);
-        System.out.println(validSearch);
-        System.out.println(validSearch.getURI());
         Assert.assertNotNull(validSearch);
         Assert.assertEquals("/_msearch", validSearch.getURI());
     }
 
+    @Test
+    public void blOnlySearchSearch() {
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        Reference reference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("ref")
+                .build();
+        containerEvent.getContainerEventSubmission().setReferences(Set.of(reference));
+        Search search = transactionQueryUtil.buildSearch(containerEvent);
+        String query = search.getData(GSON);
+        assertTrue(query.contains("\"billOfLadingNumbers\":{\"query\":\"ref\""));
+    }
 
+    @Test
+    public void bkOnlySearchSearch() {
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        Reference reference = Reference.builder()
+                .referenceType(ReferenceType.CarrierBookingReference)
+                .referenceValue("ref")
+                .build();
+        containerEvent.getContainerEventSubmission().setReferences(Set.of(reference));
+        Search search = transactionQueryUtil.buildSearch(containerEvent);
+        String query = search.getData(GSON);
+        assertTrue(query.contains("\"carrierBookingNumbers\":{\"query\":\"ref\""));
+    }
+
+    @Test
+    public void bkAndBlSearchSearch() {
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        Reference bkRef = Reference.builder()
+                .referenceType(ReferenceType.CarrierBookingReference)
+                .referenceValue("bk")
+                .build();
+        Reference blRef = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("bl")
+                .build();
+        containerEvent.getContainerEventSubmission().setReferences(Set.of(bkRef, blRef));
+        Search search = transactionQueryUtil.buildSearch(containerEvent);
+        String query = search.getData(GSON);
+        assertTrue(query.contains("\"carrierBookingNumbers\":{\"query\":\"bk\""));
+        assertTrue(query.contains("\"billOfLadingNumbers\":{\"query\":\"bl\""));
+    }
 }

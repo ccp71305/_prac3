@@ -37,6 +37,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
+import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -204,9 +205,10 @@ public class TxTrackingResource {
     public void exportToCsv(@Context HttpServletResponse response, @Context UriInfo uriInfo) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
         String currentDateTime = formatter.format(LocalDateTime.now());
-        String headerKey = "Content-Disposition";
-        String headerValue = "attachment; filename=transactions_" + uriInfo.getQueryParameters().get("context") + "_" + currentDateTime + ".csv";
-        response.setHeader(headerKey, headerValue);
+        String context = uriInfo.getQueryParameters().get("context").get(0);
+
+        String headerValue = "attachment; filename=transactions_" + context + "_" + currentDateTime + ".csv";
+        response.setHeader("Content-Disposition", headerValue);
         response.setHeader("Access-Control-Allow-Origin", "*");
         MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
         GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
@@ -214,18 +216,32 @@ public class TxTrackingResource {
         List<WorkflowForBooking> workflowList;
 
         try(ICsvBeanWriter csvWriter = new CsvBeanWriter(response.getWriter(), CsvPreference.STANDARD_PREFERENCE)) {
-            csvWriter.writeHeader(WorkflowForBooking.csvHeader);
             workflowResponse = service.getWorkflows(getWorkflowsRequest);
             workflowList = service.mapWorkflowDetails(workflowResponse);
 
-            if (workflowList != null && !workflowList.isEmpty()) {
-                for (WorkflowForBooking workflow : workflowList) {
-                    csvWriter.write(workflow, WorkflowForBooking.nameMapping);
-                }
-            }
+            csvContentWrite(context, workflowList, csvWriter);
             csvWriter.flush();
         } catch (Exception e) {
           throw new TxTrackingException(e);
+        }
+    }
+
+
+    private void csvContentWrite(String context, List<WorkflowForBooking> workflowList, ICsvBeanWriter csvWriter) throws IOException {
+        if (WorkflowForBooking.REQUEST_BOOKING.equals(context)) {
+            csvWriter.writeHeader(WorkflowForBooking.csvRequestBookingHeader);
+            if (workflowList != null && !workflowList.isEmpty()) {
+                for (WorkflowForBooking workflow : workflowList) {
+                    csvWriter.write(workflow, WorkflowForBooking.nameMappingForRequestBooking);
+                }
+            }
+        } else if (WorkflowForBooking.CONFIRM_BOOKING.equals(context)) {
+            csvWriter.writeHeader(WorkflowForBooking.csvConfirmBookingHeader);
+            if (workflowList != null && !workflowList.isEmpty()) {
+                for (WorkflowForBooking workflow : workflowList) {
+                    csvWriter.write(workflow, WorkflowForBooking.nameMappingForConfirmBooking);
+                }
+            }
         }
     }
 

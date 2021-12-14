@@ -8,6 +8,7 @@ import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,7 +18,9 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -64,8 +67,10 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 		} else if (!containerEvent.getHashKey().startsWith(ContainerEvent.PRIMARY_KEY_PREFIX)) {
 			containerEvent.setHashKey(ContainerEvent.PRIMARY_KEY_PREFIX + containerEvent.getHashKey());
 		}
-		containerEvent.setCreatedDate(OffsetDateTime.now(Clock.systemUTC()));
-		containerEvent.setExpiresOn(generateExpiryDate());
+		if (containerEvent.getCreatedDate() == null) {
+			containerEvent.setCreatedDate(OffsetDateTime.now(Clock.systemUTC()));
+			containerEvent.setExpiresOn(generateExpiryDate());
+		}
 		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
 		return super.save(containerEvent);
 	}
@@ -74,8 +79,8 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 	public  ContainerEvent update(ContainerEvent containerEvent) {
 		if (containerEvent.getCreatedDate() == null && containerEvent.getHashKey().startsWith(ContainerEvent.PRIMARY_KEY_PREFIX)) {
 			containerEvent.setCreatedDate(containerEvent.getLastModifiedDateUtc());
+			containerEvent.setExpiresOn(generateExpiryDate());
 		}
-		containerEvent.setExpiresOn(generateExpiryDate());
 		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
 		return super.update(containerEvent);
 	}
@@ -96,4 +101,21 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 				? null
 				: containerEvents.get(0);
 	}
+
+	public MetaData removeUnwantedAttributes(MetaData sourceMetaData) {
+		Map<String, String> projections = new HashMap<>();
+		projections.put(MetaData.Projection.XLOG_ID, sourceMetaData.getProjections().getOrDefault(MetaData.Projection.XLOG_ID, ""));
+		return new MetaData.Builder(
+				sourceMetaData.getWorkflowId(),
+				null,
+				sourceMetaData.getRootWorkflowId(),
+				null,
+				null,
+				sourceMetaData.getComponent(),
+				sourceMetaData.getTimestamp())
+				.setExitStatus(sourceMetaData.getExitStatus())
+				.setProjections(projections)
+				.build();
+	}
+
 }

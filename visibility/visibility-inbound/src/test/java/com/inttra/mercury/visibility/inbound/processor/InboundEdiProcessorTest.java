@@ -40,6 +40,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class InboundEdiProcessorTest {
@@ -148,7 +149,7 @@ public class InboundEdiProcessorTest {
             edifactMapper.map((EdiContainerEvent) any);
             result = containerEventSubmission;
 
-            containerEventService.validateAndPersist((ContainerEventSubmission) any);
+            containerEventService.validateAndPersist((ContainerEventSubmission) any, metaData);
             result = containerEvent;
         }};
 
@@ -158,7 +159,7 @@ public class InboundEdiProcessorTest {
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName()); times = 1;
             factory.getMapper((DataSourceType) any); times = 1;
             edifactMapper.map((EdiContainerEvent) any); times = 1;
-            containerEventService.validateAndPersist((ContainerEventSubmission) any); times = 1;
+            eventLogger.logEvent((MetaData)any, anyString, anyString, anyBoolean, (Map<String, String>)any, null); times = 1;
         }};
     }
 
@@ -203,7 +204,7 @@ public class InboundEdiProcessorTest {
             edifactMapper.map((EdiContainerEvent) any);
             result = containerEventSubmission;
 
-            containerEventService.validateAndPersist((ContainerEventSubmission) any);
+            containerEventService.validateAndPersist((ContainerEventSubmission) any, metaData);
             result = containerEvent;
         }};
 
@@ -213,7 +214,7 @@ public class InboundEdiProcessorTest {
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName()); times = 1;
             factory.getMapper((DataSourceType) any); times = 1;
             edifactMapper.map((EdiContainerEvent) any); times = 1;
-            containerEventService.validateAndPersist((ContainerEventSubmission) any); times = 1;
+            inboundTransformerFactory.getTransformer(anyString); times = 0;
         }};
     }
 

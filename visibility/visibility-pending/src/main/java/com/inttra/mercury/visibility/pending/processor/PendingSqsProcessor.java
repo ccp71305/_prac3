@@ -24,14 +24,12 @@ import com.inttra.mercury.visibility.matcher.processor.elasticsearch.Transaction
 import com.inttra.mercury.visibility.pending.config.PendingProcessorConfig;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -165,7 +163,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             Map<String, String> tokens = null;
             if (matchedTransaction) {
                 log.info("Container Event ID: {} matched", containerEventPending.getInboundContainerEventId());
-                metaData = createMetaData(true);
+                metaData = createMetaData(containerEvent, true);
 
                 // Save container event before continuing
                 containerEvent = containerEventDao.save(containerEvent);
@@ -181,21 +179,6 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 log.info("Deleted {}", containerEventPending.getInboundContainerEventId());
             }
         }
-    }
-
-    private MetaData createMetaData(boolean exitStatus) {
-        String rootWorkflowId = randomGenerator.randomUUID();
-        return new MetaData.Builder(
-                rootWorkflowId,
-                rootWorkflowId,
-                rootWorkflowId,
-                null,
-                null,
-                COMPONENT,
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(exitStatus ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE)
-                .setProjections(new HashMap<>())
-                .build();
     }
 
     private Collection<Map<ContainerEventPending, ContainerEvent>> collectAndGroup(List<ContainerEventPending> pendingTransactions) {

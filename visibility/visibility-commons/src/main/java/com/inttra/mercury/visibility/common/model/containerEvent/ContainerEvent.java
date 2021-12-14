@@ -11,6 +11,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.converter.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.DateToEpochSecond;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.ContainerEventEnrichedPropertiesConverter;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.ContainerEventSubmissionConverter;
@@ -96,4 +97,7 @@ public class ContainerEvent implements DynamoHashKey<String> {
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SI_REFERENCE_NUMBER_INDEX)
     private String siInttraReferenceNumber;
+
+    @DynamoDBAttribute
+    private MetaData metaData;
 }
