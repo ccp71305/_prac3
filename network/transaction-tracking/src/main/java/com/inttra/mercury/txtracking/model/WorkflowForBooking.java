@@ -7,28 +7,25 @@ import lombok.Data;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class WorkflowForBooking {
 
-    public static final String REQUEST_BOOKING = "requestBooking";
-    public static final String CONFIRM_BOOKING = "confirmBooking";
-
-    public static final String[] csvRequestBookingHeader = {"Workflow ID", "XlogID", "EDIID", "MftID", "Inttra Reference Number", "Booker ID",
+    public static final String[] CSV_REQUEST_BOOKING_HEADER = {"Workflow ID", "XlogID", "EDIID", "MftID", "Inttra Reference Number", "Booker ID",
             "Booker Name", "Carrier ID", "Carrier Name", "Carrier Reference Number", "Channel", "State", "User", "ShipmentID",
             "Shipper Reference Number", "Forwarders Reference Number", "Start Timestamp", "Inbound S3 File Name", "In FTP File Pickup Time",
             "Format", "Ftp Carrier Delivery File Name", "Ftp Carrier Archive File Name", "Ftp Carrier Delivery Drop Off", "End Timestamp",
             "Notify Me Emails", "Subscription", "Subscription Emails", "Push Notification Emails", "Token Errors", "Business Error Emails" };
 
-    public static final String[] nameMappingForRequestBooking = {"workflowId","xlogId", "ediId", "mftId", "inttraReferenceNumber", "bookerId",
+    public static final String[] NAME_MAPPING_FOR_REQUEST_BOOKING = {"workflowId","xlogId", "ediId", "mftId", "inttraReferenceNumber", "bookerId",
             "bookerName", "carrierId", "carrierName", "carrierReferenceNumber", "channel", "state", "user", "shipmentId",
             "shipperReferenceNumber", "forwardersReferenceNumber", "startTimestamp", "inboundS3FileName", "inftpfilepickuptime","format",
             "ftpCarrierDeliveryFileName", "ftpCarrierArchiveFileName", "ftpCarrierDeliveryDropOff", "endTimestamp", "notifyMeEmails",
             "subscription", "subscriptionEmails", "pushNotificationEmails", "tokenErrors", "businessErrorEmails"};
 
-    public static final String[] csvConfirmBookingHeader = {"Workflow ID", "XlogID", "EDIID", "MftID", "Inttra Reference Number", "Booker ID",
+    public static final String[] CSV_CONFIRM_BOOKING_HEADER = {"Workflow ID", "XlogID", "EDIID", "MftID", "Inttra Reference Number", "Booker ID",
             "Booker Name", "Carrier ID", "Carrier Name", "Carrier Reference Number", "Channel", "State", "ShipmentID",
             "Shipper Reference Number", "Forwarders Reference Number", "Start Timestamp", "Inbound S3 File Name", "In FTP File Pickup Time",
             "Format", "Ftp Customer Delivery File Name", "Ftp Customer Archive File Name", "Ftp Customer Delivery Drop Off", "End Timestamp",
             "Notify Me Emails", "Subscription", "Subscription Emails", "Token Errors", "Business Error Emails" };
 
-    public static final String[] nameMappingForConfirmBooking = {"workflowId","xlogId", "ediId", "mftId", "inttraReferenceNumber", "bookerId",
+    public static final String[] NAME_MAPPING_FOR_CONFIRM_BOOKING = {"workflowId","xlogId", "ediId", "mftId", "inttraReferenceNumber", "bookerId",
             "bookerName", "carrierId", "carrierName", "carrierReferenceNumber", "channel", "state", "shipmentId",
             "shipperReferenceNumber", "forwardersReferenceNumber", "startTimestamp", "inboundS3FileName", "inftpfilepickuptime","format",
             "ftpCustomerDeliveryFileName", "ftpCustomerArchiveFileName", "ftpCustomerDeliveryDropOff", "endTimestamp", "notifyMeEmails",
