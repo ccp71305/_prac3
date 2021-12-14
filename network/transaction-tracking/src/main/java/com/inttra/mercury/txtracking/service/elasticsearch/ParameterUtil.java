@@ -9,7 +9,9 @@ import java.util.stream.Stream;
 
 public class ParameterUtil {
     public static String getFirstNonNullValueFromQueryParameters(String key, MultivaluedMap<String, String> queryParams) {
-        return queryParams.entrySet()
+        return (queryParams == null)
+                ? ""
+                : queryParams.entrySet()
                 .stream()
                 .filter(entry -> key.equalsIgnoreCase(entry.getKey()))
                 .map(entry -> {

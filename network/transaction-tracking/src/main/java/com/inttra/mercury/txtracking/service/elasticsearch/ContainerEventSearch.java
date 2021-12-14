@@ -2,7 +2,6 @@ package com.inttra.mercury.txtracking.service.elasticsearch;
 
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import io.searchbox.core.MultiSearchResult;
-import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import io.searchbox.params.Parameters;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +10,7 @@ import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.elasticsearch.search.sort.SortOrder;
 
 import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedMap;
@@ -18,7 +18,8 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.LinkedHashMap;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -44,6 +45,8 @@ public class ContainerEventSearch implements ModuleSearch {
     }
     public enum ES_FIELDS {
         component("component"),
+        workflowId("workflowId"),
+        timestamp("timestamp"),
         startTimestamp("startTimestamp"),
         originalFileName("eventContent.projections.originalFileName"),
         interchangeControlReferenceNumber("eventContent.projections.interchangeControlReferenceNumber"),
@@ -63,7 +66,10 @@ public class ContainerEventSearch implements ModuleSearch {
         billOfLadingReferences("tokens.billOfLadingReferences"),
         carrierBookingReference("tokens.carrierBookingReference"),
         containerEventOutboundEdiId("tokens.containerEventOutboundEdiId"),
-        containerEventOutboundCustomer("tokens.containerEventOutboundCustomer")
+        containerEventOutboundCustomer("tokens.containerEventOutboundCustomer"),
+        subscriptionHashKey("tokens.subscriptionHashKey"),
+        containerEventOutboundS3FileName("tokens.containerEventOutboundS3FileName"),
+        containerEventOutboundCreateDate("tokens.containerEventOutboundCreateDate")
         ;
 
         private String field;
@@ -76,22 +82,6 @@ public class ContainerEventSearch implements ModuleSearch {
         }
     }
 
-    public enum RESULT_FIELDS {
-        splitterFailure,
-        transformerFailure,
-        validationFailure,
-        lastPendingDatetime,
-        matchedBookings,
-        matchedShippingInstructions,
-        matchedBillOfLadings,
-        requestedCompanyId,
-        recipientCompanyIds,
-        outboundCustomerId,
-        outboundEdiId,
-        customerSubscriptionKey,
-        gisStagingFilename,
-        gisStagingFileCreateDatetime
-    }
     private static final int DEFAULT_FROM = 0;
     private static final int DEFAULT_SIZE = 100;
     private static final String ES_INDEX = "txtrack-event-*";
@@ -117,20 +107,29 @@ public class ContainerEventSearch implements ModuleSearch {
 
     @Override
     public GetWorkflowsResult getSearchResults(MultivaluedMap<String, String> queryParams) {
-        SearchSourceBuilder searchSourceBuilder = buildESSearchRequest(queryParams);
-        SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder, ES_INDEX);
-        GetWorkflowsResult result = mapInbound(searchResult);
-        return enrichResult(result);
+        Set<String> inboundWorkflow = findWorkflowId(queryParams);
+        return enrichWorkflows(inboundWorkflow);
     }
 
-    private SearchSourceBuilder buildESSearchRequest(MultivaluedMap<String, String> queryParams) {
+    private Set<String> findWorkflowId(MultivaluedMap<String, String> queryParams) {
+        SearchSourceBuilder searchSourceBuilder = buildQuerySearchRequest(queryParams);
+        SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder, ES_INDEX);
+        return getWorkflowIds(searchResult);
+    }
+
+    /**
+     * Build ES Query based on user inputs (search parameters)
+     * @param queryParams Search parameters provided by user
+     * @return SearchSourceBuilder
+     */
+    private SearchSourceBuilder buildQuerySearchRequest(MultivaluedMap<String, String> queryParams) {
         // Create Search Builder, defaulting FROM and SIZE
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         setFrom(searchSourceBuilder, queryParams);
         setSize(searchSourceBuilder, queryParams);
 
         // Always add component and date ranger query
-        BoolQueryBuilder componentQuery = createVisibilityComponentQuery("visibility-inbound");
+        BoolQueryBuilder componentQuery = createVisibilityComponentQuery("visibility-", "ce-");
         RangeQueryBuilder dateQuery = createStartDateRange(queryParams);
         final BoolQueryBuilder searchQuery = QueryBuilders.boolQuery()
                 .must(componentQuery)
@@ -153,38 +152,57 @@ public class ContainerEventSearch implements ModuleSearch {
         return searchSourceBuilder;
     }
 
-    private GetWorkflowsResult mapInbound(SearchResult searchResult) {
-        List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromJson(searchResult);
-        List transactions = hits.stream()
+    /**
+     * Get unique set of workflowIds from given search result
+     * @param searchResult - Elasticsearch query results based on user search parameters
+     * @return Set<String> - Set of workflow Ids
+     */
+    private Set<String> getWorkflowIds(SearchResult searchResult) {
+        List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromSearchResult(searchResult);
+        return hits.stream()
                 .map(hit -> (Map<String, Object>) hit.get(ElasticSearchUtil.SOURCE))
                 .filter(Objects::nonNull)
                 .map(hit -> {
-                    Map<String, String> row = new LinkedHashMap<>();
-                    copyValue(hit, row, ES_FIELDS.originalFileName);
-                    copyValue(hit, row, ES_FIELDS.interchangeControlReferenceNumber);
-                    copyValue(hit, row, ES_FIELDS.documentControlNumber);
-                    copyValue(hit, row, ES_FIELDS.mftId);
-                    copyValue(hit, row, ES_FIELDS.inftpfilepickuptime);
-                    copyValue(hit, row, ES_FIELDS.xlogId);
-                    copyValue(hit, row, ES_FIELDS.ediId);
-                    copyValue(hit, row, ES_FIELDS.integrationProfileId);
-                    copyValue(hit, row, ES_FIELDS.integrationProfileFormatId);
-                    copyValue(hit, row, ES_FIELDS.containerEventId);
-                    copyValue(hit, row, ES_FIELDS.statusEventCode);
-                    copyValue(hit, row, ES_FIELDS.statusEventDate);
-                    copyValue(hit, row, ES_FIELDS.equipmentIdentifier);
-                    copyValue(hit, row, ES_FIELDS.statusEventLocation);
-                    copyValue(hit, row, ES_FIELDS.scac);
-                    copyValue(hit, row, ES_FIELDS.billOfLadingReferences);
-                    copyValue(hit, row, ES_FIELDS.carrierBookingReference);
-                    return row;
+                    return hit.getOrDefault(ES_FIELDS.workflowId.getField(), "").toString();
                 })
-                .collect(Collectors.toList());
-        return  new GetWorkflowsResult(searchResult.getTotal(), transactions);
+                .collect(Collectors.toSet());
     }
 
-    private void copyValue(Map<String, Object> source, Map<String, String> destination, ES_FIELDS key) {
-        destination.put(key.name(), source.get(key.getField()).toString());
+    /**
+     * For each workflowid, get the end to end transaction flow
+     * @param workflowIds - Set of workflowids
+     * @return GetWorkflowsResult - End to end details for each transaction
+     */
+    private GetWorkflowsResult enrichWorkflows(Set<String> workflowIds) {
+        List<SearchSourceBuilder> searchSourceBuilderList = workflowIds
+                .stream()
+                .map(this::buildWorkflowQuery)
+                .collect(Collectors.toList());
+        MultiSearchResult multiSearchResult = elasticSearchUtil.executeMultiSearch(searchSourceBuilderList, ES_INDEX );
+
+        return mapWorkflowIds(multiSearchResult);
+    }
+
+    /**
+     * Build ES Query for the given workflowId
+     * @param workflowId WorkflowId for a container event transaction
+     * @return SearchSourceBuilder
+     */
+    private SearchSourceBuilder buildWorkflowQuery(String workflowId) {
+        // Create Search Builder, defaulting FROM and SIZE
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        setFrom(searchSourceBuilder, null);
+        setSize(searchSourceBuilder, null);
+
+        // Always add component and date ranger query
+        BoolQueryBuilder workflowQuery = QueryBuilders.boolQuery()
+                .must(QueryBuilders.matchPhraseQuery(ES_FIELDS.workflowId.getField(), workflowId));
+
+        // Add query to Search Builder
+        searchSourceBuilder.query(workflowQuery);
+        searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
+        log.debug("Search Builder = {}", searchSourceBuilder);
+        return searchSourceBuilder;
     }
 
     private void setFrom(SearchSourceBuilder searchSourceBuilder, MultivaluedMap<String, String> queryParams) {
@@ -205,9 +223,12 @@ public class ContainerEventSearch implements ModuleSearch {
         }
     }
 
-    private BoolQueryBuilder createVisibilityComponentQuery(String componentName) {
-        return new BoolQueryBuilder()
-                .should(QueryBuilders.matchPhraseQuery(ES_FIELDS.component.getField(), componentName));
+    private BoolQueryBuilder createVisibilityComponentQuery(String ... componentNames) {
+        BoolQueryBuilder componentQuery = new BoolQueryBuilder();
+        for (String componentName : componentNames) {
+            componentQuery.should(QueryBuilders.matchPhraseQuery(ES_FIELDS.component.getField(), componentName));
+        }
+        return componentQuery;
     }
 
     private RangeQueryBuilder createStartDateRange(MultivaluedMap<String, String> queryParams) {
@@ -242,25 +263,65 @@ public class ContainerEventSearch implements ModuleSearch {
             return null;
         }
     }
-    private GetWorkflowsResult enrichResult(GetWorkflowsResult result) {
-        List<Map<String, String>> workflows = (List<Map<String, String>>)result.getWorkflows();
-        List<Search> searches = workflows.stream()
-                .map(row -> {
-                    Map<String, String> inbound = (Map<String, String>) row;
-                    SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-                    searchSourceBuilder.from(DEFAULT_FROM);
-                    searchSourceBuilder.size(DEFAULT_SIZE);
-                    BoolQueryBuilder query = new BoolQueryBuilder()
-                            .must(QueryBuilders.matchPhraseQuery(ES_FIELDS.component.getField(), "visibility-outbound"))
-                            .must(QueryBuilders.matchPhraseQuery(ES_FIELDS.containerEventId.getField(), inbound.get(ES_FIELDS.containerEventId.name())));
-                    searchSourceBuilder.query(query);
-                    return new Search.Builder(searchSourceBuilder.toString())
-                            .addIndex(ES_INDEX)
-                            .build();
-                })
-                .collect(Collectors.toList());
-        MultiSearchResult multiSearchResult = elasticSearchUtil.executeMultiSearch(searches);
 
+    private GetWorkflowsResult mapWorkflowIds(MultiSearchResult multiSearchResult) {
+        GetWorkflowsResult workflowsResult = new GetWorkflowsResult();
+        Map<String, List<Map<String, Object>>> resultsAsMap = elasticSearchUtil.getResultAsMap(multiSearchResult.getJsonString(), elasticSearchUtil.MULTI_SEARCH_RESULT_TYPE);
+        if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
+            List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
+            List transactionFlow = responses.stream()
+                    .map(response -> mapTransaction(response))
+                    .collect(Collectors.toList());
+            workflowsResult.setTotal(transactionFlow.size());
+            workflowsResult.setWorkflows(transactionFlow);
+        }
+        return workflowsResult;
     }
+
+    private Map<String, String> mapTransaction(Map<String, Object> searchResult) {
+        List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromMap(searchResult);
+        Map<String, String> transactionFlowDetails = new HashMap<>();
+        hits.stream()
+                .map(hit -> (Map<String, Object>) hit.get(ElasticSearchUtil.SOURCE))
+                .filter(Objects::nonNull)
+                .forEach(hit -> {
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.originalFileName);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.interchangeControlReferenceNumber);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.documentControlNumber);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.mftId);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.inftpfilepickuptime);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.xlogId);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.ediId);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.integrationProfileId);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.integrationProfileFormatId);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.containerEventId);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.statusEventCode);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.statusEventDate);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.equipmentIdentifier);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.statusEventLocation);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.scac);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.billOfLadingReferences);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.carrierBookingReference);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.containerEventOutboundCustomer);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.containerEventOutboundEdiId);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.subscriptionHashKey);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.containerEventOutboundS3FileName);
+                    copyValue(hit, transactionFlowDetails, ES_FIELDS.containerEventOutboundCreateDate);
+
+                    // set split failure
+                    // set transformer failure
+
+                });
+        // get DDB container event id
+        // get matched si
+        // get matched bl
+
+        return transactionFlowDetails;
+    }
+
+    private void copyValue(Map<String, Object> source, Map<String, String> destination, ES_FIELDS key) {
+        destination.put(key.name(), source.get(key.getField()).toString());
+    }
+
 
 }
