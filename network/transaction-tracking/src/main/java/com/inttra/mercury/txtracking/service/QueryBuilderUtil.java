@@ -62,8 +62,8 @@ public class QueryBuilderUtil {
             for (String multiValue : multiValues) {
                 MatchQueryBuilder queryPickupFieldName = QueryBuilders.matchQuery(fieldName, multiValue.trim());
                 queryBuilderShould = queryBuilderShould.should(queryPickupFieldName);
-                queryBuilder.must(queryBuilderShould);
             }
+            queryBuilder.must(queryBuilderShould);
         } else {
             queryBuilder = addToQuery(queryBuilder, fieldName, value);
         }
