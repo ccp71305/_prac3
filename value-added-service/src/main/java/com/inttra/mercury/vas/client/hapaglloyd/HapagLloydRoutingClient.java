@@ -72,7 +72,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
             Response response = sendRequest(request);
 
             if (Response.Status.OK.getStatusCode() == response.getStatus()) {
-                HapagLlyodRoutingResponse routingResponse = response.readEntity(new GenericType<>() {
+                HapagLlyodRoutingResponse routingResponse = response.readEntity(new GenericType<HapagLlyodRoutingResponse>() {
                 });
                 routingResponse.setCarrierUniqueResponseId(String.valueOf(response.getHeaders().getFirst(X_GLOBAL_TRANSACTION_ID)));
                 routingResponse.setId(UUID.randomUUID().toString());
