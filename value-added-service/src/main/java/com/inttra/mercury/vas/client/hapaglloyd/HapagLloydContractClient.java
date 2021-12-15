@@ -94,7 +94,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
         PartyResponse partyResponse = HapagLlyodContractPartyResponse.builder().build();
         ErrorResponse errorResponse;
         try {
-            errorResponse = response.readEntity(new GenericType<>() {
+            errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
             });
         } catch (Exception e) {
             log.error("Error parsing error response from HL", e);

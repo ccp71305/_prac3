@@ -68,15 +68,16 @@ public class RealTimeVesselVisibilityResource {
                                                     required = true) @NotNull RoutingsRequest routingsRequest) {
 
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        //return populateDummyResponse();
-        return vesslVisibilityClientService.getRoutings(routingsRequest, actor);
+        return populateDummyResponse();
+        //return vesslVisibilityClientService.getRoutings(routingsRequest, actor);
 
     }
 
     private RoutingsResponse populateDummyResponse() {
 
         try{
-            RoutingsResponse response = new Gson().fromJson(new FileReader(this.getClass().getClassLoader().getResource(
+            RoutingsResponse response =
+                    new Gson().fromJson(new FileReader(RealTimeVesselVisibilityResource.class.getClassLoader().getResource(
                             "routings.json").getFile()),
                     RoutingsResponse.class);
             response.setCarrierUniqueResponseId(UUID.randomUUID().toString());
@@ -87,5 +88,4 @@ public class RealTimeVesselVisibilityResource {
         }
         return null;
     }
-
 }
