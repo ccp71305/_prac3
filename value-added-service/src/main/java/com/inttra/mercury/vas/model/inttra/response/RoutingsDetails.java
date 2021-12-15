@@ -45,9 +45,11 @@ public class RoutingsDetails {
 
     private Integer transitTime;
 
+    private Integer numberOfTransshipments;
+
     private List<ScheduleDetails> details;
 
-    private VesselSpaceAvailabilityStatus availabilityStatus;
+    private VesselSpaceAvailabilityStatus availablityStatus;
 
     private Boolean displayRestriction;
 
