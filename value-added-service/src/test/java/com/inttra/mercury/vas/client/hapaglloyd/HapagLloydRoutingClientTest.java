@@ -7,24 +7,22 @@ import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.InttraToHapagLloydRoutingRequestMapper;
-import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingRequest;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingResponse;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
-import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
+import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import com.inttra.mercury.vas.validators.InttraRoutingRequestValidatorHapagLloyd;
-import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.SyncInvoker;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -40,7 +38,7 @@ public class HapagLloydRoutingClientTest {
     private HapaglloydAuthClient authClient;
     private ValueAddedServiceDao valueAddedServiceDao;
     private ExternalServiceDefinition serviceDefinition;
-    private  InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator;
+    private InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator;
     private MultivaluedMap<String, Object> headers;
     private MultivaluedMap<String, Object> requestParams;
     private Response response;
@@ -56,16 +54,16 @@ public class HapagLloydRoutingClientTest {
         valueAddedServiceDao = mock(ValueAddedServiceDao.class);
         hapagLloydValidator = mock(InttraRoutingRequestValidatorHapagLloyd.class);
         serviceDefinition = new ExternalServiceDefinition();
-        serviceDefinition.setMethod(HttpGet.METHOD_NAME);
-        serviceDefinition.setUri("CONTRACT_URI");
+        serviceDefinition.setMethod(HttpPost.METHOD_NAME);
+        serviceDefinition.setUri(ROUTING_URI);
         serviceDefinition.setRetries(2);
         Map<String, Object> headers1 = new HashMap<>();
         headers1.put("ABCD", "ABCD");
         serviceDefinition.setHeaders(headers1);
         requestMapper = new InttraToHapagLloydRoutingRequestMapper();
 
-        routingClient = new HapagLloydRoutingClient(client,authClient,valueAddedServiceDao,hapagLloydValidator,
-                requestMapper,serviceDefinition);
+        routingClient = new HapagLloydRoutingClient(client, authClient, valueAddedServiceDao, hapagLloydValidator,
+                requestMapper, serviceDefinition);
 
         routingResponse = TestUtil.getJsonResource("RoutingResponse.json",
                 new TypeReference<>() {
@@ -89,13 +87,58 @@ public class HapagLloydRoutingClientTest {
         when(response.readEntity(any(GenericType.class))).thenReturn(routingResponse);
     }
 
+    @Test
     public void testEmptyRoutingRequest() {
-        when(client.makeApiCall(eq(HttpPost.METHOD_NAME), eq(ROUTING_URI), eq(2), any(MultivaluedMap.class),
+        when(client.makeApiCall(eq(HttpPost.METHOD_NAME), eq(ROUTING_URI), eq(2), any(MultivaluedHashMap.class),
                 any(MultivaluedMap.class), eq(SyncInvoker::get))).thenReturn(null);
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
         Assert.assertTrue(rtResponse.isEmpty());
     }
 
+    @Test
+    public void testSuccessResponse() {
+        when(client.makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
+                any(MultivaluedHashMap.class), anyObject())).thenReturn(response);
+        Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
+                new InttraPrincipal());
+        Assert.assertFalse(rtResponse.isEmpty());
+        Assert.assertEquals(routingResponse, rtResponse.get());
+    }
 
+    @Test
+    public void testPopulateErrorResponse() {
+        ErrorResponse errorResponse = ErrorResponse.builder().statusCode(400).build();
+        errorResponse.setReasonPhrase("Something went wrong");
+        errorResponse.setType("Internal Error");
+        when(response.readEntity(any(GenericType.class))).thenReturn(errorResponse);
+        when(response.getStatusInfo()).thenReturn(Response.Status.BAD_REQUEST);
+        WebApplicationException exception = new WebApplicationException(response);
+
+        when(client.makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
+                any(MultivaluedHashMap.class), anyObject())).thenThrow(exception);
+        Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
+                new InttraPrincipal());
+        Assert.assertFalse(rtResponse.isEmpty());
+        Assert.assertEquals(errorResponse, rtResponse.get().getError());
+    }
+
+    @Test
+    public void testPopulateErrorResponse2() {
+        ErrorResponse errorResponse = ErrorResponse.builder().statusCode(500).build();
+        errorResponse.setReasonPhrase("Something went wrong");
+        errorResponse.setType("Internal Error");
+        when(response.readEntity(any(GenericType.class))).thenThrow(new RuntimeException());
+        when(response.getStatusInfo()).thenReturn(Response.Status.INTERNAL_SERVER_ERROR);
+        when(response.getStatus()).thenReturn(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode());
+        WebApplicationException exception = new WebApplicationException(response);
+
+        when(client.makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
+                any(MultivaluedHashMap.class), anyObject())).thenThrow(exception);
+        Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
+                new InttraPrincipal());
+        Assert.assertFalse(rtResponse.isEmpty());
+        Assert.assertEquals(new Integer(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
+                new Integer(rtResponse.get().getError().getStatusCode()));
+    }
 }

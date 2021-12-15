@@ -104,7 +104,7 @@ public class HapagLloydContractClientTest {
     public void testExceptionCase1() {
 
         ErrorResponse errorResponse = ErrorResponse.builder().statusCode(400).build();
-            errorResponse.setReasonPhrase("Something went wronf");
+            errorResponse.setReasonPhrase("Something went wrong");
             errorResponse.setType("Internal Error");
         when(response.readEntity(any(GenericType.class))).thenReturn(errorResponse);
         when(response.getStatusInfo()).thenReturn(Response.Status.BAD_REQUEST);
@@ -121,7 +121,7 @@ public class HapagLloydContractClientTest {
     public void testExceptionCase2() {
 
         ErrorResponse errorResponse = ErrorResponse.builder().statusCode(400).build();
-        errorResponse.setReasonPhrase("Something went wronf");
+        errorResponse.setReasonPhrase("Something went wrong");
         errorResponse.setType("Internal Error");
         when(response.readEntity(any(GenericType.class))).thenReturn(errorResponse);
         when(response.getStatusInfo()).thenReturn(Response.Status.INTERNAL_SERVER_ERROR);

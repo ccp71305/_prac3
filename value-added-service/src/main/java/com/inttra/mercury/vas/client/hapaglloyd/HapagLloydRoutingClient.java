@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
@@ -71,7 +72,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
             HapagLlyodRoutingRequest request = requestMapper.mapRequest(routingRequest, actor);
             Response response = sendRequest(request);
 
-            if (Response.Status.OK.getStatusCode() == response.getStatus()) {
+            if ( null!=response && Response.Status.OK.getStatusCode() == response.getStatus()) {
                 HapagLlyodRoutingResponse routingResponse = response.readEntity(new GenericType<HapagLlyodRoutingResponse>() {
                 });
                 routingResponse.setCarrierUniqueResponseId(String.valueOf(response.getHeaders().getFirst(X_GLOBAL_TRANSACTION_ID)));
@@ -126,7 +127,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 getHeaders(),
-                null,
+                new MultivaluedHashMap<>(),
                 (request) -> request.post(Entity.json(routingRequest),
                         Response.class));
     }
