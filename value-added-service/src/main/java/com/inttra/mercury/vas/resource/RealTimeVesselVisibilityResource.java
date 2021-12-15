@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.vas.DummyData;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
@@ -80,9 +81,7 @@ public class RealTimeVesselVisibilityResource {
 
         try{
             RoutingsResponse response =
-                    new Gson().fromJson(new FileReader(RealTimeVesselVisibilityResource.class.getClassLoader().getResource(
-                            "routings.json").getFile()),
-                    RoutingsResponse.class);
+                    new Gson().fromJson(DummyData.ROUTINGS, RoutingsResponse.class);
             response.setCarrierUniqueResponseId(UUID.randomUUID().toString());
             response.setId(UUID.randomUUID().toString());
             log.info(new Gson().toJson(response));
