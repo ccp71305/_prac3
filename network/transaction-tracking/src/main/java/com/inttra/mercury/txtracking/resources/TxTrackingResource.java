@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.txtracking.exception.TxTrackingException;
+import com.inttra.mercury.txtracking.model.ContextForDownload;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
@@ -36,6 +37,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
+import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -48,6 +50,7 @@ import java.util.Map;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class TxTrackingResource {
+    public static final DateTimeFormatter DOWNLOAD_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
     private final TxTrackingService service;
     private final ReprocessService reprocessService;
     private final ReportService reportService;
@@ -201,11 +204,11 @@ public class TxTrackingResource {
     @Path("/export")
     @Produces("text/csv")
     public void exportToCsv(@Context HttpServletResponse response, @Context UriInfo uriInfo) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-        String currentDateTime = formatter.format(LocalDateTime.now());
-        String headerKey = "Content-Disposition";
-        String headerValue = "attachment; filename=transactions_" + uriInfo.getQueryParameters().get("context") + "_" + currentDateTime + ".csv";
-        response.setHeader(headerKey, headerValue);
+        String currentDateTime = DOWNLOAD_DATE_FORMATTER.format(LocalDateTime.now());
+        String context = uriInfo.getQueryParameters().get("context").get(0);
+
+        String headerValue = "attachment; filename=transactions_" + context + "_" + currentDateTime + ".csv";
+        response.setHeader("Content-Disposition", headerValue);
         response.setHeader("Access-Control-Allow-Origin", "*");
         MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
         GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
@@ -213,18 +216,32 @@ public class TxTrackingResource {
         List<WorkflowForBooking> workflowList;
 
         try(ICsvBeanWriter csvWriter = new CsvBeanWriter(response.getWriter(), CsvPreference.STANDARD_PREFERENCE)) {
-            csvWriter.writeHeader(WorkflowForBooking.csvHeader);
             workflowResponse = service.getWorkflows(getWorkflowsRequest);
             workflowList = service.mapWorkflowDetails(workflowResponse);
 
-            if (workflowList != null && !workflowList.isEmpty()) {
-                for (WorkflowForBooking workflow : workflowList) {
-                    csvWriter.write(workflow, WorkflowForBooking.nameMapping);
-                }
-            }
+            csvContentWrite(context, workflowList, csvWriter);
             csvWriter.flush();
         } catch (Exception e) {
           throw new TxTrackingException(e);
+        }
+    }
+
+
+    private void csvContentWrite(String context, List<WorkflowForBooking> workflowList, ICsvBeanWriter csvWriter) throws IOException {
+        if (ContextForDownload.requestBooking.toString().equals(context)) {
+            csvWriter.writeHeader(WorkflowForBooking.CSV_REQUEST_BOOKING_HEADER);
+            if (workflowList != null && !workflowList.isEmpty()) {
+                for (WorkflowForBooking workflow : workflowList) {
+                    csvWriter.write(workflow, WorkflowForBooking.NAME_MAPPING_FOR_REQUEST_BOOKING);
+                }
+            }
+    } else if (ContextForDownload.confirmBooking.toString().equals(context)) {
+            csvWriter.writeHeader(WorkflowForBooking.CSV_CONFIRM_BOOKING_HEADER);
+            if (workflowList != null && !workflowList.isEmpty()) {
+                for (WorkflowForBooking workflow : workflowList) {
+                    csvWriter.write(workflow, WorkflowForBooking.NAME_MAPPING_FOR_CONFIRM_BOOKING);
+                }
+            }
         }
     }
 }

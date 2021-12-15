@@ -65,6 +65,23 @@ public class GetWorkflowsResolverTest {
     }
 
 
+    @Test
+    public void shouldIncludeMultiValueSearchParamsInESRequest() throws Exception {
+        //given
+        MultivaluedMap<String, String> queryParams = new MultivaluedHashMap<>();
+        queryParams.put("inttraReferenceNumber", Arrays.asList("2005522001;2001321045"));
+
+        GetWorkflowsRequest request = GetWorkflowsRequest.builder().queryParams(queryParams).build();
+        GetWorkflowsResolver resolver = new GetWorkflowsResolver();
+
+        //when
+        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowList(request);
+
+        //then
+        JSONAssert.assertEquals(getFileContents("GetMultiValueWorkflowRequest.json"), searchSourceBuilder.toString(), true);
+    }
+
+
     private String getFileContents(String fileName) throws Exception {
         URI fileLocation = this.getClass().getClassLoader().getResource(fileName).toURI();
         return java.nio.file.Files.lines(Paths.get(fileLocation)).collect(

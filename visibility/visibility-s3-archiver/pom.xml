@@ -55,10 +55,6 @@
                 </exclusion>
                 <exclusion>
                     <groupId>com.inttra.mercury</groupId>
-                    <artifactId>messaging-helper</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.inttra.mercury</groupId>
                     <artifactId>subscriptionhelper</artifactId>
                 </exclusion>
                 <exclusion>

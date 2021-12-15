@@ -505,14 +505,14 @@ public class UserResource {
         User targetUser = userService.getUserById(user.getUserId());
         verifyUserCompany(loggedInUser, targetUser);
 
-        if (targetUser.isLegacyUser()) {
-            targetUser = ptuiUserService.undelete(user.getUserId());
-        } else {
-            targetUser = userService.undeleteUser(user.getUserId());
-        }
-        userService.checkOFACHit(targetUser, loggedInUser.getId());
-        if(!targetUser.isLegacyUser()) {
-            userService.sendActivationEmail(targetUser, false);
+        User userUndeleted = targetUser.isLegacyUser() ? ptuiUserService.undelete(user.getUserId())
+                : userService.undeleteUser(user.getUserId());
+        // Once undeleted, Check for OFAC -  OFAC history is not saved, hence check again.
+        userService.checkOFACHit(userUndeleted, loggedInUser.getId());
+
+        // Activation emails should be triggered only for Cloud User(s) with INTTRA as IDP Provider.
+        if(!userUndeleted.isLegacyUser() && IDP_PROVIDER_INTTRA.equals(userUndeleted.getIdpProvider())) {
+            userService.sendActivationEmail(userUndeleted, false);
         }
     }
 

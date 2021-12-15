@@ -54,7 +54,7 @@
           "in" : "path",
           "required" : true,
           "type" : "string",
-          "enum" : [ "scacCode", "ediId" ]
+          "enum" : [ "scacCode", "ediId", "companyId" ]
         }, {
           "name" : "customerCode",
           "in" : "path",

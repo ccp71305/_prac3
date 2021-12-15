@@ -10,7 +10,8 @@ import org.elasticsearch.index.query.RangeQueryBuilder;
 @Slf4j
 public class QueryBuilderUtil {
 
-    public final static String NOT_PREFIX = "not|";
+    public static final String NOT_PREFIX = "not|";
+    public static final String DELIMITER = ";";
 
     public static BoolQueryBuilder addToQuery(BoolQueryBuilder queryBuilder, String fieldName, String value) {
         BoolQueryBuilder qBuilder = queryBuilder;
@@ -51,5 +52,21 @@ public class QueryBuilderUtil {
             qBuilder = queryBuilder.must(queryDateRange);
         }
         return qBuilder;
+    }
+
+
+    public static BoolQueryBuilder addMultiValueToQuery(BoolQueryBuilder queryBuilder, String fieldName, String value) {
+        String[] multiValues = value.split(DELIMITER);
+        if (multiValues.length > 1) {
+            BoolQueryBuilder queryBuilderShould = QueryBuilders.boolQuery();
+            for (String multiValue : multiValues) {
+                MatchQueryBuilder queryPickupFieldName = QueryBuilders.matchQuery(fieldName, multiValue.trim());
+                queryBuilderShould = queryBuilderShould.should(queryPickupFieldName);
+                queryBuilder.must(queryBuilderShould);
+            }
+        } else {
+            queryBuilder = addToQuery(queryBuilder, fieldName, value);
+        }
+        return queryBuilder;
     }
 }
