@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
@@ -91,9 +92,9 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
 
     private PartyResponse populateErrorResponse(Response response) {
         PartyResponse partyResponse = HapagLlyodContractPartyResponse.builder().build();
-        ErrorResponse errorResponse = null;
+        ErrorResponse errorResponse;
         try {
-            errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
+            errorResponse = response.readEntity(new GenericType<>() {
             });
         } catch (Exception e) {
             log.error("Error parsing error response from HL", e);
@@ -116,7 +117,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                 serviceDefinition.getUri() + contractNumber + "?third_party_id=INTTRA",
                 serviceDefinition.getRetries(),
                 getHeaders(),
-                null,
+                new MultivaluedHashMap<>(),
                 (request) -> request.get(Response.class));
     }
 
