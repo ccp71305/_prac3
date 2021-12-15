@@ -102,14 +102,13 @@ public class RealTimeVesselVisibilityResourceTest {
                 (InttraPrincipal) context.getUserPrincipal());
     }
 
-
     public void testSearchSchedules() {
         Assert.assertNull(resource.searchSchedules(context, null));
         RoutingsResponse response = TestUtil.getJsonResource("RoutingResponse.json",
-                new TypeReference<RoutingsResponse>() {
+                new TypeReference<>() {
                 });
         RoutingsRequest request = TestUtil.getJsonResource("RoutingRequest.json",
-                new TypeReference<RoutingsRequest>() {
+                new TypeReference<>() {
                 });
         when(vesslVisibilityClientService.getRoutings(request, (InttraPrincipal) context.getUserPrincipal())).thenReturn(response);
 
