@@ -1,6 +1,8 @@
 package com.inttra.mercury.txtracking.service.elasticsearch;
 
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
+import com.inttra.mercury.txtracking.model.MetaData;
+import com.inttra.mercury.txtracking.networkServices.ContainerEventService;
 import io.searchbox.core.MultiSearchResult;
 import io.searchbox.core.SearchResult;
 import io.searchbox.params.Parameters;
@@ -47,6 +49,8 @@ public class ContainerEventSearch implements ModuleSearch {
         component("component"),
         workflowId("workflowId"),
         timestamp("timestamp"),
+        status("status"),
+        existStatus("eventContent.exitStatus"),
         startTimestamp("startTimestamp"),
         originalFileName("eventContent.projections.originalFileName"),
         interchangeControlReferenceNumber("eventContent.projections.interchangeControlReferenceNumber"),
@@ -99,10 +103,13 @@ public class ContainerEventSearch implements ModuleSearch {
             );
 
     private final ElasticSearchUtil elasticSearchUtil;
+    private final ContainerEventService containerEventService;
 
     @Inject
-    public ContainerEventSearch(ElasticSearchUtil elasticSearchUtil) {
+    public ContainerEventSearch(ElasticSearchUtil elasticSearchUtil,
+                                ContainerEventService containerEventService) {
         this.elasticSearchUtil = elasticSearchUtil;
+        this.containerEventService = containerEventService;
     }
 
     @Override
@@ -308,14 +315,26 @@ public class ContainerEventSearch implements ModuleSearch {
                     copyValue(hit, transactionFlowDetails, ES_FIELDS.containerEventOutboundS3FileName);
                     copyValue(hit, transactionFlowDetails, ES_FIELDS.containerEventOutboundCreateDate);
 
-                    // set split failure
-                    // set transformer failure
+                    String component = hit.getOrDefault(ES_FIELDS.component.getField(), "").toString();
+                    String failure = isFailure(hit).toString();
+                    transactionFlowDetails.put(component, failure);
 
                 });
-        // get DDB container event id
-        // get matched si
-        // get matched bl
+        String containerEventId = transactionFlowDetails.get(ES_FIELDS.containerEventId.name());
+        Map<String, Object> containerEvent = containerEventService.getContainerEventAsMap(containerEventId).orElse(Collections.emptyMap());
+        Map<String, Object> enrichmentProperties = (Map<String, Object>)containerEvent.getOrDefault("enrichedProperties", Collections.emptyMap());
+        List<String> matchedSi = (List<String>) enrichmentProperties.getOrDefault("matchedShippingInstructions", Collections.emptyList());
+        List<String> matchedBl = (List<String>) enrichmentProperties.getOrDefault("matchedBillOfLadings", Collections.emptyList());
+        List<Map<String, Object>> matchedBookings = (List<Map<String, Object>>) enrichmentProperties.getOrDefault("matchedBookings", Collections.emptyMap());
+        List<String> matchedBk = matchedBookings
+                .stream()
+                .map(mapObj -> (String)mapObj.get("bookingNumber"))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
 
+        transactionFlowDetails.put("matchedSi", String.join(",", matchedSi));
+        transactionFlowDetails.put("matchedBl", String.join(",", matchedBl));
+        transactionFlowDetails.put("matchedBk", String.join(",", matchedBk));
         return transactionFlowDetails;
     }
 
@@ -323,5 +342,10 @@ public class ContainerEventSearch implements ModuleSearch {
         destination.put(key.name(), source.get(key.getField()).toString());
     }
 
+    private Boolean isFailure(Map<String, Object> source) {
+        String status = (String)source.getOrDefault(ES_FIELDS.status.getField(), MetaData.EXIT_STATUS_SUCCESS);
+        String exitStatus = (String)source.getOrDefault(ES_FIELDS.existStatus.getField(), MetaData.EXIT_STATUS_SUCCESS);
+        return (MetaData.EXIT_STATUS_FAILURE.equalsIgnoreCase(status) || MetaData.EXIT_STATUS_FAILURE.equalsIgnoreCase(exitStatus));
+    }
 
 }
