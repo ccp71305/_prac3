@@ -61,7 +61,7 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
         List<String> errorMessages = new ArrayList<>();
         inttraVasRequestValidatorForHL.validateLocation(null, PLACE_OF_DELIVERY, errorMessages);
         Assert.assertEquals(errorMessages.size() , 1);
-        Assert.assertEquals(errorMessages.get(0), "Place Of Delivery is required");
+        Assert.assertEquals(errorMessages.get(0), "Place Of Delivery is Required");
 
         errorMessages = new ArrayList<>();
         inttraVasRequestValidatorForHL.validateLocation("XYZA", PLACE_OF_DELIVERY, errorMessages);
