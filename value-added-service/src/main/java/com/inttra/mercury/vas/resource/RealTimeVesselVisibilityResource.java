@@ -68,27 +68,7 @@ public class RealTimeVesselVisibilityResource {
                                                             "Space Availability check",
                                                     required = true) @NotNull RoutingsRequest routingsRequest) {
 
-        log.info("On the resource for routing Request");
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        RoutingsResponse response =  populateDummyResponse();
-        log.info("Routing response ready");
-        return response;
-        //return vesslVisibilityClientService.getRoutings(routingsRequest, actor);
-
-    }
-
-    private RoutingsResponse populateDummyResponse() {
-
-        try{
-            RoutingsResponse response =
-                    new Gson().fromJson(DummyData.ROUTINGS, RoutingsResponse.class);
-            response.setCarrierUniqueResponseId(UUID.randomUUID().toString());
-            response.setId(UUID.randomUUID().toString());
-            log.info(new Gson().toJson(response));
-            return response;
-        }catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
+        return vesslVisibilityClientService.getRoutings(routingsRequest, actor);
     }
 }
