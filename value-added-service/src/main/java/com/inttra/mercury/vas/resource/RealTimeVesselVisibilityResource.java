@@ -75,7 +75,7 @@ public class RealTimeVesselVisibilityResource {
     private RoutingsResponse populateDummyResponse() {
 
         try{
-            RoutingsResponse response = new Gson().fromJson(new FileReader(Thread.currentThread().getContextClassLoader().getResource(
+            RoutingsResponse response = new Gson().fromJson(new FileReader(this.getClass().getClassLoader().getResource(
                             "routings.json").getFile()),
                     RoutingsResponse.class);
             response.setCarrierUniqueResponseId(UUID.randomUUID().toString());
