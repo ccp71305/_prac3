@@ -8,7 +8,7 @@
   "exportMot": "ContainerShip",
   "importMot": "ContainerShip",
   "exportHaulage": "DoorToDoor",
-  "importHaulage": "DoorToDoor",
+  "importHaulage": "PortToDoor",
   "onlyDirectRoutes": true,
   "isHazardous": true,
   "isReefer": true,

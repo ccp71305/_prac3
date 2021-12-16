@@ -37,6 +37,7 @@ public class InttraToHapagLloydRoutingRequestMapper implements InttraToCarrierRo
                                .isHazardous(inttraRoutingRequest.getIsHazardous())
                                 .isReefer(inttraRoutingRequest.getIsReefer())
                                 .isOutOfGauge(inttraRoutingRequest.getIsOutOfGauge())
+                                .onlyDirectRoutes(inttraRoutingRequest.getOnlyDirectRoutes())
                                 .contractPartyIdentificator(inttraRoutingRequest.getContractPartyIdentificator())
                                 .exportMot(mapModeOfTransport(inttraRoutingRequest.getExportMot()))
                                 .importMot(mapModeOfTransport(inttraRoutingRequest.getImportMot()))
