@@ -5,9 +5,7 @@ import com.inttra.mercury.txtracking.model.MetaData;
 import com.inttra.mercury.txtracking.networkServices.ContainerEventService;
 import io.searchbox.core.MultiSearchResult;
 import io.searchbox.core.SearchResult;
-import io.searchbox.params.Parameters;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.RangeQueryBuilder;
@@ -18,8 +16,6 @@ import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +27,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ContainerEventModuleSearch implements ModuleSearch {
     public enum QUERY_PARAMETERS {
+        from,
+        size,
         startTimestamp,
         endTimestamp,
         scacCode,
@@ -42,9 +40,9 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         statusEventCode,
         containerEventId,
         containerEventOutboundEdiId,
-        containerEventOutboundCustomer,
-        failed
+        containerEventOutboundCustomer
     }
+
     public enum ES_FIELDS {
         component("component"),
         workflowId("workflowId"),
@@ -86,11 +84,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         }
     }
 
-    private static final int DEFAULT_FROM = 0;
-    private static final int DEFAULT_SIZE = 100;
-    private static final String ES_INDEX = "txtrack-event-*";
-
-    private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss.SS");
+    private static final int DEFAULT_SEARCH_DAYS = 7;
     private static final Map<String, String> MULTI_VALUE_SEARCH_PARAMETERS = Map.of(
             QUERY_PARAMETERS.inboundFilename.name(), ES_FIELDS.originalFileName.getField(),
             QUERY_PARAMETERS.interchangeControlReferenceNumber.name(), ES_FIELDS.interchangeControlReferenceNumber.getField(),
@@ -114,14 +108,24 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
     @Override
     public GetWorkflowsResult getSearchResults(MultivaluedMap<String, String> queryParams) {
-        Set<String> inboundWorkflows = findWorkflowIds(queryParams);
-        return enrichWorkflows(inboundWorkflows);
-    }
-
-    private Set<String> findWorkflowIds(MultivaluedMap<String, String> queryParams) {
+        // Find workFlowIds matching search parameters
         SearchSourceBuilder searchSourceBuilder = buildQuerySearchRequest(queryParams);
-        SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder, ES_INDEX);
-        return getWorkflowIds(searchResult);
+        SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder, ElasticSearchUtil.DEFAULT_ES_TRANSACTION_TRACKING_INDEX);
+
+        // Get distinct set of workflowIds
+        Set<String> inboundWorkflows = getWorkflowIds(searchResult);
+
+        // Collect all workflow transactions per workflow id
+        // One workflowId may have many ES transactions
+        // ce-splitter -> ce-transformer -> visibility-inbound -> visibility-matcher -> visibility-outbound
+        List<SearchSourceBuilder> searchSourceBuilderList = inboundWorkflows
+                .stream()
+                .map(this::buildWorkflowQuery)
+                .collect(Collectors.toList());
+        MultiSearchResult multiSearchResult = elasticSearchUtil.executeMultiSearch(searchSourceBuilderList, ElasticSearchUtil.DEFAULT_ES_TRANSACTION_TRACKING_INDEX );
+
+        // Merge group of workflow transactions into one map
+        return mapWorkflows(multiSearchResult);
     }
 
     /**
@@ -129,14 +133,11 @@ public class ContainerEventModuleSearch implements ModuleSearch {
      * @param queryParams Search parameters provided by user
      * @return SearchSourceBuilder
      */
-    private SearchSourceBuilder buildQuerySearchRequest(MultivaluedMap<String, String> queryParams) {
-        // Create Search Builder, defaulting FROM and SIZE
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        setFrom(searchSourceBuilder, queryParams);
-        setSize(searchSourceBuilder, queryParams);
-
-        // Always add component and date ranger query
+    private SearchSourceBuilder buildQuerySearchRequest(MultivaluedMap<String, String> queryParams ) {
+        // Limit search to visibility components
         BoolQueryBuilder componentQuery = createVisibilityComponentQuery("visibility-", "ce-");
+
+        // Limit search by date range, default to last SEARCH_DAYS if not procided
         RangeQueryBuilder dateQuery = createStartDateRange(queryParams);
         final BoolQueryBuilder searchQuery = QueryBuilders.boolQuery()
                 .must(componentQuery)
@@ -153,10 +154,35 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
         //TODO: Consider adding UNKNOWN attributes from queryParams (as single value queries)
 
-        // Add query to Search Builder
+        int from = ElasticSearchUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.from.name(), ElasticSearchUtil.DEFAULT_FROM);
+        int size = ElasticSearchUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.size.name(), ElasticSearchUtil.DEFAULT_SIZE);
+
+        // Create Search Builder
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.from(from);
+        searchSourceBuilder.size(size);
         searchSourceBuilder.query(searchQuery);
+        searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
+
         log.debug("Search Builder = {}", searchSourceBuilder);
         return searchSourceBuilder;
+    }
+
+    private BoolQueryBuilder createVisibilityComponentQuery(String ... componentNames) {
+        BoolQueryBuilder componentQuery = new BoolQueryBuilder();
+        for (String componentName : componentNames) {
+            componentQuery.should(QueryBuilders.matchPhraseQuery(ES_FIELDS.component.getField(), componentName));
+        }
+        return componentQuery;
+    }
+
+    private RangeQueryBuilder createStartDateRange(MultivaluedMap<String, String> queryParams) {
+        String startTimestamp = ElasticSearchUtil.getTimestampFromQueryParameters(queryParams,  QUERY_PARAMETERS.startTimestamp.name(), LocalDateTime.now(Clock.systemUTC()).minusDays(DEFAULT_SEARCH_DAYS));
+        String endTimestamp = ElasticSearchUtil.getTimestampFromQueryParameters(queryParams, QUERY_PARAMETERS.endTimestamp.name(), LocalDateTime.now(Clock.systemUTC()));
+        return QueryBuilders
+                .rangeQuery(ES_FIELDS.startTimestamp.getField())
+                .gte(startTimestamp)
+                .to(endTimestamp);
     }
 
     /**
@@ -170,24 +196,11 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 .map(hit -> (Map<String, Object>) hit.get(ElasticSearchUtil.SOURCE))
                 .filter(Objects::nonNull)
                 .map(hit -> {
-                    return hit.getOrDefault(ES_FIELDS.workflowId.getField(), "").toString();
+                    return hit.get(ES_FIELDS.workflowId.getField());
                 })
+                .filter(Objects::nonNull)
+                .map(Object::toString)
                 .collect(Collectors.toSet());
-    }
-
-    /**
-     * For each workflowid, get the end to end transaction flow
-     * @param workflowIds - Set of workflowids
-     * @return GetWorkflowsResult - End to end details for each transaction
-     */
-    private GetWorkflowsResult enrichWorkflows(Set<String> workflowIds) {
-        List<SearchSourceBuilder> searchSourceBuilderList = workflowIds
-                .stream()
-                .map(this::buildWorkflowQuery)
-                .collect(Collectors.toList());
-        MultiSearchResult multiSearchResult = elasticSearchUtil.executeMultiSearch(searchSourceBuilderList, ES_INDEX );
-
-        return mapWorkflowIds(multiSearchResult);
     }
 
     /**
@@ -196,72 +209,21 @@ public class ContainerEventModuleSearch implements ModuleSearch {
      * @return SearchSourceBuilder
      */
     private SearchSourceBuilder buildWorkflowQuery(String workflowId) {
-        // Create Search Builder, defaulting FROM and SIZE
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        setFrom(searchSourceBuilder, null);
-        setSize(searchSourceBuilder, null);
-
         // Always add component and date ranger query
         BoolQueryBuilder workflowQuery = QueryBuilders.boolQuery()
                 .must(QueryBuilders.matchPhraseQuery(ES_FIELDS.workflowId.getField(), workflowId));
 
-        // Add query to Search Builder
+        // Create Search Builder, defaulting FROM and SIZE
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.from(ElasticSearchUtil.DEFAULT_FROM);
+        searchSourceBuilder.size(ElasticSearchUtil.DEFAULT_SIZE);
         searchSourceBuilder.query(workflowQuery);
         searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
-        log.debug("Search Builder = {}", searchSourceBuilder);
         return searchSourceBuilder;
     }
 
-    private void setFrom(SearchSourceBuilder searchSourceBuilder, MultivaluedMap<String, String> queryParams) {
-        String from = ParameterUtil.getFirstNonNullValueFromQueryParameters(Parameters.FROM, queryParams);
-        if (StringUtils.isNumeric(from)) {
-            searchSourceBuilder.from(Integer.parseInt(from));
-        } else {
-            searchSourceBuilder.from(DEFAULT_FROM);
-        }
-    }
-
-    private void setSize(SearchSourceBuilder searchSourceBuilder, MultivaluedMap<String, String> queryParams) {
-        String size = ParameterUtil.getFirstNonNullValueFromQueryParameters(Parameters.SIZE, queryParams);
-        if (StringUtils.isNumeric(size)) {
-            searchSourceBuilder.size(Integer.parseInt(size));
-        } else {
-            searchSourceBuilder.size(DEFAULT_SIZE);
-        }
-    }
-
-    private BoolQueryBuilder createVisibilityComponentQuery(String ... componentNames) {
-        BoolQueryBuilder componentQuery = new BoolQueryBuilder();
-        for (String componentName : componentNames) {
-            componentQuery.should(QueryBuilders.matchPhraseQuery(ES_FIELDS.component.getField(), componentName));
-        }
-        return componentQuery;
-    }
-
-    private RangeQueryBuilder createStartDateRange(MultivaluedMap<String, String> queryParams) {
-        String startTimestamp = getTimestamp(QUERY_PARAMETERS.startTimestamp.name(), queryParams,  LocalDateTime.now(Clock.systemUTC()).minusDays(7));
-        String endTimestamp = getTimestamp(QUERY_PARAMETERS.endTimestamp.name(), queryParams,  LocalDateTime.now(Clock.systemUTC()));
-        return QueryBuilders
-                .rangeQuery(ES_FIELDS.startTimestamp.getField())
-                .gte(startTimestamp)
-                .to(endTimestamp);
-    }
-
-    private String getTimestamp(String timestampKey, MultivaluedMap<String, String> queryParams, LocalDateTime defaultTimestamp) {
-        String timestamp = ParameterUtil.getFirstNonNullValueFromQueryParameters(timestampKey, queryParams);
-        LocalDateTime localDateTime = null;
-        try {
-            if (StringUtils.isNotBlank(timestamp)) {
-                localDateTime = LocalDateTime.parse(timestamp, TIMESTAMP_FORMATTER);
-            }
-        } catch (DateTimeParseException e) {
-            log.warn("Invalid date {}, expecting in format {}", timestamp, TIMESTAMP_FORMATTER);
-        }
-        return ((localDateTime == null) ? defaultTimestamp.format(TIMESTAMP_FORMATTER) : timestamp) + ".00";
-    }
-
     private BoolQueryBuilder createMultiMatchPhraseQuery(String queryParameterField, MultivaluedMap<String, String> queryParams, String esAttributeName) {
-        Set<String> values = ParameterUtil.getNonNullValuesFromQueryParameters(queryParameterField, queryParams);
+        Set<String> values = ElasticSearchUtil.getNonNullValuesFromQueryParameters(queryParameterField, queryParams);
         if (values != null && !values.isEmpty()) {
             BoolQueryBuilder queryBuilder = new BoolQueryBuilder();
             values.forEach(value -> queryBuilder.should(QueryBuilders.matchPhraseQuery(esAttributeName, value)));
@@ -271,13 +233,13 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         }
     }
 
-    private GetWorkflowsResult mapWorkflowIds(MultiSearchResult multiSearchResult) {
+    private GetWorkflowsResult mapWorkflows(MultiSearchResult multiSearchResult) {
         GetWorkflowsResult workflowsResult = new GetWorkflowsResult();
         Map<String, List<Map<String, Object>>> resultsAsMap = elasticSearchUtil.getResultAsMap(multiSearchResult.getJsonString(), elasticSearchUtil.MULTI_SEARCH_RESULT_TYPE);
         if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
             List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
             List transactionFlow = responses.stream()
-                    .map(response -> mapTransaction(response))
+                    .map(this::mapResultToTransaction)
                     .collect(Collectors.toList());
             workflowsResult.setTotal(transactionFlow.size());
             workflowsResult.setWorkflows(transactionFlow);
@@ -285,7 +247,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         return workflowsResult;
     }
 
-    private Map<String, String> mapTransaction(Map<String, Object> searchResult) {
+    private Map<String, String> mapResultToTransaction(Map<String, Object> searchResult) {
         List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromMap(searchResult);
         Map<String, String> transactionFlowDetails = new HashMap<>();
         hits.stream()
