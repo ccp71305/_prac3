@@ -29,7 +29,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
-public class ContainerEventSearch implements ModuleSearch {
+public class ContainerEventModuleSearch implements ModuleSearch {
     public enum QUERY_PARAMETERS {
         startTimestamp,
         endTimestamp,
@@ -90,7 +90,7 @@ public class ContainerEventSearch implements ModuleSearch {
     private static final int DEFAULT_SIZE = 100;
     private static final String ES_INDEX = "txtrack-event-*";
 
-    private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss");
+    private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss.SS");
     private static final Map<String, String> MULTI_VALUE_SEARCH_PARAMETERS = Map.of(
             QUERY_PARAMETERS.inboundFilename.name(), ES_FIELDS.originalFileName.getField(),
             QUERY_PARAMETERS.interchangeControlReferenceNumber.name(), ES_FIELDS.interchangeControlReferenceNumber.getField(),
@@ -106,19 +106,19 @@ public class ContainerEventSearch implements ModuleSearch {
     private final ContainerEventService containerEventService;
 
     @Inject
-    public ContainerEventSearch(ElasticSearchUtil elasticSearchUtil,
-                                ContainerEventService containerEventService) {
+    public ContainerEventModuleSearch(ElasticSearchUtil elasticSearchUtil,
+                                      ContainerEventService containerEventService) {
         this.elasticSearchUtil = elasticSearchUtil;
         this.containerEventService = containerEventService;
     }
 
     @Override
     public GetWorkflowsResult getSearchResults(MultivaluedMap<String, String> queryParams) {
-        Set<String> inboundWorkflow = findWorkflowId(queryParams);
-        return enrichWorkflows(inboundWorkflow);
+        Set<String> inboundWorkflows = findWorkflowIds(queryParams);
+        return enrichWorkflows(inboundWorkflows);
     }
 
-    private Set<String> findWorkflowId(MultivaluedMap<String, String> queryParams) {
+    private Set<String> findWorkflowIds(MultivaluedMap<String, String> queryParams) {
         SearchSourceBuilder searchSourceBuilder = buildQuerySearchRequest(queryParams);
         SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder, ES_INDEX);
         return getWorkflowIds(searchResult);

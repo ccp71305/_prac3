@@ -14,7 +14,7 @@ import com.inttra.mercury.txtracking.config.TxReportConfig;
 import com.inttra.mercury.txtracking.report.PreviousDayEndDateTimeTokenResolver;
 import com.inttra.mercury.txtracking.report.PreviousDayStartDateTimeTokenResolver;
 import com.inttra.mercury.txtracking.report.TokenResolver;
-import com.inttra.mercury.txtracking.service.elasticsearch.ContainerEventSearch;
+import com.inttra.mercury.txtracking.service.elasticsearch.ContainerEventModuleSearch;
 import com.inttra.mercury.txtracking.service.elasticsearch.ModuleSearch;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
@@ -42,7 +42,7 @@ public class TxTrackingModule extends AbstractModule {
         environment.jersey().register(MultiPartFeature.class);
 
         MapBinder<ModuleType, ModuleSearch> moduleSearchBinder = MapBinder.newMapBinder(binder(), ModuleType.class, ModuleSearch.class);
-        moduleSearchBinder.addBinding(ModuleType.ContainerEvent).to(ContainerEventSearch.class);
+        moduleSearchBinder.addBinding(ModuleType.ContainerEvent).to(ContainerEventModuleSearch.class);
     }
 
     @Provides
