@@ -32,10 +32,9 @@ public class ContainerEventService {
     public Optional<Map<String, Object>> getContainerEventAsMap(String containerEventId) {
         if (StringUtils.isNotBlank(containerEventId)) {
             String serviceUri = serviceDefinition.getUri() + "/" + containerEventId;
-            List<Map<String, Object>> containerEventIds = client.get(serviceUri, null, RETURN_TYPE)
-                    .orElse(Collections.emptyList());
-            if (containerEventIds.size() >= 1) {
-                return Optional.of(containerEventIds.get(0));
+            List<Map<String, Object>> containerEventIdsAsMap = client.get(serviceUri, null, RETURN_TYPE).orElse(Collections.emptyList());
+            if (containerEventIdsAsMap.size() > 0) {
+                return Optional.of(containerEventIdsAsMap.get(0));
             }
         }
         return Optional.empty();

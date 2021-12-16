@@ -339,7 +339,25 @@ public class ContainerEventSearch implements ModuleSearch {
     }
 
     private void copyValue(Map<String, Object> source, Map<String, String> destination, ES_FIELDS key) {
-        destination.put(key.name(), source.get(key.getField()).toString());
+        String value = null;
+        if (key.getField().contains(".")) {
+            String[] keys = key.getField().split("\\.");
+            int lastIndex = keys.length - 1;
+            Map<String, Object> src = source;
+            for (int i = 0; i < lastIndex; i++) {
+                src = (Map<String, Object>)src.getOrDefault(keys[i], Collections.emptyMap());
+            }
+            if (src != null && src.containsKey(keys[lastIndex])) {
+                value = src.get(keys[lastIndex]).toString();
+            }
+        } else {
+            if (source != null && source.containsKey(key.getField())) {
+                value = source.get(key.getField()).toString();
+            }
+        }
+        if (value != null) {
+            destination.put(key.name(), value);
+        }
     }
 
     private Boolean isFailure(Map<String, Object> source) {

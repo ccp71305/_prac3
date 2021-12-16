@@ -35,6 +35,7 @@ public class ElasticSearchUtil {
 
     public SearchResult executeSearch(SearchSourceBuilder searchSourceBuilder, String index) {
         try {
+            log.debug("Search request = {}",  searchSourceBuilder.toString());
             Search search = new Search.Builder(searchSourceBuilder.toString())
                     .addIndex(index)
                     .build();
