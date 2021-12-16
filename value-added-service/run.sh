@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e; set -o pipefail
 
-# run service in docker container
+# run service in docker container 
 
 echo ${ENV} ${JVM_Xmx}
 
