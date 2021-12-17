@@ -26,9 +26,10 @@ public interface ReportMapper {
 
     @Update({
           "<script>",
-          "UPDATE RPT_REQUESTS SET REPORT_STATUS = 'QUEUED' WHERE RPT_REQUESTS_ID IN ",
+          "UPDATE INTTRA.RPT_REQUESTS SET REPORT_STATUS = 'QUEUED' WHERE RPT_REQUESTS_ID IN ",
           "<foreach item='reportRequest' collection='reportRequestList' open='( ' separator=',' close=' )'>",
             "#{reportRequest.reportId, jdbcType=BIGINT}",
+            "</foreach>",
           "</script>"
     })
     void updateRequestToQueued(@Param("reportRequestList") List<ReportRequest> reportRequestList);

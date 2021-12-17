@@ -26,6 +26,7 @@ public class OracleDBListener implements Listener {
     public OracleDBListener(ReportRequestService reportRequestService,
                             @Named(REPORT_PROCESSOR) ThreadPoolExecutor executorService,
                             ReportService reportService) {
+        log.debug("Loading Oracle db listener");
         this.reportRequestService = reportRequestService;
         this.executorService = executorService;
         this.reportService = reportService;
@@ -44,7 +45,6 @@ public class OracleDBListener implements Listener {
         }  catch (Throwable ex) {
             log.error("Exception in " + getClass().getName() + " Listener :", ex);
         }
-        log.info("Listener " + getClass().getName() + " has been shut down.");
     }
 
     /**
@@ -61,13 +61,18 @@ public class OracleDBListener implements Listener {
     }
 
     private void pollAndExecute(int batchSize) {
-        List<ReportRequest> reportRequestList = reportRequestService.getNewRequests(batchSize);
-        if(reportRequestList != null && !reportRequestList.isEmpty()) {
-            reportRequestList.forEach(reportRequest -> {
-                executorService.submit(() -> {
-                    reportService.processReport(reportRequest);
+        if(batchSize > 0) {
+            List<ReportRequest> reportRequestList = reportRequestService.getNewRequests(batchSize);
+            if(reportRequestList != null && !reportRequestList.isEmpty()) {
+                reportRequestList.forEach(reportRequest -> {
+                    executorService.submit(() -> {
+                        reportService.processReport(reportRequest);
+                    });
                 });
-            });
+            }
+        }
+        else {
+            log.debug("All threads are busy so skip polling");
         }
     }
 }

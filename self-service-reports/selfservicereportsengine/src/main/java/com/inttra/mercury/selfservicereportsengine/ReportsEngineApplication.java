@@ -2,16 +2,36 @@ package com.inttra.mercury.selfservicereportsengine;
 
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.listener.Listener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
+import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
+import com.inttra.mercury.selfservicereportsengine.engine.services.ReportService;
 import io.dropwizard.setup.Environment;
+import org.mybatis.guice.datasource.helper.JdbcHelper;
+
+import java.util.Arrays;
+import java.util.List;
 
 public class ReportsEngineApplication {
 
     public static void main(String[] args) throws Exception {
+
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class);
+        List<Class<?>> inttraDBTransactionalServiceClasses = Arrays.asList(ReportService.class);
+
         InttraServer<SelfServiceReportConfig> server = InttraServer.<SelfServiceReportConfig>builder()
                 .configurationClass(SelfServiceReportConfig.class)
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("oracle-inttradb")
+                        .jdbcHelper(JdbcHelper.Oracle_Service)
+                        .dataSourceFactory(c.getInttraDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(inttraDBMapperClasses)
+                        .transactionalServiceClasses(inttraDBTransactionalServiceClasses)
+                        .build())
+                .moduleGenerator((c, e) -> new ReportEngineAppModule(c, e))
                 .postSetupHook(ReportsEngineApplication::startListener)
                 .build();
         server.run(args);

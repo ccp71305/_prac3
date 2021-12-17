@@ -1,6 +1,18 @@
 package com.inttra.mercury.selfservicereportsengine.engine.common;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
+import io.dropwizard.db.DataSourceFactory;
+import lombok.Getter;
+import lombok.Setter;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 
 public class SelfServiceReportConfig extends ApplicationConfiguration {
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory inttraDatabase;
 }

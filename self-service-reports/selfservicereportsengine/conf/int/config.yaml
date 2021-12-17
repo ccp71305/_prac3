@@ -56,30 +56,20 @@ serviceDefinitions:
   - name: user
     uri: https://api-alpha.inttra.com/network/user/create
 
-dynamoDbConfig:
-  environment: inttra_int_registration
-  readCapacityUnits: 10
-  writeCapacityUnits: 10
-
-emailSenderConfig:
-  sourceEmail: INTTRA Registration <no-reply@registration-alpha.inttra.com>
 
 # Database settings.
-database:
-  # the name of the JDBC driver, mysql in our case
-  driverClass: org.mariadb.jdbc.Driver #com.mysql.cj.jdbc.Driver
+inttraDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: oracle.jdbc.driver.OracleDriver
   # the username
-  user: root
+  user: ${awsps:/inttra/int/mercuryservices/auth/inttradb/user}
   # the password
-  password: inttra123
-  # the JDBC URL; the database is called Network
-  url: jdbc:mysql://localhost:3306/Network
-  properties:
-    trustServerCertificate: true
-    useSSL: true
-    requireSSL: true
-    autoReconnect: true
+  password: ${awsps:/inttra/int/mercuryservices/auth/inttradb/password}
+  # the JDBC URL;
+  url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   # Connection pool Settings
   initialSize: 5
   minSize: 5
   maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
