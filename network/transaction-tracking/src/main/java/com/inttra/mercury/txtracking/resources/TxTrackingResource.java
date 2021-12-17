@@ -3,6 +3,7 @@ package com.inttra.mercury.txtracking.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.txtracking.exception.TxTrackingException;
 import com.inttra.mercury.txtracking.model.ContextForDownload;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
@@ -243,5 +244,22 @@ public class TxTrackingResource {
                 }
             }
         }
+    }
+
+    @GET
+    @Timed
+    @Path("/module/{moduleType}")
+    public GetWorkflowsResult searchByModuleType(@PathParam("moduleType") String moduleType, @Context UriInfo uriInfo) {
+        GetWorkflowsResult response;
+        try {
+            ModuleType validatedModuleType = ModuleType.fromCode(moduleType);
+            MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
+            log.debug("Searching for {} with {}", validatedModuleType, queryParams);
+            response = service.performModuleSearch(validatedModuleType, queryParams);
+        } catch (Exception e) {
+            throw new TxTrackingException(e);
+        }
+        return response;
+
     }
 }
