@@ -5,12 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.mappers.InttraToCarrierValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.Cargo;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
-import com.inttra.mercury.vas.model.cma.constants.Channel;
-import com.inttra.mercury.vas.model.cma.constants.HaulageMode;
-import com.inttra.mercury.vas.model.cma.constants.Locale;
-import com.inttra.mercury.vas.model.cma.constants.MovementType;
-import com.inttra.mercury.vas.model.cma.constants.VolumeUom;
-import com.inttra.mercury.vas.model.cma.constants.WeightUom;
+import com.inttra.mercury.vas.model.cma.constants.*;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
@@ -19,11 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
@@ -31,7 +22,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrierValueAddedServiceRequestMapper<CmaValueAddedServiceRequest> {
-    private final static LocalTime LOCAL_START_OF_DAY = LocalTime.of(0, 0, 0,0);
+    private final static LocalTime LOCAL_START_OF_DAY = LocalTime.of(0, 0, 0, 0);
     private final NetworkParticipantClient networkParticipantClient;
 
     @Inject
@@ -41,6 +32,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
 
     /**
      * Maps INTTRA's Value Added Service Request to CMA's Value Added Service Request request
+     *
      * @param inttraValueAddedServiceRequest Validated INTTRA VAS request
      * @return CMA VAS Request
      */
@@ -72,11 +64,11 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
     }
 
-    private void mapCompany(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapCompany(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         NetworkParticipant networkParticipant = networkParticipantClient.getByScacCode(inttraValueAddedServiceRequest.getScacCode());
         if (networkParticipant == null) {
             throw new WebApplicationException(String.format("Network Participant not found for scac code %s", inttraValueAddedServiceRequest.getScacCode()), Response.Status.BAD_REQUEST);
-        } else if ( networkParticipant.getIdentifier() == null || networkParticipant.getIdentifier() .isEmpty()) {
+        } else if (networkParticipant.getIdentifier() == null || networkParticipant.getIdentifier().isEmpty()) {
             throw new WebApplicationException(String.format("Network Participant is missing identifiers for scac code %s", inttraValueAddedServiceRequest.getScacCode()), Response.Status.BAD_REQUEST);
         }
         String cmaShippingId = networkParticipant.getIdentifier()
@@ -91,23 +83,23 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         cmaValueAddedServiceRequest.setShippingCompany(cmaShippingId);
     }
 
-    private void mapPlaceOfReceipt(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
-        cmaValueAddedServiceRequest.setPlaceOfReceipt( inttraValueAddedServiceRequest.getPlaceOfReceipt());
+    private void mapPlaceOfReceipt(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+        cmaValueAddedServiceRequest.setPlaceOfReceipt(inttraValueAddedServiceRequest.getPlaceOfReceipt());
     }
 
-    private void mapPortOfLoading(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
-        cmaValueAddedServiceRequest.setPortOfLoading( inttraValueAddedServiceRequest.getPortOfLoad());
+    private void mapPortOfLoading(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+        cmaValueAddedServiceRequest.setPortOfLoading(inttraValueAddedServiceRequest.getPortOfLoad());
     }
 
-    private void mapPortOfDischarge(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
-        cmaValueAddedServiceRequest.setPortOfDischarge( inttraValueAddedServiceRequest.getPortOfDischarge());
+    private void mapPortOfDischarge(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+        cmaValueAddedServiceRequest.setPortOfDischarge(inttraValueAddedServiceRequest.getPortOfDischarge());
     }
 
-    private void mapPlaceOfDelivery(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
-        cmaValueAddedServiceRequest.setPlaceOfDelivery( inttraValueAddedServiceRequest.getPlaceOfDelivery());
+    private void mapPlaceOfDelivery(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+        cmaValueAddedServiceRequest.setPlaceOfDelivery(inttraValueAddedServiceRequest.getPlaceOfDelivery());
     }
 
-    private void mapImportMovementType(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapImportMovementType(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getMovementType() != null) {
             switch (inttraValueAddedServiceRequest.getMovementType()) {
                 case DoorToDoor:
@@ -122,7 +114,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
     }
 
-    private void mapImportHaulageMode(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapImportHaulageMode(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getHaulage() != null) {
             switch (inttraValueAddedServiceRequest.getHaulage()) {
                 case CarrierToCarrier:
@@ -137,7 +129,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
     }
 
-    private void mapExportMovementType(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapExportMovementType(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getMovementType() != null) {
             switch (inttraValueAddedServiceRequest.getMovementType()) {
                 case DoorToPort:
@@ -152,7 +144,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
     }
 
-    private void mapExportHaulageMode(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapExportHaulageMode(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getHaulage() != null) {
             switch (inttraValueAddedServiceRequest.getHaulage()) {
                 case CarrierToCarrier:
@@ -167,7 +159,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
     }
 
-    private void mapDepartureDate(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapDepartureDate(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getDepartureDate() != null) {
             LocalDate localDepartureDate = LocalDate.parse(inttraValueAddedServiceRequest.getDepartureDate(), DateTimeFormatter.ISO_DATE);
             ZonedDateTime zonedDepartureDateTime = ZonedDateTime.of(localDepartureDate, LOCAL_START_OF_DAY, ZoneId.of("UTC"));
@@ -175,7 +167,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
     }
 
-    private void mapLocale(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapLocale(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         com.inttra.mercury.vas.model.inttra.constants.Locale inttraLocale =
                 (inttraValueAddedServiceRequest.getLocale() == null)
                         ? com.inttra.mercury.vas.model.inttra.constants.Locale.EN
@@ -214,11 +206,11 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
     }
 
-    private void mapChannel(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapChannel(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         cmaValueAddedServiceRequest.setChannel(Channel.BKG);
     }
 
-    private void mapCargoes(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
+    private void mapCargoes(ValueAddedServiceRequest inttraValueAddedServiceRequest, CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getContainers() != null) {
             cmaValueAddedServiceRequest.setCargoes(
                     inttraValueAddedServiceRequest.getContainers()

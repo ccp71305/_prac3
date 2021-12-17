@@ -5,7 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import javax.ws.rs.WebApplicationException;
 
 /**
- *  Validates INTTRA Contract Party Request to Carriers
+ * Validates INTTRA Contract Party Request to Carriers
  */
 public interface InttraContractPartyRequestValidation {
 

@@ -13,10 +13,10 @@ public enum RestrictionCode {
     SPACE_AVAILABLE_UNKNOWN_PARTY("Contract party unknown, vessel capacity available"),
     UNCLEAR("Contract party unknown, vessel capacity available ");
 
-    private String value;
+    private final String value;
 
     RestrictionCode(String value) {
         this.value = value;
     }
 
-    }
+}

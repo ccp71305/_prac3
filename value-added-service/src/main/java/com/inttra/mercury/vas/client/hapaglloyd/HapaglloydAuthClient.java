@@ -24,8 +24,9 @@ public class HapaglloydAuthClient {
     private final ExternalClient client;
     private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, Object> authRequestHeaders;
-    private String userId ;
-    private String password;
+    private final String userId;
+    private final String password;
+
     @Inject
     public HapaglloydAuthClient(@Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition,
                                 ExternalClient client) {
@@ -36,7 +37,7 @@ public class HapaglloydAuthClient {
         userId = serviceDefinition.getUserId();
         password = serviceDefinition.getPassword();
 
-        if (StringUtils.isBlank(userId) || StringUtils.isBlank(password) || authRequestHeaders == null || authRequestHeaders.size() == 0 ) {
+        if (StringUtils.isBlank(userId) || StringUtils.isBlank(password) || authRequestHeaders == null || authRequestHeaders.size() == 0) {
             throw new IllegalArgumentException("Missing authentication parameters for HapagLloyd");
         }
     }

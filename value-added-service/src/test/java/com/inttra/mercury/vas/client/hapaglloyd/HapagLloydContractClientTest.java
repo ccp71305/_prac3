@@ -2,7 +2,9 @@ package com.inttra.mercury.vas.client.hapaglloyd;
 
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
-import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
+import com.inttra.mercury.vas.dynamodb.ContractDao;
+import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraPartyResponseMapper;
+import com.inttra.mercury.vas.model.hapaglloyd.contractparty.ContractPartyIdentificator;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
@@ -33,19 +35,21 @@ public class HapagLloydContractClientTest {
     private HapagLloydContractClient contractClient;
     private ExternalClient client;
     private HapaglloydAuthClient authClient;
-    private ValueAddedServiceDao valueAddedServiceDao;
+    private ContractDao contractDao;
     private InttraContractPartyRequestValidatorHapagLloyd contractValidator;
+    private HapagLloydToInttraPartyResponseMapper mapper;
     private ExternalServiceDefinition serviceDefinition;
     private MultivaluedMap<String, Object> headers;
     private MultivaluedMap<String, Object> requestParams;
     private Response response;
     private HapagLlyodContractPartyResponse partyResponse;
+    private ContractPartyIdentificator contractPartyIdentificator;
 
     @Before
     public void setUp() {
         client = mock(ExternalClient.class);
         authClient = mock(HapaglloydAuthClient.class);
-        valueAddedServiceDao = mock(ValueAddedServiceDao.class);
+        contractDao = mock(ContractDao.class);
         contractValidator = mock(InttraContractPartyRequestValidatorHapagLloyd.class);
         serviceDefinition = new ExternalServiceDefinition();
         serviceDefinition.setMethod(HttpGet.METHOD_NAME);
@@ -54,9 +58,10 @@ public class HapagLloydContractClientTest {
         Map<String, Object> headers1 = new HashMap<>();
         headers1.put("ABCD", "ABCD");
         serviceDefinition.setHeaders(headers1);
+        mapper = new HapagLloydToInttraPartyResponseMapper();
 
-        contractClient = new HapagLloydContractClient(client, authClient, valueAddedServiceDao, contractValidator,
-                serviceDefinition);
+        contractClient = new HapagLloydContractClient(client, authClient, contractDao, contractValidator,
+                mapper, serviceDefinition);
 
         when(authClient.getToken()).thenReturn("TOKEN");
         doNothing().when(contractValidator).validate("HLCU", "1234", null);
@@ -70,7 +75,10 @@ public class HapagLloydContractClientTest {
 
 
         partyResponse = new HapagLlyodContractPartyResponse();
-        partyResponse.setContractPartyIdentificator("12345");
+        contractPartyIdentificator = new ContractPartyIdentificator();
+        contractPartyIdentificator.setName("ABCDEF");
+        contractPartyIdentificator.setSupplement("1234");
+        partyResponse.setContractPartyIdentificator(contractPartyIdentificator);
         partyResponse.setValidityOfContract("2021-12-12");
         partyResponse.setId("123");
         partyResponse.setContractPartyShortName("ABCD");
@@ -97,15 +105,15 @@ public class HapagLloydContractClientTest {
                 any(MultivaluedHashMap.class), anyObject())).thenReturn(response);
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
         Assert.assertFalse(response.isEmpty());
-        Assert.assertEquals(partyResponse, response.get());
+        Assert.assertEquals(contractPartyIdentificator.getContractPartyIdentificatorString(), response.get().getContractPartyIdentificator());
     }
 
     @Test
     public void testExceptionCase1() {
 
         ErrorResponse errorResponse = ErrorResponse.builder().statusCode(400).build();
-            errorResponse.setReasonPhrase("Something went wrong");
-            errorResponse.setType("Internal Error");
+        errorResponse.setReasonPhrase("Something went wrong");
+        errorResponse.setType("Internal Error");
         when(response.readEntity(any(GenericType.class))).thenReturn(errorResponse);
         when(response.getStatusInfo()).thenReturn(Response.Status.BAD_REQUEST);
         WebApplicationException exception = new WebApplicationException(response);

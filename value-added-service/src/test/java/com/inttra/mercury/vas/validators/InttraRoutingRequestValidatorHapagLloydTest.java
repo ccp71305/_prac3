@@ -45,7 +45,6 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         geographyClient = Mockito.mock(GeographyClient.class);
         containerTypeClient = Mockito.mock(ContainerTypeClient.class);
         request = new RoutingsRequest();
-        ;
         validationErrors = new ArrayList<>();
         containerValidator = new ContainerValidator(containerTypeClient);
         locationValidator = new LocationValidator(geographyClient);
@@ -59,19 +58,19 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         validator.validateRoutingsRequest(request, validationErrors);
 
         Assert.assertNotNull(validationErrors);
-        Assert.assertTrue(validationErrors.contains(validator.INVALID_SCAC_CODE_LENGTH));
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.INVALID_SCAC_CODE_LENGTH));
 
         validationErrors.clear();
         request.setScacCode(null);
         validator.validateRoutingsRequest(request, validationErrors);
         Assert.assertNotNull(validationErrors);
-        Assert.assertTrue(validationErrors.contains(validator.SCAC_CODE_CANNOT_BE_EMPTY_OR_NULL));
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.SCAC_CODE_CANNOT_BE_EMPTY_OR_NULL));
 
         validationErrors.clear();
         request.setScacCode("AB C");
         validator.validateRoutingsRequest(request, validationErrors);
         Assert.assertNotNull(validationErrors);
-        Assert.assertTrue(validationErrors.contains(validator.INVALID_SCAC_CODE));
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.INVALID_SCAC_CODE));
     }
 
     @Test
@@ -172,17 +171,17 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
 
         validator.validateRoutingsRequest(request, validationErrors);
         Assert.assertEquals(10, validationErrors.size());
-        Assert.assertTrue(validationErrors.contains(validator.SCAC_CODE_CANNOT_BE_EMPTY_OR_NULL));
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.SCAC_CODE_CANNOT_BE_EMPTY_OR_NULL));
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.ORIGIN + IS_REQUIRED));
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.DESTINATION + IS_REQUIRED));
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.EXPORT_HAULAGE
                 + IS_REQUIRED));
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.IMPORT_HAULAGE
                 + IS_REQUIRED));
-        Assert.assertTrue(validationErrors.contains(validator.DIRECT_ROUTES_IS_REQUIRED));
-        Assert.assertTrue(validationErrors.contains(validator.HAZARDOUS_CARGO_INFORMATION_IS_REQUIRED));
-        Assert.assertTrue(validationErrors.contains(validator.REEFER_INFORMATION_IS_REQUIRED));
-        Assert.assertTrue(validationErrors.contains(validator.OUT_OF_GAUGE_INFORMATION_IS_REQUIRED));
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.DIRECT_ROUTES_IS_REQUIRED));
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.HAZARDOUS_CARGO_INFORMATION_IS_REQUIRED));
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.REEFER_INFORMATION_IS_REQUIRED));
+        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.OUT_OF_GAUGE_INFORMATION_IS_REQUIRED));
         Assert.assertTrue(validationErrors.contains(ContainerValidator.CONTAINER_IS_REQUIRED));
 
         request.setScacCode("HLCU");

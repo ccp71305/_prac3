@@ -26,7 +26,7 @@ public class DynamoValueAddedServiceTableCommand extends AbstractDynamoCommand<V
                     ValueAddedServiceConfig applicationConfig) throws InterruptedException {
         List<DynamoDbTableCreationCommandConfig> vasTableConfigs = applicationConfig.getDynamoDbTableConfig();
         if (vasTableConfigs != null) {
-            for(DynamoDbTableCreationCommandConfig tableConfig : vasTableConfigs) {
+            for (DynamoDbTableCreationCommandConfig tableConfig : vasTableConfigs) {
                 Class<?> dynamoDbClass = DYNAMODB_TABLE_CLASS.get(tableConfig.getTableName());
                 if (dynamoDbClass != null) {
                     List<DynamoDbGsiConfig> globalSecondaryIndexes =

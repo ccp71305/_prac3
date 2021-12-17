@@ -55,7 +55,7 @@ public class RealTimeVesselVisibilityResource {
     @ApiOperation(value = "Get the Vessel Space Availability schedule for selected request parameters")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>",
             required = true, dataType = "string", paramType = "header")})
-    @Path("/searchSchedules")
+    @Path("/search/schedule")
     public RoutingsResponse searchSchedules(@Context SecurityContext sc,
                                             @ApiParam(name = "routingsRequest",
                                                     value = "Search parameters for Real Time Vessel " +
@@ -63,7 +63,7 @@ public class RealTimeVesselVisibilityResource {
                                                     required = true) @NotNull RoutingsRequest routingsRequest) {
 
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return  new Gson().fromJson(DummyData.ROUTINGS, RoutingsResponse.class);
+        return new Gson().fromJson(DummyData.ROUTINGS, RoutingsResponse.class);
         //return vesslVisibilityClientService.getRoutings(routingsRequest, actor);
     }
 }

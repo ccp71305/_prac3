@@ -36,7 +36,8 @@ public class HSCodeClientTest {
         String hs = "hs";
         HSCode hsCode = createHSCode(hs);
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = Arrays.asList(hsCode);
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = Arrays.asList(hsCode);
         }};
         HSCode actualHsCode = hsCodeClient.getHSCode(hs);
         assertEquals(hsCode, actualHsCode);
@@ -46,7 +47,8 @@ public class HSCodeClientTest {
     public void getHSCodeNotFound() {
         String hs = "hs";
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = null;
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = null;
         }};
         HSCode actualHsCode = hsCodeClient.getHSCode(hs);
         assertNull(actualHsCode);
@@ -69,7 +71,8 @@ public class HSCodeClientTest {
         String hs = "hs";
         HSCode hsCode = createHSCode(hs);
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = new WebApplicationException("mock error");
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = new WebApplicationException("mock error");
         }};
         HSCode actualHsCode = hsCodeClient.getHSCode(hs);
     }

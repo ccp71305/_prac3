@@ -37,11 +37,12 @@ public class NetworkClient {
 
     /**
      * GET request
-     * @param url URI identifying the INTTRA Network Service resource
-     * @param params Request parameters
+     *
+     * @param url      URI identifying the INTTRA Network Service resource
+     * @param params   Request parameters
      * @param response GenericType response of specified generic type
-     * @param <T> Response type
-     * @param <P> MultivaluedMap value type
+     * @param <T>      Response type
+     * @param <P>      MultivaluedMap value type
      * @return Response of specified type
      */
     public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
@@ -64,7 +65,7 @@ public class NetworkClient {
             try {
                 return function.apply(request);
             } catch (NotAuthorizedException | ServerErrorException | NotFoundException wae) {
-                log.warn("Retryable error making a GET request to service: {} with error: {}, response: {}, Attempt # {}", webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity(), i+1);
+                log.warn("Retryable error making a GET request to service: {} with error: {}, response: {}, Attempt # {}", webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity(), i + 1);
                 lastException = wae;
             } catch (WebApplicationException wae) {
                 log.error("Failed making a GET request to service: {} with error: {}, response: {}", webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity());

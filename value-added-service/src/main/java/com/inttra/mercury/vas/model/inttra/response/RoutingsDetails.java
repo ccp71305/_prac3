@@ -13,7 +13,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- *  This represents response to routing request sent by a carrier
+ * This represents response to routing request sent by a carrier
  */
 @Data
 @Builder

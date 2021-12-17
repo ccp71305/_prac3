@@ -25,8 +25,8 @@ public class CmaAssetClient {
     private String encode(String value) {
         try {
             return (value == null)
-                ? null
-                : URLEncoder.encode(value, StandardCharsets.UTF_8.toString()).replaceAll("\\+", "%20");
+                    ? null
+                    : URLEncoder.encode(value, StandardCharsets.UTF_8.toString()).replaceAll("\\+", "%20");
         } catch (UnsupportedEncodingException e) {
             log.warn("URL encoding error for value {} - {}", value, e.getMessage());
             return value;

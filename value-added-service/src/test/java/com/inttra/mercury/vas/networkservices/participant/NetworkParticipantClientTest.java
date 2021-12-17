@@ -13,9 +13,7 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Arrays;
 
 import static com.inttra.mercury.vas.TestUtil.createNetworkParticipant;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 public class NetworkParticipantClientTest {
     @Mocked
@@ -35,7 +33,8 @@ public class NetworkParticipantClientTest {
     public void getByScacCode() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = Arrays.asList(networkParticipant);
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = Arrays.asList(networkParticipant);
         }};
         NetworkParticipant actualParticipant = networkParticipantClient.getByScacCode("SCAC");
         assertEquals(networkParticipant, actualParticipant);
@@ -44,7 +43,8 @@ public class NetworkParticipantClientTest {
     @Test
     public void getByScacCodeNotFound() {
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = null;
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = null;
         }};
         NetworkParticipant actualParticipant = networkParticipantClient.getByScacCode("SCAC");
         assertNull(actualParticipant);
@@ -66,7 +66,8 @@ public class NetworkParticipantClientTest {
     public void isScacCodeValid() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = Arrays.asList(networkParticipant);
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = Arrays.asList(networkParticipant);
         }};
         networkParticipantClient.getByScacCode("SCAC");
         assertTrue(networkParticipantClient.isScacCodeValid("SCAC"));

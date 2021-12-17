@@ -8,8 +8,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -18,9 +16,9 @@ import java.util.stream.Collectors;
 @Slf4j
 public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements InttraValueAddedServiceRequestValidation {
 
-    private static final String PLACE_OF_RECEIPT = "Place Of Receipt";
     static final String PLACE_OF_DELIVERY = "Place Of Delivery";
     static final String ONE_OF_EARLIEST_DEPARTURE_DATE_LATEST_DELIVERY_DATE_AND_VOYAGE_NUMBER_IS_REQUIRED = "One of EarliestDepartureDate, latestDeliveryDate and voyageNumber is required";
+    private static final String PLACE_OF_RECEIPT = "Place Of Receipt";
     private final LocationValidator locationValidator;
     private final ContainerValidator containerValidator;
     private final DateValidator dateValidator;
@@ -28,8 +26,8 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
     @Inject
     public InttraValueAddedServiceRequestValidatorForHapaglloyd(LocationValidator locationValidator,
                                                                 ContainerValidator containerValidator, DateValidator dateValidator) {
-       this.locationValidator = locationValidator;
-       this.containerValidator = containerValidator;
+        this.locationValidator = locationValidator;
+        this.containerValidator = containerValidator;
         this.dateValidator = dateValidator;
     }
 
@@ -56,7 +54,7 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
     }
 
     void validateDate(String date, List<String> errorMessages) {
-       dateValidator.validateDate(date,errorMessages);
+        dateValidator.validateDate(date, errorMessages);
     }
 
     void validateMandatoryRoutingFields(ValueAddedServiceRequest inttraValueAddedServiceRequest, List<String> errorMessages) {
@@ -67,11 +65,10 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
         }
     }
 
-     void validateContainers(ValueAddedServiceRequest inttraValueAddedServiceRequest, List<String> errorMessages) {
+    void validateContainers(ValueAddedServiceRequest inttraValueAddedServiceRequest, List<String> errorMessages) {
         if (null != inttraValueAddedServiceRequest) {
             containerValidator.validateContainers(inttraValueAddedServiceRequest.getContainers(), errorMessages);
-        }
-        else {
+        } else {
             errorMessages.add("Invalid Request Structure");
         }
     }

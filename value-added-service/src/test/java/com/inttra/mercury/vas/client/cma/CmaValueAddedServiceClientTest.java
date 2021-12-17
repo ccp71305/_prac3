@@ -117,9 +117,9 @@ public class CmaValueAddedServiceClientTest {
             client.makeApiCall(definition.getMethod(),
                     definition.getUri(),
                     definition.getRetries(),
-                    (MultivaluedMap<String, Object>)any,
+                    (MultivaluedMap<String, Object>) any,
                     null,
-                    (Function)any);
+                    (Function) any);
             result = new WebApplicationException(ERROR_MESSAGE);
         }};
         try {
@@ -144,9 +144,9 @@ public class CmaValueAddedServiceClientTest {
             client.makeApiCall(definition.getMethod(),
                     definition.getUri(),
                     definition.getRetries(),
-                    (MultivaluedMap<String, Object>)any,
+                    (MultivaluedMap<String, Object>) any,
                     null,
-                    (Function)any);
+                    (Function) any);
             result = cmaValueAddedServiceResponse;
             responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), anyString, cmaValueAddedServiceResponse);
             result = new WebApplicationException(ERROR_MESSAGE);
@@ -175,9 +175,9 @@ public class CmaValueAddedServiceClientTest {
             client.makeApiCall(definition.getMethod(),
                     definition.getUri(),
                     definition.getRetries(),
-                    (MultivaluedMap<String, Object>)any,
+                    (MultivaluedMap<String, Object>) any,
                     null,
-                    (Function)any);
+                    (Function) any);
             result = cmaValueAddedServiceResponse;
             responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), anyString, cmaValueAddedServiceResponse);
             result = inttraValueAddedServiceResponse;

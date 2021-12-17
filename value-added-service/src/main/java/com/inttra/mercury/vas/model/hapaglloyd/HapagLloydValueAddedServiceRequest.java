@@ -15,17 +15,17 @@ import java.util.List;
 @Builder
 @ApiModel(description = "Structured request for value added services.")
 public class HapagLloydValueAddedServiceRequest {
-  private Integer customer;
+    private Integer customer;
 
-  private PartyFunctions partyFunctions;
+    private PartyFunctions partyFunctions;
 
-  private String rateAgreementNumber;
+    private String rateAgreementNumber;
 
-  private Language language = Language.ENGLISH;
+    private Language language = Language.ENGLISH;
 
-  private RoutingOfShipment routingOfShipment;
+    private RoutingOfShipment routingOfShipment;
 
-  private List<ContainerGroup> containerGroups;
-  
+    private List<ContainerGroup> containerGroups;
+
 }
 

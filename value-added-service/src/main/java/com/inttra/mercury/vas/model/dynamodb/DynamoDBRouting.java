@@ -5,10 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.converter.DateToEpochSecond;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.vas.dynamodb.CarrierResponseConverter;
-import com.inttra.mercury.vas.dynamodb.InttraValueAddedServiceResponseConverter;
-import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
-import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
-import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
+import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,8 +18,8 @@ import java.util.Date;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown=true)
-public class DynamoDBContractService implements DynamoHashKey<String> {
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class DynamoDBRouting implements DynamoHashKey<String> {
 
     @DynamoDBHashKey(attributeName = DynamoDBValueAddedService.PRIMARY_KEY_ATTRIBUTE)
     private String hashKey;
@@ -34,7 +31,7 @@ public class DynamoDBContractService implements DynamoHashKey<String> {
     private Object carrierResponse;
 
     @DynamoDBTypeConverted(converter = CarrierResponseConverter.class)
-    private PartyResponse inttraResponse;
+    private RoutingsResponse inttraResponse;
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = DynamoDBValueAddedService.BOOKING_NUMBER_INDEX)
     private String bookingNumber;

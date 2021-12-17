@@ -4,5 +4,5 @@ public enum Haulage {
     MerchantToMerchant,
     MerchantToCarrier,
     CarrierToMerchant,
-    CarrierToCarrier;
+    CarrierToCarrier
 }

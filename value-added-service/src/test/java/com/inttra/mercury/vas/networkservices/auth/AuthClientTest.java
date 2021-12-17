@@ -25,6 +25,7 @@ public class AuthClientTest {
     private Client client;
 
     private AuthClient authClient;
+
     @Before
     public void setup() {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
@@ -62,7 +63,8 @@ public class AuthClientTest {
         token.setClientId(ID);
         token.setAccessToken(ACCESS_TOKEN);
         new Expectations() {{
-            builder.get(Token.class); result = token;
+            builder.get(Token.class);
+            result = token;
         }};
         Token actualToken = authClient.getToken();
         assertEquals(token.getClientId(), actualToken.getClientId());
@@ -76,9 +78,12 @@ public class AuthClientTest {
         token.setClientId(ID);
         token.setAccessToken(ACCESS_TOKEN);
         new Expectations() {{
-            builder.get(Token.class); result = new WebApplicationException("mocked error");
-            builder.get(Token.class); result = new WebApplicationException("mocked error");
-            builder.get(Token.class); result = token;
+            builder.get(Token.class);
+            result = new WebApplicationException("mocked error");
+            builder.get(Token.class);
+            result = new WebApplicationException("mocked error");
+            builder.get(Token.class);
+            result = token;
         }};
         Token actualToken = authClient.getToken();
         assertEquals(token.getClientId(), actualToken.getClientId());
@@ -89,7 +94,8 @@ public class AuthClientTest {
     public void getTokenFailure(@Mocked WebTarget webTarget,
                                 @Mocked Invocation.Builder builder) {
         new Expectations() {{
-            builder.get(Token.class); result = new WebApplicationException("mocked error");
+            builder.get(Token.class);
+            result = new WebApplicationException("mocked error");
         }};
         try {
             Token actualToken = authClient.getToken();

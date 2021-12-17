@@ -3,7 +3,6 @@ package com.inttra.mercury.vas.mappers.hapaglloyd;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.mappers.InttraToCarrierRoutingRequestMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.ContainerDetails;
-import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.Haulage;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.ModeOfTransport;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingRequest;
@@ -21,69 +20,68 @@ import java.util.List;
 @Slf4j
 public class InttraToHapagLloydRoutingRequestMapper implements InttraToCarrierRoutingRequestMapper<HapagLlyodRoutingRequest> {
 
-        @Override
-        public HapagLlyodRoutingRequest mapRequest(RoutingsRequest inttraRoutingRequest, InttraPrincipal actor) {
+    @Override
+    public HapagLlyodRoutingRequest mapRequest(RoutingsRequest inttraRoutingRequest, InttraPrincipal actor) {
 
-                if (inttraRoutingRequest == null) {
-                        throw new WebApplicationException("Request cannot be null", Response.Status.BAD_REQUEST);
-                }
-                else {
-                        return HapagLlyodRoutingRequest.builder()
-                                        .origin(inttraRoutingRequest.getOrigin())
-                                        .destination(inttraRoutingRequest.getDestination())
-                                .earliestDeparture(inttraRoutingRequest.getEarliestDeparture())
-                                .latestArrival(inttraRoutingRequest.getLatestArrival())
-                                .timeRange(inttraRoutingRequest.getTimeRange())
-                               .isHazardous(inttraRoutingRequest.getIsHazardous())
-                                .isReefer(inttraRoutingRequest.getIsReefer())
-                                .isOutOfGauge(inttraRoutingRequest.getIsOutOfGauge())
-                                .onlyDirectRoutes(inttraRoutingRequest.getOnlyDirectRoutes())
-                                .contractPartyIdentificator(inttraRoutingRequest.getContractPartyIdentificator())
-                                .exportMot(mapModeOfTransport(inttraRoutingRequest.getExportMot()))
-                                .importMot(mapModeOfTransport(inttraRoutingRequest.getImportMot()))
-                                .exportHaulage(mapHaulage(inttraRoutingRequest.getExportHaulage()))
-                                .importHaulage(mapHaulage(inttraRoutingRequest.getImportHaulage()))
-                                .containerDetails(mapContainerDetails(inttraRoutingRequest.getContainerDetails()))
-                                .build();
-                }
+        if (inttraRoutingRequest == null) {
+            throw new WebApplicationException("Request cannot be null", Response.Status.BAD_REQUEST);
+        } else {
+            return HapagLlyodRoutingRequest.builder()
+                    .origin(inttraRoutingRequest.getOrigin())
+                    .destination(inttraRoutingRequest.getDestination())
+                    .earliestDeparture(inttraRoutingRequest.getEarliestDeparture())
+                    .latestArrival(inttraRoutingRequest.getLatestArrival())
+                    .timeRange(inttraRoutingRequest.getTimeRange())
+                    .isHazardous(inttraRoutingRequest.getIsHazardous())
+                    .isReefer(inttraRoutingRequest.getIsReefer())
+                    .isOutOfGauge(inttraRoutingRequest.getIsOutOfGauge())
+                    .onlyDirectRoutes(inttraRoutingRequest.getOnlyDirectRoutes())
+                    .contractPartyIdentificator(inttraRoutingRequest.getContractPartyIdentificator())
+                    .exportMot(mapModeOfTransport(inttraRoutingRequest.getExportMot()))
+                    .importMot(mapModeOfTransport(inttraRoutingRequest.getImportMot()))
+                    .exportHaulage(mapHaulage(inttraRoutingRequest.getExportHaulage()))
+                    .importHaulage(mapHaulage(inttraRoutingRequest.getImportHaulage()))
+                    .containerDetails(mapContainerDetails(inttraRoutingRequest.getContainerDetails()))
+                    .build();
+        }
+    }
+
+    //TODO Either remove the field from HapagLlyod Request Contract or start populating values
+    private ModeOfTransport mapModeOfTransport(TransportMode transportMode) {
+        ModeOfTransport modeOfTransport = null;
+        if (transportMode != null) {
+            log.info("HapagLlyod Export/Import Mode is not transformed");
+        }
+        return modeOfTransport;
+    }
+
+    private Haulage mapHaulage(MovementType movementType) {
+        Haulage haulage = null;
+        if (movementType != null) {
+            String moveType = movementType.toString();
+            if (moveType.contains("Door")) {
+                haulage = Haulage.DOOR;
+            } else if (moveType.contains("Port")) {
+                haulage = Haulage.CONTAINER_TERMINAL;
+            }
+        }
+        return haulage;
+    }
+
+    private List<ContainerDetails> mapContainerDetails(List<Container> containerList) {
+        List<ContainerDetails> containerDetails = null;
+        if (null != containerList && !containerList.isEmpty()) {
+            containerDetails = new ArrayList<>();
+            List<ContainerDetails> finalContainerDetails = containerDetails;
+            containerList.stream().forEach(container -> {
+                finalContainerDetails.add(ContainerDetails.builder()
+                        .containerIsoSizeType(container.getIsoCode())
+                        .equipmentAmount(container.getQuantity())
+                        .isShippersOwnedContainer(container.isShipperOwned())
+                        .build());
+            });
         }
 
-        //TODO Either remove the field from HapagLlyod Request Contract or start populating values
-        private ModeOfTransport mapModeOfTransport(TransportMode transportMode) {
-                ModeOfTransport  modeOfTransport = null;
-                if (transportMode != null) {
-                        log.info("HapagLlyod Export/Import Mode is not transformed");
-                }
-                return modeOfTransport;
-        }
-
-        private Haulage mapHaulage(MovementType movementType) {
-                Haulage  haulage = null;
-                if (movementType != null) {
-                        String moveType = movementType.toString();
-                        if (moveType.startsWith("Door")) {
-                                haulage = Haulage.DOOR;
-                        } else if (moveType.startsWith("Port")){
-                                haulage = Haulage.CONTAINER_TERMINAL;
-                        }
-                }
-                return haulage;
-        }
-
-        private List<ContainerDetails> mapContainerDetails(List<Container> containerList) {
-                List<ContainerDetails> containerDetails = null;
-                if (null != containerList && !containerList.isEmpty()) {
-                        containerDetails = new ArrayList<>();
-                        List<ContainerDetails> finalContainerDetails = containerDetails;
-                        containerList.stream().forEach(container -> {
-                                finalContainerDetails.add(ContainerDetails.builder()
-                                                .containerIsoSizeType(container.getIsoCode())
-                                                .equipmentAmount(container.getQuantity())
-                                                .isShippersOwnedContainer(container.isShipperOwned())
-                                        .build());
-                        });
- }
-
-                return containerDetails;
-        }
+        return containerDetails;
+    }
 }

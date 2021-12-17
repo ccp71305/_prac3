@@ -15,6 +15,7 @@ public class ValueAddedServiceConfig extends ApplicationConfiguration {
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableConfig;
 
     private String valueAddedServiceEnabled;
+
     public Boolean isValueAddedServiceEnabled() {
         return Boolean.parseBoolean(valueAddedServiceEnabled);
     }

@@ -11,6 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-public class CargoPricedVas extends PricedVas{
+public class CargoPricedVas extends PricedVas {
     private String equipmentSizeType;
 }

@@ -46,6 +46,7 @@ public class AuthClient {
 
     /**
      * Return current token or create a new one if expired or null
+     *
      * @return Current or new auth token
      */
     public Token getToken() {
@@ -58,7 +59,7 @@ public class AuthClient {
 
     private synchronized void newToken() {
         WebTarget target = client.target(definition.getUri());
-        for (int i = 0 ; i < RETRY_LIMIT; i++) {
+        for (int i = 0; i < RETRY_LIMIT; i++) {
             try {
                 token = target.request()
                         .header(GRANT_TYPE, CLIENT_CREDENTIALS)

@@ -7,7 +7,8 @@ import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalContractPartyClient;
 import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
-import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
+import com.inttra.mercury.vas.dynamodb.ContractDao;
+import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraPartyResponseMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
@@ -23,7 +24,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
@@ -32,24 +32,25 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
 
     private static final String SERVICE_KEY_NAME = "hapaglloydContract";
     private static final String TOKEN_TYPE_BEARER = "Bearer ";
-    private static final String X_GLOBAL_TRANSACTION_ID = "X-Global-Transaction-ID";
 
     private final ExternalClient client;
     private final HapaglloydAuthClient authClient;
-    private final ValueAddedServiceDao valueAddedServiceDao;
+    private final ContractDao contractDao;
     private final InttraContractPartyRequestValidatorHapagLloyd hapagLloydValidator;
+    private final HapagLloydToInttraPartyResponseMapper mapper;
     private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, Object> requestHeaders;
 
     @Inject
     public HapagLloydContractClient(ExternalClient client, HapaglloydAuthClient authClient,
-                                    ValueAddedServiceDao valueAddedServiceDao,
+                                    ContractDao contractDao,
                                     InttraContractPartyRequestValidatorHapagLloyd hapagLloydValidator,
-                                    @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition) {
+                                    HapagLloydToInttraPartyResponseMapper mapper, @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition) {
         this.client = client;
         this.authClient = authClient;
-        this.valueAddedServiceDao = valueAddedServiceDao;
+        this.contractDao = contractDao;
         this.hapagLloydValidator = hapagLloydValidator;
+        this.mapper = mapper;
         this.serviceDefinition = serviceDefinition;
         this.requestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
         serviceDefinition.getHeaders().forEach((key, value) -> log.debug(key + ":" + value));
@@ -64,12 +65,11 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
             Response response = sendRequest(contractOrTariffNumber);
 
             if (response != null && Response.Status.OK.getStatusCode() == response.getStatus()) {
-                HapagLlyodContractPartyResponse partyResponse = response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {
-                });
-                partyResponse.setContractOrTariffNumber(contractOrTariffNumber);
-                partyResponse.setCarrierUniqueResponseId(String.valueOf(response.getHeaders().getFirst(X_GLOBAL_TRANSACTION_ID)));
-                partyResponse.setId(UUID.randomUUID().toString());
-                //valueAddedServiceDao.save(actor, scacCode, partyResponse, partyResponse);
+
+                PartyResponse partyResponse =
+                        mapper.mapResponse(response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {
+                        }), response, contractOrTariffNumber);
+                contractDao.save(actor, scacCode, null, partyResponse);
                 return Optional.of(partyResponse);
             } else {
                 if (null != response) {
@@ -91,7 +91,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
     }
 
     private PartyResponse populateErrorResponse(Response response) {
-        PartyResponse partyResponse = HapagLlyodContractPartyResponse.builder().build();
+        PartyResponse partyResponse = PartyResponse.builder().build();
         ErrorResponse errorResponse;
         try {
             errorResponse = response.readEntity(new GenericType<ErrorResponse>() {

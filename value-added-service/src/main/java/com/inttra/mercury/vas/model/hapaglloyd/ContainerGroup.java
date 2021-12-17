@@ -16,16 +16,16 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @ApiModel(description = "A container group represents a number of containers. They must be of the same container type and cargo type. A container group can be either dangerous goods or not.")
 public class ContainerGroup {
-  private Integer containerGroupId;
+    private Integer containerGroupId;
 
-  private Integer numberOfContainers;
+    private Integer numberOfContainers;
 
-  private String containerIsoSizeType = "L5G1";
+    private String containerIsoSizeType = "L5G1";
 
-  private Boolean dangerousGoods = false;
+    private Boolean dangerousGoods = false;
 
-  private CargoType cargoType;
+    private CargoType cargoType;
 
-  private Boolean shippersOwned = false;
+    private Boolean shippersOwned = false;
 }
 

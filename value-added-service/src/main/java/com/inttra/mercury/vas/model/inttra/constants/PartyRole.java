@@ -8,5 +8,5 @@ public enum PartyRole {
     Shipper,
     MainNotifyParty,
     FirstAdditionalNotifyParty,
-    SecondAdditionalNotifyParty;
+    SecondAdditionalNotifyParty
 }

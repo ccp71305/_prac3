@@ -97,7 +97,7 @@ public class ValueAddedServiceClientServiceTest {
 
     @Test
     public void testClientWithScacListEmptyRequestedScacCode(@Mocked CmaValueAddedServiceClient cmaClient,
-                                                            @Mocked InttraPrincipal actor) {
+                                                             @Mocked InttraPrincipal actor) {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest("");

@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- *  This represents response to routing request sent by a carrier
+ * This represents response to routing request sent by a carrier
  */
 @Data
 @Builder
@@ -18,8 +18,8 @@ import java.util.List;
 @ApiModel(description = "This represents response to routing request sent by a carrier")
 public class RoutingsResponse {
 
+    List<RoutingsDetails> routings;
     private String id;
     private String carrierUniqueResponseId;
-    List<RoutingsDetails> routings;
     private ErrorResponse error;
 }

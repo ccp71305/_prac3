@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- *  Standard error reporting model for HAPAG-LLYOD request
+ * Standard error reporting model for HAPAG-LLYOD request
  */
 @Data
 @Builder

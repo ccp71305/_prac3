@@ -25,10 +25,10 @@ public class ValueAddedServiceRequest {
     private Haulage haulage;
     private List<Container> containers;
 
-    @JsonFormat(pattern="yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private String departureDate;
 
-    @JsonFormat(pattern="yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private String latestDeliveryDate;
 
     private String contractOrTariffNumber;

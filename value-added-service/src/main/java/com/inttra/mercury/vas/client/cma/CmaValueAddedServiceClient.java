@@ -71,7 +71,8 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
      * - Submits request to Carrier's API
      * - Maps Carrier Value Added Service response to INTTRA Value Added Service Response
      * - Persists Carrier and Inttra Response to DynamoDB
-     *  @param inttraValueAddedServiceRequest - INTTRA Value Added Service Request
+     *
+     * @param inttraValueAddedServiceRequest - INTTRA Value Added Service Request
      * @return - INTTRA Value Added Service Response
      */
     @Override

@@ -6,7 +6,6 @@ import com.inttra.mercury.dynamo.converter.DateToEpochSecond;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.vas.dynamodb.CarrierResponseConverter;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
-import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,8 +18,8 @@ import java.util.Date;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown=true)
-public class DynamoDBRoutingService  implements DynamoHashKey<String> {
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class DynamoDBContract implements DynamoHashKey<String> {
 
     @DynamoDBHashKey(attributeName = DynamoDBValueAddedService.PRIMARY_KEY_ATTRIBUTE)
     private String hashKey;
@@ -32,7 +31,7 @@ public class DynamoDBRoutingService  implements DynamoHashKey<String> {
     private Object carrierResponse;
 
     @DynamoDBTypeConverted(converter = CarrierResponseConverter.class)
-    private RoutingsResponse inttraResponse;
+    private PartyResponse inttraResponse;
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = DynamoDBValueAddedService.BOOKING_NUMBER_INDEX)
     private String bookingNumber;

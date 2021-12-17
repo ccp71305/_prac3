@@ -6,7 +6,7 @@ import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import javax.ws.rs.WebApplicationException;
 
 /**
- *  Validates INTTRA Routing Request to Carriers
+ * Validates INTTRA Routing Request to Carriers
  */
 public interface InttraRoutingRequestValidation {
 

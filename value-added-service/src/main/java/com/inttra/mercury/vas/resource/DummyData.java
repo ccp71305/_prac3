@@ -1,7 +1,7 @@
 package com.inttra.mercury.vas.resource;
 
 public class DummyData {
-    public static  final String ROUTINGS = "{\n" +
+    public static final String ROUTINGS = "{\n" +
             "  \"id\": \"2176e4a2-0b68-47bf-a448-eb792e189cf9\",\n" +
             "  \"carrierUniqueResponseId\": \"e8a4d8ef61b0953362087272\",\n" +
             "  \"routings\": [\n" +

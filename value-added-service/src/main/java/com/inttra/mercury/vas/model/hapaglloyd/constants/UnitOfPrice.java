@@ -5,14 +5,10 @@ public enum UnitOfPrice {
 
     SHIPMENT("Shipment");
 
-    private String value;
+    private final String value;
 
     UnitOfPrice(String value) {
         this.value = value;
-    }
-
-    public String getValue() {
-        return value;
     }
 
     public static UnitOfPrice fromValue(String text) {
@@ -22,6 +18,10 @@ public enum UnitOfPrice {
             }
         }
         return null;
+    }
+
+    public String getValue() {
+        return value;
     }
 }
 

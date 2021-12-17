@@ -1,0 +1,43 @@
+package com.inttra.mercury.vas.mappers.hapaglloyd;
+
+import com.inttra.mercury.vas.model.hapaglloyd.contractparty.ContractPartyIdentificator;
+import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
+import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
+import org.junit.Assert;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
+import java.util.Collections;
+
+public class HapagLloydToInttraPartyResponseMapperTest {
+
+    @Test
+    public void testMapper() {
+        HapagLloydToInttraPartyResponseMapper mapper = new HapagLloydToInttraPartyResponseMapper();
+        ContractPartyIdentificator identificator =
+                ContractPartyIdentificator.builder().name("ABCDEF").supplement("123").build();
+        HapagLlyodContractPartyResponse hapagLlyodContractPartyResponse =
+                HapagLlyodContractPartyResponse.builder().
+                        contractPartyIdentificator(identificator).
+                        contractPartyShortName("HAPAG123").
+                        validityOfContract("2021-12-17")
+                        .build();
+
+        Response response = Mockito.mock(Response.class);
+        MultivaluedMap<String, Object> responseHeaders = new MultivaluedHashMap<>();
+        responseHeaders.put("X-Global-Transaction-ID", Collections.singletonList("88888"));
+        Mockito.when(response.getHeaders()).thenReturn(responseHeaders);
+
+        PartyResponse partyResponse = mapper.mapResponse(hapagLlyodContractPartyResponse, response, "123");
+        Assert.assertEquals(identificator.getContractPartyIdentificatorString(), partyResponse.getContractPartyIdentificator());
+        Assert.assertEquals(hapagLlyodContractPartyResponse.getContractPartyShortName(), partyResponse.getContractPartyShortName());
+        Assert.assertEquals(hapagLlyodContractPartyResponse.getValidityOfContract(), partyResponse.getValidityOfContract());
+        Assert.assertEquals("88888", partyResponse.getCarrierUniqueResponseId());
+        Assert.assertNotNull(partyResponse.getId());
+
+    }
+
+}

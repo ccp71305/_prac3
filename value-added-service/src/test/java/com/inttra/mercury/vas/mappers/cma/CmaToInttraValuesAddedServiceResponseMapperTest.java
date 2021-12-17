@@ -24,9 +24,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import static com.inttra.mercury.vas.TestUtil.createContainerType;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.*;
 
 public class CmaToInttraValuesAddedServiceResponseMapperTest {
     private final static String CMA_RESPONSE = "{\n" +
@@ -348,7 +346,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
     @Test
     public void mapResponseValid() throws IOException {
         CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_RESPONSE, CmaValueAddedServiceResponse.class);
-        String containerCode  =  cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
+        String containerCode = cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
         ContainerType containerType = createContainerType(containerCode);
         new Expectations() {{
             containerTypeClient.getContainerType(anyString);
@@ -377,7 +375,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
 
         ValueAddedServiceOffer inttraPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
-                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00" ))
+                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00"))
                 .findFirst()
                 .orElse(null);
 
@@ -401,7 +399,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
 
         ValueAddedServiceOffer inttraContainerPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
-                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01" ))
+                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01"))
                 .findFirst()
                 .orElse(null);
         assertNotNull(inttraContainerPricedOffer);
@@ -427,7 +425,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
     @Test
     public void mapResponseInvalidContainerType() throws IOException {
         CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_RESPONSE, CmaValueAddedServiceResponse.class);
-        String containerCode  =  cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
+        String containerCode = cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
         new Expectations() {{
             containerTypeClient.getContainerType(anyString);
             result = null;
@@ -438,7 +436,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
 
         ValueAddedServiceOffer inttraPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
-                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00" ))
+                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00"))
                 .findFirst()
                 .orElse(null);
 
@@ -446,7 +444,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
 
         ValueAddedServiceOffer inttraContainerPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
-                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01" ))
+                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01"))
                 .findFirst()
                 .orElse(null);
         assertNull(inttraContainerPricedOffer);
@@ -455,7 +453,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
     @Test
     public void mapResponseTwoProducts() throws IOException {
         CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_RESPONSE_WITH_TWO_PRODUCTS, CmaValueAddedServiceResponse.class);
-        String containerCode  =  cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
+        String containerCode = cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
         ContainerType containerType = createContainerType(containerCode);
         new Expectations() {{
             containerTypeClient.getContainerType(anyString);
@@ -469,7 +467,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
     @Test
     public void testResponseSortOrder() throws IOException {
         CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_SORT_RESPONSE, CmaValueAddedServiceResponse.class);
-        String containerCode  =  cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
+        String containerCode = cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
         ContainerType containerType = createContainerType(containerCode);
         new Expectations() {{
             containerTypeClient.getContainerType(anyString);

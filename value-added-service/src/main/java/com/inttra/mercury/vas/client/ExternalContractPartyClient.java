@@ -13,9 +13,10 @@ public interface ExternalContractPartyClient {
 
     /**
      * Process INTTRA's Contract Party Request submitted by INTTRA user
-     * @param scac Carrier Scac for the booking
+     *
+     * @param scac                   Carrier Scac for the booking
      * @param contractOrTariffNumber contract or tariff number from the booking
-     * @param actor INTTRA entity submitting request
+     * @param actor                  INTTRA entity submitting request
      * @return INTTRA's Contract Party Response
      */
     Optional<PartyResponse> processContractPartyRequest(String scac, String contractOrTariffNumber, InttraPrincipal actor);

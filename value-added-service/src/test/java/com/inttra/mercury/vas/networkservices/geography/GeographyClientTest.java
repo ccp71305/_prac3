@@ -38,7 +38,8 @@ public class GeographyClientTest {
     public void getLocationByUncode() {
         Geography geography = createGeography("code");
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = Arrays.asList(geography);
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = Arrays.asList(geography);
         }};
         Geography actualGeography = geographyClient.getLocationByUncode("code");
         assertEquals(geography, actualGeography);
@@ -47,7 +48,8 @@ public class GeographyClientTest {
     @Test
     public void getLocationByUncodeNotFound() {
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = null;
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = null;
         }};
         Geography actualGeography = geographyClient.getLocationByUncode("code");
         assertNull(actualGeography);

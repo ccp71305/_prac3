@@ -74,7 +74,8 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
      * - Submits request to Carrier's API
      * - Maps Carrier Value Added Service response to INTTRA Value Added Service Response
      * - Persists Carrier and Inttra Response to DynamoDB
-     *  @param inttraValueAddedServiceRequest - INTTRA Value Added Service Request
+     *
+     * @param inttraValueAddedServiceRequest - INTTRA Value Added Service Request
      * @return - INTTRA Value Added Service Response
      */
     @Override
@@ -85,7 +86,8 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
             HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
 
             Response response = sendRequest(hapagLloydValueAddedServiceRequest);
-            List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse = response.readEntity(new GenericType<List<HapagLloydValueAddedService>>() {});
+            List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse = response.readEntity(new GenericType<List<HapagLloydValueAddedService>>() {
+            });
             ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, "");
             inttraValueAddedServiceResponse.setCarrierUniqueResponseId(String.valueOf(response.getHeaders().getFirst(X_GLOBAL_TRANSACTION_ID)));
             responseMapper.mapTotals(inttraValueAddedServiceRequest, inttraValueAddedServiceResponse);
@@ -99,7 +101,7 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
     }
 
     private Response sendRequest(HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) {
-       return client.makeApiCall(serviceDefinition.getMethod(),
+        return client.makeApiCall(serviceDefinition.getMethod(),
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 getHeaders(),

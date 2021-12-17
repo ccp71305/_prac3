@@ -27,6 +27,7 @@ public class CmaAuthClient {
     private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, String> authRequestFormData;
     private AuthResponse authResponse;
+
     @Inject
     public CmaAuthClient(@Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition,
                          ExternalClient client) {
@@ -39,7 +40,7 @@ public class CmaAuthClient {
     }
 
     public String getToken() {
-        if (authResponse == null || LocalDateTime.now().isAfter(authResponse.getExpireTimestamp()) ) {
+        if (authResponse == null || LocalDateTime.now().isAfter(authResponse.getExpireTimestamp())) {
             authResponse = sendRequest();
         }
         return authResponse.getAccess_token();
@@ -57,8 +58,8 @@ public class CmaAuthClient {
             throw new WebApplicationException("Could not retrieve CMA Auth token", Response.Status.FORBIDDEN);
         }
         LocalDateTime timeAfterRequest = LocalDateTime.now();
-        int elapsedTimeInSeconds = (int)Duration.between(timeBeforeRequest, timeAfterRequest).toSeconds();
-        int expireInSeconds = (response.getExpires_in()==null ? CMA_AUTH_TOKEN_TTL_IN_SECS : response.getExpires_in()) - elapsedTimeInSeconds - 5;
+        int elapsedTimeInSeconds = (int) Duration.between(timeBeforeRequest, timeAfterRequest).toSeconds();
+        int expireInSeconds = (response.getExpires_in() == null ? CMA_AUTH_TOKEN_TTL_IN_SECS : response.getExpires_in()) - elapsedTimeInSeconds - 5;
         response.setExpireTimestamp(LocalDateTime.now().plusSeconds(expireInSeconds));
         return response;
     }

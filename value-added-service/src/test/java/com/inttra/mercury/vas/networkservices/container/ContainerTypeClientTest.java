@@ -36,7 +36,8 @@ public class ContainerTypeClientTest {
         String isoCode = "iso";
         ContainerType containerType = createContainerType(isoCode);
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = Arrays.asList(containerType);
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = Arrays.asList(containerType);
         }};
         ContainerType actualContainerType = containerTypeClient.getContainerType(isoCode);
         assertEquals(containerType, actualContainerType);
@@ -46,7 +47,8 @@ public class ContainerTypeClientTest {
     public void getContainerTypeNotFound() {
         String isoCode = "iso";
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = null;
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = null;
         }};
         ContainerType actualContainerType = containerTypeClient.getContainerType(isoCode);
         assertNull(actualContainerType);
@@ -68,7 +70,8 @@ public class ContainerTypeClientTest {
     public void getContainerTypeWithNetworkFail() {
         String isoCode = "iso";
         new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = new WebApplicationException("mock error");
+            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
+            result = new WebApplicationException("mock error");
         }};
         ContainerType actualContainerType = containerTypeClient.getContainerType(isoCode);
     }

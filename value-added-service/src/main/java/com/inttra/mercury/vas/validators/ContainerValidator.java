@@ -21,7 +21,7 @@ public class ContainerValidator {
         this.containerTypeClient = containerTypeClient;
     }
 
-    public void validateContainers(List<Container> containers, List<String> errorMessages){
+    public void validateContainers(List<Container> containers, List<String> errorMessages) {
         if (containers == null || containers.size() == 0) {
             errorMessages.add(CONTAINER_IS_REQUIRED);
         } else {
@@ -36,7 +36,7 @@ public class ContainerValidator {
         validateContainerQuantity(container.getQuantity(), errorMessages);
     }
 
-    private void  validateContainerType(String isoCode, List<String> errorMessages) {
+    private void validateContainerType(String isoCode, List<String> errorMessages) {
         if (StringUtils.isBlank(isoCode) || containerTypeClient.getContainerType(isoCode) == null) {
             errorMessages.add(String.format(CONTAINER_TYPE_IS_INVALID_OR_MISSING, isoCode));
         }

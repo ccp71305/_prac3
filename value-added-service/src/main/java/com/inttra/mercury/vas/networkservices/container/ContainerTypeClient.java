@@ -22,7 +22,8 @@ import java.util.Optional;
 @Slf4j
 public class ContainerTypeClient {
     private static final String CONTAINER_TYPE_SERVICE_NAME = "containertype";
-    private static final GenericType<List<ContainerType>> CONTAINER_LIST_TYPE_LIST_TYPE = new GenericType<List<ContainerType>>() {};
+    private static final GenericType<List<ContainerType>> CONTAINER_LIST_TYPE_LIST_TYPE = new GenericType<List<ContainerType>>() {
+    };
 
     private final ServiceDefinition containerTypeServiceDefinition;
     private final NetworkClient networkClient;
@@ -38,12 +39,13 @@ public class ContainerTypeClient {
 
     /**
      * Get container type by type code
+     *
      * @param typeCode Container type code
      * @return ContainerType INTTRA Container Type if found, null if not found
      */
-    public ContainerType getContainerType(String typeCode){
+    public ContainerType getContainerType(String typeCode) {
         if (Strings.isNullOrEmpty(typeCode)) {
-            return  null;
+            return null;
         }
         return cacheByContainerType.getValue(typeCode).orElse(null);
     }
@@ -52,12 +54,12 @@ public class ContainerTypeClient {
      * Cache Container Type by Type
      */
     private CacheLoader<String, Optional<ContainerType>> createCacheByContainerType() {
-        return new CacheLoader<String,  Optional<ContainerType>>() {
+        return new CacheLoader<String, Optional<ContainerType>>() {
             @Override
             @ParametersAreNonnullByDefault
             public Optional<ContainerType> load(final String containerType) throws Exception {
                 final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-                params.add("typeCode",containerType);
+                params.add("typeCode", containerType);
                 List<ContainerType> containerTypeList = networkClient.get(
                         containerTypeServiceDefinition.getUri(),
                         params,

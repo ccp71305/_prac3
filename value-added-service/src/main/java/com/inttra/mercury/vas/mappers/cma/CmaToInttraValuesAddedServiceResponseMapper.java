@@ -40,9 +40,9 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
             Comparator.comparing(ValueAddedServiceProduct::getName);
     Comparator<ValueAddedServiceProduct> valueAddedServiceProductSort =
             valueAddedServiceProductFeatureSort
-            .thenComparing(valueAddedServiceProductNameSort)
-            .thenComparing(valueAddedServiceProductBestSellerSort)
-            .thenComparing(valueAddedServiceProductNameSort);
+                    .thenComparing(valueAddedServiceProductNameSort)
+                    .thenComparing(valueAddedServiceProductBestSellerSort)
+                    .thenComparing(valueAddedServiceProductNameSort);
 
     Comparator<ValueAddedServiceOffer> vasOfferRateTypeSort =
             Comparator.comparing(ValueAddedServiceOffer::getRateType, Comparator.comparing(Enum::name));
@@ -52,8 +52,8 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
             Comparator.comparing(ValueAddedServiceOffer::getVariantName);
     Comparator<ValueAddedServiceOffer> valueAddedServiceOfferSort =
             vasOfferRateTypeSort
-            .thenComparing(vasOfferRateSort)
-            .thenComparing(vasOfferVariantNameSort);
+                    .thenComparing(vasOfferRateSort)
+                    .thenComparing(vasOfferVariantNameSort);
 
     @Inject
     public CmaToInttraValuesAddedServiceResponseMapper(ContainerTypeClient containerTypeClient,
@@ -64,8 +64,9 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
 
     /**
      * Maps CMA's VAS response to an INTTRA VAS Response
-     * @param scacCode SCAC code from original request
-     * @param locale Locale from original request
+     *
+     * @param scacCode                         SCAC code from original request
+     * @param locale                           Locale from original request
      * @param carrierValueAddedServiceResponse Response from CMA's VAS API
      * @return INTTRA's VAS Response
      */
@@ -174,7 +175,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
             log.warn("Could not find a valid subscription mode from CMA value {}", cmaSubscriptionNMode);
             return null;
         }
-        switch(subscriptionMode) {
+        switch (subscriptionMode) {
             case cargoline:
                 return RateLevel.ContainerLine;
             case unitspercargoline:

@@ -5,14 +5,10 @@ public enum Scope {
 
     SHIPMENT("Shipment");
 
-    private String value;
+    private final String value;
 
     Scope(String value) {
         this.value = value;
-    }
-
-    public String getValue() {
-        return value;
     }
 
     public static Scope fromValue(String text) {
@@ -22,5 +18,9 @@ public enum Scope {
             }
         }
         return null;
+    }
+
+    public String getValue() {
+        return value;
     }
 }

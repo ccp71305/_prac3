@@ -53,7 +53,7 @@ public class CmaAuthClientTest {
                     definition.getRetries(),
                     null,
                     null,
-                    (Function)any);
+                    (Function) any);
             result = authResponse;
         }};
 
@@ -73,7 +73,7 @@ public class CmaAuthClientTest {
                     definition.getRetries(),
                     null,
                     null,
-                    (Function)any);
+                    (Function) any);
             result = new WebApplicationException(error);
         }};
 
@@ -97,7 +97,7 @@ public class CmaAuthClientTest {
                     definition.getRetries(),
                     null,
                     null,
-                    (Function)any);
+                    (Function) any);
             result = null;
         }};
 
@@ -123,7 +123,7 @@ public class CmaAuthClientTest {
                     definition.getRetries(),
                     null,
                     null,
-                    (Function)any);
+                    (Function) any);
             result = authResponse;
         }};
 

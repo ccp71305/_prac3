@@ -3,21 +3,22 @@ package com.inttra.mercury.vas.validators;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
  * Validates INTTRA Routing Request to HapagLloyd
  */
 @Singleton
-public class InttraRoutingRequestValidatorHapagLloyd implements  InttraRoutingRequestValidation {
+public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingRequestValidation {
 
     public static final String ORIGIN = "Origin";
     public static final String DESTINATION = "Destination";
@@ -36,9 +37,9 @@ public class InttraRoutingRequestValidatorHapagLloyd implements  InttraRoutingRe
     public static final String REEFER_INFORMATION_IS_REQUIRED = "Reefer information is Required";
 
 
-    private ContainerValidator containerValidator;
-    private LocationValidator locationValidator;
-    private DateValidator dateValidator;
+    private final ContainerValidator containerValidator;
+    private final LocationValidator locationValidator;
+    private final DateValidator dateValidator;
 
     @Inject
     public InttraRoutingRequestValidatorHapagLloyd(ContainerValidator containerValidator,
@@ -58,18 +59,17 @@ public class InttraRoutingRequestValidatorHapagLloyd implements  InttraRoutingRe
             if (errorMessage.length() > 0) {
                 throw new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
             }
-        }
-        else {
+        } else {
             throw new WebApplicationException("Invalid Routing Request, request cannot be null");
         }
     }
 
-     void validateRoutingsRequest(RoutingsRequest request, List<String> validationErrors) {
+    void validateRoutingsRequest(RoutingsRequest request, List<String> validationErrors) {
 
         validateScacCode(request.getScacCode(), validationErrors);
-        locationValidator.validateLocation(request.getOrigin(),ORIGIN, validationErrors);
-        locationValidator.validateLocation(request.getDestination(),DESTINATION, validationErrors);
-        dateValidator.validateDate(request.getEarliestDeparture(),EARLIEST_DEPARTURE, validationErrors);
+        locationValidator.validateLocation(request.getOrigin(), ORIGIN, validationErrors);
+        locationValidator.validateLocation(request.getDestination(), DESTINATION, validationErrors);
+        dateValidator.validateDate(request.getEarliestDeparture(), EARLIEST_DEPARTURE, validationErrors);
         dateValidator.validateDate(request.getLatestArrival(), LATEST_ARRIVAL, validationErrors);
         validateTimeRange(request.getTimeRange(), validationErrors);
         validateHaulage(request.getExportHaulage(), EXPORT_HAULAGE, validationErrors);
@@ -81,9 +81,9 @@ public class InttraRoutingRequestValidatorHapagLloyd implements  InttraRoutingRe
         containerValidator.validateContainers(request.getContainerDetails(), validationErrors);
     }
 
-    private void validateHaulage(MovementType haulage, String fieldName, List<String> validationErrors){
+    private void validateHaulage(MovementType haulage, String fieldName, List<String> validationErrors) {
         if (haulage == null) {
-            validationErrors.add(fieldName +" is Required");
+            validationErrors.add(fieldName + " is Required");
         }
     }
 

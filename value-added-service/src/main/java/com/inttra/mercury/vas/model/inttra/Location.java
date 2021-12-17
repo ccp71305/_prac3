@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- *  This represents Location with location name, code and type
+ * This represents Location with location name, code and type
  */
 @Data
 @Builder

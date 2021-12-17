@@ -6,5 +6,5 @@ import io.swagger.annotations.ApiModel;
 public enum VesselSpaceAvailabilityStatus {
     AVAILABLE,
     NOT_AVAILABLE,
-    MAYBE_AVAILABLE;
+    MAYBE_AVAILABLE
 }

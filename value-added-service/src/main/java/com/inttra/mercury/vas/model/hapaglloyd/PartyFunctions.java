@@ -15,18 +15,18 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @ApiModel(description = "Unique INTTRA party function identifiers.")
 public class PartyFunctions {
-  private Integer shipper;
+    private Integer shipper;
 
-  private Integer forwarder;
+    private Integer forwarder;
 
-  private Integer consignee;
+    private Integer consignee;
 
-  private Integer contractParty;
+    private Integer contractParty;
 
-  private Integer notifyParty;
+    private Integer notifyParty;
 
-  private Integer additionalNotifyParty1;
+    private Integer additionalNotifyParty1;
 
-  private Integer additionalNotifyParty2;
+    private Integer additionalNotifyParty2;
 }
 

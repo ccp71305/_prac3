@@ -15,7 +15,7 @@ public enum TransportMode {
     Other("Other"),
     NotSpecified("Not Specified");
 
-    private String description;
+    private final String description;
 
     TransportMode(String description) {
         this.description = description;

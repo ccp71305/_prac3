@@ -17,8 +17,9 @@ public interface ExternalValueAddedServiceClient {
 
     /**
      * Process INTTRA's VAS request submitted by INTTRA user
+     *
      * @param inttraValueAddedServiceRequest INTTRA VAS Request
-     * @param actor INTTRA entity submitting request
+     * @param actor                          INTTRA entity submitting request
      * @return INTTRA's VAS response
      */
     ValueAddedServiceResponse process(ValueAddedServiceRequest inttraValueAddedServiceRequest, InttraPrincipal actor);

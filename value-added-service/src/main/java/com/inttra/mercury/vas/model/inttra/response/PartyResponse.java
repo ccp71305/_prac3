@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- *  A Party response represents a party information of the company that is associated with the commercial reference of a Quotation/Contract from Carrier
+ * A Party response represents a party information of the company that is associated with the commercial reference of a Quotation/Contract from Carrier
  */
 @Data
 @Builder

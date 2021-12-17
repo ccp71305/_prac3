@@ -46,11 +46,12 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
     /**
      * Ensure each field passes the defined validations
      * Validates all fields. Exception will include all failed validations
+     *
      * @param inttraValueAddedServiceRequest INTTRA's Value Added Service Request
-     * @param actor INTTRA entity submitting request
+     * @param actor                          INTTRA entity submitting request
      * @throws WebApplicationException When any validation fails
      */
-    public void validate(ValueAddedServiceRequest inttraValueAddedServiceRequest, InttraPrincipal actor)  throws WebApplicationException {
+    public void validate(ValueAddedServiceRequest inttraValueAddedServiceRequest, InttraPrincipal actor) throws WebApplicationException {
         if (inttraValueAddedServiceRequest == null) {
             throw new WebApplicationException("INTTRA VAS Request cannot be null", Response.Status.BAD_REQUEST);
         }
@@ -142,7 +143,7 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
     private List<String> validateAndSetContainers(ValueAddedServiceRequest valueAddedServiceRequest) {
         List<Container> inttraRequestVasContainers = removeNullContainers(valueAddedServiceRequest.getContainers());
         valueAddedServiceRequest.setContainers(inttraRequestVasContainers);
-        if ( inttraRequestVasContainers == null || inttraRequestVasContainers.isEmpty()) {
+        if (inttraRequestVasContainers == null || inttraRequestVasContainers.isEmpty()) {
             return List.of("At least one container is required");
         }
         List<String> containerErrorMessages = new ArrayList<>();
@@ -166,14 +167,14 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
 
     private String createContainerErrorMessage(int index, String containerErrorMessage) {
         return (containerErrorMessage != null)
-                ? String.format("Container %d: %s", index+1, containerErrorMessage)
+                ? String.format("Container %d: %s", index + 1, containerErrorMessage)
                 : null;
     }
 
     private String validateContainerType(Container vasRequestedContainer) {
         return (containerTypeClient.getContainerType(vasRequestedContainer.getIsoCode()) == null)
-        ? String.format("Container Type '%s' is invalid or missing", vasRequestedContainer.getIsoCode())
-        : null;
+                ? String.format("Container Type '%s' is invalid or missing", vasRequestedContainer.getIsoCode())
+                : null;
     }
 
     private String validateContainerQuantity(Container vasRequestedContainer) {
@@ -181,7 +182,7 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
         if (qty == null) {
             return "A quantity is required";
         } else if (qty <= 0) {
-            return String.format("Has invalid quantity '%s'", qty.toString());
+            return String.format("Has invalid quantity '%s'", qty);
         }
         return null;
     }
@@ -190,7 +191,7 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
         return (hsCodeClient.getHSCode(vasRequestedContainer.getHsCode()) == null)
                 ? String.format("HS Code '%s' is invalid or missing", vasRequestedContainer.getHsCode())
                 : null;
-   }
+    }
 
     private String validateContainerTotalNetWeight(Container vasRequestedContainer) {
         return (vasRequestedContainer.getTotalNetWeight() == null
