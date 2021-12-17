@@ -165,6 +165,8 @@ public class TxTrackingService {
     }
 
     public GetWorkflowsResult performModuleSearch(ModuleType moduleType, MultivaluedMap<String, String> queryParameters) {
-        return moduleSearchMap.get(moduleType).getSearchResults(queryParameters);
+        return (moduleSearchMap.containsKey(moduleType))
+                ? moduleSearchMap.get(moduleType).getSearchResults(queryParameters)
+                : new GetWorkflowsResult();
     }
 }
