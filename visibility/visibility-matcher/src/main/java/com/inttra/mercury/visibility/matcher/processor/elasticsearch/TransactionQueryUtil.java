@@ -10,7 +10,7 @@ import io.searchbox.core.MultiSearch;
 import io.searchbox.core.Search;
 import io.searchbox.params.Parameters;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.logging.log4j.util.Strings;
+import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.MatchPhraseQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
@@ -31,42 +31,28 @@ public class TransactionQueryUtil {
     public static final String BILL_OF_LADING_REF_PARAMETER = "<<blReferenceList>>";
     public static final int RESULT_SIZE = 10000;
     public static final String SCROLL_TIMEOUT = "1m";
-    private final Set<String> allSourceFields;
-    private final Map<String, IndexAttributes> indexAttributesMap;
+    // Elasticsearch Attributes Per Index
+    public static final Map<String, IndexAttributes> indexAttributesMap = Map.of(
+            ElasticsearchTypeName.bl.name(), IndexAttributes.getBillOfLadingAttributes(),
+            ElasticsearchTypeName.si.name(), IndexAttributes.getShippingInstructionsAttributes(),
+            ElasticsearchTypeName.Booking.name(), IndexAttributes.getBookingAttributes()
+    );
+    // Merged set of source fields from all Elasticsearch indices
+    public static final Set<String> allSourceFields = indexAttributesMap
+            .values()
+            .stream()
+            .flatMap(attributes -> attributes.getAttributeNames().stream())
+            .collect(Collectors.toSet());
+
     private final String allReferenceCombinedTemplateQuery;
     private final String carrierNumberOnlyCombinedTemplateQuery;
     private final String blNumberOnlyCombinedTemplateQuery;
 
     @Inject
     public TransactionQueryUtil() {
-        this.indexAttributesMap = createIndexAttributes();
-        this.allSourceFields = collectAllSourceFields();
         this.allReferenceCombinedTemplateQuery = buildCombinedQueryTemplate(null);
         this.carrierNumberOnlyCombinedTemplateQuery = buildCombinedQueryTemplate(ReferenceType.CarrierBookingReference);
         this.blNumberOnlyCombinedTemplateQuery = buildCombinedQueryTemplate(ReferenceType.BillOfLadingNumber);
-    }
-
-    /**
-     * Build map of all types used for searching
-     * @return Map<String, IndexAttributes>  - Map of type name, type attributes
-     */
-    private Map<String, IndexAttributes> createIndexAttributes() {
-        return Map.of(
-                ElasticsearchTypeName.bl.name(), IndexAttributes.getBillOfLadingAttributes(),
-                ElasticsearchTypeName.si.name(), IndexAttributes.getShippingInstructionsAttributes(),
-                ElasticsearchTypeName.Booking.name(), IndexAttributes.getBookingAttributes());
-    }
-
-    /**
-     * Get distinct list (set) or attribute names across all types
-     * @return Set<String> - Unique list of attribute names
-     */
-    private Set<String> collectAllSourceFields() {
-        return indexAttributesMap
-                .values()
-                .stream()
-                .flatMap(attributes -> attributes.getAttributeNames().stream())
-                .collect(Collectors.toSet());
     }
 
     /**
@@ -142,19 +128,21 @@ public class TransactionQueryUtil {
         String carrierBookingNumbers = getReferencesAsString(containerEvent.getContainerEventSubmission().getReferences(), ReferenceType.CarrierBookingReference);
         String billOfLadingReferences = getReferencesAsString(containerEvent.getContainerEventSubmission().getReferences(), ReferenceType.BillOfLadingNumber);
         String query = null;
-        if (Strings.isBlank(billOfLadingReferences)) {
-            query = carrierNumberOnlyCombinedTemplateQuery
-                    .replaceAll(CARRIER_ID_PARAMETER, carrierId)
-                    .replaceAll(CARRIER_BOOKING_REF_PARAMETER, carrierBookingNumbers);
-        } else if (Strings.isBlank(carrierBookingNumbers)) {
-            query = blNumberOnlyCombinedTemplateQuery
-                    .replaceAll(CARRIER_ID_PARAMETER, carrierId)
-                    .replaceAll(BILL_OF_LADING_REF_PARAMETER, billOfLadingReferences);
-        } else {
+
+        if (StringUtils.isNotBlank(billOfLadingReferences) &&
+                StringUtils.isNotBlank(carrierBookingNumbers)) {
             query = allReferenceCombinedTemplateQuery
                     .replaceAll(CARRIER_ID_PARAMETER, carrierId)
                     .replaceAll(CARRIER_BOOKING_REF_PARAMETER, carrierBookingNumbers)
                     .replaceAll(BILL_OF_LADING_REF_PARAMETER, billOfLadingReferences);
+        } else if (StringUtils.isBlank(carrierBookingNumbers)) {
+            query = blNumberOnlyCombinedTemplateQuery
+                    .replaceAll(CARRIER_ID_PARAMETER, carrierId)
+                    .replaceAll(BILL_OF_LADING_REF_PARAMETER, billOfLadingReferences);
+        } else {
+            query = carrierNumberOnlyCombinedTemplateQuery
+                    .replaceAll(CARRIER_ID_PARAMETER, carrierId)
+                    .replaceAll(CARRIER_BOOKING_REF_PARAMETER, carrierBookingNumbers);
         }
 
         log.debug("Query String = {}", query);
