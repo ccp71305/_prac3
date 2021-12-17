@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
@@ -62,6 +63,7 @@ public class RealTimeVesselVisibilityResource {
                                                     required = true) @NotNull RoutingsRequest routingsRequest) {
 
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return vesslVisibilityClientService.getRoutings(routingsRequest, actor);
+        return  new Gson().fromJson(DummyData.ROUTINGS, RoutingsResponse.class);
+        //return vesslVisibilityClientService.getRoutings(routingsRequest, actor);
     }
 }
