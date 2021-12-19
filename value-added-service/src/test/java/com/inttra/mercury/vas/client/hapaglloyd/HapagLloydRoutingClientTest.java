@@ -6,8 +6,9 @@ import com.inttra.mercury.vas.TestUtil;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
+import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraRoutingResponseMapper;
 import com.inttra.mercury.vas.mappers.hapaglloyd.InttraToHapagLloydRoutingRequestMapper;
-import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingResponse;
+import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
@@ -16,6 +17,7 @@ import org.apache.http.client.methods.HttpPost;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.internal.matchers.apachecommons.ReflectionEquals;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.SyncInvoker;
@@ -42,9 +44,10 @@ public class HapagLloydRoutingClientTest {
     private MultivaluedMap<String, Object> headers;
     private MultivaluedMap<String, Object> requestParams;
     private Response response;
-    private HapagLlyodRoutingResponse routingResponse;
+    private HapagLloydRoutingResponse routingResponse;
     private RoutingsRequest routingRequest;
     private InttraToHapagLloydRoutingRequestMapper requestMapper;
+    private HapagLloydToInttraRoutingResponseMapper responseMapper;
 
     @Before
     public void setUp() {
@@ -61,9 +64,9 @@ public class HapagLloydRoutingClientTest {
         headers1.put("ABCD", "ABCD");
         serviceDefinition.setHeaders(headers1);
         requestMapper = new InttraToHapagLloydRoutingRequestMapper();
-
+        responseMapper = new HapagLloydToInttraRoutingResponseMapper();
         routingClient = new HapagLloydRoutingClient(client, authClient, valueAddedServiceDao, hapagLloydValidator,
-                requestMapper, serviceDefinition);
+                requestMapper, responseMapper, serviceDefinition);
 
         routingResponse = TestUtil.getJsonResource("RoutingResponse.json",
                 new TypeReference<>() {
@@ -103,7 +106,9 @@ public class HapagLloydRoutingClientTest {
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
         Assert.assertFalse(rtResponse.isEmpty());
-        Assert.assertEquals(routingResponse, rtResponse.get());
+        Assert.assertTrue(new ReflectionEquals(responseMapper.mapResponse(routingResponse, response),
+                "id").matches(rtResponse.get()));
+
     }
 
     @Test

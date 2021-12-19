@@ -5,6 +5,7 @@ import com.inttra.mercury.vas.mappers.InttraToCarrierRoutingRequestMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.ContainerDetails;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.Haulage;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.ModeOfTransport;
+import com.inttra.mercury.vas.model.hapaglloyd.contractparty.ContractPartyIdentificator;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingRequest;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
@@ -26,6 +27,11 @@ public class InttraToHapagLloydRoutingRequestMapper implements InttraToCarrierRo
         if (inttraRoutingRequest == null) {
             throw new WebApplicationException("Request cannot be null", Response.Status.BAD_REQUEST);
         } else {
+            ContractPartyIdentificator contractPartyIdentificator = null;
+            if (null != inttraRoutingRequest.getContractPartyIdentificator()) {
+                contractPartyIdentificator = ContractPartyIdentificator.builder().name(inttraRoutingRequest.getContractPartyIdentificator().getName()).supplement(inttraRoutingRequest.getContractPartyIdentificator().getSupplement()).build();
+
+            }
             return HapagLlyodRoutingRequest.builder()
                     .origin(inttraRoutingRequest.getOrigin())
                     .destination(inttraRoutingRequest.getDestination())
@@ -36,7 +42,7 @@ public class InttraToHapagLloydRoutingRequestMapper implements InttraToCarrierRo
                     .isReefer(inttraRoutingRequest.getIsReefer())
                     .isOutOfGauge(inttraRoutingRequest.getIsOutOfGauge())
                     .onlyDirectRoutes(inttraRoutingRequest.getOnlyDirectRoutes())
-                    .contractPartyIdentificator(inttraRoutingRequest.getContractPartyIdentificator())
+                    .contractPartyIdentificator(contractPartyIdentificator)
                     .exportMot(mapModeOfTransport(inttraRoutingRequest.getExportMot()))
                     .importMot(mapModeOfTransport(inttraRoutingRequest.getImportMot()))
                     .exportHaulage(mapHaulage(inttraRoutingRequest.getExportHaulage()))

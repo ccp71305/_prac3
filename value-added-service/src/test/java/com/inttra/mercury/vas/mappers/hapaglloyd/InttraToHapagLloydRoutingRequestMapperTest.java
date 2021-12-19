@@ -25,7 +25,10 @@ public class InttraToHapagLloydRoutingRequestMapperTest {
                 });
 
         HapagLlyodRoutingRequest hapagLlyodRoutingRequest = mapper.mapRequest(request, null);
-        assertEquals(request.getContractPartyIdentificator(), hapagLlyodRoutingRequest.getContractPartyIdentificator());
+        assertEquals(request.getContractPartyIdentificator().getName(),
+                hapagLlyodRoutingRequest.getContractPartyIdentificator().getName());
+        assertEquals(request.getContractPartyIdentificator().getSupplement(),
+                hapagLlyodRoutingRequest.getContractPartyIdentificator().getSupplement());
         assertEquals(request.getDestination(), hapagLlyodRoutingRequest.getDestination());
         assertEquals(request.getOrigin(), hapagLlyodRoutingRequest.getOrigin());
         assertEquals(request.getEarliestDeparture(), hapagLlyodRoutingRequest.getEarliestDeparture());
@@ -44,7 +47,8 @@ public class InttraToHapagLloydRoutingRequestMapperTest {
                 hapagLlyodRoutingRequest.getContainerDetails().get(0).getEquipmentAmount());
         assertEquals(request.getContainerDetails().get(0).isShipperOwned(),
                 hapagLlyodRoutingRequest.getContainerDetails().get(0).getIsShippersOwnedContainer());
-        assertEquals(request.getContractPartyIdentificator(), hapagLlyodRoutingRequest.getContractPartyIdentificator());
+        assertEquals(request.getContractPartyIdentificator().getContractPartyIdentificatorString(),
+                hapagLlyodRoutingRequest.getContractPartyIdentificator().getContractPartyIdentificatorString());
     }
 
     @Test(expected = WebApplicationException.class)

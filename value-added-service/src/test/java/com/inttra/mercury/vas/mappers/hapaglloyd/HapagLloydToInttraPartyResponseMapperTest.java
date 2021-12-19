@@ -17,8 +17,8 @@ public class HapagLloydToInttraPartyResponseMapperTest {
     @Test
     public void testMapper() {
         HapagLloydToInttraPartyResponseMapper mapper = new HapagLloydToInttraPartyResponseMapper();
-        ContractPartyIdentificator identificator =
-                ContractPartyIdentificator.builder().name("ABCDEF").supplement("123").build();
+        ContractPartyIdentificator identificator = ContractPartyIdentificator.builder().name("ABCDEF").supplement(
+                "123").build();
         HapagLlyodContractPartyResponse hapagLlyodContractPartyResponse =
                 HapagLlyodContractPartyResponse.builder().
                         contractPartyIdentificator(identificator).

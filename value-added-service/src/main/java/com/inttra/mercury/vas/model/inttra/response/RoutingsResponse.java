@@ -18,7 +18,7 @@ import java.util.List;
 @ApiModel(description = "This represents response to routing request sent by a carrier")
 public class RoutingsResponse {
 
-    List<RoutingsDetails> routings;
+    private List<RoutingDetail> routings;
     private String id;
     private String carrierUniqueResponseId;
     private ErrorResponse error;

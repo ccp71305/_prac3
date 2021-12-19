@@ -1,5 +1,5 @@
 {
-  "scacCode" : "HLCU",
+  "scacCode": "HLCU",
   "origin": "DEHAM",
   "destination": "SGSIN",
   "earliestDeparture": "2021-12-25",
@@ -20,5 +20,8 @@
       "shipperOwned": true
     }
   ],
-  "contractPartyIdentificator": "ABC-1"
+  "contractPartyIdentificator": {
+    "name": "HAPAGL",
+    "supplement": 225
+  }
 }

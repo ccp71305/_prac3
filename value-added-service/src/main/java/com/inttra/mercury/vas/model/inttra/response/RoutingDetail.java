@@ -1,7 +1,8 @@
 package com.inttra.mercury.vas.model.inttra.response;
 
-import com.inttra.mercury.vas.model.inttra.RestrictReason;
-import com.inttra.mercury.vas.model.inttra.ScheduleDetails;
+import com.inttra.mercury.vas.model.inttra.RestrictionReason;
+import com.inttra.mercury.vas.model.inttra.RoutingId;
+import com.inttra.mercury.vas.model.inttra.ScheduleDetail;
 import com.inttra.mercury.vas.model.inttra.constants.VesselSpaceAvailabilityStatus;
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
@@ -20,10 +21,9 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @ApiModel(description = "This represents response to routing request sent by a carrier")
-public class RoutingsDetails {
+public class RoutingDetail {
 
-
-    private String routingId;
+    private RoutingId routingId;
 
     private String startLocationCode;
 
@@ -47,11 +47,11 @@ public class RoutingsDetails {
 
     private Integer numberOfTransshipments;
 
-    private List<ScheduleDetails> details;
+    private List<ScheduleDetail> details;
 
     private VesselSpaceAvailabilityStatus availablityStatus;
 
     private Boolean displayRestriction;
 
-    private List<RestrictReason> restrictionReason;
+    private List<RestrictionReason> restrictionReasons;
 }

@@ -3,6 +3,7 @@ package com.inttra.mercury.vas.model.hapaglloyd.routing;
 import com.inttra.mercury.vas.model.hapaglloyd.ContainerDetails;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.Haulage;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.ModeOfTransport;
+import com.inttra.mercury.vas.model.hapaglloyd.contractparty.ContractPartyIdentificator;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,6 +30,6 @@ public class HapagLlyodRoutingRequest {
     private Boolean isHazardous = true;
     private Boolean isReefer = true;
     private Boolean isOutOfGauge = true;
-    private String contractPartyIdentificator;
+    private ContractPartyIdentificator contractPartyIdentificator;
     private List<ContainerDetails> containerDetails;
 }

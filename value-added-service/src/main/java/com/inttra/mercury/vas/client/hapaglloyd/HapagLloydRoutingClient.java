@@ -9,9 +9,10 @@ import com.inttra.mercury.vas.client.ExternalRoutingClient;
 import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
+import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraRoutingResponseMapper;
 import com.inttra.mercury.vas.mappers.hapaglloyd.InttraToHapagLloydRoutingRequestMapper;
+import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingRequest;
-import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingResponse;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
@@ -28,7 +29,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
@@ -38,13 +38,13 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
 
     private static final String SERVICE_KEY_NAME = "hapaglloydRoutings";
     private static final String TOKEN_TYPE_BEARER = "Bearer ";
-    private static final String X_GLOBAL_TRANSACTION_ID = "X-Global-Transaction-ID";
 
     private final ExternalClient client;
     private final HapaglloydAuthClient authClient;
     private final ValueAddedServiceDao valueAddedServiceDao;
     private final InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator;
     private final InttraToHapagLloydRoutingRequestMapper requestMapper;
+    private final HapagLloydToInttraRoutingResponseMapper responseMapper;
     private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, Object> requestHeaders;
 
@@ -52,12 +52,13 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
     public HapagLloydRoutingClient(ExternalClient client, HapaglloydAuthClient authClient,
                                    ValueAddedServiceDao valueAddedServiceDao,
                                    InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator,
-                                   InttraToHapagLloydRoutingRequestMapper requestMapper, @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition) {
+                                   InttraToHapagLloydRoutingRequestMapper requestMapper, HapagLloydToInttraRoutingResponseMapper responseMapper, @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition) {
         this.client = client;
         this.authClient = authClient;
         this.valueAddedServiceDao = valueAddedServiceDao;
         this.hapagLloydValidator = hapagLloydValidator;
         this.requestMapper = requestMapper;
+        this.responseMapper = responseMapper;
         this.serviceDefinition = serviceDefinition;
         this.requestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
         serviceDefinition.getHeaders().forEach((key, value) -> log.debug(key + ":" + value));
@@ -73,12 +74,11 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
             Response response = sendRequest(request);
 
             if (null != response && Response.Status.OK.getStatusCode() == response.getStatus()) {
-                HapagLlyodRoutingResponse routingResponse = response.readEntity(new GenericType<HapagLlyodRoutingResponse>() {
+                HapagLloydRoutingResponse routingResponse = response.readEntity(new GenericType<HapagLloydRoutingResponse>() {
                 });
-                routingResponse.setCarrierUniqueResponseId(String.valueOf(response.getHeaders().getFirst(X_GLOBAL_TRANSACTION_ID)));
-                routingResponse.setId(UUID.randomUUID().toString());
+                RoutingsResponse routingsResponse = responseMapper.mapResponse(routingResponse, response);
                 //valueAddedServiceDao.save(actor, scacCode, partyResponse, partyResponse);
-                return Optional.of(routingResponse);
+                return Optional.of(routingsResponse);
             } else {
                 if (null != response) {
                     return Optional.of(populateErrorResponse(response));
@@ -100,8 +100,8 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
     }
 
     private RoutingsResponse populateErrorResponse(Response response) {
-        RoutingsResponse routingsResponse = HapagLlyodRoutingResponse.builder().build();
-        ErrorResponse errorResponse = null;
+        RoutingsResponse routingsResponse = RoutingsResponse.builder().build();
+        ErrorResponse errorResponse;
         try {
             errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
             });

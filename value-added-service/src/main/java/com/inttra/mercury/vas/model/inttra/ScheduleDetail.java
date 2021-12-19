@@ -17,7 +17,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @ApiModel(description = "This represents Schedule Details sent by a carrier")
-public class ScheduleDetails {
+public class ScheduleDetail {
 
     private Date arrivalDateTime;
 
