@@ -15,7 +15,6 @@ import org.junit.Test;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
-import java.time.format.DateTimeParseException;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.Mockito.mock;
@@ -29,7 +28,7 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
     private HapagLloydRoutingResponse hapagLloydResponse;
 
     @Before
-    public void setUp(){
+    public void setUp() {
         responseMapper = new HapagLloydToInttraRoutingResponseMapper();
         hapagLloydResponse = TestUtil.getJsonResource("RoutingResponse.json",
                 new TypeReference<>() {

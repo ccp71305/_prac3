@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
  * Validates INTTRA Routing Request to HapagLloyd
  */
 @Singleton
+@Slf4j
 public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingRequestValidation {
 
     public static final String ORIGIN = "Origin";
@@ -57,6 +59,7 @@ public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingReq
             validateRoutingsRequest(request, validationErrors);
             String errorMessage = validationErrors.stream().filter(Objects::nonNull).collect(Collectors.joining(DELIMITER_COMMA));
             if (errorMessage.length() > 0) {
+                log.error("Input is invalid :" + errorMessage);
                 throw new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
             }
         } else {

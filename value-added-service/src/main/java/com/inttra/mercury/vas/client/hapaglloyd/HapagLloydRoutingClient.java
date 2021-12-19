@@ -1,9 +1,9 @@
 package com.inttra.mercury.vas.client.hapaglloyd;
 
+import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalRoutingClient;
 import com.inttra.mercury.vas.common.SharedUtil;
@@ -19,6 +19,7 @@ import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import com.inttra.mercury.vas.validators.InttraRoutingRequestValidatorHapagLloyd;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.HttpMethod;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.GenericType;
@@ -88,7 +89,9 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
             }
         } catch (WebApplicationException wae) {
             if (null != wae.getResponse()) {
-                return Optional.of(populateErrorResponse(wae.getResponse()));
+                RoutingsResponse response = populateErrorResponse(wae.getResponse());
+                response.getError().setDetail(wae.getMessage());
+                return Optional.of(response);
             } else {
                 return Optional.empty();
             }
@@ -122,21 +125,21 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
     }
 
     private Response sendRequest(HapagLlyodRoutingRequest routingRequest) {
-        log.error("Routing Request payload is : ", JsonSupport.toJson(routingRequest));
-        return client.makeApiCall(serviceDefinition.getMethod(),
+        return client.makeApiCall(HttpMethod.POST,
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 getHeaders(),
                 new MultivaluedHashMap<>(),
-                (request) -> request.post(Entity.json(routingRequest),
-                        Response.class));
+                (request) -> request.post(Entity.json(new Gson().toJson(routingRequest)),
+                        Response.class)
+                /*(request) -> request.post(Entity.json(routingRequest),
+                        Response.class)*/);
     }
 
     private MultivaluedMap<String, Object> getHeaders() {
         String token = TOKEN_TYPE_BEARER + authClient.getToken();
         MultivaluedMap<String, Object> headers = this.requestHeaders;
         headers.putSingle(AUTHORIZATION, token);
-        log.info(token);
         return headers;
     }
 }

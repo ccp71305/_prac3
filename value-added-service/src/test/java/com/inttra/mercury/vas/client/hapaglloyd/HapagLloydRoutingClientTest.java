@@ -142,6 +142,8 @@ public class HapagLloydRoutingClientTest {
                 any(MultivaluedHashMap.class), anyObject())).thenThrow(exception);
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
+        verify(client, times(1)).makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
+                any(MultivaluedHashMap.class), anyObject());
         Assert.assertFalse(rtResponse.isEmpty());
         Assert.assertEquals(new Integer(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
                 new Integer(rtResponse.get().getError().getStatusCode()));
