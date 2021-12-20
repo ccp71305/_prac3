@@ -5,7 +5,6 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.client.ExternalContractPartyClient;
 import com.inttra.mercury.vas.client.ExternalRoutingClient;
 import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
-import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
@@ -27,15 +26,12 @@ public class VesslVisibilityClientService {
 
     private final Map<String, ExternalContractPartyClient> scacToContractClientMap = new ConcurrentHashMap<>();
     private final Map<String, ExternalRoutingClient> scacToRoutingClientMap = new ConcurrentHashMap<>();
-    private final ValueAddedServiceDao valueAddedServiceDao;
     private final ValueAddedServiceConfig valueAddedServiceConfig;
 
     @Inject
     public VesslVisibilityClientService(Set<ExternalContractPartyClient> contractPartyClients,
                                         Set<ExternalRoutingClient> routingClients,
-                                        ValueAddedServiceDao valueAddedServiceDao,
                                         ValueAddedServiceConfig valueAddedServiceConfig) {
-        this.valueAddedServiceDao = valueAddedServiceDao;
         this.valueAddedServiceConfig = valueAddedServiceConfig;
 
         contractPartyClients

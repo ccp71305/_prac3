@@ -1,9 +1,11 @@
 package com.inttra.mercury.vas.client.hapaglloyd;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ContractDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraPartyResponseMapper;
+import com.inttra.mercury.vas.model.dynamodb.DynamoDBContract;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.ContractPartyIdentificator;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
@@ -88,6 +90,9 @@ public class HapagLloydContractClientTest {
         when(response.getHeaders()).thenReturn(requestParams);
         when(response.getStatus()).thenReturn(200);
         when(response.readEntity(any(GenericType.class))).thenReturn(partyResponse);
+        doNothing().when(contractDao).save(any(InttraPrincipal.class), any(String.class),
+                any(HapagLlyodContractPartyResponse.class),
+                any(PartyResponse.class));
     }
 
 

@@ -1,7 +1,6 @@
 package com.inttra.mercury.vas.validators;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.vas.model.hapaglloyd.contractparty.ContractPartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;

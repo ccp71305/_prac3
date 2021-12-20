@@ -8,7 +8,7 @@ import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalRoutingClient;
 import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
-import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
+import com.inttra.mercury.vas.dynamodb.RoutingDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraRoutingResponseMapper;
 import com.inttra.mercury.vas.mappers.hapaglloyd.InttraToHapagLloydRoutingRequestMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
@@ -42,7 +42,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
 
     private final ExternalClient client;
     private final HapaglloydAuthClient authClient;
-    private final ValueAddedServiceDao valueAddedServiceDao;
+    private final RoutingDao routingDao;
     private final InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator;
     private final InttraToHapagLloydRoutingRequestMapper requestMapper;
     private final HapagLloydToInttraRoutingResponseMapper responseMapper;
@@ -51,12 +51,11 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
 
     @Inject
     public HapagLloydRoutingClient(ExternalClient client, HapaglloydAuthClient authClient,
-                                   ValueAddedServiceDao valueAddedServiceDao,
-                                   InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator,
+                                   RoutingDao routingDao, InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator,
                                    InttraToHapagLloydRoutingRequestMapper requestMapper, HapagLloydToInttraRoutingResponseMapper responseMapper, @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition) {
         this.client = client;
         this.authClient = authClient;
-        this.valueAddedServiceDao = valueAddedServiceDao;
+        this.routingDao = routingDao;
         this.hapagLloydValidator = hapagLloydValidator;
         this.requestMapper = requestMapper;
         this.responseMapper = responseMapper;
@@ -78,7 +77,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
                 HapagLloydRoutingResponse routingResponse = response.readEntity(new GenericType<HapagLloydRoutingResponse>() {
                 });
                 RoutingsResponse routingsResponse = responseMapper.mapResponse(routingResponse, response);
-                //valueAddedServiceDao.save(actor, scacCode, partyResponse, partyResponse);
+                routingDao.save(actor, routingRequest.getScacCode(), routingResponse, routingsResponse);
                 return Optional.of(routingsResponse);
             } else {
                 if (null != response) {

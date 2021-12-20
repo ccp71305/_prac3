@@ -5,7 +5,6 @@ import com.inttra.mercury.vas.client.ExternalRoutingClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydContractClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydRoutingClient;
 import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
-import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
@@ -24,7 +23,6 @@ import static org.mockito.Mockito.*;
 
 public class VesslVisibilityClientServiceTest {
 
-    private ValueAddedServiceDao valueAddedServiceDao;
     private ValueAddedServiceConfig valueAddedServiceConfig;
     private HapagLloydContractClient contractClient;
     private HapagLloydRoutingClient routingClient;
@@ -33,7 +31,6 @@ public class VesslVisibilityClientServiceTest {
     @Before
     public void setup() {
         valueAddedServiceConfig = new ValueAddedServiceConfig();
-        valueAddedServiceDao = Mockito.mock(ValueAddedServiceDao.class);
         contractClient = Mockito.mock(HapagLloydContractClient.class);
         routingClient = Mockito.mock(HapagLloydRoutingClient.class);
     }
@@ -44,7 +41,7 @@ public class VesslVisibilityClientServiceTest {
         Set<ExternalContractPartyClient> contractPartyClients = new HashSet<>();
         Set<ExternalRoutingClient> routingClients = new HashSet<>();
         RoutingsRequest request = RoutingsRequest.builder().scacCode("HLCU").build();
-        VesslVisibilityClientService service = new VesslVisibilityClientService(contractPartyClients, routingClients, null, null);
+        VesslVisibilityClientService service = new VesslVisibilityClientService(contractPartyClients, routingClients, null);
         Assert.assertEquals(Integer.valueOf(500),
                 Integer.valueOf(service.getContractParties("HLCU", "123", null).getError().getStatusCode()));
         Assert.assertEquals(Integer.valueOf(500),
@@ -59,7 +56,7 @@ public class VesslVisibilityClientServiceTest {
         when(routingClient.getScacs()).thenReturn(scacCodes);
         when(contractClient.getScacs()).thenReturn(scacCodes);
         when(contractClient.processContractPartyRequest("HLCU", "123", null)).thenReturn(partyResponse);
-        service = new VesslVisibilityClientService(contractPartyClients, routingClients, null, null);
+        service = new VesslVisibilityClientService(contractPartyClients, routingClients, null);
 
         PartyResponse partyResponse1 = service.getContractParties("HLCU", "123", null);
         Assert.assertEquals(partyResponse.get(), partyResponse1);

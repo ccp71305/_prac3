@@ -126,11 +126,10 @@ public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingReq
         }
     }
 
-    private void validatePartyIdentificator(PartyIdentificator identificator, List<String> validationErrors){
+    private void validatePartyIdentificator(PartyIdentificator identificator, List<String> validationErrors) {
         if (null == identificator) {
             validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_IS_REQUIRED);
-        }
-        else {
+        } else {
             if (null == identificator.getName() || (null != identificator.getName() && StringUtils.isEmpty(identificator.getName().trim()))) {
                 validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_NAME_IS_REQUIRED);
             }
