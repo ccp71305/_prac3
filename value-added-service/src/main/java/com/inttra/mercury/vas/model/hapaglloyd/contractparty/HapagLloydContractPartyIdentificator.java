@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContractPartyIdentificator {
+public class HapagLloydContractPartyIdentificator {
 
     private String name;
     private String supplement;

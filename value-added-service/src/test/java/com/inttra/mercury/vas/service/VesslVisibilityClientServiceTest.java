@@ -41,7 +41,7 @@ public class VesslVisibilityClientServiceTest {
         Set<ExternalContractPartyClient> contractPartyClients = new HashSet<>();
         Set<ExternalRoutingClient> routingClients = new HashSet<>();
         RoutingsRequest request = RoutingsRequest.builder().scacCode("HLCU").build();
-        VesslVisibilityClientService service = new VesslVisibilityClientService(contractPartyClients, routingClients, null);
+        VesslVisibilityClientService service = new VesslVisibilityClientService(contractPartyClients, routingClients);
         Assert.assertEquals(Integer.valueOf(500),
                 Integer.valueOf(service.getContractParties("HLCU", "123", null).getError().getStatusCode()));
         Assert.assertEquals(Integer.valueOf(500),
@@ -56,7 +56,7 @@ public class VesslVisibilityClientServiceTest {
         when(routingClient.getScacs()).thenReturn(scacCodes);
         when(contractClient.getScacs()).thenReturn(scacCodes);
         when(contractClient.processContractPartyRequest("HLCU", "123", null)).thenReturn(partyResponse);
-        service = new VesslVisibilityClientService(contractPartyClients, routingClients, null);
+        service = new VesslVisibilityClientService(contractPartyClients, routingClients);
 
         PartyResponse partyResponse1 = service.getContractParties("HLCU", "123", null);
         Assert.assertEquals(partyResponse.get(), partyResponse1);

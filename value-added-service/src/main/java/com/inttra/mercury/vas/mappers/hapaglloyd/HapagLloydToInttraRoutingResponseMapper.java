@@ -35,8 +35,8 @@ public class HapagLloydToInttraRoutingResponseMapper {
                     .carrierUniqueResponseId(String.valueOf(response.getHeaders().getFirst(X_GLOBAL_TRANSACTION_ID)))
                     .id(UUID.randomUUID().toString())
                     .build();
-            hapagLloydResponse.getRoutings().stream().forEach(routingDetail -> {
-                RoutingDetail routing = null;
+            hapagLloydResponse.getRoutings().forEach(routingDetail -> {
+                RoutingDetail routing;
                 routing = RoutingDetail.builder()
                         .routingId(mapRoutingId(routingDetail))
                         .startLocationName(routingDetail.getStartLocationName())
@@ -77,7 +77,7 @@ public class HapagLloydToInttraRoutingResponseMapper {
         List<ScheduleDetail> schedules = new ArrayList<>();
         if (null != hapagLlyodRoutingDetail && null != hapagLlyodRoutingDetail.getRoutingSections() &&
                 !hapagLlyodRoutingDetail.getRoutingSections().isEmpty()) {
-            hapagLlyodRoutingDetail.getRoutingSections().stream().forEach(routingSection -> {
+            hapagLlyodRoutingDetail.getRoutingSections().forEach(routingSection -> {
                 try {
                     schedules.add(ScheduleDetail.builder()
                             .startLocationCode(routingSection.getStandardLocode())
@@ -117,15 +117,13 @@ public class HapagLloydToInttraRoutingResponseMapper {
     private List<RestrictionReason> mapRestrictReason(HapagLlyodRoutingDetail routingDetail) {
         List<RestrictionReason> restrictReasons = new ArrayList<>();
         if (null != routingDetail && null != routingDetail.getRestrictionReasons() && !routingDetail.getRestrictionReasons().isEmpty()) {
-            routingDetail.getRestrictionReasons().stream().forEach(reason -> {
-                restrictReasons.add(RestrictionReason.builder()
-                        .restrictionCode(reason.getRestrictionCode())
-                        .restrictionDescription(reason.getRestrictionDescription())
-                        .openTeuForStandardContainer(reason.getOpenTeuForStandardContainer())
-                        .openPlugsForActiveReefer(reason.getOpenPlugsForActiveReefer())
-                        .openWeightInKgm(reason.getOpenWeightInKgm())
-                        .build());
-            });
+            routingDetail.getRestrictionReasons().forEach(reason -> restrictReasons.add(RestrictionReason.builder()
+                    .restrictionCode(reason.getRestrictionCode())
+                    .restrictionDescription(reason.getRestrictionDescription())
+                    .openTeuForStandardContainer(reason.getOpenTeuForStandardContainer())
+                    .openPlugsForActiveReefer(reason.getOpenPlugsForActiveReefer())
+                    .openWeightInKgm(reason.getOpenWeightInKgm())
+                    .build()));
         }
         return restrictReasons;
     }

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.vas.TestUtil;
+import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraRoutingResponseMapper;
+import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
@@ -14,6 +16,9 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.security.Principal;
@@ -103,19 +108,28 @@ public class RealTimeVesselVisibilityResourceTest {
     }
 
 
+    @Test
     public void testSearchSchedules() {
         Assert.assertNull(resource.searchSchedules(context, null));
-        RoutingsResponse response = TestUtil.getJsonResource("RoutingResponse.json",
+        HapagLloydRoutingResponse hapagResponse = TestUtil.getJsonResource("RoutingResponse.json",
                 new TypeReference<>() {
                 });
         RoutingsRequest request = TestUtil.getJsonResource("RoutingRequest.json",
                 new TypeReference<>() {
                 });
-        when(vesslVisibilityClientService.getRoutings(request, (InttraPrincipal) context.getUserPrincipal())).thenReturn(response);
+
+        MultivaluedMap<String, Object> requestParams = new MultivaluedHashMap<>();
+        requestParams.putSingle("X_GLOBAL_TRANSACTION_ID", "Unique");
+        Response response = mock(Response.class);
+        when(response.getHeaders()).thenReturn(requestParams);
+        HapagLloydToInttraRoutingResponseMapper mapper = new HapagLloydToInttraRoutingResponseMapper();
+        RoutingsResponse routingsResponse = mapper.mapResponse(hapagResponse, response);
+        when(vesslVisibilityClientService.getRoutings(request, (InttraPrincipal) context.getUserPrincipal())).thenReturn(routingsResponse);
+
 
         RoutingsResponse resourceResponse = resource.searchSchedules(context, request);
         Assert.assertNotNull(resourceResponse);
-        Assert.assertEquals(response, resourceResponse);
+        Assert.assertEquals(routingsResponse, resourceResponse);
         verify(vesslVisibilityClientService, times(1)).getRoutings(request,
                 (InttraPrincipal) context.getUserPrincipal());
     }

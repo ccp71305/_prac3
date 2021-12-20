@@ -1,6 +1,6 @@
 package com.inttra.mercury.vas.mappers.hapaglloyd;
 
-import com.inttra.mercury.vas.model.hapaglloyd.contractparty.ContractPartyIdentificator;
+import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLloydContractPartyIdentificator;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import org.junit.Assert;
@@ -17,7 +17,7 @@ public class HapagLloydToInttraPartyResponseMapperTest {
     @Test
     public void testMapper() {
         HapagLloydToInttraPartyResponseMapper mapper = new HapagLloydToInttraPartyResponseMapper();
-        ContractPartyIdentificator identificator = ContractPartyIdentificator.builder().name("ABCDEF").supplement(
+        HapagLloydContractPartyIdentificator identificator = HapagLloydContractPartyIdentificator.builder().name("ABCDEF").supplement(
                 "123").build();
         HapagLlyodContractPartyResponse hapagLlyodContractPartyResponse =
                 HapagLlyodContractPartyResponse.builder().

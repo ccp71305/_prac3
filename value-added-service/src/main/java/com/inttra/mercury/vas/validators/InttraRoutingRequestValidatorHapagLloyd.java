@@ -3,7 +3,6 @@ package com.inttra.mercury.vas.validators;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +42,7 @@ public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingReq
             "Required";
     public static final String CONTRACT_PARTY_IDENTIFICATOR_SUPPLEMENT_IS_REQUIRED = "Contract Party Identificator " +
             "Supplement is Required";
+    public static final String INVALID_PARTY_IDENTIFICATOR = "Invalid Party Identificator";
 
     private final ContainerValidator containerValidator;
     private final LocationValidator locationValidator;
@@ -126,16 +126,21 @@ public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingReq
         }
     }
 
-    private void validatePartyIdentificator(PartyIdentificator identificator, List<String> validationErrors) {
-        if (null == identificator) {
+    private void validatePartyIdentificator(String identificator, List<String> validationErrors) {
+        if (null == identificator || identificator.trim().length() == 0) {
             validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_IS_REQUIRED);
         } else {
-            if (null == identificator.getName() || (null != identificator.getName() && StringUtils.isEmpty(identificator.getName().trim()))) {
-                validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_NAME_IS_REQUIRED);
-            }
+            String[] tokens = identificator.split("-");
+            if (tokens.length == 2) {
+                if (null == tokens[0] || (null != tokens[0] && StringUtils.isEmpty(tokens[0].trim()))) {
+                    validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_NAME_IS_REQUIRED);
+                }
 
-            if (null == identificator.getSupplement() || (null != identificator.getSupplement() && StringUtils.isEmpty(identificator.getSupplement().trim()))) {
-                validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_SUPPLEMENT_IS_REQUIRED);
+                if (null == tokens[1] || (null != tokens[1] && StringUtils.isEmpty(tokens[1].trim()))) {
+                    validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_SUPPLEMENT_IS_REQUIRED);
+                }
+            } else {
+                validationErrors.add(INVALID_PARTY_IDENTIFICATOR);
             }
         }
     }

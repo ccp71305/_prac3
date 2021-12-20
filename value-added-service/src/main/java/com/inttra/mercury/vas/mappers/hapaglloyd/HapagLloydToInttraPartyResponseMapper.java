@@ -10,7 +10,6 @@ public class HapagLloydToInttraPartyResponseMapper {
 
     private static final String X_GLOBAL_TRANSACTION_ID = "X-Global-Transaction-ID";
 
-
     public PartyResponse mapResponse(HapagLlyodContractPartyResponse hapagLloydResponse, Response response,
                                      String contractOrTariffNumber) {
 

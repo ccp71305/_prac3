@@ -5,8 +5,7 @@ import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ContractDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraPartyResponseMapper;
-import com.inttra.mercury.vas.model.dynamodb.DynamoDBContract;
-import com.inttra.mercury.vas.model.hapaglloyd.contractparty.ContractPartyIdentificator;
+import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLloydContractPartyIdentificator;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
@@ -36,31 +35,23 @@ public class HapagLloydContractClientTest {
             "/contract-parties/";
     private HapagLloydContractClient contractClient;
     private ExternalClient client;
-    private HapaglloydAuthClient authClient;
-    private ContractDao contractDao;
-    private InttraContractPartyRequestValidatorHapagLloyd contractValidator;
-    private HapagLloydToInttraPartyResponseMapper mapper;
-    private ExternalServiceDefinition serviceDefinition;
-    private MultivaluedMap<String, Object> headers;
-    private MultivaluedMap<String, Object> requestParams;
     private Response response;
-    private HapagLlyodContractPartyResponse partyResponse;
-    private ContractPartyIdentificator contractPartyIdentificator;
+    private HapagLloydContractPartyIdentificator contractPartyIdentificator;
 
     @Before
     public void setUp() {
         client = mock(ExternalClient.class);
-        authClient = mock(HapaglloydAuthClient.class);
-        contractDao = mock(ContractDao.class);
-        contractValidator = mock(InttraContractPartyRequestValidatorHapagLloyd.class);
-        serviceDefinition = new ExternalServiceDefinition();
+        HapaglloydAuthClient authClient = mock(HapaglloydAuthClient.class);
+        ContractDao contractDao = mock(ContractDao.class);
+        InttraContractPartyRequestValidatorHapagLloyd contractValidator = mock(InttraContractPartyRequestValidatorHapagLloyd.class);
+        ExternalServiceDefinition serviceDefinition = new ExternalServiceDefinition();
         serviceDefinition.setMethod(HttpGet.METHOD_NAME);
         serviceDefinition.setUri(CONTRACT_URI);
         serviceDefinition.setRetries(2);
         Map<String, Object> headers1 = new HashMap<>();
         headers1.put("ABCD", "ABCD");
         serviceDefinition.setHeaders(headers1);
-        mapper = new HapagLloydToInttraPartyResponseMapper();
+        HapagLloydToInttraPartyResponseMapper mapper = new HapagLloydToInttraPartyResponseMapper();
 
         contractClient = new HapagLloydContractClient(client, authClient, contractDao, contractValidator,
                 mapper, serviceDefinition);
@@ -68,16 +59,16 @@ public class HapagLloydContractClientTest {
         when(authClient.getToken()).thenReturn("TOKEN");
         doNothing().when(contractValidator).validate("HLCU", "1234", null);
 
-        headers = new MultivaluedHashMap<>();
+        MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
         headers.putSingle(AUTHORIZATION, "Bearer TOKEN");
         headers.putSingle("ABCD", "ABCD");
 
-        requestParams = new MultivaluedHashMap<>();
+        MultivaluedMap<String, Object> requestParams = new MultivaluedHashMap<>();
         requestParams.putSingle("X_GLOBAL_TRANSACTION_ID", "Unique");
 
 
-        partyResponse = new HapagLlyodContractPartyResponse();
-        contractPartyIdentificator = new ContractPartyIdentificator();
+        HapagLlyodContractPartyResponse partyResponse = new HapagLlyodContractPartyResponse();
+        contractPartyIdentificator = new HapagLloydContractPartyIdentificator();
         contractPartyIdentificator.setName("ABCDEF");
         contractPartyIdentificator.setSupplement("1234");
         partyResponse.setContractPartyIdentificator(contractPartyIdentificator);

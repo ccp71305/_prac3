@@ -25,9 +25,9 @@ public class InttraToHapagLloydRoutingRequestMapperTest {
                 });
 
         HapagLlyodRoutingRequest hapagLlyodRoutingRequest = mapper.mapRequest(request, null);
-        assertEquals(request.getContractPartyIdentificator().getName(),
+        assertEquals(request.getContractPartyIdentificator().split("-")[0],
                 hapagLlyodRoutingRequest.getContractPartyIdentificator().getName());
-        assertEquals(request.getContractPartyIdentificator().getSupplement(),
+        assertEquals(request.getContractPartyIdentificator().split("-")[1],
                 hapagLlyodRoutingRequest.getContractPartyIdentificator().getSupplement());
         assertEquals(request.getDestination(), hapagLlyodRoutingRequest.getDestination());
         assertEquals(request.getOrigin(), hapagLlyodRoutingRequest.getOrigin());
@@ -40,14 +40,14 @@ public class InttraToHapagLloydRoutingRequestMapperTest {
         assertTrue(hapagLlyodRoutingRequest.getIsHazardous());
         assertTrue(hapagLlyodRoutingRequest.getIsReefer());
         assertTrue(hapagLlyodRoutingRequest.getIsOutOfGauge());
-        assertTrue(1 == hapagLlyodRoutingRequest.getContainerDetails().size());
+        assertEquals(1, hapagLlyodRoutingRequest.getContainerDetails().size());
         assertEquals(request.getContainerDetails().get(0).getIsoCode(),
                 hapagLlyodRoutingRequest.getContainerDetails().get(0).getContainerIsoSizeType());
         assertEquals(request.getContainerDetails().get(0).getQuantity(),
                 hapagLlyodRoutingRequest.getContainerDetails().get(0).getEquipmentAmount());
         assertEquals(request.getContainerDetails().get(0).isShipperOwned(),
                 hapagLlyodRoutingRequest.getContainerDetails().get(0).getIsShippersOwnedContainer());
-        assertEquals(request.getContractPartyIdentificator().getContractPartyIdentificatorString(),
+        assertEquals(request.getContractPartyIdentificator(),
                 hapagLlyodRoutingRequest.getContractPartyIdentificator().getContractPartyIdentificatorString());
     }
 

@@ -7,11 +7,9 @@ import javax.ws.rs.WebApplicationException;
 
 public class InttraContractPartyRequestValidatorHapagLloydTest {
 
-    private InttraContractPartyRequestValidatorHapagLloyd validatorHapagLloyd;
-
     @Test
     public void testValidator() {
-        validatorHapagLloyd = new InttraContractPartyRequestValidatorHapagLloyd();
+        InttraContractPartyRequestValidatorHapagLloyd validatorHapagLloyd = new InttraContractPartyRequestValidatorHapagLloyd();
 
         try {
             validatorHapagLloyd.validate(null, null, null);

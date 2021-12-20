@@ -24,7 +24,6 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
 
     private HapagLloydToInttraRoutingResponseMapper responseMapper;
     private Response response;
-    private MultivaluedMap<String, Object> requestParams;
     private HapagLloydRoutingResponse hapagLloydResponse;
 
     @Before
@@ -33,7 +32,7 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
         hapagLloydResponse = TestUtil.getJsonResource("RoutingResponse.json",
                 new TypeReference<>() {
                 });
-        requestParams = new MultivaluedHashMap<>();
+        MultivaluedMap<String, Object> requestParams = new MultivaluedHashMap<>();
         requestParams.putSingle("X-Global-Transaction-ID", "Unique");
         response = mock(Response.class);
         when(response.getHeaders()).thenReturn(requestParams);
@@ -47,7 +46,7 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
         Assert.assertEquals("Unique", routingsResponse.getCarrierUniqueResponseId());
         Assert.assertTrue(routingsResponse.getId().trim().length() > 0);
         AtomicReference<Integer> actualCounter = new AtomicReference<>(0);
-        hapagLloydResponse.getRoutings().stream().forEach(expectedRoutingDetail -> {
+        hapagLloydResponse.getRoutings().forEach(expectedRoutingDetail -> {
             RoutingDetail actualRoutingResponse = routingsResponse.getRoutings().get(actualCounter.get());
             Assert.assertEquals(expectedRoutingDetail.getRoutingId().getRequestIdNumber(),
                     actualRoutingResponse.getRoutingId().getRequestIdNumber());
@@ -99,7 +98,7 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
                     actualRoutingResponse.getRestrictionReasons().size());
 
             AtomicReference<Integer> restrictionCounter = new AtomicReference<>(0);
-            expectedRoutingDetail.getRestrictionReasons().stream().forEach(expectedRestrictionReason -> {
+            expectedRoutingDetail.getRestrictionReasons().forEach(expectedRestrictionReason -> {
 
                 RestrictionReason actualRestrictionReason =
                         actualRoutingResponse.getRestrictionReasons().get(restrictionCounter.get());

@@ -16,7 +16,7 @@ public class HapagLlyodContractPartyResponse {
 
     private String carrierUniqueResponseId;
 
-    private ContractPartyIdentificator contractPartyIdentificator;
+    private HapagLloydContractPartyIdentificator contractPartyIdentificator;
 
     private String contractPartyShortName;
 
