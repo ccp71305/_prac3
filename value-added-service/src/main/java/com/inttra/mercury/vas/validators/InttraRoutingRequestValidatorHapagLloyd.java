@@ -3,6 +3,7 @@ package com.inttra.mercury.vas.validators;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +38,11 @@ public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingReq
     public static final String HAZARDOUS_CARGO_INFORMATION_IS_REQUIRED = "Hazardous Cargo information is Required";
     public static final String OUT_OF_GAUGE_INFORMATION_IS_REQUIRED = "Out of Gauge information is Required";
     public static final String REEFER_INFORMATION_IS_REQUIRED = "Reefer information is Required";
-
+    public static final String CONTRACT_PARTY_IDENTIFICATOR_IS_REQUIRED = "Contract Party Identificator is Required";
+    public static final String CONTRACT_PARTY_IDENTIFICATOR_NAME_IS_REQUIRED = "Contract Party Identificator Name is " +
+            "Required";
+    public static final String CONTRACT_PARTY_IDENTIFICATOR_SUPPLEMENT_IS_REQUIRED = "Contract Party Identificator " +
+            "Supplement is Required";
 
     private final ContainerValidator containerValidator;
     private final LocationValidator locationValidator;
@@ -70,6 +75,7 @@ public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingReq
     void validateRoutingsRequest(RoutingsRequest request, List<String> validationErrors) {
 
         validateScacCode(request.getScacCode(), validationErrors);
+        validatePartyIdentificator(request.getContractPartyIdentificator(), validationErrors);
         locationValidator.validateLocation(request.getOrigin(), ORIGIN, validationErrors);
         locationValidator.validateLocation(request.getDestination(), DESTINATION, validationErrors);
         dateValidator.validateDate(request.getEarliestDeparture(), EARLIEST_DEPARTURE, validationErrors);
@@ -117,6 +123,21 @@ public class InttraRoutingRequestValidatorHapagLloyd implements InttraRoutingReq
     private void validateTimeRange(Integer timeRange, List<String> validationErrors) {
         if (timeRange != null && timeRange.intValue() <= 0) {
             validationErrors.add(INVALID_TIME_RANGE);
+        }
+    }
+
+    private void validatePartyIdentificator(PartyIdentificator identificator, List<String> validationErrors){
+        if (null == identificator) {
+            validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_IS_REQUIRED);
+        }
+        else {
+            if (null == identificator.getName() || (null != identificator.getName() && StringUtils.isEmpty(identificator.getName().trim()))) {
+                validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_NAME_IS_REQUIRED);
+            }
+
+            if (null == identificator.getSupplement() || (null != identificator.getSupplement() && StringUtils.isEmpty(identificator.getSupplement().trim()))) {
+                validationErrors.add(CONTRACT_PARTY_IDENTIFICATOR_SUPPLEMENT_IS_REQUIRED);
+            }
         }
     }
 
