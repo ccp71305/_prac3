@@ -79,7 +79,7 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
                 Assert.assertEquals(expectedRoutingSection.getEndLocationName(), actualScheduleDetails.getEndLocationName());
                 Assert.assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
                 Assert.assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
-                Assert.assertEquals(TransportMode.MaritimeTransport,actualScheduleDetails.getModeOfTransport());
+                Assert.assertEquals(TransportMode.MaritimeTransport, actualScheduleDetails.getModeOfTransport());
                 Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getDepartureDateTime()).toDate(), actualScheduleDetails.getDepartureDateTime());
                 Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getArrivalDateTime()).toDate(), actualScheduleDetails.getArrivalDateTime());
                 Assert.assertEquals(expectedRoutingSection.getVoyageNumber(), actualScheduleDetails.getVoyageNumber());

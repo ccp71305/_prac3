@@ -32,7 +32,7 @@ public class HapagLloydToInttraPartyResponseMapperTest {
         Mockito.when(response.getHeaders()).thenReturn(responseHeaders);
 
         PartyResponse partyResponse = mapper.mapResponse(hapagLlyodContractPartyResponse, response, "123");
-        Assert.assertEquals(identificator.getName() + "-"+identificator.getSupplement(),
+        Assert.assertEquals(identificator.getName() + "-" + identificator.getSupplement(),
                 partyResponse.getContractPartyIdentificator());
         Assert.assertEquals(hapagLlyodContractPartyResponse.getContractPartyShortName(), partyResponse.getContractPartyShortName());
         Assert.assertEquals(hapagLlyodContractPartyResponse.getValidityOfContract(), partyResponse.getValidityOfContract());
