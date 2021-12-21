@@ -58,11 +58,11 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
             Assert.assertEquals(expectedRoutingDetail.getEndLocationName(), actualRoutingResponse.getEndLocationName());
             Assert.assertEquals(expectedRoutingDetail.getEndLocationCode(), actualRoutingResponse.getEndLocationCode());
             Assert.assertEquals(expectedRoutingDetail.getNameOfVesselOnMainCarriage(), actualRoutingResponse.getNameOfVesselOnMainCarriage());
-            Assert.assertEquals(expectedRoutingDetail.getScheduledVoyageNumberOnMainCarriage(), actualRoutingResponse.getScheduledVoyageNumberOnMainCarriage());
+            Assert.assertEquals(expectedRoutingDetail.getScheduleVoyageNumberOnMainCarriage(), actualRoutingResponse.getScheduledVoyageNumberOnMainCarriage());
             Assert.assertEquals(expectedRoutingDetail.getServiceOnMainCarriage(), actualRoutingResponse.getServiceOnMainCarriage());
             Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getDepartureDateTime()).toDate(),
                     actualRoutingResponse.getDepartureDateTime());
-            Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getArrivaleDateTime()).toDate(),
+            Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getArrivalDateTime()).toDate(),
                     actualRoutingResponse.getArrivalDateTime());
             Assert.assertEquals(expectedRoutingDetail.getTransitTime(), actualRoutingResponse.getTransitTime());
             Assert.assertEquals(expectedRoutingDetail.getNumberOfTransshipments(), actualRoutingResponse.getNumberOfTransshipments());
@@ -83,7 +83,7 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
                 Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getDepartureDateTime()).toDate(), actualScheduleDetails.getDepartureDateTime());
                 Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getArrivalDateTime()).toDate(), actualScheduleDetails.getArrivalDateTime());
                 Assert.assertEquals(expectedRoutingSection.getVoyageNumber(), actualScheduleDetails.getVoyageNumber());
-                Assert.assertEquals(expectedRoutingSection.getScheduledVoyageNumber(), actualScheduleDetails.getScheduledVoyageNumber());
+                Assert.assertEquals(expectedRoutingSection.getScheduleVoyageNumber(), actualScheduleDetails.getScheduledVoyageNumber());
                 Assert.assertEquals(expectedRoutingSection.getVesselName(), actualScheduleDetails.getVesselName());
                 Assert.assertEquals(expectedRoutingSection.getService(), actualScheduleDetails.getService());
                 Assert.assertEquals(expectedRoutingSection.getTransitTime(),
@@ -93,11 +93,11 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
                 routingSectionCounter.getAndSet(routingSectionCounter.get() + 1);
             });
 
-            Assert.assertEquals(expectedRoutingDetail.getRestrictionReason().size(),
+            Assert.assertEquals(expectedRoutingDetail.getRestrictionReasons().size(),
                     actualRoutingResponse.getRestrictionReasons().size());
 
             AtomicReference<Integer> restrictionCounter = new AtomicReference<>(0);
-            expectedRoutingDetail.getRestrictionReason().forEach(expectedRestrictionReason -> {
+            expectedRoutingDetail.getRestrictionReasons().forEach(expectedRestrictionReason -> {
 
                 RestrictionReason actualRestrictionReason =
                         actualRoutingResponse.getRestrictionReasons().get(restrictionCounter.get());

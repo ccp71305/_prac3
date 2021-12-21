@@ -44,10 +44,10 @@ public class HapagLloydToInttraRoutingResponseMapper {
                         .endLocationName(routingDetail.getEndLocationName())
                         .endLocationCode(routingDetail.getEndLocationCode())
                         .nameOfVesselOnMainCarriage(routingDetail.getNameOfVesselOnMainCarriage())
-                        .scheduledVoyageNumberOnMainCarriage(routingDetail.getScheduledVoyageNumberOnMainCarriage())
+                        .scheduledVoyageNumberOnMainCarriage(routingDetail.getScheduleVoyageNumberOnMainCarriage())
                         .serviceOnMainCarriage(routingDetail.getServiceOnMainCarriage())
                         .departureDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingDetail.getDepartureDateTime()).toDate())
-                        .arrivalDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingDetail.getArrivaleDateTime()).toDate())
+                        .arrivalDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingDetail.getArrivalDateTime()).toDate())
                         .transitTime(routingDetail.getTransitTime())
                         .numberOfTransshipments(routingDetail.getNumberOfTransshipments())
                         .availablityStatus(routingDetail.getAvailabilityStatus())
@@ -88,7 +88,7 @@ public class HapagLloydToInttraRoutingResponseMapper {
                             .departureDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingSection.getDepartureDateTime()).toDate())
                             .arrivalDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingSection.getArrivalDateTime()).toDate())
                             .voyageNumber(routingSection.getVoyageNumber())
-                            .scheduledVoyageNumber(routingSection.getScheduledVoyageNumber())
+                            .scheduledVoyageNumber(routingSection.getScheduleVoyageNumber())
                             .vesselName(routingSection.getVesselName())
                             .service(routingSection.getService())
                             .transitTime(routingSection.getTransitTime() != null ?
@@ -132,8 +132,8 @@ public class HapagLloydToInttraRoutingResponseMapper {
 
     private List<RestrictionReason> mapRestrictReason(HapagLlyodRoutingDetail routingDetail) {
         List<RestrictionReason> restrictReasons = new ArrayList<>();
-        if (null != routingDetail && null != routingDetail.getRestrictionReason() && !routingDetail.getRestrictionReason().isEmpty()) {
-            routingDetail.getRestrictionReason().forEach(reason -> restrictReasons.add(RestrictionReason.builder()
+        if (null != routingDetail && null != routingDetail.getRestrictionReasons() && !routingDetail.getRestrictionReasons().isEmpty()) {
+            routingDetail.getRestrictionReasons().forEach(reason -> restrictReasons.add(RestrictionReason.builder()
                     .restrictionCode(reason.getRestrictionCode())
                     .restrictionDescription(reason.getRestrictionDescription())
                     .openTeuForStandardContainer(reason.getOpenTeuForStandardContainer())
