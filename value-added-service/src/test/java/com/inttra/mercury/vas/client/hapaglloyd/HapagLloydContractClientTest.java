@@ -99,7 +99,8 @@ public class HapagLloydContractClientTest {
                 any(MultivaluedHashMap.class), anyObject())).thenReturn(response);
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
         Assert.assertFalse(response.isEmpty());
-        Assert.assertEquals(contractPartyIdentificator.getContractPartyIdentificatorString(), response.get().getContractPartyIdentificator());
+        Assert.assertEquals(contractPartyIdentificator.getName() +"-"+contractPartyIdentificator.getSupplement(),
+                response.get().getContractPartyIdentificator());
     }
 
     @Test
@@ -145,7 +146,7 @@ public class HapagLloydContractClientTest {
                 any(MultivaluedHashMap.class), anyObject())).thenReturn(response);
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
         Assert.assertFalse(response.isEmpty());
-        Assert.assertEquals(new Integer(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
+        Assert.assertEquals(Integer.valueOf(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
                 response.get().getError().getStatusCode());
     }
 }

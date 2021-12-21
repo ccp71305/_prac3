@@ -48,7 +48,7 @@ public class InttraToHapagLloydRoutingRequestMapperTest {
         assertEquals(request.getContainerDetails().get(0).isShipperOwned(),
                 hapagLlyodRoutingRequest.getContainerDetails().get(0).getIsShippersOwnedContainer());
         assertEquals(request.getContractPartyIdentificator(),
-                hapagLlyodRoutingRequest.getContractPartyIdentifier().getContractPartyIdentificatorString());
+                hapagLlyodRoutingRequest.getContractPartyIdentifier().getName() + "-" + hapagLlyodRoutingRequest.getContractPartyIdentifier().getSupplement());
     }
 
     @Test(expected = WebApplicationException.class)

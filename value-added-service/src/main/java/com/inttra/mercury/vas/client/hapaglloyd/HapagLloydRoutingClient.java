@@ -1,5 +1,7 @@
 package com.inttra.mercury.vas.client.hapaglloyd;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
@@ -95,6 +97,10 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
                 return Optional.empty();
             }
 
+        }
+        catch (JsonProcessingException e){
+            log.error("Error in converting request to json",e);
+            return Optional.empty();
         } finally {
             log.info("INTTRA to HapagLloyd Routing Request took {} ms",
                     ChronoUnit.MILLIS.between(startDateTime, LocalDateTime.now()));
@@ -123,13 +129,15 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
         return serviceDefinition.getScacs();
     }
 
-    private Response sendRequest(HapagLlyodRoutingRequest routingRequest) {
+    private Response sendRequest(HapagLlyodRoutingRequest routingRequest) throws JsonProcessingException {
+        String jsonRequest = new ObjectMapper().writeValueAsString(routingRequest);
+        log.info(jsonRequest);
         return client.makeApiCall(HttpMethod.POST,
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 getHeaders(),
                 new MultivaluedHashMap<>(),
-                (request) -> request.post(Entity.json(new Gson().toJson(routingRequest)),
+                (request) -> request.post(Entity.json(jsonRequest),
                         Response.class)
                 /*(request) -> request.post(Entity.json(routingRequest),
                         Response.class)*/);

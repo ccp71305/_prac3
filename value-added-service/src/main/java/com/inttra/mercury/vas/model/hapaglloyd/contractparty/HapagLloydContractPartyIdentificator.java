@@ -13,13 +13,4 @@ public class HapagLloydContractPartyIdentificator {
 
     private String name;
     private String supplement;
-
-    public String getContractPartyIdentificatorString() {
-        String partyIdentificator = null;
-        if (null != name && null != supplement) {
-            partyIdentificator = name + "-" + supplement;
-        }
-
-        return partyIdentificator;
-    }
 }
