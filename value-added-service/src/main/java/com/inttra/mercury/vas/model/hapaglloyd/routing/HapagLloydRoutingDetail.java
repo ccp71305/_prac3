@@ -9,19 +9,19 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class HapagLloydRoutingSection {
+public class HapagLloydRoutingDetail {
 
-    private String standardLocode;
-    private String standardLocationName;
+    private String startLocationCode;
+    private String startLocationName;
     private String endLocationName;
-    private String endLocode;
+    private String endLocationCode;
     private String modeOfTransport;
     private String departureDateTime;
     private String arrivalDateTime;
     private Integer voyageNumber;
-    private String scheduleVoyageNumber;
+    private String scheduledVoyageNumber;
     private String vesselName;
-    private String motServiceCode;
+    private String service;
     private Integer transitTime;
-    private Boolean mainCarriage;
+    private Boolean isMainCarriage;
 }

@@ -71,11 +71,9 @@ public class HapagLloydContractClientTest {
         contractPartyIdentificator = new HapagLloydContractPartyIdentificator();
         contractPartyIdentificator.setName("ABCDEF");
         contractPartyIdentificator.setSupplement("1234");
-        partyResponse.setContractPartyIdentificator(contractPartyIdentificator);
+        partyResponse.setContractPartyIdentifier(contractPartyIdentificator);
         partyResponse.setValidityOfContract("2021-12-12");
-        partyResponse.setId("123");
         partyResponse.setContractPartyShortName("ABCD");
-        partyResponse.setCarrierUniqueResponseId("Unique");
 
         response = mock(Response.class);
         when(response.getHeaders()).thenReturn(requestParams);

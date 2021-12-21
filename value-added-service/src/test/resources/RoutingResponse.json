@@ -6,51 +6,51 @@
         "relativeNumber": 1
       },
       "startLocationName": "BREMERHAVEN",
-      "startLocode": "DEBRV",
+      "startLocationCode": "DEBRV",
       "endLocationName": "SINGAPORE",
-      "endLocode": "SGSIN",
+      "endLocationCode": "SGSIN",
       "nameOfVesselOnMainCarriage": "HAMBURG EXPRESS",
-      "scheduleVoyageNumberOnMainCarriage": "015wn",
+      "scheduledVoyageNumberOnMainCarriage": "015wn",
       "serviceOnMainCarriage": "FE5",
       "departureDateTime": "2021-12-22T13:22:27.934Z",
-      "arrivalDateTime": "2022-01-21T13:22:27.934Z",
+      "arrivaleDateTime": "2022-01-21T13:22:27.934Z",
       "transitTime": 27,
       "numberOfTransshipments": 1,
       "availabilityStatus": "AVAILABLE",
       "displayRestriction": false,
-      "routingSections": [
+      "details": [
         {
-          "standardLocode": "DEBRV",
-          "standardLocationName": "BREMERHAVEN",
+          "startLocationCode": "DEBRV",
+          "startLocationName": "BREMERHAVEN",
           "endLocationName": "HAMBURG",
-          "endLocode": "DEHAM",
+          "endLocationCode": "DEHAM",
           "modeOfTransport": "VE",
           "departureDateTime": "2021-12-22T13:22:27.934Z",
           "arrivalDateTime": "2021-12-24T13:22:27.934Z",
           "voyageNumber": 123456,
-          "scheduleVoyageNumber": "100wn",
+          "scheduledVoyageNumber": "100wn",
           "vesselName": "BREMERHAVEN EXPRESS",
-          "motServiceCode": "FE5",
+          "service": "FE5",
           "transitTime": 2,
-          "mainCarriage": false
+          "isMainCarriage": false
         },
         {
-          "standardLocode": "DEHAM",
-          "standardLocationName": "HAMBURG",
+          "startLocationCode": "DEHAM",
+          "startLocationName": "HAMBURG",
           "endLocationName": "SINGAPORE",
-          "endLocode": "SGSIN",
+          "endLocationCode": "SGSIN",
           "modeOfTransport": "VE",
           "departureDateTime": "2021-12-25T13:22:27.934Z",
           "arrivalDateTime": "2022-01-18T13:22:27.934Z",
           "voyageNumber": 999999,
-          "scheduleVoyageNumber": "015wn",
+          "scheduledVoyageNumber": "015wn",
           "vesselName": "HAMBURG EXPRESS",
-          "motServiceCode": "FE5",
+          "service": "FE5",
           "transitTime": 24,
-          "mainCarriage": true
+          "isMainCarriage": true
         }
       ],
-      "restrictionReasons": []
+      "restrictionReason": []
     },
     {
       "routingId": {
@@ -58,51 +58,51 @@
         "relativeNumber": 2
       },
       "startLocationName": "BREMERHAVEN",
-      "startLocode": "DEBRV",
+      "startLocationCode": "DEBRV",
       "endLocationName": "SINGAPORE",
-      "endLocode": "SGSIN",
+      "endLocationCode": "SGSIN",
       "nameOfVesselOnMainCarriage": "HAMBURG EXPRESS",
-      "scheduleVoyageNumberOnMainCarriage": "017wn",
+      "scheduledVoyageNumberOnMainCarriage": "017wn",
       "serviceOnMainCarriage": "FE5",
       "departureDateTime": "2021-12-29T13:22:27.934Z",
-      "arrivalDateTime": "2022-01-26T13:22:27.934Z",
+      "arrivaleDateTime": "2022-01-26T13:22:27.934Z",
       "transitTime": 28,
       "numberOfTransshipments": 1,
       "availabilityStatus": "AVAILABLE",
       "displayRestriction": true,
-      "routingSections": [
+      "details": [
         {
-          "standardLocode": "DEBRV",
-          "standardLocationName": "BREMERHAVEN",
+          "startLocationCode": "DEBRV",
+          "startLocationName": "BREMERHAVEN",
           "endLocationName": "HAMBURG",
-          "endLocode": "DEHAM",
+          "endLocationCode": "DEHAM",
           "modeOfTransport": "VE",
           "departureDateTime": "2021-12-29T13:22:27.934Z",
           "arrivalDateTime": "2021-12-31T13:22:27.934Z",
           "voyageNumber": 123457,
-          "scheduleVoyageNumber": "200wn",
+          "scheduledVoyageNumber": "200wn",
           "vesselName": "BREMERHAVEN EXPRESS",
-          "motServiceCode": "FE5",
+          "service": "FE5",
           "transitTime": 2,
-          "mainCarriage": false
+          "isMainCarriage": false
         },
         {
-          "standardLocode": "DEHAM",
-          "standardLocationName": "HAMBURG",
+          "startLocationCode": "DEHAM",
+          "startLocationName": "HAMBURG",
           "endLocationName": "SINGAPORE",
-          "endLocode": "SGSIN",
+          "endLocationCode": "SGSIN",
           "modeOfTransport": "VE",
           "departureDateTime": "2022-01-01T13:22:27.934Z",
           "arrivalDateTime": "2022-01-26T13:22:27.934Z",
           "voyageNumber": 999998,
-          "scheduleVoyageNumber": "017wn",
+          "scheduledVoyageNumber": "017wn",
           "vesselName": "HAMBURG EXPRESS",
-          "motServiceCode": "FE5",
+          "service": "FE5",
           "transitTime": 25,
-          "mainCarriage": true
+          "isMainCarriage": true
         }
       ],
-      "restrictionReasons": [
+      "restrictionReason": [
         {
           "restrictionCode": "LIMITED_SPACE_AVAILABLE",
           "restrictionDescription": "Limited space capacity on vessel",
@@ -118,51 +118,51 @@
         "relativeNumber": 2
       },
       "startLocationName": "BREMERHAVEN",
-      "startLocode": "DEBRV",
+      "startLocationCode": "DEBRV",
       "endLocationName": "SINGAPORE",
-      "endLocode": "SGSIN",
+      "endLocationCode": "SGSIN",
       "nameOfVesselOnMainCarriage": "HAMBURG EXPRESS",
-      "scheduleVoyageNumberOnMainCarriage": "019wn",
+      "scheduledVoyageNumberOnMainCarriage": "019wn",
       "serviceOnMainCarriage": "FE5",
       "departureDateTime": "2022-01-05T13:22:27.934Z",
-      "arrivalDateTime": "2022-02-01T13:22:27.934Z",
+      "arrivaleDateTime": "2022-02-01T13:22:27.934Z",
       "transitTime": 27,
       "numberOfTransshipments": 1,
       "availabilityStatus": "NOT_AVAILABLE",
       "displayRestriction": true,
-      "routingSections": [
+      "details": [
         {
-          "standardLocode": "DEBRV",
-          "standardLocationName": "BREMERHAVEN",
+          "startLocationCode": "DEBRV",
+          "startLocationName": "BREMERHAVEN",
           "endLocationName": "HAMBURG",
-          "endLocode": "DEHAM",
+          "endLocationCode": "DEHAM",
           "modeOfTransport": "VE",
           "departureDateTime": "2022-01-05T13:22:27.934Z",
           "arrivalDateTime": "2022-01-08T13:22:27.934Z",
           "voyageNumber": 123458,
-          "scheduleVoyageNumber": "300wn",
+          "scheduledVoyageNumber": "300wn",
           "vesselName": "BREMERHAVEN EXPRESS",
-          "motServiceCode": "FE5",
+          "service": "FE5",
           "transitTime": 3,
-          "mainCarriage": false
+          "isMainCarriage": false
         },
         {
-          "standardLocode": "DEHAM",
-          "standardLocationName": "HAMBURG",
+          "startLocationCode": "DEHAM",
+          "startLocationName": "HAMBURG",
           "endLocationName": "SINGAPORE",
-          "endLocode": "SGSIN",
+          "endLocationCode": "SGSIN",
           "modeOfTransport": "VE",
           "departureDateTime": "2022-01-09T13:22:27.934Z",
           "arrivalDateTime": "2022-02-01T13:22:27.934Z",
           "voyageNumber": 999997,
-          "scheduleVoyageNumber": "019wn",
+          "scheduledVoyageNumber": "019wn",
           "vesselName": "HAMBURG EXPRESS",
-          "motServiceCode": "FE5",
+          "service": "FE5",
           "transitTime": 23,
-          "mainCarriage": true
+          "isMainCarriage": true
         }
       ],
-      "restrictionReasons": [
+      "restrictionReason": [
         {
           "restrictionCode": "SPACE_NOT_AVAILABLE",
           "restrictionDescription": "No Space available on vessel",
@@ -178,51 +178,51 @@
         "relativeNumber": 2
       },
       "startLocationName": "BREMERHAVEN",
-      "startLocode": "DEBRV",
+      "startLocationCode": "DEBRV",
       "endLocationName": "SINGAPORE",
-      "endLocode": "SGSIN",
+      "endLocationCode": "SGSIN",
       "nameOfVesselOnMainCarriage": "HAMBURG EXPRESS",
-      "scheduleVoyageNumberOnMainCarriage": "021wn",
+      "scheduledVoyageNumberOnMainCarriage": "021wn",
       "serviceOnMainCarriage": "FE5",
       "departureDateTime": "2022-01-12T13:22:27.934Z",
-      "arrivalDateTime": "2022-02-08T13:22:27.934Z",
+      "arrivaleDateTime": "2022-02-08T13:22:27.934Z",
       "transitTime": 27,
       "numberOfTransshipments": 1,
       "availabilityStatus": "MAYBE_AVAILABLE",
       "displayRestriction": true,
-      "routingSections": [
+      "details": [
         {
-          "standardLocode": "DEBRV",
-          "standardLocationName": "BREMERHAVEN",
+          "startLocationCode": "DEBRV",
+          "startLocationName": "BREMERHAVEN",
           "endLocationName": "HAMBURG",
-          "endLocode": "DEHAM",
+          "endLocationCode": "DEHAM",
           "modeOfTransport": "VE",
           "departureDateTime": "2022-01-12T13:22:27.934Z",
           "arrivalDateTime": "2022-01-15T13:22:27.934Z",
           "voyageNumber": 123459,
-          "scheduleVoyageNumber": "400wn",
+          "scheduledVoyageNumber": "400wn",
           "vesselName": "BREMERHAVEN EXPRESS",
-          "motServiceCode": "FE5",
+          "service": "FE5",
           "transitTime": 3,
-          "mainCarriage": false
+          "isMainCarriage": false
         },
         {
-          "standardLocode": "DEHAM",
-          "standardLocationName": "HAMBURG",
+          "startLocationCode": "DEHAM",
+          "startLocationName": "HAMBURG",
           "endLocationName": "SINGAPORE",
-          "endLocode": "SGSIN",
+          "endLocationCode": "SGSIN",
           "modeOfTransport": "VE",
           "departureDateTime": "2022-01-16T13:22:27.934Z",
           "arrivalDateTime": "2022-02-08T13:22:27.934Z",
           "voyageNumber": 999996,
-          "scheduleVoyageNumber": "021wn",
+          "scheduledVoyageNumber": "021wn",
           "vesselName": "HAMBURG EXPRESS",
-          "motServiceCode": "FE5",
+          "service": "FE5",
           "transitTime": 23,
-          "mainCarriage": true
+          "isMainCarriage": true
         }
       ],
-      "restrictionReasons": [
+      "restrictionReason": [
         {
           "restrictionCode": "CONTRACT_UNKNOWN",
           "restrictionDescription": "Contract information necessary to check vessel capacity",

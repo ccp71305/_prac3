@@ -21,7 +21,7 @@ public class HapagLloydToInttraPartyResponseMapperTest {
                 "123").build();
         HapagLlyodContractPartyResponse hapagLlyodContractPartyResponse =
                 HapagLlyodContractPartyResponse.builder().
-                        contractPartyIdentificator(identificator).
+                        contractPartyIdentifier(identificator).
                         contractPartyShortName("HAPAG123").
                         validityOfContract("2021-12-17")
                         .build();

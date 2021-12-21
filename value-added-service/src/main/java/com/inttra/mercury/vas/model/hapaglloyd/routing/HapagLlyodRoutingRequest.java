@@ -30,6 +30,6 @@ public class HapagLlyodRoutingRequest {
     private Boolean isHazardous = true;
     private Boolean isReefer = true;
     private Boolean isOutOfGauge = true;
-    private HapagLloydContractPartyIdentificator contractPartyIdentificator;
+    private HapagLloydContractPartyIdentificator contractPartyIdentifier;
     private List<ContainerDetails> containerDetails;
 }

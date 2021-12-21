@@ -16,18 +16,18 @@ public class HapagLlyodRoutingDetail {
 
     private HapagLloydRoutingId routingId;
     private String startLocationName;
-    private String startLocode;
+    private String startLocationCode;
     private String endLocationName;
-    private String endLocode;
+    private String endLocationCode;
     private String nameOfVesselOnMainCarriage;
-    private String scheduleVoyageNumberOnMainCarriage;
+    private String scheduledVoyageNumberOnMainCarriage;
     private String serviceOnMainCarriage;
     private String departureDateTime;
-    private String arrivalDateTime;
+    private String arrivaleDateTime;
     private Integer transitTime;
     private Integer numberOfTransshipments;
     private VesselSpaceAvailabilityStatus availabilityStatus;
     private Boolean displayRestriction;
-    private List<HapagLloydRoutingSection> routingSections;
-    private List<HapagLlyodRoutingRestrictionReason> restrictionReasons;
+    private List<HapagLloydRoutingDetail> details;
+    private List<HapagLlyodRoutingRestrictionReason> restrictionReason;
 }

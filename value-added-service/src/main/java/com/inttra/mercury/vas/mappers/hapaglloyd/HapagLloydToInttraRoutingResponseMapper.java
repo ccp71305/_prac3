@@ -1,8 +1,8 @@
 package com.inttra.mercury.vas.mappers.hapaglloyd;
 
+import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingDetail;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingId;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
-import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingSection;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingDetail;
 import com.inttra.mercury.vas.model.inttra.RestrictionReason;
 import com.inttra.mercury.vas.model.inttra.RoutingId;
@@ -40,14 +40,14 @@ public class HapagLloydToInttraRoutingResponseMapper {
                 routing = RoutingDetail.builder()
                         .routingId(mapRoutingId(routingDetail))
                         .startLocationName(routingDetail.getStartLocationName())
-                        .startLocationCode(routingDetail.getStartLocode())
+                        .startLocationCode(routingDetail.getStartLocationCode())
                         .endLocationName(routingDetail.getEndLocationName())
-                        .endLocationCode(routingDetail.getEndLocode())
+                        .endLocationCode(routingDetail.getEndLocationCode())
                         .nameOfVesselOnMainCarriage(routingDetail.getNameOfVesselOnMainCarriage())
-                        .scheduledVoyageNumberOnMainCarriage(routingDetail.getScheduleVoyageNumberOnMainCarriage())
+                        .scheduledVoyageNumberOnMainCarriage(routingDetail.getScheduledVoyageNumberOnMainCarriage())
                         .serviceOnMainCarriage(routingDetail.getServiceOnMainCarriage())
                         .departureDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingDetail.getDepartureDateTime()).toDate())
-                        .arrivalDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingDetail.getArrivalDateTime()).toDate())
+                        .arrivalDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingDetail.getArrivaleDateTime()).toDate())
                         .transitTime(routingDetail.getTransitTime())
                         .numberOfTransshipments(routingDetail.getNumberOfTransshipments())
                         .availablityStatus(routingDetail.getAvailabilityStatus())
@@ -75,25 +75,25 @@ public class HapagLloydToInttraRoutingResponseMapper {
 
     private List<ScheduleDetail> mapScheduleDetails(HapagLlyodRoutingDetail hapagLlyodRoutingDetail) {
         List<ScheduleDetail> schedules = new ArrayList<>();
-        if (null != hapagLlyodRoutingDetail && null != hapagLlyodRoutingDetail.getRoutingSections() &&
-                !hapagLlyodRoutingDetail.getRoutingSections().isEmpty()) {
-            hapagLlyodRoutingDetail.getRoutingSections().forEach(routingSection -> {
+        if (null != hapagLlyodRoutingDetail && null != hapagLlyodRoutingDetail.getDetails() &&
+                !hapagLlyodRoutingDetail.getDetails().isEmpty()) {
+            hapagLlyodRoutingDetail.getDetails().forEach(routingSection -> {
                 try {
                     schedules.add(ScheduleDetail.builder()
-                            .startLocationCode(routingSection.getStandardLocode())
-                            .startLocationName(routingSection.getStandardLocationName())
-                            .endLocationCode(routingSection.getEndLocode())
+                            .startLocationCode(routingSection.getStartLocationCode())
+                            .startLocationName(routingSection.getStartLocationName())
+                            .endLocationCode(routingSection.getEndLocationCode())
                             .endLocationName(routingSection.getEndLocationName())
                             .modeOfTransport(mapTransportMode(routingSection))
                             .departureDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingSection.getDepartureDateTime()).toDate())
                             .arrivalDateTime(ISODateTimeFormat.dateTimeParser().parseDateTime(routingSection.getArrivalDateTime()).toDate())
                             .voyageNumber(routingSection.getVoyageNumber())
-                            .scheduledVoyageNumber(routingSection.getScheduleVoyageNumber())
+                            .scheduledVoyageNumber(routingSection.getScheduledVoyageNumber())
                             .vesselName(routingSection.getVesselName())
-                            .service(routingSection.getMotServiceCode())
+                            .service(routingSection.getService())
                             .transitTime(routingSection.getTransitTime() != null ?
                                     routingSection.getTransitTime().toString() : null)
-                            .isMainCarriage(routingSection.getMainCarriage())
+                            .isMainCarriage(routingSection.getIsMainCarriage())
                             .build());
                 } catch (Exception e) {
                     log.error("Unknown error from parsing HapagLloyd response: ", e);
@@ -104,7 +104,7 @@ public class HapagLloydToInttraRoutingResponseMapper {
     }
 
     //TODO Map based on latest swagger documentation from HapagLloyd
-    private TransportMode mapTransportMode(HapagLloydRoutingSection routingSection) {
+    private TransportMode mapTransportMode(HapagLloydRoutingDetail routingSection) {
         TransportMode transportMode = null;
         if (null != routingSection && StringUtils.isNotEmpty(routingSection.getModeOfTransport())) {
             if ("VE".equalsIgnoreCase(routingSection.getModeOfTransport())) {
@@ -116,8 +116,8 @@ public class HapagLloydToInttraRoutingResponseMapper {
 
     private List<RestrictionReason> mapRestrictReason(HapagLlyodRoutingDetail routingDetail) {
         List<RestrictionReason> restrictReasons = new ArrayList<>();
-        if (null != routingDetail && null != routingDetail.getRestrictionReasons() && !routingDetail.getRestrictionReasons().isEmpty()) {
-            routingDetail.getRestrictionReasons().forEach(reason -> restrictReasons.add(RestrictionReason.builder()
+        if (null != routingDetail && null != routingDetail.getRestrictionReason() && !routingDetail.getRestrictionReason().isEmpty()) {
+            routingDetail.getRestrictionReason().forEach(reason -> restrictReasons.add(RestrictionReason.builder()
                     .restrictionCode(reason.getRestrictionCode())
                     .restrictionDescription(reason.getRestrictionDescription())
                     .openTeuForStandardContainer(reason.getOpenTeuForStandardContainer())

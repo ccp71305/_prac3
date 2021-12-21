@@ -53,52 +53,52 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
             Assert.assertEquals(expectedRoutingDetail.getRoutingId().getRelativeNumber(),
                     actualRoutingResponse.getRoutingId().getRelativeNumber());
             Assert.assertEquals(expectedRoutingDetail.getStartLocationName(), actualRoutingResponse.getStartLocationName());
-            Assert.assertEquals(expectedRoutingDetail.getStartLocode(), actualRoutingResponse.getStartLocationCode());
+            Assert.assertEquals(expectedRoutingDetail.getStartLocationCode(), actualRoutingResponse.getStartLocationCode());
             Assert.assertEquals(expectedRoutingDetail.getEndLocationName(), actualRoutingResponse.getEndLocationName());
-            Assert.assertEquals(expectedRoutingDetail.getEndLocode(), actualRoutingResponse.getEndLocationCode());
+            Assert.assertEquals(expectedRoutingDetail.getEndLocationCode(), actualRoutingResponse.getEndLocationCode());
             Assert.assertEquals(expectedRoutingDetail.getNameOfVesselOnMainCarriage(), actualRoutingResponse.getNameOfVesselOnMainCarriage());
-            Assert.assertEquals(expectedRoutingDetail.getScheduleVoyageNumberOnMainCarriage(), actualRoutingResponse.getScheduledVoyageNumberOnMainCarriage());
+            Assert.assertEquals(expectedRoutingDetail.getScheduledVoyageNumberOnMainCarriage(), actualRoutingResponse.getScheduledVoyageNumberOnMainCarriage());
             Assert.assertEquals(expectedRoutingDetail.getServiceOnMainCarriage(), actualRoutingResponse.getServiceOnMainCarriage());
             Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getDepartureDateTime()).toDate(),
                     actualRoutingResponse.getDepartureDateTime());
-            Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getArrivalDateTime()).toDate(),
+            Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getArrivaleDateTime()).toDate(),
                     actualRoutingResponse.getArrivalDateTime());
             Assert.assertEquals(expectedRoutingDetail.getTransitTime(), actualRoutingResponse.getTransitTime());
             Assert.assertEquals(expectedRoutingDetail.getNumberOfTransshipments(), actualRoutingResponse.getNumberOfTransshipments());
             Assert.assertEquals(expectedRoutingDetail.getAvailabilityStatus(), actualRoutingResponse.getAvailablityStatus());
             Assert.assertEquals(expectedRoutingDetail.getDisplayRestriction(), actualRoutingResponse.getDisplayRestriction());
-            Assert.assertEquals(expectedRoutingDetail.getRoutingSections().size(),
+            Assert.assertEquals(expectedRoutingDetail.getDetails().size(),
                     actualRoutingResponse.getDetails().size());
             AtomicReference<Integer> routingSectionCounter = new AtomicReference<>(0);
-            expectedRoutingDetail.getRoutingSections().forEach(expectedRoutingSection -> {
+            expectedRoutingDetail.getDetails().forEach(expectedRoutingSection -> {
 
                 ScheduleDetail actualScheduleDetails = actualRoutingResponse.getDetails().get(routingSectionCounter.get());
-                Assert.assertEquals(expectedRoutingSection.getStandardLocode(), actualScheduleDetails.getStartLocationCode());
-                Assert.assertEquals(expectedRoutingSection.getStandardLocationName(), actualScheduleDetails.getStartLocationName());
+                Assert.assertEquals(expectedRoutingSection.getStartLocationCode(), actualScheduleDetails.getStartLocationCode());
+                Assert.assertEquals(expectedRoutingSection.getStartLocationName(), actualScheduleDetails.getStartLocationName());
                 Assert.assertEquals(expectedRoutingSection.getEndLocationName(), actualScheduleDetails.getEndLocationName());
-                Assert.assertEquals(expectedRoutingSection.getEndLocode(), actualScheduleDetails.getEndLocationCode());
-                Assert.assertEquals(expectedRoutingSection.getEndLocode(), actualScheduleDetails.getEndLocationCode());
+                Assert.assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
+                Assert.assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
                 //TODO Add cases when resolution logic is added
                 //Assert.assertEquals(expectedRoutingSection.getModeOfTransport(),
                 //actualScheduleDetails.getModeOfTransport());
                 Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getDepartureDateTime()).toDate(), actualScheduleDetails.getDepartureDateTime());
                 Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getArrivalDateTime()).toDate(), actualScheduleDetails.getArrivalDateTime());
                 Assert.assertEquals(expectedRoutingSection.getVoyageNumber(), actualScheduleDetails.getVoyageNumber());
-                Assert.assertEquals(expectedRoutingSection.getScheduleVoyageNumber(), actualScheduleDetails.getScheduledVoyageNumber());
+                Assert.assertEquals(expectedRoutingSection.getScheduledVoyageNumber(), actualScheduleDetails.getScheduledVoyageNumber());
                 Assert.assertEquals(expectedRoutingSection.getVesselName(), actualScheduleDetails.getVesselName());
-                Assert.assertEquals(expectedRoutingSection.getMotServiceCode(), actualScheduleDetails.getService());
+                Assert.assertEquals(expectedRoutingSection.getService(), actualScheduleDetails.getService());
                 Assert.assertEquals(expectedRoutingSection.getTransitTime(),
                         Integer.valueOf(actualScheduleDetails.getTransitTime()));
-                Assert.assertEquals(expectedRoutingSection.getMainCarriage(), actualScheduleDetails.getIsMainCarriage());
+                Assert.assertEquals(expectedRoutingSection.getIsMainCarriage(), actualScheduleDetails.getIsMainCarriage());
 
                 routingSectionCounter.getAndSet(routingSectionCounter.get() + 1);
             });
 
-            Assert.assertEquals(expectedRoutingDetail.getRestrictionReasons().size(),
+            Assert.assertEquals(expectedRoutingDetail.getRestrictionReason().size(),
                     actualRoutingResponse.getRestrictionReasons().size());
 
             AtomicReference<Integer> restrictionCounter = new AtomicReference<>(0);
-            expectedRoutingDetail.getRestrictionReasons().forEach(expectedRestrictionReason -> {
+            expectedRoutingDetail.getRestrictionReason().forEach(expectedRestrictionReason -> {
 
                 RestrictionReason actualRestrictionReason =
                         actualRoutingResponse.getRestrictionReasons().get(restrictionCounter.get());

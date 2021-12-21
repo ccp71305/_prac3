@@ -16,8 +16,8 @@ public class HapagLloydToInttraPartyResponseMapper {
         PartyResponse partyResponse = PartyResponse.builder().build();
         if (null != hapagLloydResponse) {
 
-            if (null != hapagLloydResponse.getContractPartyIdentificator()) {
-                partyResponse.setContractPartyIdentificator(hapagLloydResponse.getContractPartyIdentificator().getContractPartyIdentificatorString());
+            if (null != hapagLloydResponse.getContractPartyIdentifier()) {
+                partyResponse.setContractPartyIdentificator(hapagLloydResponse.getContractPartyIdentifier().getContractPartyIdentificatorString());
             }
 
             partyResponse.setContractPartyShortName(hapagLloydResponse.getContractPartyShortName());
