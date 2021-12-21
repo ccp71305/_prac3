@@ -61,30 +61,42 @@ public class InttraToHapagLloydRoutingRequestMapper implements InttraToCarrierRo
         }
     }
 
-    //TODO Either remove the field from HapagLlyod Request Contract or start populating values
-    private ModeOfTransport mapModeOfTransport(TransportMode transportMode) {
-        ModeOfTransport modeOfTransport = null;
+    private String mapModeOfTransport(TransportMode transportMode) {
         if (transportMode != null) {
-            log.info("HapagLlyod Export/Import Mode is not transformed");
+            switch (transportMode){
+                case RailTransport:
+                    return ModeOfTransport.Rail.getValue();
+                case MaritimeTransport:
+                    return ModeOfTransport.Vessel.getValue();
+                case RoadTransport:
+                    return ModeOfTransport.Truck.getValue();
+                case InLandWaterTransport:
+                    return ModeOfTransport.Waterway_Barge.getValue();
+                case RailRoadTransport:
+                case RailWaterTransport:
+                    return ModeOfTransport.Combined_Rail.getValue();
+                case RoadWaterTransport:
+                    return ModeOfTransport.Combined_Waterway.getValue();
+            }
         }
-        return modeOfTransport;
+        return null;
     }
 
-    private Haulage mapHaulage(MovementType movementType, String type) {
-        Haulage haulage = null;
+    private String mapHaulage(MovementType movementType, String type) {
+        String haulage = null;
         if (movementType != null && StringUtils.isNotEmpty(type)) {
             String moveType = movementType.toString();
             if (EXPORT.equalsIgnoreCase(type)) {
                 if (moveType.startsWith(DOOR)) {
-                    haulage = Haulage.DOOR;
+                    haulage = Haulage.DOOR.name();
                 } else if (moveType.startsWith(PORT)) {
-                    haulage = Haulage.CONTAINER_TERMINAL;
+                    haulage = Haulage.CONTAINER_TERMINAL.name();
                 }
             } else if (IMPORT.equalsIgnoreCase(type)) {
                 if (moveType.endsWith(DOOR)) {
-                    haulage = Haulage.DOOR;
+                    haulage = Haulage.DOOR.name();
                 } else if (moveType.endsWith(PORT)) {
-                    haulage = Haulage.CONTAINER_TERMINAL;
+                    haulage = Haulage.CONTAINER_TERMINAL.name();
                 }
             }
         }

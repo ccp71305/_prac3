@@ -34,8 +34,8 @@ public class InttraToHapagLloydRoutingRequestMapperTest {
         assertEquals(request.getEarliestDeparture(), hapagLlyodRoutingRequest.getEarliestDeparture());
         assertEquals(request.getLatestArrival(), hapagLlyodRoutingRequest.getLatestArrival());
         assertEquals(request.getTimeRange(), hapagLlyodRoutingRequest.getTimeRange());
-        assertEquals(Haulage.DOOR, hapagLlyodRoutingRequest.getExportHaulage());
-        assertEquals(Haulage.CONTAINER_TERMINAL, hapagLlyodRoutingRequest.getImportHaulage());
+        assertEquals(Haulage.DOOR.name(), hapagLlyodRoutingRequest.getExportHaulage());
+        assertEquals(Haulage.CONTAINER_TERMINAL.name(), hapagLlyodRoutingRequest.getImportHaulage());
         assertTrue(hapagLlyodRoutingRequest.getOnlyDirectRoutes());
         assertTrue(hapagLlyodRoutingRequest.getIsHazardous());
         assertTrue(hapagLlyodRoutingRequest.getIsReefer());

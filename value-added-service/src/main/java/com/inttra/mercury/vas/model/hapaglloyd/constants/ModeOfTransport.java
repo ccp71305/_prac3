@@ -28,4 +28,8 @@ public enum ModeOfTransport {
     public static ModeOfTransport getByValue(String value) {
         return MODE_OF_TRANSPORT_BY_VALUE.get(value);
     }
+
+    public String getValue(){
+       return  this.value;
+    }
 }

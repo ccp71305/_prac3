@@ -22,10 +22,10 @@ public class HapagLlyodRoutingRequest {
     private String earliestDeparture;
     private String latestArrival;
     private Integer timeRange;
-    private ModeOfTransport exportMot;
-    private ModeOfTransport importMot;
-    private Haulage exportHaulage;
-    private Haulage importHaulage;
+    private String exportMot;
+    private String importMot;
+    private String exportHaulage;
+    private String importHaulage;
     private Boolean onlyDirectRoutes = true;
     private Boolean isHazardous = true;
     private Boolean isReefer = true;

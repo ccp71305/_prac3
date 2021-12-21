@@ -5,6 +5,7 @@ import com.inttra.mercury.vas.TestUtil;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
 import com.inttra.mercury.vas.model.inttra.RestrictionReason;
 import com.inttra.mercury.vas.model.inttra.ScheduleDetail;
+import com.inttra.mercury.vas.model.inttra.constants.TransportMode;
 import com.inttra.mercury.vas.model.inttra.response.RoutingDetail;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import org.joda.time.format.ISODateTimeFormat;
@@ -78,9 +79,7 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
                 Assert.assertEquals(expectedRoutingSection.getEndLocationName(), actualScheduleDetails.getEndLocationName());
                 Assert.assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
                 Assert.assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
-                //TODO Add cases when resolution logic is added
-                //Assert.assertEquals(expectedRoutingSection.getModeOfTransport(),
-                //actualScheduleDetails.getModeOfTransport());
+                Assert.assertEquals(TransportMode.MaritimeTransport,actualScheduleDetails.getModeOfTransport());
                 Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getDepartureDateTime()).toDate(), actualScheduleDetails.getDepartureDateTime());
                 Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getArrivalDateTime()).toDate(), actualScheduleDetails.getArrivalDateTime());
                 Assert.assertEquals(expectedRoutingSection.getVoyageNumber(), actualScheduleDetails.getVoyageNumber());
