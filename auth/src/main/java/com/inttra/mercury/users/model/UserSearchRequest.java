@@ -17,6 +17,7 @@ public class UserSearchRequest {
 
     public Integer userId;
     public Integer companyId;
+    public Integer globalId;
     public String loginName;
     private String firstName;
     private String surName;
@@ -25,5 +26,7 @@ public class UserSearchRequest {
     private String status;
     private String ofacStatus;
     private Integer daysSinceLastLogin;
+    private Boolean legacyUser;
+    private Integer offset;
 
 }

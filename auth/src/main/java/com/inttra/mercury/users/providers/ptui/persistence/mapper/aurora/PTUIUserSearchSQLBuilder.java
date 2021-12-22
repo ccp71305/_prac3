@@ -55,6 +55,10 @@ public class PTUIUserSearchSQLBuilder {
                     WHERE("LU.COMPANY_ID like #{companyId}");
                 }
 
+                if (userSearchRequest.getGlobalId() != null && (!userSearchRequest.getGlobalId().equals(0))) {
+                    WHERE("np.globalId like #{globalId}");
+                }
+
                 if (!Strings.isNullOrEmpty(userSearchRequest.getStatus())) {
                     WHERE("LU.USER_ACCOUNT_STATUS = #{status}");
                 }
@@ -66,8 +70,13 @@ public class PTUIUserSearchSQLBuilder {
                 WHERE("LU.MIGRATED = 0");
                 ORDER_BY("LU.FIRST_NAME");
                 ORDER_BY("LU.SURNAME");
+                LIMIT(200);
+
+                if(userSearchRequest.getLegacyUser() && userSearchRequest.getOffset() != null){
+                    OFFSET(userSearchRequest.getOffset());
+                }
             }
-        }.toString()+ " LIMIT 200";
+        }.toString();
 
     }
 }
