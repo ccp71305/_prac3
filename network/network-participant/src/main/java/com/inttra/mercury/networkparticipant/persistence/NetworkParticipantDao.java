@@ -6,6 +6,7 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
@@ -93,6 +94,14 @@ public class NetworkParticipantDao {
 
         upsertParticipantModuleStatus(networkParticipant);
 
+        // Check if carrier NVOCC is present and carrier Vo is not present then add carrier VO to the Networkfunction list.
+        Boolean hasNVOCarriers = networkParticipant.getNetworkFunction().stream()
+                                    .filter(c -> c.getFunctionCode() == NetworkFunctionCodeType.Carrier_NVO.Carrier_NVO).count() >0 ? true:false;
+        Boolean hasVOCarriers = networkParticipant.getNetworkFunction().stream()
+                                    .filter(c -> c.getFunctionCode() == NetworkFunctionCodeType.Carrier_VO).count() >0 ? true:false;
+        if(hasNVOCarriers && !hasVOCarriers){
+            networkParticipant.getNetworkFunction().add(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build());
+        }
         if (networkParticipant.getNetworkFunction() != null) {
             for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                 networkFunction.setNetworkParticipantId(networkParticipant.getId());
