@@ -319,5 +319,6 @@ public class NetworkParticipantResourceTest {
         final NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, participant);
         npIds.add(networkParticipant.getId());
         assertEquals(2, networkParticipant.getNetworkFunction().size());
+        assertEquals(1, networkParticipant.getNetworkFunction().stream().filter(c -> c.getFunctionCode() == NetworkFunctionCodeType.Carrier_VO).count());
     }
 }
