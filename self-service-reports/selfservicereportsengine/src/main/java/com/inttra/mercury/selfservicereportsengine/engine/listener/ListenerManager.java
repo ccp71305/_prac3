@@ -22,7 +22,7 @@ public class ListenerManager implements Managed {
 
     @Override
     public void start() throws Exception {
-        executor.scheduleAtFixedRate(listener::startup, 0, delayInSeconds, TimeUnit.SECONDS);
+        executor.scheduleWithFixedDelay(listener::startup, 0, delayInSeconds, TimeUnit.SECONDS);
     }
 
     @Override

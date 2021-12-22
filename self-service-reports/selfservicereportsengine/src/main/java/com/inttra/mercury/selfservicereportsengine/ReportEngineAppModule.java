@@ -28,11 +28,11 @@ public class ReportEngineAppModule extends AbstractModule {
     @Override
     protected void configure() {
 
-        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(75);
+        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(config.getProcessorConfiguration().getProcessingQueueSize());
         bind(Queue.class).annotatedWith(Names.named(REPORT_PROCESSOR)).toInstance(outboundWorkQueue);
         ExecutorService processExecutor = environment.lifecycle().executorService(REPORT_PROCESSOR)
-                .minThreads(15)
-                .maxThreads(30)
+                .minThreads(config.getProcessorConfiguration().getNumberOfThreadsMin())
+                .maxThreads(config.getProcessorConfiguration().getNumberOfThreadsMax())
                 .keepAliveTime(Duration.seconds(0))
                 .workQueue(outboundWorkQueue)
                 .shutdownTime(Duration.seconds(30))

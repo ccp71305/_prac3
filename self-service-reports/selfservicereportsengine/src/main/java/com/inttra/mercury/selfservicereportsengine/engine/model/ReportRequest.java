@@ -15,5 +15,5 @@ import lombok.NonNull;
 public class ReportRequest {
 
     @NonNull
-    private Long reportId;
+    private Long requestId;
 }

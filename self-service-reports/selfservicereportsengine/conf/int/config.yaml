@@ -73,3 +73,14 @@ inttraDatabase:
   maxSize: 35
   logValidationErrors: true
   validationQuery: select 1 from dual
+
+# Processor Thread Configuration
+processorConfiguration:
+  # polling interval for new requests in Seconds.
+  reportRequestPollingIntervalInSeconds: 10
+  # processing Queue size.
+  processingQueueSize: 15
+  # Minimum number of threads
+  numberOfThreadsMin: 10
+  # Maximum number of threads
+  numberOfThreadsMax: 15

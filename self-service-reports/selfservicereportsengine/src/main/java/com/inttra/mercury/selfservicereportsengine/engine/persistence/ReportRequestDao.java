@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.engine.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,18 @@ public class ReportRequestDao {
             reportMapper.updateRequestToQueued(newRequests);
         }
         return newRequests;
+    }
+
+    public RequestParameters getRequestParameters(long requestId) {
+        return reportMapper.getRequestParameters(requestId);
+    }
+
+    public void updateRequestStatusToBeginProcessing(long requestId) {
+        reportMapper.updateRequestToBeginProcessing(requestId);
+    }
+
+    public void updateRequestStatusToEndProcessing(long requestId) {
+        reportMapper.updateRequestToEndProcessing(requestId);
     }
 
 }

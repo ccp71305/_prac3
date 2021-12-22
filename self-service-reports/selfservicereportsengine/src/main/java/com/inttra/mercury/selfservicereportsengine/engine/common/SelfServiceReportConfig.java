@@ -15,4 +15,10 @@ public class SelfServiceReportConfig extends ApplicationConfiguration {
     @Getter
     @Setter
     private DataSourceFactory inttraDatabase;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private ProcessorConfiguration processorConfiguration;
 }

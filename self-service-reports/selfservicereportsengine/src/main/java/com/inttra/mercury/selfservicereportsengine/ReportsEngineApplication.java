@@ -39,7 +39,7 @@ public class ReportsEngineApplication {
 
     private static void startListener(SelfServiceReportConfig config, Environment env, Injector injector)
             throws Exception {
-        final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class), 10);
+        final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class), config.getProcessorConfiguration().getReportRequestPollingIntervalInSeconds());
         env.lifecycle().manage(listenerManager);
         listenerManager.start();
     }

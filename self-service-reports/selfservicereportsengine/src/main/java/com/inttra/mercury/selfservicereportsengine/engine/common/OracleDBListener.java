@@ -20,6 +20,7 @@ public class OracleDBListener implements Listener {
     private volatile boolean interrupted = false;
     private ThreadPoolExecutor executorService;
     private ReportService reportService;
+    private SelfServiceReportConfig config;
 
 
     @Inject
@@ -38,8 +39,10 @@ public class OracleDBListener implements Listener {
         int batchSize = 0;
         try {
             if (!isStop()) {
-                batchSize = executorService.getQueue().remainingCapacity() > MAX_BATCH_SIZE ? MAX_BATCH_SIZE
-                        : executorService.getQueue().remainingCapacity();
+                int queueRemainingCapacity = executorService.getQueue().remainingCapacity();
+                batchSize = queueRemainingCapacity > MAX_BATCH_SIZE ? MAX_BATCH_SIZE : queueRemainingCapacity;
+                log.debug(String.format("Configured batch size %s, Queue remaining capacity %s, actual batch size %s. ",
+                        MAX_BATCH_SIZE, queueRemainingCapacity, batchSize));
                 pollAndExecute(batchSize);
             }
         }  catch (Throwable ex) {
@@ -64,6 +67,7 @@ public class OracleDBListener implements Listener {
         if(batchSize > 0) {
             List<ReportRequest> reportRequestList = reportRequestService.getNewRequests(batchSize);
             if(reportRequestList != null && !reportRequestList.isEmpty()) {
+                log.debug("Number of requests received : " + reportRequestList.size());
                 reportRequestList.forEach(reportRequest -> {
                     executorService.submit(() -> {
                         reportService.processReport(reportRequest);
