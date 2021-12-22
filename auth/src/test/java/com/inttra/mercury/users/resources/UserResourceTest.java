@@ -510,4 +510,15 @@ public class UserResourceTest {
 
     }
 
+    @Test
+    public void listLegacyUsersWithOffset() {
+        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
+        Assert.assertEquals(2, userResource.listUsersForACompany(securityContext, 1000, null,null, null, null, null, null, null,null,true,5).size());
+    }
+
+    @Test
+    public void listCloudUsersWithOffset() {
+        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
+        Assert.assertEquals(7, userResource.listUsersForACompany(securityContext, 1000, null,null, null, null, null, null, null,null,false,0).size());
+    }
 }
