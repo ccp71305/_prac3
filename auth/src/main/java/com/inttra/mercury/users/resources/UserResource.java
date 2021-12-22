@@ -580,7 +580,9 @@ public class UserResource {
         if (!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
             inttraCompanyId = loggedInUser.getCompanyId();
         }
-
+        if(legacyUser == null){
+            legacyUser = false;
+        }
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
                                                 .globalId(globalId)
