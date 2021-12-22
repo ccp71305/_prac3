@@ -110,12 +110,8 @@ public class MercuryCompanyService {
     }
 
     private void buildCompanyInfo(NetworkParticipant networkParticipant, CompanyCreationRequest companyCreationRequest) {
-        networkParticipant.setNetworkFunction(Collections.singletonList(NetworkFunction.builder()
-                .functionCode(getFunctionCode(companyCreationRequest.getCompanyRole()))
-                .active(true)
-                .lastModifiedDateUtc(new Date())
-                .lastModifiedBy(networkParticipant.getLastModifiedBy())
-                .build()));
+
+        buildNetworkFunction(networkParticipant,companyCreationRequest.getCompanyRole());
         networkParticipant.setName(companyCreationRequest.getCompanyName());
         networkParticipant.setRegistered(true);
         networkParticipant.setHeadquarter(true); // Todo: Assumption
@@ -129,11 +125,24 @@ public class MercuryCompanyService {
                 .build()));
     }
 
-    private NetworkFunctionCodeType getFunctionCode(CompanyRole companyRole) {
-         if(companyRole == null || companyRole.getNetworkFunctionCodeType() == null) {
-             throw new IllegalArgumentException("Invalid company role :" +companyRole);
-         }
-         return companyRole.getNetworkFunctionCodeType();
+    private void buildNetworkFunction(NetworkParticipant networkParticipant,CompanyRole companyRole){
+        if(companyRole == null || companyRole.getNetworkFunctionCodeType() == null) {
+            throw new IllegalArgumentException("Invalid company role :" +companyRole);
+        }
+        List<NetworkFunction> networkFunctionList = new ArrayList<NetworkFunction>();
+        networkFunctionList.add(NetworkFunction.builder().functionCode(companyRole.getNetworkFunctionCodeType())
+                .active(true)
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(networkParticipant.getLastModifiedBy())
+                .build());
+        if(NetworkFunctionCodeType.Carrier_NVO.equals(companyRole.getNetworkFunctionCodeType())){
+            networkFunctionList.add(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
+                    .active(true)
+                    .lastModifiedDateUtc(new Date())
+                    .lastModifiedBy(networkParticipant.getLastModifiedBy())
+                    .build());
+        }
+        networkParticipant.setNetworkFunction(networkFunctionList);
     }
 
     private List<Entitlement> getBaseEntitlements(int networkParticipantId) {

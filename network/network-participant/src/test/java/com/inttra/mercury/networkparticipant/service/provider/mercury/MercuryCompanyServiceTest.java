@@ -57,4 +57,16 @@ public class MercuryCompanyServiceTest {
     verify(networkParticipantDao, times(1)).getLanguageName(anyString());
     verifyNoMoreInteractions(networkParticipantDao, entitlementsDao);
   }
+
+  @Test
+  public void createNetworkParticipantNORole() throws IOException {
+    CompanyCreationRequest ccRequest1 = ResourceHelper.getResourceAsObject("networkparticipant/companycreationrequestNVORole.json", CompanyCreationRequest.class);
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(networkParticipantDao.addNetworkParticipant(any(NetworkParticipant.class))).thenReturn(NetworkParticipant.builder().id(1001).build());
+    mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest1);
+    verify(networkParticipantDao, times(1)).addNetworkParticipant(any(NetworkParticipant.class));
+    verify(entitlementsDao, times(4)).addEntitlement(any(Entitlement.class));
+    verify(networkParticipantDao, times(1)).getLanguageName(anyString());
+    verifyNoMoreInteractions(networkParticipantDao, entitlementsDao);
+  }
 }
