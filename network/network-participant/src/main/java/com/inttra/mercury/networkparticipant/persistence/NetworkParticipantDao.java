@@ -95,12 +95,14 @@ public class NetworkParticipantDao {
         upsertParticipantModuleStatus(networkParticipant);
 
         // Check if carrier NVOCC is present and carrier Vo is not present then add carrier VO to the Networkfunction list.
-        Boolean hasNVOCarriers = networkParticipant.getNetworkFunction().stream()
-                                    .filter(c -> c.getFunctionCode() == NetworkFunctionCodeType.Carrier_NVO.Carrier_NVO).count() >0 ? true:false;
-        Boolean hasVOCarriers = networkParticipant.getNetworkFunction().stream()
-                                    .filter(c -> c.getFunctionCode() == NetworkFunctionCodeType.Carrier_VO).count() >0 ? true:false;
-        if(hasNVOCarriers && !hasVOCarriers){
-            networkParticipant.getNetworkFunction().add(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build());
+        if(networkParticipant.getNetworkFunction() != null) {
+            Boolean hasNVOCarriers = networkParticipant.getNetworkFunction().stream()
+                    .filter(c -> c.getFunctionCode() == NetworkFunctionCodeType.Carrier_NVO.Carrier_NVO).count() > 0 ? true : false;
+            Boolean hasVOCarriers = networkParticipant.getNetworkFunction().stream()
+                    .filter(c -> c.getFunctionCode() == NetworkFunctionCodeType.Carrier_VO).count() > 0 ? true : false;
+            if (hasNVOCarriers && !hasVOCarriers) {
+                networkParticipant.getNetworkFunction().add(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build());
+            }
         }
         if (networkParticipant.getNetworkFunction() != null) {
             for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
