@@ -129,20 +129,21 @@ public class MercuryCompanyService {
         if(companyRole == null || companyRole.getNetworkFunctionCodeType() == null) {
             throw new IllegalArgumentException("Invalid company role :" +companyRole);
         }
-        List<NetworkFunction> networkFunctionList = new ArrayList<NetworkFunction>();
-        networkFunctionList.add(NetworkFunction.builder().functionCode(companyRole.getNetworkFunctionCodeType())
+        if(networkParticipant.getNetworkFunction() == null) {
+            networkParticipant.setNetworkFunction(new ArrayList<>());
+        }
+        networkParticipant.getNetworkFunction().add(NetworkFunction.builder().functionCode(companyRole.getNetworkFunctionCodeType())
                 .active(true)
                 .lastModifiedDateUtc(new Date())
                 .lastModifiedBy(networkParticipant.getLastModifiedBy())
                 .build());
         if(NetworkFunctionCodeType.Carrier_NVO.equals(companyRole.getNetworkFunctionCodeType())){
-            networkFunctionList.add(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
+            networkParticipant.getNetworkFunction().add(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
                     .active(true)
                     .lastModifiedDateUtc(new Date())
                     .lastModifiedBy(networkParticipant.getLastModifiedBy())
                     .build());
         }
-        networkParticipant.setNetworkFunction(networkFunctionList);
     }
 
     private List<Entitlement> getBaseEntitlements(int networkParticipantId) {
