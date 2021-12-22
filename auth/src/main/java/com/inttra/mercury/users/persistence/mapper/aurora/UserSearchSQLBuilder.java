@@ -66,7 +66,7 @@ public class UserSearchSQLBuilder {
                 }
 
                 if (userSearchRequest.getGlobalId() != null && (!userSearchRequest.getGlobalId().equals(0))) {
-                    WHERE("np.globalId like #{globalId}");
+                    WHERE("np.globalId = #{globalId}");
                 }
 
                 if (!Strings.isNullOrEmpty(userSearchRequest.getStatus())) {
