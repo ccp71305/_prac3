@@ -162,6 +162,8 @@ serviceDefinitions:
     clientSecret: ${awsps:/inttra2/qa/mercuryservices/partner-integration/authclientsecret}
   - name: subscription
     uri: https://api-beta.inttra.com/network/subscription
+  - name: visibility-container-event
+    uri: https://api-beta.inttra.com/visibility/event
 
 subscriptionConfig:
   saltKey: /inttra2/qa/subscriptions/salt
