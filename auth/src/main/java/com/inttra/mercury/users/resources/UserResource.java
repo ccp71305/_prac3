@@ -593,19 +593,15 @@ public class UserResource {
                                                 .legacyUser(legacyUser)
                                                 .offset(offset)
                                                 .build();
-        List<User> legacyUserList = new ArrayList<User>();
         List<User> userList = new ArrayList<User>();
         if(offset != null){
-            if(!legacyUser){
-               userList = persistenceLayer.searchUsers(userSearchRequest);
-            }else{
-                legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
-            }
+            userList = !legacyUser ? persistenceLayer.searchUsers(userSearchRequest) : ptuiUserService.searchUsers(userSearchRequest);
         }else {
             userList = persistenceLayer.searchUsers(userSearchRequest);
-            legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
+            List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
+            userList.addAll(legacyUserList);
         }
-        userList.addAll(legacyUserList);
+
 
         if (daysSinceLogin != null && !daysSinceLogin.equals(0)) {
             userList = userList.stream().filter(user -> {
