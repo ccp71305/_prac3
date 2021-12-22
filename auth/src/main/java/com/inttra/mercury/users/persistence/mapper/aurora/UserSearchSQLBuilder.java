@@ -65,6 +65,10 @@ public class UserSearchSQLBuilder {
                     WHERE("uc.inttraCompanyId like #{companyId}");
                 }
 
+                if (userSearchRequest.getGlobalId() != null && (!userSearchRequest.getGlobalId().equals(0))) {
+                    WHERE("np.globalId = #{globalId}");
+                }
+
                 if (!Strings.isNullOrEmpty(userSearchRequest.getStatus())) {
                     WHERE("u.userStatus = #{status}");
                 }
@@ -75,8 +79,13 @@ public class UserSearchSQLBuilder {
 
                 ORDER_BY("u.firstName");
                 ORDER_BY("u.surName");
+                LIMIT(200);
+
+                if(!userSearchRequest.getLegacyUser() && userSearchRequest.getOffset() != null){
+                    OFFSET(userSearchRequest.getOffset());
+                }
             }
-        }.toString() + " LIMIT 200";
+        }.toString();
 
     }
 
