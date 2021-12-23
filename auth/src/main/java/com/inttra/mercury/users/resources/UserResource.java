@@ -557,17 +557,21 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<User> listUsersForACompany(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
                                            @QueryParam("login") String login,
                                            @QueryParam("emailAddress") String emailAddress,
                                            @QueryParam("status") String status,
                                            @QueryParam("daysSinceLogin") Integer daysSinceLogin,
-                                           @QueryParam("ofacStatus") String ofacStatus) {
+                                           @QueryParam("ofacStatus") String ofacStatus,
+                                           @QueryParam("legacyUser") Boolean legacyUser,
+                                           @QueryParam("offset") Integer offset) {
 
         if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
                 && Strings.isNullOrEmpty(surName)
-                && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)) {
+                && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
+                && (globalId == null || globalId.equals(0))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
@@ -579,17 +583,25 @@ public class UserResource {
 
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
+                                                .globalId(globalId)
                                                 .firstName(padWildcard(firstName))
                                                 .surName(padWildcard(surName))
                                                 .loginName(padWildcard(login))
                                                 .emailAddress(padWildcard(emailAddress))
                                                 .status(status)
                                                 .ofacStatus(ofacStatus)
+                                                .legacyUser(legacyUser)
+                                                .offset(offset)
                                                 .build();
+        List<User> userList = new ArrayList<User>();
+        if(offset != null){
+            userList = !legacyUser ? persistenceLayer.searchUsers(userSearchRequest) : ptuiUserService.searchUsers(userSearchRequest);
+        }else {
+            userList = persistenceLayer.searchUsers(userSearchRequest);
+            List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
+            userList.addAll(legacyUserList);
+        }
 
-        List<User> userList = persistenceLayer.searchUsers(userSearchRequest);
-        List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
-        userList.addAll(legacyUserList);
 
         if (daysSinceLogin != null && !daysSinceLogin.equals(0)) {
             userList = userList.stream().filter(user -> {
