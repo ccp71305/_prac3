@@ -116,7 +116,7 @@ externalVasServices:
       Authorization: Bearer
       x-ibm-client-id: 60ef5f22-b7ba-43be-b0c7-62ea91817f4a
       x-ibm-client-secret: D5wP4uY6mC1uX3vV6dY3fY7jN0rK5cQ8qV6yX5aU0eN3dV6jN2
-      APIM-Debug: ${awsps:/inttra/int/vas/hapaglloyd/apimdebug}
+      APIM-Debug: ${awsps:/inttra2/qa/vas/hapaglloyd/apimdebug}
     scacs:
       - HLCU
   - name: hapaglloydRoutings
@@ -126,7 +126,7 @@ externalVasServices:
       Authorization: Bearer
       x-ibm-client-id: 60ef5f22-b7ba-43be-b0c7-62ea91817f4a
       x-ibm-client-secret: D5wP4uY6mC1uX3vV6dY3fY7jN0rK5cQ8qV6yX5aU0eN3dV6jN2
-      APIM-Debug: ${awsps:/inttra/int/vas/hapaglloyd/apimdebug}
+      APIM-Debug: ${awsps:/inttra2/qa/vas/hapaglloyd/apimdebug}
     scacs:
       - HLCU
 dynamoDbConfig:
