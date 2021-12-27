@@ -531,7 +531,7 @@ public class UserResourceTest {
     @Test
     public void listUsersWithoutLegacyflag() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
-        Assert.assertEquals(7, userResource.listUsersForACompany(securityContext, 1000, null,null, null, null, null, null, null,null,null,0).size());
+        Assert.assertEquals(14, userResource.listUsersForACompany(securityContext, 1000, null,null, null, null, null, null, null,null,null,0).size());
     }
 
     @Test
