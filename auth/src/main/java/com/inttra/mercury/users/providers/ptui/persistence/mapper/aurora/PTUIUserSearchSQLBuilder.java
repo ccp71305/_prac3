@@ -72,7 +72,7 @@ public class PTUIUserSearchSQLBuilder {
                 ORDER_BY("LU.SURNAME");
                 LIMIT(200);
 
-                if(userSearchRequest.getLegacyUser() && userSearchRequest.getOffset() != null){
+                if(userSearchRequest.getLegacyUser() != null && userSearchRequest.getLegacyUser() && userSearchRequest.getOffset() != null){
                     OFFSET(userSearchRequest.getOffset());
                 }
             }
