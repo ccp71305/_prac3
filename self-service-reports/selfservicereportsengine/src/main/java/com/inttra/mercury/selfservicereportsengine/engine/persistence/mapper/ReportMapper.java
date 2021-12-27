@@ -4,6 +4,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.type.JdbcType;
 
 import java.util.List;
 
@@ -13,7 +14,7 @@ public interface ReportMapper {
     @Select("SELECT RPT_REQUESTS_ID FROM INTTRA.RPT_REQUESTS WHERE RPT_REQUESTS_ID IN ( "
           + " SELECT  req.RPT_REQUESTS_ID "
           + " FROM INTTRA.RPT_REQUESTS req INNER JOIN INTTRA.RPT_REPORTS rep ON req.RPT_REPORTS_ID = rep.RPT_REPORTS_ID "
-          + " WHERE req.REPORT_STATUS  = 'SUBMITTED' AND rep.ENGINE_VERSION = 2 AND ROWNUM <= #{batchsize} "
+          + " WHERE req.REPORT_STATUS  = 'SUBMITTED' AND rep.ENGINE_VERSION = 2 AND ROWNUM <= #{batchSize} "
           + " ) ORDER BY RPT_REQUESTS_ID "
           + " FOR UPDATE SKIP LOCKED ")
     @Results(id = "ReportRequest", value = {
@@ -22,11 +23,29 @@ public interface ReportMapper {
     List<ReportRequest> getReportRequests(@Param("batchSize") int batchSize);
 
 
+    @Select({
+            "<script>",
+            " SELECT  req.RPT_REQUESTS_ID, rep.REPORT_NAME, rep.REPORT_SHORT_NAME " ,
+            " FROM INTTRA.RPT_REQUESTS req INNER JOIN INTTRA.RPT_REPORTS rep ON req.RPT_REPORTS_ID = rep.RPT_REPORTS_ID " ,
+            " WHERE req.RPT_REQUESTS_ID IN " ,
+            " <foreach item='requestId' collection='requestIdList' open='( ' separator=',' close=' )'>",
+            "   #{requestId, jdbcType=BIGINT}",
+            " </foreach>",
+            "</script>"
+    })
+    @Results(id = "ReportRequestDetail", value = {
+            @Result(column = "RPT_REQUESTS_ID", property = "requestId"),
+            @Result(column = "REPORT_NAME", property = "reportName"),
+            @Result(column = "REPORT_SHORT_NAME", property = "reportShortName"),
+    })
+    List<ReportRequest> getReportRequestDetails(@Param("requestIdList") List<Long> requestIdList);
+
+
     @Update({
           "<script>",
           "UPDATE INTTRA.RPT_REQUESTS SET REPORT_STATUS = 'QUEUED' WHERE RPT_REQUESTS_ID IN ",
           "<foreach item='reportRequest' collection='reportRequestList' open='( ' separator=',' close=' )'>",
-            "#{reportRequest.reportId, jdbcType=BIGINT}",
+            "#{reportRequest.requestId, jdbcType=BIGINT}",
             "</foreach>",
           "</script>"
     })
@@ -37,14 +56,15 @@ public interface ReportMapper {
     List<RequestParameter> getReportParameterList(@Param("requestId") long requestId);
 
 
-    @Select("SELECT  rep.REPORT_NAME reportName, rep.REPORT_SHORT_NAME reportShortName, rep.REPORT_DESC reportDescription, req.RPT_REQUESTS_ID requestId " +
+    @Select("SELECT req.RPT_REQUESTS_ID , rep.REPORT_NAME , rep.REPORT_SHORT_NAME , rep.REPORT_DESC " +
             "   FROM INTTRA.RPT_REPORTS rep INNER JOIN INTTRA.RPT_REQUESTS req ON rep.RPT_REPORTS_ID = req.RPT_REPORTS_ID " +
             "   WHERE req.RPT_REQUESTS_ID = #{requestId} ")
     @Results(id = "RequestParameters", value = {
-            @Result(column = "reportName", property = "reportName"),
-            @Result(column = "reportShortName", property = "reportShortName"),
-            @Result(column = "reportDescription", property = "reportDescription"),
-            @Result(property = "reportParameterList", column = "requestId", javaType = List.class,
+            @Result(column = "REPORT_NAME", property = "reportName"),
+            @Result(column = "REPORT_SHORT_NAME", property = "reportShortName"),
+            @Result(column = "REPORT_DESC", property = "reportDescription"),
+            @Result(column = "RPT_REQUESTS_ID", property = "requestId"),
+            @Result(column = "RPT_REQUESTS_ID", property = "requestParameterList", javaType = List.class,
                     many = @Many(select = "getReportParameterList"))
     })
     RequestParameters getRequestParameters(@Param("requestId") long requestId);

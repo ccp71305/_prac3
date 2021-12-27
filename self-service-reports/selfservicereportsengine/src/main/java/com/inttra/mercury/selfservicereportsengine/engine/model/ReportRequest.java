@@ -16,4 +16,8 @@ public class ReportRequest {
 
     @NonNull
     private Long requestId;
+
+    private String reportName;
+
+    private String reportShortName;
 }

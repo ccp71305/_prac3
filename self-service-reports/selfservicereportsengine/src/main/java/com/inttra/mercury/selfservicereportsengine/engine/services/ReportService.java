@@ -19,13 +19,10 @@ public class ReportService {
         String request = JsonSupport.toJson(reportRequest);
         log.info(String.format("ThreadId: %s -  Request -  %s", Thread.currentThread().getId(), request));
 
+        Report report = ReportRequestMapper.getReport(reportRequest.getReportShortName());
+        report.setReportRequestService(reportRequestService);
+        report.createReport(reportRequest);
 
 
-
-        try {
-            Thread.sleep(60000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
     }
 }

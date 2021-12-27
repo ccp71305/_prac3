@@ -6,7 +6,9 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ReportRequestDao {
@@ -22,8 +24,10 @@ public class ReportRequestDao {
         List<ReportRequest> newRequests = reportMapper.getReportRequests(batchSize);
         if(newRequests != null && !newRequests.isEmpty()) {
             reportMapper.updateRequestToQueued(newRequests);
+            return reportMapper.getReportRequestDetails(newRequests.stream().map(ReportRequest::getRequestId).collect(Collectors.toList()));
+
         }
-        return newRequests;
+        return Collections.emptyList();
     }
 
     public RequestParameters getRequestParameters(long requestId) {
@@ -36,6 +40,10 @@ public class ReportRequestDao {
 
     public void updateRequestStatusToEndProcessing(long requestId) {
         reportMapper.updateRequestToEndProcessing(requestId);
+    }
+
+    public void persistResults(long requestId, String outputType, long outputSize, byte[] output) {
+        reportMapper.insertReportResult(requestId, outputType, outputSize, output);
     }
 
 }

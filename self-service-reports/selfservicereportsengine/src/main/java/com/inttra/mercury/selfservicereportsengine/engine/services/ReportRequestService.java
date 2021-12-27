@@ -44,6 +44,11 @@ public class ReportRequestService {
         reportRequestDao.updateRequestStatusToEndProcessing(requestId);
     }
 
-    public void
+    public void persistReportResults(long requestId, String outputType, byte[] output) {
+        if(Strings.isNullOrEmpty(outputType) || output == null || output.length == 0) {
+            throw new IllegalArgumentException("Invalid arguments while persisting report results");
+        }
+        reportRequestDao.persistResults(requestId, outputType, output.length, output);
+    }
 
 }

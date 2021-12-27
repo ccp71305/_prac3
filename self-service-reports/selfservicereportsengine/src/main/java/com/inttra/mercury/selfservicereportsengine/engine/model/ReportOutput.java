@@ -12,8 +12,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 @Slf4j
-@AllArgsConstructor
-@Builder
+@NoArgsConstructor
 public class ReportOutput {
 
     @Getter
@@ -30,7 +29,14 @@ public class ReportOutput {
         this.reportFileList.add(reportFile);
     }
 
-    public String getFileNameExtension() {
+    public String getOutputType() {
+        return getFileNameExtension();
+    }
+
+    public byte[] getOutput() {
+        return zippedOutput ? createZip() : this.reportFileList.get(0).getDataStream().readAllBytes();
+    }
+    private String getFileNameExtension() {
         if(reportFileList != null) {
             if(reportFileList.size() == 0) {
                 return null;
@@ -44,7 +50,7 @@ public class ReportOutput {
         return null;
     }
 
-    public byte[] createZip() {
+    private byte[] createZip() {
         if(this.reportFileList == null || this.reportFileList.isEmpty()) {
             return null;
         }

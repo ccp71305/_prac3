@@ -1,13 +1,12 @@
 package com.inttra.mercury.selfservicereportsengine.engine.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
 @AllArgsConstructor
+@NoArgsConstructor
 @Builder
 @Slf4j
 @Data
@@ -20,6 +19,8 @@ public class RequestParameters {
     private String reportShortName;
 
     private String reportDescription;
+
+    private Long requestId;
 
 
     private boolean string2Bool(String val)
