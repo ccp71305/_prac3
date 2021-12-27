@@ -580,9 +580,7 @@ public class UserResource {
         if (!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
             inttraCompanyId = loggedInUser.getCompanyId();
         }
-        if(legacyUser == null){
-            legacyUser = false;
-        }
+
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
                                                 .globalId(globalId)
@@ -596,7 +594,7 @@ public class UserResource {
                                                 .offset(offset)
                                                 .build();
         List<User> userList = new ArrayList<User>();
-        if(offset != null){
+        if(legacyUser != null && offset != null){
             userList = !legacyUser ? persistenceLayer.searchUsers(userSearchRequest) : ptuiUserService.searchUsers(userSearchRequest);
         }else {
             userList = persistenceLayer.searchUsers(userSearchRequest);
