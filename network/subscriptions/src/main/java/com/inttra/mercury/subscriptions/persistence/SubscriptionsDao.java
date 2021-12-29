@@ -47,7 +47,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     }
 
     public List<Subscription> findAll(ModuleType moduleType) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_INDEX,
             moduleType.name(), null, "moduleType = :hashKeyValue");
         return subscriptions
                 .stream()
