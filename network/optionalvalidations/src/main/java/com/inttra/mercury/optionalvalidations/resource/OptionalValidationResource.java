@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.optionalvalidations.model.ModuleType;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
+import com.inttra.mercury.optionalvalidations.model.OptionalValidationDefinition;
 import com.inttra.mercury.optionalvalidations.service.OptionalValidationsService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -105,6 +106,13 @@ public class OptionalValidationResource {
         } catch (DBRecordNotFoundException e) {
             throw new NotFoundException(e);
         }
+    }
+
+    @GET
+    @Timed
+    @Path("/definitions")
+    public List<OptionalValidationDefinition> getOptionalValidationDefinitions() {
+        return optionalValidationsService.getOptionalValidationDefinitions();
     }
 
 
