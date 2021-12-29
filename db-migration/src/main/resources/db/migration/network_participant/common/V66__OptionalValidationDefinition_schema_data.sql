@@ -1,6 +1,6 @@
 -- Network.Optional Validation Definition
 
-CREATE TABLE `OptionalValidationDefinitions` (
+CREATE TABLE Network.`OptionalValidationDefinitions` (
                                                  `id` int(11) NOT NULL AUTO_INCREMENT,
                                                  `module` varchar(70) NOT NULL,
                                                  `originalValue` varchar(256) NOT NULL,
@@ -10,8 +10,7 @@ CREATE TABLE `OptionalValidationDefinitions` (
                                                  `lastModifiedDt` DateTime DEFAULT CURRENT_TIMESTAMP,
                                                  `active` bit DEFAULT 1,
                                                  PRIMARY KEY (`Id`),
-                                                 KEY `module` (`module`),
-                                                 CONSTRAINT `OVDefinitions_FK` FOREIGN KEY (`module`) REFERENCES `Module` (`code`)
+                                                 KEY `module` (`module`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
