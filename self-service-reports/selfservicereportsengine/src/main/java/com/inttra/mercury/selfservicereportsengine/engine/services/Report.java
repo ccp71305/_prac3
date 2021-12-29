@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
 import com.google.inject.Inject;
+import com.google.inject.Injector;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
@@ -16,10 +17,11 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 @Slf4j
 public abstract class Report {
 
-    @Setter
-    private ReportRequestService reportRequestService;
+    protected ReportRequestService reportRequestService;
 
-    @Getter
+    @Setter
+    protected Injector injector;
+
     private RequestParameters requestParameters;
 
     @Getter
@@ -37,17 +39,21 @@ public abstract class Report {
     }
 
     public void createReport(ReportRequest reportRequest) {
-
         this.requestId = reportRequest.getRequestId();
         this.reportRequest = reportRequest;
 
         try {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Started"));
             DateTime startDateTime = DateTime.now();
-            reportRequestService.updateStatusToBeginProcessing(this.requestId);
+
+            if(injector == null) {
+                throw new IllegalStateException("Injector is not assigned");
+            }
+
+            getReportRequestService().updateStatusToBeginProcessing(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Status updated to BEGIN_PROCESSING"));
 
-            this.requestParameters = reportRequestService.getRequestParameters(this.requestId);
+            this.requestParameters = getReportRequestService().getRequestParameters(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
 
             // Set OutputType
@@ -66,7 +72,7 @@ public abstract class Report {
             persistOutput();
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Results Persisted."));
 
-            reportRequestService.updateStatusToEndProcessing(this.requestId);
+            getReportRequestService().updateStatusToEndProcessing(this.requestId);
         }
         catch (Exception ex) {
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
@@ -83,6 +89,17 @@ public abstract class Report {
         if(reportOutput == null || reportOutput.getReportFileList() == null || reportOutput.getReportFileList().isEmpty()) {
             throw new IllegalStateException("Report output not generated:");
         }
-        reportRequestService.persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
+        getReportRequestService().persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
+    }
+
+    private ReportRequestService getReportRequestService() {
+        if(injector == null) {
+            throw new IllegalStateException("Injector is not assigned");
+        }
+
+        if(reportRequestService == null) {
+            this.reportRequestService = injector.getInstance(ReportRequestService.class);
+        }
+        return this.reportRequestService;
     }
 }

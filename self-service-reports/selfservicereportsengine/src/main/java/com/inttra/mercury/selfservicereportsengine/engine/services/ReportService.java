@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
 import com.google.inject.Inject;
+import com.google.inject.Injector;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -8,10 +9,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ReportService {
 
-    private ReportRequestService reportRequestService;
+    private Injector injector;
+
     @Inject
-    public ReportService(ReportRequestService reportRequestService) {
-        this.reportRequestService = reportRequestService;
+    public ReportService(Injector injector) {
+        this.injector = injector;
         log.debug("Loading Report Service");
     }
 
@@ -20,9 +22,7 @@ public class ReportService {
         log.info(String.format("ThreadId: %s -  Request -  %s", Thread.currentThread().getId(), request));
 
         Report report = ReportRequestMapper.getReport(reportRequest.getReportShortName());
-        report.setReportRequestService(reportRequestService);
+        report.setInjector(injector);
         report.createReport(reportRequest);
-
-
     }
 }
