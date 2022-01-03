@@ -7,8 +7,6 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
@@ -306,19 +304,5 @@ public class NetworkParticipantResourceTest {
         } catch (WebApplicationException wae) {
             Assert.assertTrue(true);
         }
-    }
-
-    @Test
-    public void addNetworkParticipantWithNVO() throws Exception {
-        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant participant = buildNetworkParticipant("Jeff Corporation", false);
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_NVO).build();
-        List<NetworkFunction> networkFunctionList = new ArrayList<NetworkFunction>();
-        networkFunctionList.add(networkFunction);
-        participant.setNetworkFunction(networkFunctionList);
-        final NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, participant);
-        npIds.add(networkParticipant.getId());
-        assertEquals(2, networkParticipant.getNetworkFunction().size());
-        assertEquals(1, networkParticipant.getNetworkFunction().stream().filter(c -> c.getFunctionCode() == NetworkFunctionCodeType.Carrier_VO).count());
     }
 }

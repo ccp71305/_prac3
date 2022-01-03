@@ -1,15 +1,8 @@
 package com.inttra.mercury.optionalvalidations.service;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.optionalvalidations.model.ChargeType;
-import com.inttra.mercury.optionalvalidations.model.Condition;
-import com.inttra.mercury.optionalvalidations.model.ConditionOperator;
-import com.inttra.mercury.optionalvalidations.model.ModuleType;
-import com.inttra.mercury.optionalvalidations.model.Operator;
-import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
-import com.inttra.mercury.optionalvalidations.model.RuleParameters;
-import com.inttra.mercury.optionalvalidations.model.TargetType;
-import com.inttra.mercury.optionalvalidations.model.ValueType;
+import com.inttra.mercury.optionalvalidations.model.*;
+import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationDefinitionDao;
 import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationsDao;
 import com.inttra.mercury.util.JsonSupport;
 import org.junit.Assert;
@@ -24,8 +17,7 @@ import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 public class OptionalValidationsServiceTest {
 
@@ -33,12 +25,14 @@ public class OptionalValidationsServiceTest {
     private OptionalValidation activeOv;
     private OptionalValidation inactiveOv;
     private OptionalValidationsService optionalValidationsService;
+    private OptionalValidationDefinitionDao optionalValidationDefinitionDao;
 
     private final int inttraCompanyId = 888999;
 
     @Before
     public void setUp() throws Exception {
         optionalValidationsDao = mock(OptionalValidationsDao.class);
+        optionalValidationDefinitionDao = mock(OptionalValidationDefinitionDao.class);
 
         activeOv = OptionalValidation.builder()
                 .hashKey(UUID.randomUUID().toString())
@@ -54,10 +48,18 @@ public class OptionalValidationsServiceTest {
                 .validationType("warning")
                 .build();
 
+        OptionalValidationDefinition definition1 = OptionalValidationDefinition.builder().id(1).module("Booking")
+                .value(OptionalValidationDefinitionValue.builder().originalValue("OriginalValue1").displayValue("displayValue1").description("description1").build()).build();
+        OptionalValidationDefinition definition2 = OptionalValidationDefinition.builder().id(2).module("Booking")
+                .value(OptionalValidationDefinitionValue.builder().originalValue("OriginalValue2").displayValue("displayValue2").description("description2").build()).build();
+        OptionalValidationDefinition definition3 = OptionalValidationDefinition.builder().id(1).module("Booking")
+                .value(OptionalValidationDefinitionValue.builder().originalValue("OriginalValue3").displayValue("displayValue3").description("description3").build()).build();
+        when(optionalValidationDefinitionDao.getOptionalValidationDefinitions()).thenReturn(Arrays.asList(definition1, definition2, definition3));
+
         when(optionalValidationsDao.findByModuleAndCompanyId(eq(ModuleType.Booking),eq(inttraCompanyId), eq(false))).thenReturn(Collections.singletonList(activeOv));
         when(optionalValidationsDao.findByModuleAndCompanyId(eq(ModuleType.Booking),eq(inttraCompanyId), eq(true))).thenReturn(Arrays.asList(activeOv , inactiveOv));
 
-        optionalValidationsService = new OptionalValidationsService(optionalValidationsDao);
+        optionalValidationsService = new OptionalValidationsService(optionalValidationsDao, optionalValidationDefinitionDao);
     }
 
     @Test
@@ -118,5 +120,14 @@ public class OptionalValidationsServiceTest {
                 .build();
 
         System.out.println(JsonSupport.toJson(ov));
+    }
+
+    @Test
+    public void testGetOptionalValidationDefinitions() {
+        List<OptionalValidationDefinition> optionalValidationDefinitionList = optionalValidationsService.getOptionalValidationDefinitions();
+        Assert.assertNotNull(optionalValidationDefinitionList);
+        Assert.assertEquals(3, optionalValidationDefinitionList.size());
+        verify(optionalValidationDefinitionDao).getOptionalValidationDefinitions();
+        verifyNoMoreInteractions(optionalValidationDefinitionDao);
     }
 }

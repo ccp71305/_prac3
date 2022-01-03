@@ -9,6 +9,8 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.optionalvalidations.model.Audit;
 import com.inttra.mercury.optionalvalidations.model.ModuleType;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
+import com.inttra.mercury.optionalvalidations.model.OptionalValidationDefinition;
+import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationDefinitionDao;
 import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationsDao;
 
 import java.util.List;
@@ -18,10 +20,12 @@ import java.util.stream.Collectors;
 public class OptionalValidationsService {
 
     private OptionalValidationsDao optionalValidationsDao;
+    private OptionalValidationDefinitionDao optionalValidationDefinitionDao;
 
     @Inject
-    public OptionalValidationsService(OptionalValidationsDao optionalValidationsDao) {
+    public OptionalValidationsService(OptionalValidationsDao optionalValidationsDao, OptionalValidationDefinitionDao optionalValidationDefinitionDao) {
         this.optionalValidationsDao = optionalValidationsDao;
+        this.optionalValidationDefinitionDao = optionalValidationDefinitionDao;
     }
 
     public OptionalValidation createOrUpdate(InttraPrincipal actor, OptionalValidation optionalValidation) {
@@ -96,5 +100,9 @@ public class OptionalValidationsService {
     public List<String> listRules(ModuleType moduleType, Integer inttraCompanyId, boolean includeInactive) {
         return optionalValidationsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInactive).stream()
                 .map(OptionalValidation::getRuleName).collect(Collectors.toList());
+    }
+
+    public List<OptionalValidationDefinition> getOptionalValidationDefinitions() {
+        return optionalValidationDefinitionDao.getOptionalValidationDefinitions();
     }
 }
