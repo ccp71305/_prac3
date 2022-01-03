@@ -120,7 +120,7 @@ externalVasServices:
     scacs:
       - HLCU
   - name: hapaglloydRoutings
-    uri: https://api-test.hlag.com/test-qa/v1/quotation-booking-engine/base-routings/routings
+    uri: https://api-test.hlag.com/test-qa/v1/base-routings/routings
     method: POST
     headers:
       Authorization: Bearer
