@@ -1,9 +1,16 @@
 package com.inttra.mercury.selfservicereportsengine.engine.model;
 
+import com.google.common.base.Strings;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
+import org.joda.time.DateTime;
+import org.joda.time.format.DateTimeFormat;
+import org.joda.time.format.DateTimeFormatter;
 
 import java.util.List;
+
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_PARAM_DATE_ONLY_FORMAT;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAM_DATE_TIME_FORMAT;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -11,6 +18,10 @@ import java.util.List;
 @Slf4j
 @Data
 public class RequestParameters {
+
+
+    private static final DateTimeFormatter PARAM_DATE_TIME_FORMATTER = DateTimeFormat.forPattern(PARAM_DATE_TIME_FORMAT);
+    private static final DateTimeFormatter DEFAULT_PARAM_DATE_ONLY_FORMATTER = DateTimeFormat.forPattern(DEFAULT_PARAM_DATE_ONLY_FORMAT);
 
     private List<RequestParameter> requestParameterList;
 
@@ -89,5 +100,26 @@ public class RequestParameters {
     public String getString(String key)
     {
         return getString(key, null);
+    }
+
+    public DateRange getDateRange(DateRangeName dateRangeName) {
+        return DateRange.builder()
+                .startDate(getDateTime(dateRangeName.getStartName()))
+                .endDate(getDateTime(dateRangeName.getEndName()))
+                .build();
+    }
+
+    private DateTime getDateTime(String key) {
+        return getDateTime(key, DateTime.now().minusYears(4));
+    }
+
+    private DateTime getDateTime(String key, DateTime defaultValue) {
+        String dateTimeStr = getString(key);
+        if(Strings.isNullOrEmpty(dateTimeStr)) {
+            return defaultValue;
+        }
+
+        return dateTimeStr.contains(":") ? PARAM_DATE_TIME_FORMATTER.parseDateTime(dateTimeStr)
+                : DEFAULT_PARAM_DATE_ONLY_FORMATTER.parseDateTime(dateTimeStr);
     }
 }

@@ -1,9 +1,17 @@
 package com.inttra.mercury.selfservicereportsengine.engine.common;
 
+import org.joda.time.format.DateTimeFormat;
+import org.joda.time.format.DateTimeFormatter;
+
 public class Constants {
 
     public static final String REQUEST_LOG_FORMAT = "RequestId: %s - %s";
     public static final String REQUEST_ERROR_LOG_FORMAT = "Error: RequestId: %s - %s";
 
     public static final String REPORT_BK_DETAIL = "BK_DETAIL";
+
+    public static final String DEFAULT_DB_DATETIME_FORMAT = "DD-MON-YYYY HH24:MI:SS";
+    public static final String DEFAULT_PARAM_DATETIME_FORMAT = "dd-MMM-yyyy HH:mm:ss";
+    public static final String DEFAULT_PARAM_DATE_ONLY_FORMAT = "dd-MMM-yyyy";
+    public static final String PARAM_DATE_TIME_FORMAT = "dd-MMM-yyyy HH:mm";
 }

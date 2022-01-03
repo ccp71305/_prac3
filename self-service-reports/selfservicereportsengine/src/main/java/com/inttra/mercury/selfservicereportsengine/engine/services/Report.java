@@ -1,6 +1,5 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
-import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
@@ -22,7 +21,7 @@ public abstract class Report {
     @Setter
     protected Injector injector;
 
-    private RequestParameters requestParameters;
+    protected RequestParameters requestParameters;
 
     @Getter
     @Setter
@@ -57,7 +56,7 @@ public abstract class Report {
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
 
             // Set OutputType
-            this.reportOutput.setZippedOutput(this.requestParameters.getBool(Parameter.ZipOutput));
+            this.reportOutput.setZippedOutput(this.requestParameters.getBool(Parameter.ZIP_OUTPUT));
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Set OutputType - " + this.reportOutput.getOutputType()));
 
             preExecute();
@@ -76,6 +75,7 @@ public abstract class Report {
         }
         catch (Exception ex) {
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
+            throw ex;
         }
     }
 

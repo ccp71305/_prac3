@@ -2,6 +2,7 @@ package com.inttra.mercury.selfservicereportsengine.engine.services;
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.reports.Test;
+import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.BookingDetailReport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.NotImplementedException;
 
@@ -14,7 +15,7 @@ public class ReportRequestMapper {
 
         switch (reportShortName) {
             case REPORT_BK_DETAIL:
-                return new Test();
+                return new BookingDetailReport();
 
             default:
                 throw new NotImplementedException("Report not yet Implemented: " + reportShortName);
