@@ -132,6 +132,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
     private Response sendRequest(HapagLlyodRoutingRequest routingRequest) throws JsonProcessingException {
         String jsonRequest = new ObjectMapper().writeValueAsString(routingRequest);
         log.info(jsonRequest);
+        log.info("URL : "+serviceDefinition.getUri());
         return client.makeApiCall(HttpMethod.POST,
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
