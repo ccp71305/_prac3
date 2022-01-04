@@ -75,7 +75,6 @@ public abstract class Report {
         }
         catch (Exception ex) {
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
-            throw ex;
         }
     }
 

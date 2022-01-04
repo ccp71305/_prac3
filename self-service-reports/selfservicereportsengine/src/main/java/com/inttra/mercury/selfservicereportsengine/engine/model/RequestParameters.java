@@ -8,6 +8,8 @@ import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_PARAM_DATE_ONLY_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAM_DATE_TIME_FORMAT;
@@ -121,5 +123,31 @@ public class RequestParameters {
 
         return dateTimeStr.contains(":") ? PARAM_DATE_TIME_FORMATTER.parseDateTime(dateTimeStr)
                 : DEFAULT_PARAM_DATE_ONLY_FORMATTER.parseDateTime(dateTimeStr);
+    }
+
+    public List<String> getStringCollection(String key) {
+       validate();
+        return this.requestParameterList.stream()
+                .filter(requestParam -> key.equalsIgnoreCase(requestParam.getName()))
+                .filter(Objects::nonNull)
+                .map(RequestParameter::getValue)
+                .filter(val -> !Strings.isNullOrEmpty(val))
+                .collect(Collectors.toList());
+    }
+
+    public List<Long> getLongCollection(String key) {
+
+        validate();
+        return getStringCollection(key)
+                .stream()
+                .map(val -> Long.valueOf(val))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    private void validate() {
+        if(this.requestParameterList == null) {
+            throw new IllegalStateException("Request parameters are not yet fetched.");
+        }
     }
 }

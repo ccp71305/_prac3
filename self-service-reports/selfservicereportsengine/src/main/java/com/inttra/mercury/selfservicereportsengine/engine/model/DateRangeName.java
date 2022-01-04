@@ -4,7 +4,8 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 
 public enum DateRangeName {
 
-    StartToEnd(Parameter.START_DATE, Parameter.END_DATE);
+    StartToEnd(Parameter.START_DATE, Parameter.END_DATE),
+    BookingCreation(Parameter.BOOKING_CREATION_FROM_DATE, Parameter.BOOKING_CREATION_TO_DATE);
 
     private String startName;
     private String endName;

@@ -1,19 +1,19 @@
 package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper;
 
+import com.inttra.mercury.selfservicereportsengine.engine.Utils.OracleSqlUtils;
+import com.inttra.mercury.selfservicereportsengine.engine.Utils.SqlUtils;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRange;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRangeName;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.jdbc.SQL;
-import org.joda.time.DateTime;
-import org.joda.time.format.DateTimeFormat;
-
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DB_DATETIME_FORMAT;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_PARAM_DATETIME_FORMAT;
+import java.util.List;
 
 @Slf4j
 public class BookingDetailSqlBuilder {
+
+    private static final String PARTNER_WHERE_CLAUSE_FORMAT = "bcr.last_security_key IN (SELECT bcd.SECURITY_KEY FROM IWH.BOOKING_SECURITY_DETAIL bcd WHERE )";
 
     public String buildLegacyBookingDetailQuery(RequestParameters requestParameters) {
         if(requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
@@ -21,26 +21,38 @@ public class BookingDetailSqlBuilder {
         }
 
         return new SQL() {{
+            // Add select
             SELECT("bcr.LAST_REVISION_ID ").FROM("IWH.BOOKING_CURRENT bcr")
             .INNER_JOIN("IWH.BOOKING b ON bcr.LAST_REVISION_ID = b.REVISION_ID ")
                     .INNER_JOIN("IWH.BOOKING_CONTAINER bc ON bcr.LAST_REVISION_ID = bc.REVISION_ID");
 
+            // add Ocean Start Or Ocean End Where clause
+            String bookingDateTypeColumnName = getBookingDateTypeColumnName(requestParameters.getString(Parameter.BOOKING_DATE_TYPE));
             DateRange startToEndRange = requestParameters.getDateRange(DateRangeName.StartToEnd);
-            if(startToEndRange != null && startToEndRange.hasBoth()) {
-                String bookingDateTypeColumnName = getBookingDateTypeColumnName(requestParameters.getString(Parameter.BOOKING_DATE_TYPE));
-                DateTime endDate = new DateTime(startToEndRange.getEndDate());
-                if(endDate.millisOfDay().get() == 0) {
-                    endDate = endDate.plusHours(23).plusMinutes(59).plusSeconds(59);
-                }
-
-                WHERE(String.format("%s BETWEEN %s AND %S", bookingDateTypeColumnName,
-                        getDateStr(startToEndRange.getStartDate(), DEFAULT_PARAM_DATETIME_FORMAT),
-                        getDateStr(endDate, DEFAULT_PARAM_DATETIME_FORMAT)));
-
+            if(startToEndRange == null || !startToEndRange.hasBoth()) {
+                throw new IllegalArgumentException("Missing Start - to - end date values");
             }
+            WHERE(OracleSqlUtils.buildDateClause(bookingDateTypeColumnName, startToEndRange));
+
+            // add booking creation date where clause
+            DateRange bookingCreationDateRange = requestParameters.getDateRange(DateRangeName.BookingCreation);
+            if(bookingCreationDateRange == null || !bookingCreationDateRange.hasBoth()) {
+                throw new IllegalArgumentException("Missing BookingCreation date values");
+            }
+            WHERE(OracleSqlUtils.buildDateClause("bcr.partition_date", bookingCreationDateRange));
+
+            // add CarrierID
+            List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
+            if(carrierIdList != null && !carrierIdList.isEmpty()) {
+                WHERE(SqlUtils.buildClause("b.CARRIER_COMPANY_ID", carrierIdList));
+            }
+
+            // add requestorID
+            List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
 
         }}.toString();
     }
+
 
     private String getBookingDateTypeColumnName(String value) {
         switch (value.toUpperCase()) {
@@ -53,9 +65,5 @@ public class BookingDetailSqlBuilder {
             default:
                 throw new IllegalArgumentException(String.format("%s datetype is not supported", value));
         }
-    }
-
-    private String getDateStr(DateTime date, String dateFormat) {
-        return String.format("to_date('%s', '%s')", DateTimeFormat.forPattern(dateFormat).print(date), DEFAULT_DB_DATETIME_FORMAT);
     }
 }
