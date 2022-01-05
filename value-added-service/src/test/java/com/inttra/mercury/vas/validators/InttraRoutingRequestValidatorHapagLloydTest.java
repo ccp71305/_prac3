@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.validators;
 
 import com.inttra.mercury.vas.model.inttra.Container;
+import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
@@ -76,7 +77,7 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.CONTRACT_PARTY_IDENTIFICATOR_IS_REQUIRED));
 
         validationErrors.clear();
-        request.setContractPartyIdentificator(" - ");
+        request.setContractPartyIdentificator(PartyIdentificator.builder().supplement(" ").name(" ").build());
         validator.validateRoutingsRequest(request, validationErrors);
 
         Assert.assertNotNull(validationErrors);
@@ -84,7 +85,7 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.CONTRACT_PARTY_IDENTIFICATOR_SUPPLEMENT_IS_REQUIRED));
 
         validationErrors.clear();
-        request.setContractPartyIdentificator(" - ");
+        request.setContractPartyIdentificator(PartyIdentificator.builder().supplement(" ").name(" ").build());
         validator.validateRoutingsRequest(request, validationErrors);
 
         Assert.assertNotNull(validationErrors);
@@ -93,7 +94,7 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
 
 
         validationErrors.clear();
-        request.setContractPartyIdentificator("HAPAGL-123");
+        request.setContractPartyIdentificator(PartyIdentificator.builder().supplement("HAPAGL").name("123").build());
         validator.validateRoutingsRequest(request, validationErrors);
 
         Assert.assertNotNull(validationErrors);
@@ -101,7 +102,7 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         Assert.assertFalse(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.CONTRACT_PARTY_IDENTIFICATOR_SUPPLEMENT_IS_REQUIRED));
 
         validationErrors.clear();
-        request.setContractPartyIdentificator("HAPAGL-123");
+        request.setContractPartyIdentificator(PartyIdentificator.builder().supplement("HAPAGL").name("123").build());
         validator.validateRoutingsRequest(request, validationErrors);
 
         Assert.assertNotNull(validationErrors);
@@ -220,7 +221,7 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.OUT_OF_GAUGE_INFORMATION_IS_REQUIRED));
         Assert.assertTrue(validationErrors.contains(ContainerValidator.CONTAINER_IS_REQUIRED));
 
-        request.setContractPartyIdentificator("HAPAGL-123");
+        request.setContractPartyIdentificator(PartyIdentificator.builder().supplement("HAPAGL").name("123").build());
         request.setScacCode("HLCU");
         request.setOrigin("INCOK");
         request.setDestination("USNYC");

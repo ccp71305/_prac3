@@ -6,6 +6,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.vas.TestUtil;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraRoutingResponseMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
+import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
@@ -65,7 +66,7 @@ public class RealTimeVesselVisibilityResourceTest {
                 PartyResponse.builder().error(null)
                         .carrierUniqueResponseId(UUID.randomUUID().toString())
                         .contractOrTariffNumber("CONTRACT123")
-                        .contractPartyIdentificator("xyz-1234")
+                        .contractPartyIdentificator(PartyIdentificator.builder().name("xyz").supplement("1234").build())
                         .contractPartyShortName("ABCD")
                         .validityOfContract("2021-12-12")
                         .build();
@@ -92,7 +93,7 @@ public class RealTimeVesselVisibilityResourceTest {
 
         PartyResponse partyResponse = resource.getContractParties(context, "CONTRACT123", "HLCU");
         Assert.assertNotNull(partyResponse);
-        Assert.assertEquals("xyz-1234", partyResponse.getContractPartyIdentificator());
+        Assert.assertEquals(PartyIdentificator.builder().name("xyz").supplement("1234").build(), partyResponse.getContractPartyIdentificator());
         Assert.assertEquals("2021-12-12", partyResponse.getValidityOfContract());
         Assert.assertNull(partyResponse.getError());
         verify(vesslVisibilityClientService, times(1)).getContractParties("HLCU", "CONTRACT123",

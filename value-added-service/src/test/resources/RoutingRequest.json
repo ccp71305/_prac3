@@ -20,5 +20,8 @@
       "shipperOwned": true
     }
   ],
-  "contractPartyIdentificator": "HAPAGL-123"
+  "contractPartyIdentificator": {
+    "name" : "HAPAGL",
+    "supplement" : "123"
+  }
 }

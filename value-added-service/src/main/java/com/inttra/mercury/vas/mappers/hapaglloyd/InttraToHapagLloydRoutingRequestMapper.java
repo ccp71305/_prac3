@@ -35,12 +35,12 @@ public class InttraToHapagLloydRoutingRequestMapper implements InttraToCarrierRo
         } else {
             HapagLloydContractPartyIdentificator contractPartyIdentificator = null;
             if (null != inttraRoutingRequest.getContractPartyIdentificator()) {
-                String[] tokens = inttraRoutingRequest.getContractPartyIdentificator().split("-");
-                if (tokens.length == 2) {
-                    contractPartyIdentificator =
-                            HapagLloydContractPartyIdentificator.builder().name(tokens[0]).supplement(tokens[1]).build();
-                }
+                contractPartyIdentificator =
+                        HapagLloydContractPartyIdentificator.builder()
+                                .name(inttraRoutingRequest.getContractPartyIdentificator().getName())
+                                .supplement(inttraRoutingRequest.getContractPartyIdentificator().getSupplement()).build();
             }
+
             return HapagLlyodRoutingRequest.builder()
                     .origin(inttraRoutingRequest.getOrigin())
                     .destination(inttraRoutingRequest.getDestination())
@@ -63,7 +63,7 @@ public class InttraToHapagLloydRoutingRequestMapper implements InttraToCarrierRo
 
     private String mapModeOfTransport(TransportMode transportMode) {
         if (transportMode != null) {
-            switch (transportMode){
+            switch (transportMode) {
                 case RailTransport:
                     return ModeOfTransport.Rail.getValue();
                 case MaritimeTransport:

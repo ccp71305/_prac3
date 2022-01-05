@@ -1,5 +1,6 @@
 package com.inttra.mercury.vas.model.inttra.response;
 
+import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,7 +21,7 @@ public class PartyResponse {
 
     private String carrierUniqueResponseId;
 
-    private String contractPartyIdentificator;
+    private PartyIdentificator contractPartyIdentificator;
 
     private String contractPartyShortName;
 

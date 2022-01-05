@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.mappers.hapaglloyd;
 
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
+import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 
 import javax.ws.rs.core.Response;
@@ -17,11 +18,9 @@ public class HapagLloydToInttraPartyResponseMapper {
         if (null != hapagLloydResponse) {
 
             if (null != hapagLloydResponse.getContractPartyIdentifier()) {
-                String partyIdentifier = null;
-                if (null != hapagLloydResponse.getContractPartyIdentifier().getName() && null != hapagLloydResponse.getContractPartyIdentifier().getSupplement()) {
-                    partyIdentifier = hapagLloydResponse.getContractPartyIdentifier().getName() + "-" + hapagLloydResponse.getContractPartyIdentifier().getSupplement();
-                }
-                partyResponse.setContractPartyIdentificator(partyIdentifier);
+                partyResponse.setContractPartyIdentificator(PartyIdentificator.builder()
+                        .name(hapagLloydResponse.getContractPartyIdentifier().getName())
+                        .supplement(hapagLloydResponse.getContractPartyIdentifier().getSupplement()).build());
             }
 
             partyResponse.setContractPartyShortName(hapagLloydResponse.getContractPartyShortName());

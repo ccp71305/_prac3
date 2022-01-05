@@ -2,6 +2,7 @@ package com.inttra.mercury.vas.mappers.hapaglloyd;
 
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLloydContractPartyIdentificator;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
+import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import org.junit.Assert;
 import org.junit.Test;
@@ -32,7 +33,7 @@ public class HapagLloydToInttraPartyResponseMapperTest {
         Mockito.when(response.getHeaders()).thenReturn(responseHeaders);
 
         PartyResponse partyResponse = mapper.mapResponse(hapagLlyodContractPartyResponse, response, "123");
-        Assert.assertEquals(identificator.getName() + "-" + identificator.getSupplement(),
+        Assert.assertEquals(PartyIdentificator.builder().name("ABCDEF").supplement("123").build(),
                 partyResponse.getContractPartyIdentificator());
         Assert.assertEquals(hapagLlyodContractPartyResponse.getContractPartyShortName(), partyResponse.getContractPartyShortName());
         Assert.assertEquals(hapagLlyodContractPartyResponse.getValidityOfContract(), partyResponse.getValidityOfContract());

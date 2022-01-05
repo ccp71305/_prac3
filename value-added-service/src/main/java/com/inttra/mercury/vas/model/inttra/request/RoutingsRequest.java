@@ -2,6 +2,7 @@ package com.inttra.mercury.vas.model.inttra.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.inttra.mercury.vas.model.inttra.Container;
+import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.constants.TransportMode;
 import io.swagger.annotations.ApiModel;
@@ -54,5 +55,5 @@ public class RoutingsRequest {
 
     private List<Container> containerDetails;
 
-    private String contractPartyIdentificator;
+    private PartyIdentificator contractPartyIdentificator;
 }
