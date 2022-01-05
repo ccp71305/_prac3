@@ -71,6 +71,7 @@ import com.inttra.mercury.networkparticipant.resources.CompanyResource;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
+import com.inttra.mercury.optionalvalidations.persistance.mapper.OptionalValidationDefinitionMapper;
 import com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
@@ -148,7 +149,8 @@ public class NetworkServices {
                 GlobalCompanyReadOnlyMapper.class,
                 com.inttra.mercury.user.persistence.mercury.UserReadOnlyMapper.class,
                 StatusEventCodeMapper.class,
-                RewardsReadOnlyMapper.class));
+                RewardsReadOnlyMapper.class,
+                OptionalValidationDefinitionMapper.class));
 
         List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
                 CustomLocationMapper.class,
