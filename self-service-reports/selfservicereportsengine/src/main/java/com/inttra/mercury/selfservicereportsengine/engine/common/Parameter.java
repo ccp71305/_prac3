@@ -16,5 +16,19 @@ public class Parameter {
     // Possible values  OCEAN_START_DATE, OCEAN_END_DATE
     public static final String BOOKING_DATE_TYPE = "P_DATE_TYPE";
 
+    public static final String PARAM_VALUE_ANY = "<ANY>";
+
+
+    // Locations
+    public static final String DESTINATION_COUNTRY = "P_DEST_CNTRY_ID";
+    public static final String ORIGIN_COUNTRY = "P_ORIGIN_CNTRY_ID";
+    public static final String PLACE_OF_DELIVERY_ID = "P_PLACE_DELIVERY_ID";
+    public static final String PLACE_OF_RECEIPT_ID = "P_PLACE_RECEIPT_ID";
+    public static final String PORT_OF_LOAD_ID = "P_PORT_LOAD_ID";
+    public static final String PORT_OF_DISCHARGE_ID = "P_PORT_DISCHARGE_ID";
+    public static final String POL_REGION = "P_REGION_ORIGIN";
+    public static final String POD_REGION = "P_REGION_DESTINATION";
+    public static final String P_REGION    = "P_REGION";
+    public static final String LOCATION_TYPE = "P_PORT_CITY_LOCATION";
 
 }

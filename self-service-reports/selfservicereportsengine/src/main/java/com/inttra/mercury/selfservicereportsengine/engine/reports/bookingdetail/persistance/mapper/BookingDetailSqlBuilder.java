@@ -13,7 +13,8 @@ import java.util.List;
 @Slf4j
 public class BookingDetailSqlBuilder {
 
-    private static final String PARTNER_WHERE_CLAUSE_FORMAT = "bcr.last_security_key IN (SELECT bcd.SECURITY_KEY FROM IWH.BOOKING_SECURITY_DETAIL bcd WHERE )";
+    private static final String PARTNER_WHERE_CLAUSE_FORMAT = " %s IN " +
+            "(SELECT bcd.SECURITY_KEY FROM IWH.BOOKING_SECURITY_DETAIL bcd WHERE bcd.company_id IN (%s) )";
 
     public String buildLegacyBookingDetailQuery(RequestParameters requestParameters) {
         if(requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
@@ -49,6 +50,15 @@ public class BookingDetailSqlBuilder {
 
             // add requestorID
             List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
+            if(requestorIdList != null && !requestorIdList.isEmpty()) {
+                WHERE(SqlUtils.buildClause("bcr.last_security_key", requestorIdList, PARTNER_WHERE_CLAUSE_FORMAT));
+            }
+
+            // add PartnerId
+            List<Long> partnerIdList = requestParameters.getLongCollection(Parameter.PARTNER_ID);
+            if(partnerIdList != null && !partnerIdList.isEmpty()) {
+                WHERE(SqlUtils.buildClause("bcr.last_security_key", partnerIdList, PARTNER_WHERE_CLAUSE_FORMAT));
+            }
 
         }}.toString();
     }

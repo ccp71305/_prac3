@@ -17,4 +17,6 @@ public class Constants {
 
     public static final String SINGLE_VALUE_CLAUSE_FORMAT = "%s = %s";
     public static final String MULTI_VALUE_CLAUSE_FORMAT = "%s IN (%S)";
+
+
 }

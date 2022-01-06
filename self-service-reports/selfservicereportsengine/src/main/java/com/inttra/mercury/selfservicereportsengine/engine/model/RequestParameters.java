@@ -1,12 +1,14 @@
 package com.inttra.mercury.selfservicereportsengine.engine.model;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -83,10 +85,7 @@ public class RequestParameters {
 
     public String getString(String key, String defaultValue)
     {
-        if(this.requestParameterList == null) {
-            throw new IllegalStateException("Request parameters are not yet fetched.");
-        }
-
+        validate();
         RequestParameter requestParameter = this.requestParameterList.stream()
                 .filter(requestParam -> key.equalsIgnoreCase(requestParam.getName()))
                 .findFirst().orElse(null);
@@ -127,16 +126,16 @@ public class RequestParameters {
 
     public List<String> getStringCollection(String key) {
        validate();
-        return this.requestParameterList.stream()
+        List<String> collection =  this.requestParameterList.stream()
                 .filter(requestParam -> key.equalsIgnoreCase(requestParam.getName()))
                 .filter(Objects::nonNull)
                 .map(RequestParameter::getValue)
                 .filter(val -> !Strings.isNullOrEmpty(val))
                 .collect(Collectors.toList());
+        return collection.size() == 1 && collection.contains(Parameter.PARAM_VALUE_ANY) ? Collections.emptyList() : collection;
     }
 
     public List<Long> getLongCollection(String key) {
-
         validate();
         return getStringCollection(key)
                 .stream()
