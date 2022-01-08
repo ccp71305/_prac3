@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.lambda;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.lambda.runtime.ClientContext;
 import com.amazonaws.services.lambda.runtime.CognitoIdentity;
 import com.amazonaws.services.lambda.runtime.Context;
@@ -17,7 +18,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
@@ -34,13 +34,13 @@ import static org.junit.Assert.assertTrue;
 
 public class VisibilityS3ArchiverTest {
     private ObjectMapper mapper = new ObjectMapper();
-    private String containerEventId = "ca07f5c9-6651-43a9-9ba7-c84144ae8a77";
+    private String containerEventId = "ce:ca07f5c9-6651-43a9-9ba7-c84144ae8a77";
     private OffsetDateTime lastModifyDateTime = OffsetDateTime.of(2021, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
     private String s3ArchiveBucket = "bucket";
 
     @Mocked
-    private ContainerEventDao containerEventDao;
+    private DynamoDBMapper dynamoDBMapper;
 
     @Mocked
     private AmazonS3 s3Client;
@@ -52,7 +52,7 @@ public class VisibilityS3ArchiverTest {
 
     @Before
     public void setup() {
-        visibilityS3Archiver = new VisibilityS3Archiver(s3ArchiveBucket, containerEventDao, s3Client);
+        visibilityS3Archiver = new VisibilityS3Archiver(s3ArchiveBucket, dynamoDBMapper, s3Client);
     }
 
     @Test
@@ -62,13 +62,13 @@ public class VisibilityS3ArchiverTest {
         containerEvent.setLastModifiedDateUtc(lastModifyDateTime);
         containerEvent.setContainerEventSubmission(new ContainerEventSubmission());
         new Expectations() {{
-            containerEventDao.findById(containerEventId);
-            result = Lists.newArrayList(containerEvent);
+            dynamoDBMapper.load(ContainerEvent.class, containerEventId);
+            result = containerEvent;
 
             s3Client.putObject(anyString, anyString, anyString);
             result = new PutObjectResult();
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT), newContext()));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), newContext()));
     }
 
     @Test
@@ -78,13 +78,13 @@ public class VisibilityS3ArchiverTest {
         containerEvent.setLastModifiedDateUtc(lastModifyDateTime);
         containerEvent.setContainerEventSubmission(new ContainerEventSubmission());
         new Expectations() {{
-            containerEventDao.findById(containerEventId);
-            result = Lists.newArrayList(containerEvent);
+            dynamoDBMapper.load(ContainerEvent.class, containerEventId);
+            result = containerEvent;
 
             s3Client.putObject(anyString, anyString, anyString);
             result = new PutObjectResult();
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY), newContext()));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), newContext()));
     }
 
     @Test
@@ -93,9 +93,9 @@ public class VisibilityS3ArchiverTest {
         containerEvent.setHashKey(containerEventId);
         containerEvent.setLastModifiedDateUtc(lastModifyDateTime);
         containerEvent.setContainerEventSubmission(new ContainerEventSubmission());
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.REMOVE), newContext()));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.REMOVE, containerEventId), newContext()));
         new Verifications() {{
-            containerEventDao.findById(containerEventId); times = 0;
+            dynamoDBMapper.load(ContainerEvent.class, containerEventId); times = 0;
             s3Client.putObject(anyString, anyString, anyString); times = 0;
         }};
     }
@@ -105,16 +105,16 @@ public class VisibilityS3ArchiverTest {
         ContainerEvent containerEvent = new ContainerEvent();
         containerEvent.setHashKey(containerEventId);
         new Expectations() {{
-            containerEventDao.findById(containerEventId);
-            result = Lists.newArrayList(containerEvent);
+            dynamoDBMapper.load(ContainerEvent.class, containerEventId);
+            result = containerEvent;
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT), newContext()));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), newContext()));
         new Verifications() {{
             s3Client.putObject(anyString, anyString, anyString); times = 0;
         }};
     }
 
-    private SQSEvent newSQSEvent(OperationType operationType) {
+    private SQSEvent newSQSEvent(OperationType operationType, String containerEventId) {
         SQSEvent sqsEvent = new SQSEvent();
         try {
             Map<String, AttributeValue> attributeValueMap = new HashMap<>();

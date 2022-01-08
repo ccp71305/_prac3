@@ -13,7 +13,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 
 import java.util.Optional;
 import java.util.function.Function;
@@ -31,9 +30,7 @@ public class HandlerSupport {
         return getenv(DYNAMODB_ENVIRONMENT_PROPERTY, x -> x);
     }
 
-    public static ContainerEventDao getContainerEventDao() {
-        String dynamoDbEnvironment = getDynamodbEnvironment();
-
+    public static DynamoDBMapper getDynamoDBMapper(String dynamoDbEnvironment) {
         AmazonDynamoDB dynamoDBClient = AmazonDynamoDBClientBuilder
                 .standard()
                 .withClientConfiguration(new ClientConfiguration().withMaxErrorRetry(AWS_CLIENT_MAX_RETRY))
@@ -47,9 +44,7 @@ public class HandlerSupport {
                 .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> String.format("%s_%s", dynamoDbEnvironment, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName())))
                 .build();
 
-        DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(dynamoDBClient, dbMapperConfig);
-
-        return new ContainerEventDao(dynamoDBMapper, dbMapperConfig);
+        return new DynamoDBMapper(dynamoDBClient, dbMapperConfig);
     }
 
     public static AmazonS3 newS3Client() {
