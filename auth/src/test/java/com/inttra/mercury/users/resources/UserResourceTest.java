@@ -40,6 +40,7 @@ import org.mockito.stubbing.Answer;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
@@ -538,5 +539,10 @@ public class UserResourceTest {
     public void listUsersWithNonExport() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
         Assert.assertEquals(1, userResource.listUsersForACompany(securityContext, 834286, 50828,null, null, null, null, null, null,null,null,null).size());
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void negativeOffset() {
+        userResource.listUsersForACompany(securityContext, 834286, 50828,null, null, null, null, null, null,null,null,-2);
     }
 }

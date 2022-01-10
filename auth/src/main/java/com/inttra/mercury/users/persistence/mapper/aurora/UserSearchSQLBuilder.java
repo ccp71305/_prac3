@@ -79,10 +79,13 @@ public class UserSearchSQLBuilder {
 
                 ORDER_BY("u.firstName");
                 ORDER_BY("u.surName");
-                LIMIT(200);
+
 
                 if(userSearchRequest.getLegacyUser() != null && !userSearchRequest.getLegacyUser() && userSearchRequest.getOffset() != null){
+                    LIMIT(400);
                     OFFSET(userSearchRequest.getOffset());
+                }else{
+                    LIMIT(200);
                 }
             }
         }.toString();

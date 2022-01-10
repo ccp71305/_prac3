@@ -571,7 +571,7 @@ public class UserResource {
         if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
                 && Strings.isNullOrEmpty(surName)
                 && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
-                && (globalId == null || globalId.equals(0))) {
+                && (globalId == null || globalId.equals(0)) || (offset != null && offset <0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
