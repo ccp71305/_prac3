@@ -31,9 +31,7 @@ public class ElasticSearchUtil {
     public static final TypeReference<Map<String, Object>> SINGLE_SEARCH_RESULT_TYPE = new TypeReference<Map<String, Object>>() {};
     public static final String HITS = "hits";
     public static final String SOURCE = "_source";
-    public static final int DEFAULT_FROM = 0;
-    public static final int DEFAULT_SIZE = 100;
-    public static final DateTimeFormatter ES_TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss.SS");
+    public static final DateTimeFormatter ES_TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SS");
     public static final String DEFAULT_ES_TRANSACTION_TRACKING_INDEX = "txtrack-event-*";
     private final JestClient jestClient;
 
@@ -42,67 +40,8 @@ public class ElasticSearchUtil {
         this.jestClient = jestClient;
     }
 
-    public static String getFirstNonNullValueFromQueryParameters(String key, MultivaluedMap<String, String> queryParams) {
-        return (queryParams == null)
-                ? ""
-                : queryParams.entrySet()
-                .stream()
-                .filter(entry -> key.equalsIgnoreCase(entry.getKey()))
-                .map(entry -> {
-                    List<String> values = entry.getValue();
-                    if (values != null) {
-                        return values.stream()
-                                .filter(Objects::nonNull)
-                                .findFirst()
-                                .orElse(null);
-                    } else {
-                        return null;
-                    }
-                })
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElse(null);
-    }
-
-    public static Set<String> getNonNullValuesFromQueryParameters(String key, MultivaluedMap<String, String> queryParams) {
-        return queryParams.entrySet()
-                .stream()
-                .filter(entry -> key.equalsIgnoreCase(entry.getKey()))
-                .flatMap(entry -> {
-                    List<String> values = entry.getValue();
-                    if (values != null) {
-                        return values.stream();
-                    } else {
-                        return Stream.empty();
-                    }
-                })
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-    }
-
-    public static int getIntegerFromQueryParameters(MultivaluedMap<String, String> queryParams, String key, int defaultInteger) {
-        String intValue = getFirstNonNullValueFromQueryParameters(key, queryParams);
-        try {
-            if (StringUtils.isNumeric(intValue)) {
-                return Integer.parseInt(intValue);
-            }
-        } catch (Exception e) {
-            log.warn("Invalid Integer {} for key {} - {}", intValue, key, e.getMessage());
-        }
-        return defaultInteger;
-    }
-
-    public static String getTimestampFromQueryParameters(MultivaluedMap<String, String> queryParams, String timestampKey, LocalDateTime defaultTimestamp) {
-        String timestamp = getFirstNonNullValueFromQueryParameters(timestampKey, queryParams);
-        LocalDateTime localDateTime = null;
-        try {
-            if (StringUtils.isNotBlank(timestamp)) {
-                localDateTime = LocalDateTime.parse(timestamp, ES_TIMESTAMP_FORMATTER);
-            }
-        } catch (Exception e) {
-            log.warn("Invalid date {} for key {} - {}", timestamp, timestampKey, e.getMessage());
-        }
-        return ((localDateTime == null) ? defaultTimestamp.format(ES_TIMESTAMP_FORMATTER) : timestamp);
+    public SearchResult executeSearch(SearchSourceBuilder searchSourceBuilder) {
+        return executeSearch(searchSourceBuilder, DEFAULT_ES_TRANSACTION_TRACKING_INDEX);
     }
 
     public SearchResult executeSearch(SearchSourceBuilder searchSourceBuilder, String index) {
@@ -135,6 +74,9 @@ public class ElasticSearchUtil {
         return Collections.emptyList();
     }
 
+    public MultiSearchResult executeMultiSearch(List<SearchSourceBuilder> searchBuilderList) {
+        return executeMultiSearch(searchBuilderList, DEFAULT_ES_TRANSACTION_TRACKING_INDEX);
+    }
 
     public MultiSearchResult executeMultiSearch(List<SearchSourceBuilder> searchBuilderList, String index) {
         try {
