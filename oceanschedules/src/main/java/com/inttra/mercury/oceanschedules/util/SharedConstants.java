@@ -57,6 +57,7 @@ public class SharedConstants {
     public static final String WECC_DEF_KEY = "wecc";
     public static final String ELASTICSEARCH_DEF_KEY = "es_api";
     public static final String MSC_DEF_KEY = "msc";
+    public static final String ONE_DEF_KEY = "one";
 
     public static final String CMA_ORIGIN_KEY = "placeOfLoading";
     public static final String CMA_DESTINATION_KEY = "placeOfDischarge";

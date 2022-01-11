@@ -155,6 +155,14 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - MSCU
+  - name: one
+    uri: https://apis-test.one-line.com/v1/vessel/schedules
+    method: GET
+    queryParams:
+    headers:
+    retry: 1
+    scacs:
+      - ONEY
 
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
@@ -167,6 +175,14 @@ mscAuthServiceDefinitions:
   expirationTime: 120
   publicCertificateHashKey: ${awsps:/inttra/int/oceanschedules/msc/publiccertificatehashkey}
   privateCertificate: ${awsps:/inttra/int/oceanschedules/msc/privatecertificatekey}
+
+oneAuthServiceDefinitions:
+  host: apis-test.one-line.com
+  tokenUrl: https://apis-test.one-line.com/v1/oauth/accesstoken?grant_type=client_credentials
+  apiKey: Bc9870zmEBLl4cLnlwAVBkjlbCwuG9Me
+  basicAuthUserName: Bc9870zmEBLl4cLnlwAVBkjlbCwuG9Me
+  basicAuthPassword: 73LsntTOFoDnz0ug
+  expirationTime: 120
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
