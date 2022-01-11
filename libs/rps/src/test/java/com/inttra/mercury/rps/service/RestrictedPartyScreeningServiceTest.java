@@ -49,7 +49,7 @@ public class RestrictedPartyScreeningServiceTest {
 
     String expectedXmlValue = ResourceHelper.getResourceAsString("testfiles/inbound.xml");
     Assert.assertNotNull(expectedXmlValue);
-    Assert.assertEquals(expectedXmlValue, xmlValue);
+    Assert.assertEquals(expectedXmlValue.replaceAll("\r", ""), xmlValue.replaceAll("\r", ""));
 
   }
 }
