@@ -70,10 +70,12 @@ public class PTUIUserSearchSQLBuilder {
                 WHERE("LU.MIGRATED = 0");
                 ORDER_BY("LU.FIRST_NAME");
                 ORDER_BY("LU.SURNAME");
-                LIMIT(200);
 
                 if(userSearchRequest.getLegacyUser() != null && userSearchRequest.getLegacyUser() && userSearchRequest.getOffset() != null){
+                    LIMIT(400);
                     OFFSET(userSearchRequest.getOffset());
+                }else{
+                    LIMIT(200);
                 }
             }
         }.toString();

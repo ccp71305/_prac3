@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.lambda;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
@@ -13,33 +14,39 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoField;
-import java.util.List;
 import java.util.Map;
 
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     private static final Logger log = LoggerFactory.getLogger(VisibilityS3Archiver.class);
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
     private String s3ArchiveBucket;
-    private ContainerEventDao containerEventDao;
+    private DynamoDBMapper dynamoDBMapper;
     private AmazonS3 s3Client;
     private ObjectMapper mapper;
 
     public VisibilityS3Archiver() {
         this(HandlerSupport.getS3ArchiveBucket(),
-                HandlerSupport.getContainerEventDao(),
+                HandlerSupport.getDynamodbEnvironment());
+    }
+
+    public VisibilityS3Archiver(String s3ArchiveBucket,
+                                String dynamoDbEnvironment) {
+        this(s3ArchiveBucket,
+                HandlerSupport.getDynamoDBMapper(dynamoDbEnvironment),
                 HandlerSupport.newS3Client());
     }
 
-    public VisibilityS3Archiver(String s3ArchiveBucket, ContainerEventDao containerEventDao, AmazonS3 s3Client) {
+    public VisibilityS3Archiver(String s3ArchiveBucket,
+                                DynamoDBMapper dynamoDBMapper,
+                                AmazonS3 s3Client) {
         try {
             this.s3ArchiveBucket = s3ArchiveBucket;
-            this.containerEventDao = containerEventDao;
+            this.dynamoDBMapper = dynamoDBMapper;
             this.s3Client = s3Client;
             this.mapper = new ObjectMapper();
             mapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
@@ -64,16 +71,14 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
                         OperationType.REMOVE != OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
-                    log.info("DDB Id -> {}", dynamoDbId);
-                    List<ContainerEvent> containerEvents = containerEventDao.findById(dynamoDbId);
-                    if (!(containerEvents == null
-                            || containerEvents.isEmpty()
-                            || containerEvents.get(0) == null
-                            || containerEvents.get(0).getContainerEventSubmission() == null)) {
-                        containerEvent = containerEvents.get(0);
+                    containerEvent = dynamoDBMapper.load(ContainerEvent.class, dynamoDbId);
+                    if (containerEvent != null && containerEvent.getContainerEventSubmission() != null) {
+                        log.info("DDB Id -> {}", dynamoDbId);
                         String containerEventJson = mapper.writeValueAsString(containerEvent);
                         String key = createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
                         writeToS3(s3ArchiveBucket, key, containerEventJson);
+                    } else {
+                        log.warn("Invalid container event id {}", dynamoDbId);
                     }
                 }
             }
@@ -85,8 +90,8 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     }
 
     private void writeToS3(String s3ArchiveBucketName, String key, String content) {
-        s3Client.putObject(s3ArchiveBucketName, key, content);
         String s3Path = String.format("s3://%s/%s", s3ArchiveBucketName, key);
+        s3Client.putObject(s3ArchiveBucketName, key, content);
         log.info("Wrote content to location: {}", s3Path);
     }
 
@@ -98,5 +103,4 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 lastModifiedDateTime.get(ChronoField.HOUR_OF_DAY),
                 id);
     }
-
 }
