@@ -7,7 +7,7 @@ import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.one.auth.OneAuthClient;
 import com.inttra.mercury.oceanschedules.client.external.one.auth.model.OneToken;
-import com.inttra.mercury.oceanschedules.client.external.one.model.vslSkd;
+import com.inttra.mercury.oceanschedules.client.external.one.model.VslSkd;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import lombok.extern.slf4j.Slf4j;
@@ -29,8 +29,8 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
 
 @Singleton
 @Slf4j
-public class OneClient extends ExternalClient<vslSkd> {
-    private static final GenericType<vslSkd> responseType = new GenericType<>(){};
+public class OneClient extends ExternalClient<VslSkd> {
+    private static final GenericType<VslSkd> responseType = new GenericType<>(){};
 
     public static final String ONE_ORIGIN_PORT = "originPort";
     public static final String ONE_DESTINATION_PORT = "destinationPort";
@@ -78,13 +78,13 @@ public class OneClient extends ExternalClient<vslSkd> {
 
 
     @Override
-    protected List<InttraSchedule> mapCarrierResponseToSchedules(vslSkd carrierResponse) {
+    protected List<InttraSchedule> mapCarrierResponseToSchedules(VslSkd carrierResponse) {
         return null;
     }
 
 
     @Override
-    protected GenericType<vslSkd> getResponseType() {
+    protected GenericType<VslSkd> getResponseType() {
         return responseType;
     }
 }
