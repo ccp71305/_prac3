@@ -50,7 +50,7 @@ public class StreamStatusEventsToSnsProcessor implements RequestHandler<Dynamodb
 
                         publishReq = new PublishRequest().withTopicArn(allEventsTopicArn).withMessage(message);
                         snsClient.publish(publishReq);
-                        logger.log(String.format("Record Published: to %s, %s" + topicArn, allEventsTopicArn));
+                        logger.log(String.format("Record Published: to %s and %s", topicArn, allEventsTopicArn));
                         break;
 
                     case MODIFY:

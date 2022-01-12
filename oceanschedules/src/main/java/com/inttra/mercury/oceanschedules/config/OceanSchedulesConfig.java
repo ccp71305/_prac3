@@ -34,6 +34,7 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     private List<ExternalServiceDefinition> externalServiceDefinitions;
 
     private MscAuthServiceDefinition mscAuthServiceDefinitions;
+    private OneAuthServiceDefinition oneAuthServiceDefinitions;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
@@ -84,5 +85,14 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     public void setMscAuthServiceDefinitions(MscAuthServiceDefinition mscAuthServiceDefinitions) {
         this.mscAuthServiceDefinitions = mscAuthServiceDefinitions;
+    }
+
+    @JsonProperty("oneAuthServiceDefinitions")
+    public OneAuthServiceDefinition getOneAuthServiceDefinitions() {
+        return oneAuthServiceDefinitions;
+    }
+
+    public void setOneAuthServiceDefinitions(OneAuthServiceDefinition oneAuthServiceDefinitions) {
+        this.oneAuthServiceDefinitions = oneAuthServiceDefinitions;
     }
 }
