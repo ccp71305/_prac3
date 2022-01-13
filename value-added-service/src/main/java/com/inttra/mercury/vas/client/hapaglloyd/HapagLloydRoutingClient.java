@@ -78,6 +78,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
             if (null != response && Response.Status.OK.getStatusCode() == response.getStatus()) {
                 HapagLloydRoutingResponse routingResponse = response.readEntity(new GenericType<HapagLloydRoutingResponse>() {
                 });
+                log.info("Response from Routing Request : "+new Gson().toJson(routingResponse));
                 RoutingsResponse routingsResponse = responseMapper.mapResponse(routingResponse, response);
                 routingDao.save(actor, routingRequest.getScacCode(), routingResponse, routingsResponse);
                 return Optional.of(routingsResponse);
@@ -113,6 +114,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
         try {
             errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
             });
+            log.info("Error response from Routing Request : "+new Gson().toJson(errorResponse));
         } catch (Exception e) {
             log.error("Error parsing error response from HL", e);
             errorResponse = ErrorResponse.builder().statusCode(response.getStatus()).build();
@@ -131,8 +133,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
 
     private Response sendRequest(HapagLlyodRoutingRequest routingRequest) throws JsonProcessingException {
         String jsonRequest = new ObjectMapper().writeValueAsString(routingRequest);
-        log.info(jsonRequest);
-        log.info("URL : "+serviceDefinition.getUri());
+        log.info("Routing Request Payload : "+jsonRequest);
         return client.makeApiCall(HttpMethod.POST,
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),

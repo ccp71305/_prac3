@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * Standard error reporting model for HAPAG-LLYOD request
  */
@@ -27,4 +29,6 @@ public class ErrorResponse {
     private String detail;
 
     private String globalTransactionId;
+
+    private List<InvalidParameter> invalidParameters;
 }
