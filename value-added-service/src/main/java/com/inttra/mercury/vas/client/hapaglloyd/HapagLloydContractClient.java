@@ -4,11 +4,9 @@ import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalContractPartyClient;
 import com.inttra.mercury.vas.common.SharedUtil;
-import com.inttra.mercury.vas.common.logging.EventLogHandler;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ContractDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraPartyResponseMapper;
@@ -19,18 +17,14 @@ import com.inttra.mercury.vas.validators.InttraContractPartyRequestValidatorHapa
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
-import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
@@ -47,7 +41,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
     private final HapagLloydToInttraPartyResponseMapper mapper;
     private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, Object> requestHeaders;
-   // private final EventLogHandler logHandler;
+    // private final EventLogHandler logHandler;
 
     @Inject
     public HapagLloydContractClient(ExternalClient client, HapaglloydAuthClient authClient,
@@ -78,7 +72,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                 PartyResponse partyResponse =
                         mapper.mapResponse(response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {
                         }), response, contractOrTariffNumber);
-                log.info("Contract party response : "+ new Gson().toJson(partyResponse));
+                log.info("Contract party response : " + new Gson().toJson(partyResponse));
                 /*contractDao.save(actor, scacCode, null, partyResponse);
                 String workflowId= UUID.randomUUID().toString();
                 MetaData updatedMetaData = new MetaData.Builder(
