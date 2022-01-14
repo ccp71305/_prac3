@@ -22,7 +22,7 @@ import java.util.Map;
 
 @Slf4j
 public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerEventOutbound, DynamoHashAndSortKey<String, String>> {
-    public static final long TIME_DELAY_IN_MILLISECONDS = 250;
+    public static final long TIME_DELAY_IN_MILLISECONDS = 100;
     public static final long DAYS_BEFORE_EXPIRING = 3*365;
 
     @Inject
