@@ -1,33 +1,43 @@
 package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.selfservicereportsengine.engine.Utils.OracleSqlUtils;
 import com.inttra.mercury.selfservicereportsengine.engine.Utils.SqlUtils;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRange;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRangeName;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
-import lombok.extern.slf4j.Slf4j;
+import com.inttra.mercury.util.ResourceHelper;
 import org.apache.ibatis.jdbc.SQL;
-import java.util.List;
 
-@Slf4j
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 public class BookingDetailSqlBuilder {
 
-    private static final String PARTNER_WHERE_CLAUSE_FORMAT = " %s IN " +
-            "(SELECT bcd.SECURITY_KEY FROM IWH.BOOKING_SECURITY_DETAIL bcd WHERE bcd.company_id IN (%s) )";
+    private static final String PARTNER_FILTER_CLAUSE_FORMAT = "EXISTS (SELECT 1 FROM IWH_CLOUD.BOOKING_PARTIES BP " +
+                            "WHERE BP.BOOKING_ID = BCR.BOOKING_ID AND BP.INTTRA_COMPANY_ID IN (%s))";
 
-    public String buildLegacyBookingDetailQuery(RequestParameters requestParameters) {
+    private static final String LOCATION_FILTER_CLAUSE_FORMAT = "EXISTS ( SELECT 1 FROM IWH_CLOUD.BOOKING_LOCATIONS bl " +
+            "INNER JOIN IWH_CLOUD.BOOKING_VERSION bv2 ON bl.VERSION_ID = bv2.VERSION_ID " +
+            "WHERE bv2.BOOKING_ID = bcr.BOOKING_ID AND bl.LOCATION_TYPE = '%s' AND bl.UNLOCCODE = '%s' )";
+
+    private static final String BK3_GET_BOOKING_DETAIL_SQL_INTTRA = "/reports/bookingdetail/sql/bk3getbookingdetails_INTTRA.sql";
+    private static final String VERSION_ID_REPLACE_FORMAT = "$VERSION_ID_LIST";
+
+    public String buildBookingDetailQuery_INTTRA(RequestParameters requestParameters) {
         if(requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
             throw new IllegalArgumentException("Request Parameters cannot be empty.");
         }
 
         return new SQL() {{
-            // Add select
-            SELECT("bcr.LAST_REVISION_ID ").FROM("IWH.BOOKING_CURRENT bcr")
-            .INNER_JOIN("IWH.BOOKING b ON bcr.LAST_REVISION_ID = b.REVISION_ID ")
-                    .INNER_JOIN("IWH.BOOKING_CONTAINER bc ON bcr.LAST_REVISION_ID = bc.REVISION_ID");
 
-            // add Ocean Start Or Ocean End Where clause
+            SELECT("bcr.LAST_VERSION_ID")
+                    .FROM("IWH_CLOUD.BOOKING_CURRENT bcr")
+                    .INNER_JOIN("IWH_CLOUD.BOOKING_VERSION bv ON bcr.LAST_VERSION_ID = bv.VERSION_ID");
+
             String bookingDateTypeColumnName = getBookingDateTypeColumnName(requestParameters.getString(Parameter.BOOKING_DATE_TYPE));
             DateRange startToEndRange = requestParameters.getDateRange(DateRangeName.StartToEnd);
             if(startToEndRange == null || !startToEndRange.hasBoth()) {
@@ -45,35 +55,80 @@ public class BookingDetailSqlBuilder {
             // add CarrierID
             List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
             if(carrierIdList != null && !carrierIdList.isEmpty()) {
-                WHERE(SqlUtils.buildClause("b.CARRIER_COMPANY_ID", carrierIdList));
+                WHERE(SqlUtils.buildClause("BV.CARRIER_ID", carrierIdList));
             }
 
             // add requestorID
             List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
             if(requestorIdList != null && !requestorIdList.isEmpty()) {
-                WHERE(SqlUtils.buildClause("bcr.last_security_key", requestorIdList, PARTNER_WHERE_CLAUSE_FORMAT));
+                WHERE(SqlUtils.buildClause(null, requestorIdList, PARTNER_FILTER_CLAUSE_FORMAT));
             }
 
             // add PartnerId
             List<Long> partnerIdList = requestParameters.getLongCollection(Parameter.PARTNER_ID);
             if(partnerIdList != null && !partnerIdList.isEmpty()) {
-                WHERE(SqlUtils.buildClause("bcr.last_security_key", partnerIdList, PARTNER_WHERE_CLAUSE_FORMAT));
+                WHERE(SqlUtils.buildClause(null, partnerIdList, PARTNER_FILTER_CLAUSE_FORMAT));
+            }
+
+            // Location filter
+            for (String locationFieldName : Arrays.asList(Parameter.PLACE_OF_RECEIPT_ID,
+                    Parameter.PORT_OF_LOAD_ID, Parameter.PORT_OF_DISCHARGE_ID, Parameter.PLACE_OF_DELIVERY_ID)) {
+                String locationClause = getLocationClause(locationFieldName, requestParameters);
+                if(!Strings.isNullOrEmpty(locationClause)) {
+                    WHERE(locationClause);
+                }
             }
 
         }}.toString();
     }
 
+    private String getLocationClause(String locationFieldName, RequestParameters requestParameters) {
+        List<Integer> locationIdList = requestParameters.getIntegerCollection(locationFieldName);
+        if(locationIdList != null && !locationIdList.isEmpty()) {
+            return SqlUtils.buildClause(getLocationTypeValue(locationFieldName), locationIdList);
+        }
+        return null;
+    }
 
     private String getBookingDateTypeColumnName(String value) {
         switch (value.toUpperCase()) {
             case "<OCEAN_START_DATE>":
-                return "bcr.last_main_pol_etd";
+                return "BV.POL_ESTIMATED_DEPARTURE_DATE";
 
             case "<OCEAN_END_DATE>":
-                return "bcr.last_main_pod_eta";
+                return "BV.POD_ESTIMATED_ARRIVAL_DATE";
 
             default:
                 throw new IllegalArgumentException(String.format("%s datetype is not supported", value));
+        }
+    }
+
+    private String getLocationTypeValue(String locationParam)
+    {
+        switch (locationParam)
+        {
+            case Parameter.PLACE_OF_DELIVERY_ID: return "bl.PlaceOfDelivery";
+            case Parameter.PLACE_OF_RECEIPT_ID:  return "bl.PlaceOfReceipt";
+            case Parameter.PORT_OF_LOAD_ID:      return "bl.PlaceOfLoad";
+            case Parameter.PORT_OF_DISCHARGE_ID: return "bl.PlaceOfDischarge";
+            default:
+                throw new IllegalArgumentException("Not supported Location name");
+        }
+    }
+
+    public String getBk3GetBookingDetails_INTTRA(List<Long> lastVersionIds) {
+        if(lastVersionIds == null || lastVersionIds.isEmpty()) {
+            throw new IllegalArgumentException("VersionId list cannot be empty.");
+        }
+        String joinStr = String.join(", ", lastVersionIds.stream().map(val -> String.valueOf(val)).collect(Collectors.toList()));
+        return getSQLString(BK3_GET_BOOKING_DETAIL_SQL_INTTRA).replace(VERSION_ID_REPLACE_FORMAT, joinStr);
+    }
+
+    private String getSQLString(String resourcePath) {
+        try {
+            return ResourceHelper.getResourceAsString(resourcePath);
+        } catch (IOException e) {
+            throw new RuntimeException("Error while fetching sql scripts", e);
         }
     }
 }

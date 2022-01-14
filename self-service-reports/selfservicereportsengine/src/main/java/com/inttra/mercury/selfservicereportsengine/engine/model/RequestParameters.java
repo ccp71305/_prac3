@@ -144,6 +144,15 @@ public class RequestParameters {
                 .collect(Collectors.toList());
     }
 
+    public List<Integer> getIntegerCollection(String key) {
+        validate();
+        return getStringCollection(key)
+                .stream()
+                .map(val -> Integer.valueOf(val))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
     private void validate() {
         if(this.requestParameterList == null) {
             throw new IllegalStateException("Request parameters are not yet fetched.");

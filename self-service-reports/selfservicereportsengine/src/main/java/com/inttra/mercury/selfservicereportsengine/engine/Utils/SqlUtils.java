@@ -25,7 +25,8 @@ public class SqlUtils {
             queryFormat = valueList.size() == 1 ? SINGLE_VALUE_CLAUSE_FORMAT : MULTI_VALUE_CLAUSE_FORMAT;
 
         }
-        return String.format(queryFormat, fieldName, getValueStr(valueList));
+        return !Strings.isNullOrEmpty(fieldName) ? String.format(queryFormat, fieldName, getValueStr(valueList)) :
+                String.format(queryFormat, getValueStr(valueList));
     }
 
     private static <T> String getValueStr(List<T> valueList) {

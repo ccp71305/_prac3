@@ -20,8 +20,8 @@ public class Parameter {
 
 
     // Locations
-    public static final String DESTINATION_COUNTRY = "P_DEST_CNTRY_ID";
-    public static final String ORIGIN_COUNTRY = "P_ORIGIN_CNTRY_ID";
+    public static final String DESTINATION_COUNTRY_ID = "P_DEST_CNTRY_ID";
+    public static final String ORIGIN_COUNTRY_ID = "P_ORIGIN_CNTRY_ID";
     public static final String PLACE_OF_DELIVERY_ID = "P_PLACE_DELIVERY_ID";
     public static final String PLACE_OF_RECEIPT_ID = "P_PLACE_RECEIPT_ID";
     public static final String PORT_OF_LOAD_ID = "P_PORT_LOAD_ID";
