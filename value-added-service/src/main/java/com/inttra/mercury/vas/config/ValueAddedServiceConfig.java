@@ -16,6 +16,8 @@ public class ValueAddedServiceConfig extends ApplicationConfiguration {
 
     private String valueAddedServiceEnabled;
 
+    private String snsEventTopicArn;
+
     public Boolean isValueAddedServiceEnabled() {
         return Boolean.parseBoolean(valueAddedServiceEnabled);
     }

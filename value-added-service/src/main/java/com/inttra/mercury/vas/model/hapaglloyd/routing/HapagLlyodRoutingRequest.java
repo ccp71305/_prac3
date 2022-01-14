@@ -2,8 +2,6 @@ package com.inttra.mercury.vas.model.hapaglloyd.routing;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.vas.model.hapaglloyd.ContainerDetails;
-import com.inttra.mercury.vas.model.hapaglloyd.constants.Haulage;
-import com.inttra.mercury.vas.model.hapaglloyd.constants.ModeOfTransport;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLloydContractPartyIdentificator;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

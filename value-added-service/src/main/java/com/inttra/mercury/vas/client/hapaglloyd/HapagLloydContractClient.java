@@ -4,11 +4,12 @@ import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.messaging.logging.EventLogger;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalContractPartyClient;
 import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
-import com.inttra.mercury.vas.dynamodb.ContractDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraPartyResponseMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
@@ -21,41 +22,42 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
 @Slf4j
 public class HapagLloydContractClient implements ExternalContractPartyClient {
 
+    public static final String CONTRACT_REQUEST = "contractRequest";
+    public static final String CONTRACT_RESPONSE = "contractResponse";
+    public static final String VAS_CONTRACT_DETERMINATION = "vas-contract-determination";
     private static final String SERVICE_KEY_NAME = "hapaglloydContract";
     private static final String TOKEN_TYPE_BEARER = "Bearer ";
-
     private final ExternalClient client;
     private final HapaglloydAuthClient authClient;
-    private final ContractDao contractDao;
     private final InttraContractPartyRequestValidatorHapagLloyd hapagLloydValidator;
     private final HapagLloydToInttraPartyResponseMapper mapper;
     private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, Object> requestHeaders;
-    // private final EventLogHandler logHandler;
+    private final EventLogger eventLogger;
 
     @Inject
     public HapagLloydContractClient(ExternalClient client, HapaglloydAuthClient authClient,
-                                    ContractDao contractDao,
                                     InttraContractPartyRequestValidatorHapagLloyd hapagLloydValidator,
-                                    HapagLloydToInttraPartyResponseMapper mapper, @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition/*, EventLogHandler logHandler*/) {
+                                    HapagLloydToInttraPartyResponseMapper mapper,
+                                    @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition,
+                                    EventLogger eventLogger) {
         this.client = client;
         this.authClient = authClient;
-        this.contractDao = contractDao;
         this.hapagLloydValidator = hapagLloydValidator;
         this.mapper = mapper;
         this.serviceDefinition = serviceDefinition;
         this.requestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
-        //this.logHandler = logHandler;
+        this.eventLogger = eventLogger;
         serviceDefinition.getHeaders().forEach((key, value) -> log.debug(key + ":" + value));
     }
 
@@ -63,6 +65,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
     public Optional<PartyResponse> processContractPartyRequest(String scacCode, String contractOrTariffNumber,
                                                                InttraPrincipal actor) {
         LocalDateTime startDateTime = LocalDateTime.now();
+
         try {
             hapagLloydValidator.validate(scacCode, contractOrTariffNumber, actor);
             Response response = sendRequest(contractOrTariffNumber);
@@ -73,33 +76,25 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                         mapper.mapResponse(response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {
                         }), response, contractOrTariffNumber);
                 log.info("Contract party response : " + new Gson().toJson(partyResponse));
-                /*contractDao.save(actor, scacCode, null, partyResponse);
-                String workflowId= UUID.randomUUID().toString();
-                MetaData updatedMetaData = new MetaData.Builder(
-                        workflowId,
-                        workflowId,
-                        workflowId,
-                        null,
-                        null,
-                        "vas",
-                        LocalDateTime.now(Clock.systemUTC()))
-                        .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                        .setMessageId(workflowId)
-                        .setProjections(new HashMap<>())
-                        .build();
-                logHandler.logEvent(updatedMetaData, Entity.json(partyResponse).toString(),"vas",true,
-                        new HashMap<>(),null);*/
+                /*contractDao.save(actor, scacCode, null, partyResponse);*/
+                Map<String, String> tokens = new HashMap<>();
+                tokens.put(CONTRACT_REQUEST, contractOrTariffNumber);
+                tokens.put(CONTRACT_RESPONSE, new Gson().toJson(partyResponse));
+                MetaData metaData = getMetaData(partyResponse.getId());
+                eventLogger.logCloseRunEvent(metaData, null, partyResponse.getId(), null, "vas-contract-determination", LocalDateTime.now(), true,
+                        tokens);
+
                 return Optional.of(partyResponse);
             } else {
                 if (null != response) {
-                    return Optional.of(populateErrorResponse(response));
+                    return Optional.of(populateErrorResponse(response, contractOrTariffNumber));
                 } else {
                     return Optional.empty();
                 }
             }
         } catch (WebApplicationException wae) {
             if (null != wae.getResponse()) {
-                return Optional.of(populateErrorResponse(wae.getResponse()));
+                return Optional.of(populateErrorResponse(wae.getResponse(), contractOrTariffNumber));
             } else {
                 return Optional.empty();
             }
@@ -109,8 +104,17 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
         }
     }
 
-    private PartyResponse populateErrorResponse(Response response) {
-        PartyResponse partyResponse = PartyResponse.builder().build();
+    private MetaData getMetaData(String workflowId) {
+        return new MetaData.Builder(workflowId, workflowId, workflowId, null, null, VAS_CONTRACT_DETERMINATION,
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setMessageId(workflowId)
+                .setProjections(new HashMap<>())
+                .build();
+    }
+
+    private PartyResponse populateErrorResponse(Response response, String contractOrTariffNumber) {
+        PartyResponse partyResponse = PartyResponse.builder().id(UUID.randomUUID().toString()).build();
         ErrorResponse errorResponse;
         try {
             errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
@@ -123,6 +127,13 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
         }
 
         partyResponse.setError(errorResponse);
+        Map<String, String> tokens = new HashMap<>();
+        tokens.put(CONTRACT_REQUEST, contractOrTariffNumber);
+        tokens.put(CONTRACT_RESPONSE, new Gson().toJson(partyResponse));
+        MetaData metaData = getMetaData(partyResponse.getId());
+        eventLogger.logCloseRunEvent(metaData, null, partyResponse.getId(), null, VAS_CONTRACT_DETERMINATION, LocalDateTime.now(),
+                false,
+                tokens);
         return partyResponse;
     }
 

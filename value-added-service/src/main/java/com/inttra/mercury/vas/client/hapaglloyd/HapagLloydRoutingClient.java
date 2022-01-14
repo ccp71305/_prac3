@@ -6,11 +6,12 @@ import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.messaging.logging.EventLogger;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalRoutingClient;
 import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
-import com.inttra.mercury.vas.dynamodb.RoutingDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraRoutingResponseMapper;
 import com.inttra.mercury.vas.mappers.hapaglloyd.InttraToHapagLloydRoutingRequestMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
@@ -28,8 +29,11 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -39,30 +43,32 @@ import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
 public class HapagLloydRoutingClient implements ExternalRoutingClient {
 
+    public static final String ROUTING_RESPONSE = "routingResponse";
+    public static final String ROUTING_REQUEST = "routingRequest";
+    public static final String VAS_ROUTING_REQUEST = "vas-routing-request";
     private static final String SERVICE_KEY_NAME = "hapaglloydRoutings";
     private static final String TOKEN_TYPE_BEARER = "Bearer ";
-
     private final ExternalClient client;
     private final HapaglloydAuthClient authClient;
-    private final RoutingDao routingDao;
     private final InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator;
     private final InttraToHapagLloydRoutingRequestMapper requestMapper;
     private final HapagLloydToInttraRoutingResponseMapper responseMapper;
     private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, Object> requestHeaders;
+    private final EventLogger eventLogger;
 
     @Inject
     public HapagLloydRoutingClient(ExternalClient client, HapaglloydAuthClient authClient,
-                                   RoutingDao routingDao, InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator,
-                                   InttraToHapagLloydRoutingRequestMapper requestMapper, HapagLloydToInttraRoutingResponseMapper responseMapper, @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition) {
+                                   InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator,
+                                   InttraToHapagLloydRoutingRequestMapper requestMapper, HapagLloydToInttraRoutingResponseMapper responseMapper, @Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition, EventLogger eventLogger) {
         this.client = client;
         this.authClient = authClient;
-        this.routingDao = routingDao;
         this.hapagLloydValidator = hapagLloydValidator;
         this.requestMapper = requestMapper;
         this.responseMapper = responseMapper;
         this.serviceDefinition = serviceDefinition;
         this.requestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
+        this.eventLogger = eventLogger;
         serviceDefinition.getHeaders().forEach((key, value) -> log.debug(key + ":" + value));
     }
 
@@ -78,29 +84,34 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
             if (null != response && Response.Status.OK.getStatusCode() == response.getStatus()) {
                 HapagLloydRoutingResponse routingResponse = response.readEntity(new GenericType<HapagLloydRoutingResponse>() {
                 });
-                log.info("Response from Routing Request : "+new Gson().toJson(routingResponse));
+                log.info("Response from Routing Request : " + new Gson().toJson(routingResponse));
                 RoutingsResponse routingsResponse = responseMapper.mapResponse(routingResponse, response);
-                routingDao.save(actor, routingRequest.getScacCode(), routingResponse, routingsResponse);
+                Map<String, String> tokens = new HashMap<>();
+                tokens.put(ROUTING_REQUEST, new Gson().toJson(routingRequest));
+                tokens.put(ROUTING_RESPONSE, new Gson().toJson(routingsResponse));
+                MetaData metaData = getMetaData(routingsResponse.getId());
+                eventLogger.logCloseRunEvent(metaData, null, routingsResponse.getId(), null, VAS_ROUTING_REQUEST, LocalDateTime.now(), true,
+                        tokens);
                 return Optional.of(routingsResponse);
+
             } else {
                 if (null != response) {
-                    return Optional.of(populateErrorResponse(response));
+                    return Optional.of(populateErrorResponse(response, routingRequest));
                 } else {
                     return Optional.empty();
                 }
             }
         } catch (WebApplicationException wae) {
             if (null != wae.getResponse()) {
-                RoutingsResponse response = populateErrorResponse(wae.getResponse());
+                RoutingsResponse response = populateErrorResponse(wae.getResponse(), routingRequest);
                 response.getError().setDetail(wae.getMessage());
                 return Optional.of(response);
             } else {
                 return Optional.empty();
             }
 
-        }
-        catch (JsonProcessingException e){
-            log.error("Error in converting request to json",e);
+        } catch (JsonProcessingException e) {
+            log.error("Error in converting request to json", e);
             return Optional.empty();
         } finally {
             log.info("INTTRA to HapagLloyd Routing Request took {} ms",
@@ -108,13 +119,13 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
         }
     }
 
-    private RoutingsResponse populateErrorResponse(Response response) {
+    private RoutingsResponse populateErrorResponse(Response response, RoutingsRequest routingRequest) {
         RoutingsResponse routingsResponse = RoutingsResponse.builder().build();
         ErrorResponse errorResponse;
         try {
             errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
             });
-            log.info("Error response from Routing Request : "+new Gson().toJson(errorResponse));
+            log.info("Error response from Routing Request : " + new Gson().toJson(errorResponse));
         } catch (Exception e) {
             log.error("Error parsing error response from HL", e);
             errorResponse = ErrorResponse.builder().statusCode(response.getStatus()).build();
@@ -123,6 +134,12 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
         }
 
         routingsResponse.setError(errorResponse);
+        Map<String, String> tokens = new HashMap<>();
+        tokens.put(ROUTING_REQUEST, new Gson().toJson(routingRequest));
+        tokens.put(ROUTING_RESPONSE, new Gson().toJson(routingsResponse));
+        MetaData metaData = getMetaData(routingsResponse.getId());
+        eventLogger.logCloseRunEvent(metaData, null, routingsResponse.getId(), null, VAS_ROUTING_REQUEST,
+                LocalDateTime.now(), false, tokens);
         return routingsResponse;
     }
 
@@ -133,16 +150,14 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
 
     private Response sendRequest(HapagLlyodRoutingRequest routingRequest) throws JsonProcessingException {
         String jsonRequest = new ObjectMapper().writeValueAsString(routingRequest);
-        log.info("Routing Request Payload : "+jsonRequest);
+        log.info("Routing Request Payload : " + jsonRequest);
         return client.makeApiCall(HttpMethod.POST,
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 getHeaders(),
                 new MultivaluedHashMap<>(),
                 (request) -> request.post(Entity.json(jsonRequest),
-                        Response.class)
-                /*(request) -> request.post(Entity.json(routingRequest),
-                        Response.class)*/);
+                        Response.class));
     }
 
     private MultivaluedMap<String, Object> getHeaders() {
@@ -150,5 +165,14 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
         MultivaluedMap<String, Object> headers = this.requestHeaders;
         headers.putSingle(AUTHORIZATION, token);
         return headers;
+    }
+
+    private MetaData getMetaData(String workflowId) {
+        return new MetaData.Builder(workflowId, workflowId, workflowId, null, null, "vas-routing-request",
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setMessageId(workflowId)
+                .setProjections(new HashMap<>())
+                .build();
     }
 }

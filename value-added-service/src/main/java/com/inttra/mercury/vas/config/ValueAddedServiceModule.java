@@ -1,10 +1,17 @@
 package com.inttra.mercury.vas.config;
 
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Inject;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
 import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.messaging.logging.EventPublisher;
+import com.inttra.mercury.messaging.logging.SNSEventPublisher;
+import com.inttra.mercury.messaging.sns.SNSClient;
 import com.inttra.mercury.vas.client.ExternalContractPartyClient;
 import com.inttra.mercury.vas.client.ExternalRoutingClient;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
@@ -13,6 +20,8 @@ import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydContractClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydRoutingClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapaglloydValueAddedServiceClient;
 import io.dropwizard.setup.Environment;
+
+import java.time.Clock;
 
 public class ValueAddedServiceModule extends AbstractModule {
     private final ValueAddedServiceConfig vasConfig;
@@ -27,6 +36,9 @@ public class ValueAddedServiceModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(ValueAddedServiceConfig.class).toInstance(vasConfig);
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().build());
+        bind(Clock.class).toInstance(Clock.systemUTC());
+
         if (vasConfig.getServiceDefinitions() != null) {
             this.vasConfig.getServiceDefinitions().
                     forEach(serviceDefinition -> {
@@ -57,5 +69,11 @@ public class ValueAddedServiceModule extends AbstractModule {
         Multibinder<ExternalRoutingClient> routingClientBinder = Multibinder.newSetBinder(binder(),
                 ExternalRoutingClient.class);
         routingClientBinder.addBinding().to(HapagLloydRoutingClient.class);
+    }
+
+    @Provides
+    @Singleton
+    protected EventPublisher createEventPublisher(ValueAddedServiceConfig config, final SNSClient snsClient) {
+        return new SNSEventPublisher(config.getSnsEventTopicArn(), snsClient);
     }
 }

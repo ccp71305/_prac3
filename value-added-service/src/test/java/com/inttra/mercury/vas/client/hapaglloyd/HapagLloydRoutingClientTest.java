@@ -2,10 +2,12 @@ package com.inttra.mercury.vas.client.hapaglloyd;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.messaging.logging.EventLogger;
+import com.inttra.mercury.messaging.model.Event;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.vas.TestUtil;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
-import com.inttra.mercury.vas.dynamodb.RoutingDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapagLloydToInttraRoutingResponseMapper;
 import com.inttra.mercury.vas.mappers.hapaglloyd.InttraToHapagLloydRoutingRequestMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
@@ -25,6 +27,7 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -47,7 +50,6 @@ public class HapagLloydRoutingClientTest {
 
         client = mock(ExternalClient.class);
         HapaglloydAuthClient authClient = mock(HapaglloydAuthClient.class);
-        RoutingDao routingDao = mock(RoutingDao.class);
         InttraRoutingRequestValidatorHapagLloyd hapagLloydValidator = mock(InttraRoutingRequestValidatorHapagLloyd.class);
         ExternalServiceDefinition serviceDefinition = new ExternalServiceDefinition();
         serviceDefinition.setMethod(HttpPost.METHOD_NAME);
@@ -58,9 +60,6 @@ public class HapagLloydRoutingClientTest {
         serviceDefinition.setHeaders(headers1);
         InttraToHapagLloydRoutingRequestMapper requestMapper = new InttraToHapagLloydRoutingRequestMapper();
         responseMapper = new HapagLloydToInttraRoutingResponseMapper();
-        routingClient = new HapagLloydRoutingClient(client, authClient, routingDao, hapagLloydValidator,
-                requestMapper, responseMapper, serviceDefinition);
-
         routingResponse = TestUtil.getJsonResource("RoutingResponse.json",
                 new TypeReference<>() {
                 });
@@ -81,9 +80,19 @@ public class HapagLloydRoutingClientTest {
         when(response.getHeaders()).thenReturn(requestParams);
         when(response.getStatus()).thenReturn(200);
         when(response.readEntity(any(GenericType.class))).thenReturn(routingResponse);
-        doNothing().when(routingDao).save(any(InttraPrincipal.class), any(String.class),
-                any(HapagLloydRoutingResponse.class),
-                any(RoutingsResponse.class));
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        doNothing().when(eventLogger).logCloseRunEvent(any(MetaData.class),
+                any(Event.SubType.class),
+                any(String.class),
+                any(String.class),
+                any(String.class),
+                any(LocalDateTime.class),
+                any(boolean.class),
+                any(Map.class));
+
+        routingClient = new HapagLloydRoutingClient(client, authClient, hapagLloydValidator,
+                requestMapper, responseMapper, serviceDefinition, eventLogger);
     }
 
     @Test

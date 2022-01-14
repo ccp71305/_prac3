@@ -108,21 +108,16 @@ public class HapagLloydToInttraRoutingResponseMapper {
         if (null != routingSection && StringUtils.isNotEmpty(routingSection.getModeOfTransport())) {
             if ("VE".equalsIgnoreCase(routingSection.getModeOfTransport())) {
                 transportMode = TransportMode.MaritimeTransport;
-            }
-            else if("WW".equalsIgnoreCase(routingSection.getModeOfTransport())) {
+            } else if ("WW".equalsIgnoreCase(routingSection.getModeOfTransport())) {
                 transportMode = TransportMode.InLandWaterTransport;
-            }
-            else if("TR".equalsIgnoreCase(routingSection.getModeOfTransport())) {
+            } else if ("TR".equalsIgnoreCase(routingSection.getModeOfTransport())) {
                 transportMode = TransportMode.RoadTransport;
-            }
-            else if("RA".equalsIgnoreCase(routingSection.getModeOfTransport())) {
+            } else if ("RA".equalsIgnoreCase(routingSection.getModeOfTransport())) {
                 transportMode = TransportMode.RailTransport;
-            }
-            else if("CW".equalsIgnoreCase(routingSection.getModeOfTransport())) {
+            } else if ("CW".equalsIgnoreCase(routingSection.getModeOfTransport())) {
                 //TODO Could be TransportMode.RailWaterTransport
                 transportMode = TransportMode.RoadWaterTransport;
-            }
-            else if("CR".equalsIgnoreCase(routingSection.getModeOfTransport())) {
+            } else if ("CR".equalsIgnoreCase(routingSection.getModeOfTransport())) {
                 //TODO Could be TransportMode.RailWaterTransport
                 transportMode = TransportMode.RailRoadTransport;
             }

@@ -143,3 +143,6 @@ dynamoDbTableConfig:
         writeThroughput: 5
 
 valueAddedServiceEnabled: ${awsps:/inttra2/cvt/vas/config/valueAddedServiceEnabled}
+
+snsEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event
+
