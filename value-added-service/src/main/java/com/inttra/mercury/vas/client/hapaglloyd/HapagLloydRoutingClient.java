@@ -32,10 +32,7 @@ import javax.ws.rs.core.Response;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
@@ -120,7 +117,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
     }
 
     private RoutingsResponse populateErrorResponse(Response response, RoutingsRequest routingRequest) {
-        RoutingsResponse routingsResponse = RoutingsResponse.builder().build();
+        RoutingsResponse routingsResponse = RoutingsResponse.builder().id(UUID.randomUUID().toString()).build();
         ErrorResponse errorResponse;
         try {
             errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
@@ -168,7 +165,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
     }
 
     private MetaData getMetaData(String workflowId) {
-        return new MetaData.Builder(workflowId, workflowId, workflowId, null, null, "vas-routing-request",
+        return new MetaData.Builder(workflowId, workflowId, workflowId, null, null, VAS_ROUTING_REQUEST,
                 LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
                 .setMessageId(workflowId)

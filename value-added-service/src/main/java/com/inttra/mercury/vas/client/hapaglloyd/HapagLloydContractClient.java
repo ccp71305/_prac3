@@ -81,7 +81,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                 tokens.put(CONTRACT_REQUEST, contractOrTariffNumber);
                 tokens.put(CONTRACT_RESPONSE, new Gson().toJson(partyResponse));
                 MetaData metaData = getMetaData(partyResponse.getId());
-                eventLogger.logCloseRunEvent(metaData, null, partyResponse.getId(), null, "vas-contract-determination", LocalDateTime.now(), true,
+                eventLogger.logCloseRunEvent(metaData, null, partyResponse.getId(), null, VAS_CONTRACT_DETERMINATION, LocalDateTime.now(), true,
                         tokens);
 
                 return Optional.of(partyResponse);
