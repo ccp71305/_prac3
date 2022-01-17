@@ -13,7 +13,7 @@ public class TxTrackingApplication {
         return InttraServer.<TxTrackingConfig>builder()
                 .configurationClass(TxTrackingConfig.class)
                 .moduleGenerator(TxTrackingModule::generator)
-               // .resource(TxTrackingResource.class)
+                .resource(TxTrackingResource.class)
                 .build();
     }
 
