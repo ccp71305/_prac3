@@ -17,7 +17,7 @@ public class TxTrackingApplication {
                 .configurationClass(TxTrackingConfig.class)
                 .moduleGenerator(TxTrackingModule::generator)
                 .resource(TxTrackingResource.class)
-                .postSetupHook(TxTrackingApplication::startListener)
+                .postSetupHook(TxTrackingApplication::startReportScheduler)
                 .build();
     }
 
@@ -27,9 +27,7 @@ public class TxTrackingApplication {
         server.run(args);
     }
 
-    private static void startListener(TxTrackingConfig config, Environment env, Injector injector)
-            throws Exception {
-        final ReportScheduler listenerManager = injector.getInstance(ReportScheduler.class);
-       // env.lifecycle().manage(listenerManager);
+    private static void startReportScheduler(TxTrackingConfig config, Environment env, Injector injector) {
+        injector.getInstance(ReportScheduler.class);
     }
 }
