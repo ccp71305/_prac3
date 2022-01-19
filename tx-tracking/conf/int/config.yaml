@@ -57,6 +57,6 @@ reprocessConfig:
   baseSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/
 
 txReportConfig:
-  scheduledTime: 18:30:00
+  scheduledTime: 20:00:00
   sender: no-reply@developer-alpha.inttra.com
   reportBucket: inttra-int-tx-tracking-report
