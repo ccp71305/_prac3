@@ -1,6 +1,7 @@
 package com.inttra.mercury.txtracking.report;
 
 import com.inttra.mercury.txtracking.config.TxReportConfig;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -15,6 +16,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @Singleton
+@Slf4j
 public class ReportScheduler {
     private final ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
     private final ReportService reportService;
@@ -28,6 +30,7 @@ public class ReportScheduler {
     }
 
     public void startExecutionAt(int targetHour, int targetMin, int targetSec) {
+        log.info("inside scheduler");
         Runnable taskWrapper = () -> {
             reportService.executeSubscriptionReports();
             startExecutionAt(targetHour, targetMin, targetSec);

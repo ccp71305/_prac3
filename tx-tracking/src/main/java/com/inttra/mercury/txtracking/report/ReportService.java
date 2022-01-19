@@ -51,16 +51,21 @@ public class ReportService {
     public void executeSubscriptionReports() {
         List<Subscription> subscriptions = subscriptionService.getReports();
         for (Subscription subscription : subscriptions) {
-            String report_name = getActionParamValue(subscription, SubscriptionService.REPORT_NAME_ACTION_PARAM);
-            String index = getActionParamValue(subscription, SubscriptionService.INDEX_ACTION_PARAM);
-            String type = getActionParamValue(subscription, SubscriptionService.TYPE_PARAM);
+            try {
+                String report_name = getActionParamValue(subscription, SubscriptionService.REPORT_NAME_ACTION_PARAM);
+                String index = getActionParamValue(subscription, SubscriptionService.INDEX_ACTION_PARAM);
+                String type = getActionParamValue(subscription, SubscriptionService.TYPE_PARAM);
 
-            MultivaluedMap<String, String> params = getParams(subscription);
-            resolveParams(params);
+                MultivaluedMap<String, String> params = getParams(subscription);
+                resolveParams(params);
 
-            String content = executeReport(report_name, index, type, params, false);
+                String content = executeReport(report_name, index, type, params, false);
 
-            sendEmail(report_name, content, subscription, params);
+                sendEmail(report_name, content, subscription, params);
+                log.info("done sending mail");
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
         }
     }
 
