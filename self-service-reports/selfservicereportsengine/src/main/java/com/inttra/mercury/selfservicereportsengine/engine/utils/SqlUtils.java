@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.engine.Utils;
+package com.inttra.mercury.selfservicereportsengine.engine.utils;
 
 import com.google.common.base.Strings;
 

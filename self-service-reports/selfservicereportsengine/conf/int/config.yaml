@@ -79,9 +79,9 @@ iwhDatabase:
   # the name of the JDBC driver, oracle DB
   driverClass: oracle.jdbc.driver.OracleDriver
   # the username
-  user: iwhro
+  user: iwh
   # the password
-  password: iwhro
+  password: iwh
   # the JDBC URL;
   url: jdbc:oracle:thin:@10.1.37.61:1521/intrpt.nj.inttra.com
   # Connection pool Settings
@@ -101,3 +101,5 @@ processorConfiguration:
   numberOfThreadsMin: 10
   # Maximum number of threads
   numberOfThreadsMax: 15
+
+templateBucketName: inttra-int-ssreports

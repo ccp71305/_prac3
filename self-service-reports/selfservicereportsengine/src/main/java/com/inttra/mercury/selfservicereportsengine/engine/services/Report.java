@@ -5,10 +5,14 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.utils.S3Service;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
+
+import java.io.InputStream;
+import java.util.List;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
@@ -17,9 +21,6 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 public abstract class Report {
 
     protected ReportRequestService reportRequestService;
-
-    @Setter
-    protected Injector injector;
 
     protected RequestParameters requestParameters;
 
@@ -33,8 +34,11 @@ public abstract class Report {
     @Getter
     private ReportRequest reportRequest;
 
-    public Report() {
+    private S3Service s3Service;
 
+    public Report(ReportRequestService reportRequestService, S3Service s3Service) {
+        this.reportRequestService = reportRequestService;
+        this.s3Service = s3Service;
     }
 
     public void createReport(ReportRequest reportRequest) {
@@ -45,14 +49,10 @@ public abstract class Report {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Started"));
             DateTime startDateTime = DateTime.now();
 
-            if(injector == null) {
-                throw new IllegalStateException("Injector is not assigned");
-            }
-
-            getReportRequestService().updateStatusToBeginProcessing(this.requestId);
+            this.reportRequestService.updateStatusToBeginProcessing(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Status updated to BEGIN_PROCESSING"));
 
-            this.requestParameters = getReportRequestService().getRequestParameters(this.requestId);
+            this.requestParameters = this.reportRequestService.getRequestParameters(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
 
             // Set OutputType
@@ -71,7 +71,7 @@ public abstract class Report {
             persistOutput();
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Results Persisted."));
 
-            getReportRequestService().updateStatusToEndProcessing(this.requestId);
+            this.reportRequestService.updateStatusToEndProcessing(this.requestId);
         }
         catch (Exception ex) {
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
@@ -88,17 +88,11 @@ public abstract class Report {
         if(reportOutput == null || reportOutput.getReportFileList() == null || reportOutput.getReportFileList().isEmpty()) {
             throw new IllegalStateException("Report output not generated:");
         }
-        getReportRequestService().persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
+        this.reportRequestService.persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
     }
 
-    private ReportRequestService getReportRequestService() {
-        if(injector == null) {
-            throw new IllegalStateException("Injector is not assigned");
-        }
-
-        if(reportRequestService == null) {
-            this.reportRequestService = injector.getInstance(ReportRequestService.class);
-        }
-        return this.reportRequestService;
+    protected InputStream getTemplate(String bucketName, String fileKey) {
+        return s3Service.getFile(bucketName, fileKey);
     }
+
 }

@@ -1,18 +1,31 @@
 package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail;
 
 import com.google.common.collect.Lists;
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
+import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
+import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
+import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.model.BookingDetail;
+import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.model.BookingSummary;
 import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
+import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
+import com.inttra.mercury.selfservicereportsengine.engine.utils.S3Service;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.TEMPLATE_S3_BUCKET;
 
 @Slf4j
 public class BookingDetailReport extends Report {
@@ -20,19 +33,111 @@ public class BookingDetailReport extends Report {
     private BookingDetailDao bookingDetailDao;
     private List<LocationCode> locationCodes;
     List<BookingDetail> bookingDetails = new ArrayList<>();
+    List<BookingSummary> bookingSummaries = new ArrayList<>();
+
+    private final String TEMPLATE_LOCATION = "templates/BK_DETAIL/";
+    private final String TEMPLATE_FILE_NAME = "Booking_Detail_Report.xlsx";
+    private InputStream bookingTemplateFileStream;
+    private String templateBucket;
+
+    @Inject
+    public BookingDetailReport(ReportRequestService reportRequestService,
+                               BookingDetailDao bookingDetailDao,
+                               @Named(TEMPLATE_S3_BUCKET) String templatesBucket,
+                               S3Service s3Service) {
+        super(reportRequestService, s3Service);
+        this.bookingDetailDao = bookingDetailDao;
+        this.templateBucket = templatesBucket;
+    }
 
     @Override
     protected void preExecute() {
-        this.bookingDetailDao = this.injector.getInstance(BookingDetailDao.class);
         loadLocationCodes();
+        bookingTemplateFileStream = getTemplate(templateBucket, TEMPLATE_LOCATION + TEMPLATE_FILE_NAME);
     }
 
     @Override
     protected void execute() {
-        loadBK2Details();
-        loadBK3Details();
 
+        try {
+            loadBK2Details();
+            loadBK3Details();
 
+            // load summaries
+            this.bookingDetails.stream().forEach(bkDetail -> {
+                bookingSummaries.add(mapDetailToSummary(bkDetail));
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    @Override
+    protected void postExecute() {
+
+        try {
+            log.info(String.format("Booking Summary count - %s; Booking Details count - %s", bookingSummaries.size(), bookingDetails.size()));
+            ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getSummarySheet(), getDetailedSheet()), bookingTemplateFileStream);
+ /*
+            ReportFile reportFile = ReportFile.builder()
+                    .dataStream(inputStream)
+                    .name("Booking_Detail_Report")
+                    .build();
+
+             */
+
+            File file = new File("sample.xlsx");
+            Files.copy(inputStream, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
+        catch (Exception ex) {
+            log.error("Exception while generating output", ex);
+        }
+
+    }
+
+    private ResultSheet getSummarySheet() {
+        return ResultSheet.builder()
+                .name("Summary")
+                .rowsOffSet(2)
+                .results(Arrays.asList(bookingSummaries.toArray()))
+                .build();
+    }
+
+    private BookingSummary mapDetailToSummary(BookingDetail bookingDetail) {
+        return BookingSummary.builder()
+                .status(bookingDetail.getStatus())
+                .carrierName(bookingDetail.getCarrierName())
+                .carrierBookingNumber(bookingDetail.getCarrierReferences())
+                .plorLocation(bookingDetail.getPlorLocation())
+                .plorETD(bookingDetail.getPlorETD())
+                .polLocation(bookingDetail.getPolLocation())
+                .polETD(bookingDetail.getPolETD())
+                .podLocation(bookingDetail.getPodLocation())
+                .podETA(bookingDetail.getPodETA())
+                .plodLocation(bookingDetail.getPlodLocation())
+                .plodETA(bookingDetail.getPlodETA())
+                .totalContainerCount(bookingDetail.getTotalContainerCount())
+                .cargoDescription(bookingDetail.getCargoDescription())
+                .reeferShipment(bookingDetail.getReeferShipment())
+                .hazmatShipment(bookingDetail.getHazmatShipment())
+                .shipperReferenceNumbers(bookingDetail.getShipperReferenceNumbers())
+                .customerShipmentId(bookingDetail.getCustomerShipmentId())
+                .forwarderReferenceNumbers(bookingDetail.getForwarderReferences())
+                .contractNumbers(bookingDetail.getContractNumbers())
+                .inttraReferenceNumbers(bookingDetail.getInttraReferenceNumber())
+                .childBookingNumbers(bookingDetail.getChildBookingNumbers())
+                .bookingType(bookingDetail.getBookingType())
+                .lastUpdatedDate(bookingDetail.getRevisionDate())
+                .build();
+    }
+
+    private ResultSheet getDetailedSheet() {
+        return ResultSheet.builder()
+                .name("Details")
+                .rowsOffSet(2)
+                .results(Arrays.asList(this.bookingDetails.toArray()))
+                .build();
     }
 
     private void loadBK2Details(){
@@ -51,7 +156,7 @@ public class BookingDetailReport extends Report {
         if(bookingDetails == null) {
             this.bookingDetails = new ArrayList<>();
         }
-        List<Long> filterBookingVersionList = bookingDetailDao.getBK3LastRevisionIdList_INTTRA(this.requestParameters);
+        List<Long> filterBookingVersionList = bookingDetailDao.getBK3LastRevisionIdList_INTTRA(this.requestParameters, this.locationCodes);
         for (List<Long> versionList : Lists.partition(filterBookingVersionList.stream().distinct().collect(Collectors.toList()), 100)) {
             if(versionList != null && !versionList.isEmpty()) {
                 List<BookingDetail> tempBookingDetailList = bookingDetailDao.getBk3BookingDetails_INTTRA(versionList);
@@ -65,11 +170,6 @@ public class BookingDetailReport extends Report {
         tempBookingDetailList.forEach(bookingDetail -> {
             System.out.println(bookingDetail);
         });
-    }
-
-    @Override
-    protected void postExecute() {
-
     }
 
     private void loadLocationCodes() {

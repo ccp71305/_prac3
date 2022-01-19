@@ -3,11 +3,14 @@ package com.inttra.mercury.selfservicereportsengine.engine.common;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
+import java.text.SimpleDateFormat;
+
 public class Constants {
 
     public static final String REQUEST_LOG_FORMAT = "RequestId: %s - %s";
     public static final String REQUEST_ERROR_LOG_FORMAT = "Error: RequestId: %s - %s";
 
+    // Name of the reports
     public static final String REPORT_BK_DETAIL = "BK_DETAIL";
 
     public static final String ORACLE_DB_DATETIME_FORMAT = "DD-MON-YYYY HH24:MI:SS";
@@ -18,5 +21,8 @@ public class Constants {
     public static final String SINGLE_VALUE_CLAUSE_FORMAT = "%s = %s";
     public static final String MULTI_VALUE_CLAUSE_FORMAT = "%s IN (%S)";
 
+    public static final String TEMPLATE_S3_BUCKET = "TEMPLATE_S3_BUCKET";
+
+    public static final SimpleDateFormat DEFAULT_DATE_FORMATTER = new SimpleDateFormat(DEFAULT_PARAM_DATETIME_FORMAT);
 
 }

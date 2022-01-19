@@ -14,21 +14,7 @@ public interface BookingDetailMapper {
     List<Long> getBK2LastRevisionIdList(RequestParameters requestParameters);
 
     @SelectProvider(type = BookingDetailSqlBuilder.class, method = "buildBookingDetailQuery_INTTRA")
-    List<Long> getBK3LastRevisionIdList_INTTRA(RequestParameters requestParameters);
-
-    @Select({
-            "<script>",
-            "SELECT GEOGRAPHY_AREA_ID, CITY_UN_CODE FROM INTTRA.ES_GEOGRAPHY_AREA WHERE GEOGRAPHY_AREA_ID in ",
-            " <foreach item='geographyAreaCodeId' collection='geographyAreaCodeIdList' open='( ' separator=',' close=' )'>",
-            "   #{geographyAreaCodeId, jdbcType=BIGINT}",
-            " </foreach>",
-            "</script>"
-    })
-    @Results(id = "locationCodeResults", value = {
-            @Result(column = "GEOGRAPHY_AREA_ID", property = "geographyAreaId", javaType = Long.class),
-            @Result(column = "CITY_UN_CODE", property = "unlocCode", javaType = String.class),
-    })
-    List<LocationCode> getLocationCodes(@Param("geographyAreaCodeIdList") List<String> geographyAreaCodeIdList);
+    List<Long> getBK3LastRevisionIdList_INTTRA(RequestParameters requestParameters, List<LocationCode> locationCodeList);
 
 
     @SelectProvider(type = BookingDetailLegacySqlBuilder.class, method = "getBk2GetBookingDetails")
@@ -93,7 +79,7 @@ public interface BookingDetailMapper {
             @Result(property = "shipperReferenceNumbers", column = "SH_REFERENCE_LIST"),
             @Result(property = "customerShipmentId", column = "SHIPMENT_ID")
     })
-    List<BookingDetail> getBk2GetBookingDetails(List<Long> versionIdList);
+    List<BookingDetail> getBk2GetBookingDetails(@Param("revisionIdList") List<Long> revisionIdList);
 
 
     @SelectProvider(type = BookingDetailSqlBuilder.class, method = "getBk3GetBookingDetails_INTTRA")
@@ -136,6 +122,6 @@ public interface BookingDetailMapper {
             @Result(property = "totalContainerCount", column = "TOTAL_CONTAINER_COUNT"),
             @Result(property = "parties", column = "PARTIES")
     })
-    List<BookingDetail> getBk3GetBookingDetails_INTTRA(List<Long> versionIdList);
+    List<BookingDetail> getBk3GetBookingDetails_INTTRA(@Param("versionIdList") List<Long> versionIdList);
 
 }
