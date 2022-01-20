@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.gson.Gson;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.BookingSummaryResponse;
@@ -237,46 +238,57 @@ public class Searcher {
 	}
 	
 	@SuppressWarnings({ "rawtypes", "unchecked" })
-	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sortFields, List<QueryComponent<?>> must, List<String> excludeFieldPatterns) throws Exception {
-		
-		Optional<CompositeQuery> companyIds = buildCompanyIdQuery(actor);
-		
-		Query q;
-		if (companyIds.isPresent()) {
-			must.add(companyIds.get());
+	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sortFields,
+								  List<QueryComponent<?>> must, List<String> excludeFieldPatterns){
+
+		try {
+			Optional<CompositeQuery> companyIds = buildCompanyIdQuery(actor);
+
+			Query q;
+			if (companyIds.isPresent()) {
+				must.add(companyIds.get());
+			}
+
+			if (must.isEmpty()) {
+				Bool b = new Bool();
+				b.setMust(new MatchAll());
+				q = new Query(from, size, b);
+			} else {
+				q = ElasticsearchSupport.booleanQuery(
+						from,
+						size,
+						must.toArray(new QueryComponent<?>[must.size()]));
+			}
+
+			q.setAggs(calcDefaultAggregations());
+
+			q.setSort(sortFields.map(x -> new Sort(x)).orElse(DEFAULT_SORT));
+
+			String request = JsonSupport.toJson(q);
+
+			Search.Builder searchBuilder = new Search.Builder(request)
+					.addIndex(ElasticsearchSupport.INDEX_NAME)
+					.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME);
+
+			excludeFieldPatterns.stream().forEach(pattern -> searchBuilder.addSourceExcludePattern(pattern));
+			return jestClient.execute(searchBuilder.build());
 		}
-
-		if (must.isEmpty()) {
-			Bool b = new Bool();
-			b.setMust(new MatchAll());
-			q = new Query(from, size, b);
+		catch (Exception e) {
+			String str = "elastic search failed: " + actor.toString();
+			logger.error(str, e);
+			//log exception, and inform client search failed, instead of scary exception propagating.
+			SearchResult ret = new SearchResult((new Gson()));
+			ret.setSucceeded(false);
+			ret.setResponseCode(500);
+			ret.setErrorMessage(str + ": " + e.toString());
+			return ret;
 		}
-		else {
-			q = ElasticsearchSupport.booleanQuery(
-					from, 
-					size, 
-					must.toArray(new QueryComponent<?>[must.size()]));
-		}
-
-		q.setAggs(calcDefaultAggregations());
-		
-		q.setSort(sortFields.map(x -> new Sort(x)).orElse(DEFAULT_SORT));
-		
-		String request = JsonSupport.toJson(q);
-
-		Search.Builder searchBuilder  = new Search.Builder(request)
-				.addIndex(ElasticsearchSupport.INDEX_NAME)
-				.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME);
-
-		excludeFieldPatterns.stream().forEach(pattern -> searchBuilder.addSourceExcludePattern(pattern));
-		SearchResult result = jestClient.execute(searchBuilder.build());
-
-		return result;
 		
 	}
 	
 	@Timed
-	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, Optional<String> queryString, List<QueryComponent<?>> filters, List<String> excludePattern) throws Exception {
+	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort,
+									 Optional<String> queryString, List<QueryComponent<?>> filters, List<String> excludePattern) {
 		List<QueryComponent<?>> must = filters != null ? filters : new ArrayList<QueryComponent<?>>();
 		if (queryString.isPresent()) {
 			must.add(new SimpleQueryString(queryString.get(), ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
@@ -285,7 +297,7 @@ public class Searcher {
 	}
 
 	@Timed
-	public SearchResult findByInttraReferenceNumber(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
+	public SearchResult findByInttraReferenceNumber(InttraPrincipal actor, String inttraReferenceNumber) {
 		return doSearch(actor, 0, 1, Optional.empty(), CollectionSupport.list(new Term<String>(INTTRA_REFERENCE_NUMBER_FIELD_NAME, inttraReferenceNumber)), Collections.emptyList());
 	}
 
@@ -308,8 +320,7 @@ public class Searcher {
 						.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
 						.build();
 
-		SearchResult searchResult = jestClient.execute(search);
-		return searchResult;
+		return jestClient.execute(search);
 	}
 
 

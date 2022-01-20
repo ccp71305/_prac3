@@ -87,7 +87,7 @@ public class SearchResource {
 	@Path("{inttraReferenceNumber}")
 	@ApiOperation(value = "Fetch a booking reecord by its INTTRA reference number")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-	public SearchResponse findByInttraReferenceNumber(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
+	public SearchResponse findByInttraReferenceNumber(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber){
 	
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 
@@ -123,7 +123,7 @@ public class SearchResource {
 	@ApiOperation(value = "Perform a simple search")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	@Timed
-	public SearchResponse simpleSearch(@Context SecurityContext sc, @NotNull SimpleSearchRequest req) throws Exception { 
+	public SearchResponse simpleSearch(@Context SecurityContext sc, @NotNull SimpleSearchRequest req){
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
         boolean cargoScreenEnabled = bookingConfig.isCargoScreenTrialPeriod() ||
