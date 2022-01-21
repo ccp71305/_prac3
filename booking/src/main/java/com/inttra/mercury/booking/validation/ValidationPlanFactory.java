@@ -87,6 +87,8 @@ public class ValidationPlanFactory {
 	
 	private DimensionValidations dimensionValidations;
 
+	private MoveTypeValidations moveTypeValidations;
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -109,7 +111,8 @@ public class ValidationPlanFactory {
 			com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations,
 			com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations,
 			LocationValidations requestAmendLocationValidations,
-			DimensionValidations dimensionValidations) {
+			DimensionValidations dimensionValidations,
+			MoveTypeValidations moveTypeValidations) {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
@@ -132,6 +135,7 @@ public class ValidationPlanFactory {
 		this.requestAmendCargoValidations = requestAmendCargoValidations;
 		this.requestAmendLocationValidations = requestAmendLocationValidations;
 		this.dimensionValidations = dimensionValidations;
+		this.moveTypeValidations = moveTypeValidations;
 	}
 
 	public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -160,6 +164,7 @@ public class ValidationPlanFactory {
 		// the Contract to BookingRequestContract and will fail if
 		// a different object type is supplied
 		rules.add(dimensionValidations::validateDimensions);
+		rules.add(moveTypeValidations::checkMoveTypeExists);
 		rules.add(partyValidations::checkParties);
 		rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
 		rules.add(partyValidations::checkForContactMaxOccurance);
