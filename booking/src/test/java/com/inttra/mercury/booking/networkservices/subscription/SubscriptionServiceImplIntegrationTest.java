@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 
 public class SubscriptionServiceImplIntegrationTest extends AbstractIntegrationTest {
 
-	@Test(groups={"integration"})
+	@Test(groups={"integration"}, enabled = false)
 	public void testGetSubscription() {
 		SubscriptionServiceImpl subscriptionService = getInstance(SubscriptionServiceImpl.class);
 
