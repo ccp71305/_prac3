@@ -1,0 +1,2 @@
+INSERT INTO `Format` (`id`,`code`,`format`,`directionCode`,`envelopeCode`,`contextCode`,`description`,`inttraVersion`,`envelopeVersion`,`grouped`,`active`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`,`archiveFormatType`)
+VALUES (145, 'DESKTOP_BK','DESKTOP_BK','inbound','XML','requestBooking','DESKTOP_BK','1','1',0,1,CURRENT_TIMESTAMP(),'Admin',CURRENT_TIMESTAMP(),'Admin','DESKTOP_BK');
