@@ -1,0 +1,74 @@
+package com.inttra.mercury.txtracking.config;
+
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
+import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClientBuilder;
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.google.common.collect.ImmutableList;
+import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import com.google.inject.name.Names;
+import com.inttra.mercury.client.AuthClient;
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.txtracking.report.PreviousDayEndDateTimeTokenResolver;
+import com.inttra.mercury.txtracking.report.PreviousDayStartDateTimeTokenResolver;
+import com.inttra.mercury.txtracking.report.TokenResolver;
+import io.dropwizard.setup.Environment;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
+import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.email.service.TemplateEmailSender;
+
+import java.time.Clock;
+import java.util.List;
+
+public class TxTrackingModule extends AbstractModule {
+
+    private final TxTrackingConfig config;
+    private final Environment environment;
+
+    public TxTrackingModule(TxTrackingConfig config, Environment environment) {
+        this.config = config;
+        this.environment = environment;
+    }
+
+    @Override
+    protected void configure() {
+        bind(ReprocessConfig.class).toInstance(config.getReprocessConfig());
+        bind(TxReportConfig.class).toInstance(config.getTxReportConfig());
+        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().build());
+        bind(Clock.class).toInstance(Clock.systemUTC());
+        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().build());
+        environment.jersey().register(MultiPartFeature.class);
+
+
+        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClientBuilder.defaultClient();
+        bind(AmazonSimpleEmailService.class).toInstance(amazonSimpleEmailService);
+        bind(TemplateEmailSender.class).to(HandlebarsTemplateEmailSender.class);
+
+        if (config.getServiceDefinitions() != null) {
+            config.getServiceDefinitions()
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
+
+        bind(AuthClient.class).asEagerSingleton();
+        install(new JestModule(config.getTxTrackingElasticSearch()));
+    }
+
+    public static TxTrackingModule generator(TxTrackingConfig bc, Environment environment) {
+        return new TxTrackingModule(bc, environment);
+    }
+
+    @Provides
+    public List<TokenResolver> tokenResolvers(final PreviousDayStartDateTimeTokenResolver yesterdayStartDateTimeTokenResolver,
+                                              final PreviousDayEndDateTimeTokenResolver yesterdayEndDateTimeTokenResolver) {
+        return ImmutableList.<TokenResolver>builder()
+                .add(yesterdayStartDateTimeTokenResolver)
+                .add(yesterdayEndDateTimeTokenResolver)
+                .build();
+    }
+}
