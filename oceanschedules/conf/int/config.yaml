@@ -179,9 +179,9 @@ mscAuthServiceDefinitions:
 oneAuthServiceDefinitions:
   host: apis-test.one-line.com
   tokenUrl: https://apis-test.one-line.com/v1/oauth/accesstoken?grant_type=client_credentials
-  apiKey: Bc9870zmEBLl4cLnlwAVBkjlbCwuG9Me
-  basicAuthUserName: Bc9870zmEBLl4cLnlwAVBkjlbCwuG9Me
-  basicAuthPassword: 73LsntTOFoDnz0ug
+  apiKey: ${awsps:/inttra/int/oceanschedules/one/apiKey}
+  basicAuthUserName: ${awsps:/inttra/int/oceanschedules/one/basicAuthUserName}
+  basicAuthPassword: ${awsps:/inttra/int/oceanschedules/one/basicAuthPassword}
   expirationTime: 120
 
 surroundingPortMapping:

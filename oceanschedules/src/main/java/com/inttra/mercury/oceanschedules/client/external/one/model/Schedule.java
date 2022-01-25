@@ -31,7 +31,7 @@ public class Schedule {
     private String destinationTerminal;
     private String destinationArrivalDateEstimated;
     private String destinationArrivalDateActual;
-    private int transitDurationHrsUtc;
+    private Integer transitDurationHrsUtc;
     private List<Leg> legs;
 
 }
