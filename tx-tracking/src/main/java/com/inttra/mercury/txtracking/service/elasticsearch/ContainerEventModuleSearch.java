@@ -15,11 +15,13 @@ import org.elasticsearch.search.sort.SortOrder;
 
 import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedMap;
+import java.awt.*;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,27 +32,29 @@ import java.util.stream.Collectors;
 public class ContainerEventModuleSearch implements ModuleSearch {
     public static final int DEFAULT_FROM = 0;
     public static final int DEFAULT_SIZE = 100;
+
+    // Search parameters not found in ES INDEX
     public enum QUERY_PARAMETERS {
         from,
         size,
         startTimestamp,
-        endTimestamp,
-        scacCode,
-        inboundFilename,
-        interchangeControlReferenceNumber,
-        documentControlNumber,
-        carrierBookingReference,
-        billOfLadingReferences,
-        statusEventCode,
-        containerEventId,
-        containerEventOutboundEdiId,
-        containerEventOutboundCustomer,
-        equipmentIdentifier
+        endTimestamp;
+        private final static HashSet<String> names = new HashSet<>();
+        static {
+            for (QUERY_PARAMETERS parameter : QUERY_PARAMETERS.values()) {
+                names.add(parameter.name());
+            }
+        }
+        public static boolean contains(String fieldName) {
+            return names.contains(fieldName);
+        }
     }
 
+    // Searchable ES INDEX fields
     public enum ES_FIELDS {
         component("component"),
         workflowId("workflowId"),
+        rootWorkflowId("rootWorkflowId"),
         timestamp("timestamp"),
         status("status"),
         existStatus("eventContent.exitStatus"),
@@ -80,7 +84,15 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         containerEventOutboundS3Bucket("tokens.containerEventOutboundS3Bucket"),
         containerEventOutboundIPFId("tokens.containerEventOutboundIPFId"),
         ;
-
+        private final static HashSet<String> names = new HashSet<>();
+        static {
+            for (ES_FIELDS esField : ES_FIELDS.values()) {
+                names.add(esField.name());
+            }
+        }
+        public static boolean contains(String fieldName) {
+            return names.contains(fieldName);
+        }
         private String field;
         ES_FIELDS(String field) {
             this.field = field;
@@ -91,6 +103,16 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         }
     }
 
+    // ES FIELDS that may have more than one search value
+    private static final Set<ES_FIELDS> MULTI_VALUE_SEARCH_PARAMETERS = Set.of(
+            ES_FIELDS.equipmentIdentifier,
+            ES_FIELDS.carrierBookingReference,
+            ES_FIELDS.billOfLadingReferences,
+            ES_FIELDS.containerEventOutboundEdiId,
+            ES_FIELDS.containerEventOutboundCustomer,
+            ES_FIELDS.interchangeControlReferenceNumber,
+            ES_FIELDS.documentControlNumber);
+
     public enum CONTAINER_EVENT_FIELDS {
         matchedSI,
         matchedBK,
@@ -99,17 +121,6 @@ public class ContainerEventModuleSearch implements ModuleSearch {
     }
 
     private static final int DEFAULT_SEARCH_DAYS = 7;
-    private static final Map<String, String> MULTI_VALUE_SEARCH_PARAMETERS = Map.of(
-            QUERY_PARAMETERS.inboundFilename.name(), ES_FIELDS.originalFileName.getField(),
-            QUERY_PARAMETERS.interchangeControlReferenceNumber.name(), ES_FIELDS.interchangeControlReferenceNumber.getField(),
-            QUERY_PARAMETERS.documentControlNumber.name(), ES_FIELDS.documentControlNumber.getField(),
-            QUERY_PARAMETERS.scacCode.name(), ES_FIELDS.scac.getField(),
-            QUERY_PARAMETERS.carrierBookingReference.name(), ES_FIELDS.carrierBookingReference.getField(),
-            QUERY_PARAMETERS.billOfLadingReferences.name(), ES_FIELDS.billOfLadingReferences.getField(),
-            QUERY_PARAMETERS.statusEventCode.name(), ES_FIELDS.statusEventCode.getField(),
-            QUERY_PARAMETERS.containerEventId.name(), ES_FIELDS.containerEventId.getField(),
-            QUERY_PARAMETERS.equipmentIdentifier.name(), ES_FIELDS.equipmentIdentifier.getField()
-            );
 
     private final ElasticSearchUtil elasticSearchUtil;
     private final ContainerEventService containerEventService;
@@ -161,16 +172,31 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 .must(componentQuery)
                 .must(dateQuery);
 
-        // Add queries for KNOWN attributes which can have multiple values
-        MULTI_VALUE_SEARCH_PARAMETERS.entrySet()
-                .stream()
-                .map(entry -> {
-                    return createMultiMatchPhraseQuery(entry.getKey(), queryParams, entry.getValue());
+        // Add multi-valued search parameters
+        MULTI_VALUE_SEARCH_PARAMETERS.stream()
+                .map(multiParameter -> {
+                    return createMultiMatchPhraseQuery(multiParameter.name(), queryParams, multiParameter.getField());
                 })
                 .filter(Objects::nonNull)
                 .forEach(searchQuery::must);
 
-        //TODO: Consider adding UNKNOWN attributes from queryParams (as single value queries)
+        // Add single valued search parameters
+        // If requested search parameter is known
+        // and Not in found in QUERY_PARAMETERS enum
+        // and Not in found in MULTI_VALUE_SEARCH_PARAMETERS set
+        // and has a valid value
+        // then add a MUST search query
+        queryParams.forEach((searchParameter, values) -> {
+            if (ES_FIELDS.contains(searchParameter) &&
+                    !QUERY_PARAMETERS.contains(searchParameter) &&
+                    !MULTI_VALUE_SEARCH_PARAMETERS.contains(ES_FIELDS.valueOf(searchParameter)) &&
+                    values != null &&
+                    values.size() > 0 &&
+                    values.get(0) != null &&
+                    Strings.isNotBlank(values.get(0))) {
+                searchQuery.must(QueryBuilders.matchPhraseQuery(searchParameter, values.get(0)));
+            }
+        });
         int from = ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.from.name(), DEFAULT_FROM);
         int size = ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.size.name(), DEFAULT_SIZE);
 

@@ -19,6 +19,8 @@ logging:
       level: INFO
     org.coursera.metrics.datadog.transport:
       level: INFO
+    "com.inttra.mercury.txtracking":
+      level: DEBUG
   appenders:
     - type: console
       logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
