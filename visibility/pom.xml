@@ -34,5 +34,6 @@
         <module>visibility-s3-archiver</module>
         <module>visibility-pending-start</module>
         <module>visibility-error-email</module>
+        <module>visibility-outbound-poller</module>
     </modules>
 </project>

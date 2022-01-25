@@ -1,0 +1,298 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Visibility Outbound Poller: [EventBridge/Cron -> Lambda -> SQS",
+  "Parameters": {
+    "Account": {
+      "Description": "AWS Account component for resource names in this stack, e.g. inttra or inttra2",
+      "Type": "String",
+      "Default": "inttra"
+    },
+    "Environment": {
+      "Description": "Environment component for resource names in this stack, e.g. int, cv, qa",
+      "Type": "String",
+      "Default": "int"
+    },
+    "Application": {
+      "Description": "Application-specific component for resource names in this stack, e.g. visibility-s3-archive",
+      "Type": "String",
+      "Default": "visibility-outbound-poller"
+    },
+    "AccountId": {
+      "Description": "Account Number, e.g. 081020446316, 642960533737",
+      "Type": "String",
+      "Default": "081020446316"
+    },
+    "Region": {
+      "Description": "AWS account region",
+      "Type": "String",
+      "Default": "us-east-1"
+    },
+    "ErrorQueueMessageRetentionPeriod": {
+      "Description": "Automatically delete unprocessed messages after this many seconds",
+      "Type": "Number",
+      "Default": 1209600
+    },
+    "ErrorQueueVisibilityTimeout": {
+      "Description": "Max time in seconds before a message becomes available for reprocessing",
+      "Type": "Number",
+      "Default": 300
+    },
+    "ProcessingQueueMessageRetentionPeriod": {
+      "Description": "Automatically delete unprocessed messages after this many seconds",
+      "Type": "Number",
+      "Default": 345600
+    },
+    "ProcessingQueueMaxReceiveCount": {
+      "Description": "Number of times to attempt processing before a message is sent to the error queue",
+      "Type": "Number",
+      "Default": 5
+    },
+    "ProcessingQueueVisibilityTimeout": {
+      "Description": "Max time in seconds before a message becomes available for reprocessing",
+      "Type": "Number",
+      "Default": 1800
+    },
+    "LogGroupRetentionInDays": {
+      "Description": "Retain Lambda logs for this many days",
+      "Type": "Number",
+      "Default": 14
+    },
+    "VisibilityOutboundPollerLambdaRole": {
+      "Description": "Lambda Role for Visibility-Outbound-Poller",
+      "Type": "String",
+      "Default": "INTTRA-INT-Visibility-Outbound-Lambda"
+    },
+    "LambdaCodePath": {
+      "Description": "Lambda Code Path",
+      "Type": "String"
+    },
+    "SQSName": {
+      "Description": "Name of SQS, to be prefixed with environment",
+      "Type": "String",
+      "Default": "sqs_ce_outbound_ipf"
+    },
+    "SQSKeyId": {
+      "Description": "SQS Master Key Id",
+      "Type": "String"
+    },
+    "LambdaSecurityGroup1": {
+      "Description": "Security Group for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet1": {
+      "Description": "Subnet 1 for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet2": {
+      "Description": "Subnet 2 for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet3": {
+      "Description": "Subnet 3 for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet4": {
+      "Description": "Subnet 4 for the Lambda",
+      "Type": "String"
+    },
+    "DbUser": {
+      "Description": "SSM Path to DB user",
+      "Type": "String",
+      "Default": "mercuryservices/db/user"
+    },
+    "DbPassword": {
+      "Description": "SSM Path to DB password",
+      "Type": "String",
+      "Default": "mercuryservices/db/password"
+    },
+    "DbUrl": {
+      "Description": "URL to Aurora DB",
+      "Type": "String",
+      "Default": "jdbc:mysql:aurora://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/ContainerEvent"
+    },
+    "InttraLogLevel": {
+      "Description": "Log level for this environment",
+      "Type": "String",
+      "Default": "DEBUG"
+    }
+
+  },
+  "Resources": {
+    "ErrorQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "QueueName": {
+          "Fn::Sub": "${Account}_${Environment}_${SQSName}_dlq"
+        },
+        "DelaySeconds": 0,
+        "MaximumMessageSize": 262144,
+        "ReceiveMessageWaitTimeSeconds": 5,
+        "KmsMasterKeyId": {
+          "Ref": "SQSKeyId"
+        },
+        "VisibilityTimeout": {
+          "Ref": "ErrorQueueVisibilityTimeout"
+        },
+        "MessageRetentionPeriod": {
+          "Ref": "ErrorQueueMessageRetentionPeriod"
+        }
+      }
+    },
+    "ProcessingQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "QueueName": {
+          "Fn::Sub": "${Account}_${Environment}_${SQSName}"
+        },
+        "DelaySeconds": 0,
+        "MaximumMessageSize": 262144,
+        "ReceiveMessageWaitTimeSeconds": 5,
+        "KmsMasterKeyId": {
+          "Ref": "SQSKeyId"
+        },
+        "VisibilityTimeout": {
+          "Ref": "ProcessingQueueVisibilityTimeout"
+        },
+        "MessageRetentionPeriod": {
+          "Ref": "ProcessingQueueMessageRetentionPeriod"
+        },
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::GetAtt": ["ErrorQueue","Arn"]
+          },
+          "maxReceiveCount": {
+            "Ref": "ProcessingQueueMaxReceiveCount"
+          }
+        }
+      }
+    },
+    "ProcessSQSPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "PolicyDocument": {
+          "Id": "ProcessSQSPolicy",
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "GeneralSQSAccess",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:aws:iam::${AccountId}:root"
+                }
+              },
+              "Action": "SQS:*",
+              "Resource": {
+                "Fn::Sub": "arn:aws:sqs:${Region}:${AccountId}:${Account}_${Environment}_${SQSName}"
+              }
+            },
+            {
+              "Sid": "Allow-SendMessage",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "*"
+              },
+              "Action": "SQS:SendMessage",
+              "Resource": "*",
+              "Condition": {
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Ref": "VisibilityOutboundPoller"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Queues": [
+          {
+            "Ref": "ProcessingQueue"
+          }
+        ]
+      }
+    },
+    "VisibilityOutboundPoller": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
+        },
+        "Runtime": "java11",
+        "Handler": "com.inttra.mercury.visibility.lambda.VisibilityOutboundPoller::handleRequest",
+        "Role": {
+          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${VisibilityOutboundPollerLambdaRole}"
+        },
+        "Timeout": 300,
+        "MemorySize": 256,
+        "Environment": {
+          "Variables": {
+            "outboundIpfSqs": {
+              "Fn::Sub": "https://sqs.${Region}.amazonaws.com/${AccountId}/${Account}_${Environment}_${SQSName}"
+            },
+            "dbUser": {
+              "Fn::Sub": "/${Account}/${Environment}/${DbUser}"
+            },
+            "dbPassword": {
+              "Fn::Sub": "/${Account}/${Environment}/${DbPassword}"
+            },
+            "dbUrl": {
+              "Fn::Sub": "${DbUrl}"
+            },
+            "inttraLogLevel": {
+              "Fn::Sub": "${InttraLogLevel}"
+            }
+          }
+        },
+        "Code": {
+          "S3Bucket": "inttra-deployment",
+          "S3Key": {
+            "Ref": "LambdaCodePath"
+          }
+        },
+        "VpcConfig": {
+          "SecurityGroupIds": [{
+            "Ref": "LambdaSecurityGroup1"
+          }],
+          "SubnetIds": [
+            {"Ref": "LambdaSubnet1"},
+            {"Ref": "LambdaSubnet2"},
+            {"Ref": "LambdaSubnet3"},
+            {"Ref": "LambdaSubnet4"}
+          ]
+        }
+      }
+    },
+    "LambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${VisibilityOutboundPoller}"
+        },
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "VisibilityOutboundPollerRule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "Description": "VisibilityOutboundPollerRule",
+        "ScheduleExpression": "cron(0/2 * * * ? *)",
+        "State": "ENABLED",
+        "Targets": [{
+          "Arn": { "Fn::GetAtt": ["VisibilityOutboundPoller", "Arn"] },
+          "Id": "VisibilityOutboundPollerTarget"
+        }]
+      }
+    },
+    "PermissionForEventsToInvokeLambda": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "VisibilityOutboundPoller" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::GetAtt": ["VisibilityOutboundPollerRule", "Arn"] }
+      }
+    }
+  }
+}
