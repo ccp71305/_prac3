@@ -12,7 +12,7 @@ import static org.junit.Assert.assertNull;
 public class SharedUtilTest {
 
     @Test(expected = IllegalArgumentException.class)
-    public void joinWithSlashwithNullPrefix(){
+    public void joinWithSlashwithNullPrefix() {
         String prefix = null;
         String suffix = "b";
         SharedUtil.joinWithSlash(prefix, suffix);

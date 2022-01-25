@@ -37,7 +37,8 @@ public class NetworkClientTest {
     public void getWithNullUrl() {
         final String url = null;
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
-        final GenericType<String> responseType = new GenericType<>() {};
+        final GenericType<String> responseType = new GenericType<>() {
+        };
         networkClient.get(url, params, responseType);
     }
 
@@ -53,10 +54,12 @@ public class NetworkClientTest {
     public void getWithNoErrors(@Mocked Invocation.Builder builder) {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
-        final GenericType<String> responseType = new GenericType<>() {};
+        final GenericType<String> responseType = new GenericType<>() {
+        };
         String expectedResult = "some result";
         new Expectations() {{
-            builder.get(responseType); result = expectedResult;
+            builder.get(responseType);
+            result = expectedResult;
         }};
 
         String actualResult = networkClient.get(url, params, responseType);
@@ -67,9 +70,11 @@ public class NetworkClientTest {
     public void getWithWebApplicationException(@Mocked Invocation.Builder builder) {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
-        final GenericType<String> responseType = new GenericType<>() {};
+        final GenericType<String> responseType = new GenericType<>() {
+        };
         new Expectations() {{
-            builder.get(responseType); result = new WebApplicationException("Mocked Error");
+            builder.get(responseType);
+            result = new WebApplicationException("Mocked Error");
         }};
 
         String actualResult = networkClient.get(url, params, responseType);
@@ -80,9 +85,11 @@ public class NetworkClientTest {
     public void getWithAnyException(@Mocked Invocation.Builder builder) {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
-        final GenericType<String> responseType = new GenericType<>() {};
+        final GenericType<String> responseType = new GenericType<>() {
+        };
         new Expectations() {{
-            builder.get(responseType); result = new NullPointerException("Mocked Error");
+            builder.get(responseType);
+            result = new NullPointerException("Mocked Error");
         }};
 
         networkClient.get(url, params, responseType);
@@ -92,11 +99,14 @@ public class NetworkClientTest {
     public void getWithRetryException(@Mocked Invocation.Builder builder) {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
-        final GenericType<String> responseType = new GenericType<>() {};
+        final GenericType<String> responseType = new GenericType<>() {
+        };
         String expectedResult = "some result";
         new Expectations() {{
-            builder.get(responseType); result = new NotFoundException();
-            builder.get(responseType); result = expectedResult;
+            builder.get(responseType);
+            result = new NotFoundException();
+            builder.get(responseType);
+            result = expectedResult;
         }};
 
         String actualResult = networkClient.get(url, params, responseType);
@@ -107,9 +117,11 @@ public class NetworkClientTest {
     public void getWithExceedRetryException(@Mocked Invocation.Builder builder) {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
-        final GenericType<String> responseType = new GenericType<>() {};
+        final GenericType<String> responseType = new GenericType<>() {
+        };
         new Expectations() {{
-            builder.get(responseType); result = new NotFoundException();
+            builder.get(responseType);
+            result = new NotFoundException();
         }};
         networkClient.get(url, params, responseType);
     }
@@ -120,10 +132,12 @@ public class NetworkClientTest {
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         List<String> values = Arrays.asList("a", null, "b");
         params.put("key", values);
-        final GenericType<String> responseType = new GenericType<>() {};
+        final GenericType<String> responseType = new GenericType<>() {
+        };
         String expectedResult = "some result";
         new Expectations() {{
-            builder.get(responseType); result = expectedResult;
+            builder.get(responseType);
+            result = expectedResult;
         }};
         String actualResult = networkClient.get(url, params, responseType);
         assertEquals(expectedResult, actualResult);

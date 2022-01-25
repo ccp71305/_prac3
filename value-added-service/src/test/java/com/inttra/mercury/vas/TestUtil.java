@@ -2,14 +2,10 @@ package com.inttra.mercury.vas;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.util.JsonSupport;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
-import com.inttra.mercury.vas.model.inttra.constants.Haulage;
-import com.inttra.mercury.vas.model.inttra.constants.Locale;
-import com.inttra.mercury.vas.model.inttra.constants.MovementType;
-import com.inttra.mercury.vas.model.inttra.constants.VolumeUom;
-import com.inttra.mercury.vas.model.inttra.constants.WeightUom;
+import com.inttra.mercury.vas.model.inttra.constants.*;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
 import com.inttra.mercury.vas.networkservices.geography.model.Geography;
 import com.inttra.mercury.vas.networkservices.hscode.model.HSCode;
@@ -89,8 +85,8 @@ public class TestUtil {
         return valueAddedServiceRequest;
     }
 
-    public static ExternalValueAddedServiceDefinition createExternalVasDefinition() {
-        ExternalValueAddedServiceDefinition definition = new ExternalValueAddedServiceDefinition();
+    public static ExternalServiceDefinition createExternalVasDefinition() {
+        ExternalServiceDefinition definition = new ExternalServiceDefinition();
         definition.setName("vas");
         definition.setUri("/vas");
         definition.setScacs(Set.of("scac"));

@@ -25,7 +25,8 @@ import java.util.Optional;
 @Slf4j
 public class GeographyClient {
     private static final String GEOGRAPHY_SERVICE_KEY = "geography";
-    private static final GenericType<List<Geography>> GEOGRAPHY_LIST_TYPE = new GenericType<List<Geography>>() {};
+    private static final GenericType<List<Geography>> GEOGRAPHY_LIST_TYPE = new GenericType<List<Geography>>() {
+    };
     private static final String EFFECTIVE_DATE = "effectiveDate";
     private static final DateTimeFormatter EFFECTIVE_DATETIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneOffset.UTC);
     private final ServiceDefinition geographyServiceDefinition;
@@ -34,7 +35,7 @@ public class GeographyClient {
 
     @Inject
     public GeographyClient(@Named(GEOGRAPHY_SERVICE_KEY) final ServiceDefinition geographyServiceDefinition,
-                                    final NetworkClient networkClient) {
+                           final NetworkClient networkClient) {
         this.geographyServiceDefinition = geographyServiceDefinition;
         this.networkClient = networkClient;
         this.cachedGeographyByUncode = new ServiceCache<>(createCacheLoaderForGeography());

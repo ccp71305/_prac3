@@ -1,0 +1,16 @@
+package com.inttra.mercury.vas.model.inttra;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class PartyIdentificator {
+
+    private String name;
+    private String supplement;
+}

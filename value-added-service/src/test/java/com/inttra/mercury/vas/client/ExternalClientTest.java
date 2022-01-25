@@ -7,11 +7,7 @@ import org.junit.Test;
 
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
-import javax.ws.rs.client.Invocation;
-import javax.ws.rs.client.SyncInvoker;
-import javax.ws.rs.client.WebTarget;
+import javax.ws.rs.client.*;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.ByteArrayInputStream;
@@ -23,12 +19,12 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.junit.Assert.assertEquals;
 
 public class ExternalClientTest {
-    private Client client = ClientBuilder.newClient();
+    private final Client client = ClientBuilder.newClient();
 
     @Test(expected = WebApplicationException.class)
     public void makeApiCallWithNullFunction() {
         ExternalClient externalClient = new ExternalClient(client);
-        externalClient.makeApiCall(null, null, 1, null, null,null);
+        externalClient.makeApiCall(null, null, 1, null, null, null);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -149,7 +145,8 @@ public class ExternalClientTest {
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
         new Expectations() {{
-            builder.get(String.class); result = new Exception(error);
+            builder.get(String.class);
+            result = new Exception(error);
         }};
 
         try {
@@ -181,7 +178,8 @@ public class ExternalClientTest {
         ExternalClient externalClient = new ExternalClient(client);
         String actualResult = externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
         new Verifications() {{
-            builder.get(String.class); times = 2;
+            builder.get(String.class);
+            times = 2;
         }};
         assertEquals(expectedResult, actualResult);
 
@@ -208,7 +206,8 @@ public class ExternalClientTest {
         ExternalClient externalClient = new ExternalClient(client);
         String actualResult = externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
         new Verifications() {{
-            builder.get(String.class); times = 2;
+            builder.get(String.class);
+            times = 2;
         }};
         assertEquals(expectedResult, actualResult);
     }

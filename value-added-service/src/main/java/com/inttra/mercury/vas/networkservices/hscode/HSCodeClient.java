@@ -24,7 +24,8 @@ import java.util.Optional;
 public class HSCodeClient {
     private static final String HSCODE_SERVICE_NAME = "hscode";
     private static final String SEARCH_PATH = "/search";
-    private static final GenericType<List<HSCode>> HSCODE_LIST_TYPE = new GenericType<List<HSCode>>() {};
+    private static final GenericType<List<HSCode>> HSCODE_LIST_TYPE = new GenericType<List<HSCode>>() {
+    };
 
     private final NetworkClient networkClient;
     private final ServiceCache<String, Optional<HSCode>> cacheByHSCode;
@@ -40,12 +41,13 @@ public class HSCodeClient {
 
     /**
      * Search for HS Codes by code
+     *
      * @param hsCode HS Code value
      * @return INTTRA HSCode  if found, null if not found
      */
-    public HSCode getHSCode(String hsCode){
+    public HSCode getHSCode(String hsCode) {
         if (Strings.isNullOrEmpty(hsCode)) {
-            return  null;
+            return null;
         }
         return cacheByHSCode.getValue(hsCode).orElse(null);
     }
@@ -54,12 +56,12 @@ public class HSCodeClient {
      * Cache HS Code by code
      */
     private CacheLoader<String, Optional<HSCode>> createCacheByHSCode() {
-        return new CacheLoader<String,  Optional<HSCode>>() {
+        return new CacheLoader<String, Optional<HSCode>>() {
             @Override
             @ParametersAreNonnullByDefault
             public Optional<HSCode> load(final String hsCode) throws Exception {
                 final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-                params.add("input",hsCode);
+                params.add("input", hsCode);
 
                 List<HSCode> hsCodeList = networkClient.get(
                         searchUrl,

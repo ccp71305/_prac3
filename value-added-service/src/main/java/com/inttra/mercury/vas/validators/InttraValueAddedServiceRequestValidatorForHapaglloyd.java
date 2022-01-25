@@ -2,19 +2,12 @@ package com.inttra.mercury.vas.validators;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
-import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
-import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
-import com.inttra.mercury.vas.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -23,25 +16,19 @@ import java.util.stream.Collectors;
 @Slf4j
 public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements InttraValueAddedServiceRequestValidation {
 
-    private final static DateTimeFormatter DEPARTURE_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private static final String PLACE_OF_RECEIPT = "Place Of Receipt";
     static final String PLACE_OF_DELIVERY = "Place Of Delivery";
     static final String ONE_OF_EARLIEST_DEPARTURE_DATE_LATEST_DELIVERY_DATE_AND_VOYAGE_NUMBER_IS_REQUIRED = "One of EarliestDepartureDate, latestDeliveryDate and voyageNumber is required";
-    private static final String CONTAINER_TYPE_IS_INVALID_OR_MISSING = "Container Type '%s' is invalid or missing";
-    static final String CONTAINER_QUANTITY_IS_REQUIRED = "Container quantity is required";
-    private static final String INVALID_CONTAINER_QUANTITY = "Invalid Container quantity %s";
-    private static final String IS_REQUIRED = "%s is required";
-    private static final String INVALID_VALUE = "%s has an invalid value %s";
-    private static final String DATE_VALUE_IS_INVALID = "Date value '%s' is invalid due to - %s";
-    private static final String CONTAINER_IS_REQUIRED = "Minimum of One Container is required";
-    private final GeographyClient geographyClient;
-    private final ContainerTypeClient containerTypeClient;
+    private static final String PLACE_OF_RECEIPT = "Place Of Receipt";
+    private final LocationValidator locationValidator;
+    private final ContainerValidator containerValidator;
+    private final DateValidator dateValidator;
 
     @Inject
-    public InttraValueAddedServiceRequestValidatorForHapaglloyd(GeographyClient geographyClient,
-                                                                ContainerTypeClient containerTypeClient) {
-        this.geographyClient = geographyClient;
-        this.containerTypeClient = containerTypeClient;
+    public InttraValueAddedServiceRequestValidatorForHapaglloyd(LocationValidator locationValidator,
+                                                                ContainerValidator containerValidator, DateValidator dateValidator) {
+        this.locationValidator = locationValidator;
+        this.containerValidator = containerValidator;
+        this.dateValidator = dateValidator;
     }
 
     @Override
@@ -51,8 +38,10 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
         }
 
         List<String> errorMessages = new ArrayList<>();
-        validateLocation(inttraValueAddedServiceRequest.getPlaceOfReceipt(), PLACE_OF_RECEIPT, errorMessages);
-        validateLocation(inttraValueAddedServiceRequest.getPlaceOfDelivery(), PLACE_OF_DELIVERY, errorMessages);
+        validateLocation(inttraValueAddedServiceRequest.getPlaceOfReceipt(), PLACE_OF_RECEIPT,
+                errorMessages);
+        validateLocation(inttraValueAddedServiceRequest.getPlaceOfDelivery(), PLACE_OF_DELIVERY,
+                errorMessages);
         validateDate(inttraValueAddedServiceRequest.getDepartureDate(), errorMessages);
         validateDate(inttraValueAddedServiceRequest.getLatestDeliveryDate(), errorMessages);
         validateMandatoryRoutingFields(inttraValueAddedServiceRequest, errorMessages);
@@ -65,24 +54,7 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
     }
 
     void validateDate(String date, List<String> errorMessages) {
-        if (StringUtils.isNotBlank(date)) {
-            try {
-                LocalDate.parse(date, DEPARTURE_DATE_FORMAT);
-            } catch (DateTimeParseException e) {
-                errorMessages.add(String.format(DATE_VALUE_IS_INVALID, date, e.getMessage()));
-            }
-        }
-    }
-
-    void validateLocation(String unlocCode, String fieldName, List<String> errorMessages) {
-        if (StringUtils.isNotBlank(unlocCode)) {
-            Geography location = geographyClient.getLocationByUncode(unlocCode);
-            if (location == null || location.getLocationId() == 0) {
-                errorMessages.add(String.format(INVALID_VALUE, fieldName, unlocCode));
-            }
-        } else {
-            errorMessages.add(String.format(IS_REQUIRED, fieldName));
-        }
+        dateValidator.validateDate(date, errorMessages);
     }
 
     void validateMandatoryRoutingFields(ValueAddedServiceRequest inttraValueAddedServiceRequest, List<String> errorMessages) {
@@ -93,36 +65,16 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
         }
     }
 
-    private void validateContainers(ValueAddedServiceRequest inttraValueAddedServiceRequest, List<String> errorMessages) {
-        List<Container> containers = inttraValueAddedServiceRequest.getContainers();
-
-        if (containers == null || containers.size() == 0) {
-            errorMessages.add(CONTAINER_IS_REQUIRED);
+    void validateContainers(ValueAddedServiceRequest inttraValueAddedServiceRequest, List<String> errorMessages) {
+        if (null != inttraValueAddedServiceRequest) {
+            containerValidator.validateContainers(inttraValueAddedServiceRequest.getContainers(), errorMessages);
         } else {
-            inttraValueAddedServiceRequest.getContainers()
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .forEach(container -> validateContainer(container, errorMessages));
-        }
-
-    }
-
-    private void validateContainer(Container container, List<String> errorMessages) {
-        validateContainerType(container.getIsoCode(), errorMessages);
-        validateContainerQuantity(container.getQuantity(), errorMessages);
-    }
-
-    void validateContainerType(String isoCode, List<String> errorMessages) {
-        if (StringUtils.isBlank(isoCode) || containerTypeClient.getContainerType(isoCode) == null) {
-            errorMessages.add(String.format(CONTAINER_TYPE_IS_INVALID_OR_MISSING, isoCode));
+            errorMessages.add("Invalid Request Structure");
         }
     }
 
-    void validateContainerQuantity(Integer quantity, List<String> errorMessages) {
-        if (quantity == null) {
-            errorMessages.add(CONTAINER_QUANTITY_IS_REQUIRED);
-        } else if (quantity <= 0) {
-            errorMessages.add(String.format(INVALID_CONTAINER_QUANTITY, quantity.toString()));
-        }
+    void validateLocation(String unlocCode, String fieldName, List<String> errorMessages) {
+        locationValidator.validateLocation(unlocCode, fieldName,
+                errorMessages);
     }
 }

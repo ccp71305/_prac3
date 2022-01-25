@@ -18,6 +18,7 @@ public enum Locale {
     ZH_UNDERSCORE_TW("zh_tw");
 
     private static final Map<String, Locale> LOCALE_BY_VALUE = new HashMap<>();
+
     static {
         for (Locale locale : values()) {
             LOCALE_BY_VALUE.put(locale.value, locale);

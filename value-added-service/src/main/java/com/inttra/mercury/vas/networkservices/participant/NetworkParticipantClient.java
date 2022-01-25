@@ -23,7 +23,8 @@ import java.util.Optional;
 @Slf4j
 public class NetworkParticipantClient {
     private static final String PARTICIPANT_SERVICE_KEY = "participants";
-    private static final GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
+    private static final GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {
+    };
     private static final String SCAC_CODE = "scacCode";
 
     private final ServiceDefinition participantServiceDefinition;
@@ -40,6 +41,7 @@ public class NetworkParticipantClient {
 
     /**
      * Get Network Participant By SCAC Code
+     *
      * @param scacCode Case insensitive Carrier SCAC Code
      * @return NetworkParticipant if found, null if not found
      */
@@ -53,6 +55,7 @@ public class NetworkParticipantClient {
 
     /**
      * Verify scac code is valid
+     *
      * @param scacCode Carrier SCAC Code
      * @return boolean True - SCAC Code is value. False - SCAC Code is invalid
      */

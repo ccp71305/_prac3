@@ -5,7 +5,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.common.SharedUtil;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.hapaglloyd.auth.AuthRequest;
 import com.inttra.mercury.vas.model.hapaglloyd.auth.AuthResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -22,12 +22,13 @@ public class HapaglloydAuthClient {
     private static final String SERVICE_KEY_NAME = "hapaglloydAuth";
     private static final String EXT = "ext";
     private final ExternalClient client;
-    private final ExternalValueAddedServiceDefinition serviceDefinition;
+    private final ExternalServiceDefinition serviceDefinition;
     private final MultivaluedMap<String, Object> authRequestHeaders;
-    private String userId ;
-    private String password;
+    private final String userId;
+    private final String password;
+
     @Inject
-    public HapaglloydAuthClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition,
+    public HapaglloydAuthClient(@Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition,
                                 ExternalClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
@@ -36,7 +37,7 @@ public class HapaglloydAuthClient {
         userId = serviceDefinition.getUserId();
         password = serviceDefinition.getPassword();
 
-        if (StringUtils.isBlank(userId) || StringUtils.isBlank(password) || authRequestHeaders == null || authRequestHeaders.size() == 0 ) {
+        if (StringUtils.isBlank(userId) || StringUtils.isBlank(password) || authRequestHeaders == null || authRequestHeaders.size() == 0) {
             throw new IllegalArgumentException("Missing authentication parameters for HapagLloyd");
         }
     }

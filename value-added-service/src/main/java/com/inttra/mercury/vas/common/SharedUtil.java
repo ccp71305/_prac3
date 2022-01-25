@@ -21,6 +21,7 @@ public class SharedUtil {
     /**
      * Join two strings together separated by a slash "/"
      * Ensuring that only one slash exists between the two strings
+     *
      * @param prefix Prefix of string
      * @param suffix Suffix to be appended after slash
      * @return String - Concatenated value prefix + / + suffix
@@ -43,9 +44,10 @@ public class SharedUtil {
 
     /**
      * Convert Map<K, V> to a MultivaluedMap<K, V>
+     *
      * @param source Map with K as key type and V as value type
-     * @param <K> Key generic type
-     * @param <V> Value generic type
+     * @param <K>    Key generic type
+     * @param <V>    Value generic type
      * @return MultivaluedHashMap with Key as type K and Value as type V
      */
     public static <K, V> MultivaluedMap<K, V> convertMapToMultivaluedMap(Map<K, V> source) {

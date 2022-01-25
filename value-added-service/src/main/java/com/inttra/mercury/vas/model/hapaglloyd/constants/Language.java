@@ -24,16 +24,12 @@ public enum Language {
 
     ARABIC("ARABIC");
 
-    private String value;
+    private final String value;
 
     Language(String value) {
         this.value = value;
     }
 
-    public String getValue() {
-        return value;
-    }
-    
     public static Language fromValue(String text) {
         for (Language b : Language.values()) {
             if (String.valueOf(b.value).equals(text)) {
@@ -41,5 +37,9 @@ public enum Language {
             }
         }
         return null;
+    }
+
+    public String getValue() {
+        return value;
     }
 }

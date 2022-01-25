@@ -9,14 +9,10 @@ public enum CargoType {
 
     NON_OPERATIVE_REEFER("NON_OPERATIVE_REEFER");
 
-    private String value;
+    private final String value;
 
     CargoType(String value) {
         this.value = value;
-    }
-
-    public String getValue() {
-        return value;
     }
 
     public static CargoType fromValue(String text) {
@@ -26,5 +22,9 @@ public enum CargoType {
             }
         }
         return null;
+    }
+
+    public String getValue() {
+        return value;
     }
 }

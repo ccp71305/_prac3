@@ -1,0 +1,27 @@
+{
+  "scacCode": "HLCU",
+  "origin": "DEHAM",
+  "destination": "SGSIN",
+  "earliestDeparture": "2021-12-25",
+  "latestArrival": "2021-12-25",
+  "timeRange": 3,
+  "exportMot": "MaritimeTransport",
+  "importMot": "RoadTransport",
+  "exportHaulage": "DoorToDoor",
+  "importHaulage": "PortToPort",
+  "onlyDirectRoutes": true,
+  "isHazardous": true,
+  "isReefer": true,
+  "isOutOfGauge": true,
+  "containerDetails": [
+    {
+      "isoCode": "22G1",
+      "quantity": 5,
+      "shipperOwned": true
+    }
+  ],
+  "contractPartyIdentificator": {
+    "name": "HAPAGL",
+    "supplement": "123"
+  }
+}

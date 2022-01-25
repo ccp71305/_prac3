@@ -9,12 +9,15 @@ import java.util.List;
 
 @Data
 public class ValueAddedServiceConfig extends ApplicationConfiguration {
-    List<ExternalValueAddedServiceDefinition> externalVasServices;
+    List<ExternalServiceDefinition> externalVasServices;
 
     private DynamoDbConfig dynamoDbConfig;
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableConfig;
 
     private String valueAddedServiceEnabled;
+
+    private String snsEventTopicArn;
+
     public Boolean isValueAddedServiceEnabled() {
         return Boolean.parseBoolean(valueAddedServiceEnabled);
     }

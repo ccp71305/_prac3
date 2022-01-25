@@ -6,7 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
 import com.inttra.mercury.vas.common.SharedUtil;
-import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.mappers.cma.CmaToInttraValuesAddedServiceResponseMapper;
 import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMapper;
@@ -31,8 +31,7 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 @Slf4j
 public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClient {
     private static final String SERVICE_KEY_NAME = "cmaVas";
-    private static final String TOKEN_TYPE_BEARER = "Bearer";
-    private final ExternalValueAddedServiceDefinition serviceDefinition;
+    private final ExternalServiceDefinition serviceDefinition;
     private final InttraToCmaValueAddedServiceRequestMapper requestMapper;
     private final CmaToInttraValuesAddedServiceResponseMapper responseMapper;
     private final InttraValueAddedServiceRequestValidatorForCma inttraValueAddedServiceRequestValidator;
@@ -41,7 +40,7 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
     private final ValueAddedServiceDao valueAddedServiceDao;
 
     @Inject
-    public CmaValueAddedServiceClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition,
+    public CmaValueAddedServiceClient(@Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition,
                                       ExternalClient client,
                                       InttraToCmaValueAddedServiceRequestMapper requestMapper,
                                       CmaToInttraValuesAddedServiceResponseMapper responseMapper,
@@ -72,7 +71,8 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
      * - Submits request to Carrier's API
      * - Maps Carrier Value Added Service response to INTTRA Value Added Service Response
      * - Persists Carrier and Inttra Response to DynamoDB
-     *  @param inttraValueAddedServiceRequest - INTTRA Value Added Service Request
+     *
+     * @param inttraValueAddedServiceRequest - INTTRA Value Added Service Request
      * @return - INTTRA Value Added Service Response
      */
     @Override

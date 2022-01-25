@@ -35,12 +35,13 @@ public class ExternalClient {
 
     /**
      * Configure HTTP client for requests to external API
-     * @param method HTTP method
+     *
+     * @param method      HTTP method
      * @param externalUrl URI identifying the resource
-     * @param retries Number of attempts for retryable failures
-     * @param headers Request headers
+     * @param retries     Number of attempts for retryable failures
+     * @param headers     Request headers
      * @param queryParams Request parameters
-     * @param function Function for invoking the request
+     * @param function    Function for invoking the request
      * @return Carrier response of specified genric type
      * @throws WebApplicationException - If the number of retryable failures are exceeded
      *                                 - If any unknown exception occurs
@@ -67,10 +68,10 @@ public class ExternalClient {
             try {
                 return function.apply(request);
             } catch (WebApplicationException wae) {
-                log.warn("Retryable error making a {} request to service: {} with error: {}, response: {}, Attempt # {}", method, webTarget.getUri().toASCIIString(), wae.getMessage(), convertFailedResponseToString(wae.getResponse().getEntity()), i+1);
+                log.warn("Retryable error making a {} request to service: {} with error: {}, response: {}, Attempt # {}", method, webTarget.getUri().toASCIIString(), wae.getMessage(), convertFailedResponseToString(wae.getResponse().getEntity()), i + 1);
                 lastException = wae;
             } catch (ProcessingException pe) {
-                log.warn("Retryable error making a {} request to service: {} with error: {}, Attempt # {}", method, webTarget.getUri().toASCIIString(), pe.getMessage(), i+1);
+                log.warn("Retryable error making a {} request to service: {} with error: {}, Attempt # {}", method, webTarget.getUri().toASCIIString(), pe.getMessage(), i + 1);
                 lastException = pe;
             } catch (Exception e) {
                 throw new WebApplicationException(String.format("Critical error making a %s request to service: %s", method, webTarget.getUri().toASCIIString()), e, Response.Status.INTERNAL_SERVER_ERROR);
@@ -84,7 +85,8 @@ public class ExternalClient {
 
     /**
      * Creates a WebTarget with specified query parameters
-     * @param url URI identifying the resource
+     *
+     * @param url    URI identifying the resource
      * @param params Query parameters for the URI, or null
      * @return WebTarget for given URI and specified query parameters (if any)
      */
@@ -104,8 +106,9 @@ public class ExternalClient {
 
     /**
      * Build a request to the targeted web resource.
+     *
      * @param webTarget Targeted web resource
-     * @param headers Headers to be added to the request
+     * @param headers   Headers to be added to the request
      * @return A client request invocation builder.
      */
     Invocation.Builder createRequest(final WebTarget webTarget, final MultivaluedMap<String, Object> headers) {
@@ -123,6 +126,7 @@ public class ExternalClient {
     /**
      * Convenience method for mapping an Object (expected to be from a failed request) to a String
      * If the object is an instance of InputStream, reads InputStream to String using UTF-8 encoding
+     *
      * @param obj Input object to be converted to a String
      * @return String representing the input Object
      */

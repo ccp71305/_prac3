@@ -5,6 +5,7 @@ import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.vas.config.DynamoValueAddedServiceTableCommand;
 import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
 import com.inttra.mercury.vas.config.ValueAddedServiceModule;
+import com.inttra.mercury.vas.resource.RealTimeVesselVisibilityResource;
 import com.inttra.mercury.vas.resource.ValueAddedServiceResource;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,6 +27,7 @@ public class ValueAddedServiceApp {
 
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(ValueAddedServiceResource.class);
+        resourceList.add(RealTimeVesselVisibilityResource.class);
 
         InttraServer<ValueAddedServiceConfig> server = InttraServer.<ValueAddedServiceConfig>builder()
                 .configurationClass(ValueAddedServiceConfig.class)

@@ -35,6 +35,7 @@ public class InttraVasRequestValidatorForCmaTest {
     private HSCodeClient hsCodeClient;
 
     private InttraValueAddedServiceRequestValidatorForCma inttraVasRequestValidatorForCma;
+
     @Before
     public void setUp() throws Exception {
         inttraVasRequestValidatorForCma = new InttraValueAddedServiceRequestValidatorForCma(
@@ -49,7 +50,7 @@ public class InttraVasRequestValidatorForCmaTest {
         InttraPrincipal actor = new InttraPrincipal();
         try {
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        } catch(WebApplicationException e) {
+        } catch (WebApplicationException e) {
             assertEquals("INTTRA VAS Request cannot be null", e.getMessage());
         }
     }
@@ -71,7 +72,7 @@ public class InttraVasRequestValidatorForCmaTest {
                 result = new HSCode();
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        } catch(WebApplicationException e) {
+        } catch (WebApplicationException e) {
             assertEquals("SCAC was not provided", e.getMessage());
         }
     }
@@ -93,7 +94,7 @@ public class InttraVasRequestValidatorForCmaTest {
                 result = new HSCode();
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        } catch(WebApplicationException e) {
+        } catch (WebApplicationException e) {
             assertEquals(String.format("%s has an invalid value '%s'", "Place Of Receipt", inttraValueAddedServiceRequest.getPlaceOfReceipt()), e.getMessage());
         }
     }
@@ -116,7 +117,7 @@ public class InttraVasRequestValidatorForCmaTest {
                 result = new HSCode();
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        } catch(WebApplicationException e) {
+        } catch (WebApplicationException e) {
             assertEquals("Movement Type is required", e.getMessage());
         }
     }
@@ -139,7 +140,7 @@ public class InttraVasRequestValidatorForCmaTest {
                 result = new HSCode();
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        } catch(WebApplicationException e) {
+        } catch (WebApplicationException e) {
             assertEquals("Haulage Type is required", e.getMessage());
         }
     }
@@ -162,7 +163,7 @@ public class InttraVasRequestValidatorForCmaTest {
                 result = new HSCode();
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        } catch(WebApplicationException e) {
+        } catch (WebApplicationException e) {
             assertEquals("Departure Date is required", e.getMessage());
         }
     }
@@ -185,7 +186,7 @@ public class InttraVasRequestValidatorForCmaTest {
                 result = new HSCode();
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        } catch(WebApplicationException e) {
+        } catch (WebApplicationException e) {
             assertTrue(e.getMessage().contains(String.format("Departure Date value '%s' is invalid due to", inttraValueAddedServiceRequest.getDepartureDate())));
         }
     }

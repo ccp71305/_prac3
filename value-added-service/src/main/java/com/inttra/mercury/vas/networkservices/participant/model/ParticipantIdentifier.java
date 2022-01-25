@@ -11,7 +11,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ParticipantIdentifier implements Serializable{
+public class ParticipantIdentifier implements Serializable {
     private String type;
     private String value;
 }

@@ -8,9 +8,7 @@ import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
+import static org.junit.Assert.*;
 
 public class InttraValueAddedServiceResponseConverterTest {
     @Mocked
@@ -92,5 +90,5 @@ public class InttraValueAddedServiceResponseConverterTest {
         inttraValueAddedServiceResponseConverter.unconvert(data);
         fail("should have thrown an exception");
     }
-    
+
 }

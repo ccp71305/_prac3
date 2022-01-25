@@ -8,9 +8,7 @@ import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
+import static org.junit.Assert.*;
 
 public class CarrierResponseConverterTest {
     @Mocked
@@ -66,7 +64,7 @@ public class CarrierResponseConverterTest {
             dynamoSupport.stringToObject(data);
             result = expectedResult;
         }};
-        Cargo actualResult = (Cargo)carrierResponseConverter.unconvert(data);
+        Cargo actualResult = (Cargo) carrierResponseConverter.unconvert(data);
         assertNull(actualResult);
     }
 
@@ -78,7 +76,7 @@ public class CarrierResponseConverterTest {
             dynamoSupport.stringToObject(data);
             result = expectedResult;
         }};
-        Cargo actualResult = (Cargo)carrierResponseConverter.unconvert(data);
+        Cargo actualResult = (Cargo) carrierResponseConverter.unconvert(data);
         assertEquals(expectedResult, actualResult);
     }
 

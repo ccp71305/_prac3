@@ -12,11 +12,7 @@ import com.inttra.mercury.vas.model.inttra.constants.RateType;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @NoArgsConstructor
@@ -30,7 +26,7 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
                 .build();
     }
 
-    List<ValueAddedServiceProduct> mapValueAddedServiceProducts(String scacCode, List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse, String locale){
+    List<ValueAddedServiceProduct> mapValueAddedServiceProducts(String scacCode, List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse, String locale) {
 
         if (hapagLloydValueAddedServiceResponse != null
                 && hapagLloydValueAddedServiceResponse.size() > 0) {
@@ -38,23 +34,23 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
             hapagLloydValueAddedServiceResponse
                     .stream()
                     .filter(Objects::nonNull)
-                    .forEach( vas -> valueAddedServiceProducts.add(mapValueAddedServiceProduct(scacCode, vas, locale)));
+                    .forEach(vas -> valueAddedServiceProducts.add(mapValueAddedServiceProduct(scacCode, vas, locale)));
             return valueAddedServiceProducts;
         }
-        return  Collections.emptyList();
+        return Collections.emptyList();
     }
 
     ValueAddedServiceProduct mapValueAddedServiceProduct(String scacCode, HapagLloydValueAddedService hapagLloydValueAddedService, String locale) {
-      return  ValueAddedServiceProduct
-              .builder()
-              .scac(scacCode)
-              .name(hapagLloydValueAddedService.getTypeName())
-              .description(hapagLloydValueAddedService.getTypeLongDescription())
-              .shortDescription(hapagLloydValueAddedService.getTeaser())
-              .mainImageUrl(hapagLloydValueAddedService.getImageApiUrl())
-              .flyerUrl(hapagLloydValueAddedService.getAdvertising())
-              .valueAddedServiceOffers(Collections.singletonList(mapValueAddedServiceOffer(hapagLloydValueAddedService)))
-              .build();
+        return ValueAddedServiceProduct
+                .builder()
+                .scac(scacCode)
+                .name(hapagLloydValueAddedService.getTypeName())
+                .description(hapagLloydValueAddedService.getTypeLongDescription())
+                .shortDescription(hapagLloydValueAddedService.getTeaser())
+                .mainImageUrl(hapagLloydValueAddedService.getImageApiUrl())
+                .flyerUrl(hapagLloydValueAddedService.getAdvertising())
+                .valueAddedServiceOffers(Collections.singletonList(mapValueAddedServiceOffer(hapagLloydValueAddedService)))
+                .build();
     }
 
     ValueAddedServiceOffer mapValueAddedServiceOffer(HapagLloydValueAddedService hapagLloydValueAddedService) {
@@ -75,11 +71,11 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
     }
 
     private RateLevel getRateLevel(UnitOfPrice unitOfPrice, Scope scope) {
-        if(UnitOfPrice.SHIPMENT.equals(unitOfPrice) &&  Scope.SHIPMENT.equals(scope)) {
+        if (UnitOfPrice.SHIPMENT.equals(unitOfPrice) && Scope.SHIPMENT.equals(scope)) {
             return RateLevel.Shipment;
         }
 
-        if(UnitOfPrice.CONTAINER.equals(unitOfPrice) &&  Scope.CONTAINER.equals(scope)) {
+        if (UnitOfPrice.CONTAINER.equals(unitOfPrice) && Scope.CONTAINER.equals(scope)) {
             return RateLevel.ContainerUnits;
         }
 
@@ -87,16 +83,16 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
     }
 
     public void mapTotals(ValueAddedServiceRequest vasRequest, ValueAddedServiceResponse valueAddedServiceResponse) {
-        if(valueAddedServiceResponse.getValueAddedServiceProducts().size() > 0 ) {
-            valueAddedServiceResponse.getValueAddedServiceProducts().forEach( product -> {
-                if(product.getValueAddedServiceOffers().size() > 0) {
-                     product.getValueAddedServiceOffers().forEach( offer -> {
-                         offer.setContainerIsoCode(vasRequest.getContainers().get(0).getIsoCode());
-                         offer.setQuantity(vasRequest.getContainers().get(0).getQuantity());
-                         if (RateLevel.ContainerUnits.equals(offer.getRateLevel())) {
-                             offer.setAmount( offer.getQuantity() * offer.getRate() );
-                         }
-                     } );
+        if (valueAddedServiceResponse.getValueAddedServiceProducts().size() > 0) {
+            valueAddedServiceResponse.getValueAddedServiceProducts().forEach(product -> {
+                if (product.getValueAddedServiceOffers().size() > 0) {
+                    product.getValueAddedServiceOffers().forEach(offer -> {
+                        offer.setContainerIsoCode(vasRequest.getContainers().get(0).getIsoCode());
+                        offer.setQuantity(vasRequest.getContainers().get(0).getQuantity());
+                        if (RateLevel.ContainerUnits.equals(offer.getRateLevel())) {
+                            offer.setAmount(offer.getQuantity() * offer.getRate());
+                        }
+                    });
                 }
             });
         }
