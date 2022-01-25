@@ -112,9 +112,10 @@ public class OneClient extends ExternalClient<VslSkd> {
 
 
     private InttraSchedule createInttraSchedule(Schedule schedule) {
-        InttraSchedule inttraSchedule = new InttraSchedule();
+        InttraSchedule inttraSchedule = null;
 
         if (schedule != null) {
+            inttraSchedule = new InttraSchedule();
             inttraSchedule.setScac(schedule.getScac());
             inttraSchedule.setCarrierName(schedule.getCarrierName());
             inttraSchedule.setServiceName(schedule.getServiceName());
