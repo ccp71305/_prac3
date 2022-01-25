@@ -24,7 +24,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import static com.inttra.mercury.vas.TestUtil.createContainerType;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 public class CmaToInttraValuesAddedServiceResponseMapperTest {
     private final static String CMA_RESPONSE = "{\n" +

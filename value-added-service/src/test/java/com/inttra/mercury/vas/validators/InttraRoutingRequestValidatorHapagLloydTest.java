@@ -74,7 +74,7 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         request.setContractPartyIdentificator(null);
         validator.validateRoutingsRequest(request, validationErrors);
         Assert.assertNotNull(validationErrors);
-        Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.CONTRACT_PARTY_IDENTIFICATOR_IS_REQUIRED));
+        Assert.assertFalse(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.CONTRACT_PARTY_IDENTIFICATOR_IS_REQUIRED));
 
         validationErrors.clear();
         request.setContractPartyIdentificator(PartyIdentificator.builder().supplement(" ").name(" ").build());
@@ -207,7 +207,7 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         containers.add(container);
 
         validator.validateRoutingsRequest(request, validationErrors);
-        Assert.assertEquals(11, validationErrors.size());
+        Assert.assertEquals(10, validationErrors.size());
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.SCAC_CODE_CANNOT_BE_EMPTY_OR_NULL));
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.ORIGIN + IS_REQUIRED));
         Assert.assertTrue(validationErrors.contains(InttraRoutingRequestValidatorHapagLloyd.DESTINATION + IS_REQUIRED));
@@ -253,7 +253,7 @@ public class InttraRoutingRequestValidatorHapagLloydTest {
         try {
             validator.validate(request, null);
         } catch (WebApplicationException we) {
-            Assert.assertEquals(Integer.valueOf(11), Integer.valueOf(we.getMessage().split(",").length));
+            Assert.assertEquals(Integer.valueOf(10), Integer.valueOf(we.getMessage().split(",").length));
         }
     }
 }
