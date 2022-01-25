@@ -193,7 +193,8 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                     values.size() > 0 &&
                     values.get(0) != null &&
                     Strings.isNotBlank(values.get(0))) {
-                searchQuery.must(QueryBuilders.matchPhraseQuery(searchParameter, values.get(0)));
+                ES_FIELDS searchField = ES_FIELDS.valueOf(searchParameter);
+                searchQuery.must(QueryBuilders.matchPhraseQuery(searchField.getField(), values.get(0)));
             }
         });
         int from = ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.from.name(), DEFAULT_FROM);
