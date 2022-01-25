@@ -161,7 +161,7 @@ public abstract class AbstractMatcher {
                 containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),
                 outboundSQS.getUrl());
-        Map<String, String> projections = metaData.getProjections();
+        Map<String, String> projections = new HashMap<>(metaData.getProjections());
         projections.put(ProcessingConstants.CE_OUT_IPF, containerEventOutbound.getHashKey());
         projections.put(ProcessingConstants.CE_OUT_SORT, containerEventOutbound.getSortKey());
         MetaData sqsMetaData =   new MetaData.Builder(
@@ -201,7 +201,7 @@ public abstract class AbstractMatcher {
                 getMetadataComponentName(),
                 LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(metaData.getProjections())
+                .setProjections(new HashMap<>(metaData.getProjections()))
                 .build();
     }
 
@@ -212,7 +212,7 @@ public abstract class AbstractMatcher {
         if (containerEvent != null && containerEvent.getMetaData() != null) {
             rootWorkflowId = containerEvent.getMetaData().getRootWorkflowId();
             workflowId = containerEvent.getMetaData().getWorkflowId();
-            projections = containerEvent.getMetaData().getProjections();
+            projections = new HashMap<>(containerEvent.getMetaData().getProjections());
         } else {
             rootWorkflowId = randomGenerator.randomUUID();
             workflowId = rootWorkflowId;
