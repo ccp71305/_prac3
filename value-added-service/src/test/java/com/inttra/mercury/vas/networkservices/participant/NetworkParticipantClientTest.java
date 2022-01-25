@@ -13,7 +13,9 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Arrays;
 
 import static com.inttra.mercury.vas.TestUtil.createNetworkParticipant;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class NetworkParticipantClientTest {
     @Mocked
