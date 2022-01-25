@@ -142,6 +142,8 @@ public class OneClient extends ExternalClient<VslSkd> {
                 } else {
                     inttraSchedule.setScheduleType("transshipment");
                 }
+            } else {
+                inttraSchedule.setScheduleType("direct");
             }
             return inttraSchedule;
         }
