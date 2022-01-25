@@ -9,9 +9,9 @@ import java.util.List;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class VslSkd {
-    @JsonProperty("direct")
+    @JsonProperty("Direct")
     private List<Schedule> directScheduleList;
 
-    @JsonProperty("transshipment")
+    @JsonProperty("Transshipment")
     private List<Schedule> transhipmentScheduleList;
 }

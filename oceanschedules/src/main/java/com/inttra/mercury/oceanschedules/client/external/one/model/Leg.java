@@ -25,6 +25,6 @@ public class Leg {
     private String arrivalTerminal;
     private String arrivalDateEstimated;
     private String arrivalDateActual;
-    private int transitDurationHrsUtc;
-    private boolean transshipmentIndicator;
+    private Integer transitDurationHrsUtc;
+    private Boolean transshipmentIndicator;
 }
