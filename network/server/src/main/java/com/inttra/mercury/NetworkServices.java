@@ -188,7 +188,6 @@ public class NetworkServices {
                 IntegrationProfileResource.class,
                 IntegrationProfileFormatResource.class,
                 SubscriptionsResource.class,
-                TxTrackingResource.class,
                 MessageRegisterResource.class,
                 UIConfigurationResource.class,
                 LocationAliasResource.class,
