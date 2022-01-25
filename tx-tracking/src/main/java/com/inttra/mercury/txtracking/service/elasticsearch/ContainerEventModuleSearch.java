@@ -18,7 +18,9 @@ import javax.ws.rs.core.MultivaluedMap;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -138,7 +140,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder);
 
         // Get distinct set of workflowIds
-        Set<String> inboundWorkflows = getWorkflowIds(searchResult);
+        Set<String> inboundWorkflows = getRootWorkflowIds(searchResult);
         if (inboundWorkflows.isEmpty()) {
             return new GetWorkflowsResult();
         }
@@ -234,17 +236,17 @@ public class ContainerEventModuleSearch implements ModuleSearch {
     }
 
     /**
-     * Get unique set of workflowIds from given search result
+     * Get unique set of root workflowIds from given search result
      * @param searchResult - Elasticsearch query results based on user search parameters
      * @return Set<String> - Set of workflow Ids
      */
-    private Set<String> getWorkflowIds(SearchResult searchResult) {
+    private Set<String> getRootWorkflowIds(SearchResult searchResult) {
         List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromSearchResult(searchResult);
         return hits.stream()
                 .map(hit -> (Map<String, Object>) hit.get(ElasticSearchUtil.SOURCE))
                 .filter(Objects::nonNull)
                 .map(hit -> {
-                    return hit.get(ES_FIELDS.workflowId.getField());
+                    return hit.get(ES_FIELDS.rootWorkflowId.getField());
                 })
                 .filter(Objects::nonNull)
                 .map(Object::toString)
@@ -253,13 +255,13 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
     /**
      * Build ES Query for the given workflowId
-     * @param workflowId WorkflowId for a container event transaction
+     * @param rootWorkflowId Root workflowId for a container event transaction
      * @return SearchSourceBuilder
      */
-    private SearchSourceBuilder buildWorkflowQuery(String workflowId) {
+    private SearchSourceBuilder buildWorkflowQuery(String rootWorkflowId) {
         // Always add component and date ranger query
         BoolQueryBuilder workflowQuery = QueryBuilders.boolQuery()
-                .must(QueryBuilders.matchPhraseQuery(ES_FIELDS.workflowId.getField(), workflowId));
+                .must(QueryBuilders.matchPhraseQuery(ES_FIELDS.rootWorkflowId.getField(), rootWorkflowId));
 
         // Create Search Builder, defaulting FROM and SIZE
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
@@ -288,7 +290,13 @@ public class ContainerEventModuleSearch implements ModuleSearch {
             List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
             List transactionFlow = responses.stream()
                     .map(this::mapResultToTransaction)
+                    .sorted((m1, m2) -> {
+                        String value1 = m1.getOrDefault(ES_FIELDS.timestamp.name(), "");
+                        String value2 = m2.getOrDefault(ES_FIELDS.timestamp.name(), "");
+                        return value1.compareTo(value2);
+                    })
                     .collect(Collectors.toList());
+
             workflowsResult.setTotal(transactionFlow.size());
             workflowsResult.setWorkflows(transactionFlow);
         }
