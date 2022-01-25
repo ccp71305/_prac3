@@ -239,7 +239,7 @@ public class UserResource {
     @DELETE
     @Timed
     @Path("/{userId}/remove")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN","USER_MGMT_ADMIN"})
     public void removeUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User user = userService.getUserById(userId);
