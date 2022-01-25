@@ -1,11 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +21,7 @@ public class MoveTypeValidations {
     public List<ValidationError> checkMoveTypeExists(BookingRequestContract contract, ValidationContext context) {
         List<ValidationError> errorList = new ArrayList<>();
 
-        if(contract.getMoveType() == null) {
+        if (contract.getMoveType() == null) {
             errorList.add(ValidationError.builder(messages, ERROR_666666)
                     .invalidFieldName(MOVE_TYPE).build());
         }
