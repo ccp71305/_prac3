@@ -100,30 +100,33 @@ public class VisibilityOutboundPoller {
         try (Connection connection = dbPool.getConnection()) {
             connection.setReadOnly(true);
             try (Statement stmt = connection.createStatement()) {
-                ResultSet rs = stmt.executeQuery(SQL_QUERY);
-                while (rs.next()) {
-                    int ipfId = rs.getInt("integrationProfileFormatId");
-                    int transactionCount = rs.getInt("transactionCount");
-                    long lastExecutionDatetimeMills = rs.getLong("lastExecutionDatetime");
-                    boolean locked = rs.getBoolean("locked");
-                    if (transactionCount > 0 && (!locked || exceededExecutionPeriod(lastExecutionDatetimeMills))) {
-                        OutboundThreshold outboundThreshold = OutboundThreshold
-                                .builder()
-                                .integrationProfileFormatId(ipfId)
-                                .transactionCount(transactionCount)
-                                .lastExecutionDatetime(lastExecutionDatetimeMills)
-                                .lastTransactionCreationDatetime(rs.getLong("lastTransactionCreationDatetime"))
-                                .locked(rs.getInt("locked"))
-                                .transactionsPerFile(rs.getInt("transactionsPerFile"))
-                                .timeLimitInMinutes(rs.getInt("timeLimitInMinutes"))
-                                .build();
-                        values.add(outboundThreshold);
-                    } else {
-                        log.debug("Skipping IPF ID {} - transactionCount = {}, lastExecution = {}", ipfId, transactionCount, new Date(lastExecutionDatetimeMills));
+                try (ResultSet rs = stmt.executeQuery(SQL_QUERY)) {
+                    while (rs.next()) {
+                        int ipfId = rs.getInt("integrationProfileFormatId");
+                        int transactionCount = rs.getInt("transactionCount");
+                        long lastExecutionDatetimeMills = rs.getLong("lastExecutionDatetime");
+                        boolean locked = rs.getBoolean("locked");
+                        if (transactionCount > 0 && (!locked || exceededExecutionPeriod(lastExecutionDatetimeMills))) {
+                            OutboundThreshold outboundThreshold = OutboundThreshold
+                                    .builder()
+                                    .integrationProfileFormatId(ipfId)
+                                    .transactionCount(transactionCount)
+                                    .lastExecutionDatetime(lastExecutionDatetimeMills)
+                                    .lastTransactionCreationDatetime(rs.getLong("lastTransactionCreationDatetime"))
+                                    .locked(rs.getInt("locked"))
+                                    .transactionsPerFile(rs.getInt("transactionsPerFile"))
+                                    .timeLimitInMinutes(rs.getInt("timeLimitInMinutes"))
+                                    .build();
+                            values.add(outboundThreshold);
+                        } else {
+                            log.debug("Skipping IPF ID {} - transactionCount = {}, lastExecution = {}", ipfId, transactionCount, new Date(lastExecutionDatetimeMills));
+                        }
                     }
+                } catch (Exception e) {
+                    log.error("Failed to execute SQL Statement or retrieve data", e);
                 }
             } catch (SQLException e) {
-                log.error("Failed to create or execute SQL Statement", e);
+                log.error("Failed to create SQL Statement", e);
             }
         } catch (SQLException e) {
             log.error("Failed to get new connection", e);
