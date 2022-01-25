@@ -15,7 +15,6 @@ import org.elasticsearch.search.sort.SortOrder;
 
 import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedMap;
-import java.awt.*;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Arrays;
