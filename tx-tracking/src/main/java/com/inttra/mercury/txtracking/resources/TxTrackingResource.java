@@ -14,6 +14,7 @@ import com.inttra.mercury.txtracking.model.ReprocessResponse;
 import com.inttra.mercury.txtracking.model.WorkflowForBooking;
 import com.inttra.mercury.txtracking.report.ReportScheduler;
 import com.inttra.mercury.txtracking.report.ReportService;
+import com.inttra.mercury.txtracking.service.ModuleType;
 import com.inttra.mercury.txtracking.service.ReprocessException;
 import com.inttra.mercury.txtracking.service.ReprocessService;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
@@ -243,5 +244,22 @@ public class TxTrackingResource {
                 }
             }
         }
+    }
+
+    @GET
+    @Timed
+    @Path("/module/{moduleType}")
+    public GetWorkflowsResult searchByModuleType(@PathParam("moduleType") String moduleType, @Context UriInfo uriInfo) {
+        GetWorkflowsResult response;
+        try {
+            ModuleType validatedModuleType = ModuleType.fromCode(moduleType);
+            MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
+            log.debug("Searching for {} with {}", validatedModuleType, queryParams);
+            response = service.performModuleSearch(validatedModuleType, queryParams);
+        } catch (Exception e) {
+            throw new TxTrackingException(e);
+        }
+        return response;
+
     }
 }

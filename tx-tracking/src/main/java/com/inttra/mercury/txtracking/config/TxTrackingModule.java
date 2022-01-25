@@ -9,6 +9,7 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
+import com.google.inject.multibindings.MapBinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -16,6 +17,9 @@ import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.txtracking.report.PreviousDayEndDateTimeTokenResolver;
 import com.inttra.mercury.txtracking.report.PreviousDayStartDateTimeTokenResolver;
 import com.inttra.mercury.txtracking.report.TokenResolver;
+import com.inttra.mercury.txtracking.service.ModuleType;
+import com.inttra.mercury.txtracking.service.elasticsearch.ContainerEventModuleSearch;
+import com.inttra.mercury.txtracking.service.elasticsearch.ModuleSearch;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
@@ -54,6 +58,9 @@ public class TxTrackingModule extends AbstractModule {
                             .annotatedWith(Names.named(sd.getName()))
                             .toInstance(sd));
         }
+
+        MapBinder<ModuleType, ModuleSearch> moduleSearchBinder = MapBinder.newMapBinder(binder(), ModuleType.class, ModuleSearch.class);
+        moduleSearchBinder.addBinding(ModuleType.ContainerEvent).to(ContainerEventModuleSearch.class);
 
         bind(AuthClient.class).asEagerSingleton();
         install(new JestModule(config.getTxTrackingElasticSearch()));
