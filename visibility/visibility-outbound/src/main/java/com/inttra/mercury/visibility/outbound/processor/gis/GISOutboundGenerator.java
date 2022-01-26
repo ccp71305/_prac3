@@ -183,7 +183,7 @@ public class GISOutboundGenerator {
 
     private MetaData createTransactionMetaData(ContainerEvent containerEvent, MetaData sourceMetaData) {
         String rootWorkflowId = sourceMetaData.getRootWorkflowId();
-        Map<String, String> projections = sourceMetaData.getProjections();
+        Map<String, String> projections = new HashMap<>(sourceMetaData.getProjections());
         String workflowId = null;
         String parentWorkflowId = null;
         if (containerEvent != null && containerEvent.getMetaData() != null) {

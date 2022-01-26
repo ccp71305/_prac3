@@ -21,6 +21,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -288,6 +289,11 @@ public class ContainerEventModuleSearch implements ModuleSearch {
             List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
             List transactionFlow = responses.stream()
                     .map(this::mapResultToTransaction)
+                    .sorted((m1, m2) -> {
+                        String value1 = m1.getOrDefault(ES_FIELDS.timestamp.name(), "");
+                        String value2 = m2.getOrDefault(ES_FIELDS.timestamp.name(), "");
+                        return value1.compareTo(value2);
+                    })
                     .collect(Collectors.toList());
             workflowsResult.setTotal(transactionFlow.size());
             workflowsResult.setWorkflows(transactionFlow);
@@ -297,7 +303,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
     private Map<String, String> mapResultToTransaction(Map<String, Object> searchResult) {
         List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromMap(searchResult);
-        Map<String, String> transactionFlowDetails = new HashMap<>();
+        Map<String, String> transactionFlowDetails = new LinkedHashMap<>();
         hits.stream()
                 .map(hit -> (Map<String, Object>) hit.get(ElasticSearchUtil.SOURCE))
                 .filter(Objects::nonNull)

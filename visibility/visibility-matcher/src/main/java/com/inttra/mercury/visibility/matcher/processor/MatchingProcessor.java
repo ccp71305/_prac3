@@ -31,6 +31,7 @@ import org.elasticsearch.common.Strings;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -164,10 +165,10 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         log.info("Sending Container Event Id: {} to pending table", containerEvent.getHashKey());
         ContainerEventPending containerEventPending = containerEventPendingDao.save(containerEvent.getHashKey());
 
-        Map<String, String> projections = metaData.getProjections();
+        Map<String, String> projections = new HashMap<>(metaData.getProjections());
         projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEventPending.getInboundContainerEventId());
         projections.put(ProcessingConstants.PENDING_START_TIME, containerEventPending.getHashKey());
-        MetaData pendingMetaData =   new MetaData.Builder(
+        MetaData pendingMetaData = new MetaData.Builder(
                 randomGenerator.randomUUID(),
                 metaData.getParentWorkflowId(),
                 metaData.getRootWorkflowId(),

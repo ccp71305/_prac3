@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 
 @Slf4j
@@ -49,7 +50,7 @@ public class EventLogHandler {
                 LocalDateTime.now(clock))
                 .setExitStatus((success)?MetaData.EXIT_STATUS_SUCCESS:MetaData.EXIT_STATUS_FAILURE)
                 .setMessageId(randomGenerator.randomUUID())
-                .setProjections(metaData.getProjections())
+                .setProjections(new HashMap<>(metaData.getProjections()))
                 .build();
 
         eventLogger.logCloseRunEvent(updatedMetaData
