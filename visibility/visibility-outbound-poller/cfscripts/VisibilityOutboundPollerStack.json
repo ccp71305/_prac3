@@ -115,7 +115,6 @@
       "Type": "String",
       "Default": "DEBUG"
     }
-
   },
   "Resources": {
     "ErrorQueue": {
