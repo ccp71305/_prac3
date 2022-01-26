@@ -12,10 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OutboundProcessorConfig implements ProcessorStateConfig {
     private boolean enabled = false;
-    private int executionThreads;
-    private int executionIntervalInSeconds;
     private String outboundS3Bucket;
     private String outboundS3path;
-    private ThreadPoolConfig sqsThreadPoolConfig;
-    private SQSConfig inboundSqsConfig;
+    private SqsProcessConfig singleTransactionSqsProcessConfig;
+    private SqsProcessConfig multiTransactionSqsProcessConfig;
 }

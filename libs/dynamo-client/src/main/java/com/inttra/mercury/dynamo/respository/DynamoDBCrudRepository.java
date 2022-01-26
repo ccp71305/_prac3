@@ -349,6 +349,35 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return new ArrayList<>(results);
     }
 
+    protected List<T> queryWithSizeLimit(String globalSecondaryIndexName,
+                                         Map<String, AttributeValue> expressionAttributeValues,
+                                         String queryExpression,
+                                         String filterExpression,
+                                         DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour,
+                                         int rowLimit) {
+
+        final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
+                .withConsistentRead(dynamo_read_behaviour.isReadConsistent())
+                .withKeyConditionExpression(queryExpression)
+                .withExpressionAttributeValues(expressionAttributeValues);
+
+        if (globalSecondaryIndexName != null) {
+            dynamoDBQueryExpression.withIndexName(globalSecondaryIndexName);
+        }
+
+        if (filterExpression != null) {
+            dynamoDBQueryExpression.withFilterExpression(filterExpression);
+        }
+
+        PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
+        List<T> rows = new ArrayList<>();
+        Iterator<T> iterator = results.iterator();
+        while (iterator.hasNext() && rows.size() < rowLimit) {
+            rows.add(iterator.next());
+        }
+        return rows;
+    }
+
     protected String getOverriddenTableName() {
         if (tableName == null) {
             tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(domainType, dynamoDBMapperConfig);

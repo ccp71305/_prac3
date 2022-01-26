@@ -15,15 +15,18 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerEventOutbound, DynamoHashAndSortKey<String, String>> {
     public static final long TIME_DELAY_IN_MILLISECONDS = 100;
     public static final long DAYS_BEFORE_EXPIRING = 3*365;
+    public static final int RESULT_SIZE_LIMIT = 5000;
 
     @Inject
     public ContainerEventOutboundDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -64,7 +67,18 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
         // Matcher can update two inbound transactions at the same millisecond
         // Outbound processor can read at that same millisecond, there could be a potential that the read does not get all data.
         String queryExpression = "integrationProfileFormatId = :hashKeyValue and sequenceNumber BETWEEN :srtKeyLower and :srtKeyUpper";
-        return query(null, expressionAttributeValues, queryExpression, DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+        List<ContainerEventOutbound> results = null;
+        try {
+            results = queryWithSizeLimit(null,
+                    expressionAttributeValues,
+                    queryExpression,
+                    null,
+                    DYNAMO_READ_BEHAVIOUR.CONSISTENT,
+                    RESULT_SIZE_LIMIT);
+        } catch (Exception e) {
+            log.error("Failed to retrieve ContainerEventOutbound rows ", e);
+        }
+        return Objects.requireNonNullElse(results, Collections.emptyList());
     }
 
     public ContainerEventOutbound createContainerEventOutbound(String integrationProfileFormatId,
