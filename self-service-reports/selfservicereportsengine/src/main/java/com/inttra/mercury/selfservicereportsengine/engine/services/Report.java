@@ -54,6 +54,8 @@ public abstract class Report {
         this.s3Service = s3Service;
     }
 
+    protected abstract Report getNewInstance();
+
     public void createReport(ReportRequest reportRequest) {
         this.requestId = reportRequest.getRequestId();
         this.reportRequest = reportRequest;

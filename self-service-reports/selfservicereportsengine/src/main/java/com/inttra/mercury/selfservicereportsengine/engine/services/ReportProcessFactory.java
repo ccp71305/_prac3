@@ -17,11 +17,9 @@ public class ReportProcessFactory {
 
     public Report get(String reportShortName) {
         Report report = reportMap.getOrDefault(reportShortName, null);
-
         if(report == null) {
             throw new IllegalArgumentException("No implementation found for report: " + reportShortName);
         }
-
-        return report;
+        return report.getNewInstance();
     }
 }

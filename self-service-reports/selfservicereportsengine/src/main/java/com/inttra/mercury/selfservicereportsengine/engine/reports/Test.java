@@ -15,6 +15,11 @@ public class Test extends Report {
     }
 
     @Override
+    protected Report getNewInstance() {
+        return null;
+    }
+
+    @Override
     protected void preExecute() {
      log.debug("PreExecuted");
     }

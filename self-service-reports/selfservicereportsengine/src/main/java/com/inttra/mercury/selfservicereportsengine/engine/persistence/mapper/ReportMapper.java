@@ -14,7 +14,7 @@ public interface ReportMapper {
     @Select("SELECT RPT_REQUESTS_ID FROM INTTRA.RPT_REQUESTS WHERE RPT_REQUESTS_ID IN ( "
           + " SELECT  req.RPT_REQUESTS_ID "
           + " FROM INTTRA.RPT_REQUESTS req INNER JOIN INTTRA.RPT_REPORTS rep ON req.RPT_REPORTS_ID = rep.RPT_REPORTS_ID "
-          + " WHERE req.REPORT_STATUS  = 'SUBMITTED' AND rep.ENGINE_VERSION = 2 AND ROWNUM <= #{batchSize} "
+          + " WHERE req.REPORT_STATUS  = 'SUBMITTED' AND rep.ENGINE_VERSION = 3 AND ROWNUM <= #{batchSize} "
           + " ) ORDER BY RPT_REQUESTS_ID "
           + " FOR UPDATE SKIP LOCKED ")
     @Results(id = "ReportRequest", value = {
@@ -80,7 +80,7 @@ public interface ReportMapper {
 
     @Insert("INSERT INTO INTTRA.RPT_RESULTS (RPT_RESULTS_ID, RPT_REQUESTS_ID, OUTPUT_TYPE, OUTPUT_SIZE, OUTPUT_ID, REPORT_OUTPUT, REPORT_VERSION) VALUES " +
             " ( INTTRA.RPT_RESULTS_SEQ.nextval, #{requestId, jdbcType=NUMERIC}, #{outputType, jdbcType=VARCHAR}, " +
-            " #{outputSize, jdbcType=NUMERIC}, 0, #{output, jdbcType=BLOB})")
+            " #{outputSize, jdbcType=NUMERIC}, 0, #{output, jdbcType=BLOB}, 3)")
     void insertReportResult(@Param("requestId") long requestId, @Param("outputType") String outputType,
                             @Param("outputSize") long outputSize, @Param("output") byte[] output);
 

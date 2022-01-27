@@ -43,6 +43,8 @@ public class BookingDetailReport extends Report {
     private final String TEMPLATE_FILE_NAME = "Booking_Detail_Report.xlsx";
     private InputStream bookingTemplateFileStream;
     private String templateBucket;
+    private ReportRequestService reportRequestService;
+    private S3Service s3Service;
 
     @Inject
     public BookingDetailReport(ReportRequestService reportRequestService,
@@ -50,8 +52,15 @@ public class BookingDetailReport extends Report {
                                @Named(TEMPLATE_S3_BUCKET) String templatesBucket,
                                S3Service s3Service) {
         super(reportRequestService, s3Service);
+        this.reportRequestService = reportRequestService;
         this.bookingDetailDao = bookingDetailDao;
         this.templateBucket = templatesBucket;
+        this.s3Service = s3Service;
+    }
+
+    @Override
+    protected Report getNewInstance() {
+        return new BookingDetailReport(reportRequestService, bookingDetailDao, templateBucket, s3Service);
     }
 
     @Override
@@ -73,7 +82,7 @@ public class BookingDetailReport extends Report {
             ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()), bookingTemplateFileStream);
             ReportFile reportFile = ReportFile.builder()
                     .dataStream(inputStream)
-                    .name("Booking_Detail_Report")
+                    .name("Booking_Detail_Report.xlsx")
                     .build();
             this.getReportOutput().addReportFile(reportFile);
 
