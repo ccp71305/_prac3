@@ -55,7 +55,7 @@
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRoleName}"
         },
         "Timeout": 300,
-        "MemorySize": 256,
+        "MemorySize": 320,
         "Environment": {
           "Variables": {
             "env": {

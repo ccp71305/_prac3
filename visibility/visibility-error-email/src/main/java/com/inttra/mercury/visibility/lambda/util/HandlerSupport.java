@@ -7,10 +7,21 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.lambda.VisibilityErrorEmail;
 import com.inttra.mercury.visibility.lambda.model.VisibilityErrorEmailConfig;
 import com.inttra.mercury.visibility.lambda.module.VisibilityErrorEmailModule;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -36,13 +47,30 @@ public class HandlerSupport {
     }
 
     public static VisibilityErrorEmailConfig loadConfig(String env) throws ProcessingException {
-        String resource = "conf/" + env + "/config.yaml";
-        ObjectMapper yamlMapper = new ObjectMapper(new YAMLFactory());
-        try (InputStream inputStream = HandlerSupport.class.getClassLoader().getResourceAsStream(resource)) {
-            return yamlMapper.readValue(inputStream, VisibilityErrorEmailConfig.class);
-        } catch (Exception e) {
-            throw new ProcessingException(e);
+        try {
+            Path resourceLocation = getResource(env);
+            if (!resourceLocation.toFile().exists()) {
+                throw new IOException("Could not find file " + resourceLocation.toFile().getAbsolutePath());
+            }
+            ObjectMapper yamlMapper = new ObjectMapper(new YAMLFactory());
+            try(InputStream inputStream = Files.newInputStream(resourceLocation)) {
+                return yamlMapper.readValue(inputStream, VisibilityErrorEmailConfig.class);
+            } catch (Exception e) {
+                throw new ProcessingException("Failed to load resource stream ", e);
+            }
+        } catch (IOException | URISyntaxException exception) {
+            throw new ProcessingException(exception);
         }
+    }
+
+    private static Path getResource(String env) throws URISyntaxException {
+        String resourceFilePath = "conf/" + env + "/config.yaml";
+        URL root =  HandlerSupport.class.getResource("/");
+        if (root == null) {
+            throw new ProcessingException("Could not find root resource '/'");
+        }
+        Path sourcePath = Paths.get(root.toURI());
+        return sourcePath.resolve(resourceFilePath);
     }
 
     private static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions) throws IllegalArgumentException {
