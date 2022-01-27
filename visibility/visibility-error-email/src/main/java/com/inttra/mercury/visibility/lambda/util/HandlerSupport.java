@@ -11,8 +11,11 @@ import com.inttra.mercury.visibility.lambda.model.VisibilityErrorEmailConfig;
 import com.inttra.mercury.visibility.lambda.module.VisibilityErrorEmailModule;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -59,13 +62,42 @@ public class HandlerSupport {
     }
 
     private static Path getResource(String env) throws URISyntaxException {
-        Path sourcePath = Paths.get(HandlerSupport.class.getResource("/").toURI());
-        if (sourcePath == null) {
-            throw new ProcessingException("Could not find resource path '/'");
+        String resourceFilename = "config.yaml";
+        String resourceFilePath = "conf/" + env + "/" + resourceFilename;
+        try {
+            URL root =  HandlerSupport.class.getResource("/");
+            if (root == null) {
+                throw new ProcessingException("Could not find root resource '/'");
+            }
+            Path sourcePath = Paths.get(root.toURI());
+            Path resource = sourcePath.resolve(resourceFilePath);
+            log.info("resource = {}", resource.toFile().getAbsolutePath());
+            if (resource.toFile().exists()) {
+                log.info("file exists - {}", resource.toFile().getAbsolutePath());
+                return resource;
+            }
+
+            resource = sourcePath.resolve(resourceFilename);
+            log.info("resource = {}", resource.toFile().getAbsolutePath());
+            if (resource.toFile().exists()) {
+                log.info("file exists - {}", resource.toFile().getAbsolutePath());
+                return resource;
+            }
+
+            try (InputStream is = HandlerSupport.class.getClassLoader().getResourceAsStream(resourceFilePath)) {
+                if (is != null) {
+                    log.info("resource stream {} found", resourceFilePath);
+                } else {
+                    log.info("resource stream {} NOT FOUND", resourceFilePath);
+                }
+            } catch (IOException io) {
+                throw new ProcessingException("Could not find resource " + resourceFilePath);
+            }
+
+        } catch(ProcessingException processingException) {
+            throw processingException;
         }
-        Path resource = sourcePath.resolve("conf/" + env + "/config.yaml");
-        log.info("resource = {}", resource.toFile().getAbsolutePath());
-        return resource;
+        return null;
     }
 
     private static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions) throws IllegalArgumentException {
