@@ -12,6 +12,10 @@ import com.inttra.mercury.visibility.lambda.module.VisibilityErrorEmailModule;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.InputStream;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -38,15 +42,30 @@ public class HandlerSupport {
     }
 
     public static VisibilityErrorEmailConfig loadConfig(String env) throws ProcessingException {
-        String resource = "conf/" + env + "/config.yaml";
-        log.info("resource = {}", resource);
-        ObjectMapper yamlMapper = new ObjectMapper(new YAMLFactory());
-        try (InputStream inputStream = HandlerSupport.class.getClassLoader().getResourceAsStream(resource)) {
-            log.info("input stream = {}", inputStream);
-            return yamlMapper.readValue(inputStream, VisibilityErrorEmailConfig.class);
-        } catch (Exception e) {
-            throw new ProcessingException(e);
+        try {
+            Path resourceLocation = getResource(env);
+            ObjectMapper yamlMapper = new ObjectMapper(new YAMLFactory());
+            try(InputStream inputStream = Files.newInputStream(resourceLocation)) {
+                log.info("input stream = {}", inputStream);
+                return yamlMapper.readValue(inputStream, VisibilityErrorEmailConfig.class);
+            } catch (Exception e) {
+                log.error("Failed to load resource file {}", resourceLocation);
+                throw new ProcessingException(e);
+            }
+        } catch (URISyntaxException uriSyntaxException) {
+            log.error("Failed to load resource file for env {}", env);
+            throw new ProcessingException(uriSyntaxException);
         }
+    }
+
+    private static Path getResource(String env) throws URISyntaxException {
+        Path sourcePath = Paths.get(HandlerSupport.class.getResource("/").toURI());
+        if (sourcePath == null) {
+            throw new ProcessingException("Could not find resource path '/'");
+        }
+        Path resource = sourcePath.resolve("conf/" + env + "/config.yaml");
+        log.info("resource = {}", resource.toFile().getAbsolutePath());
+        return resource;
     }
 
     private static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions) throws IllegalArgumentException {
