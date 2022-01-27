@@ -9,12 +9,14 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.lambda.model.VisibilityErrorEmailConfig;
 import com.inttra.mercury.visibility.lambda.module.VisibilityErrorEmailModule;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+@Slf4j
 public class HandlerSupport {
     public static final String ENVIRONMENT = "env";
 
@@ -37,8 +39,10 @@ public class HandlerSupport {
 
     public static VisibilityErrorEmailConfig loadConfig(String env) throws ProcessingException {
         String resource = "conf/" + env + "/config.yaml";
+        log.info("resource = {}", resource);
         ObjectMapper yamlMapper = new ObjectMapper(new YAMLFactory());
         try (InputStream inputStream = HandlerSupport.class.getClassLoader().getResourceAsStream(resource)) {
+            log.info("input stream = {}", inputStream);
             return yamlMapper.readValue(inputStream, VisibilityErrorEmailConfig.class);
         } catch (Exception e) {
             throw new ProcessingException(e);
