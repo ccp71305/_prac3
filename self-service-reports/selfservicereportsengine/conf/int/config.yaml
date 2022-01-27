@@ -21,6 +21,10 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+    "com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper" :
+      level: INFO
+    "com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper":
+      level: INFO
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
@@ -90,6 +94,24 @@ iwhDatabase:
   maxSize: 35
   logValidationErrors: true
   validationQuery: select 1 from dual
+
+
+# Database settings.
+redshiftDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  # the username
+  user: reportro
+  # the password
+  password: XmmLSBr52T7nnj
+  # the JDBC URL;
+  url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1
 
 # Processor Thread Configuration
 processorConfiguration:

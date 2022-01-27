@@ -7,13 +7,14 @@ import com.inttra.mercury.listener.Listener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.BookingDetailMapper;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.GeographyMapper;
+import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailMapper;
+import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
+import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportService;
 import io.dropwizard.setup.Environment;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
-import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -25,6 +26,8 @@ public class ReportsEngineApplication {
         List<Class<?>> inttraDBTransactionalServiceClasses = Arrays.asList(ReportService.class);
 
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailMapper.class);
+
+        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class);
 
 
         InttraServer<SelfServiceReportConfig> server = InttraServer.<SelfServiceReportConfig>builder()
@@ -43,6 +46,13 @@ public class ReportsEngineApplication {
                         .dataSourceFactory(c.getIwhDatabase())
                         .environment(e)
                         .mybatisMapperClasses(iwhDBMapperClasses)
+                        .build())
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("redshift-db")
+                        .jdbcHelper(JdbcHelper.PostgreSQL)
+                        .dataSourceFactory(c.getRedshiftDatabase())
+                        .mybatisMapperClasses(redShiftDBMapperClasses)
+                        .environment(e)
                         .build())
                 .moduleGenerator((c, e) -> new ReportEngineAppModule(c, e))
                 .postSetupHook(ReportsEngineApplication::startListener)

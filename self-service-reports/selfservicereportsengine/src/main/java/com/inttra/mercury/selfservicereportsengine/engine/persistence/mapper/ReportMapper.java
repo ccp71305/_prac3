@@ -51,8 +51,11 @@ public interface ReportMapper {
     })
     void updateRequestToQueued(@Param("reportRequestList") List<ReportRequest> reportRequestList);
 
-    @Select("SELECT PARAMETER_NAME AS name, PARAMETER_VALUE AS value, PARAMETER_DISP_VALUE AS displayValue " +
-            " FROM INTTRA.RPT_PARAMETERS rp WHERE RPT_REQUESTS_ID  = #{requestId} ")
+    @Select("SELECT rp.PARAMETER_NAME AS name, rp.PARAMETER_VALUE AS value, rp.PARAMETER_DISP_VALUE AS displayValue, " +
+            " (SELECT PARAMETER_DISP_NAME FROM INTTRA.RPT_REPORT_DETAILS rrd WHERE rrd.RPT_REPORTS_ID = rr.RPT_REPORTS_ID " +
+            " AND rrd.PARAMETER_NAME = rp.PARAMETER_NAME AND  rrd.DISPLAYED_IND = 'Y' AND ROWNUM = 1) displayName" +
+            " FROM INTTRA.RPT_PARAMETERS rp INNER JOIN INTTRA.RPT_REQUESTS rr ON rp.RPT_REQUESTS_ID = rr.RPT_REQUESTS_ID " +
+            " WHERE rp.RPT_REQUESTS_ID  = #{requestId} ")
     List<RequestParameter> getReportParameterList(@Param("requestId") long requestId);
 
 

@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper;
+package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.oracle;
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;

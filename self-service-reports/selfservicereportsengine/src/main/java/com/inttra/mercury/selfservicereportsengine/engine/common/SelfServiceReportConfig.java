@@ -26,6 +26,12 @@ public class SelfServiceReportConfig extends ApplicationConfiguration {
     @NotNull
     @Getter
     @Setter
+    private DataSourceFactory redshiftDatabase;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
     private ProcessorConfiguration processorConfiguration;
 
     @Valid

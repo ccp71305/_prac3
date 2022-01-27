@@ -16,7 +16,6 @@ import java.util.Date;
 @Data
 public class BookingDetail {
 
-    @Column(index = 0)
     private String inTransit;
 
     private String bookingId;
@@ -25,61 +24,62 @@ public class BookingDetail {
 
     private int totalRevisions;
 
-    @Column(index = 1)
+    @Column(index = 0)
     private String status;
 
-    @Column(index = 2)
+    @Column(index = 1)
     private String carrierName;
 
-    @Column(index = 3)
+    @Column(index = 2)
     private String carrierId;
 
-    @Column(index = 4)
+    @Column(index = 3)
     private String carrierReferences;
 
-    @Column(index = 5)
+    @Column(index = 4)
     private String blReferences;
 
-    @Column(index = 6)
+    @Column(index = 5)
     private String moveType;
 
-    @Column(index = 7)
+    @Column(index = 6)
     private String plorLocation;
 
-    @Column(index = 8)
+    @Column(index = 7)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date plorETD;
 
-    @Column(index = 9)
+    @Column(index = 8)
     private String polLocation;
 
-    @Column(index = 10)
+    @Column(index = 9)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date polETD;
 
-    @Column(index = 11)
+    @Column(index = 10)
     private String podLocation;
 
-    @Column(index = 12)
+    @Column(index = 11)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date podETA;
 
-    @Column(index = 13)
+    @Column(index = 12)
     private String plodLocation;
 
-    @Column(index = 14)
+    @Column(index = 13)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date plodETA;
 
-    @Column(index = 15)
+    @Column(index = 14)
     private String containerProfileCode;
 
-    @Column(index = 16)
+    @Column(index = 15)
     private String containerType;
 
-    @Column(index = 17)
+    @Column(index = 16)
     private String containerNumber;
-
+/*
+    Removed temp for performance issues. Will be added when resolved
     @Column(index = 18)
     private String lastEventVessel;
 
@@ -96,138 +96,116 @@ public class BookingDetail {
     @Column(index = 22)
     private String lastReportedEventLocation;
 
-    @Column(index = 23)
+ */
+
+    @Column(index = 17)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date firstRevisionDate;
 
-    @Column(index = 24)
+    @Column(index = 18)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date firstConfirmationDate;
 
-    @Column(index = 25)
+    @Column(index = 19)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastConfirmationDate;
 
-    @Column(index = 26)
+    @Column(index = 20)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date revisionDate;
 
-    @Column(index = 27)
+    @Column(index = 21)
     private String inttraReferenceNumber;
 
-    @Column(index = 28)
+    @Column(index = 22)
     private String forwarderReferences;
 
-    @Column(index = 29)
+    @Column(index = 23)
     private String purchaseOrderReferences;
 
-    @Column(index = 30)
+    @Column(index = 24)
     private String contractNumbers;
 
-    @Column(index = 0)
+    @Column(index = 25)
     private String tariffNumbers;
 
-    @Column(index = 0)
+    @Column(index = 26)
     private String contractPartyReferences;
 
-    @Column(index = 0)
+    @Column(index = 27)
     private String consigneeReferences;
 
-    @Column(index = 0)
+    @Column(index = 28)
     private String bookerName;
 
-    @Column(index = 0)
+    @Column(index = 29)
     private String bookerCompanyId;
 
-    @Column(index = 0)
+    @Column(index = 30)
     private String shipperName;
 
-    @Column(index = 0)
+    @Column(index = 31)
     private String shipperCompanyId;
 
-    @Column(index = 0)
+    @Column(index = 32)
     private String consigneeName;
 
-    @Column(index = 0)
+    @Column(index = 33)
     private String consigneeCompanyId;
 
-    @Column(index = 0)
+    @Column(index = 34)
     private String contractPartyName;
 
-    @Column(index = 0)
+    @Column(index = 35)
     private String contractPartyCompanyId;
 
-    @Column(index = 0)
+    @Column(index = 36)
     private String mainNotifyPartyName;
 
-    @Column(index = 0)
+    @Column(index = 37)
     private String mainNotifyPartyCompanyId;
 
-    @Column(index = 0)
+    @Column(index = 38)
     private String additionalNotifyParty1Name;
 
-    @Column(index = 0)
+    @Column(index = 39)
     private String additionalNotifyParty1CompanyId;
 
-    @Column(index = 0)
+    @Column(index = 40)
     private String additionalNotifyParty2Name;
 
-    @Column(index = 0)
+    @Column(index = 41)
     private String additionalNotifyParty2CompanyId;
 
-    @Column(index = 0)
+    @Column(index = 42)
     private String forwarderName;
 
-    @Column(index = 0)
+    @Column(index = 43)
     private String forwarderCompanyId;
 
-    @Column(index = 0)
+    @Column(index = 44)
     private String bookingType;
 
-    @Column(index = 0)
     private int totalContainerCount;
 
-    @Column(index = 0)
     private String cargoDescription;
 
-    @Column(index = 0)
     private String reeferShipment;
 
-    @Column(index = 0)
     private String hazmatShipment;
 
-    @Column(index = 0)
     private String shipperReferenceNumbers;
 
-    @Column(index = 0)
     private String customerShipmentId;
 
-    @Column(index = 0)
     private String childBookingNumbers;
 
-    public String getInTransit() {
-        return Strings.isNullOrEmpty(this.lastReportedEvent) ? "No" : "Yes";
-    }
+    @Column(index = 45)
+    private String carrierComments;
 
 
-    // BK3 CLOB JSON parameters
-    private String references;
-    private String transportLegs;
-    private String packages;
-    private String parties;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // Agg fields
+    private String bk_parties;
+    private String bk_references;
 
 }

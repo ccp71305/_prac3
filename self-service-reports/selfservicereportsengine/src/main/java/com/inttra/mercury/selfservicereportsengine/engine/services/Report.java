@@ -1,7 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
-import com.google.inject.Injector;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
+import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
@@ -12,8 +12,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
 
@@ -23,6 +27,9 @@ public abstract class Report {
     protected ReportRequestService reportRequestService;
 
     protected RequestParameters requestParameters;
+
+    @Getter
+    private List<DisplayParameter> displayParameterList;
 
     @Getter
     @Setter
@@ -36,6 +43,12 @@ public abstract class Report {
 
     private S3Service s3Service;
 
+    @Getter
+    private Date startDateTime;
+
+    @Getter
+    private Date endDateTime;
+
     public Report(ReportRequestService reportRequestService, S3Service s3Service) {
         this.reportRequestService = reportRequestService;
         this.s3Service = s3Service;
@@ -44,16 +57,27 @@ public abstract class Report {
     public void createReport(ReportRequest reportRequest) {
         this.requestId = reportRequest.getRequestId();
         this.reportRequest = reportRequest;
+        this.displayParameterList = new ArrayList<>();
 
         try {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Started"));
-            DateTime startDateTime = DateTime.now();
+            this.startDateTime = new Date();
+            displayParameterList.add(DisplayParameter.builder().name("Report Start time").value(DEFAULT_DATE_FORMATTER.format(startDateTime)).build());
 
             this.reportRequestService.updateStatusToBeginProcessing(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Status updated to BEGIN_PROCESSING"));
 
             this.requestParameters = this.reportRequestService.getRequestParameters(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
+
+            // build display params
+            if(this.requestParameters.getRequestParameterList() != null) {
+                this.displayParameterList.addAll(this.requestParameters.getRequestParameterList().stream()
+                        .map(requestParameter ->
+                                DisplayParameter.builder().name(requestParameter.getDisplayName())
+                                        .value(requestParameter.getDisplayValue()).build())
+                        .collect(Collectors.toList()));
+            }
 
             // Set OutputType
             this.reportOutput.setZippedOutput(this.requestParameters.getBool(Parameter.ZIP_OUTPUT));
@@ -64,6 +88,8 @@ public abstract class Report {
 
             execute();
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Execute' Completed."));
+            this.endDateTime = new Date();;
+            displayParameterList.add(DisplayParameter.builder().name("Report End time").value(DEFAULT_DATE_FORMATTER.format(endDateTime)).build());
 
             postExecute();
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Post-Execute' Completed."));
@@ -72,10 +98,14 @@ public abstract class Report {
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Results Persisted."));
 
             this.reportRequestService.updateStatusToEndProcessing(this.requestId);
+
         }
         catch (Exception ex) {
+            this.endDateTime = new Date();
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
         }
+
+
     }
 
     protected abstract void preExecute();

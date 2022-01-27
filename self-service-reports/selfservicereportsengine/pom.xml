@@ -149,6 +149,11 @@
             <artifactId>aws-java-sdk-s3</artifactId>
             <version>${aws.java.sdk.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.amazon.redshift</groupId>
+            <artifactId>redshift-jdbc42</artifactId>
+            <version>2.1.0.3</version>
+        </dependency>
     </dependencies>
     <build>
         <finalName>reportbridge-${project.version}</finalName>
