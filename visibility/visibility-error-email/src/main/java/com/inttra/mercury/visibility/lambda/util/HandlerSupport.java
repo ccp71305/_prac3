@@ -27,7 +27,6 @@ import java.util.Optional;
 import java.util.function.Function;
 
 public class HandlerSupport {
-    private static final Logger log = LoggerFactory.getLogger(HandlerSupport.class);
     public static final String ENVIRONMENT = "env";
 
     public static String getEnvironment() {
@@ -50,57 +49,28 @@ public class HandlerSupport {
     public static VisibilityErrorEmailConfig loadConfig(String env) throws ProcessingException {
         try {
             Path resourceLocation = getResource(env);
+            if (!resourceLocation.toFile().exists()) {
+                throw new IOException("Could not find file " + resourceLocation.toFile().getAbsolutePath());
+            }
             ObjectMapper yamlMapper = new ObjectMapper(new YAMLFactory());
             try(InputStream inputStream = Files.newInputStream(resourceLocation)) {
-                log.info("input stream = {}", inputStream);
                 return yamlMapper.readValue(inputStream, VisibilityErrorEmailConfig.class);
             } catch (Exception e) {
-                log.error("Failed to load resource file {}", resourceLocation);
-                throw new ProcessingException(e);
+                throw new ProcessingException("Failed to load resource stream ", e);
             }
-        } catch (URISyntaxException uriSyntaxException) {
-            log.error("Failed to load resource file for env {}", env);
-            throw new ProcessingException(uriSyntaxException);
+        } catch (IOException | URISyntaxException exception) {
+            throw new ProcessingException(exception);
         }
     }
 
     private static Path getResource(String env) throws URISyntaxException {
-        String resourceFilename = "config.yaml";
-        String resourceFilePath = "conf/" + env + "/" + resourceFilename;
-        try {
-            URL root =  HandlerSupport.class.getResource("/");
-            if (root == null) {
-                throw new ProcessingException("Could not find root resource '/'");
-            }
-            Path sourcePath = Paths.get(root.toURI());
-            Path resource = sourcePath.resolve(resourceFilePath);
-            log.info("resource = {}", resource.toFile().getAbsolutePath());
-            if (resource.toFile().exists()) {
-                log.info("file exists - {}", resource.toFile().getAbsolutePath());
-                return resource;
-            }
-
-            resource = sourcePath.resolve(resourceFilename);
-            log.info("resource = {}", resource.toFile().getAbsolutePath());
-            if (resource.toFile().exists()) {
-                log.info("file exists - {}", resource.toFile().getAbsolutePath());
-                return resource;
-            }
-
-            try (InputStream is = HandlerSupport.class.getClassLoader().getResourceAsStream(resourceFilePath)) {
-                if (is != null) {
-                    log.info("resource stream {} found", resourceFilePath);
-                } else {
-                    log.info("resource stream {} NOT FOUND", resourceFilePath);
-                }
-            } catch (IOException io) {
-                throw new ProcessingException("Could not find resource " + resourceFilePath);
-            }
-
-        } catch(ProcessingException processingException) {
-            throw processingException;
+        String resourceFilePath = "conf/" + env + "/config.yaml";
+        URL root =  HandlerSupport.class.getResource("/");
+        if (root == null) {
+            throw new ProcessingException("Could not find root resource '/'");
         }
-        return null;
+        Path sourcePath = Paths.get(root.toURI());
+        return sourcePath.resolve(resourceFilePath);
     }
 
     private static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions) throws IllegalArgumentException {
