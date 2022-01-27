@@ -7,9 +7,12 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.lambda.VisibilityErrorEmail;
 import com.inttra.mercury.visibility.lambda.model.VisibilityErrorEmailConfig;
 import com.inttra.mercury.visibility.lambda.module.VisibilityErrorEmailModule;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,8 +26,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-@Slf4j
 public class HandlerSupport {
+    private static final Logger log = LoggerFactory.getLogger(HandlerSupport.class);
     public static final String ENVIRONMENT = "env";
 
     public static String getEnvironment() {
