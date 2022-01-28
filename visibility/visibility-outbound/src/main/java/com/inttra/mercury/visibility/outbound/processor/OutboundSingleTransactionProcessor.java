@@ -13,13 +13,14 @@ import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
+import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 
 @Slf4j
-public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
+public class OutboundSingleTransactionProcessor implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibility-outbound";
     private final OutboundProcessorConfig config;
     private final SqsMessageHandler sqsMessageHandler;
@@ -28,13 +29,14 @@ public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
     private final ContainerEventOutboundDao containerEventOutboundDao;
 
     @Inject
-    public OutboundSqsProcessor(SQSClient sqsClient,
-                                OutboundProcessorConfig config,
-                                GISOutboundGenerator gisOutboundGenerator,
-                                EventLogHandler eventLogger,
-                                ContainerEventOutboundDao containerEventOutboundDao) {
+    public OutboundSingleTransactionProcessor(SQSClient sqsClient,
+                                              OutboundProcessorConfig config,
+                                              GISOutboundGenerator gisOutboundGenerator,
+                                              EventLogHandler eventLogger,
+                                              ContainerEventOutboundDao containerEventOutboundDao) {
         this.config = config;
-        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getSqsThreadPoolConfig(), this::process);
+        SqsProcessConfig sqsProcessConfig = config.getMultiTransactionSqsProcessConfig();
+        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsProcessConfig.getSqsConfig(), sqsProcessConfig.getSqsThreadPoolConfig(), this::process);
         this.gisOutboundGenerator = gisOutboundGenerator;
         this.eventLogger = eventLogger;
         this.containerEventOutboundDao= containerEventOutboundDao;

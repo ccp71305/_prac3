@@ -8,8 +8,8 @@ import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.outbound.networkservices.integrationprofileformat.IntegrationProfileFormatServiceForOutboundImpl;
-import com.inttra.mercury.visibility.outbound.processor.OutboundSqsProcessor;
-import com.inttra.mercury.visibility.outbound.processor.OutboundTimedProcessor;
+import com.inttra.mercury.visibility.outbound.processor.OutboundSingleTransactionProcessor;
+import com.inttra.mercury.visibility.outbound.processor.OutboundMultiTransactionProcessor;
 import io.dropwizard.setup.Environment;
 
 public class VisibilityOutboundApplicationInjector extends VisibilityApplicationInjector {
@@ -35,8 +35,8 @@ public class VisibilityOutboundApplicationInjector extends VisibilityApplication
         bind(OutboundProcessorConfig.class).toInstance(applicationConfig.getOutboundProcessorConfig());
 
         Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
-        processorBinder.addBinding().to(OutboundTimedProcessor.class);
-        processorBinder.addBinding().to(OutboundSqsProcessor.class);
+        processorBinder.addBinding().to(OutboundMultiTransactionProcessor.class);
+        processorBinder.addBinding().to(OutboundSingleTransactionProcessor.class);
     }
 
     @Provides

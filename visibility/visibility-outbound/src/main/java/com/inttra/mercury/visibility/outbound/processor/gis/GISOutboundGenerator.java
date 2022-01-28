@@ -11,13 +11,14 @@ import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
-import com.inttra.mercury.visibility.outbound.processor.OutboundSqsProcessor;
+import com.inttra.mercury.visibility.outbound.processor.OutboundSingleTransactionProcessor;
 import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
 import lombok.extern.slf4j.Slf4j;
 
@@ -73,15 +74,25 @@ public class GISOutboundGenerator {
     public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
         List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
         int transactionCount = containerEventOutboundList.size();
-        log.debug("Searching for {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
-        MetaData batchMetaData = createRootMetaData(transactionCount, String.valueOf(ipfId));
-        List<List<ContainerEventOutbound>> containerEventOutboundBatches = Lists.partition(containerEventOutboundList, batchSize);
-        containerEventOutboundBatches
-                .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, batchMetaData, null));
-        return OutboundTransactionResults.builder()
-                        .processedTransactionCount(transactionCount)
-                        .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount-1)))
-                        .build();
+        log.debug("Searching for IPF ID {} with date {}, found {} transactions to be sent in outbound",
+                ipfId,
+                lastTransactionCreateDate,
+                transactionCount);
+        if (transactionCount > 0) {
+            MetaData batchMetaData = createRootMetaData(transactionCount, String.valueOf(ipfId));
+            List<List<ContainerEventOutbound>> containerEventOutboundBatches = Lists.partition(containerEventOutboundList, batchSize);
+            containerEventOutboundBatches
+                    .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, batchMetaData, null));
+            return OutboundTransactionResults.builder()
+                    .processedTransactionCount(transactionCount)
+                    .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount - 1)))
+                    .build();
+        } else {
+            return OutboundTransactionResults.builder()
+                    .processedTransactionCount(0)
+                    .lastTransactionCreateTimestamp(lastTransactionCreateDate)
+                    .build();
+        }
     }
 
     private void createAndSendBatchTransactions(List<ContainerEventOutbound> containerEventOutboundList,
@@ -174,7 +185,7 @@ public class GISOutboundGenerator {
                 rootWorkflowId,
                 null,
                 null,
-                OutboundSqsProcessor.COMPONENT,
+                OutboundSingleTransactionProcessor.COMPONENT,
                 LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
                 .setProjections(projections)
@@ -201,7 +212,7 @@ public class GISOutboundGenerator {
                 rootWorkflowId,
                 sourceMetaData.getBucket(),
                 sourceMetaData.getFileName(),
-                OutboundSqsProcessor.COMPONENT,
+                OutboundSingleTransactionProcessor.COMPONENT,
                 LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
                 .setProjections(projections)
@@ -227,7 +238,7 @@ public class GISOutboundGenerator {
                 containerEventOutbound.getSortKey(),
                 s3FileName,
                 status);
-        eventLogger.logEvent(metaData, content, OutboundSqsProcessor.COMPONENT, status, tokens, failure);
+        eventLogger.logEvent(metaData, content, OutboundSingleTransactionProcessor.COMPONENT, status, tokens, failure);
     }
 
 }
