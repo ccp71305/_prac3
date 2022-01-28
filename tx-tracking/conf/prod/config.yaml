@@ -13,12 +13,16 @@ server:
 logging:
   level: INFO
   loggers:
-    org.eclipse.jetty:
+    "com.inttra.mercury":
       level: INFO
-    org.apache.http:
-      level: INFO
-    org.coursera.metrics.datadog.transport:
-      level: INFO
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
+      level: ERROR
   appenders:
     - type: console
       logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
@@ -33,11 +37,32 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  retries: 2
-  timeout: 2s
+  timeout: 15s
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - tx-tracking:prod            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
 serviceDefinitions:
   - name: auth
