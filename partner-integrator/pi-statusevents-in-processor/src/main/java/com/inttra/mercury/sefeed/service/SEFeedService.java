@@ -60,7 +60,10 @@ public class SEFeedService {
 
     public void save(ContainerEvent containerEvent) {
         seDao.save(containerEvent);
-        log.info("Save ContainerEvent with Id :" + containerEvent.getId());
+        log.info(String.format("ContainerEvent Saved - BookingNumber : %s, ContainerNumber : %s, Saved Id : %s ",
+                containerEvent.getBookingNumber(),
+                containerEvent.getEquipmentIdentifier(),
+                containerEvent.getId()));
     }
 
     public StatusEventHeaderInfo getStatusEventHeaderInfo(String transactionId) {
