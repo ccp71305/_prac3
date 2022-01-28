@@ -156,7 +156,7 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>reportbridge-${project.version}</finalName>
+        <finalName>ssrengine-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
