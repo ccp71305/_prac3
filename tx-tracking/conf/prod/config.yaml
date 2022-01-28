@@ -1,0 +1,64 @@
+server:
+  type: default
+  rootPath: /tx-tracking
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
+
+
+securityResources:
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com/auth
+    clientId: 1000-85259
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/partner-integration/authclientsecret}
+  - name: subscription
+    uri: https://api.inttra.com/network/subscription
+  - name: visibility-container-event
+    uri: https://api.inttra.com/visibility/event
+
+txTrackingElasticSearch:
+  endpointUrl: https://search-inttra2-pr-es-tx-tracker-hljpocd7add6bbosl4rxl7yy54.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+
+reprocessConfig:
+  queues: inttra2_pr_sqs_dispatcher_pu,inttra2_pr_sqs_splitter_pu,inttra2_pr_sqs_splitter_ce_pu,inttra2_pr_sqs_transformer_inbound,inttra2_pr_sqs_transformer_os_inbound,inttra2_pr_sqs_transformer_ce_inbound,inttra2_pr_sqs_subscription_errors,inttra2_pr_sqs_email_outbound,inttra2_pr_sqs_file_delivery,inttra2_pr_sqs_bridgeob_pu,inttra2_pr_sqs_bk_inbound,inttra2_pr_sqs_event,inttra2_pr_sqs_ingest,inttra2_pr_sqs_ingestor_ce,inttra2_pr_sqs_pi_si,inttra2_pr_sqs_pi_statusevents_pu,inttra2_pr_sqs_pi_statusevents,inttra2_pr_sqs_watermill_ce,inttra2_pr_sqs_watermill_bk
+  baseSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/
+
+txReportConfig:
+  scheduledTime: 1:00:00
+  sender: no-reply@developer.inttra.com
+  reportBucket: inttra2-pr-tx-tracking-report
