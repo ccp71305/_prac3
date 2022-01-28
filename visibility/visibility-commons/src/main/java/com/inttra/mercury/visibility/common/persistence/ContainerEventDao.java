@@ -107,7 +107,7 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 		projections.put(MetaData.Projection.XLOG_ID, sourceMetaData.getProjections().getOrDefault(MetaData.Projection.XLOG_ID, ""));
 		return new MetaData.Builder(
 				sourceMetaData.getWorkflowId(),
-				null,
+				sourceMetaData.getParentWorkflowId(),
 				sourceMetaData.getRootWorkflowId(),
 				null,
 				null,

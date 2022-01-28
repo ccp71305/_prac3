@@ -118,8 +118,10 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
 
                 // If not matched, then send to pending SQS to be retried
                 if (!foundMatchedTransactions) {
-                    processPending(containerEvent, metaData, tokens, sqsMessage);
+                    processPending(containerEvent);
                 }
+
+                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,true, tokens, null);
             } else {
                 log.debug("Ignoring Container Event Id: {}", containerEventId);
             }
@@ -158,29 +160,9 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 : null;
     }
 
-    protected void processPending(ContainerEvent containerEvent,
-                                  MetaData metaData,
-                                  Map<String, String> tokens,
-                                  Message sqsMessage) throws IOException {
+    protected void processPending(ContainerEvent containerEvent) {
         log.info("Sending Container Event Id: {} to pending table", containerEvent.getHashKey());
-        ContainerEventPending containerEventPending = containerEventPendingDao.save(containerEvent.getHashKey());
-
-        Map<String, String> projections = new HashMap<>(metaData.getProjections());
-        projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEventPending.getInboundContainerEventId());
-        projections.put(ProcessingConstants.PENDING_START_TIME, containerEventPending.getHashKey());
-        MetaData pendingMetaData = new MetaData.Builder(
-                randomGenerator.randomUUID(),
-                metaData.getParentWorkflowId(),
-                metaData.getRootWorkflowId(),
-                metaData.getBucket(),
-                metaData.getFileName(),
-                getMetadataComponentName(),
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(projections)
-                .build();
-
-        eventLogHandler.logEvent(pendingMetaData, sqsMessage.getBody(), COMPONENT,true, tokens, null);
+        containerEventPendingDao.save(containerEvent.getHashKey());
     }
 
 }
