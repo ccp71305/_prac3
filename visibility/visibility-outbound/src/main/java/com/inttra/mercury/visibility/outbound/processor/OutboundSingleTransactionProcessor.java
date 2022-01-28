@@ -29,27 +29,19 @@ import java.util.UUID;
 @Slf4j
 public class OutboundSingleTransactionProcessor implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibility-outbound";
-    public static final RandomGenerator randomGenerator = new RandomGenerator();
 
     private final OutboundProcessorConfig config;
     private final SqsMessageHandler sqsMessageHandler;
     private final GISOutboundGenerator gisOutboundGenerator;
-    private final EventLogHandler eventLogger;
-    private final ContainerEventDao containerEventDao;
 
     @Inject
     public OutboundSingleTransactionProcessor(SQSClient sqsClient,
                                               OutboundProcessorConfig config,
-                                              GISOutboundGenerator gisOutboundGenerator,
-                                              EventLogHandler eventLogger,
-                                              ContainerEventOutboundDao containerEventOutboundDao,
-                                              ContainerEventDao containerEventDao) {
+                                              GISOutboundGenerator gisOutboundGenerator) {
         this.config = config;
         SqsProcessConfig sqsProcessConfig = config.getMultiTransactionSqsProcessConfig();
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsProcessConfig.getSqsConfig(), sqsProcessConfig.getSqsThreadPoolConfig(), this::process);
         this.gisOutboundGenerator = gisOutboundGenerator;
-        this.eventLogger = eventLogger;
-        this.containerEventDao = containerEventDao;
     }
 
     @Override
