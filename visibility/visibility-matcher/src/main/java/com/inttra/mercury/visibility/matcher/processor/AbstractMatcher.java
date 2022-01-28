@@ -89,9 +89,7 @@ public abstract class AbstractMatcher {
                                    String eventLoggerContent) {
         integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions)
                 .forEach( (integrationProfileFormat, subscription) -> {
-                    MetaData outboundMetaData = null;
                     ContainerEventOutbound containerEventOutbound = null;
-                    Map<String, String> tokens = new HashMap<>(inboundTokens);
                     try {
                         containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
                         LocalDateTime beforeSave = LocalDateTime.now(Clock.systemUTC());
@@ -100,22 +98,17 @@ public abstract class AbstractMatcher {
                         if (delayInMills/1000.0 > 30.0) {
                             log.warn("Took {} seconds to save Container Event Outbound to DDB - {}", (delayInMills/1000.0), containerEventOutbound);
                         }
-                        tokens.putAll(ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound));
                         if (integrationProfileFormat.getTransactionsPerFile() > 1) {
-                            outboundMetaData = sendToOutboundTable(tokens, metaData, containerEventOutbound, integrationProfileFormat);
+                            sendToOutboundTable(containerEventOutbound, integrationProfileFormat);
                         } else {
-                            outboundMetaData = sendToOutboundSqs(tokens, metaData, containerEventOutbound);
+                            sendToOutboundSqs(containerEventOutbound);
                         }
-                        eventLogHandler.logEvent(outboundMetaData, eventLoggerContent, getMetadataComponentName(), true, tokens, null);
                     } catch (Exception e) {
                         String ceOutId = (containerEventOutbound != null)
-                                ? "CE Outbound -> " + containerEventOutbound.getHashKey() + "," + containerEventOutbound.getSortKey()
-                                : "Container Event Outbound not created";
-                        log.error("CE Inbound {} -> {} File to create outbound message", containerEvent.getHashKey(),ceOutId, e);
-                        if (outboundMetaData == null) {
-                            outboundMetaData = metaData;
-                        }
-                        eventLogHandler.logEvent(outboundMetaData, eventLoggerContent, getMetadataComponentName(), false, tokens, e);
+                                ? "CE Outbound: " + containerEventOutbound.getHashKey() + "," + containerEventOutbound.getSortKey()
+                                : "CE Outbound: not created";
+                        log.error("CE Inbound: {} -> {} -> failed", containerEvent.getHashKey(), ceOutId, e);
+                        eventLogHandler.logEvent(metaData, eventLoggerContent, getMetadataComponentName(), false, inboundTokens, e);
                     }
                 });
     }
@@ -153,37 +146,16 @@ public abstract class AbstractMatcher {
         }
     }
 
-    protected MetaData sendToOutboundSqs(Map<String, String> tokens,
-                                         MetaData metaData,
-                                         ContainerEventOutbound containerEventOutbound) {
+    protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound) {
         log.info("CE Inbound {} -> CE Outbound -> {},{} sent to SQS {}",
                 containerEventOutbound.getInboundContainerEventId(),
                 containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),
                 outboundSQS.getUrl());
-        Map<String, String> projections = new HashMap<>(metaData.getProjections());
-        projections.put(ProcessingConstants.CE_OUT_IPF, containerEventOutbound.getHashKey());
-        projections.put(ProcessingConstants.CE_OUT_SORT, containerEventOutbound.getSortKey());
-        MetaData sqsMetaData =   new MetaData.Builder(
-                metaData.getWorkflowId(),
-                metaData.getParentWorkflowId(),
-                metaData.getRootWorkflowId(),
-                metaData.getBucket(),
-                metaData.getFileName(),
-                getMetadataComponentName(),
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(projections)
-                .build();
-
-        this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(sqsMetaData));
-        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, outboundSQS.getUrl());
-        return sqsMetaData;
+        this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(containerEventOutbound));
     }
 
-    protected MetaData sendToOutboundTable(Map<String, String> tokens,
-                                           MetaData metaData,
-                                           ContainerEventOutbound containerEventOutbound,
+    protected void sendToOutboundTable(ContainerEventOutbound containerEventOutbound,
                                            IntegrationProfileFormat integrationProfileFormat) {
         boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
         log.info("CE Inbound {} -> CE Outbound Table -> {},{}, with increment status: {}",
@@ -191,18 +163,6 @@ public abstract class AbstractMatcher {
                 containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),
                 incrementResult);
-        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, "containerEventOutboundDynamoDB");
-        return new MetaData.Builder(
-                metaData.getWorkflowId(),
-                metaData.getParentWorkflowId(),
-                metaData.getRootWorkflowId(),
-                metaData.getBucket(),
-                metaData.getFileName(),
-                getMetadataComponentName(),
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(new HashMap<>(metaData.getProjections()))
-                .build();
     }
 
     protected MetaData createMetaData(ContainerEvent containerEvent, boolean exitStatus) {
