@@ -140,6 +140,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
         // Get distinct set of workflowIds
         Set<String> inboundWorkflows = getWorkflowIds(searchResult);
+        log.debug("Searchable Workflow Ids: {}", inboundWorkflows);
         if (inboundWorkflows.isEmpty()) {
             return new GetWorkflowsResult();
         }

@@ -111,10 +111,11 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 				sourceMetaData.getRootWorkflowId(),
 				null,
 				null,
-				sourceMetaData.getComponent(),
-				sourceMetaData.getTimestamp())
-				.setExitStatus(sourceMetaData.getExitStatus())
+				null,
+				null)
+				.setExitStatus(null)
 				.setProjections(projections)
+				.setMessageId(null)
 				.build();
 	}
 
