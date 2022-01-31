@@ -44,7 +44,7 @@ public class ReportOutput {
                 return "ZIP";
             }
             else {
-                return FilenameUtils.getExtension(reportFileList.get(0).getName());
+                return reportFileList.get(0).getFileExtension();
             }
         }
         return null;

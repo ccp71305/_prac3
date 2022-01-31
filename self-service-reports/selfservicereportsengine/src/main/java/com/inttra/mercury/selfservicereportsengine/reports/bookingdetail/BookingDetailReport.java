@@ -73,7 +73,8 @@ public class BookingDetailReport extends Report {
             ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()), bookingTemplateFileStream);
             ReportFile reportFile = ReportFile.builder()
                     .dataStream(inputStream)
-                    .name("BookingDetailsReport.xlsx")
+                    .name("BookingDetailsReport")
+                    .fileExtension("xlsx")
                     .build();
             this.getReportOutput().addReportFile(reportFile);
         }
