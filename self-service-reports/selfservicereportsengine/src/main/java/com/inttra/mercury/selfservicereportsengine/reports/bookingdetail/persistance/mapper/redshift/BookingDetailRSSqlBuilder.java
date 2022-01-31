@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.redshift;
+package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift;
 
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRange;
@@ -7,14 +7,11 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
-import io.dropwizard.util.Strings;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
-import java.io.IOException;
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 

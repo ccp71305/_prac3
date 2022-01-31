@@ -1,17 +1,14 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance;
+package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.model.BookingDetail;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailMapper;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Slf4j

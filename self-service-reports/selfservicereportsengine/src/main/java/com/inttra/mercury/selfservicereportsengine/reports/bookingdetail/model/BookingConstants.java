@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.model;
+package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model;
 
 public class BookingConstants {
 

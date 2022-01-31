@@ -7,7 +7,7 @@ import com.inttra.mercury.listener.Listener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.BookingDetailReport;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import io.dropwizard.setup.Environment;
 import io.dropwizard.util.Duration;

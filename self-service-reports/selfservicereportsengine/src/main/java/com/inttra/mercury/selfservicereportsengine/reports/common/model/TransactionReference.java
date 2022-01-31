@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.common.model;
+package com.inttra.mercury.selfservicereportsengine.reports.common.model;
 
 import io.dropwizard.util.Strings;
 import lombok.AllArgsConstructor;

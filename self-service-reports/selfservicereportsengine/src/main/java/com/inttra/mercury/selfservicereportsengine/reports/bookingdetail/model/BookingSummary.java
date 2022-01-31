@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.model;
+package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.Column;

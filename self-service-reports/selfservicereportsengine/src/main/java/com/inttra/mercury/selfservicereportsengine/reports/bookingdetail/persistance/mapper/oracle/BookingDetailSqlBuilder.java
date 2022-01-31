@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.oracle;
+package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.OracleSqlUtils;

@@ -1,8 +1,8 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.redshift;
+package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift;
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.model.BookingDetail;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;

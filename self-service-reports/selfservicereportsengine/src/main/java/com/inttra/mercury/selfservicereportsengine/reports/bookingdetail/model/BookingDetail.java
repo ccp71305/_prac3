@@ -1,7 +1,6 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.model;
+package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.google.common.base.Strings;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

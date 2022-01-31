@@ -1,8 +1,8 @@
-package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.oracle;
+package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle;
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
-import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.model.BookingDetail;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
 import org.apache.ibatis.annotations.*;
 import org.apache.ibatis.type.JdbcType;
 
