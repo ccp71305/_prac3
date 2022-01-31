@@ -58,9 +58,6 @@ public class BookingDetailReport extends Report {
     protected void preExecute() {
         loadLocationCodes();
         bookingTemplateFileStream = ResourceHelper.getResource(TEMPLATE_LOCATION);
-        System.out.println(bookingTemplateFileStream);
-
-
     }
 
     @Override

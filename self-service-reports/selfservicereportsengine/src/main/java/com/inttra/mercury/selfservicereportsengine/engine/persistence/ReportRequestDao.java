@@ -50,4 +50,15 @@ public class ReportRequestDao {
         reportMapper.insertReportResult(requestId, outputType, outputSize, output);
     }
 
+    public boolean isRequestPresent(long requestId) {
+        return reportMapper.getRequestCount(requestId) > 0;
+    }
+
+    public int getReprocessCount(long requestId) {
+        return reportMapper.getReprocessCount(requestId);
+    }
+
+    public void reprocessRequest(long requestId) {
+        reportMapper.updateRequestToSubmitted(requestId);
+    }
 }

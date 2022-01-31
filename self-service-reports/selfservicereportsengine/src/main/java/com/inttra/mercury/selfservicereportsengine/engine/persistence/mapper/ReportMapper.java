@@ -23,6 +23,17 @@ public interface ReportMapper {
     List<ReportRequest> getReportRequests(@Param("batchSize") int batchSize);
 
 
+    @Select("SELECT COUNT(1) request_count FROM INTTRA.RPT_REQUESTS WHERE RPT_REQUESTS_ID = #{requestId}")
+    int getRequestCount(@Param("requestId") long requestId);
+
+    @Select("SELECT DECODE(REPROCESS, NULL, 0, REPROCESS) REPROCESS_COUNT FROM INTTRA.RPT_REQUESTS WHERE RPT_REQUESTS_ID = #{requestId}")
+    int getReprocessCount(@Param("requestId") long requestId);
+
+    @Update("UPDATE INTTRA.RPT_REQUESTS SET REPORT_STATUS  = 'SUBMITTED' , REPROCESS = DECODE(REPROCESS, NULL, 0, REPROCESS) + 1 " +
+            " WHERE RPT_REQUESTS_ID = #{requestId}")
+    void updateRequestToSubmitted(@Param("requestId") long requestId);
+
+
     @Select({
             "<script>",
             " SELECT  req.RPT_REQUESTS_ID, rep.REPORT_NAME, rep.REPORT_SHORT_NAME " ,

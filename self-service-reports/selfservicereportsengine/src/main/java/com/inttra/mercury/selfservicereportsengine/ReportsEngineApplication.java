@@ -7,6 +7,7 @@ import com.inttra.mercury.listener.Listener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
+import com.inttra.mercury.selfservicereportsengine.engine.resources.SelfServiceEngineAdminResource;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
@@ -23,14 +24,16 @@ public class ReportsEngineApplication {
 
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class, GeographyMapper.class);
         List<Class<?>> inttraDBTransactionalServiceClasses = Arrays.asList(ReportService.class);
-
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailMapper.class);
-
         List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class);
+
+
+        List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
 
 
         InttraServer<SelfServiceReportConfig> server = InttraServer.<SelfServiceReportConfig>builder()
                 .configurationClass(SelfServiceReportConfig.class)
+                .resources(selfServiceReportResources)
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-inttradb")
                         .jdbcHelper(JdbcHelper.Oracle_Service)
