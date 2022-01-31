@@ -322,6 +322,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                     .forEach(searchResultAsMap -> {
                         getContainerEventWorkflowsFromSearchResults(searchResultAsMap, workflowMap);
                     });
+            workflowMap.values().forEach(this::mapContainerEventDetailsToTransaction);
             workflowsResult.setTotal(workflowMap.size());
             workflowsResult.setWorkflows(new ArrayList(workflowMap.values()));
         }
@@ -347,6 +348,36 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         }
         if (value != null) {
             destination.put(key.name(), value);
+        }
+    }
+
+    private void mapContainerEventDetailsToTransaction(Map<String, String> transactionFlowDetails) {
+        String containerEventId = transactionFlowDetails.get(ES_FIELDS.containerEventId.name());
+        Map<String, Object> containerEvent = containerEventService.getContainerEventAsMap(containerEventId).orElse(Collections.emptyMap());
+        if (!containerEvent.isEmpty()) {
+            Map<String, Object> enrichmentProperties = (Map<String, Object>) containerEvent.getOrDefault("enrichedProperties", Collections.emptyMap());
+
+            List<String> matchedSi = getValueFromMapOfObjects(enrichmentProperties, "matchedShippingInstructions", Collections.emptyList());
+            concatListAndPutIntoTransaction(transactionFlowDetails, CONTAINER_EVENT_FIELDS.matchedSI.name(), matchedSi);
+
+            List<String> matchedBl = getValueFromMapOfObjects(enrichmentProperties, "matchedBillOfLadings", Collections.emptyList());
+            concatListAndPutIntoTransaction(transactionFlowDetails, CONTAINER_EVENT_FIELDS.matchedBL.name(), matchedBl);
+
+            List<Map<String, Object>> matchedBookings = getValueFromMapOfObjects(enrichmentProperties, "matchedBookings", Collections.emptyList());
+            List<String> matchedBk = matchedBookings
+                    .stream()
+                    .map(mapObj -> (String) mapObj.get("bookingNumber"))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+            concatListAndPutIntoTransaction(transactionFlowDetails, CONTAINER_EVENT_FIELDS.matchedBK.name(), matchedBk);
+
+            List<Map<String, Object>> requestedRecipients = getValueFromMapOfObjects(enrichmentProperties, "requestedRecipients", Collections.emptyList());
+            List<String> requestedRecipientIds = requestedRecipients
+                    .stream()
+                    .map(mapObj -> (String) mapObj.get("inttraCompanyId"))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+            concatListAndPutIntoTransaction(transactionFlowDetails, CONTAINER_EVENT_FIELDS.recipients.name(), requestedRecipientIds);
         }
     }
 
