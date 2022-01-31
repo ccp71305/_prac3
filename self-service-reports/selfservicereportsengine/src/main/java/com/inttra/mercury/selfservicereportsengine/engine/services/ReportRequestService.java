@@ -44,6 +44,10 @@ public class ReportRequestService {
         reportRequestDao.updateRequestStatusToEndProcessing(requestId);
     }
 
+    public void updateStatusToErrored(long requestId) {
+        reportRequestDao.updateRequestStatusTErrored(requestId);
+    }
+
     public void persistReportResults(long requestId, String outputType, byte[] output) {
         if(Strings.isNullOrEmpty(outputType) || output == null || output.length == 0) {
             throw new IllegalArgumentException("Invalid arguments while persisting report results");

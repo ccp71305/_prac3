@@ -42,6 +42,10 @@ public class ReportRequestDao {
         reportMapper.updateRequestToEndProcessing(requestId);
     }
 
+    public void updateRequestStatusTErrored(long requestId) {
+        reportMapper.updateRequestToErrored(requestId);
+    }
+
     public void persistResults(long requestId, String outputType, long outputSize, byte[] output) {
         reportMapper.insertReportResult(requestId, outputType, outputSize, output);
     }

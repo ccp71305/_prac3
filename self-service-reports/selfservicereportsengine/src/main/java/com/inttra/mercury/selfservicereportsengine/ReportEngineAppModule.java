@@ -1,10 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.MapBinder;
-import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.listener.Listener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
@@ -19,8 +16,6 @@ import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
-
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.TEMPLATE_S3_BUCKET;
 
 public class ReportEngineAppModule extends AbstractModule {
 
@@ -52,9 +47,5 @@ public class ReportEngineAppModule extends AbstractModule {
 
         MapBinder<String, Report> reportMapBinder = MapBinder.newMapBinder(binder(), String.class, Report.class);
         reportMapBinder.addBinding(Constants.REPORT_BK_DETAIL).to(BookingDetailReport.class);
-
-        AmazonS3 s3 = AmazonS3ClientBuilder.defaultClient();
-        bind(AmazonS3.class).toInstance(s3);
-        bind(String.class).annotatedWith(Names.named(TEMPLATE_S3_BUCKET)).toInstance(config.getTemplateBucketName());
     }
 }

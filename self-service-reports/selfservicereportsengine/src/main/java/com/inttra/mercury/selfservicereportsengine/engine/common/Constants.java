@@ -23,8 +23,6 @@ public class Constants {
     public static final String SINGLE_VALUE_CLAUSE_FORMAT = "%s = %s";
     public static final String MULTI_VALUE_CLAUSE_FORMAT = "%s IN (%S)";
 
-    public static final String TEMPLATE_S3_BUCKET = "TEMPLATE_S3_BUCKET";
-
     public static final SimpleDateFormat DEFAULT_DATE_FORMATTER = new SimpleDateFormat(DEFAULT_PARAM_DATETIME_FORMAT);
 
     public static final String PARAM_VALUE_OCEAN_START_DATE = "<OCEAN_START_DATE>";

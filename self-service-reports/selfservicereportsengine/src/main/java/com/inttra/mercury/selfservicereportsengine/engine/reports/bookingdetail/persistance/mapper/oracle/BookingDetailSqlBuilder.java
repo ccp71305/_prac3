@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Deprecated
 public class BookingDetailSqlBuilder {
 
     private static final String PARTNER_FILTER_CLAUSE_FORMAT = "EXISTS (SELECT 1 FROM IWH_CLOUD.BOOKING_PARTIES BP " +

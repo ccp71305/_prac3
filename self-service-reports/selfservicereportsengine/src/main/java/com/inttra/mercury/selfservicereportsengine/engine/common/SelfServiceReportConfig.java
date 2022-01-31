@@ -33,10 +33,4 @@ public class SelfServiceReportConfig extends ApplicationConfiguration {
     @Getter
     @Setter
     private ProcessorConfiguration processorConfiguration;
-
-    @Valid
-    @NotNull
-    @Getter
-    @Setter
-    private String templateBucketName;
 }

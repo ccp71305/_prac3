@@ -41,17 +41,14 @@ public abstract class Report {
     @Getter
     private ReportRequest reportRequest;
 
-    private S3Service s3Service;
-
     @Getter
     private Date startDateTime;
 
     @Getter
     private Date endDateTime;
 
-    public Report(ReportRequestService reportRequestService, S3Service s3Service) {
+    public Report(ReportRequestService reportRequestService) {
         this.reportRequestService = reportRequestService;
-        this.s3Service = s3Service;
     }
 
     protected abstract Report getNewInstance();
@@ -103,6 +100,12 @@ public abstract class Report {
 
         }
         catch (Exception ex) {
+            try {
+                this.reportRequestService.updateStatusToErrored(this.requestId);
+            }
+            catch (Exception ex2) {
+                log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, "Error while updating the status(ERRORED)"), ex2);
+            }
             this.endDateTime = new Date();
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
         }
@@ -122,9 +125,4 @@ public abstract class Report {
         }
         this.reportRequestService.persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
     }
-
-    protected InputStream getTemplate(String bucketName, String fileKey) {
-        return s3Service.getFile(bucketName, fileKey);
-    }
-
 }

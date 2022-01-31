@@ -5,11 +5,13 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.DateRange;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRangeName;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
 import io.dropwizard.util.Strings;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
+import java.io.IOException;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,74 +54,17 @@ public class BookingDetailRSSqlBuilder {
     private static final String POD_LOCATION_FILTER_CLAUSE = " exists (select 1 from pod where pod.original_booking_id = bcr.original_booking_id and pod.rownumber = 1 and pod_location in (%s))";
 
 
-    private static final String BOOKING_DETAIL_SQL = "with bcr as \n" +
-            "(\n" +
-            "   SELECT * FROM udl.v_udl_booking_current where last_source_version_id IN \n" +
-            "($REVISION_ID_LIST)" +
-            "), b_reference as \n" +
-            "(\n" +
-            "   Select bv.original_booking_id,  br.reference_type_desc, br.reference_number from udl.v_udl_booking_reference br inner join udl.v_udl_booking bv \n" +
-            "   on br.udl_booking_id = bv.udl_booking_id\n" +
-            "), b_transport as \n" +
-            "(\n" +
-            "   Select bv.original_booking_id, bt.stage_sequence, (bt.start_city_name || ' (' || bt.start_city_unlocode || ')') start_location, \n" +
-            "   bt.start_etd_date, (bt.end_city_name || ' (' || bt.end_city_unlocode || ')') end_location, bt.end_eta_date\n" +
-            "   from udl.v_udl_booking_transportation bt inner join udl.v_udl_booking bv \n" +
-            "   on bt.udl_booking_id = bv.udl_booking_id\n" +
-            "   where bt.transport_stage_type_desc = 'Main Carriage'\n" +
-            "), b_container_group as \n" +
-            "(\n" +
-            "   select bv.original_booking_id, bv.udl_booking_id, bcg.container_profile_code,  bcg.equivalent_to_code, bcg.container_number, bcg.container_count from udl.v_udl_booking_container_group bcg\n" +
-            "   inner join udl.v_udl_booking bv \n" +
-            "   on bcg.udl_booking_id = bv.udl_booking_id\n" +
-            "), b_parties as \n" +
-            "(\n" +
-            "   select bv.original_booking_id, bv.udl_booking_id, bp.company_id, bp.company_name, bp.company_type_desc from udl.v_udl_booking_party bp inner join udl.v_udl_booking bv \n" +
-            "   on bp.udl_booking_id = bv.udl_booking_id\n" +
-            ")\n" +
-            "Select \n" +
-            "bcr.original_booking_id,\n" +
-            "bcr.last_source_version_id,\n" +
-            "bcr.last_status,\n" +
-            "bv.carrier_company_name,\n" +
-            "bv.carrier_company_id,\n" +
-            "bcr.carrier_reference,\n" +
-            "bv.move_type_desc,\n" +
-            "(bv.plor_city_name || ' (' || bv.plor_city_un_code || ')') plor_location,\n" +
-            "bv.plor_etd,\n" +
-            "(SELECT TOP 1 start_location from b_transport where original_booking_id = bcr.original_booking_id order by stage_sequence ) pol_location,\n" +
-            "(SELECT TOP 1 start_etd_date from b_transport where original_booking_id = bcr.original_booking_id order by stage_sequence ) pol_etd,\n" +
-            "(SELECT TOP 1 end_location from b_transport where original_booking_id = bcr.original_booking_id order by stage_sequence desc) pod_location,\n" +
-            "(SELECT TOP 1 end_eta_date from b_transport where original_booking_id = bcr.original_booking_id order by stage_sequence desc) pod_etd,\n" +
-            "(bv.plod_city_name || ' (' || bv.plod_city_un_code || ')') plod_location,\n" +
-            "bv.plod_eta,\n" +
-            "bcg.container_profile_code, \n" +
-            "bcg.equivalent_to_code,\n" +
-            "bcg.container_number,\n" +
-            "(select sum(container_count) from b_container_group where udl_booking_id = bv.udl_booking_id) total_container_count,\n" +
-            "(select LISTAGG(distinct bref.reference_type_desc || '$' || bref.reference_number, '|') \n" +
-            "from b_reference bref where bref.original_booking_id = bcr.original_booking_id) bk_references,\n" +
-            "(select LISTAGG(distinct bp.company_type_desc || '$' || bp.company_id || '$' || bp.company_name, '|') \n" +
-            "from b_parties bp where bp.original_booking_id = bcr.original_booking_id) bk_parties,\n" +
-            "(select top 1 bli.cargo_description from udl.v_udl_booking_line_item bli where bli.udl_booking_id = bv.udl_booking_id) cargo_description,\n" +
-            "case bv.reefer_ind when 1 then 'Y' else 'N' end reefer_ind,\n" +
-            "case bv.hazmat_ind when 1 then 'Y' else 'N' end hazmat_ind,\n" +
-            "bv.customer_shipment_id,\n" +
-            "bv.version_date,\n" +
-            "bv.inttra_reference,\n" +
-            "bv.booking_type,\n" +
-            "bcr.first_revision_date,\n" +
-            "(select top 1 bvc.version_date from udl.v_udl_booking bvc where bvc.udl_booking_id = bcr.first_confirmed_revision_id) first_confirmed_revision_date,\n" +
-            "bcr.last_confirmed_date,\n " +
-            "(select top 1 bc.comments from udl.v_udl_booking_comment bc where bc.udl_bk_comment_id = bv.udl_booking_id and bc.comment_type_desc = 'Carrier Comments') carrier_comments\n" +
-            "from bcr\n" +
-            "INNER JOIN udl.v_udl_booking bv on bcr.last_source_version_id = bv.source_version_id\n" +
-            "left OUTER JOIN b_container_group bcg on bv.udl_booking_id = bcg.udl_booking_id";
+    private static final String BOOKING_DETAIL_SQL = "templates/sql/bk_detail/getbookingdetails.sql";
 
 
     public String buildQueryToGetBookingDetails(@Param("revisionIdList") List<BigInteger> revisionIdList) {
-        return BOOKING_DETAIL_SQL.replace("$REVISION_ID_LIST",
-                String.join(", ", revisionIdList.stream().map(BigInteger::toString).collect(Collectors.toList())));
+        try {
+            String bookingdetailSql = ResourceHelper.getResourceAsString(BOOKING_DETAIL_SQL);
+            return bookingdetailSql.replace("$REVISION_ID_LIST",
+                    String.join(", ", revisionIdList.stream().map(BigInteger::toString).collect(Collectors.toList())));
+        }catch (Exception ex) {
+            throw new RuntimeException("Booking Detail Sql not found in location: " + BOOKING_DETAIL_SQL, ex);
+        }
     }
 
 

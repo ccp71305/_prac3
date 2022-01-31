@@ -78,6 +78,9 @@ public interface ReportMapper {
     @Update("UPDATE INTTRA.RPT_REQUESTS SET REPORT_STATUS = 'END_PROCESSING', END_PROCESSING_DATETIME = SYSDATE WHERE RPT_REQUESTS_ID = #{requestId} ")
     void updateRequestToEndProcessing(@Param("requestId") long requestId);
 
+    @Update("UPDATE INTTRA.RPT_REQUESTS SET REPORT_STATUS = 'ERRORED' WHERE RPT_REQUESTS_ID = #{requestId} ")
+    void updateRequestToErrored(@Param("requestId") long requestId);
+
     @Insert("INSERT INTO INTTRA.RPT_RESULTS (RPT_RESULTS_ID, RPT_REQUESTS_ID, OUTPUT_TYPE, OUTPUT_SIZE, OUTPUT_ID, REPORT_OUTPUT, REPORT_VERSION) VALUES " +
             " ( INTTRA.RPT_RESULTS_SEQ.nextval, #{requestId, jdbcType=NUMERIC}, #{outputType, jdbcType=VARCHAR}, " +
             " #{outputSize, jdbcType=NUMERIC}, 0, #{output, jdbcType=BLOB}, 3)")

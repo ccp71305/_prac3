@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Slf4j
+@Deprecated
 public class BookingDetailLegacySqlBuilder {
 
     private static final String PARTNER_WHERE_CLAUSE_FORMAT = " %s IN " +

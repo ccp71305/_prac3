@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.*;
 import org.apache.ibatis.type.JdbcType;
 
 import java.util.List;
-
+@Deprecated
 public interface BookingDetailMapper {
 
     @SelectProvider(type = BookingDetailLegacySqlBuilder.class, method = "buildBookingDetailQuery")

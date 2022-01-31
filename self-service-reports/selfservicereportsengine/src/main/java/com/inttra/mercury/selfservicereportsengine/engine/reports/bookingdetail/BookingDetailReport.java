@@ -3,7 +3,6 @@ package com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
-import com.google.inject.name.Named;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
@@ -17,19 +16,18 @@ import com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.
 import com.inttra.mercury.selfservicereportsengine.engine.reports.common.model.TransactionReference;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
-import com.inttra.mercury.selfservicereportsengine.engine.utils.S3Service;
+import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.InputStream;
 import java.math.BigInteger;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
-
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.TEMPLATE_S3_BUCKET;
 
 @Slf4j
 public class BookingDetailReport extends Report {
@@ -39,34 +37,30 @@ public class BookingDetailReport extends Report {
     List<BookingDetail> bookingDetails = new ArrayList<>();
     List<BookingSummary> bookingSummaries = new ArrayList<>();
 
-    private final String TEMPLATE_LOCATION = "templates/BK_DETAIL/";
-    private final String TEMPLATE_FILE_NAME = "Booking_Detail_Report.xlsx";
+    private final String TEMPLATE_LOCATION = "templates/excel/bk_detail/bookingdetailreport.xlsx";
     private InputStream bookingTemplateFileStream;
-    private String templateBucket;
     private ReportRequestService reportRequestService;
-    private S3Service s3Service;
 
     @Inject
     public BookingDetailReport(ReportRequestService reportRequestService,
-                               BookingDetailDao bookingDetailDao,
-                               @Named(TEMPLATE_S3_BUCKET) String templatesBucket,
-                               S3Service s3Service) {
-        super(reportRequestService, s3Service);
+                               BookingDetailDao bookingDetailDao) {
+        super(reportRequestService);
         this.reportRequestService = reportRequestService;
         this.bookingDetailDao = bookingDetailDao;
-        this.templateBucket = templatesBucket;
-        this.s3Service = s3Service;
     }
 
     @Override
     protected Report getNewInstance() {
-        return new BookingDetailReport(reportRequestService, bookingDetailDao, templateBucket, s3Service);
+        return new BookingDetailReport(reportRequestService, bookingDetailDao);
     }
 
     @Override
     protected void preExecute() {
         loadLocationCodes();
-        bookingTemplateFileStream = getTemplate(templateBucket, TEMPLATE_LOCATION + TEMPLATE_FILE_NAME);
+        bookingTemplateFileStream = ResourceHelper.getResource(TEMPLATE_LOCATION);
+        System.out.println(bookingTemplateFileStream);
+
+
     }
 
     @Override
@@ -82,14 +76,9 @@ public class BookingDetailReport extends Report {
             ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()), bookingTemplateFileStream);
             ReportFile reportFile = ReportFile.builder()
                     .dataStream(inputStream)
-                    .name("Booking_Detail_Report.xlsx")
+                    .name("BookingDetailsReport.xlsx")
                     .build();
             this.getReportOutput().addReportFile(reportFile);
-
-            /*
-            File file = new File("sample.xlsx");
-            Files.copy(inputStream, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-             */
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);

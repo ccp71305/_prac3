@@ -66,9 +66,9 @@ inttraDatabase:
   # the name of the JDBC driver, oracle DB
   driverClass: oracle.jdbc.driver.OracleDriver
   # the username
-  user: ${awsps:/inttra/int/mercuryservices/auth/inttradb/user}
+  user: ${awsps:/inttra/int/mercuryservices/ssr/inttradb/user}
   # the password
-  password: ${awsps:/inttra/int/mercuryservices/auth/inttradb/password}
+  password: ${awsps:/inttra/int/mercuryservices/ssr/inttradb/password}
   # the JDBC URL;
   url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   # Connection pool Settings
@@ -83,9 +83,9 @@ iwhDatabase:
   # the name of the JDBC driver, oracle DB
   driverClass: oracle.jdbc.driver.OracleDriver
   # the username
-  user: iwh
+  user: ${awsps:/inttra/int/mercuryservices/ssr/inttraiwhdb/user}
   # the password
-  password: iwh
+  password: ${awsps:/inttra/int/mercuryservices/ssr/inttraiwhdb/password}
   # the JDBC URL;
   url: jdbc:oracle:thin:@10.1.37.61:1521/intrpt.nj.inttra.com
   # Connection pool Settings
@@ -101,9 +101,9 @@ redshiftDatabase:
   # the name of the JDBC driver, oracle DB
   driverClass: com.amazon.redshift.jdbc42.Driver
   # the username
-  user: reportro
+  user: ${awsps:/inttra/int/mercuryservices/ssr/inttrarsdb/user}
   # the password
-  password: XmmLSBr52T7nnj
+  password: ${awsps:/inttra/int/mercuryservices/ssr/inttrars/password}
   # the JDBC URL;
   url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
   # Connection pool Settings
@@ -123,5 +123,3 @@ processorConfiguration:
   numberOfThreadsMin: 10
   # Maximum number of threads
   numberOfThreadsMax: 15
-
-templateBucketName: inttra-int-ssreports
