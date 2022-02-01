@@ -110,9 +110,9 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
             }
         } catch (Exception e) {
             if (outboundThreshold != null) {
-                log.error("Failed to process outbound for IPF: {}", outboundThreshold.getIntegrationProfileFormatId(), e);
+                log.error("Failed to process SQS message {}, Outbound IPF: {}", sqsMessage, outboundThreshold.getIntegrationProfileFormatId(), e);
             } else {
-                log.error("Failed to Process SQS message {}", sqsMessage, e);
+                log.error("Failed to process SQS message {}", sqsMessage, e);
             }
             throw new ProcessingException(e);
         } finally {
