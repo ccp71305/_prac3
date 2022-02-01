@@ -69,7 +69,6 @@ public abstract class Report {
 
             this.requestParameters = this.reportRequestService.getRequestParameters(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
-            System.out.println(JsonSupport.toJson(this.requestParameters));
 
             // build display params
             if(this.requestParameters.getRequestParameterList() != null) {

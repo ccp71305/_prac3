@@ -17,6 +17,7 @@ import com.inttra.mercury.selfservicereportsengine.reports.common.model.Transact
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.ByteArrayInputStream;
