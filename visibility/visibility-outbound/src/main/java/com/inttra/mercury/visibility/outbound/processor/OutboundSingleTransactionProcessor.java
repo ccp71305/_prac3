@@ -39,7 +39,7 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
                                               OutboundProcessorConfig config,
                                               GISOutboundGenerator gisOutboundGenerator) {
         this.config = config;
-        SqsProcessConfig sqsProcessConfig = config.getMultiTransactionSqsProcessConfig();
+        SqsProcessConfig sqsProcessConfig = config.getSingleTransactionSqsProcessConfig();
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsProcessConfig.getSqsConfig(), sqsProcessConfig.getSqsThreadPoolConfig(), this::process);
         this.gisOutboundGenerator = gisOutboundGenerator;
     }
