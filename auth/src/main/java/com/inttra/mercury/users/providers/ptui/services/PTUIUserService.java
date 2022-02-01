@@ -155,6 +155,7 @@ public class PTUIUserService {
                 .legacyAdmin(ptuiUserDetails.isAdmin())
                 .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
                 .idpProvider(INTTRA_IDPPROVIDER)
+                .globalId(ptuiUserDetails.getGlobalId())
                 .build();
         return prepareUser(inttraUser);
     }
@@ -175,6 +176,7 @@ public class PTUIUserService {
                 .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
                 .migrated(ptuiUserDetails.getMigrated())
                 .idpProvider(INTTRA_IDPPROVIDER)
+                .globalId(ptuiUserDetails.getGlobalId())
                 .build();
         return prepareUser(inttraUser);
     }
