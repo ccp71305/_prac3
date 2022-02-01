@@ -125,25 +125,19 @@ public abstract class AbstractMatcher {
     }
 
     protected GISOutboundDetails createGisOutboundDetails(IntegrationProfileFormat integrationProfileFormat) {
-        try {
-            String receiverEDIId = integrationProfileFormat.getReceiverEdiId();
-            Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
-            if (format == null) {
-                log.warn("Could not find format {}", integrationProfileFormat.getFormatId());
-                return null;
-            }
-
-            //NOTE: Inbound format set the same as outbound format which may not work for GIS
-            //If output file is not correct, then retrieve inbound format from file
-            return GISOutboundDetails.builder()
-                    .receiverEDIId(receiverEDIId)
-                    .outboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
-                    .inboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
-                    .build();
-        } catch (Exception e) {
-            log.warn("Failed to create GIS Details from Integration Profile Format Id: {}, due to {}", integrationProfileFormat.getIntegrationProfileFormatId(), e.getMessage());
-            return null;
+        Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
+        if (format == null) {
+            throw new IllegalArgumentException(String.format("Could not retrieve format from service for IntegrationProfileFormat: %s", Json.toJsonString(integrationProfileFormat)));
         }
+
+        String receiverEDIId = integrationProfileFormat.getReceiverEdiId();
+        //NOTE: Inbound format set the same as outbound format which may not work for GIS
+        //If output file is not correct, then retrieve inbound format from file
+        return GISOutboundDetails.builder()
+                .receiverEDIId(receiverEDIId)
+                .outboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
+                .inboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
+                .build();
     }
 
     protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound) {

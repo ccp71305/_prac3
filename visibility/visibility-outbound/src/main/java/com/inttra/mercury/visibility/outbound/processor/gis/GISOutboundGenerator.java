@@ -159,6 +159,9 @@ public class GISOutboundGenerator {
     }
 
     private String createS3FileName(GISOutboundDetails gisOutboundDetails) {
+        if (gisOutboundDetails == null) {
+            throw new IllegalArgumentException("Missing GIS Outbound Details");
+        }
         UUID uuid = UUID.randomUUID();
         return s3KeyPrefix +
                 gisOutboundDetails.getReceiverEDIId() + "_" +
