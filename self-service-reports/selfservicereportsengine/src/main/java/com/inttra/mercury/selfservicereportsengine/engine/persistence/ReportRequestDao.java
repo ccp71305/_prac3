@@ -42,8 +42,23 @@ public class ReportRequestDao {
         reportMapper.updateRequestToEndProcessing(requestId);
     }
 
+    public void updateRequestStatusToErrored(long requestId) {
+        reportMapper.updateRequestToErrored(requestId);
+    }
+
     public void persistResults(long requestId, String outputType, long outputSize, byte[] output) {
         reportMapper.insertReportResult(requestId, outputType, outputSize, output);
     }
 
+    public boolean isRequestPresent(long requestId) {
+        return reportMapper.getRequestCount(requestId) > 0;
+    }
+
+    public int getReprocessCount(long requestId) {
+        return reportMapper.getReprocessCount(requestId);
+    }
+
+    public void reprocessRequest(long requestId) {
+        reportMapper.updateRequestToSubmitted(requestId);
+    }
 }

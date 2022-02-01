@@ -8,6 +8,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.persistence.ReportRequ
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.BadRequestException;
 import java.util.List;
 
 @Slf4j
@@ -44,11 +45,27 @@ public class ReportRequestService {
         reportRequestDao.updateRequestStatusToEndProcessing(requestId);
     }
 
+    public void updateStatusToErrored(long requestId) {
+        reportRequestDao.updateRequestStatusToErrored(requestId);
+    }
+
     public void persistReportResults(long requestId, String outputType, byte[] output) {
         if(Strings.isNullOrEmpty(outputType) || output == null || output.length == 0) {
             throw new IllegalArgumentException("Invalid arguments while persisting report results");
         }
         reportRequestDao.persistResults(requestId, outputType, output.length, output);
+    }
+
+    public boolean reprocessRequest(long requestId) {
+        if(!reportRequestDao.isRequestPresent(requestId)) {
+            throw new BadRequestException("No request found for requestId: " + requestId);
+        }else if (reportRequestDao.getReprocessCount(requestId) >= 9) { // max reprocessing count
+            throw new BadRequestException("Max reprocessing attempt exceeded for request : " + requestId);
+        }
+        else {
+            reportRequestDao.reprocessRequest(requestId);
+            return true;
+        }
     }
 
 }

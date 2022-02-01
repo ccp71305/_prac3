@@ -7,6 +7,10 @@ import com.inttra.mercury.listener.Listener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
+import com.inttra.mercury.selfservicereportsengine.engine.resources.SelfServiceEngineAdminResource;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailMapper;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportService;
 import io.dropwizard.setup.Environment;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
@@ -18,11 +22,18 @@ public class ReportsEngineApplication {
 
     public static void main(String[] args) throws Exception {
 
-        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class);
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class, GeographyMapper.class);
         List<Class<?>> inttraDBTransactionalServiceClasses = Arrays.asList(ReportService.class);
+        List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailMapper.class);
+        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class);
+
+
+        List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
+
 
         InttraServer<SelfServiceReportConfig> server = InttraServer.<SelfServiceReportConfig>builder()
                 .configurationClass(SelfServiceReportConfig.class)
+                .resources(selfServiceReportResources)
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-inttradb")
                         .jdbcHelper(JdbcHelper.Oracle_Service)
@@ -30,6 +41,20 @@ public class ReportsEngineApplication {
                         .environment(e)
                         .mybatisMapperClasses(inttraDBMapperClasses)
                         .transactionalServiceClasses(inttraDBTransactionalServiceClasses)
+                        .build())
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("oracle-iwh_db")
+                        .jdbcHelper(JdbcHelper.Oracle_Service)
+                        .dataSourceFactory(c.getIwhDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(iwhDBMapperClasses)
+                        .build())
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("redshift-db")
+                        .jdbcHelper(JdbcHelper.PostgreSQL)
+                        .dataSourceFactory(c.getRedshiftDatabase())
+                        .mybatisMapperClasses(redShiftDBMapperClasses)
+                        .environment(e)
                         .build())
                 .moduleGenerator((c, e) -> new ReportEngineAppModule(c, e))
                 .postSetupHook(ReportsEngineApplication::startListener)

@@ -1,10 +1,14 @@
 package com.inttra.mercury.selfservicereportsengine;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.multibindings.MapBinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.listener.Listener;
+import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
+import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import io.dropwizard.setup.Environment;
 import io.dropwizard.util.Duration;
 
@@ -40,5 +44,8 @@ public class ReportEngineAppModule extends AbstractModule {
                 .build();
         bind(ThreadPoolExecutor.class).annotatedWith(Names.named(REPORT_PROCESSOR)).toInstance((ThreadPoolExecutor)processExecutor);
         bind(Listener.class).to(OracleDBListener.class);
+
+        MapBinder<String, Report> reportMapBinder = MapBinder.newMapBinder(binder(), String.class, Report.class);
+        reportMapBinder.addBinding(Constants.REPORT_BK_DETAIL).to(BookingDetailReport.class);
     }
 }

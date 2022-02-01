@@ -2,6 +2,7 @@ package com.inttra.mercury.util;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -9,6 +10,8 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Objects;
 
 public final class JsonSupport {
 
@@ -72,6 +75,17 @@ public final class JsonSupport {
 	public static final <E> E deepCopy(E objectToCopy) {
 		String serializedString = toJson(objectToCopy);
 		return (E) fromJson(serializedString, objectToCopy.getClass());
+	}
+
+	public static <E> E fromJsonArrayString(String jsonString, TypeReference<E> type) {
+		if (Objects.isNull(jsonString) || jsonString.isEmpty()) {
+			throw new IllegalArgumentException("Empty JSON content not allowed");
+		}
+		try {
+			return OBJECT_MAPPER.readValue(jsonString, type);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 }

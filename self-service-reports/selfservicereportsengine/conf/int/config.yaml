@@ -1,6 +1,6 @@
 server:
   type: default
-  rootPath: /reports
+  rootPath: /ssreports
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
@@ -21,6 +21,10 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+    "com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper" :
+      level: INFO
+    "com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper":
+      level: INFO
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
@@ -45,8 +49,8 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: ${awsps:/inttra/int/mercuryservices/registration-api/authclientid}
-    clientSecret: ${awsps:/inttra/int/mercuryservices/registration-api/authclientsecret}
+    clientId: ${awsps:/inttra/int/mercuryservices/ssr/authclientid}
+    clientSecret: ${awsps:/inttra/int/mercuryservices/ssr/authclientsecret}
   - name: network-participants
     uri: https://api-alpha.inttra.com/network/reference/participants
   - name: company
@@ -62,9 +66,9 @@ inttraDatabase:
   # the name of the JDBC driver, oracle DB
   driverClass: oracle.jdbc.driver.OracleDriver
   # the username
-  user: ${awsps:/inttra/int/mercuryservices/auth/inttradb/user}
+  user: ${awsps:/inttra/int/mercuryservices/ssr/inttradb/user}
   # the password
-  password: ${awsps:/inttra/int/mercuryservices/auth/inttradb/password}
+  password: ${awsps:/inttra/int/mercuryservices/ssr/inttradb/password}
   # the JDBC URL;
   url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   # Connection pool Settings
@@ -73,6 +77,41 @@ inttraDatabase:
   maxSize: 35
   logValidationErrors: true
   validationQuery: select 1 from dual
+
+# Database settings.
+iwhDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: oracle.jdbc.driver.OracleDriver
+  # the username
+  user: ${awsps:/inttra/int/mercuryservices/ssr/inttraiwhdb/user}
+  # the password
+  password: ${awsps:/inttra/int/mercuryservices/ssr/inttraiwhdb/password}
+  # the JDBC URL;
+  url: jdbc:oracle:thin:@10.1.37.61:1521/intrpt.nj.inttra.com
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
+
+# Database settings.
+redshiftDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  # the username
+  user: ${awsps:/inttra/int/mercuryservices/ssr/inttrarsdb/user}
+  # the password
+  password: ${awsps:/inttra/int/mercuryservices/ssr/inttrars/password}
+  # the JDBC URL;
+  url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1
 
 # Processor Thread Configuration
 processorConfiguration:

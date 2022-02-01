@@ -1,26 +1,36 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
-import com.google.inject.Inject;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
+import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.utils.S3Service;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
 
 @Slf4j
 public abstract class Report {
 
-    @Setter
-    private ReportRequestService reportRequestService;
+    protected ReportRequestService reportRequestService;
+
+    protected RequestParameters requestParameters;
 
     @Getter
-    private RequestParameters requestParameters;
+    private List<DisplayParameter> displayParameterList;
 
     @Getter
     @Setter
@@ -32,26 +42,45 @@ public abstract class Report {
     @Getter
     private ReportRequest reportRequest;
 
-    public Report() {
+    @Getter
+    private Date startDateTime;
 
+    @Getter
+    private Date endDateTime;
+
+    public Report(ReportRequestService reportRequestService) {
+        this.reportRequestService = reportRequestService;
     }
 
-    public void createReport(ReportRequest reportRequest) {
+    protected abstract Report getNewInstance();
 
+    public void createReport(ReportRequest reportRequest) {
         this.requestId = reportRequest.getRequestId();
         this.reportRequest = reportRequest;
+        this.displayParameterList = new ArrayList<>();
 
         try {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Started"));
-            DateTime startDateTime = DateTime.now();
-            reportRequestService.updateStatusToBeginProcessing(this.requestId);
+            this.startDateTime = new Date();
+            displayParameterList.add(DisplayParameter.builder().name("Report Start time").value(DEFAULT_DATE_FORMATTER.format(startDateTime)).build());
+
+            this.reportRequestService.updateStatusToBeginProcessing(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Status updated to BEGIN_PROCESSING"));
 
-            this.requestParameters = reportRequestService.getRequestParameters(this.requestId);
+            this.requestParameters = this.reportRequestService.getRequestParameters(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
 
+            // build display params
+            if(this.requestParameters.getRequestParameterList() != null) {
+                this.displayParameterList.addAll(this.requestParameters.getRequestParameterList().stream()
+                        .map(requestParameter ->
+                                DisplayParameter.builder().name(requestParameter.getDisplayName())
+                                        .value(requestParameter.getDisplayValue()).build())
+                        .collect(Collectors.toList()));
+            }
+
             // Set OutputType
-            this.reportOutput.setZippedOutput(this.requestParameters.getBool(Parameter.ZipOutput));
+            this.reportOutput.setZippedOutput(this.requestParameters.getBool(Parameter.ZIP_OUTPUT));
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Set OutputType - " + this.reportOutput.getOutputType()));
 
             preExecute();
@@ -59,6 +88,8 @@ public abstract class Report {
 
             execute();
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Execute' Completed."));
+            this.endDateTime = new Date();;
+            displayParameterList.add(DisplayParameter.builder().name("Report End time").value(DEFAULT_DATE_FORMATTER.format(endDateTime)).build());
 
             postExecute();
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Post-Execute' Completed."));
@@ -66,9 +97,17 @@ public abstract class Report {
             persistOutput();
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Results Persisted."));
 
-            reportRequestService.updateStatusToEndProcessing(this.requestId);
+            this.reportRequestService.updateStatusToEndProcessing(this.requestId);
+
         }
         catch (Exception ex) {
+            try {
+                this.reportRequestService.updateStatusToErrored(this.requestId);
+            }
+            catch (Exception ex2) {
+                log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, "Error while updating the status(ERRORED)"), ex2);
+            }
+            this.endDateTime = new Date();
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
         }
     }
@@ -83,6 +122,6 @@ public abstract class Report {
         if(reportOutput == null || reportOutput.getReportFileList() == null || reportOutput.getReportFileList().isEmpty()) {
             throw new IllegalStateException("Report output not generated:");
         }
-        reportRequestService.persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
+        this.reportRequestService.persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
     }
 }
