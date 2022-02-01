@@ -19,6 +19,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class ContainerEventModuleSearch implements ModuleSearch {
+    public static final String OUTBOUND_COMPONENT_KEY = "visibility-outbound";
     public static final int DEFAULT_FROM = 0;
     public static final int DEFAULT_SIZE = 100;
 
@@ -85,6 +87,8 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         containerEventOutboundIPFId("tokens.containerEventOutboundIPFId", true, true, false),
         annotations("annotations", false, false, false),
         messageId("eventContent.messageId", false, false, false),
+        foundMatchingTransactions("tokens.foundMatchingTransactions", true, false, false),
+        inboundS3FileName("eventContent.projections.inboundS3FileName", false, false, false),
         ;
         private final static HashSet<String> names = new HashSet<>();
         static {
@@ -266,15 +270,20 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                         // Add "non-outbound" transaction details
                         Arrays.stream(ES_FIELDS.values())
                                 .filter(esField -> esField.isIncludeInResponse() && !esField.isOutboundWorkflow())
-                                .forEach(esField -> containerEventResponse.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
+                                .forEach(esField -> {
+                                    String value = getValueFromElasticsearchSource(source, esField);
+                                    if (Strings.isNotBlank(value)) {
+                                        containerEventResponse.putIfAbsent(esField.name(), value);
+                                    }
+                                });
 
                         String component = getValueFromElasticsearchSource(source, ES_FIELDS.component);
                         String messageId = getValueFromElasticsearchSource(source, ES_FIELDS.messageId);
                         String status = getComponentStatus(source);
 
                         // add outbound details as a separate map
-                        if (component.equalsIgnoreCase("visibility-outbound") && Strings.isNotBlank(messageId) ) {
-                            Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>)containerEventResponse.getOrDefault("outboundTransactions", new LinkedHashMap<>());
+                        if (component.equalsIgnoreCase(OUTBOUND_COMPONENT_KEY) && Strings.isNotBlank(messageId) ) {
+                            Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>)containerEventResponse.getOrDefault(component, new LinkedHashMap<>());
                             Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
                             Arrays.stream(ES_FIELDS.values())
                                     .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
@@ -332,7 +341,10 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                         List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromMap(searchResultAsMap);
                         mapSearchResultHitsTpContainerEventWorkflows(hits, workflowMap);
                     });
-            workflowMap.values().forEach(this::mapContainerEventDetailsToTransaction);
+            workflowMap.values().forEach(transactionDetails -> {
+                mapContainerEventDetailsToTransaction(transactionDetails);
+                transformOutboundTransactionsMapToList(transactionDetails);
+            });
             workflowsResult.setTotal(workflowMap.size());
             workflowsResult.setWorkflows(new ArrayList(workflowMap.values()));
         }
@@ -408,6 +420,17 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                     .collect(Collectors.joining("\n"));
         } else {
             return (String) source.get(ES_FIELDS.status.getField());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void transformOutboundTransactionsMapToList(Map<String, Object> transactionFlowDetails) {
+        Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>)transactionFlowDetails.get(OUTBOUND_COMPONENT_KEY);
+        if (outboundTransactionMap != null) {
+            Collection<Map<String, String>> outboundTransactions = outboundTransactionMap.values();
+            if (outboundTransactions.size() > 0) {
+                transactionFlowDetails.put(OUTBOUND_COMPONENT_KEY, outboundTransactions);
+            }
         }
     }
 }
