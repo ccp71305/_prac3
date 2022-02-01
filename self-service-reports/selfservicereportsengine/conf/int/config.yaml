@@ -49,8 +49,8 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: ${awsps:/inttra/int/mercuryservices/registration-api/authclientid}
-    clientSecret: ${awsps:/inttra/int/mercuryservices/registration-api/authclientsecret}
+    clientId: ${awsps:/inttra/int/mercuryservices/ssr/authclientid}
+    clientSecret: ${awsps:/inttra/int/mercuryservices/ssr/authclientsecret}
   - name: network-participants
     uri: https://api-alpha.inttra.com/network/reference/participants
   - name: company
