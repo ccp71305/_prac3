@@ -1,13 +1,13 @@
 package com.inttra.mercury.txtracking.service.elasticsearch;
 
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
-import com.inttra.mercury.txtracking.model.MetaData;
 import com.inttra.mercury.txtracking.networkServices.ContainerEventService;
 import io.searchbox.core.MultiSearchResult;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -17,9 +17,9 @@ import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,37 +52,39 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
     // Searchable ES INDEX fields
     public enum ES_FIELDS {
-        component("component"),
-        workflowId("workflowId"),
-        rootWorkflowId("rootWorkflowId"),
-        timestamp("timestamp"),
-        status("status"),
-        existStatus("eventContent.exitStatus"),
-        startTimestamp("startTimestamp"),
-        originalFileName("eventContent.projections.originalFileName"),
-        interchangeControlReferenceNumber("eventContent.projections.interchangeControlReferenceNumber"),
-        documentControlNumber("eventContent.projections.documentControlNumber"),
-        mftId("eventContent.projections.mftId"),
-        inftpfilepickuptime("eventContent.projections.inftpfilepickuptime"),
-        xlogId("eventContent.projections.xlogId"),
-        ediId("eventContent.projections.ediId"),
-        integrationProfileId("eventContent.projections.integrationProfileId"),
-        integrationProfileFormatId("eventContent.projections.integrationProfileFormatId"),
-        containerEventId("tokens.containerEventId"),
-        statusEventCode("tokens.statusEventCode"),
-        statusEventDate("tokens.statusEventDate"),
-        equipmentIdentifier("tokens.equipmentIdentifier"),
-        statusEventLocation("tokens.statusEventLocation"),
-        scac("tokens.scac"),
-        billOfLadingReferences("tokens.billOfLadingReferences"),
-        carrierBookingReference("tokens.carrierBookingReference"),
-        containerEventOutboundEdiId("tokens.containerEventOutboundEdiId"),
-        containerEventOutboundCustomer("tokens.containerEventOutboundCustomer"),
-        subscriptionHashKey("tokens.subscriptionHashKey"),
-        containerEventOutboundS3FileName("tokens.containerEventOutboundS3FileName"),
-        containerEventOutboundCreateDate("tokens.containerEventOutboundCreateDate"),
-        containerEventOutboundS3Bucket("tokens.containerEventOutboundS3Bucket"),
-        containerEventOutboundIPFId("tokens.containerEventOutboundIPFId"),
+        component("component", false, false, false),
+        workflowId("workflowId", true, false, false),
+        rootWorkflowId("rootWorkflowId", true, false, false),
+        timestamp("timestamp", false, false, false),
+        status("status", false, false, false),
+        existStatus("eventContent.exitStatus", false, false, false),
+        startTimestamp("startTimestamp", true, false, false),
+        originalFileName("eventContent.projections.originalFileName", true, false, false),
+        interchangeControlReferenceNumber("eventContent.projections.interchangeControlReferenceNumber", true, false, true),
+        documentControlNumber("eventContent.projections.documentControlNumber", true, false, true),
+        mftId("eventContent.projections.mftId", true, false, false),
+        inftpfilepickuptime("eventContent.projections.inftpfilepickuptime", true, false, false),
+        xlogId("eventContent.projections.xlogId", true, false, false),
+        ediId("eventContent.projections.ediId", true, false, false),
+        integrationProfileId("eventContent.projections.integrationProfileId", true, false, false),
+        integrationProfileFormatId("eventContent.projections.integrationProfileFormatId", true, false, false),
+        containerEventId("tokens.containerEventId", true, false, false),
+        statusEventCode("tokens.statusEventCode", true, false, false),
+        statusEventDate("tokens.statusEventDate", true, false, false),
+        equipmentIdentifier("tokens.equipmentIdentifier", true, false, true),
+        statusEventLocation("tokens.statusEventLocation", true, false, false),
+        scac("tokens.scac", true, false, false),
+        billOfLadingReferences("tokens.billOfLadingReferences", true, false, true),
+        carrierBookingReference("tokens.carrierBookingReference", true, false, true),
+        containerEventOutboundEdiId("tokens.containerEventOutboundEdiId", true, true, true),
+        containerEventOutboundCustomer("tokens.containerEventOutboundCustomer", true, true, true),
+        subscriptionHashKey("tokens.subscriptionHashKey", true, true, false),
+        containerEventOutboundS3FileName("tokens.containerEventOutboundS3FileName", true, true, false),
+        containerEventOutboundCreateDate("tokens.containerEventOutboundCreateDate", true, true, false),
+        containerEventOutboundS3Bucket("tokens.containerEventOutboundS3Bucket", true, true, false),
+        containerEventOutboundIPFId("tokens.containerEventOutboundIPFId", true, true, false),
+        annotations("annotations", false, false, false),
+        messageId("eventContent.messageId", false, false, false),
         ;
         private final static HashSet<String> names = new HashSet<>();
         static {
@@ -93,31 +95,32 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         public static boolean contains(String fieldName) {
             return names.contains(fieldName);
         }
-        private String field;
-        ES_FIELDS(String field) {
+        private final String field;
+        private final boolean includeInResponse;
+        private final boolean outboundWorkflow;
+        private final boolean allowMultiSearch;
+        ES_FIELDS(String field,
+                  boolean includeInResponse,
+                  boolean outboundWorkflow,
+                  boolean allowMultiSearch) {
             this.field = field;
+            this.includeInResponse = includeInResponse;
+            this.outboundWorkflow = outboundWorkflow;
+            this.allowMultiSearch = allowMultiSearch;
         }
 
         public String getField() {
             return field;
         }
-    }
-
-    // ES FIELDS that may have more than one search value
-    private static final Set<ES_FIELDS> MULTI_VALUE_SEARCH_PARAMETERS = Set.of(
-            ES_FIELDS.equipmentIdentifier,
-            ES_FIELDS.carrierBookingReference,
-            ES_FIELDS.billOfLadingReferences,
-            ES_FIELDS.containerEventOutboundEdiId,
-            ES_FIELDS.containerEventOutboundCustomer,
-            ES_FIELDS.interchangeControlReferenceNumber,
-            ES_FIELDS.documentControlNumber);
-
-    public enum CONTAINER_EVENT_FIELDS {
-        matchedSI,
-        matchedBK,
-        matchedBL,
-        recipients,
+        public boolean isIncludeInResponse() {
+            return includeInResponse;
+        }
+        public boolean isOutboundWorkflow() {
+            return outboundWorkflow;
+        }
+        public boolean isMultiSearch() {
+            return allowMultiSearch;
+        }
     }
 
     private static final int DEFAULT_SEARCH_DAYS = 7;
@@ -139,22 +142,23 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder);
 
         // Get distinct set of workflowIds
-        Set<String> inboundWorkflows = getWorkflowIds(searchResult);
-        if (inboundWorkflows.isEmpty()) {
+        Map<String, Map<String, Object>> workflowMap = getContainerEventWorkflowsFromSearchResults(searchResult);
+        log.debug("Workflows: {}", workflowMap);
+        if (workflowMap.isEmpty()) {
             return new GetWorkflowsResult();
         }
 
         // Collect all workflow transactions per workflow id
         // One workflowId may have many ES transactions
         // ce-splitter -> ce-transformer -> visibility-inbound -> visibility-matcher -> visibility-outbound
-        List<SearchSourceBuilder> searchSourceBuilderList = inboundWorkflows
+        List<SearchSourceBuilder> searchSourceBuilderList = workflowMap.keySet()
                 .stream()
                 .map(this::buildWorkflowQuery)
                 .collect(Collectors.toList());
         MultiSearchResult multiSearchResult = elasticSearchUtil.executeMultiSearch(searchSourceBuilderList);
 
         // Merge group of workflow transactions into one map
-        return mapWorkflows(multiSearchResult);
+        return updateWorkflows(workflowMap, multiSearchResult);
     }
 
     /**
@@ -172,14 +176,6 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 .must(componentQuery)
                 .must(dateQuery);
 
-        // Add multi-valued search parameters
-        MULTI_VALUE_SEARCH_PARAMETERS.stream()
-                .map(multiParameter -> {
-                    return createMultiMatchPhraseQuery(multiParameter.name(), queryParams, multiParameter.getField());
-                })
-                .filter(Objects::nonNull)
-                .forEach(searchQuery::must);
-
         // Add single valued search parameters
         // If requested search parameter is known
         // and Not in found in QUERY_PARAMETERS enum
@@ -189,13 +185,18 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         queryParams.forEach((searchParameter, values) -> {
             if (ES_FIELDS.contains(searchParameter) &&
                     !QUERY_PARAMETERS.contains(searchParameter) &&
-                    !MULTI_VALUE_SEARCH_PARAMETERS.contains(ES_FIELDS.valueOf(searchParameter)) &&
                     values != null &&
-                    values.size() > 0 &&
-                    values.get(0) != null &&
-                    Strings.isNotBlank(values.get(0))) {
+                    values.size() > 0) {
                 ES_FIELDS searchField = ES_FIELDS.valueOf(searchParameter);
-                searchQuery.must(QueryBuilders.matchPhraseQuery(searchField.getField(), values.get(0)));
+                QueryBuilder parameterQuery;
+                if (searchField.isMultiSearch()) {
+                    parameterQuery = createMultiMatchPhraseQuery(searchField.name(), queryParams, searchField.getField());
+                } else {
+                    parameterQuery = QueryBuilders.matchPhraseQuery(searchField.getField(), values.get(0));
+                }
+                if (parameterQuery != null) {
+                    searchQuery.must(parameterQuery);
+                }
             }
         });
         int from = ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.from.name(), DEFAULT_FROM);
@@ -235,21 +236,58 @@ public class ContainerEventModuleSearch implements ModuleSearch {
     }
 
     /**
-     * Get unique set of workflowIds from given search result
+     * Build transaction workflow from Elasticsearch Results
      * @param searchResult - Elasticsearch query results based on user search parameters
-     * @return Set<String> - Set of workflow Ids
      */
-    private Set<String> getWorkflowIds(SearchResult searchResult) {
+    private Map<String, Map<String, Object>> getContainerEventWorkflowsFromSearchResults(SearchResult searchResult) {
+        Map<String, Map<String, Object>> workflowMap = new LinkedHashMap<>();
         List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromSearchResult(searchResult);
-        return hits.stream()
+        mapSearchResultHitsTpContainerEventWorkflows(hits, workflowMap);
+        return workflowMap;
+    }
+
+    /**
+     * Build transaction workflow from Elasticsearch Results (as amp)
+     * @param hits - Hits from Elasticsearch query results based on user search parameters
+     */
+    @SuppressWarnings("unchecked")
+    private void mapSearchResultHitsTpContainerEventWorkflows(List<Map<String, Object>> hits,
+                                                             Map<String, Map<String, Object>> workflowMap) {
+        hits
+                .stream()
+                .filter(Objects::nonNull)
                 .map(hit -> (Map<String, Object>) hit.get(ElasticSearchUtil.SOURCE))
                 .filter(Objects::nonNull)
-                .map(hit -> {
-                    return hit.get(ES_FIELDS.workflowId.getField());
-                })
-                .filter(Objects::nonNull)
-                .map(Object::toString)
-                .collect(Collectors.toSet());
+                .forEach(source -> {
+                    String workflowId = getValueFromElasticsearchSource(source, ES_FIELDS.workflowId);
+                    if (Strings.isNotBlank(workflowId)) {
+                        Map<String, Object> containerEventResponse = workflowMap.getOrDefault(workflowId, new LinkedHashMap<>());
+
+                        // Add "non-outbound" transaction details
+                        Arrays.stream(ES_FIELDS.values())
+                                .filter(esField -> esField.isIncludeInResponse() && !esField.isOutboundWorkflow())
+                                .forEach(esField -> containerEventResponse.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
+
+                        String component = getValueFromElasticsearchSource(source, ES_FIELDS.component);
+                        String messageId = getValueFromElasticsearchSource(source, ES_FIELDS.messageId);
+                        String status = getComponentStatus(source);
+
+                        // add outbound details as a separate map
+                        if (component.equalsIgnoreCase("visibility-outbound") && Strings.isNotBlank(messageId) ) {
+                            Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>)containerEventResponse.getOrDefault("outboundTransactions", new LinkedHashMap<>());
+                            Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
+                            Arrays.stream(ES_FIELDS.values())
+                                    .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
+                                    .forEach(esField -> outboundTransaction.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
+                            outboundTransaction.put(ES_FIELDS.status.name(), status);
+                            outboundTransactionMap.put(messageId, outboundTransaction);
+                            containerEventResponse.put(component, outboundTransactionMap);
+                        } else {
+                            containerEventResponse.put(component, status);
+                        }
+                        workflowMap.put(workflowId, containerEventResponse);
+                    }
+                });
     }
 
     /**
@@ -282,39 +320,27 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         }
     }
 
-    private GetWorkflowsResult mapWorkflows(MultiSearchResult multiSearchResult) {
+    private GetWorkflowsResult updateWorkflows(Map<String, Map<String, Object>> workflowMap, MultiSearchResult multiSearchResult) {
         GetWorkflowsResult workflowsResult = new GetWorkflowsResult();
-        Map<String, List<Map<String, Object>>> resultsAsMap = elasticSearchUtil.getResultAsMap(multiSearchResult.getJsonString(), elasticSearchUtil.MULTI_SEARCH_RESULT_TYPE);
+        Map<String, List<Map<String, Object>>> resultsAsMap = elasticSearchUtil.getResultAsMap(multiSearchResult.getJsonString(), ElasticSearchUtil.MULTI_SEARCH_RESULT_TYPE);
         if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
+            // list of response per workflowId query
             List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
-            List transactionFlow = responses.stream()
-                    .map(this::mapResultToTransaction)
-                    .sorted((m1, m2) -> {
-                        String value1 = m1.getOrDefault(ES_FIELDS.timestamp.name(), "");
-                        String value2 = m2.getOrDefault(ES_FIELDS.timestamp.name(), "");
-                        return value1.compareTo(value2);
-                    })
-                    .collect(Collectors.toList());
-            workflowsResult.setTotal(transactionFlow.size());
-            workflowsResult.setWorkflows(transactionFlow);
+            responses.stream()
+                    .filter(Objects::nonNull)
+                    .forEach(searchResultAsMap -> {
+                        List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromMap(searchResultAsMap);
+                        mapSearchResultHitsTpContainerEventWorkflows(hits, workflowMap);
+                    });
+            workflowMap.values().forEach(this::mapContainerEventDetailsToTransaction);
+            workflowsResult.setTotal(workflowMap.size());
+            workflowsResult.setWorkflows(new ArrayList(workflowMap.values()));
         }
         return workflowsResult;
     }
 
-    private Map<String, String> mapResultToTransaction(Map<String, Object> searchResult) {
-        List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromMap(searchResult);
-        Map<String, String> transactionFlowDetails = new LinkedHashMap<>();
-        hits.stream()
-                .map(hit -> (Map<String, Object>) hit.get(ElasticSearchUtil.SOURCE))
-                .filter(Objects::nonNull)
-                .forEach(hit -> {
-                    Arrays.stream(ES_FIELDS.values()).forEach(esField -> copyValue(hit, transactionFlowDetails, esField));
-                });
-        mapContainerEventDetailsToTransaction(transactionFlowDetails);
-        return transactionFlowDetails;
-    }
-
-    private void copyValue(Map<String, Object> source, Map<String, String> destination, ES_FIELDS key) {
+    @SuppressWarnings("unchecked")
+    private String getValueFromElasticsearchSource(Map<String, Object> source, ES_FIELDS key) {
         String value = null;
         if (key.getField().contains(".")) {
             String[] keys = key.getField().split("\\.");
@@ -331,55 +357,57 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 value = source.get(key.getField()).toString();
             }
         }
-        if (value != null) {
-            destination.put(key.name(), value);
-        }
+        return value;
     }
 
-    private Boolean isFailure(Map<String, Object> source) {
-        String status = (String)source.getOrDefault(ES_FIELDS.status.getField(), MetaData.EXIT_STATUS_SUCCESS);
-        String exitStatus = (String)source.getOrDefault(ES_FIELDS.existStatus.getField(), MetaData.EXIT_STATUS_SUCCESS);
-        return (MetaData.EXIT_STATUS_FAILURE.equalsIgnoreCase(status) || MetaData.EXIT_STATUS_FAILURE.equalsIgnoreCase(exitStatus));
-    }
-
-    private void mapContainerEventDetailsToTransaction(Map<String, String> transactionFlowDetails) {
-        String containerEventId = transactionFlowDetails.get(ES_FIELDS.containerEventId.name());
+    @SuppressWarnings("unchecked")
+    private void mapContainerEventDetailsToTransaction(Map<String, Object> transactionFlowDetails) {
+        String containerEventId = (String)transactionFlowDetails.get(ES_FIELDS.containerEventId.name());
         Map<String, Object> containerEvent = containerEventService.getContainerEventAsMap(containerEventId).orElse(Collections.emptyMap());
         if (!containerEvent.isEmpty()) {
             Map<String, Object> enrichmentProperties = (Map<String, Object>) containerEvent.getOrDefault("enrichedProperties", Collections.emptyMap());
+            mapListToTransactionWorkflow(enrichmentProperties, "matchedShippingInstructions", transactionFlowDetails, "matchedSI");
+            mapListToTransactionWorkflow(enrichmentProperties, "matchedBillOfLadings", transactionFlowDetails, "matchedBL");
+            mapListToTransactionWorkflow(enrichmentProperties, "matchedBookings", transactionFlowDetails, "matchedBK");
+            mapListToTransactionWorkflow(enrichmentProperties, "requestedRecipients", transactionFlowDetails, "recipients");
+        }
+    }
 
-            List<String> matchedSi = getValueFromMapOfObjects(enrichmentProperties, "matchedShippingInstructions", Collections.emptyList());
-            concatListAndPutIntoTransaction(transactionFlowDetails, CONTAINER_EVENT_FIELDS.matchedSI.name(), matchedSi);
-
-            List<String> matchedBl = getValueFromMapOfObjects(enrichmentProperties, "matchedBillOfLadings", Collections.emptyList());
-            concatListAndPutIntoTransaction(transactionFlowDetails, CONTAINER_EVENT_FIELDS.matchedBL.name(), matchedBl);
-
-            List<Map<String, Object>> matchedBookings = getValueFromMapOfObjects(enrichmentProperties, "matchedBookings", Collections.emptyList());
-            List<String> matchedBk = matchedBookings
+    @SuppressWarnings("unchecked")
+    private void mapListToTransactionWorkflow(Map<String, Object> source, String sourceKey,
+                                              Map<String, Object> destination, String destinationKey) {
+        List<String> valuesToBeConcatenated;
+        if (sourceKey.equalsIgnoreCase("matchedBookings")) {
+            List<Map<String, Object>> matchedProduct = (List<Map<String, Object>>) source.getOrDefault(sourceKey, Collections.emptyList());
+            valuesToBeConcatenated = matchedProduct
                     .stream()
                     .map(mapObj -> (String) mapObj.get("bookingNumber"))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
-            concatListAndPutIntoTransaction(transactionFlowDetails, CONTAINER_EVENT_FIELDS.matchedBK.name(), matchedBk);
-
-            List<Map<String, Object>> requestedRecipients = getValueFromMapOfObjects(enrichmentProperties, "requestedRecipients", Collections.emptyList());
-            List<String> requestedRecipientIds = requestedRecipients
+        } else if (sourceKey.equalsIgnoreCase("requestedRecipients")) {
+            List<Map<String, Object>> requestedRecipients = (List<Map<String, Object>>) source.getOrDefault(sourceKey, Collections.emptyList());
+            valuesToBeConcatenated = requestedRecipients
                     .stream()
                     .map(mapObj -> (String) mapObj.get("inttraCompanyId"))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
-            concatListAndPutIntoTransaction(transactionFlowDetails, CONTAINER_EVENT_FIELDS.recipients.name(), requestedRecipientIds);
+        } else {
+            valuesToBeConcatenated = (List<String>) source.getOrDefault(sourceKey, Collections.emptyList());
         }
+        destination.put(destinationKey, String.join(",", valuesToBeConcatenated));
     }
 
-    private <T> T getValueFromMapOfObjects(Map<String, Object> mapOfObjects, String key, T defaultValue ) {
-        T value = (T) mapOfObjects.get(key);
-        return (value == null) ? defaultValue : value;
-    }
-
-    private void concatListAndPutIntoTransaction(Map<String, String> transactionFlowDetails, String key, List<String> list ) {
-        if (list != null) {
-            transactionFlowDetails.put(key, String.join(",", list));
+    @SuppressWarnings("unchecked")
+    private String getComponentStatus(Map<String, Object> source) {
+        if (source.containsKey(ES_FIELDS.annotations.getField())) {
+            Map<String, Object> annotations = (Map<String, Object>)source.get(ES_FIELDS.annotations.getField());
+            List<Map<String, String>> annotationList = (List<Map<String, String>>) annotations.get("Annotations");
+            return annotationList
+                    .stream()
+                    .map(annotation -> annotation.get("code") + " -> " + annotation.get("value"))
+                    .collect(Collectors.joining("\n"));
+        } else {
+            return (String) source.get(ES_FIELDS.status.getField());
         }
     }
 }
