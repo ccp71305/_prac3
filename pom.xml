@@ -325,6 +325,7 @@
         <module>lambda/booking-outbound</module>
         <module>watermill-publisher</module>
         <module>tx-tracking</module>
+        <module>self-service-reports/selfservicereportsengine</module>
     </modules>
 </project>
 
