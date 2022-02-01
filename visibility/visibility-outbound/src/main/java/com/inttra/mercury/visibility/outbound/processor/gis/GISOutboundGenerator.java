@@ -16,6 +16,7 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
+import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.OutboundSingleTransactionProcessor;
@@ -80,9 +81,10 @@ public class GISOutboundGenerator {
                 transactionCount);
         if (transactionCount > 0) {
             List<List<ContainerEventOutbound>> containerEventOutboundBatches = Lists.partition(containerEventOutboundList, batchSize);
-            containerEventOutboundBatches
-                    .forEach(listOfContainerEventOutbound -> createAndSendTransactions(listOfContainerEventOutbound, null));
-
+            // throw error when any batch fails
+            for (List<ContainerEventOutbound> listOfContainerEventOutbound : containerEventOutboundBatches) {
+                createAndSendTransactions(listOfContainerEventOutbound, null);
+            }
             return OutboundTransactionResults.builder()
                     .processedTransactionCount(transactionCount)
                     .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount - 1)))
@@ -98,17 +100,13 @@ public class GISOutboundGenerator {
     private void createAndSendTransactions(List<ContainerEventOutbound> containerEventOutboundList,
                                            String eventLogContent) {
         AtomicReference<String> s3FileName = new AtomicReference<>();
-        try {
-            s3FileName.set(createS3FileName(containerEventOutboundList.get(0).getGisOutboundDetails()));
-            String fileContents = containerEventOutboundList
-                    .stream()
-                    .map(containerEventOutbound -> generateTransaction(containerEventOutbound, s3FileName.get(), eventLogContent))
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.joining("\n"));
-            persistToS3(fileContents, s3FileName.get());
-        } catch (Exception e) {
-            log.error("Failed to create contents for S3 file {}", s3FileName.get(), e);
-        }
+        s3FileName.set(createS3FileName(containerEventOutboundList.get(0).getGisOutboundDetails()));
+        String fileContents = containerEventOutboundList
+                .stream()
+                .map(containerEventOutbound -> generateTransaction(containerEventOutbound, s3FileName.get(), eventLogContent))
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining("\n"));
+        persistToS3(fileContents, s3FileName.get());
     }
 
     private String generateTransaction(ContainerEventOutbound containerEventOutbound,
