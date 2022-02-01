@@ -42,7 +42,7 @@ public class ReportRequestDao {
         reportMapper.updateRequestToEndProcessing(requestId);
     }
 
-    public void updateRequestStatusTErrored(long requestId) {
+    public void updateRequestStatusToErrored(long requestId) {
         reportMapper.updateRequestToErrored(requestId);
     }
 

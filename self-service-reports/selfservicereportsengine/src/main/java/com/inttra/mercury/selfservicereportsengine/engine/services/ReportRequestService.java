@@ -46,7 +46,7 @@ public class ReportRequestService {
     }
 
     public void updateStatusToErrored(long requestId) {
-        reportRequestDao.updateRequestStatusTErrored(requestId);
+        reportRequestDao.updateRequestStatusToErrored(requestId);
     }
 
     public void persistReportResults(long requestId, String outputType, byte[] output) {

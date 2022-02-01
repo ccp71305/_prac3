@@ -24,8 +24,6 @@ public class BookingDetailDao {
         this.geographyMapper = geographyMapper;
     }
 
-
-
     public List<LocationCode> getLocationCode(List<String> geographyAreaCodeIdList) {
         return geographyMapper.getLocationCodes(geographyAreaCodeIdList);
     }
@@ -37,6 +35,5 @@ public class BookingDetailDao {
     public List<BookingDetail> getBookingDetails(List<BigInteger> revisionIdList) {
         return bookingDetailRSMapper.getBookingDetails(revisionIdList);
     }
-
-
+    
 }

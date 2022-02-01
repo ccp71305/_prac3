@@ -6,6 +6,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.S3Service;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -68,6 +69,7 @@ public abstract class Report {
 
             this.requestParameters = this.reportRequestService.getRequestParameters(this.requestId);
             log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
+            System.out.println(JsonSupport.toJson(this.requestParameters));
 
             // build display params
             if(this.requestParameters.getRequestParameterList() != null) {
@@ -109,8 +111,6 @@ public abstract class Report {
             this.endDateTime = new Date();
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
         }
-
-
     }
 
     protected abstract void preExecute();

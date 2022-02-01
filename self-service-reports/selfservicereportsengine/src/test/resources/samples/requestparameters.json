@@ -1,0 +1,128 @@
+{
+  "requestParameterList": [
+    {
+      "name": "P_DATE_TYPE",
+      "value": "<OCEAN_START_DATE>",
+      "displayValue": "<OCEAN_START_DATE>",
+      "displayName": "Date Type"
+    },
+    {
+      "name": "P_START_DATE",
+      "value": "01-Dec-2021",
+      "displayValue": "01-Dec-2021",
+      "displayName": "From Date"
+    },
+    {
+      "name": "P_END_DATE",
+      "value": "27-Jan-2022",
+      "displayValue": "27-Jan-2022",
+      "displayName": "To Date"
+    },
+    {
+      "name": "P_FROM_BOOKING_CREATION_DATE",
+      "value": "02-Sep-2021",
+      "displayValue": "02-Sep-2021",
+      "displayName": "From Booking Creation Date"
+    },
+    {
+      "name": "P_TO_BOOKING_CREATION_DATE",
+      "value": "27-Jan-2022",
+      "displayValue": "27-Jan-2022",
+      "displayName": "To Booking Creation Date"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": "800000",
+      "displayValue": "MAERSK LINE",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": "802435",
+      "displayValue": "TESTqaCARRIER EDIF",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": "802434",
+      "displayValue": "TESTqaCARRIER X12",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_REQUESTOR_ID",
+      "value": "802441",
+      "displayValue": "TESTqaSHIPPER (EDIF)",
+      "displayName": "Requestor"
+    },
+    {
+      "name": "P_REQUESTOR_ACTIVITIES",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Requestor Role"
+    },
+    {
+      "name": "P_PARTNER_ID",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Booking Party"
+    },
+    {
+      "name": "P_PARTNER_ACTIVITIES",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Booking Party Role"
+    },
+    {
+      "name": "P_VESSEL",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Vessel"
+    },
+    {
+      "name": "P_VOYAGE",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Voyage"
+    },
+    {
+      "name": "P_PLACE_RECEIPT_ID",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Place of Receipt"
+    },
+    {
+      "name": "P_PORT_LOAD_ID",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Port of Load"
+    },
+    {
+      "name": "P_PORT_DISCHARGE_ID",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Port of Discharge"
+    },
+    {
+      "name": "P_PLACE_DELIVERY_ID",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Place of Delivery"
+    },
+    {
+      "name": "P_CARRIER_ACTIVITIES",
+      "value": "CARRIER",
+      "displayValue": "CARRIER",
+      "displayName": "Carrier Activity"
+    },
+    {
+      "name": "P_REPORT_SHORT_NAME",
+      "value": "BK_DETAIL",
+      "displayValue": "BK_DETAIL",
+      "displayName": "Report Short Name"
+    }
+  ],
+  "reportName": "Booking Detail",
+  "reportShortName": "BK_DETAIL",
+  "reportDescription": "Booking Detail",
+  "requestId": 276154
+}
