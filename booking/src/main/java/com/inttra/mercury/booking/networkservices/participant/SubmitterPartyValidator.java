@@ -6,11 +6,14 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
+import com.inttra.mercury.booking.networkservices.partnerships.PartnershipService;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -24,10 +27,12 @@ import java.util.stream.Collectors;
 public class SubmitterPartyValidator {
     
     private NetworkParticipantService networkParticipantService;
+    private PartnershipService partnershipService;
     
     @Inject
-    public SubmitterPartyValidator(NetworkParticipantService networkParticipantService){
+    public SubmitterPartyValidator(NetworkParticipantService networkParticipantService, PartnershipService partnershipService){
         this.networkParticipantService = networkParticipantService;
+        this.partnershipService = partnershipService;
     }
     
     public boolean submitterPartyInHierarchy(ValidationContext context) {        
@@ -56,6 +61,25 @@ public class SubmitterPartyValidator {
             // submitter party is same as booker. so align with BookingAuthorizer checkCounterpartyAccess 
             return context.getBooking() != null ? context.getBooking().calcState() == BookingState.REQUEST : true;                 
         }
+    }
+    
+    public boolean submitterPartyInPartnershipRelation(ValidationContext context){
+        if(!isActorSameAsBooker(context)){
+            try {
+                Set<String> companies = partnershipService.getPartnerships().stream()
+                    .filter(Objects::nonNull)
+                    .map(x -> x.getInttraCompanyId())
+                    .collect(Collectors.toSet());
+                return matchParties(context, companies);
+            } catch (WebApplicationException ex) {                
+                if(ex.getResponse().getStatusInfo().toEnum() == Response.Status.NOT_FOUND)
+                    return false; //Network API throws WebApplicationException when Response.Status.NOT_FOUND
+                else throw ex;
+            }
+        }else{
+            // submitter party is same as booker. so align with BookingAuthorizer checkCounterpartyAccess 
+            return context.getBooking() != null ? context.getBooking().calcState() == BookingState.REQUEST : true;
+        }        
     }
     
     private boolean isActorSameAsBooker(ValidationContext context){

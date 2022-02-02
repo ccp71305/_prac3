@@ -82,6 +82,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/userservice
   - name: user
     uri: https://api-beta.inttra.com/network/user
+  - name: partnerships
+    uri: https://api-alpha.inttra.com/network/partnerships
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

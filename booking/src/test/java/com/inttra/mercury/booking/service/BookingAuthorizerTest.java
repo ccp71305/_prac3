@@ -31,6 +31,14 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.eq;
+
 
 public class BookingAuthorizerTest {
 
@@ -38,16 +46,18 @@ public class BookingAuthorizerTest {
     public void testBookingRelationshipBetweenPartiesExists() {
 
         ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
-        Mockito.when(
-                connectionsService.verify(Mockito.anyString(), Mockito.eq(ConnectionType.CARRIER), Mockito.anyString()))
-            .thenReturn(true);
+        doReturn(true).when(connectionsService).verify(any(), eq(ConnectionType.CARRIER), any());
 
         NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
+        
         SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
-        Mockito.when(
-            submitterPartyValidator.submitterPartyInHierarchy(Mockito.any()))
-            .thenReturn(true);
-        testBookingRelationshipBetweenParties(service, connectionsService,submitterPartyValidator);
+        doReturn(true).when(submitterPartyValidator).submitterPartyInHierarchy(any());
+        doReturn(false).when(submitterPartyValidator).submitterPartyInPartnershipRelation(any());
+        
+        testBookingRelationshipBetweenParties(service, connectionsService, submitterPartyValidator);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
     }
 
     @Test(
@@ -61,6 +71,63 @@ public class BookingAuthorizerTest {
         SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
 
         testBookingRelationshipBetweenParties(service, connectionsService, submitterPartyValidator);
+    }
+    
+    @Test(
+        expectedExceptions = AuthorizationException.class,
+        expectedExceptionsMessageRegExp = "API Submitter party '.*' is not configured or authorized to submit a booking transaction."
+    )
+    public void testBookingRelationshipNoHierarchyNoPartnership() {
+         
+        ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
+        doReturn(true).when(connectionsService).verify(any(), eq(ConnectionType.CARRIER), any());
+        
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        doReturn(false).when(submitterPartyValidator).submitterPartyInHierarchy(any());
+        doReturn(false).when(submitterPartyValidator).submitterPartyInPartnershipRelation(any());
+    
+        NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
+    
+        testBookingRelationshipBetweenParties(service, connectionsService, submitterPartyValidator);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(1)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
+    }
+    
+    @Test
+    public void testBookingRelationshipHierarchyExistsButNoPartnership() {
+        
+        ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
+        doReturn(true).when(connectionsService).verify(any(), eq(ConnectionType.CARRIER), any());
+        
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        doReturn(true).when(submitterPartyValidator).submitterPartyInHierarchy(any());
+        doReturn(false).when(submitterPartyValidator).submitterPartyInPartnershipRelation(any());
+    
+        NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
+    
+        testBookingRelationshipBetweenParties(service, connectionsService, submitterPartyValidator);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);        
+    }
+    
+    @Test
+    public void testBookingRelationshipNoHierarchyButPartnershipExists() {
+        
+        ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
+        doReturn(true).when(connectionsService).verify(any(), eq(ConnectionType.CARRIER), any());
+        
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        doReturn(false).when(submitterPartyValidator).submitterPartyInHierarchy(any());
+        doReturn(true).when(submitterPartyValidator).submitterPartyInPartnershipRelation(any());
+        
+        NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
+        
+        testBookingRelationshipBetweenParties(service, connectionsService, submitterPartyValidator);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(1)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
     }
 
     private void testBookingRelationshipBetweenParties(NetworkParticipantServiceImpl networkParticipantService,
@@ -81,24 +148,24 @@ public class BookingAuthorizerTest {
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         
         ValidationContext context = Mockito.mock(ValidationContext.class);
-        Mockito.when(context.getCarrier()).thenReturn(carrier);
-        Mockito.when(context.getBooker()).thenReturn(booker);
-        Mockito.when(context.getActor()).thenReturn(actor);
+        when(context.getCarrier()).thenReturn(carrier);
+        when(context.getBooker()).thenReturn(booker);
+        when(context.getActor()).thenReturn(actor);
 
         Contract contract = Mockito.mock(Contract.class);
-        Mockito.when(contract.getBookingStateValue()).thenReturn(BookingState.REQUEST);
+        when(contract.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 
         BookingAuthorizer authorizer = new BookingAuthorizer(networkParticipantService, connectionsService, submitterPartyValidator);
 
         authorizer.checkAccess(context, contract);
-
-        Mockito.verify(connectionsService)
-            .verify(booker.getPartyId(), ConnectionType.CARRIER, carrier.getPartyId());
+        
+        verify(connectionsService, times(1)).verify(any(), eq(ConnectionType.CARRIER), any());
 
         Mockito.verifyNoMoreInteractions(connectionsService);
     }
 
-    private void testAction(InttraPrincipal actor, List<NetworkParticipant> actorOrgs, BookingState action) {
+    private void testAction(InttraPrincipal actor, SubmitterPartyValidator submitterPartyValidator, 
+                            List<NetworkParticipant> actorOrgs, BookingState action) {
 
         TransactionParty carrier = SimpleParty.builder()
         		.partyRole(PartyRole.Carrier)
@@ -126,27 +193,21 @@ public class BookingAuthorizerTest {
         
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country, TestSupport.genRandomString("LOCATIONIDENTIFIER_"),null);
 
-        BookingService bookingService = Mockito.mock(BookingService.class);
-
         ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
         NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
-        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
-        Mockito.when(
-                connectionsService.verify(booker.getPartyId(), ConnectionType.CARRIER, carrier.getPartyId()))
-            .thenReturn(true);
-        Mockito.when(service.getOrganizations(Mockito.eq(actor.getCompanyId().toString()))).thenReturn(actorOrgs);
+
+        doReturn(true).when(connectionsService).verify(booker.getPartyId(), ConnectionType.CARRIER, carrier.getPartyId());
+        when(service.getOrganizations(Mockito.eq(actor.getCompanyId().toString()))).thenReturn(actorOrgs);
 
         Booking booking = Mockito.mock(Booking.class);
-        Mockito.when(booking.calcValidRequestParties())
-            .thenReturn(
-                CollectionSupport.set(shipper, forwarder, booker));
+        doReturn(CollectionSupport.set(shipper, forwarder, booker)).when(booking).calcValidRequestParties();
 
         ValidationContext context =
             new ValidationContext(actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker)
                 , CollectionSupport.set(tranLocation1), Channel.WEB, Collections.emptySet(), Collections.emptySet(), service);
 
         Contract input = Mockito.mock(Contract.class);
-        Mockito.when(input.getBookingStateValue()).thenReturn(action);
+        when(input.getBookingStateValue()).thenReturn(action);
 
         BookingAuthorizer authorizer = new BookingAuthorizer(service, connectionsService,submitterPartyValidator);
 
@@ -157,112 +218,283 @@ public class BookingAuthorizerTest {
         expectedExceptions = AuthorizationException.class,
         expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\."
     )
-    public void testAmendNotCounterParty() {
+    public void testAmendNotCounterPartyNoHierarchyNoPartnership() {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(800000);
-        Mockito.when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
+        when(actor.getCompanyId()).thenReturn(800000);
+        when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
         
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("800000");
+        when(actorOrg.getInttraCompanyId()).thenReturn("800000");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
 
-        testAction(actor, CollectionSupport.list(actorOrg), BookingState.AMEND);
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.AMEND);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(1)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
+    }
+    
+    @Test
+    public void testAmendNotCounterPartyHierarchyExistsNoPartnership() {
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        when(actor.getCompanyId()).thenReturn(800000);
+        when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
+    
+        NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
+        when(actorOrg.getInttraCompanyId()).thenReturn("800000");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(true);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+    
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.AMEND);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);        
+    }
+    
+    @Test
+    public void testAmendNotCounterPartyNoHierarchyPartnershipExists() {
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        when(actor.getCompanyId()).thenReturn(800000);
+        when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
+        
+        NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
+        when(actorOrg.getInttraCompanyId()).thenReturn("800000");
+        
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(true);
+        
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.AMEND);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(1)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
     }
 
     @Test
-    public void testAmendCounterPartyShipper() {
+    public void testAmendCounterPartyShipperNoHierarchyNoPartnership() {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(999999);
+        when(actor.getCompanyId()).thenReturn(999999);
 
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999999");
+        when(actorOrg.getInttraCompanyId()).thenReturn("999999");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
 
-        testAction(actor, CollectionSupport.list(actorOrg), BookingState.AMEND);
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.AMEND);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
+    }
+    
+    @Test
+    public void testAmendCounterPartyShipperParentNoHierarchyNoPartnership() {
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        when(actor.getCompanyId()).thenReturn(999997);
+        
+        NetworkParticipant actorOrgParent = Mockito.mock(NetworkParticipant.class);
+        when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
+        
+        NetworkParticipant actorOrgChild1 = Mockito.mock(NetworkParticipant.class);
+        when(actorOrgChild1.getInttraCompanyId()).thenReturn("999999");
+        
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+        
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrgParent, actorOrgChild1), BookingState.AMEND);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
     }
 
     @Test
-    public void testAmendCounterPartyForwarder() {
+    public void testAmendCounterPartyForwarderNoHierarchyNoPartnership() {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(999994);
+        when(actor.getCompanyId()).thenReturn(999994);
 
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999994");
-
-        testAction(actor, CollectionSupport.list(actorOrg), BookingState.AMEND);
+        when(actorOrg.getInttraCompanyId()).thenReturn("999994");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+    
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.AMEND);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
     }
 
     @Test
-    public void testAmendCounterPartyForwarderParent() {
-
+    public void testAmendCounterPartyForwarderParentNoHierarchyNoPartnership() {
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(999997);
+        when(actor.getCompanyId()).thenReturn(999997);
 
         NetworkParticipant actorOrgParent = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
+        when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
 
         NetworkParticipant actorOrgChild1 = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrgChild1.getInttraCompanyId()).thenReturn("999994");
-
-        testAction(actor, CollectionSupport.list(actorOrgParent, actorOrgChild1), BookingState.AMEND);
+        when(actorOrgChild1.getInttraCompanyId()).thenReturn("999994");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+    
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrgParent, actorOrgChild1), BookingState.AMEND);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
     }
 
     @Test(
         expectedExceptions = AuthorizationException.class,
         expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\."
     )
-    public void testCancelNotCounterParty() {
+    public void testCancelNotCounterPartyNoHierarchyNoPartnership() {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(800000);
-        Mockito.when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
+        when(actor.getCompanyId()).thenReturn(800000);
+        when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
 
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("800000");
-
-        testAction(actor, CollectionSupport.list(actorOrg), BookingState.CANCEL);
-    }
-
-    @Test
-    public void testCancelCounterPartyShipper() {
-
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(999999);
-        
-        NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999999");
-
-        testAction(actor, CollectionSupport.list(actorOrg), BookingState.CANCEL);
+        when(actorOrg.getInttraCompanyId()).thenReturn("800000");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+    
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.CANCEL);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
     }
     
     @Test
-    public void testCancelCounterPartyForwarder() {
-
+    public void testCancelNotCounterPartyHierarchyExistsNoPartnership() {
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(999994);
+        when(actor.getCompanyId()).thenReturn(800000);
+        when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
+    
+        NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
+        when(actorOrg.getInttraCompanyId()).thenReturn("800000");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(true);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+    
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.CANCEL);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);        
+    }
+    
+    @Test
+    public void testCancelNotCounterPartyNoHierarchyPartnershipExists() {
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        when(actor.getCompanyId()).thenReturn(800000);
+        when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
         
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999994");
-
-        testAction(actor, CollectionSupport.list(actorOrg), BookingState.CANCEL);
+        when(actorOrg.getInttraCompanyId()).thenReturn("800000");
+        
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(true);
+        
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.CANCEL);
+        verify(submitterPartyValidator, times(1)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(1)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);        
     }
 
     @Test
-    public void testCancelCounterPartyForwarderParent() {
+    public void testCancelCounterPartyShipperNoHierarchyNoPartnership() {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(999997);
-
+        when(actor.getCompanyId()).thenReturn(999999);
+        
+        NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
+        when(actorOrg.getInttraCompanyId()).thenReturn("999999");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+    
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.CANCEL);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
+    }
+    
+    @Test
+    public void testCancelCounterPartyShipperParentNoHierarchyNoPartnership() {
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        when(actor.getCompanyId()).thenReturn(999997);
+        
         NetworkParticipant actorOrgParent = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
-
+        when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
+        
         NetworkParticipant actorOrgChild1 = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrgChild1.getInttraCompanyId()).thenReturn("999994");
+        when(actorOrgChild1.getInttraCompanyId()).thenReturn("999999");
+        
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+        
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrgParent, actorOrgChild1), BookingState.CANCEL);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
+    }
+    
+    @Test
+    public void testCancelCounterPartyForwarderNoHierarchyNoPartnership() {
 
-        testAction(actor, CollectionSupport.list(actorOrgParent, actorOrgChild1), BookingState.CANCEL);
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        when(actor.getCompanyId()).thenReturn(999994);
+        
+        NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
+        when(actorOrg.getInttraCompanyId()).thenReturn("999994");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+    
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrg), BookingState.CANCEL);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
     }
 
+    @Test
+    public void testCancelCounterPartyForwarderParentNoHierarchyNoPartnership() {
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        when(actor.getCompanyId()).thenReturn(999997);
+
+        NetworkParticipant actorOrgParent = Mockito.mock(NetworkParticipant.class);
+        when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
+
+        NetworkParticipant actorOrgChild1 = Mockito.mock(NetworkParticipant.class);
+        when(actorOrgChild1.getInttraCompanyId()).thenReturn("999994");
+    
+        SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
+        when(submitterPartyValidator.submitterPartyInHierarchy(any())).thenReturn(false);
+        when(submitterPartyValidator.submitterPartyInPartnershipRelation(any())).thenReturn(false);
+    
+        testAction(actor, submitterPartyValidator, CollectionSupport.list(actorOrgParent, actorOrgChild1), BookingState.CANCEL);
+        verify(submitterPartyValidator, times(0)).submitterPartyInHierarchy(any());
+        verify(submitterPartyValidator, times(0)).submitterPartyInPartnershipRelation(any());
+        verifyNoMoreInteractions(submitterPartyValidator);
+    }
     
     private boolean testIsActorAssociatedWithCounterParty(InttraPrincipal actor, List<NetworkParticipant> actorOrgs) {
 
@@ -290,14 +522,14 @@ public class BookingAuthorizerTest {
         ValidationContext context = Mockito.mock(ValidationContext.class, Mockito.RETURNS_DEEP_STUBS);
 
         //TODO need to figure a better way to setup this test. Too much knowledge of the implementation.
-        Mockito.when(context.getBooking().calcValidRequestParties())
+        when(context.getBooking().calcValidRequestParties())
                 .thenReturn(CollectionSupport.set(shipper, forwarder, booker));
-        Mockito.when(context.getActor()).thenReturn(actor);
+        when(context.getActor()).thenReturn(actor);
 
         ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
         NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
         SubmitterPartyValidator submitterPartyValidator = Mockito.mock(SubmitterPartyValidator.class);
-        Mockito.when(service.getOrganizations(Mockito.eq(actor.getCompanyId().toString()))).thenReturn(actorOrgs);
+        when(service.getOrganizations(Mockito.eq(actor.getCompanyId().toString()))).thenReturn(actorOrgs);
 
         BookingAuthorizer authorizer = new BookingAuthorizer(service, connectionsService,submitterPartyValidator);
 
@@ -308,10 +540,10 @@ public class BookingAuthorizerTest {
     public void testIsActorAssociatedWithCounterPartyShipper() {
 
     	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(new Integer(999999));
+        when(actor.getCompanyId()).thenReturn(new Integer(999999));
         
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999999");
+        when(actorOrg.getInttraCompanyId()).thenReturn("999999");
 
         Assert.assertTrue(testIsActorAssociatedWithCounterParty(actor, CollectionSupport.list(actorOrg)));
     }
@@ -320,10 +552,10 @@ public class BookingAuthorizerTest {
     public void testIsActorAssociatedWithCounterPartyForwarder() {
 
     	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(new Integer(999998));
+        when(actor.getCompanyId()).thenReturn(new Integer(999998));
 
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999994");
+        when(actorOrg.getInttraCompanyId()).thenReturn("999994");
 
         Assert.assertTrue(testIsActorAssociatedWithCounterParty(actor, CollectionSupport.list(actorOrg)));
     }
@@ -332,19 +564,19 @@ public class BookingAuthorizerTest {
     public void testIsActorAssociatedWithCounterPartyForwarderParent() {
 
     	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(new Integer(999997));
+        when(actor.getCompanyId()).thenReturn(new Integer(999997));
 
         NetworkParticipant actorOrgParent = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
+        when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
         
         NetworkParticipant actorOrgChild1 = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrgParent.getInttraCompanyId()).thenReturn("999996");
+        when(actorOrgParent.getInttraCompanyId()).thenReturn("999996");
 
         NetworkParticipant actorOrgChild2 = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrgParent.getInttraCompanyId()).thenReturn("999995");
+        when(actorOrgParent.getInttraCompanyId()).thenReturn("999995");
 
         NetworkParticipant actorOrgChild3 = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrgParent.getInttraCompanyId()).thenReturn("999994");
+        when(actorOrgParent.getInttraCompanyId()).thenReturn("999994");
 
         Assert.assertTrue(testIsActorAssociatedWithCounterParty(actor, CollectionSupport.list(actorOrgParent, actorOrgChild1, actorOrgChild2, actorOrgChild3)));
     }
@@ -353,10 +585,10 @@ public class BookingAuthorizerTest {
     public void testIsActorAssociatedWithCounterPartyCarrier() {
 
     	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        Mockito.when(actor.getCompanyId()).thenReturn(new Integer(888999));
+        when(actor.getCompanyId()).thenReturn(new Integer(888999));
 
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("888999");
+        when(actorOrg.getInttraCompanyId()).thenReturn("888999");
 
         Assert.assertFalse(testIsActorAssociatedWithCounterParty(actor, CollectionSupport.list(actorOrg)));
     }
