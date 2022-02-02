@@ -17,6 +17,8 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
+
 public class ReportEngineAppModule extends AbstractModule {
 
     private static final String REPORT_PROCESSOR = "ReportProcessor";
@@ -47,5 +49,7 @@ public class ReportEngineAppModule extends AbstractModule {
 
         MapBinder<String, Report> reportMapBinder = MapBinder.newMapBinder(binder(), String.class, Report.class);
         reportMapBinder.addBinding(Constants.REPORT_BK_DETAIL).to(BookingDetailReport.class);
+
+        bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
     }
 }

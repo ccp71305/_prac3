@@ -30,4 +30,10 @@ public class ProcessorConfiguration {
     @Getter
     @Setter
     private int numberOfThreadsMax;
+
+    @Valid
+    @NonNull
+    @Getter
+    @Setter
+    private int numberOfRecordsPerBatch = 50;
 }

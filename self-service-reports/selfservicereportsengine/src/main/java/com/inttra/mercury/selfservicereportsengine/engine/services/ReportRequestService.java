@@ -6,8 +6,6 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.ReportRequestDao;
 import lombok.extern.slf4j.Slf4j;
-import org.mybatis.guice.transactional.Transactional;
-
 import javax.ws.rs.BadRequestException;
 import java.util.List;
 
@@ -21,7 +19,6 @@ public class ReportRequestService {
         this.reportRequestDao = reportRequestDao;
     }
 
-    @Transactional
     public List<ReportRequest> getNewRequests(int batchSize) {
         return reportRequestDao.getNewRequests(batchSize);
     }

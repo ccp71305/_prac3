@@ -23,11 +23,8 @@ public class ReportsEngineApplication {
     public static void main(String[] args) throws Exception {
 
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class, GeographyMapper.class);
-        List<Class<?>> inttraDBTransactionalServiceClasses = Arrays.asList(ReportService.class);
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailMapper.class);
         List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class);
-
-
         List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
 
 
@@ -40,7 +37,6 @@ public class ReportsEngineApplication {
                         .dataSourceFactory(c.getInttraDatabase())
                         .environment(e)
                         .mybatisMapperClasses(inttraDBMapperClasses)
-                        .transactionalServiceClasses(inttraDBTransactionalServiceClasses)
                         .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-iwh_db")

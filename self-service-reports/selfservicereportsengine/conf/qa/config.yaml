@@ -123,3 +123,5 @@ processorConfiguration:
   numberOfThreadsMin: 10
   # Maximum number of threads
   numberOfThreadsMax: 15
+  # Number of revision per batch while fetching the data
+  numberOfRecordsPerBatch: 25
