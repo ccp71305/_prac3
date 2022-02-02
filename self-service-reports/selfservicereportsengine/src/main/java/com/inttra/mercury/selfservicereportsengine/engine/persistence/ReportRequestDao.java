@@ -47,7 +47,12 @@ public class ReportRequestDao {
     }
 
     public void persistResults(long requestId, String outputType, long outputSize, byte[] output) {
-        reportMapper.insertReportResult(requestId, outputType, outputSize, output);
+        if(reportMapper.hasResult(requestId) > 0) {
+            reportMapper.updateReportResult(requestId, outputType, outputSize, output);
+        }
+        else {
+            reportMapper.insertReportResult(requestId, outputType, outputSize, output);
+        }
     }
 
     public boolean isRequestPresent(long requestId) {
