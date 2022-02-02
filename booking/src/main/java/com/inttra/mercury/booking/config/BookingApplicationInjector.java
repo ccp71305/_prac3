@@ -30,6 +30,8 @@ import com.inttra.mercury.booking.networkservices.integrationprofileformat.Integ
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.partnerships.PartnershipService;
+import com.inttra.mercury.booking.networkservices.partnerships.PartnershipServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionService;
@@ -115,6 +117,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(SubscriptionService.class).to(SubscriptionServiceCacheImpl.class);
         bind(UserService.class).to(UserServiceCacheImpl.class);
         bind(OptionalValidationsService.class).to(OptionalValidationServiceCacheImpl.class);
+        bind(PartnershipService.class).to(PartnershipServiceImpl.class);
     }
 
 }

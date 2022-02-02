@@ -128,7 +128,8 @@ public class BookingAuthorizer {
                             contract,
                             getEnrichedAttributes(context));
                 }
-                if(!submitterPartyValidator.submitterPartyInHierarchy(context)){
+                if(!submitterPartyValidator.submitterPartyInHierarchy(context) 
+                    && !submitterPartyValidator.submitterPartyInPartnershipRelation(context)){
                     if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
                         resolveActorCompanyName(context);
                     }
@@ -145,9 +146,11 @@ public class BookingAuthorizer {
 
                 // #221009: An amendment may only be submitted by one of the Booker Party, The Shipper Party or
                 // the Forwarder Party as established in the Booking Request.   
-                // Also allow if the API submitter party is in a parent-child relationship with any of the Booker party, shipper 
-                // party or forwarder party as established in the booking request.
-                if (!isActorAssociatedWithCounterParty(context) && !submitterPartyValidator.submitterPartyInHierarchy(context)) {
+                // Also allow if the API submitter party is in a parent-child relationship or has a partnership relationship 
+                // with any of the Booker party, shipper party or forwarder party as established in the booking request.
+                if (!isActorAssociatedWithCounterParty(context) 
+                    && !submitterPartyValidator.submitterPartyInHierarchy(context) 
+                    && !submitterPartyValidator.submitterPartyInPartnershipRelation(context)) {
                     if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
                         resolveActorCompanyName(context);
                     }
@@ -164,9 +167,12 @@ public class BookingAuthorizer {
 
                 // #221010: A cancellation may only be submitted by one of the Booker Party, The Shipper Party
                 // or the Forwarder Party as established in the Booking Request
-                // Also allow if the API submitter party is in a parent-child relationship with any of the Booker party, shipper 
-                // party or forwarder party as established in the booking request.
-                if (!isActorAssociatedWithCounterParty(context) && !submitterPartyValidator.submitterPartyInHierarchy(context)) {
+                // Also allow if the API submitter party is in a parent-child relationship or partnership replationship 
+                // with any of the Booker party, shipper party or forwarder party as established in
+                // the booking request.
+                if (!isActorAssociatedWithCounterParty(context) 
+                    && !submitterPartyValidator.submitterPartyInHierarchy(context)
+                    && !submitterPartyValidator.submitterPartyInPartnershipRelation(context)) {
                     if(StringUtils.isBlank (context.getActor().getCompanyName()) && context.getActor().getCompanyId() != null){
                         resolveActorCompanyName(context);
                     }
