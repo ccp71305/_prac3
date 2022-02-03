@@ -181,10 +181,6 @@
                     <artifactId>aws-java-sdk-sqs</artifactId>
                 </exclusion>
                 <exclusion>
-                    <groupId>com.inttra.mercury</groupId>
-                    <artifactId>messaging-helper</artifactId>
-                </exclusion>
-                <exclusion>
                     <groupId>com.amazonaws</groupId>
                     <artifactId>aws-lambda-java-events</artifactId>
                 </exclusion>
@@ -195,6 +191,10 @@
                 <exclusion>
                     <groupId>com.inttra.mercury</groupId>
                     <artifactId>subscriptionhelper</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>messaging-helper</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>mysql</groupId>
@@ -213,6 +213,11 @@
                     <artifactId>aws-java-sdk-sns</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>messaging-helper</artifactId>
+            <version>1.0</version>
         </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
@@ -272,7 +277,7 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-    
+
     <build>
         <plugins>
             <plugin>

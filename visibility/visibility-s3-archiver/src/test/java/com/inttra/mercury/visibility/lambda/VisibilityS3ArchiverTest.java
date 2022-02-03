@@ -15,7 +15,6 @@ import com.amazonaws.services.lambda.runtime.events.models.dynamodb.StreamViewTy
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.Lists;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import mockit.Expectations;
@@ -28,6 +27,7 @@ import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertTrue;
@@ -131,7 +131,7 @@ public class VisibilityS3ArchiverTest {
 
             SQSEvent.SQSMessage sqsMessage = new SQSEvent.SQSMessage();
             sqsMessage.setBody(mapper.writeValueAsString(sns));
-            sqsEvent.setRecords(Lists.newArrayList(sqsMessage));
+            sqsEvent.setRecords(List.of(sqsMessage));
         } catch(IOException e) {
             e.printStackTrace();
         }
