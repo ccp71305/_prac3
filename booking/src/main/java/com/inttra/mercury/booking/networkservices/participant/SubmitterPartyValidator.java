@@ -26,8 +26,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SubmitterPartyValidator {
     
-    private NetworkParticipantService networkParticipantService;
-    private PartnershipService partnershipService;
+    private final NetworkParticipantService networkParticipantService;
+    private final PartnershipService partnershipService;
     
     @Inject
     public SubmitterPartyValidator(NetworkParticipantService networkParticipantService, PartnershipService partnershipService){
@@ -66,7 +66,10 @@ public class SubmitterPartyValidator {
     public boolean submitterPartyInPartnershipRelation(ValidationContext context){
         if(!isActorSameAsBooker(context)){
             try {
-                Set<String> companies = partnershipService.getPartnerships().stream()
+                NetworkParticipant submitterParty = networkParticipantService.getByInttraCompanyId(context.getActor().getCompanyId().toString())
+                    .orElseThrow(() -> new IllegalArgumentException("Network Participant not found for actor" + context.getActor().getCompanyId()));
+                
+                Set<String> companies = partnershipService.getPartnershipParticipants(submitterParty.getId()).stream()
                     .filter(Objects::nonNull)
                     .map(x -> x.getInttraCompanyId())
                     .collect(Collectors.toSet());
