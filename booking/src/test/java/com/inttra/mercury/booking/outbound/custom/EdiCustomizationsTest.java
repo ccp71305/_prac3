@@ -114,28 +114,6 @@ public class EdiCustomizationsTest {
         Assert.assertEquals(firstStartLocationCountry.getCountryCodeValue(), "00HAN");
     }
     
-    @Test
-    public void testHeinekenCustomization_carrierScacAsSenderId(){
-        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
-        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
-    
-        TransactionParty carrier = TransactionParty.builder()
-            .partyRole(PartyRole.Carrier.toString())
-            .partyResolvedAlias("HLCU")
-            .build();
-    
-        confirmPendingMessage.setParties(Collections.singletonList(carrier));
-    
-        String carrierScacSetAsCustomization = "CA20";
-        ediCustomizations.heinekenCustomization(confirmPendingMessage, carrierScacSetAsCustomization, Collections.emptyList(),Collections.emptyList());
-        
-        Optional<TransactionParty> carrierParty = confirmPendingMessage.getTransactionParties().stream()
-            .filter(p -> p.calcPartyRole().equals(PartyRole.Carrier))
-            .findFirst();
-        
-        assertThat(carrierParty.isPresent()).isTrue();
-        assertThat(carrierParty.get().getPartyScac()).isEqualTo(carrierScacSetAsCustomization);        
-    }
     
     @Test
     public void testDiageoCustomizationWithNoShipmentId() {
