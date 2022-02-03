@@ -1,0 +1,1 @@
+UPDATE Network.`Role` r SET module  = 'Auth', description = 'User Management Admin' WHERE `role` = 'USER_MGMT_ADMIN';
