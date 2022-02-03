@@ -98,5 +98,14 @@ public interface ReportMapper {
     void insertReportResult(@Param("requestId") long requestId, @Param("outputType") String outputType,
                             @Param("outputSize") long outputSize, @Param("output") byte[] output);
 
+    @Update("UPDATE INTTRA.RPT_RESULTS RS SET " +
+            "       RS.OUTPUT_TYPE =  #{outputType, jdbcType=VARCHAR}," +
+            "       RS.OUTPUT_SIZE = #{outputSize, jdbcType=NUMERIC}," +
+            "       RS.REPORT_OUTPUT = #{output, jdbcType=BLOB}," +
+            "       RS.REPORT_VERSION = 3 WHERE RS.RPT_REQUESTS_ID = #{requestId, jdbcType=NUMERIC}")
+    void updateReportResult(@Param("requestId") long requestId, @Param("outputType") String outputType,
+                            @Param("outputSize") long outputSize, @Param("output") byte[] output);
 
+    @Select(" SELECT COUNT(1) CNT FROM INTTRA.RPT_RESULTS RS WHERE RS.RPT_REQUESTS_ID = #{requestId, jdbcType=NUMERIC}")
+    int hasResult(@Param("requestId") long requestId);
 }
