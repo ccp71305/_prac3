@@ -200,7 +200,7 @@ public class SamlTestHelper {
         try (JcaPEMWriter pw = new JcaPEMWriter(sw1)) {
             pw.writeObject(obj1);
         }
-        return sw1.toString().replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").replaceAll("\n", "");
+        return sw1.toString().replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").replaceAll(System.lineSeparator(), "");
     }
 
     private static String getEncodedCertificate(KeyPair keyPair, int expiresInDays) throws Exception {
