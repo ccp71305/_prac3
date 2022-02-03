@@ -48,8 +48,11 @@ public abstract class Report {
     @Getter
     private Date endDateTime;
 
-    public Report(ReportRequestService reportRequestService) {
+    protected int revisionBatchSize;
+
+    public Report(ReportRequestService reportRequestService, Integer revisionBatchSize) {
         this.reportRequestService = reportRequestService;
+        this.revisionBatchSize = (revisionBatchSize == null || revisionBatchSize <= 0 ) ? 25 : revisionBatchSize;
     }
 
     protected abstract Report getNewInstance();

@@ -3,6 +3,7 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
@@ -30,6 +31,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
+
 @Slf4j
 public class BookingDetailReport extends Report {
 
@@ -40,19 +44,18 @@ public class BookingDetailReport extends Report {
 
     private final String TEMPLATE_LOCATION = "templates/excel/bk_detail/bookingdetailreport.xlsx";
     private InputStream bookingTemplateFileStream;
-    private ReportRequestService reportRequestService;
 
     @Inject
     public BookingDetailReport(ReportRequestService reportRequestService,
-                               BookingDetailDao bookingDetailDao) {
-        super(reportRequestService);
-        this.reportRequestService = reportRequestService;
+                               BookingDetailDao bookingDetailDao,
+                               @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize) {
+        super(reportRequestService, revisionBatchSize);
         this.bookingDetailDao = bookingDetailDao;
     }
 
     @Override
     protected Report getNewInstance() {
-        return new BookingDetailReport(reportRequestService, bookingDetailDao);
+        return new BookingDetailReport(this.reportRequestService, this.bookingDetailDao, this.revisionBatchSize);
     }
 
     @Override
@@ -89,7 +92,8 @@ public class BookingDetailReport extends Report {
         List<BigInteger> filteredRevisionList = bookingDetailDao.getFilteredBookingRevisionList(requestParameters, locationCodes);
         filteredRevisionList = filteredRevisionList.stream().distinct().collect(Collectors.toList());
 
-        for (List<BigInteger> batchedFilterRevisionList : Lists.partition(filteredRevisionList, 50)) {
+        log.info(String.format(REQUEST_LOG_FORMAT, this.getRequestId(), "Number of revisions obtained: " + filteredRevisionList.size()));
+        for (List<BigInteger> batchedFilterRevisionList : Lists.partition(filteredRevisionList, this.revisionBatchSize)) {
             List<BookingDetail> tempBookingDetailList = bookingDetailDao.getBookingDetails(batchedFilterRevisionList);
             prepBookingDetails(tempBookingDetailList);
             this.bookingDetails.addAll(tempBookingDetailList);

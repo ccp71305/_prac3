@@ -43,7 +43,7 @@ public class BookingDetailReportTest {
     public void setUp() throws Exception {
         bookingDetailDao = mock(BookingDetailDao.class);
         reportRequestService = mock(ReportRequestService.class);
-        bookingDetailReport = new BookingDetailReport(reportRequestService, bookingDetailDao);
+        bookingDetailReport = new BookingDetailReport(reportRequestService, bookingDetailDao, 50);
     }
 
     @Test
