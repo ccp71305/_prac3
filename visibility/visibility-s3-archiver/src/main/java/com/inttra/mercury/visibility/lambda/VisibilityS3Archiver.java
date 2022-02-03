@@ -68,13 +68,14 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
                 Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
                 dynamoDbId = keys.getOrDefault(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY, EMPTY_ATTRIBUTE).getS();
+                log.info("Received DDB Id -> {}", dynamoDbId);
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
                         OperationType.REMOVE != OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
                     containerEvent = dynamoDBMapper.load(ContainerEvent.class, dynamoDbId);
                     if (containerEvent != null && containerEvent.getContainerEventSubmission() != null) {
-                        log.info("DDB Id -> {}", dynamoDbId);
                         String containerEventJson = mapper.writeValueAsString(containerEvent);
+                        log.info("JSON = {}", containerEventJson);
                         String key = createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
                         writeToS3(s3ArchiveBucket, key, containerEventJson);
                     } else {
