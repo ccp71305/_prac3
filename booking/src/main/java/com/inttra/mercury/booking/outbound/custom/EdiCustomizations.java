@@ -161,6 +161,13 @@ public class EdiCustomizations {
         contract.calcTrasnportLegs().stream()
                 .map(TransportLeg::getStartLocation)
                 .forEach(location -> location.setCountry(null));
+        
+        if(StringUtils.isNotBlank(carrierSCAC)){
+            Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
+            if(carrier.isPresent()){
+                carrier.get().setPartyScac(carrierSCAC);
+            }
+        }
 
         if (heinekenCustomizationData != null && heinekenCustomizationData.size() > 0) {
             Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
