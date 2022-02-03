@@ -82,7 +82,7 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/userservice
   - name: user
     uri: https://api-beta.inttra.com/network/user
-  - name: partnerships
+  - name: partnerships-verify
     uri: https://api-beta.inttra.com/network/partnerships
 
 metrics:

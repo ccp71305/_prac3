@@ -64,6 +64,18 @@ public class PartnershipResource {
 
         return partnerships;
     }
+    
+    @GET
+    @Timed
+    @Path("/verify/{sourceParticipantId}")
+    public List<NetworkParticipant> getPartnershipParticipants(@PathParam("sourceParticipantId") Integer sourceParticipantId) {
+        List<Partnership> partnerships = partnershipDao.getPartnerships(sourceParticipantId);
+        if (partnerships == null || partnerships.size()==0) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+        List<Integer> partnershipParticipants = partnerships.stream().map(Partnership::getTargetNetworkParticipantId).collect(Collectors.toList());
+        return networkParticipantService.getNetworkParticipants(partnershipParticipants);        
+    }
 
     @POST
     @Timed
