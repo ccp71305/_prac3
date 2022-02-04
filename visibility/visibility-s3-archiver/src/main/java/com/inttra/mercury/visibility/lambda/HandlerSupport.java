@@ -36,23 +36,6 @@ public class HandlerSupport {
         return getenv(DYNAMODB_ENVIRONMENT_PROPERTY, x -> x);
     }
 
-    public static DynamoDBMapper getDynamoDBMapper(String dynamoDbEnvironment) {
-        AmazonDynamoDB dynamoDBClient = AmazonDynamoDBClientBuilder
-                .standard()
-                .withClientConfiguration(new ClientConfiguration().withMaxErrorRetry(AWS_CLIENT_MAX_RETRY))
-                .build();
-
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-        dynamoDbConfig.setEnvironment(dynamoDbEnvironment);
-
-        DynamoDBMapperConfig dbMapperConfig = DynamoDBMapperConfig.builder()
-                .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(String.format("%s_", dynamoDbEnvironment)))
-                .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> String.format("%s_%s", dynamoDbEnvironment, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName())))
-                .build();
-
-        return new DynamoDBMapper(dynamoDBClient, dbMapperConfig);
-    }
-
     public static ContainerEventDao getContainerEventDao(String dynamoDbEnvironment) {
         AmazonDynamoDB dynamoDBClient = AmazonDynamoDBClientBuilder
                 .standard()

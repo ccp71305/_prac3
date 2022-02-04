@@ -41,9 +41,6 @@ public class VisibilityS3ArchiverTest {
     private String s3ArchiveBucket = "bucket";
 
     @Mocked
-    private DynamoDBMapper dynamoDBMapper;
-
-    @Mocked
     private AmazonS3 s3Client;
 
     @Mocked
@@ -53,7 +50,7 @@ public class VisibilityS3ArchiverTest {
 
     @Before
     public void setup() {
-        visibilityS3Archiver = new VisibilityS3Archiver(s3ArchiveBucket, containerEventDao, dynamoDBMapper, s3Client, mapper);
+        visibilityS3Archiver = new VisibilityS3Archiver(s3ArchiveBucket, containerEventDao, s3Client, mapper);
     }
 
     @Test

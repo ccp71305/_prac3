@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.lambda;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
@@ -9,10 +8,7 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
 import com.amazonaws.services.s3.AmazonS3;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
@@ -20,13 +16,11 @@ import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoField;
-import java.util.Map;
 
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     private static final Logger log = LoggerFactory.getLogger(VisibilityS3Archiver.class);
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
     private String s3ArchiveBucket;
-    private DynamoDBMapper dynamoDBMapper;
     private AmazonS3 s3Client;
     private ObjectMapper mapper;
     private ContainerEventDao containerEventDao;
@@ -40,19 +34,16 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                                 String dynamoDbEnvironment) {
         this(s3ArchiveBucket,
                 HandlerSupport.getContainerEventDao(dynamoDbEnvironment),
-                HandlerSupport.getDynamoDBMapper(dynamoDbEnvironment),
                 HandlerSupport.newS3Client(),
                 HandlerSupport.getObjectMapper());
     }
 
     public VisibilityS3Archiver(String s3ArchiveBucket,
                                 ContainerEventDao containerEventDao,
-                                DynamoDBMapper dynamoDBMapper,
                                 AmazonS3 s3Client,
                                 ObjectMapper objectMapper) {
         try {
             this.s3ArchiveBucket = s3ArchiveBucket;
-            this.dynamoDBMapper = dynamoDBMapper;
             this.s3Client = s3Client;
             this.mapper = objectMapper;
             this.containerEventDao = containerEventDao;
