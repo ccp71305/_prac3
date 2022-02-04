@@ -8,7 +8,7 @@ public enum TransportMode {
     RailWaterTransport("Rail/Water Combined"),
     RailRoadTransport("Rail/Road"),
     RoadWaterTransport("Road/Water Combined"),
-    InLandWaterTransport("Inland Water Transport");
+    InlandWaterTransport("Inland Water Transport");
 
     private final String description;
 

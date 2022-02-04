@@ -70,7 +70,7 @@ public class InttraToHapagLloydRoutingRequestMapper implements InttraToCarrierRo
                     return ModeOfTransport.Vessel.getValue();
                 case RoadTransport:
                     return ModeOfTransport.Truck.getValue();
-                case InLandWaterTransport:
+                case InlandWaterTransport:
                     return ModeOfTransport.Waterway_Barge.getValue();
                 case RailRoadTransport:
                 case RailWaterTransport:
