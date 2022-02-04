@@ -85,7 +85,7 @@ serviceDefinitions:
   uri: https://api-alpha.inttra.com/network/userservice
 - name: user
   uri: https://api-alpha.inttra.com/network/user
-- name: partnerships
+- name: partnerships-verify
   uri: https://api-alpha.inttra.com/network/partnerships
 
 metrics:

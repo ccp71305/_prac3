@@ -18,21 +18,22 @@ import java.util.Optional;
 @Singleton
 public class PartnershipServiceImpl implements PartnershipService{
     
-    private static final String NETWORK_SERVICE_KEY = "partnerships";
+    private static final String NETWORK_SERVICE_KEY = "partnerships-verify";
     
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
     
     @Inject
     public PartnershipServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                                         final NetworkServiceClient client) {
+                                         final NetworkServiceClient client) { 
         this.client = client;
         this.serviceDefinition = serviceDefinition;
     }
+    
     @Override
     @ExternalCall
-    public List<NetworkParticipant> getPartnerships() {
-        final Optional<List<NetworkParticipant>> participants = client.get(serviceDefinition.getUri(), null,
+    public List<NetworkParticipant> getPartnershipParticipants(Integer sourceParticipantId) {
+        final Optional<List<NetworkParticipant>> participants = client.get(serviceDefinition.getUri() + "/verify/" +sourceParticipantId, null,
             new GenericType<List<NetworkParticipant>>() {
             });
         return participants.orElse(Collections.emptyList());        
