@@ -109,7 +109,7 @@ public class HapagLloydToInttraRoutingResponseMapper {
             if ("VE".equalsIgnoreCase(routingSection.getModeOfTransport())) {
                 transportMode = TransportMode.MaritimeTransport;
             } else if ("WW".equalsIgnoreCase(routingSection.getModeOfTransport())) {
-                transportMode = TransportMode.InLandWaterTransport;
+                transportMode = TransportMode.InlandWaterTransport;
             } else if ("TR".equalsIgnoreCase(routingSection.getModeOfTransport())) {
                 transportMode = TransportMode.RoadTransport;
             } else if ("RA".equalsIgnoreCase(routingSection.getModeOfTransport())) {
