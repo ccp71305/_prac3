@@ -12,7 +12,13 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.dynamo.util.DynamoSupport;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 
 import java.util.Optional;
 import java.util.function.Function;
@@ -45,6 +51,24 @@ public class HandlerSupport {
                 .build();
 
         return new DynamoDBMapper(dynamoDBClient, dbMapperConfig);
+    }
+
+    public static ContainerEventDao getContainerEventDao(String dynamoDbEnvironment) {
+        AmazonDynamoDB dynamoDBClient = AmazonDynamoDBClientBuilder
+                .standard()
+                .withClientConfiguration(new ClientConfiguration().withMaxErrorRetry(AWS_CLIENT_MAX_RETRY))
+                .build();
+
+        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
+        dynamoDbConfig.setEnvironment(dynamoDbEnvironment);
+
+        DynamoDBMapperConfig mapperConfig = DynamoDBMapperConfig.builder()
+                .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(String.format("%s_", dynamoDbEnvironment)))
+                .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> String.format("%s_%s", dynamoDbEnvironment, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName())))
+                .build();
+
+        DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(dynamoDBClient, mapperConfig);
+        return new ContainerEventDao(dynamoDBMapper, mapperConfig);
     }
 
     public static AmazonS3 newS3Client() {
@@ -81,6 +105,15 @@ public class HandlerSupport {
         } else {
             throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", key));
         }
+    }
+
+    public static ObjectMapper getObjectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        JodaModule jodaModule = new JodaModule();
+        mapper.registerModule(jodaModule);
+        return mapper;
     }
 
 }
