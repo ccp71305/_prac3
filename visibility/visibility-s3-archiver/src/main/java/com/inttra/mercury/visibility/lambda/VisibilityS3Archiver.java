@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.lambda;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
@@ -9,25 +8,22 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
 import com.amazonaws.services.s3.AmazonS3;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoField;
-import java.util.Map;
 
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     private static final Logger log = LoggerFactory.getLogger(VisibilityS3Archiver.class);
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
     private String s3ArchiveBucket;
-    private DynamoDBMapper dynamoDBMapper;
     private AmazonS3 s3Client;
     private ObjectMapper mapper;
+    private ContainerEventDao containerEventDao;
 
     public VisibilityS3Archiver() {
         this(HandlerSupport.getS3ArchiveBucket(),
@@ -37,22 +33,20 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     public VisibilityS3Archiver(String s3ArchiveBucket,
                                 String dynamoDbEnvironment) {
         this(s3ArchiveBucket,
-                HandlerSupport.getDynamoDBMapper(dynamoDbEnvironment),
-                HandlerSupport.newS3Client());
+                HandlerSupport.getContainerEventDao(dynamoDbEnvironment),
+                HandlerSupport.newS3Client(),
+                HandlerSupport.getObjectMapper());
     }
 
     public VisibilityS3Archiver(String s3ArchiveBucket,
-                                DynamoDBMapper dynamoDBMapper,
-                                AmazonS3 s3Client) {
+                                ContainerEventDao containerEventDao,
+                                AmazonS3 s3Client,
+                                ObjectMapper objectMapper) {
         try {
             this.s3ArchiveBucket = s3ArchiveBucket;
-            this.dynamoDBMapper = dynamoDBMapper;
             this.s3Client = s3Client;
-            this.mapper = new ObjectMapper();
-            mapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
-            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-            JodaModule jodaModule = new JodaModule();
-            mapper.registerModule(jodaModule);
+            this.mapper = objectMapper;
+            this.containerEventDao = containerEventDao;
         } catch (Exception e) {
             log.error("Failed to initialize", e);
         }
@@ -65,22 +59,32 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         try {
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
-                DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
-                Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-                dynamoDbId = keys.getOrDefault(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY, EMPTY_ATTRIBUTE).getS();
-                if (dynamoDbId != null &&
-                        dynamoDbId.trim().length() > 0 &&
-                        OperationType.REMOVE != OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
-                    containerEvent = dynamoDBMapper.load(ContainerEvent.class, dynamoDbId);
-                    if (containerEvent != null && containerEvent.getContainerEventSubmission() != null) {
-                        log.info("DDB Id -> {}", dynamoDbId);
-                        String containerEventJson = mapper.writeValueAsString(containerEvent);
-                        String key = createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
-                        writeToS3(s3ArchiveBucket, key, containerEventJson);
-                    } else {
-                        log.warn("Invalid container event id {}", dynamoDbId);
-                    }
+                if (sns == null || sns.getMessage() == null || sns.getMessage().trim().length() == 0) {
+                    log.warn("SQS did not contain a valid SNS message");
+                    return true;
                 }
+
+                DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
+                if (dynamodbStreamRecord == null ||
+                        OperationType.REMOVE == OperationType.fromValue(dynamodbStreamRecord.getEventName()) ||
+                        dynamodbStreamRecord.getDynamodb() == null ||
+                        dynamodbStreamRecord.getDynamodb().getKeys() == null ||
+                        dynamodbStreamRecord.getDynamodb().getKeys().size() == 0 ||
+                        !dynamodbStreamRecord.getDynamodb().getKeys().containsKey(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY)) {
+                    log.warn("Invalid DynamoDB Event");
+                    return true;
+                }
+
+                dynamoDbId = dynamodbStreamRecord.getDynamodb().getKeys().get(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY).getS();
+                containerEvent = containerEventDao.getSingleById(dynamoDbId);
+                if (containerEvent == null || containerEvent.getContainerEventSubmission() == null) {
+                    log.warn("Invalid container event id {}", dynamoDbId);
+                    return true;
+                }
+
+                String containerEventJson = mapper.writeValueAsString(containerEvent);
+                String key = createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
+                writeToS3(s3ArchiveBucket, key, containerEventJson);
             }
         } catch (Exception ex) {
             log.error("Failed to process transaction : {}\n", ex.getMessage(), ex);

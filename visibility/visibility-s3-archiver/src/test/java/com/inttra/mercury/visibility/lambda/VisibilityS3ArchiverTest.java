@@ -15,9 +15,9 @@ import com.amazonaws.services.lambda.runtime.events.models.dynamodb.StreamViewTy
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.Lists;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertTrue;
@@ -40,19 +41,16 @@ public class VisibilityS3ArchiverTest {
     private String s3ArchiveBucket = "bucket";
 
     @Mocked
-    private DynamoDBMapper dynamoDBMapper;
-
-    @Mocked
     private AmazonS3 s3Client;
 
     @Mocked
-    private LambdaLogger logger;
+    ContainerEventDao containerEventDao;
 
     private VisibilityS3Archiver visibilityS3Archiver;
 
     @Before
     public void setup() {
-        visibilityS3Archiver = new VisibilityS3Archiver(s3ArchiveBucket, dynamoDBMapper, s3Client);
+        visibilityS3Archiver = new VisibilityS3Archiver(s3ArchiveBucket, containerEventDao, s3Client, mapper);
     }
 
     @Test
@@ -62,13 +60,13 @@ public class VisibilityS3ArchiverTest {
         containerEvent.setLastModifiedDateUtc(lastModifyDateTime);
         containerEvent.setContainerEventSubmission(new ContainerEventSubmission());
         new Expectations() {{
-            dynamoDBMapper.load(ContainerEvent.class, containerEventId);
+            containerEventDao.getSingleById(containerEventId);
             result = containerEvent;
 
             s3Client.putObject(anyString, anyString, anyString);
             result = new PutObjectResult();
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), newContext()));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
     }
 
     @Test
@@ -78,13 +76,13 @@ public class VisibilityS3ArchiverTest {
         containerEvent.setLastModifiedDateUtc(lastModifyDateTime);
         containerEvent.setContainerEventSubmission(new ContainerEventSubmission());
         new Expectations() {{
-            dynamoDBMapper.load(ContainerEvent.class, containerEventId);
+            containerEventDao.getSingleById(containerEventId);
             result = containerEvent;
 
             s3Client.putObject(anyString, anyString, anyString);
             result = new PutObjectResult();
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), newContext()));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
     }
 
     @Test
@@ -93,9 +91,9 @@ public class VisibilityS3ArchiverTest {
         containerEvent.setHashKey(containerEventId);
         containerEvent.setLastModifiedDateUtc(lastModifyDateTime);
         containerEvent.setContainerEventSubmission(new ContainerEventSubmission());
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.REMOVE, containerEventId), newContext()));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.REMOVE, containerEventId), null));
         new Verifications() {{
-            dynamoDBMapper.load(ContainerEvent.class, containerEventId); times = 0;
+            containerEventDao.getSingleById(containerEventId); times = 0;
             s3Client.putObject(anyString, anyString, anyString); times = 0;
         }};
     }
@@ -105,10 +103,10 @@ public class VisibilityS3ArchiverTest {
         ContainerEvent containerEvent = new ContainerEvent();
         containerEvent.setHashKey(containerEventId);
         new Expectations() {{
-            dynamoDBMapper.load(ContainerEvent.class, containerEventId);
+            containerEventDao.getSingleById(containerEventId);
             result = containerEvent;
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), newContext()));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
         new Verifications() {{
             s3Client.putObject(anyString, anyString, anyString); times = 0;
         }};
@@ -131,7 +129,7 @@ public class VisibilityS3ArchiverTest {
 
             SQSEvent.SQSMessage sqsMessage = new SQSEvent.SQSMessage();
             sqsMessage.setBody(mapper.writeValueAsString(sns));
-            sqsEvent.setRecords(Lists.newArrayList(sqsMessage));
+            sqsEvent.setRecords(List.of(sqsMessage));
         } catch(IOException e) {
             e.printStackTrace();
         }
@@ -139,62 +137,4 @@ public class VisibilityS3ArchiverTest {
         return sqsEvent;
     }
 
-    private Context newContext() {
-        return new Context() {
-            @Override
-            public String getAwsRequestId() {
-                return null;
-            }
-
-            @Override
-            public String getLogGroupName() {
-                return null;
-            }
-
-            @Override
-            public String getLogStreamName() {
-                return null;
-            }
-
-            @Override
-            public String getFunctionName() {
-                return null;
-            }
-
-            @Override
-            public String getFunctionVersion() {
-                return null;
-            }
-
-            @Override
-            public String getInvokedFunctionArn() {
-                return null;
-            }
-
-            @Override
-            public CognitoIdentity getIdentity() {
-                return null;
-            }
-
-            @Override
-            public ClientContext getClientContext() {
-                return null;
-            }
-
-            @Override
-            public int getRemainingTimeInMillis() {
-                return 0;
-            }
-
-            @Override
-            public int getMemoryLimitInMB() {
-                return 0;
-            }
-
-            @Override
-            public LambdaLogger getLogger() {
-                return logger;
-            }
-        };
-    }
 }
