@@ -205,7 +205,7 @@
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${VisibilityS3ArchiveLambdaRole}"
         },
         "Timeout": 300,
-        "MemorySize": 320,
+        "MemorySize": 384,
         "Environment": {
           "Variables": {
             "s3ArchiveBucket": {
