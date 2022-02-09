@@ -3,12 +3,16 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persis
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.type.JdbcType;
 
 import java.util.List;
-@Deprecated
-public interface BookingDetailMapper {
+
+public interface BookingDetailIWHMapper {
 
     @SelectProvider(type = BookingDetailLegacySqlBuilder.class, method = "buildBookingDetailQuery")
     List<Long> getBK2LastRevisionIdList(RequestParameters requestParameters);
@@ -16,9 +20,12 @@ public interface BookingDetailMapper {
     @SelectProvider(type = BookingDetailSqlBuilder.class, method = "buildBookingDetailQuery_INTTRA")
     List<Long> getBK3LastRevisionIdList_INTTRA(RequestParameters requestParameters, List<LocationCode> locationCodeList);
 
+    @SelectProvider(type = BookingDetailSqlBuilder.class, method = "buildBookingDetailQuery_NON_INTTRA")
+    List<Long> getBK3LastRevisionIdList_NON_INTTRA(RequestParameters requestParameters, List<LocationCode> locationCodeList);
+
 
     @SelectProvider(type = BookingDetailLegacySqlBuilder.class, method = "getBk2GetBookingDetails")
-    @Results(id = " bk2BookingDetailResults", value = {
+    @Results(id = "bk2BookingDetailResults", value = {
             @Result(property = "bookingId", column = "ORIGINAL_BOOKING_ID"),
             @Result(property = "version_id", column = "LAST_REVISION_ID"),
             @Result(property = "totalRevisions", column = "TOTAL_REVISIONS"),
@@ -82,24 +89,25 @@ public interface BookingDetailMapper {
     List<BookingDetail> getBk2GetBookingDetails(@Param("revisionIdList") List<Long> revisionIdList);
 
 
+
     @SelectProvider(type = BookingDetailSqlBuilder.class, method = "getBk3GetBookingDetails_INTTRA")
-    @Results(id = " bk3BookingDetailResults", value = {
+    @Results(id = "BK3BookingDetailResults", value = {
             @Result(property = "bookingId", column = "BOOKING_ID"),
             @Result(property = "version_id", column = "LAST_VERSION_ID"),
             @Result(property = "status", column = "LAST_STATUS"),
             @Result(property = "carrierId", column = "CARRIER_ID"),
             @Result(property = "carrierName", column = "CARRIER_NAME"),
             @Result(property = "carrierReferences", column = "CARRIER_REFERENCE_NUMBER"),
-            @Result(property = "references", column = "REFERENCES_ARRAY", jdbcType = JdbcType.CLOB),
+            @Result(property = "bk_references", column = "REFERENCES_ARRAY", jdbcType = JdbcType.CLOB),
             @Result(property = "moveType", column = "MOVE_TYPE"),
             @Result(property = "plorETD", column = "EARLIEST_DEPARTURE_DATE"),
             @Result(property = "plorLocation", column = "PLOR_LOCATION"),
-            @Result(property = "transportLegs", column = "TRANSPORT_LEGS", jdbcType = JdbcType.CLOB),
+            @Result(property = "bk_transportlegs", column = "TRANSPORT_LEGS", jdbcType = JdbcType.CLOB),
             @Result(property = "polETD", column = "POL_ESTIMATED_DEPARTURE_DATE"),
             @Result(property = "podETA", column = "POD_ESTIMATED_ARRIVAL_DATE"),
             @Result(property = "plodETA", column = "LATEST_DELIVERY_DATE"),
             @Result(property = "plodLocation", column = "PLOD_LOCATION"),
-            @Result(property = "packages", column = "PACKAGES", jdbcType = JdbcType.CLOB),
+            @Result(property = "bk_packages", column = "PACKAGES", jdbcType = JdbcType.CLOB),
             @Result(property = "reeferShipment", column = "REEFER_FLAG"),
             @Result(property = "hazmatShipment", column = "HAZMAT_FLAG"),
             @Result(property = "customerShipmentId", column = "SHIPMENT_ID"),
@@ -120,8 +128,13 @@ public interface BookingDetailMapper {
             @Result(property = "bookerName", column = "BOOKER_NAME"),
             @Result(property = "bookerCompanyId", column = "BOOKER_ID"),
             @Result(property = "totalContainerCount", column = "TOTAL_CONTAINER_COUNT"),
-            @Result(property = "parties", column = "PARTIES")
+            @Result(property = "bk_comments", column = "COMMENTS", jdbcType = JdbcType.CLOB),
+            @Result(property = "bk_parties", column = "PARTIES")
     })
     List<BookingDetail> getBk3GetBookingDetails_INTTRA(@Param("versionIdList") List<Long> versionIdList);
+
+    @SelectProvider(type = BookingDetailSqlBuilder.class, method = "getBk3GetBookingDetails_NON_INTTRA")
+    @ResultMap("BK3BookingDetailResults")
+    List<BookingDetail> getBk3GetBookingDetails_NON_INTTRA(@Param("versionIdList") List<Long> versionIdList);
 
 }
