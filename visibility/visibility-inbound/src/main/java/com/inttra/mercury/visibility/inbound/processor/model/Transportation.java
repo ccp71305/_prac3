@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.inbound.processor.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselCoordinates;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,4 +21,5 @@ public class Transportation {
     private String vesselName;
     private List<Location> transportationLocations;
     private String vesselCountryFlag;
+    private VesselCoordinates vesselCoordinates;
 }

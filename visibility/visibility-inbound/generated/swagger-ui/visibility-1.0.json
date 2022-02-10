@@ -571,6 +571,17 @@
         }
       }
     },
+    "VesselCoordinates" : {
+      "type" : "object",
+      "properties" : {
+        "longitude" : {
+          "type" : "string"
+        },
+        "latitude" : {
+          "type" : "string"
+        }
+      }
+    },
     "VesselDetail" : {
       "type" : "object",
       "properties" : {
@@ -598,6 +609,9 @@
           "type" : "string",
           "minLength" : 0,
           "maxLength" : 3
+        },
+        "lastKnownCoordinates" : {
+          "$ref" : "#/definitions/VesselCoordinates"
         }
       }
     }

@@ -24,5 +24,5 @@ public class VesselDetail {
     private String vesselOperator;
     @Size(max = 3)
     private String vesselCountryFlag;
-
+    private VesselCoordinates lastKnownCoordinates;
 }
