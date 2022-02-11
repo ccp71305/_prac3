@@ -390,21 +390,21 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                                               Map<String, Object> destination, String destinationKey) {
         List<String> valuesToBeConcatenated;
         if (sourceKey.equalsIgnoreCase("matchedBookings")) {
-            List<Map<String, Object>> matchedProduct = (List<Map<String, Object>>) source.getOrDefault(sourceKey, Collections.emptyList());
+            List<Map<String, Object>> matchedProduct = Objects.requireNonNullElse((List<Map<String, Object>>) source.get(sourceKey), Collections.emptyList());
             valuesToBeConcatenated = matchedProduct
                     .stream()
                     .map(mapObj -> (String) mapObj.get("bookingNumber"))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         } else if (sourceKey.equalsIgnoreCase("requestedRecipients")) {
-            List<Map<String, Object>> requestedRecipients = (List<Map<String, Object>>) source.getOrDefault(sourceKey, Collections.emptyList());
+            List<Map<String, Object>> requestedRecipients = Objects.requireNonNullElse((List<Map<String, Object>>) source.get(sourceKey), Collections.emptyList());
             valuesToBeConcatenated = requestedRecipients
                     .stream()
                     .map(mapObj -> (String) mapObj.get("inttraCompanyId"))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         } else {
-            valuesToBeConcatenated = (List<String>) source.getOrDefault(sourceKey, Collections.emptyList());
+            valuesToBeConcatenated = Objects.requireNonNullElse((List<String>) source.get(sourceKey), Collections.emptyList());
         }
         destination.put(destinationKey, String.join(",", valuesToBeConcatenated));
     }
