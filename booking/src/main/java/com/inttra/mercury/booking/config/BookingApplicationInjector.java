@@ -41,13 +41,20 @@ import com.inttra.mercury.booking.networkservices.userservice.UserServiceCacheIm
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.filters.JerseyClientRequestLoggingFilter;
 import io.dropwizard.setup.Environment;
+import org.glassfish.jersey.client.ClientConfig;
+import org.glassfish.jersey.client.ClientProperties;
+
+import javax.inject.Named;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.ClientBuilder;
 
 public class BookingApplicationInjector extends AbstractModule {
 
-    private BookingConfig bookingConfig;
+    private final BookingConfig bookingConfig;
 
-    private Environment environment;
+    private final Environment environment;
 
     public BookingApplicationInjector(BookingConfig bookingConfig, Environment environment) {
         this.bookingConfig = bookingConfig;
@@ -118,6 +125,15 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(UserService.class).to(UserServiceCacheImpl.class);
         bind(OptionalValidationsService.class).to(OptionalValidationServiceCacheImpl.class);
         bind(PartnershipService.class).to(PartnershipServiceImpl.class);
+    }
+
+    @Provides
+    @Named("spotRateClient")
+    public Client provideSpotRateClient() {
+        Client client = ClientBuilder.newClient(new ClientConfig().register(JerseyClientRequestLoggingFilter.class));
+        client.property(ClientProperties.CONNECT_TIMEOUT, bookingConfig.getSpotRatesConfig().getConnectTimeout());
+        client.property(ClientProperties.READ_TIMEOUT, bookingConfig.getSpotRatesConfig().getReadTimeout());
+        return client;
     }
 
 }

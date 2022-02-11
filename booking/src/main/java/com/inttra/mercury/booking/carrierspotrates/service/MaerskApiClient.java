@@ -20,6 +20,7 @@ import org.apache.commons.lang.StringUtils;
 import org.glassfish.jersey.client.ClientProperties;
 
 import javax.inject.Inject;
+import javax.inject.Named;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
@@ -70,7 +71,7 @@ public class MaerskApiClient implements ApiClient {
     @Inject
     public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
                             SpotRatesDao spotRatesDao,
-                            Client client,
+                            @Named("spotRateClient")Client client,
                             IdGenerator idGenerator,
                             BookingConfig bookingConfig,
                             ReferenceDataService referenceDataService) throws IOException {
@@ -194,9 +195,6 @@ public class MaerskApiClient implements ApiClient {
     }
 
     private WebTarget prepareWebTarget(final String url) {
-        // override default timeout value for all requests to config values
-        this.client.property(ClientProperties.CONNECT_TIMEOUT, this.spotRateConfig.getConnectTimeout());
-        this.client.property(ClientProperties.READ_TIMEOUT, this.spotRateConfig.getReadTimeout());
         return this.client.target(url);
     }
 

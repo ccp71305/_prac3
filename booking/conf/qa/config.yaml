@@ -21,7 +21,7 @@ logging:
       level: INFO
   appenders:
     - type: console
-      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+      logFormat: "%t %-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
