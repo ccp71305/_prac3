@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 public class ContainerEventModuleSearch implements ModuleSearch {
     public static final String OUTBOUND_COMPONENT_KEY = "visibility-outbound";
     public static final int DEFAULT_FROM = 0;
-    public static final int DEFAULT_SIZE = 100;
+    public static final int DEFAULT_SIZE = 2000;
 
     // Search parameters not found in ES INDEX
     public enum QUERY_PARAMETERS {
