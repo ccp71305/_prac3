@@ -306,6 +306,7 @@ public class UserServiceTest {
     User user = userService.getUser(loggedInUser, 100025);
     Assert.assertNotNull(user);
     Assert.assertEquals(testUser.getUserId(), user.getUserId());
+    Assert.assertNotNull(user.getGlobalId());
     verify(mercuryUserService, times(1)).getUserById(100025);
     verifyNoMoreInteractions(mercuryUserService);
   }
@@ -319,6 +320,7 @@ public class UserServiceTest {
     when(loggedInUser.getRoles()).thenReturn(Arrays.asList(NETWORK_USER_ROLE).stream().collect(Collectors.toSet()));
     when(loggedInUser.getCompanyId()).thenReturn(Integer.parseInt("802441"));
     User user = userService.getUser(loggedInUser, 100025);
+    System.out.println("User Details:"+user.getGlobalId());
   }
 
   @Test
