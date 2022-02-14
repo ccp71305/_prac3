@@ -19,7 +19,7 @@ public interface ReportMapper {
     @Select("SELECT RPT_REQUESTS_ID FROM INTTRA.RPT_REQUESTS WHERE RPT_REQUESTS_ID IN ( "
           + " SELECT  req.RPT_REQUESTS_ID "
           + " FROM INTTRA.RPT_REQUESTS req INNER JOIN INTTRA.RPT_REPORTS rep ON req.RPT_REPORTS_ID = rep.RPT_REPORTS_ID "
-          + " WHERE req.REPORT_STATUS  = 'SUBMITTED' AND rep.ENGINE_VERSION = 4 AND ROWNUM <= #{batchSize} "
+          + " WHERE req.REPORT_STATUS  = 'SUBMITTED' AND rep.ENGINE_VERSION = 3 AND ROWNUM <= #{batchSize} "
           + " ) ORDER BY RPT_REQUESTS_ID "
           + " FOR UPDATE SKIP LOCKED ")
     @Results(id = "ReportRequest", value = {
