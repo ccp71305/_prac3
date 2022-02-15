@@ -16,6 +16,10 @@ public class TransactionParty {
     private String type;
     private String companyId;
 
+    public boolean isUndefined() {
+        return Strings.isNullOrEmpty(name) && Strings.isNullOrEmpty(type) && Strings.isNullOrEmpty(companyId);
+    }
+
     public static TransactionPartyBuilder builder() {
         return new TransactionPartyBuilder();
     }

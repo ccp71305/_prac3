@@ -1,10 +1,15 @@
 package com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper;
 
+import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
-import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
-import org.apache.ibatis.annotations.*;
-import org.apache.ibatis.type.JdbcType;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Many;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 

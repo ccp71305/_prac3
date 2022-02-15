@@ -1,7 +1,5 @@
 package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 
-import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
@@ -9,29 +7,23 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
-import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingConstants;
-import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
-import com.inttra.mercury.selfservicereportsengine.reports.common.model.TransactionParty;
-import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingSummary;
-import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
-import com.inttra.mercury.selfservicereportsengine.reports.common.model.TransactionReference;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
-import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingSummary;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
 @Slf4j
@@ -51,6 +43,7 @@ public class BookingDetailReport extends Report {
                                @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize) {
         super(reportRequestService, revisionBatchSize);
         this.bookingDetailDao = bookingDetailDao;
+        bookingTemplateFileStream = ResourceHelper.getResource(TEMPLATE_LOCATION);
     }
 
     @Override
@@ -61,7 +54,6 @@ public class BookingDetailReport extends Report {
     @Override
     protected void preExecute() {
         loadLocationCodes();
-        bookingTemplateFileStream = ResourceHelper.getResource(TEMPLATE_LOCATION);
     }
 
     @Override
@@ -89,148 +81,13 @@ public class BookingDetailReport extends Report {
     }
 
     private void loadBookingDetails() {
-        List<BigInteger> filteredRevisionList = bookingDetailDao.getFilteredBookingRevisionList(requestParameters, locationCodes);
-        filteredRevisionList = filteredRevisionList.stream().distinct().collect(Collectors.toList());
-
-        log.info(String.format(REQUEST_LOG_FORMAT, this.getRequestId(), "Number of revisions obtained: " + filteredRevisionList.size()));
-        for (List<BigInteger> batchedFilterRevisionList : Lists.partition(filteredRevisionList, this.revisionBatchSize)) {
-            List<BookingDetail> tempBookingDetailList = bookingDetailDao.getBookingDetails(batchedFilterRevisionList);
-            prepBookingDetails(tempBookingDetailList);
-            this.bookingDetails.addAll(tempBookingDetailList);
-        }
+        // load details
+        this.bookingDetails.addAll(bookingDetailDao.getBookingDetails(requestParameters, locationCodes, this.revisionBatchSize));
 
         // load summaries
         this.bookingDetails.stream().forEach(bkDetail -> {
             bookingSummaries.add(mapDetailToSummary(bkDetail));
         });
-    }
-
-    private void prepBookingDetails(List<BookingDetail> bookingDetailList) {
-        for (BookingDetail bookingDetail : bookingDetailList) {
-
-            // prep Booking Parties
-            if(!Strings.isNullOrEmpty(bookingDetail.getBk_parties())) {
-                String[] parties = bookingDetail.getBk_parties().split("\\|");
-                if(parties != null && parties.length > 0) {
-                    List<TransactionParty> partyList = Arrays.stream(parties)
-                            .filter(partyStr -> !Strings.isNullOrEmpty(partyStr))
-                            .map(partyStr -> TransactionParty.builder(partyStr).build())
-                            .collect(Collectors.toList());
-                    setPartyFields(bookingDetail, partyList);
-                }
-            }
-
-
-            // prep Booking references
-            if(!Strings.isNullOrEmpty(bookingDetail.getBk_references())) {
-                String[] references = bookingDetail.getBk_references().split("\\|");
-                if(references != null && references.length > 0) {
-                    List<TransactionReference> transactionReferenceList = Arrays.stream(references)
-                            .filter(reference -> !Strings.isNullOrEmpty(reference))
-                            .map(reference -> TransactionReference.builder(reference).build())
-                            .collect(Collectors.toList());
-                    setReferenceFields(bookingDetail, transactionReferenceList);
-                }
-            }
-        }
-    }
-
-    private void setPartyFields(BookingDetail bookingDetail, List<TransactionParty> transactionPartyList) {
-        if(transactionPartyList != null && !transactionPartyList.isEmpty() && bookingDetail != null) {
-            TransactionParty party;
-
-            // Set Booker
-            party = getPartyByType(BookingConstants.BK_PARTY_BOOKER, transactionPartyList);
-            bookingDetail.setBookerName(party.getName());
-            bookingDetail.setBookerCompanyId(party.getCompanyId());
-
-            // Set Shipper
-            party = getPartyByType(BookingConstants.BK_PARTY_SHIPPER, transactionPartyList);
-            bookingDetail.setShipperName(party.getName());
-            bookingDetail.setShipperCompanyId(party.getCompanyId());
-
-            //Set Consignee
-            party = getPartyByType(BookingConstants.BK_PARTY_CONSIGNEE, transactionPartyList);
-            bookingDetail.setConsigneeName(party.getName());
-            bookingDetail.setConsigneeCompanyId(party.getCompanyId());
-
-            //Set Contract Party
-            party = getPartyByType(BookingConstants.BK_PARTY_CONTRACT_PARTY, transactionPartyList);
-            bookingDetail.setContractPartyName(party.getName());
-            bookingDetail.setContractPartyCompanyId(party.getCompanyId());
-
-            //Set Consignee
-            party = getPartyByType(BookingConstants.BK_PARTY_CONSIGNEE, transactionPartyList);
-            bookingDetail.setConsigneeName(party.getName());
-            bookingDetail.setConsigneeCompanyId(party.getCompanyId());
-
-            //Set Main Notify Party
-            party = getPartyByType(BookingConstants.BK_PARTY_NOTIFY_PARTY, transactionPartyList);
-            bookingDetail.setMainNotifyPartyName(party.getName());
-            bookingDetail.setMainNotifyPartyCompanyId(party.getCompanyId());
-
-            //Set Notify Party 2
-            party = getPartyByType(BookingConstants.BK_PARTY_NOTIFY_PARTY_2, transactionPartyList);
-            bookingDetail.setAdditionalNotifyParty1Name(party.getName());
-            bookingDetail.setAdditionalNotifyParty1CompanyId(party.getCompanyId());
-
-            //Set Notify Party 3
-            party = getPartyByType(BookingConstants.BK_PARTY_NOTIFY_PARTY_3, transactionPartyList);
-            bookingDetail.setAdditionalNotifyParty2Name(party.getName());
-            bookingDetail.setAdditionalNotifyParty2CompanyId(party.getCompanyId());
-
-            //Set Forwarder
-            party = getPartyByType(BookingConstants.BK_PARTY_FORWARDER, transactionPartyList);
-            bookingDetail.setForwarderName(party.getName());
-            bookingDetail.setForwarderCompanyId(party.getCompanyId());
-        }
-    }
-
-    private void setReferenceFields(BookingDetail bookingDetail, List<TransactionReference> transactionReferenceList) {
-        if(transactionReferenceList != null && !transactionReferenceList.isEmpty() && bookingDetail != null) {
-
-            // Bill of Lading
-            bookingDetail.setBlReferences(formattedReferencesByType(BookingConstants.BK_REFERENCES_BL_REFERENCE, transactionReferenceList));
-
-            // Forwarders Reference
-            bookingDetail.setForwarderReferences(formattedReferencesByType(BookingConstants.BK_REFERENCES_FORWARDERS_REFERENCE, transactionReferenceList));
-
-            // Purchase Order Reference
-            bookingDetail.setPurchaseOrderReferences(formattedReferencesByType(BookingConstants.BK_REFERENCES_PURCHASE_ORDER_REFERENCE, transactionReferenceList));
-
-            // Contract Number
-            bookingDetail.setContractNumbers(formattedReferencesByType(BookingConstants.BK_REFERENCES_CONTRACT_NUMBER, transactionReferenceList));
-
-            // Tariff Number
-            bookingDetail.setTariffNumbers(formattedReferencesByType(BookingConstants.BK_REFERENCES_TARIFF_NUMBER, transactionReferenceList));
-
-            // Contract Party Reference
-            bookingDetail.setContractPartyReferences(formattedReferencesByType(BookingConstants.BK_REFERENCES_CONTRACT_PARTY_REFERENCE, transactionReferenceList));
-
-            // Consignee References
-            bookingDetail.setConsigneeReferences(formattedReferencesByType(BookingConstants.BK_REFERENCES_CONSIGNEE_REFERENCE, transactionReferenceList));
-        }
-    }
-
-    private TransactionParty getPartyByType(String partyType, List<TransactionParty> transactionPartyList) {
-        if(transactionPartyList != null && !transactionPartyList.isEmpty() && !Strings.isNullOrEmpty(partyType)) {
-            return transactionPartyList.stream().filter(party -> partyType.equalsIgnoreCase(party.getType()))
-                    .findFirst().orElse(TransactionParty.builder().build());
-        }
-         return TransactionParty.builder().build(); // Empty Party. Do not return NULL (Avoid null pointer exception)
-    }
-
-    private String formattedReferencesByType(String referenceType, List<TransactionReference> transactionReferenceList) {
-        List<TransactionReference> references = getReferencesByType(referenceType, transactionReferenceList);
-        return String.join(", ",references.stream().filter(Objects::nonNull).map(TransactionReference::getValue).collect(Collectors.toList()));
-    }
-
-    private List<TransactionReference> getReferencesByType(String referenceType, List<TransactionReference> transactionReferenceList) {
-        if(transactionReferenceList != null && !transactionReferenceList.isEmpty() && !Strings.isNullOrEmpty(referenceType)) {
-            return transactionReferenceList.stream().filter(reference -> referenceType.equalsIgnoreCase(reference.getType()))
-                    .collect(Collectors.toList());
-        }
-        return Collections.emptyList(); // Empty Reference.
     }
 
     private ResultSheet getSummarySheet() {
@@ -301,7 +158,7 @@ public class BookingDetailReport extends Report {
 
     private void validateServices() {
         if(this.bookingDetailDao == null) {
-            throw new IllegalStateException(BookingDetailDao.class.getName() + " Object is not loaded. ");
+            throw new IllegalStateException(BookingDetailRSDao.class.getName() + " Object is not loaded. ");
         }
     }
 }
