@@ -1,128 +1,60 @@
 package com.inttra.mercury.alias.service;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.LocationAlias;
-import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.persistence.LocationAliasRepository;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.inject.Inject;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
-import java.util.List;
+import java.math.BigDecimal;
 import java.util.Optional;
 
 @Singleton
 public class LocationAliasService {
 
-    public static final String ALIAS_EXISTS_MSG = "Location Alias already exists for the given company id, owner id and the alias name";
-    public static final String UPDATE_ALIAS_EXISTS_MSG = "Location Alias cannot be updated as another alias already exists for the given alias name";
-    public static final String SHARED_ALIAS_UPDATE_MSG = "Location Alias selected for update is a shared alias, whose default/prime flag cannot be set to false";
-    public static final String ALIAS_PRIME_UPDATE_MSG = "Location Alias cannot be updated as the prime flag cannot be set to false";
-    public static final String ALIAS_NOT_FOUND = "Location Alias not found for the given id";
-
-    private final LocationAliasRepository aliasRepository;
+    private final LocationAliasMercuryService locationAliasMercuryService;
+    private final LocationAliasInttraService locationAliasInttraService;
 
     @Inject
-    public LocationAliasService(LocationAliasRepository aliasRepository) {
-        this.aliasRepository = aliasRepository;
-    }
-
-    public Optional<LocationAlias> getAlias(OwnerEntityType ownerType, int ownerId, String alias) {
-        return aliasRepository.find(ownerType, ownerId, alias);
-    }
-
-    public Optional<LocationAlias> getAlias(OwnerEntityType ownerType, int ownerId, int refId) {
-        return aliasRepository.find(ownerType, ownerId, refId);
-    }
-
-    public List<LocationAlias> getAlias(int ownerId) {
-        return aliasRepository.findByOwnerId(ownerId);
-    }
-
-    public Optional<LocationAlias> getAliasById(int aliasId) {
-        return aliasRepository.findByAliasId(aliasId);
-    }
-    
-    @Transactional
-    public Optional<LocationAlias> create(LocationAlias alias) {
-        List<LocationAlias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
-
-        if (!existingAlias.isEmpty()) {
-            throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
-        } else {
-            ensureSinglePrime(alias);
-            ensureSingleDefault(alias);
-            return aliasRepository.create(alias);
-        }
+    public LocationAliasService(LocationAliasMercuryService locationAliasMercuryService, LocationAliasInttraService locationAliasInttraService) {
+        this.locationAliasMercuryService = locationAliasMercuryService;
+        this.locationAliasInttraService = locationAliasInttraService;
     }
 
     @Transactional
-    public Optional<LocationAlias> update(LocationAlias alias) {
-        Optional<LocationAlias> existingAlias = getAliasById(alias.getId());
+    public Optional<LocationAlias> create(LocationAlias newAlias, InttraPrincipal actor) {
 
-        if (existingAlias.isPresent()) {
-            if (existingAlias.get().isDefaultLocation() && !(alias.isDefaultLocation())) {
-                throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
-            }
+        newAlias.setLastModifiedBy(actor.calcFullName());
+        Optional<LocationAlias> alias = locationAliasMercuryService.create(newAlias);
 
-            if (existingAlias.get().isPrime() && !(alias.isPrime())) {
-                throw new WebApplicationException(ALIAS_PRIME_UPDATE_MSG, Response.Status.BAD_REQUEST);
-            }
+        // todo: passing NETWORK user id to LEGACY. need to hardcode user id in legacy.
+        locationAliasInttraService.create(newAlias, actor.getCompanyId(), new BigDecimal(actor.getId()));
+        return alias;
+    }
 
-            if (!(alias.getAlias().equals(existingAlias.get().getAlias()))) {
-                List<LocationAlias> existingAliasForOwner = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(),
-                        alias.getRefId(), alias.getAlias());
+    @Transactional
+    public Optional<LocationAlias> update(int aliasId, LocationAlias changedAlias, InttraPrincipal actor) {
 
-                if (!existingAliasForOwner.isEmpty() && (!existingAliasForOwner.contains(alias))) {
-                  throw new WebApplicationException(UPDATE_ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
-                }
-            }
+        Optional<LocationAlias> oldAlias = locationAliasMercuryService.getAliasById(aliasId);
 
-            ensureSinglePrime(alias);
-            ensureSingleDefault(alias);
-            return aliasRepository.update(alias);
-        } else {
-            throw new WebApplicationException(ALIAS_NOT_FOUND, Response.Status.NOT_FOUND);
+        changedAlias.setLastModifiedBy(actor.calcFullName());
+        changedAlias.setId(aliasId);
+        Optional<LocationAlias> alias = locationAliasMercuryService.update(changedAlias);
+
+        if (oldAlias.isPresent() && alias.isPresent()) {
+            // todo: passing NETWORK user id to LEGACY. need to hardcode user id in legacy.
+            locationAliasInttraService.update(oldAlias.get(), alias.get(), actor.getId());
         }
+        return alias;
     }
 
+    @Transactional
+    public void delete(int aliasId, InttraPrincipal actor) {
 
-    private void ensureSinglePrime(LocationAlias updatedAlias) {
-        if (updatedAlias.isPrime()) {
-            final Optional<LocationAlias> primeAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getRefId());
-            primeAlias.filter(existingAlias -> areNotSame(updatedAlias, existingAlias))
-                    .ifPresent(this::removePrimaryFlag);
-        }
-    }
+        Optional<LocationAlias> oldAlias = locationAliasMercuryService.getAliasById(aliasId);
+        locationAliasMercuryService.delete(aliasId);
 
-    private boolean areNotSame(LocationAlias updatedAlias, LocationAlias existingAlias) {
-        return existingAlias.getId() != updatedAlias.getId();
-    }
-
-    private void removePrimaryFlag(LocationAlias primeAlias) {
-        if (primeAlias.isPrime()) {
-            primeAlias.setPrime(false);
-            aliasRepository.update(primeAlias);
-        }
-    }
-
-    public void delete(int aliasId) {
-        aliasRepository.delete(aliasId);
-    }
-
-    private void ensureSingleDefault(LocationAlias updatedAlias) {
-        if (updatedAlias.isDefaultLocation()) {
-            final Optional<LocationAlias> defaultAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getAlias());
-            defaultAlias.filter(existingAlias -> areNotSame(updatedAlias, existingAlias))
-                    .ifPresent(this::removeDefaultFlag);
-        }
-    }
-
-    private void removeDefaultFlag(LocationAlias defaultAlias) {
-        if (defaultAlias.isDefaultLocation()) {
-            defaultAlias.setDefaultLocation(false);
-            aliasRepository.update(defaultAlias);
-        }
+        // todo: passing NETWORK user id to LEGACY. need to hardcode user id in legacy.
+        oldAlias.ifPresent(locationAlias -> locationAliasInttraService.delete(locationAlias, actor.getId()));
     }
 }

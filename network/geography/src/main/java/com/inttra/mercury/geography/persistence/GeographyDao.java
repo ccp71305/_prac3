@@ -208,4 +208,8 @@ public class GeographyDao {
             }
         });
     }
+
+    public String getLocationNameById(Integer id) {
+        return mapper.getLocationNameById(id);
+    }
 }
