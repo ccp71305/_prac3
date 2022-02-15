@@ -42,6 +42,7 @@ import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.filters.JerseyClientRequestLoggingFilter;
+import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.client.ClientConfig;
 import org.glassfish.jersey.client.ClientProperties;
@@ -129,8 +130,11 @@ public class BookingApplicationInjector extends AbstractModule {
 
     @Provides
     @Named("spotRateClient")
+    @Singleton
     public Client provideSpotRateClient() {
-        Client client = ClientBuilder.newClient(new ClientConfig().register(JerseyClientRequestLoggingFilter.class));
+        Client client = new JerseyClientBuilder(environment).using(bookingConfig.
+                getJerseyClientConfiguration()).build("spotRateClient");
+        client.register(JerseyClientRequestLoggingFilter.class);
         client.property(ClientProperties.CONNECT_TIMEOUT, bookingConfig.getSpotRatesConfig().getConnectTimeout());
         client.property(ClientProperties.READ_TIMEOUT, bookingConfig.getSpotRatesConfig().getReadTimeout());
         return client;

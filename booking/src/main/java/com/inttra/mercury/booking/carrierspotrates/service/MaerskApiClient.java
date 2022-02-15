@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.carrierspotrates.model.maersk.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.SpotRateCarrierConfig;
-import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -17,7 +16,6 @@ import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
-import org.glassfish.jersey.client.ClientProperties;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -56,34 +54,32 @@ public class MaerskApiClient implements ApiClient {
     private static final String CONTAINERS = "&containers=";
     private static final String X = "x";
     private static final String SPOT_RATES_CONTAINER_TYPES_JSON = "spotrates/containertypes.json";
-    private MaerskResponseToCanonical maerskResponseToCanonical;
-    private SpotRatesDao spotRatesDao;
-    private Client client;
-    private IdGenerator idGenerator;
-    private ReferenceDataService referenceDataService;
-    private SpotRateConfig spotRateConfig;
+    private final MaerskResponseToCanonical maerskResponseToCanonical;
+    private final SpotRatesDao spotRatesDao;
+    private final Client client;
+    private final IdGenerator idGenerator;
+    private final ReferenceDataService referenceDataService;
     private String authToken;
     private String containerTypeUrl;
-    private List<Container> containerTypes;
+    private final List<Container> containerTypes;
     private ContainerCache containerCache;
-    private Map<String, String> languageTermsAndConditions;
+    private final Map<String, String> languageTermsAndConditions;
 
     @Inject
-    public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
-                            SpotRatesDao spotRatesDao,
-                            @Named("spotRateClient")Client client,
-                            IdGenerator idGenerator,
-                            BookingConfig bookingConfig,
-                            ReferenceDataService referenceDataService) throws IOException {
+    public MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
+                           SpotRatesDao spotRatesDao,
+                           @Named("spotRateClient") Client client,
+                           IdGenerator idGenerator,
+                           BookingConfig bookingConfig,
+                           ReferenceDataService referenceDataService) throws IOException {
         this.maerskResponseToCanonical = maerskResponseToCanonical;
         this.spotRatesDao = spotRatesDao;
         this.client = client;
         this.idGenerator = idGenerator;
         this.referenceDataService = referenceDataService;
-        this.spotRateConfig = bookingConfig.getSpotRatesConfig();
         this.containerTypes = Json.fromJsonArrayString(getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {
         });
-        
+
         this.languageTermsAndConditions = new HashMap<>();
         languageTermsAndConditions.put("", "https://terms.maersk.com/terms-spot-booking");
         languageTermsAndConditions.put("en", "https://terms.maersk.com/terms-spot-booking");
@@ -92,7 +88,7 @@ public class MaerskApiClient implements ApiClient {
         languageTermsAndConditions.put("zh-cn", "https://terms.maersk.com/terms-spot-booking-chinese");
         languageTermsAndConditions.put("zh-hk", "https://terms.maersk.com/terms-spot-booking-chinese");
         languageTermsAndConditions.put("zh-tw", "https://terms.maersk.com/terms-spot-booking-chinese");
-        
+
         //Added these to account for non-standard strings used menu & other places. 
         languageTermsAndConditions.put("zh_cn", "https://terms.maersk.com/terms-spot-booking-chinese");
         languageTermsAndConditions.put("zh_hk", "https://terms.maersk.com/terms-spot-booking-chinese");
@@ -110,11 +106,11 @@ public class MaerskApiClient implements ApiClient {
                                   String preferredLanguage,
                                   Audit audit) {
         String serviceUri = carrierConfig.getSpotRatesURL() + String.format(BRAND_S_DEPARTURE_DATE_S, carrierScac, departureDate);
-        
+
         this.authToken = carrierConfig.getAuthToken();
         this.containerTypeUrl = carrierConfig.getContainerTypesURL();
 
-        if(StringUtils.isBlank(serviceUri) || StringUtils.isBlank(authToken)){
+        if (StringUtils.isBlank(serviceUri) || StringUtils.isBlank(authToken)) {
             log.error("Maersk Spot ScheduleRate API Auth URl/Token is not Configured");
             return null;
         }
@@ -133,9 +129,9 @@ public class MaerskApiClient implements ApiClient {
         if (response.isPresent() && response.get().getOffers().size() > 0) {
             try {
                 String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
-                
+
                 String termsAndConditionsURL = languageTermsAndConditions.getOrDefault(
-                        StringUtils.lowerCase(preferredLanguage), 
+                        StringUtils.lowerCase(preferredLanguage),
                         languageTermsAndConditions.get(StringUtils.EMPTY)); //Default English.
 
                 spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get(), termsAndConditionsURL);
@@ -151,14 +147,14 @@ public class MaerskApiClient implements ApiClient {
                                 + " and saved as SPOT RATE ID: " + spotRateId);
                         return spotRates;
                     } catch (Exception ex) {
-                        log.warn("Error in saving to Dynamo : " , ex);
+                        log.warn("Error in saving to Dynamo : ", ex);
                     }
                 }
             } catch (Exception ex) {
-                log.warn("Carrier Response to spot rates mapping error : " , ex);
+                log.warn("Carrier Response to spot rates mapping error : ", ex);
             }
         }
-        return  null;
+        return null;
     }
 
     public <T> Optional<T> get(final String url, final GenericType<T> response) {
@@ -166,7 +162,7 @@ public class MaerskApiClient implements ApiClient {
     }
 
     @Timed
-    private <T> Optional<T> getInternal(final String path, final Function<Invocation.Builder, T> function)  {
+    private <T> Optional<T> getInternal(final String path, final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path);
         final Invocation.Builder preparedRequest = webTarget
                 .request()
@@ -179,7 +175,7 @@ public class MaerskApiClient implements ApiClient {
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
             } catch (WebApplicationException | ProcessingException e) {
-                log.warn("Retrying GET call to following service: " + webTarget.getUri().toString() + " \n exception: \n" , e);
+                log.warn("Retrying GET call to following service: " + webTarget.getUri().toString() + " \n exception: \n", e);
                 if (i == 2) {
                     log.error(e.getClass().getName() + " occurred while calling GET to following service: " + webTarget.getUri().toString(), e);
                     return Optional.empty();
@@ -238,7 +234,7 @@ public class MaerskApiClient implements ApiClient {
         }
     }
 
-    private void getContainerCache(){
+    private void getContainerCache() {
         if (containerCache == null || isWithinExpiresConfig(this.containerCache.createdOn)) {
             this.containerCache = new ContainerCache();
             this.containerCache.createdOn = LocalDateTime.now().toInstant(ZoneOffset.UTC);
@@ -246,21 +242,16 @@ public class MaerskApiClient implements ApiClient {
         }
     }
 
-    private List<Container> getContainerTypes(){
+    private List<Container> getContainerTypes() {
         List<Container> containers = callContainerTypeService();
         containers.forEach(container -> this.referenceDataService.getContainerGroupType(container.getIso())
                 .ifPresent(type -> container.setGroupCode(type.getGroupCode())));
         return containers;
     }
 
-    private class ContainerCache {
-        Instant createdOn;
-        List<Container> containers;
-    }
-
     private String getQueryParams(List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Container> containers,
-                                         String originUnloc,
-                                         String destinationUnloc) {
+                                  String originUnloc,
+                                  String destinationUnloc) {
         StringBuilder params = new StringBuilder();
         if (containers != null && !containers.isEmpty()) {
             params.append(INCLUDE_CONTAINER_INFO).append(true);
@@ -276,5 +267,10 @@ public class MaerskApiClient implements ApiClient {
         params.append(ORIGIN_UN_LOC_CODE).append(originUnloc);
         params.append(DESTINATION_UN_LOC_CODE).append(destinationUnloc);
         return params.toString();
+    }
+
+    private class ContainerCache {
+        Instant createdOn;
+        List<Container> containers;
     }
 }
