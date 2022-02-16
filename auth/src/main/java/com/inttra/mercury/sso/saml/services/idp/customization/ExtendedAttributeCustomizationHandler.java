@@ -25,6 +25,7 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
     public static final String ATTRIBUTE_COUNTRY_STR = "Country";
     public static final String ATTRIBUTE_POSTAL_CODE_STR = "PostalCode";
     private static final String SUFFIX_PARAMETER_NAME = "suffix";
+    public static final String ATTRIBUTE_COMPANY_ID_STR = "CompanyId";
 
     private Customization customization;
 
@@ -45,6 +46,10 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
 
         if (assertion != null) {
             User user = (User) inttraPrincipal;
+
+            Attribute companyIdAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_COMPANY_ID_STR, Attribute.BASIC,
+                    Collections.singletonList(user.getCompanyId().toString()));
+            attributeStatement.getAttributes().add(companyIdAtt);
 
             String suffix = this.customization.getCustomizationNamedParameterValue(SUFFIX_PARAMETER_NAME);
             Attribute suffixAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_SUFFIX_STR, Attribute.BASIC,
