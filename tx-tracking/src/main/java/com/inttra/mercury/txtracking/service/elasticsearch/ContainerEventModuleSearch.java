@@ -16,6 +16,7 @@ import org.elasticsearch.search.sort.SortOrder;
 import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -361,12 +362,18 @@ public class ContainerEventModuleSearch implements ModuleSearch {
             responses.parallelStream()
                     .filter(Objects::nonNull)
                     .forEach(searchResultAsMap -> {
+                        LocalDateTime s = LocalDateTime.now(Clock.systemUTC());
                         List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromMap(searchResultAsMap);
                         mapSearchResultHitsTpContainerEventWorkflows(hits, workflowMap);
+                        log.debug("Time to build workflow map = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
                     });
             workflowMap.values().parallelStream().forEach(transactionDetails -> {
+                LocalDateTime s = LocalDateTime.now(Clock.systemUTC());
                 mapContainerEventDetailsToTransaction(transactionDetails);
+                log.debug("Time to update ce details = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
+                s = LocalDateTime.now(Clock.systemUTC());
                 transformOutboundTransactionsMapToList(transactionDetails);
+                log.debug("Time to update outbound details = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
             });
             workflowsResult.setWorkflows(new ArrayList(workflowMap.values()));
         }

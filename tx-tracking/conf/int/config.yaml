@@ -21,6 +21,8 @@ logging:
       level: INFO
     "com.inttra.mercury.txtracking":
       level: DEBUG
+    "com.inttra.mercury":
+      level: ERROR
   appenders:
     - type: console
       logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"

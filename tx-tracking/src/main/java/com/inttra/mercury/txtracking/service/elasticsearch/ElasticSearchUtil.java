@@ -88,7 +88,6 @@ public class ElasticSearchUtil {
                                 .build();
                     })
                     .collect(Collectors.toList());
-            searches.forEach(search -> {log.debug("Multi Search request = {}",  search);});
             MultiSearch multiSearch = new MultiSearch.Builder(searches).build();
             return jestClient.execute(multiSearch);
         } catch (IOException e) {
