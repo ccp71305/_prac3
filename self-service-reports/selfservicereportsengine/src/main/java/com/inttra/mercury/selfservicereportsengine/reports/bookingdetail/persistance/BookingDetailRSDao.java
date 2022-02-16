@@ -8,7 +8,6 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
-import com.inttra.mercury.selfservicereportsengine.reports.common.model.TransactionParty;
 import com.inttra.mercury.selfservicereportsengine.reports.common.model.TransactionReference;
 import lombok.extern.slf4j.Slf4j;
 
@@ -52,11 +51,6 @@ public class BookingDetailRSDao extends BookingDetailDao {
         }
         return bookingDetailList;
 
-    }
-
-    @Override
-    protected List<TransactionParty> getTransactionParties(BookingDetail bookingDetail) {
-        return super.getTransactionParties(bookingDetail);
     }
 
     @Override

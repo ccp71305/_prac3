@@ -13,7 +13,6 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.P
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.TransportLeg;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailIWHMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
-import com.inttra.mercury.selfservicereportsengine.reports.common.model.TransactionParty;
 import com.inttra.mercury.selfservicereportsengine.reports.common.model.TransactionReference;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -50,11 +49,6 @@ public class BookingDetailIWHDao extends BookingDetailDao {
         resultBookingDetailList.addAll(getCloudBookingDetail_INTTRA(requestParameters, locationCodeList, revisionBatchSize));
         resultBookingDetailList.addAll(getCloudBookingDetail_NON_INTTRA(requestParameters, locationCodeList, revisionBatchSize));
         return resultBookingDetailList;
-    }
-
-    @Override
-    protected List<TransactionParty> getTransactionParties(BookingDetail bookingDetail) {
-        return super.getTransactionParties(bookingDetail);
     }
 
     @Override

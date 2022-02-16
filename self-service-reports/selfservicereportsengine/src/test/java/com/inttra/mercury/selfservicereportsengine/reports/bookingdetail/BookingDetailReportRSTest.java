@@ -123,26 +123,4 @@ public class BookingDetailReportRSTest {
         verify(reportRequestService, times(1)).updateStatusToEndProcessing(eq(requestId));
         verifyNoMoreInteractions(reportRequestService, bookingDetailDao);
     }
-
-
-    @Test
-    private void testNew() {
-
-        String var1 = "I love thikli";
-        display(var1);
-        var1 = "i love you thikli";
-        display(var1);
-
-        int var2 = 100 + 200;
-        display(var2);
-
-        final String var3 = "I hate you";
-
-    }
-
-    private void display(Object value) {
-        System.out.println(value);
-    }
-
-
 }
