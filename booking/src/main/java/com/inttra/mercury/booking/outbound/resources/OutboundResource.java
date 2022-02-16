@@ -76,15 +76,4 @@ public class OutboundResource {
 				request.getInttraCompanyId(),
 				request.getEmail());
 	}
-
-	@POST
-	@Path("/partnerintegration")
-	@ApiOperation(value = "Processing subscriptions for Partner integration")
-	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-	public boolean processPartnerIntegrationSubscriptions(@Context SecurityContext sc,
-														  @NotNull @NotEmpty @QueryParam("bookingId") String bookingId,
-														  @NotNull @NotEmpty @QueryParam("sequenceNumber") String sequenceNumber,
-														  @NotNull @QueryParam("piInttraCompanyId") Integer piInttraCompanyId) {
-    	return outboundService.processPartnerIntegrationSubscriptions(bookingId, sequenceNumber, piInttraCompanyId);
-	}
 }

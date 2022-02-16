@@ -62,11 +62,7 @@ public class DummyOutboundService implements OutboundService {
     public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer inttraCompanyId, String email) {
 		return Collections.emptyList();
 	}
-
-    @Override
-    public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber, Integer piInttraCompanyId) {
-        return true;
-    }
+	
 
 
 }
