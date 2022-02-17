@@ -410,7 +410,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         String containerEventId = (String)transactionFlowDetails.get(ES_FIELDS.containerEventId.name());
         LocalDateTime s1 = LocalDateTime.now(Clock.systemUTC());
         Map<String, Object> containerEvent = containerEventService.getContainerEventAsMap(containerEventId).orElse(Collections.emptyMap());
-        log.debug("Time to get container event details = {} ms", Duration.between(s1, LocalDateTime.now(Clock.systemUTC())).toMillis());
+        log.debug("Time to get container event details for {} = {} ms", containerEventId, Duration.between(s1, LocalDateTime.now(Clock.systemUTC())).toMillis());
         s1 = LocalDateTime.now(Clock.systemUTC());
         if (!containerEvent.isEmpty()) {
             Map<String, Object> enrichmentProperties = (Map<String, Object>) containerEvent.getOrDefault("enrichedProperties", Collections.emptyMap());
