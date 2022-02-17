@@ -94,7 +94,8 @@ WITH bcr AS
     bv.BOOKER_NAME,
     bv.BOOKER_ID,
     bd.COMMENTS,
-    (SELECT LISTAGG(bp.PARTY, '|') WITHIN GROUP (ORDER BY bp.VERSION_ID DESC) FROM b_parties bp WHERE bp.BOOKING_ID = bcr.BOOKING_ID) PARTIES
+    (SELECT RTRIM(XMLAGG(xmlelement(e,bp.PARTY,'|').extract('//text()') order by bp.VERSION_ID DESC).getclobval(),'|')
+    FROM b_parties bp WHERE bp.BOOKING_ID = bcr.BOOKING_ID) PARTIES
     FROM bcr INNER JOIN IWH_CLOUD.BOOKING_VERSION bv ON bcr.LAST_VERSION_ID = bv.VERSION_ID
     LEFT OUTER JOIN b_plor ON b_plor.VERSION_ID = bv.VERSION_ID AND b_plor.row_numDesc = 1
     LEFT OUTER JOIN IWH_CLOUD.BOOKING_DETAILS bd ON bd.VERSION_ID = bv.VERSION_ID
