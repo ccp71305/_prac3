@@ -359,6 +359,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
             // list of response per workflowId query
             List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
+            LocalDateTime s1 = LocalDateTime.now(Clock.systemUTC());
             responses.parallelStream()
                     .filter(Objects::nonNull)
                     .forEach(searchResultAsMap -> {
@@ -367,6 +368,8 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                         mapSearchResultHitsTpContainerEventWorkflows(hits, workflowMap);
                         log.debug("Time to build workflow map = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
                     });
+            log.debug("Time to build ALL workflow map = {} ms", Duration.between(s1, LocalDateTime.now(Clock.systemUTC())).toMillis());
+            s1 = LocalDateTime.now(Clock.systemUTC());
             workflowMap.values().parallelStream().forEach(transactionDetails -> {
                 LocalDateTime s = LocalDateTime.now(Clock.systemUTC());
                 mapContainerEventDetailsToTransaction(transactionDetails);
@@ -375,6 +378,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 transformOutboundTransactionsMapToList(transactionDetails);
                 log.debug("Time to update outbound details = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
             });
+            log.debug("Time to build update ALL details = {} ms", Duration.between(s1, LocalDateTime.now(Clock.systemUTC())).toMillis());
             workflowsResult.setWorkflows(new ArrayList(workflowMap.values()));
         }
         return workflowsResult;
@@ -404,14 +408,26 @@ public class ContainerEventModuleSearch implements ModuleSearch {
     @SuppressWarnings("unchecked")
     private void mapContainerEventDetailsToTransaction(Map<String, Object> transactionFlowDetails) {
         String containerEventId = (String)transactionFlowDetails.get(ES_FIELDS.containerEventId.name());
+        LocalDateTime s1 = LocalDateTime.now(Clock.systemUTC());
         Map<String, Object> containerEvent = containerEventService.getContainerEventAsMap(containerEventId).orElse(Collections.emptyMap());
+        log.debug("Time to get container event details = {} ms", Duration.between(s1, LocalDateTime.now(Clock.systemUTC())).toMillis());
+        s1 = LocalDateTime.now(Clock.systemUTC());
         if (!containerEvent.isEmpty()) {
             Map<String, Object> enrichmentProperties = (Map<String, Object>) containerEvent.getOrDefault("enrichedProperties", Collections.emptyMap());
+            LocalDateTime s = LocalDateTime.now(Clock.systemUTC());
             mapListToTransactionWorkflow(enrichmentProperties, "matchedShippingInstructions", transactionFlowDetails, "matchedSI");
+            log.debug("Time to update matchedShippingInstructions = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
+            s = LocalDateTime.now(Clock.systemUTC());
             mapListToTransactionWorkflow(enrichmentProperties, "matchedBillOfLadings", transactionFlowDetails, "matchedBL");
+            log.debug("Time to update matchedBillOfLadings = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
+            s = LocalDateTime.now(Clock.systemUTC());
             mapListToTransactionWorkflow(enrichmentProperties, "matchedBookings", transactionFlowDetails, "matchedBK");
+            log.debug("Time to update matchedBookings = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
+            s = LocalDateTime.now(Clock.systemUTC());
             mapListToTransactionWorkflow(enrichmentProperties, "requestedRecipients", transactionFlowDetails, "recipients");
+            log.debug("Time to update requestedRecipients = {} ms", Duration.between(s, LocalDateTime.now(Clock.systemUTC())).toMillis());
         }
+        log.debug("Time to update ALL MATCHED details = {} ms", Duration.between(s1, LocalDateTime.now(Clock.systemUTC())).toMillis());
     }
 
     @SuppressWarnings("unchecked")
