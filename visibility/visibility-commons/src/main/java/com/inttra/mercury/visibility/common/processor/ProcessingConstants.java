@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.common.processor;
 
+import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -101,7 +102,7 @@ public class ProcessingConstants {
         if (containerEventOutbound != null) {
             tokens.put(CE_OUT_IPF, containerEventOutbound.getHashKey());
             tokens.put(CE_OUT_SORT, containerEventOutbound.getSortKey());
-            tokens.put(CE_OUT_CREATE_DATE_UTC, Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey().split("_")[0])).toString());
+            tokens.put(CE_OUT_CREATE_DATE_UTC, Json.DATE_FORMATTER.format(Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey().split("_")[0]))));
             tokens.put(CE_DYNAMO_ID, containerEventOutbound.getInboundContainerEventId());
             if (containerEventOutbound.getSubscription() != null) {
                 tokens.put(SUBSCRIPTION_KEY, String.valueOf(containerEventOutbound.getSubscription().getHashKey()));
