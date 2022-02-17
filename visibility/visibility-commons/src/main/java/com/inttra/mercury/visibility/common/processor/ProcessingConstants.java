@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.common.processor;
 
+import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -7,6 +8,8 @@ import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -42,6 +45,7 @@ public class ProcessingConstants {
     public static final String REPORT_CONTEXT = "errorReport";
     public static final String EMAIL_STATUS = "emailStatus";
     public static final String EMAIL_DATE = "emailDate";
+    public static DateTimeFormatter UTC_DATETIME_FORMATTER = Json.DATE_FORMATTER.withZone(ZoneId.of("UTC"));
 
     public static Map<String, String> buildContainerEventTokens(ContainerEvent containerEvent) {
         Map<String, String> tokens = new HashMap<>();
@@ -101,7 +105,7 @@ public class ProcessingConstants {
         if (containerEventOutbound != null) {
             tokens.put(CE_OUT_IPF, containerEventOutbound.getHashKey());
             tokens.put(CE_OUT_SORT, containerEventOutbound.getSortKey());
-            tokens.put(CE_OUT_CREATE_DATE_UTC, Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey().split("_")[0])).toString());
+            tokens.put(CE_OUT_CREATE_DATE_UTC, UTC_DATETIME_FORMATTER.format(Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey().split("_")[0]))));
             tokens.put(CE_DYNAMO_ID, containerEventOutbound.getInboundContainerEventId());
             if (containerEventOutbound.getSubscription() != null) {
                 tokens.put(SUBSCRIPTION_KEY, String.valueOf(containerEventOutbound.getSubscription().getHashKey()));
