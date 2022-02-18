@@ -159,7 +159,7 @@ public class OutboundServiceImpl implements OutboundService {
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
                 Contract inputContract = detail.getPayload();
                 processInternalError(inputContract,
-                        new InternalException("Error in Outbound Service", ex), null);
+                        new InternalException("Error in Outbound Service", ex), metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, false);
             }
         });
