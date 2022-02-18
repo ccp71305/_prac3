@@ -349,6 +349,37 @@ public class OutboundServiceImpl implements OutboundService {
         eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
         return true;        
     }
+    
+    /*
+     *  Partner Integration Subscription processing.
+     * */
+    public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber, Integer piInttraCompanyId) {
+        MetaData metadata = eventLogger.logStartRootWorkflowEvent(true);
+        Event event = eventLogger.logStartRunEvent(metadata, "-outbound-partnerintegration");
+        
+        Booking booking = getBooking(bookingId);
+        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
+        Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber);
+        tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
+        
+        BookingDetail detail = booking.getDetails().stream().filter(x -> sequenceNumber.equalsIgnoreCase(x.getSequenceNumber())).findFirst().orElse(null);
+        if (detail == null) {
+            throw new IllegalArgumentException(String.format("Cannot find booking with bookingid: %s & sequence number %s", bookingId, sequenceNumber));
+        }
+        
+        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
+        eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
+        return true;
+    }
+    
+    private Booking getBooking(String bookingId) {
+        List<BookingDetail> bookingDetailList = bookingDetailDao.findByBookingId(bookingId);
+        if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
+            return new Booking(bookingDetailList);
+        } else {
+            throw new IllegalArgumentException(String.format("Cannot find booking with bookingid: %s", bookingId));
+        }
+    }
 
     /**
      * Entry point for manually (re)processing outbound for a single subscription.

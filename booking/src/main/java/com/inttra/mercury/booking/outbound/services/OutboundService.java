@@ -31,4 +31,6 @@ public interface OutboundService {
 
     public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer inttraCompanyId, String email);
     
+    public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber,Integer piInttraCompanyId);
+    
 }
