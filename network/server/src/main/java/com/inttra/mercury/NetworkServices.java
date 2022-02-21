@@ -70,6 +70,7 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.resources.CompanyResource;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.optionalvalidations.persistance.mapper.OptionalValidationDefinitionMapper;
 import com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource;
@@ -225,11 +226,12 @@ public class NetworkServices {
         List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(CompanyService.class,
                                                                         MercuryCompanyService.class,
                                                                         MercuryUserService.class,
-                                                                        RewardsService.class);
+                                                                        RewardsService.class,
+                                                                        NetworkParticipantService.class);
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
-                UserService.class, InttraUserService.class);
+                UserService.class, InttraUserService.class, NetworkParticipantService.class);
 
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);

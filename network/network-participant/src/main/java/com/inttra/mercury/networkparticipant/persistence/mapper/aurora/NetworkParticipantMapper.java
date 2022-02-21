@@ -243,4 +243,9 @@ public interface NetworkParticipantMapper {
             "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
             "WHERE Id = #{id}"})
     int updateGlobalId(NetworkParticipant networkParticipant);
+
+    @Update({"UPDATE NetworkParticipant SET status = #{status},",
+            "lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{lastModifiedBy}",
+            "WHERE inttracompanyId = #{inttraCompanyId}"})
+    int updateCompanySatus(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")String user,@Param("status")String status);
 }

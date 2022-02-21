@@ -311,6 +311,21 @@ public class NetworkParticipantResource {
 
     }
 
+    @POST
+    @Timed
+    @Path("/{inttraCompanyId}/{status}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void updateCompanyStatus(@Context SecurityContext context,  @PathParam("inttraCompanyId") Integer inttraCompanyId,
+                                     @PathParam("status") String status){
+        try {
+            networkParticipantService.updateCompanyStatus(inttraCompanyId, context, status);
+        } catch (Exception ex) {
+            throw new WebApplicationException(String.format("Error while updating Company Status for inttraCompanyId : %s ," +
+                    " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
+        }
+
+    }
+
     @DELETE
     @Timed
     @Path("/glv/{inttraCompanyId}")

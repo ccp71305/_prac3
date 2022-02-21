@@ -3,6 +3,8 @@ package com.inttra.mercury.networkparticipant.service;
 import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
@@ -17,9 +19,12 @@ import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.networkparticipant.persistence.inttra.InttraCompanyDao;
+import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -34,15 +39,20 @@ public class NetworkParticipantService {
     public static final String STATUS_ACTIVE = "Active";
     public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
     private final NetworkParticipantDao networkParticipantDao;
+    private final InttraCompanyDao inttraCompanyDao;
+    private final String APR = "APR";
+    private final String DEN = "DEN";
+
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
 
     @Inject
-    public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, EntitlementsDao entitlementsDao,
+    public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, InttraCompanyDao inttraCompanyDao, EntitlementsDao entitlementsDao,
                                      GLVParticipantDao glvParticipantDao) {
         this.networkParticipantDao = networkParticipantDao;
         this.entitlementsDao = entitlementsDao;
         this.glvParticipantDao = glvParticipantDao;
+        this.inttraCompanyDao = inttraCompanyDao;
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
@@ -251,9 +261,17 @@ public class NetworkParticipantService {
         glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
     }
 
-    public boolean isValidGLVInttraCompanyId(String inttraCompanyId) {
-        Optional<GLVParticipantModule> result =  glvParticipantDao.getGLVParticipant(inttraCompanyId);
-        return result.isPresent() ? result.get().isActive() : false;
+    @Transactional
+    public void updateCompanyStatus(Integer inttraCompanyId, SecurityContext securityContext, String status) {
+        List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null,null,null,null,false,false);
+        if(networkParticipants == null || networkParticipants.isEmpty()){
+            throw new WebApplicationException(String.format("Error while updating Status for company %s, Error: Company not found.", inttraCompanyId),
+                    Response.Status.BAD_REQUEST);
+        }
+        User user = (User)securityContext.getUserPrincipal();
+        networkParticipantDao.updateCompanyStatus(inttraCompanyId,user.getName(),status);
+        String companyStatus = status.equalsIgnoreCase(STATUS_ACTIVE) ? APR:DEN;
+        inttraCompanyDao.updateCompanyStatus(inttraCompanyId,user.getLegacyUserId(),companyStatus);
     }
 
     // GLV entitlement methods --End
