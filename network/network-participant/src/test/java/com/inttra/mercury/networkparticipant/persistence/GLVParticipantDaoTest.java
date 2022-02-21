@@ -5,6 +5,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.junit.Assert;
@@ -31,7 +32,7 @@ public class GLVParticipantDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(GLVParticipantMapper.class, NetworkParticipantMapper.class),
+            Arrays.asList(GLVParticipantMapper.class, NetworkParticipantMapper.class, InttraCompanyMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );

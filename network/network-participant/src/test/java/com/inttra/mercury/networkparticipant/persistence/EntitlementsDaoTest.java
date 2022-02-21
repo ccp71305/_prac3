@@ -6,6 +6,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.junit.BeforeClass;
@@ -27,7 +28,7 @@ public class EntitlementsDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(NetworkParticipantEntitlementsMapper.class, NetworkParticipantMapper.class),
+            Arrays.asList(NetworkParticipantEntitlementsMapper.class, NetworkParticipantMapper.class, InttraCompanyMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );

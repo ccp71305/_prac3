@@ -10,6 +10,7 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.apache.ibatis.annotations.Delete;
 import org.junit.After;
@@ -40,6 +41,7 @@ public class ConnectionsDaoTest {
             Arrays.asList(
                     ConnectionsMapper.class,
                     NetworkParticipantMapper.class,
+                    InttraCompanyMapper.class,
                     ParticipantAliasMapper.class,
                     TestDataMapper.class),
             Collections.emptyList(),
