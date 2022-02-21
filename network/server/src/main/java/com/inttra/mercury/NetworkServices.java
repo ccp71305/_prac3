@@ -231,7 +231,7 @@ public class NetworkServices {
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
-                UserService.class, InttraUserService.class, NetworkParticipantService.class);
+                UserService.class, InttraUserService.class);
 
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
