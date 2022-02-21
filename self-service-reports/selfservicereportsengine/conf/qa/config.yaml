@@ -116,7 +116,7 @@ redshiftDatabase:
 # Processor Thread Configuration
 processorConfiguration:
   # polling interval for new requests in Seconds.
-  reportRequestPollingIntervalInSeconds: 10
+  reportRequestPollingIntervalInSeconds: 30
   # processing Queue size.
   processingQueueSize: 15
   # Minimum number of threads

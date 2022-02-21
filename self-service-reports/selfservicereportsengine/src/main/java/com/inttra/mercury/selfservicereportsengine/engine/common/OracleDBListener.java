@@ -35,7 +35,7 @@ public class OracleDBListener implements Listener {
 
     @Override
     public void startup() {
-        log.info("Listener " + getClass().getName() + " starting.");
+        log.debug("Listener " + getClass().getName() + " starting.");
         int batchSize = 0;
         try {
             if (!isStop()) {
