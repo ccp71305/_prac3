@@ -3,6 +3,7 @@ package com.inttra.mercury.partnerships.resource;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
@@ -29,7 +30,7 @@ public class PartnershipResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantEntitlementsMapper.class,
+            Arrays.asList(NetworkParticipantMapper.class, InttraCompanyMapper.class,NetworkParticipantEntitlementsMapper.class,
                     GLVParticipantMapper.class, PartnershipMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
