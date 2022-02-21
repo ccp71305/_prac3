@@ -54,7 +54,7 @@ public class NetworkParticipantDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(NetworkParticipantMapper.class, InttraCompanyMapper.class),
+            Collections.singleton(NetworkParticipantMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );
