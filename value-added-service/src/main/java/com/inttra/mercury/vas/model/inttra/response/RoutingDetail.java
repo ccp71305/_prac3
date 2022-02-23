@@ -21,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @ApiModel(description = "This represents response to routing request sent by a carrier")
-public class RoutingDetail {
+public class RoutingDetail implements Comparable<RoutingDetail> {
 
     private RoutingId routingId;
 
@@ -54,4 +54,9 @@ public class RoutingDetail {
     private Boolean displayRestriction;
 
     private List<RestrictionReason> restrictionReasons;
+
+    @Override
+    public int compareTo(RoutingDetail other) {
+        return this.getDepartureDateTime().compareTo(other.getDepartureDateTime());
+    }
 }
