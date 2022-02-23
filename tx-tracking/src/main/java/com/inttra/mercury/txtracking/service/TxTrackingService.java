@@ -189,15 +189,14 @@ public class TxTrackingService {
             workflowObject.setInftpfilepickuptime(workflow.get("inftpfilepickuptime"));
             workflowObject.setOriginalFileName(workflow.get("originalFileName"));
             workflowObject.setIntegrationProfileId(workflow.get("integrationProfileId"));
-            workflowObject.setInterchangeControlReferenceNumber(
-                workflow.get("interchangeControlReferenceNumber"));
+            workflowObject.setInterchangeControlReferenceNumber(workflow.get("interchangeControlReferenceNumber"));
             workflowObject.setDocumentControlNumber(workflow.get("documentControlNumber"));
             workflowObject.setContainerEventId(workflow.get("containerEventId"));
             workflowObject.setRecipients(workflow.get("recipients"));
             workflowObject.setMatchedSI(workflow.get("matchedSI"));
             workflowObject.setMatchedBL(workflow.get("matchedBL"));
             workflowObject.setMatchedBK(workflow.get("matchedBK"));
-            workflowObject.setFoundMatchingTransactions("foundMatchingTransactions");
+            workflowObject.setFoundMatchingTransactions(workflow.get("foundMatchingTransactions"));
             workflowObject.setCeSplitter(workflow.get("ce-splitter"));
             workflowObject.setCeTransformer(workflow.get("ce-transformer"));
             workflowObject.setVisibilityInbound(workflow.get("visibility-inbound"));
