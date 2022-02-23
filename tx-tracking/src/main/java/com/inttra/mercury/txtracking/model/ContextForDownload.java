@@ -4,7 +4,8 @@ import lombok.Getter;
 
 public enum ContextForDownload {
   requestBooking("Request Booking"),
-  confirmBooking("Confirm Booking");
+  confirmBooking("Confirm Booking"),
+  containerEvent("Container Event");
 
   @Getter
   private String context;
