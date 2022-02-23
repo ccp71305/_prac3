@@ -11,18 +11,15 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
-import com.inttra.mercury.txtracking.model.WorkflowForBooking;
 import com.inttra.mercury.txtracking.report.ReportScheduler;
 import com.inttra.mercury.txtracking.report.ReportService;
+import com.inttra.mercury.txtracking.service.csv.CsvWriterService;
 import com.inttra.mercury.txtracking.service.ModuleType;
 import com.inttra.mercury.txtracking.service.ReprocessException;
 import com.inttra.mercury.txtracking.service.ReprocessService;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataParam;
-import org.supercsv.io.CsvBeanWriter;
-import org.supercsv.io.ICsvBeanWriter;
-import org.supercsv.prefs.CsvPreference;
 
 import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.Consumes;
@@ -38,7 +35,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
-import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -55,14 +51,16 @@ public class TxTrackingResource {
     private final TxTrackingService service;
     private final ReprocessService reprocessService;
     private final ReportService reportService;
+    private final CsvWriterService csvService;
     private final ReportScheduler scheduler;
 
     @Inject
     public TxTrackingResource(TxTrackingService service, ReprocessService reprocessService, ReportService reportService,
-                              ReportScheduler scheduler) {
+                              CsvWriterService csvService, ReportScheduler scheduler) {
         this.service = service;
         this.reprocessService = reprocessService;
         this.reportService = reportService;
+        this.csvService = csvService;
         this.scheduler = scheduler;
     }
 
@@ -213,38 +211,15 @@ public class TxTrackingResource {
         response.setHeader("Access-Control-Allow-Origin", "*");
         MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
         GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
-        GetWorkflowsResult workflowResponse;
-        List<WorkflowForBooking> workflowList;
 
-        try(ICsvBeanWriter csvWriter = new CsvBeanWriter(response.getWriter(), CsvPreference.STANDARD_PREFERENCE)) {
-            workflowResponse = service.getWorkflows(getWorkflowsRequest);
-            workflowList = service.mapWorkflowDetails(workflowResponse);
-
-            csvContentWrite(context, workflowList, csvWriter);
-            csvWriter.flush();
-        } catch (Exception e) {
-          throw new TxTrackingException(e);
+        if (context.equals(ContextForDownload.containerEvent.toString())) {
+            csvService.csvWriterForContainerEvents(response, queryParams);
+        } else if (context.equals(ContextForDownload.requestBooking.toString()) ||
+                context.equals(ContextForDownload.confirmBooking.toString())) {
+            csvService.csvWriterForBooking(response, context, getWorkflowsRequest);
         }
     }
 
-
-    private void csvContentWrite(String context, List<WorkflowForBooking> workflowList, ICsvBeanWriter csvWriter) throws IOException {
-        if (ContextForDownload.requestBooking.toString().equals(context)) {
-            csvWriter.writeHeader(WorkflowForBooking.CSV_REQUEST_BOOKING_HEADER);
-            if (workflowList != null && !workflowList.isEmpty()) {
-                for (WorkflowForBooking workflow : workflowList) {
-                    csvWriter.write(workflow, WorkflowForBooking.NAME_MAPPING_FOR_REQUEST_BOOKING);
-                }
-            }
-    } else if (ContextForDownload.confirmBooking.toString().equals(context)) {
-            csvWriter.writeHeader(WorkflowForBooking.CSV_CONFIRM_BOOKING_HEADER);
-            if (workflowList != null && !workflowList.isEmpty()) {
-                for (WorkflowForBooking workflow : workflowList) {
-                    csvWriter.write(workflow, WorkflowForBooking.NAME_MAPPING_FOR_CONFIRM_BOOKING);
-                }
-            }
-        }
-    }
 
     @GET
     @Timed
