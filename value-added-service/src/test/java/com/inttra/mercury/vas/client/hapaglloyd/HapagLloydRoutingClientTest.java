@@ -28,6 +28,7 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -118,8 +119,9 @@ public class HapagLloydRoutingClientTest {
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
         Assert.assertFalse(rtResponse.isEmpty());
-        Assert.assertTrue(new ReflectionEquals(responseMapper.mapResponse(routingResponse, response),
-                "id").matches(rtResponse.get()));
+        RoutingsResponse routingsResponse = responseMapper.mapResponse(routingResponse, response);
+        Collections.sort(routingsResponse.getRoutings());
+        Assert.assertTrue(new ReflectionEquals(routingsResponse, "id").matches(rtResponse.get()));
 
     }
 
