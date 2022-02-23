@@ -212,10 +212,10 @@ public class TxTrackingResource {
         MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
         GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
 
-        if (context.equals(ContextForDownload.containerEvent.toString())) {
+        if (ContextForDownload.containerEvent.toString().equalsIgnoreCase(context)) {
             csvService.csvWriterForContainerEvents(response, queryParams);
-        } else if (context.equals(ContextForDownload.requestBooking.toString()) ||
-                context.equals(ContextForDownload.confirmBooking.toString())) {
+        } else if (ContextForDownload.requestBooking.toString().equalsIgnoreCase(context) ||
+                ContextForDownload.confirmBooking.toString().equalsIgnoreCase(context)) {
             csvService.csvWriterForBooking(response, context, getWorkflowsRequest);
         }
     }
