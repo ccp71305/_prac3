@@ -2,7 +2,7 @@ package com.inttra.mercury.connections.service;
 
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
@@ -19,10 +19,10 @@ import static com.inttra.mercury.networkparticipant.service.NetworkParticipantSe
 @Singleton
 public class InvitationValidationService {
     private final NetworkParticipantService networkParticipantService;
-    private final ParticipantAliasService aliasService;
+    private final ParticipantAliasMercuryService aliasService;
 
     @Inject
-    public InvitationValidationService(NetworkParticipantService networkParticipantService, ParticipantAliasService aliasService) {
+    public InvitationValidationService(NetworkParticipantService networkParticipantService, ParticipantAliasMercuryService aliasService) {
         this.networkParticipantService = networkParticipantService;
         this.aliasService = aliasService;
     }

@@ -2,7 +2,7 @@ package com.inttra.mercury.connections.service;
 
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
@@ -27,7 +27,7 @@ public class InvitationValidationServiceTest {
     public static final int ANOTHER_COMPANY_ID = 764356;
 
     @Mock
-    private ParticipantAliasService aliasService;
+    private ParticipantAliasMercuryService aliasService;
     @Mock
     private NetworkParticipantService networkParticipantService;
 
