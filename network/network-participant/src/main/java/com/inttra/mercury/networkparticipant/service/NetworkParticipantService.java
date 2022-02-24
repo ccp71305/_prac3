@@ -270,8 +270,6 @@ public class NetworkParticipantService {
         }
         User user = (User)securityContext.getUserPrincipal();
         networkParticipantDao.updateCompanyStatus(inttraCompanyId,user.getName(),status);
-        String companyStatus = status.equalsIgnoreCase(STATUS_ACTIVE) ? APR:DEN;
-        inttraCompanyDao.updateCompanyStatus(inttraCompanyId,user.getLegacyUserId(),companyStatus);
     }
 
     // GLV entitlement methods --End

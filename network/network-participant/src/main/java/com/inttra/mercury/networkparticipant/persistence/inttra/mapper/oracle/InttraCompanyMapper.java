@@ -69,5 +69,5 @@ public interface InttraCompanyMapper {
   @Update({"UPDATE INTTRA.ES_COMPANY SET status = #{status, jdbcType=VARCHAR},",
           "status_date = SYSDATE, LAST_MODIFIED_BY = #{lastModifiedBy, jdbcType=NUMERIC}",
           "WHERE company_id = #{inttraCompanyId}"})
-  int updateCompanySatus(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")int userId,@Param("status")String status);
+  int updateCompanySatus(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId,@Param("status")String status);
 }

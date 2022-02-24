@@ -3,6 +3,8 @@ package com.inttra.mercury.networkparticipant.service.provider.inttra;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
@@ -15,6 +17,10 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -29,6 +35,8 @@ public class InttraCompanyService {
     private static final String STATUS_PENDING = "PENDING";
     private static final String STATUS_APR = "APR";
     private static final String COMPANY_APPROVED_RESPONSE = "APPROVED";
+    public static final String STATUS_ACTIVE = "Active";
+    public static final String STATUS_DEN = "DEN";
 
     @Inject
     public InttraCompanyService(CompanyCreationConfig companyCreationConfig, InttraCompanyDao inttraCompanyDao) {
@@ -156,6 +164,13 @@ public class InttraCompanyService {
             throw new IllegalArgumentException("Invalid company role :" +companyRole);
         }
         return companyRole.getLegacyCompanyRole();
+    }
+
+    @Transactional
+    public void updateCompanyStatus(Integer inttraCompanyId, SecurityContext securityContext, String status) {
+        String companyStatus = status.equalsIgnoreCase(STATUS_ACTIVE) ? STATUS_APR:STATUS_DEN;
+        User user = (User)securityContext.getUserPrincipal();
+        inttraCompanyDao.updateCompanyStatus(inttraCompanyId,user.getLegacyUserId(),companyStatus);
     }
 
 }

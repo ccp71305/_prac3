@@ -306,4 +306,14 @@ public class NetworkParticipantResourceTest {
             Assert.assertTrue(true);
         }
     }
+
+    @Test
+    public void updateCompanyStatus() throws Exception {
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant participant = buildNetworkParticipant("Jeff Corporation", false);
+
+        instance.updateCompanyStatus(securityContext, participant.getInttraCompanyId(),"active");
+        NetworkParticipant networkParticipantGet = instance.getNetworkParticipant(participant.getId());
+        assertEquals(participant.getStatus(), networkParticipantGet.getStatus());
+    }
 }
