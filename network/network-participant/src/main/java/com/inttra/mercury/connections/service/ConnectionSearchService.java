@@ -3,7 +3,7 @@ package com.inttra.mercury.connections.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
-import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
@@ -34,14 +34,14 @@ import static org.apache.commons.lang3.ObjectUtils.firstNonNull;
 public class ConnectionSearchService {
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
-    private final ParticipantAliasService aliasService;
+    private final ParticipantAliasMercuryService aliasService;
     private final Comparator<Connection> participantNameComparator = Comparator.comparing(connection ->
             connection.getParticipant().getName(), Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
 
     @Inject
     public ConnectionSearchService(final ConnectionsDao connectionsDao,
                                    final NetworkParticipantService networkParticipantService,
-                                   final ParticipantAliasService aliasService) {
+                                   final ParticipantAliasMercuryService aliasService) {
         this.connectionsDao = connectionsDao;
         this.networkParticipantService = networkParticipantService;
         this.aliasService = aliasService;

@@ -165,4 +165,7 @@ public interface GeographyMapper {
     @Select({"select a.id, a.locationReferenceId, a.functionCode, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc,",
             "a.lastModifiedBy from LocationFunction a"})
     List<LocationFunction> getAllLocationFunctions();
+
+    @Select({"SELECT standardName FROM location where Id = #{id}"})
+    String getLocationNameById(Integer id);
 }

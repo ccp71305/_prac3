@@ -1,11 +1,9 @@
 package com.inttra.mercury;
 
-import com.inttra.mercury.alias.persistence.LocationAliasMapper;
-import com.inttra.mercury.alias.persistence.LocationAliasReadOnlyMapper;
-import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
-import com.inttra.mercury.alias.persistence.ParticipantAliasReadOnlyMapper;
+import com.inttra.mercury.alias.persistence.*;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
+import com.inttra.mercury.alias.service.*;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteResource;
@@ -70,7 +68,6 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.resources.CompanyResource;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
-import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.optionalvalidations.persistance.mapper.OptionalValidationDefinitionMapper;
 import com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource;
@@ -85,7 +82,6 @@ import com.inttra.mercury.rewards.service.RewardsService;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
-import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserMapper;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserReadOnlyMapper;
@@ -173,6 +169,8 @@ public class NetworkServices {
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(
                 InttraGlobalCompanyMapper.class,
                 InttraGlobalCompanyMapper.class,
+                ParticipantAliasInttraMapper.class,
+                LocationAliasInttraMapper.class,
                 IntegrationProfileFormatInttraMapper.class,
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
                 com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class);
@@ -227,11 +225,14 @@ public class NetworkServices {
                                                                         MercuryCompanyService.class,
                                                                         MercuryUserService.class,
                                                                         RewardsService.class,
-                                                                        NetworkParticipantService.class);
+                                                                        ParticipantAliasService.class,
+                                                                        LocationAliasService.class,
+                                                                        ParticipantAliasMercuryService.class,
+                                                                        LocationAliasMercuryService.class);
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
-                UserService.class, InttraUserService.class);
+                UserService.class, InttraUserService.class, ParticipantAliasInttraService.class, LocationAliasInttraService.class);
 
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);

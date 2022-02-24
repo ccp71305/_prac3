@@ -5,7 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
@@ -60,7 +60,7 @@ public class ConnectionSearchServiceTest {
     @Mock
     private NetworkParticipantService networkParticipantService;
     @Mock
-    private ParticipantAliasService aliasServiceMock;
+    private ParticipantAliasMercuryService aliasServiceMock;
     @Captor
     private ArgumentCaptor<List<Integer>> listCaptor;
     @InjectMocks

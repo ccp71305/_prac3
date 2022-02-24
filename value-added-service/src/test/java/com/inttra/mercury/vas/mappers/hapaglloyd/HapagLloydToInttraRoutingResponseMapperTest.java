@@ -16,6 +16,8 @@ import org.junit.Test;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
+import java.util.Collections;
+import java.util.Date;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.Mockito.mock;
@@ -113,6 +115,15 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
                 restrictionCounter.getAndSet(restrictionCounter.get() + 1);
             });
             actualCounter.getAndSet(actualCounter.get() + 1);
+        });
+
+       AtomicReference<Date> departureDate = new AtomicReference<>();
+       Collections.sort(routingsResponse.getRoutings());
+        routingsResponse.getRoutings().stream().forEach(routingDetail -> {
+            if (departureDate.get() != null) {
+                Assert.assertTrue(departureDate.get().before(routingDetail.getDepartureDateTime()));
+            }
+            departureDate.set(routingDetail.getDepartureDateTime());
         });
     }
 
