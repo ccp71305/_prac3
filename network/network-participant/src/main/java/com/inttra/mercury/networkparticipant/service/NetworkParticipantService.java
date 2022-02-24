@@ -39,20 +39,17 @@ public class NetworkParticipantService {
     public static final String STATUS_ACTIVE = "Active";
     public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
     private final NetworkParticipantDao networkParticipantDao;
-    private final InttraCompanyDao inttraCompanyDao;
-    private final String APR = "APR";
-    private final String DEN = "DEN";
+    public static final String STATUS_IN_ACTIVE = "Inactive";
 
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
 
     @Inject
-    public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, InttraCompanyDao inttraCompanyDao, EntitlementsDao entitlementsDao,
+    public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, EntitlementsDao entitlementsDao,
                                      GLVParticipantDao glvParticipantDao) {
         this.networkParticipantDao = networkParticipantDao;
         this.entitlementsDao = entitlementsDao;
         this.glvParticipantDao = glvParticipantDao;
-        this.inttraCompanyDao = inttraCompanyDao;
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
@@ -263,6 +260,12 @@ public class NetworkParticipantService {
 
     @Transactional
     public void updateCompanyStatus(Integer inttraCompanyId, SecurityContext securityContext, String status) {
+        if(status == null || status.isEmpty()){
+            throw new WebApplicationException("Status is required.",Response.Status.BAD_REQUEST);
+        }
+        if(!(status.equalsIgnoreCase(STATUS_ACTIVE) || status.equalsIgnoreCase(STATUS_IN_ACTIVE))){
+            throw new WebApplicationException(String.format("Invalid value for Status: %s", status),Response.Status.BAD_REQUEST);
+        }
         List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null,null,null,null,false,false);
         if(networkParticipants == null || networkParticipants.isEmpty()){
             throw new WebApplicationException(String.format("Error while updating Status for company %s, Error: Company not found.", inttraCompanyId),

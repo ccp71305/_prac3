@@ -15,6 +15,7 @@ import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
@@ -53,10 +54,12 @@ public class NetworkParticipantResource {
     public static final String REWARD_NOT_FOUND_ERROR_MSG = "Reward Not Found";
     public static final String INVALID_MIGRATED_STATUS = "Migration Status Not Found";
     private final NetworkParticipantService networkParticipantService;
+    private final InttraCompanyService inttraCompanyService;
 
     @Inject
-    public NetworkParticipantResource(NetworkParticipantService networkParticipantService) {
+    public NetworkParticipantResource(NetworkParticipantService networkParticipantService, InttraCompanyService inttraCompanyService) {
         this.networkParticipantService = networkParticipantService;
+        this.inttraCompanyService = inttraCompanyService;
     }
 
     @GET
@@ -319,6 +322,7 @@ public class NetworkParticipantResource {
                                      @PathParam("status") String status){
         try {
             networkParticipantService.updateCompanyStatus(inttraCompanyId, context, status);
+            inttraCompanyService.updateCompanyStatus(inttraCompanyId, context, status);
         } catch (Exception ex) {
             throw new WebApplicationException(String.format("Error while updating Company Status for inttraCompanyId : %s ," +
                     " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
