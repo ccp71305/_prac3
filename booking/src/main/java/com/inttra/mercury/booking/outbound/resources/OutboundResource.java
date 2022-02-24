@@ -76,7 +76,7 @@ public class OutboundResource {
 				request.getInttraCompanyId(),
 				request.getEmail());
 	}
-
+	
 	@POST
 	@Path("/partnerintegration")
 	@ApiOperation(value = "Processing subscriptions for Partner integration")
@@ -85,6 +85,6 @@ public class OutboundResource {
 														  @NotNull @NotEmpty @QueryParam("bookingId") String bookingId,
 														  @NotNull @NotEmpty @QueryParam("sequenceNumber") String sequenceNumber,
 														  @NotNull @QueryParam("piInttraCompanyId") Integer piInttraCompanyId) {
-    	return outboundService.processPartnerIntegrationSubscriptions(bookingId, sequenceNumber, piInttraCompanyId);
+		return outboundService.processPartnerIntegrationSubscriptions(bookingId, sequenceNumber, piInttraCompanyId);
 	}
 }
