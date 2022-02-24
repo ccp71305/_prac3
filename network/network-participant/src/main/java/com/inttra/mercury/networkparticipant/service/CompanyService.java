@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import javax.ws.rs.core.SecurityContext;
 
 @Slf4j
 public class CompanyService {
@@ -47,4 +48,15 @@ public class CompanyService {
         }
     }
 
+    @Transactional
+    public void updateCompanyStatus(Integer inttraCompanyId, SecurityContext securityContext, String status) {
+        try {
+            mercuryCompanyService.updateCompanyStatus(inttraCompanyId,securityContext,status);
+            inttraCompanyService.updateCompanyStatus(inttraCompanyId,securityContext,status);
+        }
+        catch (Exception ex) {
+            log.error("Error during company status update." , ex);
+            throw ex;
+        }
+    }
 }

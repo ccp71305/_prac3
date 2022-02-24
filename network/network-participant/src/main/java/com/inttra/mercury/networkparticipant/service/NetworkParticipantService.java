@@ -258,23 +258,6 @@ public class NetworkParticipantService {
         glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
     }
 
-    @Transactional
-    public void updateCompanyStatus(Integer inttraCompanyId, SecurityContext securityContext, String status) {
-        if(status == null || status.isEmpty()){
-            throw new WebApplicationException("Status is required.",Response.Status.BAD_REQUEST);
-        }
-        if(!(status.equalsIgnoreCase(STATUS_ACTIVE) || status.equalsIgnoreCase(STATUS_IN_ACTIVE))){
-            throw new WebApplicationException(String.format("Invalid value for Status: %s", status),Response.Status.BAD_REQUEST);
-        }
-        List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null,null,null,null,false,false);
-        if(networkParticipants == null || networkParticipants.isEmpty()){
-            throw new WebApplicationException(String.format("Error while updating Status for company %s, Error: Company not found.", inttraCompanyId),
-                    Response.Status.BAD_REQUEST);
-        }
-        User user = (User)securityContext.getUserPrincipal();
-        networkParticipantDao.updateCompanyStatus(inttraCompanyId,user.getName(),status);
-    }
-
     // GLV entitlement methods --End
 
     public List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId){

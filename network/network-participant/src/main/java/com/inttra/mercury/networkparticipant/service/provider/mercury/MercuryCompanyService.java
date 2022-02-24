@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -17,7 +18,11 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -28,6 +33,8 @@ public class MercuryCompanyService {
 
     private final NetworkParticipantDao networkParticipantDao;
     private final EntitlementsDao entitlementsDao;
+    public static final String STATUS_ACTIVE = "Active";
+    public static final String STATUS_IN_ACTIVE = "Inactive";
 
     @Inject
     public MercuryCompanyService(NetworkParticipantDao networkParticipantDao,
@@ -175,6 +182,23 @@ public class MercuryCompanyService {
                 .build());
 
         return baseEntitlements;
+    }
+
+    @Transactional
+    public void updateCompanyStatus(Integer inttraCompanyId, SecurityContext securityContext, String status) {
+        if(status == null || status.isEmpty()){
+            throw new WebApplicationException("Status is required.", Response.Status.BAD_REQUEST);
+        }
+        if(!(status.equalsIgnoreCase(STATUS_ACTIVE) || status.equalsIgnoreCase(STATUS_IN_ACTIVE))){
+            throw new WebApplicationException(String.format("Invalid value for Status: %s", status),Response.Status.BAD_REQUEST);
+        }
+        List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null,null,null,null,false,false);
+        if(networkParticipants == null || networkParticipants.isEmpty()){
+            throw new WebApplicationException(String.format("Error while updating Status for company %s, Error: Company not found.", inttraCompanyId),
+                    Response.Status.BAD_REQUEST);
+        }
+        User user = (User)securityContext.getUserPrincipal();
+        networkParticipantDao.updateCompanyStatus(inttraCompanyId,user.getName(),status);
     }
 
 }

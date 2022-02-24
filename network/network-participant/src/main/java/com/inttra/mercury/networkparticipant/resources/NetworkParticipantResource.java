@@ -54,12 +54,10 @@ public class NetworkParticipantResource {
     public static final String REWARD_NOT_FOUND_ERROR_MSG = "Reward Not Found";
     public static final String INVALID_MIGRATED_STATUS = "Migration Status Not Found";
     private final NetworkParticipantService networkParticipantService;
-    private final InttraCompanyService inttraCompanyService;
 
     @Inject
-    public NetworkParticipantResource(NetworkParticipantService networkParticipantService, InttraCompanyService inttraCompanyService) {
+    public NetworkParticipantResource(NetworkParticipantService networkParticipantService) {
         this.networkParticipantService = networkParticipantService;
-        this.inttraCompanyService = inttraCompanyService;
     }
 
     @GET
@@ -309,22 +307,6 @@ public class NetworkParticipantResource {
             networkParticipantService.updateGLVStatus(inttraCompanyId, status, inttraPrincipal.getId());
         } catch (Exception ex) {
             throw new WebApplicationException(String.format("Error while updating GLVParticipant for inttraCompanyId : %s ," +
-                    " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
-        }
-
-    }
-
-    @POST
-    @Timed
-    @Path("/{inttraCompanyId}/{status}")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void updateCompanyStatus(@Context SecurityContext context,  @PathParam("inttraCompanyId") Integer inttraCompanyId,
-                                     @PathParam("status") String status){
-        try {
-            networkParticipantService.updateCompanyStatus(inttraCompanyId, context, status);
-            inttraCompanyService.updateCompanyStatus(inttraCompanyId, context, status);
-        } catch (Exception ex) {
-            throw new WebApplicationException(String.format("Error while updating Company Status for inttraCompanyId : %s ," +
                     " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
         }
 

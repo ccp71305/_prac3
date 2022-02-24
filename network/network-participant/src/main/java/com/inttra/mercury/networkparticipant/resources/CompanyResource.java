@@ -15,9 +15,12 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
 @Singleton
@@ -50,5 +53,17 @@ public class CompanyResource {
         companyService.createCompany(inttraPrincipal, companyCreationRequest);
     }
 
-
+    @POST
+    @Timed
+    @Path("/{inttraCompanyId}/{status}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void updateCompanyStatus(@Context SecurityContext context,  @PathParam("inttraCompanyId") Integer inttraCompanyId,
+                                    @PathParam("status") String status){
+        try {
+            companyService.updateCompanyStatus(inttraCompanyId,context,status);
+        } catch (Exception ex) {
+            throw new WebApplicationException(String.format("Error while updating Company Status for inttraCompanyId : %s ," +
+                    " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
+        }
+    }
 }
