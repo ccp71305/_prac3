@@ -29,7 +29,7 @@ public class PartnershipResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(NetworkParticipantMapper.class,NetworkParticipantEntitlementsMapper.class,
+            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantEntitlementsMapper.class,
                     GLVParticipantMapper.class, PartnershipMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
