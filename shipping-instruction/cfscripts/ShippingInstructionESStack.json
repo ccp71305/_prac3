@@ -182,7 +182,7 @@
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
         },
         "Timeout": 30,
-        "MemorySize": 256,
+        "MemorySize": 512,
         "Environment": {
           "Variables": {
             "sqsArn": {
