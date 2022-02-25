@@ -34,14 +34,14 @@ public class GeographyServiceImpl implements GeographyService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "GEOGRAPHY_BY_LOCATION_CODE_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEOGRAPHY_BY_LOCATION_CODE_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Geography> getByLocationCode(String code) {
         final Optional<List<Geography>> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
         return geography.flatMap(l -> (l.isEmpty() || l.get(0) == null) ? Optional.empty() : Optional.of(l.get(0)));
     }
 
     @Override
-    @WithLocalCache(cacheName = "GEOGRAPHY_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEOGRAPHY_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Geography> getById(Integer id) {
         return client.get(searchByIdURL + id, null, new GenericType<Geography>(){});
     }

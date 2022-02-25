@@ -32,7 +32,7 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
         aliasByIdUrl = geoAliasDefinition.getUri().replaceAll(ALIASES +  "$", "");
     }
 
-    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Alias> getByAliasAndOwnerId(String alias, Integer ownerId) {
         if (Strings.isNullOrEmpty(alias) || ownerId == null) {
             return Optional.empty();
@@ -42,7 +42,7 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
         return client.get(aliasByNameUrl + alias, params, Alias.class);
     }
 
-    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Alias> getByLocationIdAndOwnerId(Integer locationId, Integer ownerId) {
         if (locationId == null || ownerId == null) {
             return Optional.empty();
