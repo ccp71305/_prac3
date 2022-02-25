@@ -2,11 +2,11 @@ package com.inttra.mercury.visibility.inbound.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.external.Container;
-import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
+import com.inttra.mercury.visibility.common.model.versions.v1.ContainerEvent_v1;
+import com.inttra.mercury.visibility.common.model.versions.v1.ContainerEventSubmission_v1;
+import com.inttra.mercury.visibility.inbound.service.versions.v1.ContainerEventService_v1;
 import com.inttra.mercury.visibility.inbound.service.ExternalContainerTrackingService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -33,16 +33,16 @@ import java.util.List;
 
 @Path("/")
 @Slf4j
-@Api(value = "Visibility API")
+@Api(value = "Visibility API - v1")
 public class ContainerTrackingResource {
     private ExternalContainerTrackingService containerTrackingService;
-    private ContainerEventService containerEventService;
+    private ContainerEventService_v1 containerEventService_v1;
 
     @Inject
     public ContainerTrackingResource(ExternalContainerTrackingService containerTrackingService,
-                                     ContainerEventService containerEventService) {
+                                     ContainerEventService_v1 containerEventService_v1) {
         this.containerTrackingService = containerTrackingService;
-        this.containerEventService = containerEventService;
+        this.containerEventService_v1 = containerEventService_v1;
     }
 
     @GET
@@ -104,9 +104,9 @@ public class ContainerTrackingResource {
     @Path("/event")
     @Produces(MediaType.APPLICATION_JSON)
     public ContainerEventResponse createContainerEvent(@Context SecurityContext sc,
-                                                       ContainerEventSubmission containerEventSubmission) {
+                                                       ContainerEventSubmission_v1 containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return containerEventService.createContainerEventResponse(containerEventSubmission);
+        return containerEventService_v1.createContainerEvent(containerEventSubmission);
     }
 
     @GET
@@ -116,9 +116,9 @@ public class ContainerTrackingResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/event/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<ContainerEvent> getContainerEvent(@Context SecurityContext sc,
-                                                  @PathParam("id") String id) {
-        return containerEventService.getById(id);
+    public List<ContainerEvent_v1> getContainerEvent(@Context SecurityContext sc,
+                                                     @PathParam("id") String id) {
+        return containerEventService_v1.getById(id);
     }
 
 }

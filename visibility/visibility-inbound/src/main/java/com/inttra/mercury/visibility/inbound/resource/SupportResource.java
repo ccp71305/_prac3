@@ -41,6 +41,7 @@ public class SupportResource {
     @Timed
     @ApiOperation(
             value = "Send inbound error report to Carrier or Trading Partner (EDI ID) ",
+            hidden = true,
             notes = "Notes: 1. Carrier or Trading Partner (EDI ID) must have an error report subscription for Container Events. " +
                     "2. When customerType is scacCode, the customer code must a valid SCAC Code with a Container Event Error Report Subscription" +
                     "3. When customerType is ediId, the customer code must a valid EDI ID with a Container Event Error Report Subscription")

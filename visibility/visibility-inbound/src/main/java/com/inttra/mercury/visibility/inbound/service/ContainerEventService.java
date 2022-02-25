@@ -53,11 +53,7 @@ public class ContainerEventService {
         return containerEventDao.findById(id);
     }
 
-    public ContainerEvent update(ContainerEvent containerEvent) {
-        return containerEventDao.update(containerEvent);
-    }
-
-    public ContainerEventResponse createContainerEventResponse(ContainerEventSubmission containerEventSubmission) {
+    public ContainerEventResponse createContainerEvent(ContainerEventSubmission containerEventSubmission) {
         MetaData metaData = createMetadata();
         ContainerEvent containerEvent = validateAndPersist(containerEventSubmission, metaData);
         eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
