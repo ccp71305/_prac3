@@ -20,13 +20,13 @@ public class GeographyResolutionService {
         this.geographyService = geographyService;
     }
 
-    @WithLocalCache(cacheName = "ALIAS_TO_GEO_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "ALIAS_TO_GEO_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Geography> getGeographyByAliasAndOwner(String alias, Integer ownerId) {
         Optional<Alias> geoAlias = geographyAliasService.getByAliasAndOwnerId(alias, ownerId);
         return geoAlias.isEmpty() ? Optional.empty() : geographyService.getById(geoAlias.get().getRefId());
     }
 
-    @WithLocalCache(cacheName = "GEO_TO_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEO_TO_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Alias> getAliasByUnlocCodeAndOwner(String unloc, Integer ownerId) {
         Optional<Geography> geography = geographyService.getByLocationCode(unloc);
         return geography.isEmpty() ? Optional.empty() : geographyAliasService.getByLocationIdAndOwnerId(geography.get().getLocationId(), ownerId);

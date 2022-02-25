@@ -24,7 +24,7 @@ public class FormatServiceImpl implements FormatService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "FORMAT_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "FORMAT_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30)
     public Format getFormat(String id)  {
         return client.get(serviceDefinition.getUri() + "/" + id, null, Format.class).orElse(null);
     }

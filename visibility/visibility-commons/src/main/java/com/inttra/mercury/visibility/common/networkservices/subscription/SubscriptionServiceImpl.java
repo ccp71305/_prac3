@@ -33,20 +33,20 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30)
     public List<Subscription> getSubscriptionsByCompanyId(String inttraCompanyId) {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
         return sendRequest(serviceUri);
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION", maximumSize = 1500, expireAfterWriteInMinutes = 30)
     public List<Subscription> getSubscriptions() {
         return getSubscriptionsByCompanyId(null);
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_HASH", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_HASH", maximumSize = 500, expireAfterWriteInMinutes = 30)
     public Subscription findByHashKey(String hashKey) {
         if (Strings.isNullOrEmpty(hashKey)) {
             log.warn("HashKey must be provided");
@@ -57,7 +57,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_EDI_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_EDI_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30)
     public List<Subscription> getSubscriptionsByEdiId(String ediId) {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/ediid" + (ediId != null ? ("/" + ediId) : "");
         return sendRequest(serviceUri);

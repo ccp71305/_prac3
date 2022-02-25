@@ -59,13 +59,13 @@ public class ParticipantService {
         return participantAliasService.getByParticipantId(participantId, ownerId);
     }
 
-    @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_COMPANY_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_COMPANY_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30)
     public Optional<NetworkParticipant> resolveAliasByInttraCompanyId(String ownerInttraCompanyId, String aliasValue) {
         Optional<NetworkParticipant> owner = getByInntraCompanyId(ownerInttraCompanyId);
         return owner.flatMap(networkParticipant -> resolveAliasByOwnerId(networkParticipant.getId(), aliasValue));
     }
 
-    @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30)
     public Optional<NetworkParticipant> resolveAliasByOwnerId(int ownerId, String aliasValue) {
         // Get alises by alias name
         // Removed sorting. May need to add it back if results are not as expected
