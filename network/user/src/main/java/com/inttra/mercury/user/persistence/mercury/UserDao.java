@@ -221,4 +221,10 @@ public class UserDao {
             userMapper.insertUserAttribute(userAttribute);
         }
     }
+
+    public void removeUser (int userId) {
+        userMapper.deleteRoles(userId);
+        userMapper.deleteUserCompanies(userId);
+        userMapper.deleteUser(userId);
+    }
 }

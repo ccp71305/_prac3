@@ -444,4 +444,8 @@ public class MercuryUserService {
         userDao.insertOrUpdateUserAttribute(userAttribute);
         return true;
     }
+
+    public void removeUser(Integer userId) {
+        userDao.removeUser(userId);
+    }
 }
