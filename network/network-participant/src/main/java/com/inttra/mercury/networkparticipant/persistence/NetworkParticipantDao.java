@@ -233,5 +233,5 @@ public class NetworkParticipantDao {
         mapper.updateGlobalId(networkParticipant);
     }
 
-    
+
 }
