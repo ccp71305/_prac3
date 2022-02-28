@@ -243,5 +243,4 @@ public interface NetworkParticipantMapper {
             "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
             "WHERE Id = #{id}"})
     int updateGlobalId(NetworkParticipant networkParticipant);
-
 }

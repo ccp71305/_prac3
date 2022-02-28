@@ -19,8 +19,6 @@ import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
-import com.inttra.mercury.networkparticipant.persistence.inttra.InttraCompanyDao;
-import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
