@@ -58,11 +58,11 @@ public class CompanyResource {
     @Timed
     @Path("/{inttraCompanyId}/{status}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void updateCompanyStatus(@Context SecurityContext securityContext,  @PathParam("inttraCompanyId") Integer inttraCompanyId,
-                                    @PathParam("status") String status){
+    public void updateCompanyStatus(@Context SecurityContext securityContext, @PathParam("inttraCompanyId") Integer inttraCompanyId,
+                                    @PathParam("status") String status) {
         try {
             User user = (User) securityContext.getUserPrincipal();
-            companyService.updateCompanyStatus(inttraCompanyId,user,status);
+            companyService.updateCompanyStatus(inttraCompanyId, user, status);
         } catch (Exception ex) {
             throw new WebApplicationException(String.format("Error while updating Company Status for inttraCompanyId : %s ," +
                     " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);

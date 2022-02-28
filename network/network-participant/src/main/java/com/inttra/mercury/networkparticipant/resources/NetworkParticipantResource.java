@@ -15,7 +15,6 @@ import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 

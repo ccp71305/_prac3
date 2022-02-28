@@ -233,7 +233,7 @@ public class NetworkParticipantDao {
         mapper.updateGlobalId(networkParticipant);
     }
 
-    public void updateCompanyStatus(Integer inttraCompanyId,String user,String status) {
-        mapper.updateCompanyStatus(inttraCompanyId,user,status);
+    public void updateCompanyStatus(Integer inttraCompanyId, String user, String status) {
+        mapper.updateCompanyStatus(inttraCompanyId, user, status);
     }
 }

@@ -184,12 +184,12 @@ public class MercuryCompanyService {
 
     @Transactional
     public void updateCompanyStatus(Integer inttraCompanyId, User user, String status) {
-        List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null,null,null,null,false,false);
-        if(networkParticipants == null || networkParticipants.isEmpty()){
+        List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipant(inttraCompanyId, null, null, null, null, null, null, null, false, false);
+        if (networkParticipants == null || networkParticipants.isEmpty()) {
             throw new WebApplicationException(String.format("Error while updating Status for company %s, Error: Company not found.", inttraCompanyId),
                     Response.Status.BAD_REQUEST);
         }
-        networkParticipantDao.updateCompanyStatus(inttraCompanyId,user.getName(),status);
+        networkParticipantDao.updateCompanyStatus(inttraCompanyId, user.getName(), status);
     }
 
 }
