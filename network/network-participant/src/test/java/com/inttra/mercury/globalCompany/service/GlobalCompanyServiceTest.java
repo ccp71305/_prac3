@@ -1,6 +1,5 @@
 package com.inttra.mercury.globalCompany.service;
 
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyRepository;
@@ -19,15 +18,11 @@ import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
-import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
-import com.inttra.mercury.rewards.service.RewardsServiceTest;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.mockito.Mock;
 
-import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 
 import java.time.Instant;
@@ -38,9 +33,7 @@ import java.util.Date;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
-import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * Test for Network Participant Resource

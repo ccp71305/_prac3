@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -17,7 +18,11 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -175,6 +180,28 @@ public class MercuryCompanyService {
                 .build());
 
         return baseEntitlements;
+    }
+
+    public NetworkParticipant updateCompanyStatus(Integer networkparticipantid, InttraPrincipal inttraPrincipal, String status) {
+        NetworkParticipant networkParticipant = networkParticipantDao.getNetworkParticipantById(networkparticipantid);
+        if (networkParticipant == null) {
+            throw new WebApplicationException(String.format("Error while updating Status for company %s, Error: Company not found.", networkparticipantid),
+                    Response.Status.BAD_REQUEST);
+        }
+        // Put status and lastmodified time stamps
+        networkParticipant.setStatus(status);
+        networkParticipant.setLastModifiedBy(inttraPrincipal.getId());
+        networkParticipant.setLastModifiedDateUtc(new Date());
+
+        // Update below set of attributes to null as we will update only Status.
+        networkParticipant.setAddress(null);
+        networkParticipant.setContact(null);
+        networkParticipant.setIdentifier(null);
+        networkParticipant.setContact(null);
+        networkParticipant.setModuleStatus(null);
+        networkParticipant.setNetworkFunction(null);
+
+        return networkParticipantDao.upsertNetworkParticipant(networkParticipant);
     }
 
 }

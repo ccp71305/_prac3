@@ -3,6 +3,8 @@ package com.inttra.mercury.networkparticipant.service;
 import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
@@ -20,6 +22,7 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -34,6 +37,8 @@ public class NetworkParticipantService {
     public static final String STATUS_ACTIVE = "Active";
     public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
     private final NetworkParticipantDao networkParticipantDao;
+    public static final String STATUS_IN_ACTIVE = "Inactive";
+
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
 
@@ -251,12 +256,12 @@ public class NetworkParticipantService {
         glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
     }
 
+    // GLV entitlement methods --End
+
     public boolean isValidGLVInttraCompanyId(String inttraCompanyId) {
         Optional<GLVParticipantModule> result =  glvParticipantDao.getGLVParticipant(inttraCompanyId);
         return result.isPresent() ? result.get().isActive() : false;
     }
-
-    // GLV entitlement methods --End
 
     public List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId){
         return networkParticipantDao.getAllChildren(inttraCompanyId);

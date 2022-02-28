@@ -4,6 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
 import lombok.extern.slf4j.Slf4j;
@@ -15,9 +17,12 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
 @Singleton
@@ -50,5 +55,18 @@ public class CompanyResource {
         companyService.createCompany(inttraPrincipal, companyCreationRequest);
     }
 
-
+    @POST
+    @Timed
+    @Path("/{networkparticipantid}/{status}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public NetworkParticipant updateCompanyStatus(@Context SecurityContext securityContext, @PathParam("networkparticipantid") Integer networkParticipantId,
+                                                  @PathParam("status") String status) {
+        try {
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+            return companyService.updateCompanyStatus(networkParticipantId, inttraPrincipal, status);
+        } catch (Exception ex) {
+            throw new WebApplicationException(String.format("Error while updating Company Status for NetworkParticipant Id : %s ," +
+                    " Error: %s", networkParticipantId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
+        }
+    }
 }

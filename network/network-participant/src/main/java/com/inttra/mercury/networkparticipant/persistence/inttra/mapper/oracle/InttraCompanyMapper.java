@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
+import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.mapping.StatementType;
 
 public interface InttraCompanyMapper {
@@ -64,4 +65,9 @@ public interface InttraCompanyMapper {
   @Select("SELECT cl.LANGUAGE_ID FROM INTTRA.COMMUNICATION_LANGUAGE cl , INTTRA.\"LANGUAGE\" l "
           + "WHERE cl.LANGUAGE = l.name AND l.ISO_LANG_CODE_2CHAR = #{languagecode, jdbcType=VARCHAR}")
   Integer getLanguageId(@Param("languagecode") String languagecode);
+
+  @Update({"UPDATE INTTRA.ES_COMPANY SET status = #{status, jdbcType=VARCHAR},",
+          "status_date = SYSDATE, LAST_MODIFIED_BY = #{lastModifiedBy, jdbcType=NUMERIC}",
+          "WHERE company_id = #{inttraCompanyId}"})
+  int updateCompanySatus(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId,@Param("status")String status);
 }
