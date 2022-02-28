@@ -15,6 +15,8 @@ import org.junit.experimental.categories.Category;
 
 import java.util.*;
 
+import static org.junit.Assert.*;
+
 @Category(IntegrationTest.class)
 public class EntitlementsDaoTest {
 
@@ -45,4 +47,5 @@ public class EntitlementsDaoTest {
         List<Entitlement> entitlementList = persistenceLayer.getEntitlements(networkParticipant.getId());
         System.out.println(entitlementList.size());
     }
+
 }

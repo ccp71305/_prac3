@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
 import lombok.extern.slf4j.Slf4j;
@@ -57,10 +58,11 @@ public class CompanyResource {
     @Timed
     @Path("/{inttraCompanyId}/{status}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void updateCompanyStatus(@Context SecurityContext context,  @PathParam("inttraCompanyId") Integer inttraCompanyId,
+    public void updateCompanyStatus(@Context SecurityContext securityContext,  @PathParam("inttraCompanyId") Integer inttraCompanyId,
                                     @PathParam("status") String status){
         try {
-            companyService.updateCompanyStatus(inttraCompanyId,context,status);
+            User user = (User) securityContext.getUserPrincipal();
+            companyService.updateCompanyStatus(inttraCompanyId,user,status);
         } catch (Exception ex) {
             throw new WebApplicationException(String.format("Error while updating Company Status for inttraCompanyId : %s ," +
                     " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);

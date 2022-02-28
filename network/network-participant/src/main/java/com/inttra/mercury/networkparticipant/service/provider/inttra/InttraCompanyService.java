@@ -167,9 +167,8 @@ public class InttraCompanyService {
     }
 
     @Transactional
-    public void updateCompanyStatus(Integer inttraCompanyId, SecurityContext securityContext, String status) {
+    public void updateCompanyStatus(Integer inttraCompanyId, User user, String status) {
         String companyStatus = status.equalsIgnoreCase(STATUS_ACTIVE) ? STATUS_APR:STATUS_DEN;
-        User user = (User)securityContext.getUserPrincipal();
         inttraCompanyDao.updateCompanyStatus(inttraCompanyId,user.getLegacyUserId(),companyStatus);
     }
 
