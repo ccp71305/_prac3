@@ -1,6 +1,7 @@
 package com.inttra.mercury.ums.services;
 
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
@@ -18,12 +19,13 @@ import com.inttra.mercury.ums.model.user.UserSelections;
 import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.client.UserClient;
+import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
+import com.inttra.mercury.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.ProcessingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -50,7 +52,7 @@ import static com.inttra.mercury.ums.services.options.OptionsBuilder.CONST_ALL_E
  * Service for Users.
  */
 @Slf4j
-public class UserService {
+public class UserMgmtService {
 
     private final String IDP_PROVIDER_E2OPEN = "E2OPEN";
     private final List<String> ADMIN_ROLE_LIST = Arrays.asList("NETWORK_ADMIN", "COMPANY_USER_ADMIN");
@@ -63,14 +65,17 @@ public class UserService {
     private static final String LEGACY_ROLE_TYPE = "legacy";
     private static final String DEFAULT_USER_ROLE_NETWORK_USER = "NETWORK_USER";
     private static final String DEFAULT_USER_ROLE_OS_USER = "OCEANSCHEDULE_USER";
+    private UserService mercuryUserService;
 
     @Inject
-    public UserService(UserClient userClient, WorkflowService workflowService,
-                       OptionsService optionsService, NetworkParticipantService networkParticipantService) {
+    public UserMgmtService(UserClient userClient, WorkflowService workflowService,
+                           OptionsService optionsService, NetworkParticipantService networkParticipantService,
+                           UserService mercuryUserService) {
         this.userClient = userClient;
         this.workflows = workflowService.getWorkflows();
         this.optionsService = optionsService;
         this.networkParticipantService = networkParticipantService;
+        this.mercuryUserService = mercuryUserService;
     }
 
 
@@ -123,7 +128,8 @@ public class UserService {
      * @param userId
      * @param userProvisioningRequest
      */
-    public void addUser(String token,
+    public void addUser(InttraPrincipal inttraPrincipal,
+                        String token,
                         String currentUser,
                         String adminSelectionEncoded,
                         boolean useOptionsName,
@@ -133,14 +139,15 @@ public class UserService {
                 "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         try {
-            User newUser = userClient.createUser(token, getInttraUser(token, userProvisioningRequest, userId));
-            userClient.unlockUser(token, newUser);
-        } catch (WebApplicationException ex) {
-            if(ex.getResponse() != null && Response.Status.PRECONDITION_FAILED.getStatusCode() == ex.getResponse().getStatus()) {
-                log.warn("OFAC Check failed for the user: " + getJsonString(userProvisioningRequest));
-            } else {
-                throw ex;
+            User createdUser = mercuryUserService.createSSOUser(inttraPrincipal, getInttraUser(token, userProvisioningRequest, userId), token);
+            if(OfacStatusType.OFAC_CHECK_ERROR.name().equalsIgnoreCase(createdUser.getUserOfacStatus())) {
+                // remove user as OFAC check Errored Out.
+                mercuryUserService.removeUser(createdUser.getUserId());
+                throw new ProcessingException("Error during RPS check. User creation rolledback for user : " + userId);
             }
+        } catch (Exception ex) {
+            log.error("Exception occured during creating SSO user: ", ex);
+            throw ex;
         }
     }
 

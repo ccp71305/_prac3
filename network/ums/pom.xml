@@ -20,6 +20,11 @@
             <version>1.0</version>
         </dependency>
         <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>user</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>

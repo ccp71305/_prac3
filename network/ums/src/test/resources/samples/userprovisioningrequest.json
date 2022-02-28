@@ -1,0 +1,24 @@
+{
+  "user" : {
+    "firstName" : "osama bin",
+    "lastName" : "laden",
+    "email" : "ofacfailtest001002@e2open.com",
+    "preferredLocale" : "en-US",
+    "preferredTimezone" : "UTC",
+    "preferredPagination" : 20
+  },
+  "selections" : [ {
+    "appRefId" : "e6c9c804-9d28-45fb-8d0e-dfbf9e1e8624",
+    "workflowId" : "E2open-to-INTTRA-user-workflow",
+    "attributes" : [ {
+      "attributeId" : "secondaryCompany",
+      "options" : [ ]
+    }, {
+      "attributeId" : "role",
+      "options" : [ "BOOKING_ADMIN", "NETWORK_ADMIN" ]
+    }, {
+      "attributeId" : "primaryCompany",
+      "options" : [ "802441" ]
+    } ]
+  } ]
+}

@@ -116,4 +116,13 @@ public interface UserMapper {
             "FROM Network.UserAttribute where userId = #{userId} and legacyUser = #{legacyUser} and attributeTypeCode = #{code}")
     List<UserAttribute> getUserAttribute(@Param("userId") int userId,
                                          @Param("legacyUser") boolean legacyUser, @Param("code") String code);
+
+    @Delete("Delete from UserRole where userId=#{userId}")
+    void deleteRoles(int userId);
+
+    @Delete("Delete from User where userId=#{userId}")
+    void deleteUser(int userId);
+
+    @Delete("Delete from UserCompany where userId = #{userId}")
+    void deleteUserCompanies(int userId);
 }
