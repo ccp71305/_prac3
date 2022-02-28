@@ -3,9 +3,9 @@ package com.inttra.mercury.visibility.inbound.service.versions.v1;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
-import com.inttra.mercury.visibility.common.model.versions.v1.ContainerEvent_v1;
+import com.inttra.mercury.visibility.common.model.versions.v1.containerEvent.ContainerEvent_v1;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
-import com.inttra.mercury.visibility.common.model.versions.v1.ContainerEventSubmission_v1;
+import com.inttra.mercury.visibility.common.model.versions.v1.containerEvent.ContainerEventSubmission_v1;
 import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import lombok.extern.slf4j.Slf4j;
 
