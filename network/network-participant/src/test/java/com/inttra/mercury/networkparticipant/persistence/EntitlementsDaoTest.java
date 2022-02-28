@@ -45,5 +45,4 @@ public class EntitlementsDaoTest {
         List<Entitlement> entitlementList = persistenceLayer.getEntitlements(networkParticipant.getId());
         System.out.println(entitlementList.size());
     }
-
 }

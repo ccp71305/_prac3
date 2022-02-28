@@ -184,7 +184,6 @@ public class MercuryCompanyService {
         return baseEntitlements;
     }
 
-    @Transactional
     public void updateCompanyStatus(Integer inttraCompanyId, SecurityContext securityContext, String status) {
         if(status == null || status.isEmpty()){
             throw new WebApplicationException("Status is required.", Response.Status.BAD_REQUEST);

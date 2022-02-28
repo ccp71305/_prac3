@@ -260,6 +260,11 @@ public class NetworkParticipantService {
 
     // GLV entitlement methods --End
 
+    public boolean isValidGLVInttraCompanyId(String inttraCompanyId) {
+        Optional<GLVParticipantModule> result =  glvParticipantDao.getGLVParticipant(inttraCompanyId);
+        return result.isPresent() ? result.get().isActive() : false;
+    }
+
     public List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId){
         return networkParticipantDao.getAllChildren(inttraCompanyId);
     }
