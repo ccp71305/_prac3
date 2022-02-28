@@ -28,7 +28,7 @@ public class InttraPrincipal implements Principal {
 
     private String companyName;
 
-    private Integer legacyUserId;
+    private Integer legacyId;
 
     public InttraPrincipal() {
     }
@@ -37,13 +37,9 @@ public class InttraPrincipal implements Principal {
     public String getName() {
         return null;
     }
-    
-    public String calcFullName() {
-    	return getName();
-    }
 
-    public Integer legacyUserId() {
-        return legacyUserId();
+    public String calcFullName() {
+        return getName();
     }
 
     @JsonIgnore

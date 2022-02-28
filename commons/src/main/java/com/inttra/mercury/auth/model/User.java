@@ -114,6 +114,9 @@ public class User extends InttraPrincipal {
             this.setId(String.valueOf(userId));
         }
         this.legacyUserId = legacyUserId;
+        if (legacyUserId != null && (!legacyUserId.equals(0))) {
+            this.setLegacyId(legacyUserId);
+        }
         this.firstName = firstName;
         this.surName = surName;
         this.middleName = middleName;
@@ -176,11 +179,6 @@ public class User extends InttraPrincipal {
     @Override
     public String calcFullName() {
     	return String.join(" ",  CollectionSupport.list(firstName, surName));
-    }
-
-    @Override
-    public Integer legacyUserId() {
-        return legacyUserId;
     }
 
     @JsonIgnore
