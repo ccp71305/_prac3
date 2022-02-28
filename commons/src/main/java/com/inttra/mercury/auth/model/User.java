@@ -177,7 +177,12 @@ public class User extends InttraPrincipal {
     public String calcFullName() {
     	return String.join(" ",  CollectionSupport.list(firstName, surName));
     }
-    
+
+    @Override
+    public Integer legacyUserId() {
+        return legacyUserId;
+    }
+
     @JsonIgnore
     public Set<String> getAllRoles() {
         Set<String> allRoles = new HashSet<>();

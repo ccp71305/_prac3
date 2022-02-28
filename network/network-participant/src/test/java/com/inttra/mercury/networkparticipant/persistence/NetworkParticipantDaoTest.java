@@ -266,10 +266,10 @@ public class NetworkParticipantDaoTest {
     @Test
     public void updateCompanyStatus() throws Exception {
         NetworkParticipant networkParticipant = addNetworkParticipant("Sample Corporation");
-
         networkParticipant.setName("Sample Update");
-        persistenceLayer.updateCompanyStatus(networkParticipant.getInttraCompanyId(),"test@test.com","inactive");
+        networkParticipant.setStatus("Inactive");
+        persistenceLayer.upsertNetworkParticipant(networkParticipant);
         networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant.getId());
-        assertEquals("inactive" , networkParticipant.getStatus());
+        assertEquals("Inactive" , networkParticipant.getStatus());
     }
 }

@@ -42,7 +42,6 @@ public class InttraCompanyService {
     public InttraCompanyService(CompanyCreationConfig companyCreationConfig, InttraCompanyDao inttraCompanyDao) {
         this.inttraCompanyDao = inttraCompanyDao;
         this.companyCreationConfig = companyCreationConfig;
-
     }
 
 
@@ -166,10 +165,9 @@ public class InttraCompanyService {
         return companyRole.getLegacyCompanyRole();
     }
 
-    @Transactional
-    public void updateCompanyStatus(Integer inttraCompanyId, User user, String status) {
+    public void updateCompanyStatus(Integer inttraCompanyId, InttraPrincipal inttraPrincipal, String status) {
         String companyStatus = status.equalsIgnoreCase(STATUS_ACTIVE) ? STATUS_APR : STATUS_DEN;
-        inttraCompanyDao.updateCompanyStatus(inttraCompanyId, user.getLegacyUserId(), companyStatus);
+        inttraCompanyDao.updateCompanyStatus(inttraCompanyId, inttraPrincipal.getLegacyUserId(), companyStatus);
     }
 
 }

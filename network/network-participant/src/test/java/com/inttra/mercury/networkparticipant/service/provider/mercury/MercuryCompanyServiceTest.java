@@ -75,21 +75,17 @@ public class MercuryCompanyServiceTest {
   public void updateCompanyStatus() throws IOException {
     User user = (User) securityContext.getUserPrincipal();
     NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
-    when(networkParticipantDao.getNetworkParticipant(12345,null,null,
-            null,null,null,null,null,false,
-            false)).thenReturn(Arrays.asList(networkParticipant));
-    mercuryCompanyService.updateCompanyStatus(12345,user,"Active");
-    verify(networkParticipantDao, times(1)).updateCompanyStatus(12345,user.getName(),"Active");
+    when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+    mercuryCompanyService.updateCompanyStatus(1001,user,"Active");
+    verify(networkParticipantDao, times(1)).upsertNetworkParticipant(networkParticipant);
   }
 
   @Test(expected = WebApplicationException.class)
   public void updateCompanyStatusWithException() throws IOException {
     User user = (User) securityContext.getUserPrincipal();
     NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
-    when(networkParticipantDao.getNetworkParticipant(007,null,null,
-            null,null,null,null,null,false,
-            false)).thenReturn(Arrays.asList(networkParticipant));
-    mercuryCompanyService.updateCompanyStatus(12345,user,"Active");
-    verify(networkParticipantDao, times(1)).updateCompanyStatus(12345,user.getName(),"Active");
+    when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+    mercuryCompanyService.updateCompanyStatus(12345, user, "Active");
+    verify(networkParticipantDao, times(1)).upsertNetworkParticipant(networkParticipant);
   }
 }

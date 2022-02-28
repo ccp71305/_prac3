@@ -182,14 +182,26 @@ public class MercuryCompanyService {
         return baseEntitlements;
     }
 
-    @Transactional
-    public void updateCompanyStatus(Integer inttraCompanyId, User user, String status) {
-        List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipant(inttraCompanyId, null, null, null, null, null, null, null, false, false);
-        if (networkParticipants == null || networkParticipants.isEmpty()) {
-            throw new WebApplicationException(String.format("Error while updating Status for company %s, Error: Company not found.", inttraCompanyId),
+    public NetworkParticipant updateCompanyStatus(Integer networkparticipantid, InttraPrincipal inttraPrincipal, String status) {
+        NetworkParticipant networkParticipant = networkParticipantDao.getNetworkParticipantById(networkparticipantid);
+        if (networkParticipant == null) {
+            throw new WebApplicationException(String.format("Error while updating Status for company %s, Error: Company not found.", networkparticipantid),
                     Response.Status.BAD_REQUEST);
         }
-        networkParticipantDao.updateCompanyStatus(inttraCompanyId, user.getName(), status);
+        // Put status and lastmodified time stamps
+        networkParticipant.setStatus(status);
+        networkParticipant.setLastModifiedBy(inttraPrincipal.getId());
+        networkParticipant.setLastModifiedDateUtc(new Date());
+
+        // Update below set of attributes to null as we will update only Status.
+        networkParticipant.setAddress(null);
+        networkParticipant.setContact(null);
+        networkParticipant.setIdentifier(null);
+        networkParticipant.setContact(null);
+        networkParticipant.setModuleStatus(null);
+        networkParticipant.setNetworkFunction(null);
+
+        return networkParticipantDao.upsertNetworkParticipant(networkParticipant);
     }
 
 }
