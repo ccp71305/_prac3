@@ -93,19 +93,16 @@ public class CompanyResourceTest {
 
     @Test
     public void companyStatusUpdate() {
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().inttraCompanyId(12345).build();
-        when(networkParticipantDao.getNetworkParticipant(12345,null,null,
-                null,null,null,null,null,false,
-                false)).thenReturn(Arrays.asList(networkParticipant));
-        instance.updateCompanyStatus(securityContext,12345,"Active");
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
+        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+        when(networkParticipantDao.upsertNetworkParticipant(networkParticipant)).thenReturn(networkParticipant);
+        instance.updateCompanyStatus(securityContext,1001,"Active");
     }
 
     @Test(expected = WebApplicationException.class)
     public void companyStatusUpdateWithException() {
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().inttraCompanyId(12345).build();
-        when(networkParticipantDao.getNetworkParticipant(12345,null,null,
-                null,null,null,null,null,false,
-                false)).thenReturn(Arrays.asList(networkParticipant));
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
+        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
         instance.updateCompanyStatus(securityContext,007,"Active");
     }
 
