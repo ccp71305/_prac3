@@ -3,12 +3,10 @@ package com.inttra.mercury.visibility.inbound.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
-import com.inttra.mercury.visibility.common.model.external.Container;
-import com.inttra.mercury.visibility.common.model.versions.v1.containerEvent.ContainerEvent_v1;
-import com.inttra.mercury.visibility.common.model.versions.v1.containerEvent.ContainerEventSubmission_v1;
-import com.inttra.mercury.visibility.common.model.versions.v1.external.Container_v1;
+import com.inttra.mercury.visibility.common.model.versions.v1.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.versions.v1.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.model.versions.v1.external.Container;
 import com.inttra.mercury.visibility.inbound.service.versions.v1.ContainerEventService_v1;
-import com.inttra.mercury.visibility.inbound.service.ExternalContainerTrackingService;
 import com.inttra.mercury.visibility.inbound.service.versions.v1.ExternalContainerTrackingService_v1;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -55,14 +53,14 @@ public class ContainerTrackingResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/track")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<Container_v1> getEvents(@Context SecurityContext sc,
-                                        @ApiParam(name = "inttra_booking_reference", value = "gets all milestone events associated with the equiment. Only events related to the latest shipment to which the equipment is associated should be displayed.")
+    public List<Container> getEvents(@Context SecurityContext sc,
+                                     @ApiParam(name = "inttra_booking_reference", value = "gets all milestone events associated with the equiment. Only events related to the latest shipment to which the equipment is associated should be displayed.")
                                      @QueryParam("inttra_booking_reference") String inttraBookingReference,
-                                        @ApiParam(name = "carrier_booking_reference", value = "gets all milestone events associated with all equipments associated with the carrier booking reference.")
+                                     @ApiParam(name = "carrier_booking_reference", value = "gets all milestone events associated with all equipments associated with the carrier booking reference.")
                                      @QueryParam("carrier_booking_reference") String carrierBookingReference,
-                                        @ApiParam(name = "bill_of_lading_number", value = "gets all milestone events associated with all equipments associated with the bill of lading number.")
+                                     @ApiParam(name = "bill_of_lading_number", value = "gets all milestone events associated with all equipments associated with the bill of lading number.")
                                      @QueryParam("bill_of_lading_number") String billOfLadingNumber,
-                                        @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
+                                     @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
                                      @QueryParam("equipment_reference") String equipmentReference) {
         if (inttraBookingReference != null) {
             return containerTrackingService_v1.searchContainerEventsByBkInttraReference(toUpperCaseAndTrim(inttraBookingReference));
@@ -84,7 +82,7 @@ public class ContainerTrackingResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/track/{broad_search_key}")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<Container_v1> broadSearchEvents(@Context SecurityContext sc,
+    public List<Container> broadSearchEvents(@Context SecurityContext sc,
                                              @PathParam("broad_search_key") String broadSearchKey) {
         if (broadSearchKey != null) {
             return containerTrackingService_v1.searchContainerEventsThroughAllKeys(toUpperCaseAndTrim(broadSearchKey));
@@ -106,7 +104,7 @@ public class ContainerTrackingResource {
     @Path("/event")
     @Produces(MediaType.APPLICATION_JSON)
     public ContainerEventResponse createContainerEvent(@Context SecurityContext sc,
-                                                       ContainerEventSubmission_v1 containerEventSubmission) {
+                                                       ContainerEventSubmission containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return containerEventService_v1.createContainerEvent(containerEventSubmission);
     }
@@ -118,8 +116,8 @@ public class ContainerTrackingResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/event/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<ContainerEvent_v1> getContainerEvent(@Context SecurityContext sc,
-                                                     @PathParam("id") String id) {
+    public List<ContainerEvent> getContainerEvent(@Context SecurityContext sc,
+                                                  @PathParam("id") String id) {
         return containerEventService_v1.getById(id);
     }
 

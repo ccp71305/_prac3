@@ -1,11 +1,8 @@
 package com.inttra.mercury.visibility.inbound.service.versions.v1;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.messaging.util.Json;
-import com.inttra.mercury.visibility.common.model.external.Container;
-import com.inttra.mercury.visibility.common.model.external.ContainerTrackingEventMessage;
-import com.inttra.mercury.visibility.common.model.versions.v1.external.ContainerTrackingEventMessage_v1;
-import com.inttra.mercury.visibility.common.model.versions.v1.external.Container_v1;
+import com.inttra.mercury.visibility.common.model.versions.v1.external.ContainerTrackingEventMessage;
+import com.inttra.mercury.visibility.common.model.versions.v1.external.Container;
 import com.inttra.mercury.visibility.inbound.service.ExternalContainerTrackingService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,51 +19,51 @@ public class ExternalContainerTrackingService_v1 {
         this.externalContainerTrackingService = externalContainerTrackingService;
     }
 
-    public List<Container_v1> searchContainerEventsByBkInttraReference(String id) {
-        List<Container> containers = externalContainerTrackingService.searchContainerEventsByBkInttraReference(id);
+    public List<Container> searchContainerEventsByBkInttraReference(String id) {
+        List<com.inttra.mercury.visibility.common.model.external.Container> containers = externalContainerTrackingService.searchContainerEventsByBkInttraReference(id);
         return convertContainersToVersion1(containers);
     }
 
-    public List<Container_v1> searchContainerEventsByEquipmentId(String id) {
-        List<Container> containers = externalContainerTrackingService.searchContainerEventsByEquipmentId(id);
+    public List<Container> searchContainerEventsByEquipmentId(String id) {
+        List<com.inttra.mercury.visibility.common.model.external.Container> containers = externalContainerTrackingService.searchContainerEventsByEquipmentId(id);
         return convertContainersToVersion1(containers);
     }
 
-    public List<Container_v1> searchContainerEventsByBookingNumber(String id) {
-        List<Container> containers = externalContainerTrackingService.searchContainerEventsByBookingNumber(id);
+    public List<Container> searchContainerEventsByBookingNumber(String id) {
+        List<com.inttra.mercury.visibility.common.model.external.Container> containers = externalContainerTrackingService.searchContainerEventsByBookingNumber(id);
         return convertContainersToVersion1(containers);
     }
 
-    public List<Container_v1> searchContainerEventsByBillOfLading(String id) {
-        List<Container> containers = externalContainerTrackingService.searchContainerEventsByBillOfLading(id);
+    public List<Container> searchContainerEventsByBillOfLading(String id) {
+        List<com.inttra.mercury.visibility.common.model.external.Container> containers = externalContainerTrackingService.searchContainerEventsByBillOfLading(id);
         return convertContainersToVersion1(containers);
     }
 
-    public List<Container_v1> searchContainerEventsThroughAllKeys(String id) {
-        List<Container> containers = externalContainerTrackingService.searchContainerEventsThroughAllKeys(id);
+    public List<Container> searchContainerEventsThroughAllKeys(String id) {
+        List<com.inttra.mercury.visibility.common.model.external.Container> containers = externalContainerTrackingService.searchContainerEventsThroughAllKeys(id);
         return convertContainersToVersion1(containers);
     }
 
-    private List<Container_v1> convertContainersToVersion1(List<Container> containers) {
+    private List<Container> convertContainersToVersion1(List<com.inttra.mercury.visibility.common.model.external.Container> containers) {
         if (containers == null || containers.isEmpty()) {
             return Collections.emptyList();
         }
         return containers
                 .stream()
                 .map(latestContainer -> {
-                    return new Container_v1(convertEventsToVersion1(latestContainer.getEvents()));
+                    return new Container(convertEventsToVersion1(latestContainer.getEvents()));
                 })
                 .collect(Collectors.toList());
     }
 
-    private List<ContainerTrackingEventMessage_v1> convertEventsToVersion1(List<ContainerTrackingEventMessage> latestEvents) {
+    private List<ContainerTrackingEventMessage> convertEventsToVersion1(List<com.inttra.mercury.visibility.common.model.external.ContainerTrackingEventMessage> latestEvents) {
         if (latestEvents == null || latestEvents.isEmpty()) {
             return Collections.emptyList();
         }
         return latestEvents
                 .stream()
                 .map(latestEvent -> {
-                    return ContainerTrackingEventMessage_v1
+                    return ContainerTrackingEventMessage
                             .builder()
                             .carrierScac(latestEvent.getCarrierScac())
                             .carrierBookingReference(latestEvent.getCarrierBookingReference())

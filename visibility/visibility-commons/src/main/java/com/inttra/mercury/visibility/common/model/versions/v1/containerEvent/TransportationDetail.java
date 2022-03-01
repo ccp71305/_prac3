@@ -23,10 +23,10 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "TransportDetail_v1")
-public class TransportationDetail_v1 {
+public class TransportationDetail {
     @Valid
     @ApiModelProperty(value = "Vessel details.")
-    private VesselDetail_v1 vesselDetails;
+    private VesselDetail vesselDetails;
 
     @Size(max = 17)
     @ApiModelProperty(value = "Voyage number for this transportation plan.")
