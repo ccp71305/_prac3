@@ -43,7 +43,7 @@ public abstract class BookingDetailDao {
         if(bookingDetailList != null && !bookingDetailList.isEmpty()) {
             for (BookingDetail bookingDetail : bookingDetailList) {
 
-                bookingDetail.setInTransit(!Strings.isNullOrEmpty(bookingDetail.getLastReportedEvent()) ? "YES" : "NO");
+                setInTransitValue(bookingDetail);
 
                 // Set PartyFields
                 setPartyFields(bookingDetail, getTransactionParties(bookingDetail));
@@ -54,6 +54,10 @@ public abstract class BookingDetailDao {
                 prepAdditionalInfo(bookingDetail);
             }
         }
+    }
+
+    protected void setInTransitValue(BookingDetail bookingDetail) {
+        bookingDetail.setInTransit(!Strings.isNullOrEmpty(bookingDetail.getLastReportedEvent()) ? "YES" : "NO");
     }
 
     private void setPartyFields(BookingDetail bookingDetail, List<TransactionParty> transactionPartyList) {

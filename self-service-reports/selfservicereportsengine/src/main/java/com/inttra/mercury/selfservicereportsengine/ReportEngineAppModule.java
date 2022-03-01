@@ -51,8 +51,10 @@ public class ReportEngineAppModule extends AbstractModule {
         bind(ThreadPoolExecutor.class).annotatedWith(Names.named(REPORT_PROCESSOR)).toInstance((ThreadPoolExecutor)processExecutor);
         bind(Listener.class).to(OracleDBListener.class);
 
+        // Bind ReportNames to Report class.
         MapBinder<String, Report> reportMapBinder = MapBinder.newMapBinder(binder(), String.class, Report.class);
         reportMapBinder.addBinding(Constants.REPORT_BK_DETAIL).to(BookingDetailReport.class);
+        reportMapBinder.addBinding(Constants.REPORT_CARRIER_BK_DETAIL).to(BookingDetailReport.class);
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
         bind(BookingDetailDao.class).to(BookingDetailIWHDao.class); // Set data source to IWH

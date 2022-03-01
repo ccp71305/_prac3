@@ -61,6 +61,7 @@ public abstract class Report {
         try {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Started"));
             this.startDateTime = new Date();
+            displayParameterList.add(DisplayParameter.builder().name("ReportID").value(String.valueOf(this.requestId)).build());
             displayParameterList.add(DisplayParameter.builder().name("Report Start time").value(DEFAULT_DATE_FORMATTER.format(startDateTime)).build());
 
             this.reportRequestService.updateStatusToBeginProcessing(this.requestId);

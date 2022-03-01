@@ -84,7 +84,8 @@ public interface BookingDetailIWHMapper {
             @Result(property = "reeferShipment", column = "REEFER_FLAG"),
             @Result(property = "hazmatShipment", column = "HAZMAT_FLAG"),
             @Result(property = "shipperReferenceNumbers", column = "SH_REFERENCE_LIST"),
-            @Result(property = "customerShipmentId", column = "SHIPMENT_ID")
+            @Result(property = "customerShipmentId", column = "SHIPMENT_ID"),
+            @Result(property = "inTransit", column = "IN_TRANSIT")
     })
     List<BookingDetail> getBk2GetBookingDetails(@Param("revisionIdList") List<Long> revisionIdList);
 
