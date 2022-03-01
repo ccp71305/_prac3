@@ -113,4 +113,10 @@ public interface ReportMapper {
 
     @Select(" SELECT COUNT(1) CNT FROM INTTRA.RPT_RESULTS RS WHERE RS.RPT_REQUESTS_ID = #{requestId, jdbcType=NUMERIC}")
     int hasResult(@Param("requestId") long requestId);
+
+    @Insert("BEGIN PKG_SYSLOG.error(6, #{requestId, jdbcType=NUMERIC}, #{message, jdbcType=VARCHAR}); END;")
+    void logDBError(@Param("requestId") long requestId, @Param("message") String message);
+
+    @Insert("BEGIN INTTRA.notification.prc_raise_event(1, #{requestId, jdbcType=NUMERIC}); END;")
+    void create_ReportGenerated_NotificationEvent(@Param("requestId") long requestId);
 }

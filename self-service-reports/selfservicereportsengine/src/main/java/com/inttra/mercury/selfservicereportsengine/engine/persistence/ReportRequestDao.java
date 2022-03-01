@@ -66,4 +66,12 @@ public class ReportRequestDao {
     public void reprocessRequest(long requestId) {
         reportMapper.updateRequestToSubmitted(requestId);
     }
+
+    public void logDBError(long requestId, String errorMessage) {
+        reportMapper.logDBError(requestId, errorMessage);
+    }
+
+    public void createReportGeneratedNotificationEvent(long requestId) {
+        reportMapper.create_ReportGenerated_NotificationEvent(requestId);
+    }
 }

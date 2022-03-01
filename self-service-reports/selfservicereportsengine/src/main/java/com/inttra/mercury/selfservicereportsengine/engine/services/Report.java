@@ -99,13 +99,17 @@ public abstract class Report {
             this.reportRequestService.updateStatusToEndProcessing(this.requestId);
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Report Status updated to - Completed."));
 
+            this.reportRequestService.sendReportGeneratedNotification(this.requestId);
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Notification sent."));
+
         }
         catch (Exception ex) {
             try {
                 this.reportRequestService.updateStatusToErrored(this.requestId);
+                this.reportRequestService.logDBError(this.requestId, ex.getMessage());
             }
             catch (Exception ex2) {
-                log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, "Error while updating the status(ERRORED)"), ex2);
+                log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, "Error : "), ex2);
             }
             this.endDateTime = new Date();
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);

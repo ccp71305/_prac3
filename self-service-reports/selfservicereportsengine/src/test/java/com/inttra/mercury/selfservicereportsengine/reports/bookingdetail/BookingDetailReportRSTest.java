@@ -121,6 +121,24 @@ public class BookingDetailReportRSTest {
         verify(bookingDetailDao, times(1)).getBookingDetails(any(RequestParameters.class), anyList(), eq(50));
         verify(reportRequestService, times(1)).persistReportResults(eq(requestId), eq("XLSX"), any());
         verify(reportRequestService, times(1)).updateStatusToEndProcessing(eq(requestId));
+        verify(reportRequestService, times(1)).sendReportGeneratedNotification(eq(requestId));
+        verifyNoMoreInteractions(reportRequestService, bookingDetailDao);
+    }
+
+    @Test
+    public void createReportEx() {
+        long requestId = 10001L;
+        ReportRequest request = ReportRequest.builder().requestId(requestId).reportName("Booking Detail").reportShortName("BK_DETAIL").build();
+
+        // validate call to update 'Begin processing'
+        String errorMessage = "Sample exception message";
+        doAnswer(invocation -> {
+            throw new RuntimeException(errorMessage);
+        }).when(reportRequestService).updateStatusToBeginProcessing(eq(requestId));
+        bookingDetailReport.createReport(request);
+        verify(reportRequestService, times(1)).updateStatusToBeginProcessing(eq(requestId));
+        verify(reportRequestService, times(1)).updateStatusToErrored(eq(requestId));
+        verify(reportRequestService, times(1)).logDBError(eq(requestId), eq(errorMessage));
         verifyNoMoreInteractions(reportRequestService, bookingDetailDao);
     }
 }
