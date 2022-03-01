@@ -34,6 +34,7 @@ public class ExtendedAttributeCustomizationHandlerTest {
     private final String CITY_VAL = "Parsippany";
     private final String COUNTRY_VAL = "United States";
     private final String POSTAL_CODE_VAL = "07777";
+    private final String COMPANY_ID_VAL = "800000";
 
     @Before
     public void setUp() throws Exception {
@@ -47,6 +48,7 @@ public class ExtendedAttributeCustomizationHandlerTest {
         when(user.getSurName()).thenReturn(SUR_NAME_VAL);
         when(user.getPrimaryPhone()).thenReturn(PHONE_VAL);
         when(user.getEmailAddress()).thenReturn(EMAIL_VAL);
+        when(user.getCompanyId()).thenReturn(Integer.valueOf(COMPANY_ID_VAL));
         Address address = new Address();
         address.setStreet1(STREET_1_VAL);
         address.setStreet2(STREET_2_VAL);
@@ -78,6 +80,7 @@ public class ExtendedAttributeCustomizationHandlerTest {
         String city = null;
         String country = null;
         String postalCode = null;
+        String companyId = null;
 
         for (Attribute attribute : attributes) {
             if (ExtendedAttributeCustomizationHandler.ATTRIBUTE_FIRST_NAME_STR.equals(attribute.getName())) {
@@ -98,6 +101,8 @@ public class ExtendedAttributeCustomizationHandlerTest {
                 country = getAttributeValue(attribute);
             } else if (ExtendedAttributeCustomizationHandler.ATTRIBUTE_POSTAL_CODE_STR.equals(attribute.getName())) {
                 postalCode = getAttributeValue(attribute);
+            } else if (ExtendedAttributeCustomizationHandler.ATTRIBUTE_COMPANY_ID_STR.equals(attribute.getName())) {
+                companyId = getAttributeValue(attribute);
             }
         }
 
@@ -110,6 +115,7 @@ public class ExtendedAttributeCustomizationHandlerTest {
         Assert.assertEquals(CITY_VAL, city);
         Assert.assertEquals(COUNTRY_VAL, country);
         Assert.assertEquals(POSTAL_CODE_VAL, postalCode);
+        Assert.assertEquals(COMPANY_ID_VAL, companyId);
     }
 
     private String getAttributeValue(Attribute attribute) {

@@ -8,10 +8,9 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceRepo
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
 import com.inttra.mercury.selfservicereportsengine.engine.resources.SelfServiceEngineAdminResource;
-import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailMapper;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailIWHMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
-import com.inttra.mercury.selfservicereportsengine.engine.services.ReportService;
 import io.dropwizard.setup.Environment;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
@@ -23,7 +22,7 @@ public class ReportsEngineApplication {
     public static void main(String[] args) throws Exception {
 
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class, GeographyMapper.class);
-        List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailMapper.class);
+        List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailIWHMapper.class);
         List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class);
         List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
 

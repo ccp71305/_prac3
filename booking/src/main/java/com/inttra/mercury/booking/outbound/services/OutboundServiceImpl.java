@@ -99,6 +99,7 @@ public class OutboundServiceImpl implements OutboundService {
     private final BookingConfig bookingConfig;
     private final EmailSenderConfig emailSenderConfig;
     private final PartyNameAddressFormatter partyNameAddressFormatter;
+    private final static Integer PARTNER_INTEGRATOR_COMPANY_ID = -100;
 
 
     @Inject
@@ -153,13 +154,15 @@ public class OutboundServiceImpl implements OutboundService {
         executorService.submit(() -> {
             try {
                 log.debug("Outbound executor: {}", executorService);
+                BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
                 process(booking, metaData, errors);
+                processPartnerIntegrationSubscriptions(booking, detail);
             } catch (Exception ex) {
                 log.error(ex.getMessage(), ex);
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
                 Contract inputContract = detail.getPayload();
                 processInternalError(inputContract,
-                        new InternalException("Error in Outbound Service", ex), null);
+                        new InternalException("Error in Outbound Service", ex), metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, false);
             }
         });
@@ -334,28 +337,41 @@ public class OutboundServiceImpl implements OutboundService {
         eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
     }
 
+    // Partner Integration Subscription processing
+    private boolean processPartnerIntegrationSubscriptions(Booking booking, BookingDetail detail){
+        MetaData metadata = eventLogger.logStartRootWorkflowEvent(true);
+        Event event = eventLogger.logStartRunEvent(metadata, "-outbound-partnerintegration");
+        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(PARTNER_INTEGRATOR_COMPANY_ID);
+       
+        Map<String, String> tokenAccumalator = calcTokens(booking, detail.getSequenceNumber());
+        tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
+        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
+        eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
+        return true;        
+    }
+    
     /*
      *  Partner Integration Subscription processing.
      * */
     public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber, Integer piInttraCompanyId) {
         MetaData metadata = eventLogger.logStartRootWorkflowEvent(true);
         Event event = eventLogger.logStartRunEvent(metadata, "-outbound-partnerintegration");
-
+        
         Booking booking = getBooking(bookingId);
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
         Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber);
         tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
-
+        
         BookingDetail detail = booking.getDetails().stream().filter(x -> sequenceNumber.equalsIgnoreCase(x.getSequenceNumber())).findFirst().orElse(null);
         if (detail == null) {
             throw new IllegalArgumentException(String.format("Cannot find booking with bookingid: %s & sequence number %s", bookingId, sequenceNumber));
         }
-
+        
         processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
         eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
         return true;
     }
-
+    
     private Booking getBooking(String bookingId) {
         List<BookingDetail> bookingDetailList = bookingDetailDao.findByBookingId(bookingId);
         if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
@@ -492,7 +508,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         // evaluated grouped subscriptions.
         List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
-        log.debug("Subscriptions count after condition evaluation (Grouped ){} ", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size());
+        log.info("Subscriptions count after condition evaluation (Grouped ){} ", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size());
         resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
 
         List<Action> actionsPerformed = new ArrayList<Action>();
@@ -573,7 +589,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
 
                 // send to web hook if web hook action exists
-                log.debug("Checking for Webhookds");
+                log.debug("Checking for Webhooks");
                 if (webHookActions.size() > 0) {
                     log.info("Webhooks found " + webHookActions.size());
                     processWebHooks(copyOfContract, webHookActions);

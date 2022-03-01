@@ -5,14 +5,10 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
-import com.inttra.mercury.selfservicereportsengine.engine.utils.S3Service;
-import com.inttra.mercury.util.JsonSupport;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.joda.time.DateTime;
 
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -65,13 +61,14 @@ public abstract class Report {
         try {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Started"));
             this.startDateTime = new Date();
+            displayParameterList.add(DisplayParameter.builder().name("ReportID").value(String.valueOf(this.requestId)).build());
             displayParameterList.add(DisplayParameter.builder().name("Report Start time").value(DEFAULT_DATE_FORMATTER.format(startDateTime)).build());
 
             this.reportRequestService.updateStatusToBeginProcessing(this.requestId);
-            log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Status updated to BEGIN_PROCESSING"));
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Status updated to BEGIN_PROCESSING"));
 
             this.requestParameters = this.reportRequestService.getRequestParameters(this.requestId);
-            log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
 
             // build display params
             if(this.requestParameters.getRequestParameterList() != null) {
@@ -87,28 +84,33 @@ public abstract class Report {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Set OutputType - " + this.reportOutput.getOutputType()));
 
             preExecute();
-            log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Pre-Execute' completed"));
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Pre-Execute' completed"));
 
             execute();
-            log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Execute' Completed."));
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Execute' Completed."));
             this.endDateTime = new Date();;
             displayParameterList.add(DisplayParameter.builder().name("Report End time").value(DEFAULT_DATE_FORMATTER.format(endDateTime)).build());
 
             postExecute();
-            log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Post-Execute' Completed."));
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Post-Execute' Completed."));
 
             persistOutput();
-            log.debug(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Results Persisted."));
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Results Persisted."));
 
             this.reportRequestService.updateStatusToEndProcessing(this.requestId);
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Report Status updated to - Completed."));
+
+            this.reportRequestService.sendReportGeneratedNotification(this.requestId);
+            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Notification sent."));
 
         }
         catch (Exception ex) {
             try {
                 this.reportRequestService.updateStatusToErrored(this.requestId);
+                this.reportRequestService.logDBError(this.requestId, ex.getMessage());
             }
             catch (Exception ex2) {
-                log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, "Error while updating the status(ERRORED)"), ex2);
+                log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, "Error : "), ex2);
             }
             this.endDateTime = new Date();
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);

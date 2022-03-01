@@ -3,6 +3,7 @@ package com.inttra.mercury.txtracking.networkServices;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
+import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.txtracking.report.NetworkServiceClient;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ public class ContainerEventService {
         this.serviceDefinition = serviceDefinition;
     }
 
+    @WithLocalCache(cacheName = "CE_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 15, enableMetrics = true)
     public Optional<Map<String, Object>> getContainerEventAsMap(String containerEventId) {
         if (StringUtils.isNotBlank(containerEventId)) {
             String serviceUri = serviceDefinition.getUri() + "/" + containerEventId;

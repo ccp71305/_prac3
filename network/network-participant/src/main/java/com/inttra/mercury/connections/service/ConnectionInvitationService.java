@@ -4,7 +4,7 @@ import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
@@ -29,12 +29,12 @@ import java.util.Optional;
 public class ConnectionInvitationService {
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
-    private final ParticipantAliasService aliasService;
+    private final ParticipantAliasMercuryService aliasService;
 
     @Inject
     public ConnectionInvitationService(final ConnectionsDao connectionsDao,
                                        final NetworkParticipantService networkParticipantDao,
-                                       final ParticipantAliasService aliasService) {
+                                       final ParticipantAliasMercuryService aliasService) {
         this.connectionsDao = connectionsDao;
         this.networkParticipantService = networkParticipantDao;
         this.aliasService = aliasService;

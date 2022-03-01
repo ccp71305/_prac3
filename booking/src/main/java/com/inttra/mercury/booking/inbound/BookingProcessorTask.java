@@ -268,7 +268,9 @@ public class BookingProcessorTask {
 
     private BookingResult executeRAC(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
-        customerRequest.setChannel(Channel.EDI);
+		if (Channel.DESKTOP != customerRequest.getChannel()) {
+			customerRequest.setChannel(Channel.EDI);
+		}
     	//throw error if State is missing
     	if(customerRequest.getBookingStateValue() == null) {
     		throw new InternalException("333333 : " + errors.stream().filter(e -> e.getKey().equals("333333")).findFirst().get().getMessage());

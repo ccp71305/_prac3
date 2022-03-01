@@ -32,6 +32,7 @@ import javax.ws.rs.core.Response;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -87,6 +88,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
                 });
                 log.info("Response from Routing Request : " + new Gson().toJson(routingResponse));
                 RoutingsResponse routingsResponse = responseMapper.mapResponse(routingResponse, response);
+                Collections.sort(routingsResponse.getRoutings());
                 Map<String, String> tokens = new HashMap<>();
                 tokens.put(ROUTING_REQUEST, new Gson().toJson(routingRequest));
                 tokens.put(ROUTING_RESPONSE, new Gson().toJson(routingsResponse));

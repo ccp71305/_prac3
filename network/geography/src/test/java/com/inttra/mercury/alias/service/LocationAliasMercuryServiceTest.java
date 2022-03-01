@@ -20,13 +20,13 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
-public class LocationAliasServiceTest {
+public class LocationAliasMercuryServiceTest {
     @Mock
     private LocationAliasRepository aliasRepositoryMock;
     @Captor
     private ArgumentCaptor<LocationAlias> aliasArgumentCaptor;
     @InjectMocks
-    private LocationAliasService aliasesService;
+    private LocationAliasMercuryService aliasesService;
 
     @Test
     public void shouldGuaranteeSinglePrimeAlias() {

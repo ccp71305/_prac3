@@ -367,4 +367,8 @@ public class UserService {
         return mercuryUserService.updatePayCargoLegal(user, accepted);
     }
 
+    public void removeUser(Integer userId) {
+        mercuryUserService.removeUser(userId);
+    }
+
 }

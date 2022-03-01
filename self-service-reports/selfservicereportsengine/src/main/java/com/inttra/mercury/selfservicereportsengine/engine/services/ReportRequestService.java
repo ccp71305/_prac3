@@ -65,4 +65,12 @@ public class ReportRequestService {
         }
     }
 
+    public void logDBError(long requestId, String errorMessage) {
+        reportRequestDao.logDBError(requestId, errorMessage);
+    }
+
+    public void sendReportGeneratedNotification(long requestId) {
+        reportRequestDao.createReportGeneratedNotificationEvent(requestId);
+    }
+
 }

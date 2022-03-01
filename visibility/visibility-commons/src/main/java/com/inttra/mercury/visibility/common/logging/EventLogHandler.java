@@ -58,7 +58,7 @@ public class EventLogHandler {
                 , randomGenerator.randomUUID()
                 , pickupMessage
                 , componentName
-                , LocalDateTime.now(Clock.systemUTC())
+                , LocalDateTime.now(clock)
                 , success
                 , tokens
                 , annotations);

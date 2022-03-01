@@ -1,6 +1,7 @@
 package com.inttra.mercury.ums.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.ums.misc.Utils;
 import com.inttra.mercury.ums.model.ErrorResponse;
 import com.inttra.mercury.ums.model.Options.Options;
@@ -14,7 +15,7 @@ import com.inttra.mercury.ums.model.validation.ValidationRequest;
 import com.inttra.mercury.ums.model.validation.ValidationResponse;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.OptionsService;
-import com.inttra.mercury.ums.services.UserService;
+import com.inttra.mercury.ums.services.UserMgmtService;
 import com.inttra.mercury.ums.services.WorkflowService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,6 +35,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -43,13 +45,13 @@ import java.util.Collections;
 public class UMSServiceResource {
     private WorkflowService workflowService;
     private OptionsService optionsService;
-    private UserService userService;
+    private UserMgmtService userMgmtService;
 
     @Inject
-    public UMSServiceResource(WorkflowService workflowService, OptionsService optionsService, UserService userService) {
+    public UMSServiceResource(WorkflowService workflowService, OptionsService optionsService, UserMgmtService userMgmtService) {
         this.workflowService = workflowService;
         this.optionsService = optionsService;
-        this.userService = userService;
+        this.userMgmtService = userMgmtService;
     }
 
     @GET
@@ -124,7 +126,7 @@ public class UMSServiceResource {
                                  @QueryParam("adminSelections") String adminSelections,
                                  @QueryParam("appRefId") String appRefId) {
         try {
-            return userService.getAllManagedUsers(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections);
+            return userMgmtService.getAllManagedUsers(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections);
         } catch (Exception ex) {
             log.error("Error during validation.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
@@ -142,7 +144,7 @@ public class UMSServiceResource {
                                             @PathParam("userId") String userId) {
         Response errorResponse = null;
         try {
-             return userService.getUserSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, appRefId, userId);
+             return userMgmtService.getUserSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, appRefId, userId);
         } catch (NotFoundException ex) {
             log.error("User not found error.", ex);
             errorResponse = Response.status(Response.Status.NOT_FOUND)
@@ -162,6 +164,7 @@ public class UMSServiceResource {
     @Path("/users/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public Response createUserOrUpdateUserProfile(@Context HttpServletRequest request,
+                                              @Context SecurityContext securityContext,
                                               @QueryParam("useOptionName") Boolean useOptionName,
                                               @QueryParam("adminSelections") String adminSelections,
                                               @QueryParam("appRefId") String appRefId,
@@ -169,12 +172,14 @@ public class UMSServiceResource {
                                               UserProvisioningRequest userProvisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             if(userProvisioningRequest.getSelections() != null) {
-                userService.addUser(Utils.getToken(request), Utils.getCurrentUser(request),
+                userMgmtService.addUser(loggedInUser,
+                        Utils.getToken(request), Utils.getCurrentUser(request),
                         adminSelections, useOptName, userId, userProvisioningRequest);
             }
             else {
-                userService.updateUserProfile(Utils.getToken(request), Utils.getCurrentUser(request),
+                userMgmtService.updateUserProfile(Utils.getToken(request), Utils.getCurrentUser(request),
                         adminSelections, useOptName, userId, userProvisioningRequest);
             }
             return Response.ok().build();
@@ -198,7 +203,7 @@ public class UMSServiceResource {
                                     ProvisioningRequest provisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            userService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request),
+            userMgmtService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request),
                     adminSelections, userId, useOptName, provisioningRequest);
             return Response.ok().build();
         } catch (Exception ex) {
@@ -221,7 +226,7 @@ public class UMSServiceResource {
                                                    DeprovisioningRequest deprovisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            userService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
+            userMgmtService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
             return Response.ok(DeprovisioningResponse.builder().userDeprovisioned(true).build()).build();
         } catch (Exception ex) {
             log.error("Error while deleting selections to user.", ex);

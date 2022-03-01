@@ -1,6 +1,6 @@
 package com.inttra.mercury.connections.service;
 
-import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
@@ -33,7 +33,7 @@ import static org.mockito.Mockito.verify;
 public class ConnectionInvitationServiceTest {
     public static final int INTTRA_COMPANY_ID = 10;
     @Mock
-    private ParticipantAliasService aliasService;
+    private ParticipantAliasMercuryService aliasService;
     @Mock
     private ConnectionsDao connectionsDao;
     @Mock

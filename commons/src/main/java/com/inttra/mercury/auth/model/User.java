@@ -30,6 +30,7 @@ public class User extends InttraPrincipal {
     private String companyName;
     private Integer networkParticipantId;
     private Integer companyId;
+    private Integer globalId;
 
     private String loginName;
 
@@ -100,7 +101,7 @@ public class User extends InttraPrincipal {
     private List<UserAttribute> userAttributes;
 
     public User(Integer userId, Integer legacyUserId, String firstName, String surName, String middleName,
-                String companyName, Integer networkParticipantId, Integer companyId, String loginName, String password,
+                String companyName, Integer networkParticipantId, Integer companyId, Integer globalId, String loginName, String password,
                 String primaryPhone, String mobilePhone, String fax, String emailAddress, String secondaryEmailAddress,
                 String taxId, String vatId, Address address, String position, String department, String preferredLanguage,
                 Set<String> entitlements, Set<String> roles, Set<String> legacyRoles, Set<Integer> linkedCompanies,
@@ -113,6 +114,9 @@ public class User extends InttraPrincipal {
             this.setId(String.valueOf(userId));
         }
         this.legacyUserId = legacyUserId;
+        if (legacyUserId != null && (!legacyUserId.equals(0))) {
+            this.setLegacyId(legacyUserId);
+        }
         this.firstName = firstName;
         this.surName = surName;
         this.middleName = middleName;
@@ -154,6 +158,7 @@ public class User extends InttraPrincipal {
         this.forceSecurityUpgrade = forceSecurityUpgrade;
         this.idpProvider = idpProvider;
         this.userAttributes = userAttributes;
+        this.globalId = globalId;
     }
 
     public User() {
@@ -175,7 +180,7 @@ public class User extends InttraPrincipal {
     public String calcFullName() {
     	return String.join(" ",  CollectionSupport.list(firstName, surName));
     }
-    
+
     @JsonIgnore
     public Set<String> getAllRoles() {
         Set<String> allRoles = new HashSet<>();

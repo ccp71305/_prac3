@@ -1,11 +1,9 @@
 package com.inttra.mercury;
 
-import com.inttra.mercury.alias.persistence.LocationAliasMapper;
-import com.inttra.mercury.alias.persistence.LocationAliasReadOnlyMapper;
-import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
-import com.inttra.mercury.alias.persistence.ParticipantAliasReadOnlyMapper;
+import com.inttra.mercury.alias.persistence.*;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
+import com.inttra.mercury.alias.service.*;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteResource;
@@ -84,7 +82,6 @@ import com.inttra.mercury.rewards.service.RewardsService;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
-import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserMapper;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserReadOnlyMapper;
@@ -172,6 +169,8 @@ public class NetworkServices {
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(
                 InttraGlobalCompanyMapper.class,
                 InttraGlobalCompanyMapper.class,
+                ParticipantAliasInttraMapper.class,
+                LocationAliasInttraMapper.class,
                 IntegrationProfileFormatInttraMapper.class,
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
                 com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class);
@@ -225,11 +224,15 @@ public class NetworkServices {
         List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(CompanyService.class,
                                                                         MercuryCompanyService.class,
                                                                         MercuryUserService.class,
-                                                                        RewardsService.class);
+                                                                        RewardsService.class,
+                                                                        ParticipantAliasService.class,
+                                                                        LocationAliasService.class,
+                                                                        ParticipantAliasMercuryService.class,
+                                                                        LocationAliasMercuryService.class);
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
-                UserService.class, InttraUserService.class);
+                UserService.class, InttraUserService.class, ParticipantAliasInttraService.class, LocationAliasInttraService.class);
 
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);

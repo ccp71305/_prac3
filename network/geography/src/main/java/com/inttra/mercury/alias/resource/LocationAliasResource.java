@@ -7,7 +7,10 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.LocationAlias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.LocationAliasService;
+import com.inttra.mercury.alias.service.LocationAliasMercuryService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
@@ -33,17 +36,20 @@ import java.util.Optional;
 @Path("/geography")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
 public class LocationAliasResource {
 
     public static final int INTTRA_COMPANY_ID = 1000;
     public static final String SHARED_ALIAS_DELETE_MSG = "Location Alias selected for deletion is a shared alias, which can not be deleted";
     public static final String ALIAS_EMPTY_MSG = "Location Alias value cannot be empty";
 
-    private LocationAliasService aliasService;
+    private final LocationAliasService aliasService;
+    private final LocationAliasMercuryService locationAliasMercuryService;
 
     @Inject
-    public LocationAliasResource(LocationAliasService aliasService) {
+    public LocationAliasResource(LocationAliasService aliasService, LocationAliasMercuryService locationAliasMercuryService) {
         this.aliasService = aliasService;
+        this.locationAliasMercuryService = locationAliasMercuryService;
     }
 
     @GET
@@ -52,7 +58,7 @@ public class LocationAliasResource {
     @Timed
     public LocationAlias findAlias(@PathParam("locationId") Integer locationId,
                                    @NotNull @QueryParam("ownerId") Integer ownerId) {
-        Optional<LocationAlias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId);
+        Optional<LocationAlias> resolvedAlias = locationAliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 
@@ -62,7 +68,7 @@ public class LocationAliasResource {
     @Timed
     public LocationAlias findAlias(@NotNull @PathParam("alias") String alias,
                                    @QueryParam("participantId") Integer ownerId) {
-        Optional<LocationAlias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
+        Optional<LocationAlias> resolvedAlias = locationAliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 
@@ -75,7 +81,7 @@ public class LocationAliasResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(loggedInUser, ownerId);
 
-        return aliasService.getAlias(ownerId);
+        return locationAliasMercuryService.getAlias(ownerId);
     }
 
     @POST
@@ -86,12 +92,12 @@ public class LocationAliasResource {
             throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
             InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+            User user = (User)context.getUserPrincipal();
             verifyUserCompany(loggedInUser, newAlias.getOwnerId());
 
-            newAlias.setLastModifiedBy(loggedInUser.calcFullName());
-            Optional<LocationAlias> alias = aliasService.create(newAlias);
-            return alias.orElseThrow(
-                    () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+            Optional<LocationAlias> alias = aliasService.create(newAlias, loggedInUser, user);
+
+            return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
     }
 
@@ -103,14 +109,13 @@ public class LocationAliasResource {
         if (Strings.isNullOrEmpty(changedAlias.getAlias().trim())) {
             throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
-                InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
-                verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
+            InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+            User user = (User)context.getUserPrincipal();
+            verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
 
-                changedAlias.setLastModifiedBy(loggedInUser.calcFullName());
-                changedAlias.setId(aliasId);
-                Optional<LocationAlias> alias = aliasService.update(changedAlias);
-                return alias.orElseThrow(
-                        () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+            Optional<LocationAlias> alias = aliasService.update(aliasId, changedAlias, loggedInUser, user);
+            return alias.orElseThrow(
+                    () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
     }
 
@@ -121,19 +126,20 @@ public class LocationAliasResource {
     public void deleteAlias(@Context SecurityContext context, @PathParam("id") int aliasId) {
         LocationAlias locationAlias = findAliasById(aliasId);
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+        User user = (User)context.getUserPrincipal();
 
         if (locationAlias != null) {
             if(locationAlias.isDefaultLocation()) {
                 throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
             } else {
                 verifyUserCompany(actor, locationAlias.getOwnerId());
-                aliasService.delete(aliasId);
+                aliasService.delete(aliasId, user);
             }
         }
     }
 
     public LocationAlias findAliasById(int aliasId) {
-        Optional<LocationAlias> alias = aliasService.getAliasById(aliasId);
+        Optional<LocationAlias> alias = locationAliasMercuryService.getAliasById(aliasId);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 

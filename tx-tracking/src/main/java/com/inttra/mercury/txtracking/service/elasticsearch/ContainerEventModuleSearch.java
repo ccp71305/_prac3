@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 public class ContainerEventModuleSearch implements ModuleSearch {
     public static final String OUTBOUND_COMPONENT_KEY = "visibility-outbound";
     public static final int DEFAULT_FROM = 0;
-    public static final int DEFAULT_SIZE = 100;
+    public static final int DEFAULT_SIZE = 20;
 
     // Search parameters not found in ES INDEX
     public enum QUERY_PARAMETERS {
@@ -147,22 +147,39 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
         // Get distinct set of workflowIds
         Map<String, Map<String, Object>> workflowMap = getContainerEventWorkflowsFromSearchResults(searchResult);
-        log.debug("Workflows: {}", workflowMap);
         if (workflowMap.isEmpty()) {
-            return new GetWorkflowsResult();
+            return new GetWorkflowsResult(0, Collections.emptyList());
+        }
+
+        // Total workflows based on search request
+        int totalWorkflowCount = workflowMap.keySet().size();
+
+        // Pagination details (limit workflow list to desired page details)
+        int from = Math.max(0, ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.from.name(), DEFAULT_FROM));
+        int size = Math.max(0, ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.size.name(), DEFAULT_SIZE));
+        Map<String, Map<String, Object>> pagedWorkflow = workflowMap.entrySet()
+                .stream()
+                .skip(from)
+                .limit(size)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new));
+
+        if (pagedWorkflow.isEmpty()) {
+            return new GetWorkflowsResult(totalWorkflowCount, Collections.emptyList());
         }
 
         // Collect all workflow transactions per workflow id
         // One workflowId may have many ES transactions
         // ce-splitter -> ce-transformer -> visibility-inbound -> visibility-matcher -> visibility-outbound
-        List<SearchSourceBuilder> searchSourceBuilderList = workflowMap.keySet()
+        List<SearchSourceBuilder> searchSourceBuilderList = pagedWorkflow.keySet()
                 .stream()
                 .map(this::buildWorkflowQuery)
                 .collect(Collectors.toList());
         MultiSearchResult multiSearchResult = elasticSearchUtil.executeMultiSearch(searchSourceBuilderList);
 
         // Merge group of workflow transactions into one map
-        return updateWorkflows(workflowMap, multiSearchResult);
+        GetWorkflowsResult workflowsResult = updateWorkflows(pagedWorkflow, multiSearchResult);
+        workflowsResult.setTotal(totalWorkflowCount);
+        return workflowsResult;
     }
 
     /**
@@ -203,13 +220,11 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 }
             }
         });
-        int from = ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.from.name(), DEFAULT_FROM);
-        int size = ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.size.name(), DEFAULT_SIZE);
 
-        // Create Search Builder
+        // Create Search Builder - always collect the maximum number of logs in the initial request
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.from(from);
-        searchSourceBuilder.size(size);
+        searchSourceBuilder.from(0);
+        searchSourceBuilder.size(10000);
         searchSourceBuilder.query(searchQuery);
         searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
 
@@ -311,8 +326,8 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
         // Create Search Builder, defaulting FROM and SIZE
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.from(DEFAULT_FROM);
-        searchSourceBuilder.size(DEFAULT_SIZE);
+        searchSourceBuilder.from(0);
+        searchSourceBuilder.size(10000);
         searchSourceBuilder.query(workflowQuery);
         searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
         return searchSourceBuilder;
@@ -335,17 +350,16 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
             // list of response per workflowId query
             List<Map<String, Object>> responses = resultsAsMap.getOrDefault("responses", Collections.emptyList());
-            responses.stream()
+            responses.parallelStream()
                     .filter(Objects::nonNull)
                     .forEach(searchResultAsMap -> {
                         List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromMap(searchResultAsMap);
                         mapSearchResultHitsTpContainerEventWorkflows(hits, workflowMap);
                     });
-            workflowMap.values().forEach(transactionDetails -> {
+            workflowMap.values().parallelStream().forEach(transactionDetails -> {
                 mapContainerEventDetailsToTransaction(transactionDetails);
                 transformOutboundTransactionsMapToList(transactionDetails);
             });
-            workflowsResult.setTotal(workflowMap.size());
             workflowsResult.setWorkflows(new ArrayList(workflowMap.values()));
         }
         return workflowsResult;
@@ -390,21 +404,21 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                                               Map<String, Object> destination, String destinationKey) {
         List<String> valuesToBeConcatenated;
         if (sourceKey.equalsIgnoreCase("matchedBookings")) {
-            List<Map<String, Object>> matchedProduct = (List<Map<String, Object>>) source.getOrDefault(sourceKey, Collections.emptyList());
+            List<Map<String, Object>> matchedProduct = Objects.requireNonNullElse((List<Map<String, Object>>) source.get(sourceKey), Collections.emptyList());
             valuesToBeConcatenated = matchedProduct
                     .stream()
                     .map(mapObj -> (String) mapObj.get("bookingNumber"))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         } else if (sourceKey.equalsIgnoreCase("requestedRecipients")) {
-            List<Map<String, Object>> requestedRecipients = (List<Map<String, Object>>) source.getOrDefault(sourceKey, Collections.emptyList());
+            List<Map<String, Object>> requestedRecipients = Objects.requireNonNullElse((List<Map<String, Object>>) source.get(sourceKey), Collections.emptyList());
             valuesToBeConcatenated = requestedRecipients
                     .stream()
                     .map(mapObj -> (String) mapObj.get("inttraCompanyId"))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         } else {
-            valuesToBeConcatenated = (List<String>) source.getOrDefault(sourceKey, Collections.emptyList());
+            valuesToBeConcatenated = Objects.requireNonNullElse((List<String>) source.get(sourceKey), Collections.emptyList());
         }
         destination.put(destinationKey, String.join(",", valuesToBeConcatenated));
     }

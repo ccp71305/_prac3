@@ -6,5 +6,6 @@ public enum ContextCode {
     publishSchedule,
     errorReport,
     outboundContainerEvent,
-    inboundContainerEvent
+    inboundContainerEvent,
+    publishContainerEvent
 }

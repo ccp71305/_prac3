@@ -27,7 +27,7 @@ public class ParticipantAliasServiceTest {
     @Captor
     private ArgumentCaptor<Alias> aliasArgumentCaptor;
     @InjectMocks
-    private ParticipantAliasService aliasesService;
+    private ParticipantAliasMercuryService aliasesService;
 
     @Test
     public void shouldGuaranteeSinglePrimeAlias() {

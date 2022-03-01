@@ -75,6 +75,8 @@ public class PTUIUserDetails {
 
     private String inttraCompanyId;
 
+    private Integer globalId;
+
     private Integer networkParticipantId;
 
     private Address address;

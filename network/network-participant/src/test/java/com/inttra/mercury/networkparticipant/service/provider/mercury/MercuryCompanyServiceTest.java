@@ -11,6 +11,7 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.Arrays;
@@ -68,5 +69,23 @@ public class MercuryCompanyServiceTest {
     verify(entitlementsDao, times(4)).addEntitlement(any(Entitlement.class));
     verify(networkParticipantDao, times(1)).getLanguageName(anyString());
     verifyNoMoreInteractions(networkParticipantDao, entitlementsDao);
+  }
+
+  @Test
+  public void updateCompanyStatus() throws IOException {
+    User user = (User) securityContext.getUserPrincipal();
+    NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
+    when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+    mercuryCompanyService.updateCompanyStatus(1001,user,"Active");
+    verify(networkParticipantDao, times(1)).upsertNetworkParticipant(networkParticipant);
+  }
+
+  @Test(expected = WebApplicationException.class)
+  public void updateCompanyStatusWithException() throws IOException {
+    User user = (User) securityContext.getUserPrincipal();
+    NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
+    when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+    mercuryCompanyService.updateCompanyStatus(12345, user, "Active");
+    verify(networkParticipantDao, times(1)).upsertNetworkParticipant(networkParticipant);
   }
 }

@@ -1,135 +1,59 @@
 package com.inttra.mercury.alias.service;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
-import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.persistence.ParticipantAliasRepository;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.inject.Inject;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
-import java.util.List;
-import java.util.Objects;
+import java.math.BigDecimal;
 import java.util.Optional;
 
 @Singleton
 public class ParticipantAliasService {
 
-    public static final String ALIAS_EXISTS_MSG = "Participant Alias already exists for the given company id, owner id and the alias name";
-    public static final String UPDATE_ALIAS_EXISTS_MSG = "Participant Alias cannot be updated as another alias already exists for the given alias name";
-    public static final String SHARED_ALIAS_UPDATE_MSG = "Participant Alias selected for update is a shared alias, whose default flag cannot be set to false";
-    public static final String ALIAS_PRIME_UPDATE_MSG = "Participant Alias cannot be updated as the prime flag cannot be set to false";
-    public static final String ALIAS_NOT_FOUND = "Participant Alias not found for the given id";
-
-    private final ParticipantAliasRepository aliasRepository;
+    private final ParticipantAliasMercuryService participantAliasMercuryService;
+    private final ParticipantAliasInttraService participantAliasInttraService;
 
     @Inject
-    public ParticipantAliasService(ParticipantAliasRepository aliasRepository) {
-        this.aliasRepository = aliasRepository;
-    }
-
-    public List<Alias> getAlias(OwnerEntityType ownerType, int ownerId, String alias) {
-        return aliasRepository.find(ownerType, ownerId, alias);
-    }
-
-    public Optional<Alias> getAliasBetweenParticipants(int ownerId, int refId) {
-        return getAlias(OwnerEntityType.PARTICIPANT, ownerId, refId);
-    }
-
-    public Optional<Alias> getAlias(OwnerEntityType ownerType, int ownerId, int refId) {
-        return aliasRepository.find(ownerType, ownerId, refId);
-    }
-
-    public Optional<Alias> getAliasById(int aliasId) {
-        return aliasRepository.findByAliasId(aliasId);
-    }
-
-    public List<Alias> getAlias(int ownerId) {
-        return aliasRepository.findByOwnerId(ownerId);
+    public ParticipantAliasService(ParticipantAliasMercuryService participantAliasMercuryService, ParticipantAliasInttraService participantAliasInttraService) {
+        this.participantAliasMercuryService = participantAliasMercuryService;
+        this.participantAliasInttraService = participantAliasInttraService;
     }
 
     @Transactional
-    public Optional<Alias> create(Alias alias) {
-        List<Alias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
+    public Optional<Alias> create(Alias newAlias, InttraPrincipal actor, User user) {
 
-        if (!existingAlias.isEmpty()) {
-            throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
-        } else {
-            ensureSinglePrime(alias);
-            ensureSingleDefaultCompany(alias);
-            return aliasRepository.create(alias);
-        }
+        newAlias.setLastModifiedBy(actor.calcFullName());
+        Optional<Alias> alias = participantAliasMercuryService.create(newAlias);
+
+        participantAliasInttraService.create(newAlias, actor.getCompanyId(), BigDecimal.valueOf(user.getLegacyUserId()));
+        return alias;
+
     }
 
     @Transactional
-    public Optional<Alias> update(Alias alias) {
-        Optional<Alias> existingAlias = getAliasById(alias.getId());
+    public Optional<Alias> update(int aliasId, Alias changedAlias, InttraPrincipal actor, User user) {
 
-        if (existingAlias.isPresent()) {
-            if (existingAlias.get().isDefaultCompany() && !(alias.isDefaultCompany())) {
-                throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
-            }
+        Optional<Alias> oldAlias = participantAliasMercuryService.getAliasById(aliasId);
 
-            if (existingAlias.get().isPrime() && !(alias.isPrime())) {
-                throw new WebApplicationException(ALIAS_PRIME_UPDATE_MSG, Response.Status.BAD_REQUEST);
-            }
+        changedAlias.setLastModifiedBy(actor.calcFullName());
+        changedAlias.setId(aliasId);
+        Optional<Alias> alias = participantAliasMercuryService.update(changedAlias);
 
-            if (!(alias.getAlias().equals(existingAlias.get().getAlias()))) {
-                List<Alias> existingAliasForOwner = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(),
-                        alias.getRefId(), alias.getAlias());
-
-                    if (!existingAliasForOwner.isEmpty() && (!existingAliasForOwner.contains(alias))) {
-                    throw new WebApplicationException(UPDATE_ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
-                }
-            }
-            ensureSinglePrime(alias);
-            ensureSingleDefaultCompany(alias);
-            return aliasRepository.update(alias);
+        if (oldAlias.isPresent() && alias.isPresent()) {
+            participantAliasInttraService.update(oldAlias.get(), alias.get(), BigDecimal.valueOf(user.getLegacyUserId()));
         }
-        else {
-            throw new WebApplicationException(ALIAS_NOT_FOUND, Response.Status.NOT_FOUND);
-        }
+        return alias;
     }
 
+    @Transactional
+    public void delete(int aliasId, User user) {
 
-    private void ensureSinglePrime(Alias updatedAlias) {
-        if (updatedAlias.isPrime()) {
-            final Optional<Alias> primeAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getRefId());
-            primeAlias.filter(existingAlias -> areNotSame(updatedAlias, existingAlias))
-                    .ifPresent(this::removePrimaryFlag);
-        }
-    }
+        Optional<Alias> oldAlias = participantAliasMercuryService.getAliasById(aliasId);
+        participantAliasMercuryService.delete(aliasId);
 
-    private void ensureSingleDefaultCompany(Alias alias) {
-        if (alias.isDefaultCompany()) {
-            List<Alias> aliasList = aliasRepository.find(alias.getOwnerType(), alias.getOwnerId(), alias.getAlias());
-            aliasList.stream()
-                    .filter(Objects::nonNull)
-                    .filter(aliasFromDB -> areNotSame(alias, aliasFromDB))
-                    .forEach(this::removeDefaultCompanyFlag);
-        }
-    }
-
-    private boolean areNotSame(Alias updatedAlias, Alias existingAlias) {
-        return existingAlias.getId() != updatedAlias.getId();
-    }
-
-    private void removePrimaryFlag(Alias primeAlias) {
-        if (primeAlias.isPrime()) {
-            primeAlias.setPrime(false);
-            aliasRepository.update(primeAlias);
-        }
-    }
-
-    private void removeDefaultCompanyFlag(Alias defaultCompanyAlias) {
-        if (defaultCompanyAlias.isDefaultCompany()) {
-            defaultCompanyAlias.setDefaultCompany(false);
-            aliasRepository.update(defaultCompanyAlias);
-        }
-    }
-
-    public void delete(int aliasId) {
-        aliasRepository.delete(aliasId);
+        oldAlias.ifPresent(alias -> participantAliasInttraService.delete(alias, BigDecimal.valueOf(user.getLegacyUserId())));
     }
 }

@@ -1,9 +1,13 @@
 package com.inttra.mercury.selfservicereportsengine.reports.common.model;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.base.Strings;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import static com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingConstants.REFERENCE_TYPE;
+import static com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingConstants.REFERENCE_VALUE;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,6 +27,10 @@ public class TransactionReference {
         return new TransactionReferenceBuilder(referenceStr);
     }
 
+    public static TransactionReferenceBuilder builder(JsonNode jsonNode) {
+        return new TransactionReferenceBuilder(jsonNode);
+    }
+
     public static class TransactionReferenceBuilder {
         private String type;
         private String value;
@@ -37,6 +45,13 @@ public class TransactionReference {
                     this.type = referenceFields[0];
                     this.value = referenceFields[1];
                 }
+            }
+        }
+
+        TransactionReferenceBuilder(JsonNode jsonNode) {
+            if(jsonNode != null) {
+                this.type = jsonNode.has(REFERENCE_TYPE) ? jsonNode.get(REFERENCE_TYPE).asText() : null;
+                this.value = jsonNode.has(REFERENCE_VALUE) ? jsonNode.get(REFERENCE_VALUE).asText() : null;
             }
         }
 

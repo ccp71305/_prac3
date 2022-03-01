@@ -7,10 +7,13 @@ import com.inttra.mercury.listener.Listener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
-import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailIWHDao;
 import io.dropwizard.setup.Environment;
 import io.dropwizard.util.Duration;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -19,6 +22,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
+@Slf4j
 public class ReportEngineAppModule extends AbstractModule {
 
     private static final String REPORT_PROCESSOR = "ReportProcessor";
@@ -47,9 +51,12 @@ public class ReportEngineAppModule extends AbstractModule {
         bind(ThreadPoolExecutor.class).annotatedWith(Names.named(REPORT_PROCESSOR)).toInstance((ThreadPoolExecutor)processExecutor);
         bind(Listener.class).to(OracleDBListener.class);
 
+        // Bind ReportNames to Report class.
         MapBinder<String, Report> reportMapBinder = MapBinder.newMapBinder(binder(), String.class, Report.class);
         reportMapBinder.addBinding(Constants.REPORT_BK_DETAIL).to(BookingDetailReport.class);
+        reportMapBinder.addBinding(Constants.REPORT_CARRIER_BK_DETAIL).to(BookingDetailReport.class);
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
+        bind(BookingDetailDao.class).to(BookingDetailIWHDao.class); // Set data source to IWH
     }
 }

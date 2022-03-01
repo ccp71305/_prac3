@@ -1,6 +1,8 @@
 package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
@@ -9,12 +11,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 
 @Slf4j
 public class CompanyService {
 
     private InttraCompanyService inttraCompanyService;
     private MercuryCompanyService mercuryCompanyService;
+    public static final String STATUS_ACTIVE = "Active";
+    public static final String STATUS_INACTIVE = "Inactive";
 
     @Inject
     public CompanyService(InttraCompanyService inttraCompanyService, MercuryCompanyService mercuryCompanyService) {
@@ -47,4 +54,21 @@ public class CompanyService {
         }
     }
 
+    @Transactional
+    public NetworkParticipant updateCompanyStatus(Integer networkparticipantid, InttraPrincipal inttraPrincipal, String status) {
+        try {
+            if (status == null || status.isEmpty()) {
+                throw new WebApplicationException("Status is required.", Response.Status.BAD_REQUEST);
+            }
+            if (!(status.equalsIgnoreCase(STATUS_ACTIVE) || status.equalsIgnoreCase(STATUS_INACTIVE))) {
+                throw new WebApplicationException(String.format("Invalid value for Status: %s", status), Response.Status.BAD_REQUEST);
+            }
+            NetworkParticipant networkParticipant = mercuryCompanyService.updateCompanyStatus(networkparticipantid, inttraPrincipal, status);
+            inttraCompanyService.updateCompanyStatus(networkParticipant.getInttraCompanyId(), inttraPrincipal, status);
+            return networkParticipant;
+        } catch (Exception ex) {
+            log.error("Error during company status update.", ex);
+            throw ex;
+        }
+    }
 }
