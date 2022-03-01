@@ -6,12 +6,15 @@ import com.inttra.mercury.visibility.lambda.networkservices.subscription.Subscri
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.Subscription;
+import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
+import org.slf4j.Logger;
 
+import javax.ws.rs.WebApplicationException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -146,6 +149,54 @@ public class VisibilityErrorEmailTest {
         }};
 
     }
+
+    @Test
+    public void failedToCollectSubscriptions(@Capturing Logger logger) {
+        new Expectations() {{
+            subscriptionService.getSubscriptions();
+            result = new WebApplicationException("Failed to get subscriptions");
+        }};
+
+        visibilityErrorEmail.handleRequest();
+
+        new Verifications() {{
+            errorEmailService.sendEmailByCompanyId(anyString); times = 0;
+            errorEmailService.sendEmailByEdiId(anyString); times = 0;
+        }};
+    }
+
+    @Test
+    public void failedToSendAllEmails(@Capturing Logger logger) {
+        Integer companyId = 1;
+        String ediId = "ediId";
+        List<Subscription> subscriptions = List.of(
+                createSubscription(ProcessingConstants.REPORT_CONTEXT, companyId, null),
+                createSubscription(ProcessingConstants.REPORT_CONTEXT, null, ediId),
+                createSubscription(ProcessingConstants.REPORT_CONTEXT, null, null),
+                createSubscription("not-report", null, null)
+        );
+
+        Map<String, Object> reportApiResponse = new HashMap<>();
+        reportApiResponse.put("Customer", "Sent email");
+        new Expectations() {{
+            subscriptionService.getSubscriptions();
+            result = subscriptions;
+
+            errorEmailService.sendEmailByCompanyId(companyId.toString());
+            result = new WebApplicationException("Failed to send company error email");
+
+            errorEmailService.sendEmailByEdiId(ediId);
+            result = reportApiResponse;
+        }};
+
+        visibilityErrorEmail.handleRequest();
+
+        new Verifications() {{
+            errorEmailService.sendEmailByCompanyId(anyString); times = 1;
+            errorEmailService.sendEmailByEdiId(anyString); times = 1;
+        }};
+    }
+
 
     private Subscription createSubscription(String contextCode, Integer inttraCompanyId, String ediId) {
         return Subscription.builder()
