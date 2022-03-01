@@ -1,8 +1,5 @@
 package com.inttra.mercury.selfservicereportsengine.engine.common;
 
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
-
 import java.text.SimpleDateFormat;
 
 public class Constants {
@@ -12,6 +9,10 @@ public class Constants {
 
     // Name of the reports
     public static final String REPORT_BK_DETAIL = "BK_DETAIL";
+    public static final String REPORT_CARRIER_BK_DETAIL = "CAR_BK_DETAIL";
+
+
+
 
     public static final String ORACLE_DB_DATETIME_FORMAT = "DD-MON-YYYY HH24:MI:SS";
     public static final String DEFAULT_PARAM_DATETIME_FORMAT = "dd-MMM-yyyy HH:mm:ss";

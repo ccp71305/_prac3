@@ -54,14 +54,27 @@ SELECT
     b.CARRIER_COMPANY_NAME,
     b.CARRIER_REFERENCE,
     b.BL_REFERENCE_LIST,
-    b.MOVE_TYPE,
-    CONCAT(CONCAT(CONCAT(b_PLOR.PLOR.city_name , ' (' ), b_PLOR.PLOR.city_un_code) , ') ') PLOR_Location,
+    (CASE b.MOVE_TYPE
+        WHEN '1' THEN 'DoorToDoor'
+        WHEN '2' THEN 'DoorToPort'
+        WHEN '3' THEN 'PortToDoor'
+        WHEN '4' THEN 'PortToPort'
+    ELSE b.MOVE_TYPE END) MOVE_TYPE,
+    (CASE b_PLOR.PLOR.city_name
+        WHEN NOT NULL THEN (b_PLOR.PLOR.city_name || ' (' || b_PLOR.PLOR.city_un_code || ')')
+        ELSE NULL END) PLOR_Location,
     b_PLOR.PLOR_ETD,
-    CONCAT(CONCAT(CONCAT(b.MAIN_POL_GEO.city_name , ' (' ), b.MAIN_POL_GEO.city_un_code) , ') ') POL_Location,
+    (CASE b.MAIN_POL_GEO.city_name
+        WHEN NOT NULL THEN (b.MAIN_POL_GEO.city_name || ' (' || b.MAIN_POL_GEO.city_un_code || ')')
+        ELSE NULL END) POL_Location,
     b.MAIN_POL_ETD,
-    CONCAT(CONCAT(CONCAT(b.MAIN_POD_GEO.city_name , ' (' ), b.MAIN_POD_GEO.city_un_code) , ') ') POD_Location,
+    (CASE b.MAIN_POD_GEO.city_name
+        WHEN NOT NULL THEN (b.MAIN_POD_GEO.city_name || ' (' || b.MAIN_POD_GEO.city_un_code || ')')
+        ELSE NULL END) POD_Location,
     b.MAIN_POD_ETA,
-    CONCAT(CONCAT(CONCAT(b.PLOD_GEO.city_name , ' (' ), b.PLOD_GEO.city_un_code) , ') ') PLOD_Location,
+    (CASE b.PLOD_GEO.city_name
+        WHEN NOT NULL THEN (b.PLOD_GEO.city_name || ' (' || b.PLOD_GEO.city_un_code || ')')
+        ELSE NULL END) PLOD_Location,
     b.PLOD_ETA,
     bc.CONTAINER_PROFILE_CODE,
     bct.UI_DESCRIPTION ContainerType,
@@ -70,7 +83,9 @@ SELECT
     ce.CONVEYANCE_NUMBER LAST_EVENT_VOYAGE,
     bcl.LAST_CONTAINER_EVENT_TYPE LAST_REPORTED_EVENT,
     bcl.LAST_CONTAINER_EVENT_DATE LAST_REPORTED_EVENT_DATE,
-    CONCAT(CONCAT(CONCAT(ce.EVENT_GEOGRAPHY.city_name , ' (' ), ce.EVENT_GEOGRAPHY.city_un_code) , ') ') LAST_REPORTED_EVENT_LOCATION,
+    (CASE ce.EVENT_GEOGRAPHY.city_name
+        WHEN NOT NULL THEN (ce.EVENT_GEOGRAPHY.city_name || ' (' || ce.EVENT_GEOGRAPHY.city_un_code || ')')
+        ELSE NULL END) LAST_REPORTED_EVENT_LOCATION,
     bcr.FIRST_REVISION_DATE,
     (SELECT REVISION_DATE FROM b_confirmationDates WHERE ORIGINAL_BOOKING_ID = bcr.ORIGINAL_BOOKING_ID AND row_numASC = 1) FIRST_CONFIRMATION_DATE,
     (SELECT REVISION_DATE FROM b_confirmationDates WHERE ORIGINAL_BOOKING_ID = bcr.ORIGINAL_BOOKING_ID AND row_numDESC = 1) LAST_CONFIRMATION_DATE,
@@ -112,10 +127,11 @@ SELECT
     (SELECT bli.cargo_description_init FROM iwh.booking_line_item bli
     WHERE bli.revision_id = bcr.LAST_REVISION_ID
     AND rownum = 1) cargo_description,
-    b.REEFER_FLAG,
-    b.HAZMAT_FLAG,
+    (CASE b.REEFER_FLAG WHEN 1 THEN 'Y' ELSE 'N' END) REEFER_FLAG,
+    (CASE b.HAZMAT_FLAG WHEN 1 THEN 'Y' ELSE 'N' END) HAZMAT_FLAG,
     b.SH_REFERENCE_LIST,
-    bcr.SHIPMENT_ID
+    bcr.SHIPMENT_ID,
+    (CASE bcl.LAST_CONTAINER_EVENT_TYPE WHEN NULL THEN 'NO' ELSE 'YES' END) IN_TRANSIT
 FROM
     IWH.BOOKING b INNER JOIN bcr ON bcr.LAST_REVISION_ID = b.REVISION_ID
     INNER JOIN IWH.BOOKING_CONTAINER bc ON bcr.LAST_REVISION_ID = bc.REVISION_ID
