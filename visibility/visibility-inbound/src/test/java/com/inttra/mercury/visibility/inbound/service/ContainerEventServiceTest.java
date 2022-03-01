@@ -94,16 +94,6 @@ public class ContainerEventServiceTest {
         assertEquals(containerEvents, containerEventService.getById(id));
     }
 
-    @Test
-    public void updateContainer() {
-        ContainerEvent containerEvent = new ContainerEvent();
-        new Expectations() {{
-            containerEventDao.update(containerEvent);
-            result = containerEvent;
-        }};
-        assertEquals(containerEvent, containerEventService.update(containerEvent));
-    }
-
     private MetaData getDefaultMetaData() {
         String rootWorkflowId = "workflowid";
         Map<String, String> projections = new HashMap<>();

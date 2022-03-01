@@ -19,6 +19,7 @@ import com.inttra.mercury.visibility.inbound.config.ElasticSearchClientModule;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationInjector;
 import com.inttra.mercury.visibility.inbound.resource.ContainerTrackingResource;
+import com.inttra.mercury.visibility.inbound.resource.ContainerTrackingResourceV1_2;
 import com.inttra.mercury.visibility.inbound.resource.SupportResource;
 import com.inttra.mercury.visibility.inbound.resource.VisibilityResource;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
@@ -41,6 +42,7 @@ public class VisibilityInboundApplication {
         resourceList.add(VisibilityResource.class);
         resourceList.add(ContainerTrackingResource.class);
         resourceList.add(SupportResource.class);
+        resourceList.add(ContainerTrackingResourceV1_2.class);
 
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,

@@ -12,6 +12,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDateType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselCoordinates;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.inbound.processor.model.Date;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
@@ -155,7 +156,9 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                         case InboundProcessConstants.CUSTOMER:
                                             break;
                                         default:
-                                            log.warn("Unknown reference type {} was provided. Ignoring reference ", inboundIdentifier.getIdentifierType());
+                                            log.warn("EDI ID: {}, Document Control Number {}, Unknown reference type {} was provided. Ignoring reference ",
+                                                    inboundContainerEvent.getEdiId(), inboundContainerEvent.getTransactionControlNumber(),
+                                                    inboundIdentifier.getIdentifierType());
                                     }
                                 }
                                 return reference;
@@ -192,13 +195,14 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         TransportationDetail transportationDetail = new TransportationDetail();
         transportationDetail.setVoyageNumber(inboundTransportation.getVoyageNumber());
 
-        mapVesselDetail(inboundTransportation, transportationDetail);
+        mapVesselDetail(inboundContainerEvent, transportationDetail);
         mapTransportationLocations(inboundTransportation, transportationDetail);
 
         containerEventSubmission.setTransportationDetails(transportationDetail);
     }
 
-    void mapVesselDetail(Transportation inboundTransportation, TransportationDetail transportationDetail) {
+    void mapVesselDetail(EdiContainerEvent inboundContainerEvent, TransportationDetail transportationDetail) {
+        Transportation inboundTransportation = inboundContainerEvent.getTransportation();
         VesselDetail vesselDetail = new VesselDetail();
         vesselDetail.setVesselName(inboundTransportation.getVesselName());
         vesselDetail.setVesselOperator(inboundTransportation.getVesselOperator());
@@ -209,7 +213,24 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
             } else if ( InboundProcessConstants.MMSI_Number.equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
                 vesselDetail.setMmsiNumber(inboundTransportation.getVesselIdentifier().getIdentifierValue());
             } else {
-                log.warn("Unknown Vessel Identifier Type {} was provided.", inboundTransportation.getVesselIdentifier().getIdentifierType());
+                log.warn("EDI ID: {}, Document Control Number {}, Unknown Vessel Identifier Type {} was provided.",
+                        inboundContainerEvent.getEdiId(), inboundContainerEvent.getTransactionControlNumber(),
+                        inboundTransportation.getVesselIdentifier().getIdentifierType());
+            }
+        }
+        if (inboundTransportation.getVesselCoordinates() != null) {
+            if (!Strings.isNullOrEmpty(inboundTransportation.getVesselCoordinates().getLongitude())
+                    && !Strings.isNullOrEmpty(inboundTransportation.getVesselCoordinates().getLatitude())) {
+                VesselCoordinates vesselCoordinates = VesselCoordinates
+                        .builder()
+                        .latitude(inboundTransportation.getVesselCoordinates().getLatitude())
+                        .longitude(inboundTransportation.getVesselCoordinates().getLongitude())
+                        .build();
+                vesselDetail.setLastKnownCoordinates(vesselCoordinates);
+            } else {
+                log.warn("EDI ID: {}, Document Control Number {}, Invalid Vessel Coordinates - Longitude: '{}' tLatitude: '{}'",
+                        inboundContainerEvent.getEdiId(), inboundContainerEvent.getTransactionControlNumber(),
+                        inboundTransportation.getVesselCoordinates().getLongitude(), inboundTransportation.getVesselCoordinates().getLatitude());
             }
         }
         transportationDetail.setVesselDetails(vesselDetail);

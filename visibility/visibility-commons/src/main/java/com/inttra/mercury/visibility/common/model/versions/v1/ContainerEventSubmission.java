@@ -1,0 +1,60 @@
+package com.inttra.mercury.visibility.common.model.versions.v1;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.visibility.common.model.Date;
+import com.inttra.mercury.visibility.common.model.constraints.StringCollectionPattern;
+import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.Location;
+import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import java.util.List;
+import java.util.Set;
+
+@JsonIgnoreProperties(ignoreUnknown=true)
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@ApiModel(value = "ContainerEventSubmission_v1")
+public class ContainerEventSubmission {
+    @ApiModelProperty(value = "SCAC of the Carrier reporting the event, e.g. HLCU for Hapag Lloyd.", required = true)
+    private String carrierScac;
+
+    @ApiModelProperty(value = "Unique identifier for Event Type Code.", required = true)
+    private String eventTypeCode;
+
+    @ApiModelProperty(value = "Local date or datetime when event occurred", required = true)
+    private Date eventDateTime;
+
+    @Valid
+    @ApiModelProperty(value = "Location where event occurred.", required = true)
+    private Location eventLocation;
+
+    @Valid
+    @ApiModelProperty(value = "Equipment Details.", required = true)
+    private EquipmentDetail equipmentDetails;
+
+    @Valid
+    @ApiModelProperty(value = "References used for matching transaction and notifying associated parties.", required = true)
+    private Set<Reference> references;
+
+    @StringCollectionPattern(max = 35, message = "One or more recipients exceed max size")
+    @ApiModelProperty(value = "Additional recipients to receive event notification. Value should be INTTRA Company ID or Company Alias.")
+    private Set<String> recipients;
+
+    @Valid
+    @ApiModelProperty(value = "Transportation details for equipment.")
+    private TransportationDetail transportationDetails;
+
+    @StringCollectionPattern(max = 70, message = "One or more comments exceed max size")
+    @ApiModelProperty(value = "Comments.")
+    private List<String> comments;
+}
+
