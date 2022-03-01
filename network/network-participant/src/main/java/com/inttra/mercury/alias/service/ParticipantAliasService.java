@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.math.BigDecimal;
@@ -22,19 +23,18 @@ public class ParticipantAliasService {
     }
 
     @Transactional
-    public Optional<Alias> create(Alias newAlias, InttraPrincipal actor) {
+    public Optional<Alias> create(Alias newAlias, InttraPrincipal actor, User user) {
 
         newAlias.setLastModifiedBy(actor.calcFullName());
         Optional<Alias> alias = participantAliasMercuryService.create(newAlias);
 
-        // todo: passing NETWORK user id to LEGACY. need to hardcode user id in legacy.
-        participantAliasInttraService.create(newAlias, actor.getCompanyId(), new BigDecimal(actor.getId()));
+        participantAliasInttraService.create(newAlias, actor.getCompanyId(), BigDecimal.valueOf(user.getLegacyUserId()));
         return alias;
 
     }
 
     @Transactional
-    public Optional<Alias> update(int aliasId, Alias changedAlias, InttraPrincipal actor) {
+    public Optional<Alias> update(int aliasId, Alias changedAlias, InttraPrincipal actor, User user) {
 
         Optional<Alias> oldAlias = participantAliasMercuryService.getAliasById(aliasId);
 
@@ -43,19 +43,17 @@ public class ParticipantAliasService {
         Optional<Alias> alias = participantAliasMercuryService.update(changedAlias);
 
         if (oldAlias.isPresent() && alias.isPresent()) {
-            // todo: passing NETWORK user id to LEGACY. need to hardcode user id in legacy.
-            participantAliasInttraService.update(oldAlias.get(), alias.get(), actor.getId());
+            participantAliasInttraService.update(oldAlias.get(), alias.get(), BigDecimal.valueOf(user.getLegacyUserId()));
         }
         return alias;
     }
 
     @Transactional
-    public void delete(int aliasId, InttraPrincipal actor) {
+    public void delete(int aliasId, User user) {
 
         Optional<Alias> oldAlias = participantAliasMercuryService.getAliasById(aliasId);
         participantAliasMercuryService.delete(aliasId);
 
-        // todo: passing NETWORK user id to LEGACY. need to hardcode user id in legacy.
-        oldAlias.ifPresent(alias -> participantAliasInttraService.delete(alias, actor.getId()));
+        oldAlias.ifPresent(alias -> participantAliasInttraService.delete(alias, BigDecimal.valueOf(user.getLegacyUserId())));
     }
 }
