@@ -9,6 +9,7 @@ import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.LocationAliasService;
 import com.inttra.mercury.alias.service.LocationAliasMercuryService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -91,9 +92,10 @@ public class LocationAliasResource {
             throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
             InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+            User user = (User)context.getUserPrincipal();
             verifyUserCompany(loggedInUser, newAlias.getOwnerId());
 
-            Optional<LocationAlias> alias = aliasService.create(newAlias, loggedInUser);
+            Optional<LocationAlias> alias = aliasService.create(newAlias, loggedInUser, user);
 
             return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
@@ -108,9 +110,10 @@ public class LocationAliasResource {
             throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
             InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+            User user = (User)context.getUserPrincipal();
             verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
 
-            Optional<LocationAlias> alias = aliasService.update(aliasId, changedAlias, loggedInUser);
+            Optional<LocationAlias> alias = aliasService.update(aliasId, changedAlias, loggedInUser, user);
             return alias.orElseThrow(
                     () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
@@ -123,13 +126,14 @@ public class LocationAliasResource {
     public void deleteAlias(@Context SecurityContext context, @PathParam("id") int aliasId) {
         LocationAlias locationAlias = findAliasById(aliasId);
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+        User user = (User)context.getUserPrincipal();
 
         if (locationAlias != null) {
             if(locationAlias.isDefaultLocation()) {
                 throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
             } else {
                 verifyUserCompany(actor, locationAlias.getOwnerId());
-                aliasService.delete(aliasId, actor);
+                aliasService.delete(aliasId, user);
             }
         }
     }

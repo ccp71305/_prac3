@@ -237,7 +237,7 @@ public class LocationAliasInttraService {
 
 
     @Transactional
-    public Optional<InttraLocationAlias> update(LocationAlias oldAlias, LocationAlias changedAlias, String userId) {
+    public Optional<InttraLocationAlias> update(LocationAlias oldAlias, LocationAlias changedAlias, BigDecimal userId) {
 
         Integer entityId = getEntityId(oldAlias.getRefId());
 
@@ -245,7 +245,7 @@ public class LocationAliasInttraService {
 
         if (existingAlias != null) {
             existingAlias.setAlias(changedAlias.getAlias());
-            existingAlias.setModifiedByUserId(new BigDecimal(userId));
+            existingAlias.setModifiedByUserId(userId);
 
             return aliasRepository.updateAlias(existingAlias);
         } else {
@@ -254,7 +254,7 @@ public class LocationAliasInttraService {
     }
 
     @Transactional
-    public void delete(LocationAlias oldAlias, String userId) {
+    public void delete(LocationAlias oldAlias, BigDecimal userId) {
         Integer entityId = getEntityId(oldAlias.getRefId());
 
         InttraLocationAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(), new BigDecimal(entityId));
@@ -267,7 +267,7 @@ public class LocationAliasInttraService {
             aliasRepository.updateAliasEntity(aliasEntity);
 
             existingAlias.setDeleted(new BigDecimal(1));
-            existingAlias.setModifiedByUserId(new BigDecimal(userId));
+            existingAlias.setModifiedByUserId(userId);
 
             aliasRepository.updateAlias(existingAlias);
 

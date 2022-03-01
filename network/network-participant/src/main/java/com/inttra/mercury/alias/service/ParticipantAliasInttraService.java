@@ -237,7 +237,7 @@ public class ParticipantAliasInttraService {
 
 
     @Transactional
-    public Optional<InttraParticipantAlias> update(Alias oldAlias, Alias changedAlias, String userId) {
+    public Optional<InttraParticipantAlias> update(Alias oldAlias, Alias changedAlias, BigDecimal userId) {
 
         Integer entityId = getEntityId(oldAlias.getRefId());
 
@@ -246,7 +246,7 @@ public class ParticipantAliasInttraService {
 
         if (existingAlias != null) {
             existingAlias.setAlias(changedAlias.getAlias());
-            existingAlias.setModifiedByUserId(new BigDecimal(userId));
+            existingAlias.setModifiedByUserId(userId);
 
             return aliasRepository.updateAlias(existingAlias);
 
@@ -256,7 +256,7 @@ public class ParticipantAliasInttraService {
     }
 
     @Transactional
-    public void delete(Alias oldAlias, String userId) {
+    public void delete(Alias oldAlias, BigDecimal userId) {
         Integer entityId = getEntityId(oldAlias.getRefId());
 
         InttraParticipantAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(),
@@ -269,7 +269,7 @@ public class ParticipantAliasInttraService {
             aliasRepository.updateAliasEntity(aliasEntity);
 
             existingAlias.setDeleted(BigDecimal.valueOf(1));
-            existingAlias.setModifiedByUserId(new BigDecimal(userId));
+            existingAlias.setModifiedByUserId(userId);
 
             aliasRepository.updateAlias(existingAlias);
 

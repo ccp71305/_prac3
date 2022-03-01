@@ -351,7 +351,7 @@ public class LocationAliasInttraServiceTest {
                 .deleted(new BigDecimal(0))
                 .modifiedByUserId(BigDecimal.valueOf(1000))
                 .build();
-        String userId = "1000";
+        BigDecimal userId = BigDecimal.valueOf(1000);
 
         when(geographyRepository.getLocationNameById(265035)).thenReturn("Ahmedabad");
         when(aliasRepository.getEntityId("Ahmedabad".toUpperCase())).thenReturn(149861);
@@ -404,7 +404,7 @@ public class LocationAliasInttraServiceTest {
                 .createdByUserId(BigDecimal.valueOf(1000))
                 .modifiedByUserId(BigDecimal.valueOf(1000))
                 .build();
-        String userId = "1000";
+        BigDecimal userId = BigDecimal.valueOf(1000);
 
         when(geographyRepository.getLocationNameById(265035)).thenReturn("Ahmedabad");
         when(aliasRepository.getEntityId("Ahmedabad".toUpperCase())).thenReturn(149861);

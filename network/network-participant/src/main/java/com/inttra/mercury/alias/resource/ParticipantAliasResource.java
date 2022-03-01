@@ -9,6 +9,7 @@ import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -87,9 +88,10 @@ public class ParticipantAliasResource {
             throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+            User user = (User)context.getUserPrincipal();
             verifyUserCompany(actor, newAlias.getOwnerId());
 
-            Optional<Alias> alias = aliasService.create(newAlias, actor);
+            Optional<Alias> alias = aliasService.create(newAlias, actor, user);
 
             return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
@@ -104,9 +106,10 @@ public class ParticipantAliasResource {
             throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+            User user = (User)context.getUserPrincipal();
             verifyUserCompany(actor, changedAlias.getOwnerId());
 
-            Optional<Alias> alias = aliasService.update(aliasId, changedAlias, actor);
+            Optional<Alias> alias = aliasService.update(aliasId, changedAlias, actor, user);
 
             return alias.orElseThrow(
                     () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
@@ -120,13 +123,14 @@ public class ParticipantAliasResource {
     public void deleteAlias(@Context SecurityContext context, @PathParam("id") int aliasId) {
         Alias alias = findAliasById(aliasId);
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+        User user = (User)context.getUserPrincipal();
 
         if (alias != null) {
             if(alias.isDefaultCompany()) {
                 throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
             } else {
                 verifyUserCompany(actor, alias.getOwnerId());
-                aliasService.delete(aliasId, actor);
+                aliasService.delete(aliasId, user);
             }
         }
     }

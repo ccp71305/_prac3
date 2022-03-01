@@ -346,7 +346,7 @@ public class ParticipantAliasInttraServiceTest {
                 .deleted(new BigDecimal(0))
                 .modifiedByUserId(BigDecimal.valueOf(1000))
                 .build();
-        String userId = "1000";
+        BigDecimal userId = BigDecimal.valueOf(1000);
 
         NetworkParticipant np = new NetworkParticipant();
         np.setInttraCompanyId(1000);
@@ -399,7 +399,7 @@ public class ParticipantAliasInttraServiceTest {
                 .createdByUserId(BigDecimal.valueOf(1000))
                 .modifiedByUserId(BigDecimal.valueOf(1000))
                 .build();
-        String userId = "1000";
+        BigDecimal userId = BigDecimal.valueOf(1000);
 
         NetworkParticipant np = new NetworkParticipant();
         np.setInttraCompanyId(1000);
