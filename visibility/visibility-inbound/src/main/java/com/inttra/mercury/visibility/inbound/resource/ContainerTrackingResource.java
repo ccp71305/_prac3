@@ -4,8 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
 import com.inttra.mercury.visibility.common.model.external.Container;
-import com.inttra.mercury.visibility.common.model.versions.v1.ContainerEvent_v1;
-import com.inttra.mercury.visibility.common.model.versions.v1.ContainerEventSubmission_v1;
+import com.inttra.mercury.visibility.common.model.versions.v1.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.versions.v1.ContainerEventSubmission;
 import com.inttra.mercury.visibility.inbound.service.versions.v1.ContainerEventService_v1;
 import com.inttra.mercury.visibility.inbound.service.ExternalContainerTrackingService;
 import io.swagger.annotations.Api;
@@ -48,8 +48,10 @@ public class ContainerTrackingResource {
     @GET
     @Timed
     @ApiOperation(
-        value = "Search all events that associated with an identifier which can be either inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
-        notes = "Notes: 1. Only one param at a time is supported. 2.Events are grouped by different containers, which contain the latest event information for the container.")
+            value = "Search all events that associated with an identifier which can be either inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
+            notes = "Notes: 1. Only one param at a time is supported. 2.Events are grouped by different containers, which contain the latest event information for the container.",
+            nickname="getEvents_v1"
+    )
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/track")
     @Produces(MediaType.APPLICATION_JSON)
@@ -78,7 +80,9 @@ public class ContainerTrackingResource {
     @GET
     @Timed
     @ApiOperation(
-        value = "Search events through all indexes. {broad_search_key} can be any type within inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.")
+            value = "Search events through all indexes. {broad_search_key} can be any type within inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
+            nickname="broadSearchEvents_v1"
+    )
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/track/{broad_search_key}")
     @Produces(MediaType.APPLICATION_JSON)
@@ -99,12 +103,16 @@ public class ContainerTrackingResource {
 
     @POST
     @Timed
-    @ApiOperation(value = "Submit container status event", response = ContainerEventResponse.class)
+    @ApiOperation(
+            value = "Submit container status event",
+            response = ContainerEventResponse.class,
+            nickname="createContainerEvent_v1"
+    )
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/event")
     @Produces(MediaType.APPLICATION_JSON)
     public ContainerEventResponse createContainerEvent(@Context SecurityContext sc,
-                                                       ContainerEventSubmission_v1 containerEventSubmission) {
+                                                       ContainerEventSubmission containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return containerEventService_v1.createContainerEvent(containerEventSubmission);
     }
@@ -112,12 +120,15 @@ public class ContainerTrackingResource {
     @GET
     @Timed
     @ApiOperation(
-            value = "Get event by internal ID", hidden = true)
+            value = "Get event by internal ID",
+            hidden = true,
+            nickname="getEventById_v1"
+    )
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/event/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<ContainerEvent_v1> getContainerEvent(@Context SecurityContext sc,
-                                                     @PathParam("id") String id) {
+    public List<ContainerEvent> getContainerEvent(@Context SecurityContext sc,
+                                                  @PathParam("id") String id) {
         return containerEventService_v1.getById(id);
     }
 

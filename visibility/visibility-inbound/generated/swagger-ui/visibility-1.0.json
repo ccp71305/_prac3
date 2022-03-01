@@ -18,7 +18,7 @@
         "tags" : [ "Visibility API - v1" ],
         "summary" : "Submit container status event",
         "description" : "",
-        "operationId" : "createContainerEvent",
+        "operationId" : "createContainerEvent_v1",
         "produces" : [ "application/json" ],
         "parameters" : [ {
           "in" : "body",
@@ -49,7 +49,7 @@
         "tags" : [ "Visibility API - v1" ],
         "summary" : "Search all events that associated with an identifier which can be either inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
         "description" : "Notes: 1. Only one param at a time is supported. 2.Events are grouped by different containers, which contain the latest event information for the container.",
-        "operationId" : "getEvents",
+        "operationId" : "getEvents_v1",
         "produces" : [ "application/json" ],
         "parameters" : [ {
           "name" : "inttra_booking_reference",
@@ -100,7 +100,7 @@
         "tags" : [ "Visibility API - v1" ],
         "summary" : "Search events through all indexes. {broad_search_key} can be any type within inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
         "description" : "",
-        "operationId" : "broadSearchEvents",
+        "operationId" : "broadSearchEvents_v1",
         "produces" : [ "application/json" ],
         "parameters" : [ {
           "name" : "broad_search_key",

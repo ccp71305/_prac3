@@ -22,8 +22,8 @@ import java.util.Set;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel
-public class ContainerEventSubmission_v1 {
+@ApiModel(value = "ContainerEventSubmission_v1")
+public class ContainerEventSubmission {
     @ApiModelProperty(value = "SCAC of the Carrier reporting the event, e.g. HLCU for Hapag Lloyd.", required = true)
     private String carrierScac;
 
@@ -51,7 +51,7 @@ public class ContainerEventSubmission_v1 {
 
     @Valid
     @ApiModelProperty(value = "Transportation details for equipment.")
-    private TransportationDetail_v1 transportationDetails;
+    private TransportationDetail transportationDetails;
 
     @StringCollectionPattern(max = 70, message = "One or more comments exceed max size")
     @ApiModelProperty(value = "Comments.")

@@ -15,7 +15,7 @@ import javax.validation.constraints.Size;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "VesselDetail_v1")
-public class VesselDetail_v1 {
+public class VesselDetail {
     @Size(max = 35)
     private String vesselName;
     @Size(max = 9)

@@ -4,6 +4,7 @@ package com.inttra.mercury.visibility.common.model.versions.v1;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
+import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,9 +18,10 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContainerEvent_v1 {
+@ApiModel(value = "ContainerEvent_v1")
+public class ContainerEvent {
     private String hashKey;
-    private ContainerEventSubmission_v1 containerEventSubmission;
+    private ContainerEventSubmission containerEventSubmission;
     private ContainerEventEnrichedProperties enrichedProperties;
     private Date expiresOn;
     private OffsetDateTime lastModifiedDateUtc;
