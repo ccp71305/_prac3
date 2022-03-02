@@ -34,7 +34,7 @@ public class LocationAliasInttraServiceTest {
 
         this.inttraAliasEntity = InttraLocationAliasEntity.builder()
                 .aliasEntityId(BigDecimal.valueOf(9999999))
-                .aliasTypeId(BigDecimal.valueOf(AliasType.GeographyUIAlias.getCode()))
+                .aliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getCode()))
                 .ownerEntityId(BigDecimal.valueOf(1000))
                 .ownerEntityTypeId(new BigDecimal(InttraLocationOwnerEntityType.Organization.getCode()))
                 .entityId(BigDecimal.valueOf(149861))
@@ -53,7 +53,7 @@ public class LocationAliasInttraServiceTest {
 
         this.preferredAliasEntity = InttraLocationAliasEntity.builder()
                 .aliasEntityId(BigDecimal.valueOf(9999998))
-                .aliasTypeId(BigDecimal.valueOf(AliasType.Geography.getCode()))
+                .aliasTypeId(BigDecimal.valueOf(LocationAliasType.Geography.getCode()))
                 .ownerEntityId(BigDecimal.valueOf(1000))
                 .ownerEntityTypeId(new BigDecimal(InttraLocationOwnerEntityType.Organization.getCode()))
                 .entityId(BigDecimal.valueOf(1000))
@@ -64,7 +64,7 @@ public class LocationAliasInttraServiceTest {
 
         this.preferredUIAliasEntity = InttraLocationAliasEntity.builder()
                 .aliasEntityId(BigDecimal.valueOf(9999997))
-                .aliasTypeId(BigDecimal.valueOf(AliasType.GeographyUIAlias.getCode()))
+                .aliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getCode()))
                 .ownerEntityId(BigDecimal.valueOf(1000))
                 .ownerEntityTypeId(new BigDecimal(InttraLocationOwnerEntityType.Organization.getCode()))
                 .entityId(BigDecimal.valueOf(1000))
@@ -116,7 +116,7 @@ public class LocationAliasInttraServiceTest {
         when(geographyRepository.getLocationNameById(265035)).thenReturn("Ahmedabad");
         when(aliasRepository.getEntityId("Ahmedabad".toUpperCase())).thenReturn(149861);
 
-        when(aliasRepository.getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        when(aliasRepository.getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                               inttraAliasEntity.getOwnerEntityId(),
                                               inttraAliasEntity.getOwnerEntityTypeId(),
                                               inttraAliasEntity.getEntityId())).thenReturn(inttraAliasEntity);
@@ -124,7 +124,7 @@ public class LocationAliasInttraServiceTest {
         locationAliasInttraService.create(alias, ownerEntityId, userId);
 
 
-        verify(aliasRepository, times(1)).getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        verify(aliasRepository, times(1)).getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                                            inttraAliasEntity.getOwnerEntityId(),
                                                            inttraAliasEntity.getOwnerEntityTypeId(),
                                                            inttraAliasEntity.getEntityId());
@@ -162,13 +162,13 @@ public class LocationAliasInttraServiceTest {
          * 2. create PA -> PAE
          * 3. update PAE -> PA id
          * */
-        when(aliasRepository.getAliasEntity(AliasType.Geography.getCode(), inttraAliasEntity.getOwnerEntityId(),
+        when(aliasRepository.getAliasEntity(LocationAliasType.Geography.getCode(), inttraAliasEntity.getOwnerEntityId(),
                                             inttraAliasEntity.getOwnerEntityTypeId(),
                                             inttraAliasEntity.getEntityId())).thenReturn(null);
 
         locationAliasInttraService.addPreferredAlias(inttraAliasEntity, inttraAlias);
 
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Geography.getCode(),
+        verify(aliasRepository, times(1)).getAliasEntity(LocationAliasType.Geography.getCode(),
                                                          inttraAliasEntity.getOwnerEntityId(),
                                                          inttraAliasEntity.getOwnerEntityTypeId(),
                                                          inttraAliasEntity.getEntityId());
@@ -181,12 +181,12 @@ public class LocationAliasInttraServiceTest {
     @Test
     public void addPreferredAlias2() {
         preferredAliasEntity.setPreferredAliasId(BigDecimal.valueOf(1000000));
-        when(aliasRepository.getAliasEntity(AliasType.Geography.getCode(), inttraAliasEntity.getOwnerEntityId(),
+        when(aliasRepository.getAliasEntity(LocationAliasType.Geography.getCode(), inttraAliasEntity.getOwnerEntityId(),
                                             inttraAliasEntity.getOwnerEntityTypeId(),
                                             inttraAliasEntity.getEntityId())).thenReturn(preferredAliasEntity);
 
 
-        when(aliasRepository.getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        when(aliasRepository.getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                               inttraAliasEntity.getOwnerEntityId(),
                                               inttraAliasEntity.getOwnerEntityTypeId(),
                                               inttraAliasEntity.getEntityId())).thenReturn(null);
@@ -201,11 +201,11 @@ public class LocationAliasInttraServiceTest {
          * */
         locationAliasInttraService.addPreferredAlias(inttraAliasEntity, inttraAlias);
 
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Geography.getCode(),
+        verify(aliasRepository, times(1)).getAliasEntity(LocationAliasType.Geography.getCode(),
                                                          inttraAliasEntity.getOwnerEntityId(),
                                                          inttraAliasEntity.getOwnerEntityTypeId(),
                                                          inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        verify(aliasRepository, times(1)).getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                                            inttraAliasEntity.getOwnerEntityId(),
                                                            inttraAliasEntity.getOwnerEntityTypeId(),
                                                            inttraAliasEntity.getEntityId());
@@ -218,12 +218,12 @@ public class LocationAliasInttraServiceTest {
     @Test
     public void addPreferredAlias3() {
         preferredAliasEntity.setPreferredAliasId(BigDecimal.valueOf(1000000));
-        when(aliasRepository.getAliasEntity(AliasType.Geography.getCode(), inttraAliasEntity.getOwnerEntityId(),
+        when(aliasRepository.getAliasEntity(LocationAliasType.Geography.getCode(), inttraAliasEntity.getOwnerEntityId(),
                                             inttraAliasEntity.getOwnerEntityTypeId(),
                                             inttraAliasEntity.getEntityId())).thenReturn(preferredAliasEntity);
 
 
-        when(aliasRepository.getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        when(aliasRepository.getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                               inttraAliasEntity.getOwnerEntityId(),
                                               inttraAliasEntity.getOwnerEntityTypeId(),
                                               inttraAliasEntity.getEntityId())).thenReturn(preferredUIAliasEntity);
@@ -237,11 +237,11 @@ public class LocationAliasInttraServiceTest {
          * */
         locationAliasInttraService.addPreferredAlias(inttraAliasEntity, inttraAlias);
 
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Geography.getCode(),
+        verify(aliasRepository, times(1)).getAliasEntity(LocationAliasType.Geography.getCode(),
                                                          inttraAliasEntity.getOwnerEntityId(),
                                                          inttraAliasEntity.getOwnerEntityTypeId(),
                                                          inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        verify(aliasRepository, times(1)).getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                                            inttraAliasEntity.getOwnerEntityId(),
                                                            inttraAliasEntity.getOwnerEntityTypeId(),
                                                            inttraAliasEntity.getEntityId());
@@ -252,12 +252,12 @@ public class LocationAliasInttraServiceTest {
 
     @Test
     public void addPreferredAlias4() {
-        when(aliasRepository.getAliasEntity(AliasType.Geography.getCode(), inttraAliasEntity.getOwnerEntityId(),
+        when(aliasRepository.getAliasEntity(LocationAliasType.Geography.getCode(), inttraAliasEntity.getOwnerEntityId(),
                                             inttraAliasEntity.getOwnerEntityTypeId(),
                                             inttraAliasEntity.getEntityId())).thenReturn(preferredAliasEntity);
 
 
-        when(aliasRepository.getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        when(aliasRepository.getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                               inttraAliasEntity.getOwnerEntityId(),
                                               inttraAliasEntity.getOwnerEntityTypeId(),
                                               inttraAliasEntity.getEntityId())).thenReturn(preferredUIAliasEntity);
@@ -270,7 +270,7 @@ public class LocationAliasInttraServiceTest {
          * */
         locationAliasInttraService.addPreferredAlias(inttraAliasEntity, inttraAlias);
 
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Geography.getCode(),
+        verify(aliasRepository, times(1)).getAliasEntity(LocationAliasType.Geography.getCode(),
                                                          inttraAliasEntity.getOwnerEntityId(),
                                                          inttraAliasEntity.getOwnerEntityTypeId(),
                                                          inttraAliasEntity.getEntityId());
@@ -291,14 +291,14 @@ public class LocationAliasInttraServiceTest {
          * */
 
         //if PUIAE == null
-        when(aliasRepository.getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        when(aliasRepository.getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                               inttraAliasEntity.getOwnerEntityId(),
                                               inttraAliasEntity.getOwnerEntityTypeId(),
                                               inttraAliasEntity.getEntityId())).thenReturn(null);
 
         locationAliasInttraService.addAlias(inttraAliasEntity, inttraAlias);
 
-        verify(aliasRepository, times(1)).getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        verify(aliasRepository, times(1)).getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                                            inttraAliasEntity.getOwnerEntityId(),
                                                            inttraAliasEntity.getOwnerEntityTypeId(),
                                                            inttraAliasEntity.getEntityId());
@@ -319,14 +319,14 @@ public class LocationAliasInttraServiceTest {
          * */
 
         // if PUIAE != null
-        when(aliasRepository.getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        when(aliasRepository.getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                               inttraAliasEntity.getOwnerEntityId(),
                                               inttraAliasEntity.getOwnerEntityTypeId(),
                                               inttraAliasEntity.getEntityId())).thenReturn(inttraAliasEntity);
 
         locationAliasInttraService.addAlias(inttraAliasEntity, inttraAlias);
 
-        verify(aliasRepository, times(1)).getUIAliasEntity(AliasType.GeographyUIAlias.getCode(),
+        verify(aliasRepository, times(1)).getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                                            inttraAliasEntity.getOwnerEntityId(),
                                                            inttraAliasEntity.getOwnerEntityTypeId(),
                                                            inttraAliasEntity.getEntityId());
@@ -396,7 +396,7 @@ public class LocationAliasInttraServiceTest {
 
         InttraLocationAliasEntity existingAliasEntity = InttraLocationAliasEntity.builder()
                 .aliasEntityId(BigDecimal.valueOf(9999999))
-                .aliasTypeId(BigDecimal.valueOf(AliasType.GeographyUIAlias.getCode()))
+                .aliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getCode()))
                 .ownerEntityId(BigDecimal.valueOf(1000))
                 .ownerEntityTypeId(new BigDecimal(InttraLocationOwnerEntityType.Organization.getCode()))
                 .entityId(BigDecimal.valueOf(1000))
