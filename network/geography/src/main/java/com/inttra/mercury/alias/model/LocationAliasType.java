@@ -1,16 +1,14 @@
 package com.inttra.mercury.alias.model;
 
-/**
- * The Enum AliasType.
- */
-public enum AliasType {
+
+public enum LocationAliasType {
 
     Geography(2),
     GeographyUIAlias(4);
 
     private int code;
 
-    AliasType(int code) {
+    LocationAliasType(int code) {
         this.code = code;
     }
 

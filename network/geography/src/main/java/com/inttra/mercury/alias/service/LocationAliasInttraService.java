@@ -84,7 +84,7 @@ public class LocationAliasInttraService {
                                                            InttraLocationAlias inttraAlias) {
 
         Optional<InttraLocationAlias> savedAlias;
-        InttraLocationAliasEntity preferredAliasEntity = aliasRepository.getAliasEntity(AliasType.Geography.getCode(),
+        InttraLocationAliasEntity preferredAliasEntity = aliasRepository.getAliasEntity(LocationAliasType.Geography.getCode(),
                                                                                         inttraAliasEntity.getOwnerEntityId(),
                                                                                         inttraAliasEntity.getOwnerEntityTypeId(),
                                                                                         inttraAliasEntity.getEntityId());
@@ -99,7 +99,7 @@ public class LocationAliasInttraService {
                 InttraLocationAlias preferredAlias = aliasRepository.getAliasById(
                         preferredAliasEntity.getPreferredAliasId());
                 InttraLocationAliasEntity preferredUIAliasEntity = aliasRepository.getUIAliasEntity(
-                        AliasType.GeographyUIAlias.getCode(),
+                        LocationAliasType.GeographyUIAlias.getCode(),
                         inttraAliasEntity.getOwnerEntityId(), inttraAliasEntity.getOwnerEntityTypeId(),
                         inttraAliasEntity.getEntityId());
 
@@ -131,7 +131,7 @@ public class LocationAliasInttraService {
          * 2. create PA -> PAE
          * 3. update PAE -> PA id
          * */
-        inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(AliasType.Geography.getCode()));
+        inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.Geography.getCode()));
         Optional<InttraLocationAliasEntity> preferredAliasEntity = aliasRepository.createAliasEntity(inttraAliasEntity);
 
         if (preferredAliasEntity.isPresent()) {
@@ -160,7 +160,7 @@ public class LocationAliasInttraService {
          * 4. update PAE -> NewAlias id
          * */
 
-        inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(AliasType.GeographyUIAlias.getCode()));
+        inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getCode()));
         Optional<InttraLocationAliasEntity> preferredUIAliasEntity = aliasRepository.createAliasEntity(
                 inttraAliasEntity);
 
@@ -220,12 +220,12 @@ public class LocationAliasInttraService {
          * */
         Optional<InttraLocationAlias> savedAlias;
         InttraLocationAliasEntity preferredUIAliasEntity = aliasRepository.getUIAliasEntity(
-                AliasType.GeographyUIAlias.getCode(),
+                LocationAliasType.GeographyUIAlias.getCode(),
                 inttraAliasEntity.getOwnerEntityId(), inttraAliasEntity.getOwnerEntityTypeId(),
                 inttraAliasEntity.getEntityId());
 
         if (preferredUIAliasEntity == null) {
-            inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(AliasType.GeographyUIAlias.getCode()));
+            inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getCode()));
             preferredUIAliasEntity = aliasRepository.createAliasEntity(inttraAliasEntity).get();
         }
 
