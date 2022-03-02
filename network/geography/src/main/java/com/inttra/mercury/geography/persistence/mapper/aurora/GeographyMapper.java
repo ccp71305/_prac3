@@ -166,6 +166,6 @@ public interface GeographyMapper {
             "a.lastModifiedBy from LocationFunction a"})
     List<LocationFunction> getAllLocationFunctions();
 
-    @Select({"SELECT standardName FROM location where Id = #{id}"})
+    @Select({"SELECT standardName FROM Location where Id = #{id}"})
     String getLocationNameById(Integer id);
 }
