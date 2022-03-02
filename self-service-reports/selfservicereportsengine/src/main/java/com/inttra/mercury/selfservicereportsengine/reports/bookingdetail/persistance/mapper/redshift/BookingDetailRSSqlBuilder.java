@@ -51,7 +51,7 @@ public class BookingDetailRSSqlBuilder {
     private static final String POD_LOCATION_FILTER_CLAUSE = " exists (select 1 from pod where pod.original_booking_id = bcr.original_booking_id and pod.rownumber = 1 and pod_location in (%s))";
 
 
-    private static final String BOOKING_DETAIL_SQL = "templates/sql/bk_detail/getbookingdetails.sql";
+    private static final String BOOKING_DETAIL_SQL = "templates/sql/bk_detail/redshift/getbookingdetails.sql";
 
 
     public String buildQueryToGetBookingDetails(@Param("revisionIdList") List<BigInteger> revisionIdList) {
@@ -66,67 +66,72 @@ public class BookingDetailRSSqlBuilder {
 
 
 
-    public String buildFilterSqlQuery(RequestParameters requestParameters, List<LocationCode> locationCodeList) {
+    public String buildGetBookingDetailsQuery(RequestParameters requestParameters, List<LocationCode> locationCodeList) {
         if(requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
             throw new IllegalArgumentException("Request Parameters cannot be empty.");
         }
 
-        List<String> cteParts = new ArrayList<>();
-        cteParts.add(POL_CTE);
-        cteParts.add(POD_CTE);
+        try {
+            String selectQuery = ResourceHelper.getResourceAsString(BOOKING_DETAIL_SQL);
 
-        SQL sql = new SQL() {{
-            // Add select
-            SELECT("bcr.last_revision_id").FROM("udl.v_udl_booking_current bcr")
-                    .INNER_JOIN("udl.v_udl_booking bv on bcr.last_revision_id  = bv.udl_booking_id");
+            SQL sql = new SQL() {{
+                // Add select
+                SELECT("bcr.last_revision_id").FROM("udl.v_udl_booking_current bcr")
+                        .INNER_JOIN("udl.v_udl_booking bv on bcr.last_revision_id  = bv.udl_booking_id");
 
-            // add Ocean Start Or Ocean End Where clause
-            String bookingDateTypeParam = requestParameters.getString(Parameter.BOOKING_DATE_TYPE);
-            DateRange startToEndRange = requestParameters.getDateRange(DateRangeName.StartToEnd);
-            if(startToEndRange == null || !startToEndRange.hasBoth()) {
-                throw new IllegalArgumentException("Missing Start - to - end date values");
-            }
-            INNER_JOIN(getBookingDateJOIN(bookingDateTypeParam));
-            WHERE(SqlUtils.buildDateClause(getBookingDateTypeColumnName(bookingDateTypeParam), startToEndRange, REDSHIFT_DATETIME_FORMAT));
-
-
-            // add booking creation date where clause
-            DateRange bookingCreationDateRange = requestParameters.getDateRange(DateRangeName.BookingCreation);
-            if(bookingCreationDateRange == null || !bookingCreationDateRange.hasBoth()) {
-                throw new IllegalArgumentException("Missing BookingCreation date values");
-            }
-            WHERE(SqlUtils.buildDateClause("bcr.partition_date", bookingCreationDateRange, REDSHIFT_DATETIME_FORMAT));
-
-            // add CarrierID
-            List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
-            if(carrierIdList != null && !carrierIdList.isEmpty()) {
-                WHERE(SqlUtils.buildClause("bcr.last_carrier_company_id", carrierIdList));
-            }
-
-            // add partnerid (BOOKER)
-            List<Long> partnerIdList = requestParameters.getLongCollection(Parameter.PARTNER_ID);
-            if(partnerIdList != null && !partnerIdList.isEmpty()) {
-                WHERE(SqlUtils.buildClause(null, partnerIdList, BOOKER_FILTER_CLAUSE));
-            }
-
-            // add requestorID
-            List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
-            if(requestorIdList != null && !requestorIdList.isEmpty()) {
-                cteParts.add(REQUESTOR_CTE);
-                //WHERE(SqlUtils.buildClause(null, requestorIdList, REQUESTOR_FILTER_CLAUSE));
-            }
+                // add Ocean Start Or Ocean End Where clause
+                String bookingDateTypeParam = requestParameters.getString(Parameter.BOOKING_DATE_TYPE);
+                DateRange startToEndRange = requestParameters.getDateRange(DateRangeName.StartToEnd);
+                if(startToEndRange == null || !startToEndRange.hasBoth()) {
+                    throw new IllegalArgumentException("Missing Start - to - end date values");
+                }
+                INNER_JOIN(getBookingDateJOIN(bookingDateTypeParam));
+                WHERE(SqlUtils.buildDateClause(getBookingDateTypeColumnName(bookingDateTypeParam), startToEndRange, REDSHIFT_DATETIME_FORMAT));
 
 
-            // location filter
-            addPLORCondition(this, requestParameters, locationCodeList);
-            addPLODCondition(this, requestParameters, locationCodeList);
-            addPOLCondition(this, requestParameters, locationCodeList);
-            addPODCondition(this, requestParameters, locationCodeList);
+                // add booking creation date where clause
+                DateRange bookingCreationDateRange = requestParameters.getDateRange(DateRangeName.BookingCreation);
+                if(bookingCreationDateRange == null || !bookingCreationDateRange.hasBoth()) {
+                    throw new IllegalArgumentException("Missing BookingCreation date values");
+                }
+                WHERE(SqlUtils.buildDateClause("bcr.partition_date", bookingCreationDateRange, REDSHIFT_DATETIME_FORMAT));
 
-        }};
+                // add CarrierID
+                List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
+                if(carrierIdList != null && !carrierIdList.isEmpty()) {
+                    WHERE(SqlUtils.buildClause("bcr.last_carrier_company_id", carrierIdList));
+                }
 
-        return (cteParts  == null || cteParts.isEmpty()) ? sql.toString() :
-                "With " + String.join(", ", cteParts) + System.lineSeparator() + sql.toString();
+                // add partnerid (BOOKER)
+                List<Long> partnerIdList = requestParameters.getLongCollection(Parameter.PARTNER_ID);
+                if(partnerIdList != null && !partnerIdList.isEmpty()) {
+                    WHERE(SqlUtils.buildClause(null, partnerIdList, BOOKER_FILTER_CLAUSE));
+                }
+
+                // add requestorID
+                List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
+                if(requestorIdList != null && !requestorIdList.isEmpty()) {
+                    cteParts.add(REQUESTOR_CTE);
+                    //WHERE(SqlUtils.buildClause(null, requestorIdList, REQUESTOR_FILTER_CLAUSE));
+                }
+
+
+                // location filter
+                addPLORCondition(this, requestParameters, locationCodeList);
+                addPLODCondition(this, requestParameters, locationCodeList);
+                addPOLCondition(this, requestParameters, locationCodeList);
+                addPODCondition(this, requestParameters, locationCodeList);
+
+            }};
+
+            return (cteParts  == null || cteParts.isEmpty()) ? sql.toString() :
+                    "With " + String.join(", ", cteParts) + System.lineSeparator() + sql.toString();
+        }
+        catch (Exception ex) {
+
+        }
+
+
     }
 
     private void addPLORCondition(SQL sql, RequestParameters requestParameters, List<LocationCode> locationCodeList) {

@@ -1,0 +1,72 @@
+select
+    original_booking_id,
+    last_source_version_id,
+    total_revisions,
+    status_desc,
+    carrier_company_name,
+    carrier_company_id,
+    carrier_booking_reference,
+    bill_of_lading ,
+    move_type_desc,
+    (case plor_city_name
+         when null then NULL
+         else plor_city_name || ' (' || plor_city_un_code || ')'  end) plor_location,
+    plor_etd,
+    (case main_pol_city_name
+         when null then NULL
+         else main_pol_city_name || ' (' || main_pol_city_un_code  || ')'  end) pol_location,
+    main_pol_etd,
+    (case main_pod_city_name
+         when null then NULL
+         else main_pod_city_name || ' (' || main_pod_city_un_code || ')'  end) pod_location,
+    main_pod_eta,
+    (case plod_city_name
+         when null then NULL
+         else plod_city_name || ' (' || plod_city_un_code || ')'  end) plod_location,
+    plod_eta,
+    container_profile_code,
+    equivalent_to_code as containerType,
+    container_number,
+    latest_event_vessel,
+    latest_event_voyage,
+    latest_event_typedesc,
+    latest_event_date,
+    (case latest_event_city_name
+         when null then NULL
+         else latest_event_city_name || ' (' || latest_event_cityunlocode || ')'  end) latest_event_location,
+    first_revision_date,
+    first_confirmed_date,
+    last_confirmed_date,
+    last_revision_date revision_date,
+    inttra_reference,
+    forwarders_reference,
+    purchase_order,
+    contract_number,
+    tariff_number,
+    contract_party_reference,
+    consignee_reference,
+    booker_company_name ,
+    booker_company_id,
+    shipper_company_name,
+    shipper_company_id,
+    consignee_company_name,
+    consignee_company_id,
+    contractparty_company_name,
+    contractparty_company_id,
+    notify_company_name,
+    notify_company_id,
+    notify2_company_name,
+    notify2_company_id,
+    notify3_company_name,
+    notify3_company_id,
+    forwarder_company_name,
+    forwarder_company_id,
+    booking_type,
+    total_container_count,
+    '' cargo_description,
+    reefer_ind,
+    hazmat_ind,
+    shippers_reference,
+    '' customer_shipment_id,
+    '' carrier_comments
+from edw.edw_booking_report
