@@ -41,7 +41,7 @@ jerseyClient:
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 10s
-  connectionTimeout: 4s
+  connectionTimeout: 7s
   retries: 1
 
 securityResources:
@@ -110,7 +110,7 @@ externalVasServices:
     userId: ${awsps:/inttra2/qa/vas/hapaglloyd/userId}
     password: ${awsps:/inttra2/qa/vas/hapaglloyd/password}
   - name: hapaglloydContract
-    uri: https://api-test.hlag.com/test-qa/v1/quotation-booking-engine/contract-parties/
+    uri: https://api-test.hlag.com/test-qa/v1/sales/contract-parties/
     method: GET
     headers:
       Authorization: Bearer
