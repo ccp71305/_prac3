@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.math.BigDecimal;
@@ -23,18 +22,18 @@ public class ParticipantAliasService {
     }
 
     @Transactional
-    public Optional<Alias> create(Alias newAlias, InttraPrincipal actor, User user) {
+    public Optional<Alias> create(Alias newAlias, InttraPrincipal actor) {
 
         newAlias.setLastModifiedBy(actor.calcFullName());
         Optional<Alias> alias = participantAliasMercuryService.create(newAlias);
 
-        participantAliasInttraService.create(newAlias, actor.getCompanyId(), BigDecimal.valueOf(user.getLegacyUserId()));
+        participantAliasInttraService.create(newAlias, actor.getCompanyId(), getLegacyUserId(actor));
         return alias;
 
     }
 
     @Transactional
-    public Optional<Alias> update(int aliasId, Alias changedAlias, InttraPrincipal actor, User user) {
+    public Optional<Alias> update(int aliasId, Alias changedAlias, InttraPrincipal actor) {
 
         Optional<Alias> oldAlias = participantAliasMercuryService.getAliasById(aliasId);
 
@@ -43,17 +42,24 @@ public class ParticipantAliasService {
         Optional<Alias> alias = participantAliasMercuryService.update(changedAlias);
 
         if (oldAlias.isPresent() && alias.isPresent()) {
-            participantAliasInttraService.update(oldAlias.get(), alias.get(), BigDecimal.valueOf(user.getLegacyUserId()));
+            participantAliasInttraService.update(oldAlias.get(), alias.get(), getLegacyUserId(actor));
         }
         return alias;
     }
 
     @Transactional
-    public void delete(int aliasId, User user) {
+    public void delete(int aliasId, InttraPrincipal user) {
 
         Optional<Alias> oldAlias = participantAliasMercuryService.getAliasById(aliasId);
         participantAliasMercuryService.delete(aliasId);
 
-        oldAlias.ifPresent(alias -> participantAliasInttraService.delete(alias, BigDecimal.valueOf(user.getLegacyUserId())));
+        oldAlias.ifPresent(alias -> participantAliasInttraService.delete(alias, getLegacyUserId(user)));
+    }
+
+    private BigDecimal getLegacyUserId(InttraPrincipal actor) {
+        if (actor.getLegacyId() != null) {
+            return BigDecimal.valueOf(actor.getLegacyId());
+        }
+        return new BigDecimal(actor.getId());
     }
 }
