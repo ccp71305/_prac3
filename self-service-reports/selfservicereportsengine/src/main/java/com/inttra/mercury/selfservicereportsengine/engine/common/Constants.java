@@ -32,4 +32,6 @@ public class Constants {
     public static final int INTTRA_COMPANY_ID = 1000;
 
     public static final String REVISION_BATCH_SIZE = "RevisionBatchSize";
+
+    public static final int ERROR_TEXT_MAX_LENGTH = 3000;
 }

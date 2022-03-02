@@ -60,21 +60,17 @@ SELECT
         WHEN '3' THEN 'PortToDoor'
         WHEN '4' THEN 'PortToPort'
     ELSE b.MOVE_TYPE END) MOVE_TYPE,
-    (CASE b_PLOR.PLOR.city_name
-        WHEN NOT NULL THEN (b_PLOR.PLOR.city_name || ' (' || b_PLOR.PLOR.city_un_code || ')')
-        ELSE NULL END) PLOR_Location,
+    (CASE NVL(b_PLOR.PLOR.city_name, '00')
+        WHEN '00' THEN NULL ELSE (b_PLOR.PLOR.city_name || ' (' || b_PLOR.PLOR.city_un_code || ')') END) PLOR_Location,
     b_PLOR.PLOR_ETD,
-    (CASE b.MAIN_POL_GEO.city_name
-        WHEN NOT NULL THEN (b.MAIN_POL_GEO.city_name || ' (' || b.MAIN_POL_GEO.city_un_code || ')')
-        ELSE NULL END) POL_Location,
+    (CASE NVL(b.MAIN_POL_GEO.city_name, '00')
+        WHEN '00' THEN NULL ELSE (b.MAIN_POL_GEO.city_name || ' (' || b.MAIN_POL_GEO.city_un_code || ')') END) POL_Location,
     b.MAIN_POL_ETD,
-    (CASE b.MAIN_POD_GEO.city_name
-        WHEN NOT NULL THEN (b.MAIN_POD_GEO.city_name || ' (' || b.MAIN_POD_GEO.city_un_code || ')')
-        ELSE NULL END) POD_Location,
+    (CASE NVL(b.MAIN_POD_GEO.city_name, '00')
+        WHEN '00' THEN NULL ELSE (b.MAIN_POD_GEO.city_name || ' (' || b.MAIN_POD_GEO.city_un_code || ')') END) POD_Location,
     b.MAIN_POD_ETA,
-    (CASE b.PLOD_GEO.city_name
-        WHEN NOT NULL THEN (b.PLOD_GEO.city_name || ' (' || b.PLOD_GEO.city_un_code || ')')
-        ELSE NULL END) PLOD_Location,
+    (CASE NVL(b.PLOD_GEO.city_name, '00')
+        WHEN '00' THEN NULL ELSE (b.PLOD_GEO.city_name || ' (' || b.PLOD_GEO.city_un_code || ')') END) PLOD_Location,
     b.PLOD_ETA,
     bc.CONTAINER_PROFILE_CODE,
     bct.UI_DESCRIPTION ContainerType,
@@ -83,9 +79,8 @@ SELECT
     ce.CONVEYANCE_NUMBER LAST_EVENT_VOYAGE,
     bcl.LAST_CONTAINER_EVENT_TYPE LAST_REPORTED_EVENT,
     bcl.LAST_CONTAINER_EVENT_DATE LAST_REPORTED_EVENT_DATE,
-    (CASE ce.EVENT_GEOGRAPHY.city_name
-        WHEN NOT NULL THEN (ce.EVENT_GEOGRAPHY.city_name || ' (' || ce.EVENT_GEOGRAPHY.city_un_code || ')')
-        ELSE NULL END) LAST_REPORTED_EVENT_LOCATION,
+    (CASE NVL(ce.EVENT_GEOGRAPHY.city_name, '00')
+        WHEN '00' THEN NULL ELSE (ce.EVENT_GEOGRAPHY.city_name || ' (' || ce.EVENT_GEOGRAPHY.city_un_code || ')') END) LAST_REPORTED_EVENT_LOCATION,
     bcr.FIRST_REVISION_DATE,
     (SELECT REVISION_DATE FROM b_confirmationDates WHERE ORIGINAL_BOOKING_ID = bcr.ORIGINAL_BOOKING_ID AND row_numASC = 1) FIRST_CONFIRMATION_DATE,
     (SELECT REVISION_DATE FROM b_confirmationDates WHERE ORIGINAL_BOOKING_ID = bcr.ORIGINAL_BOOKING_ID AND row_numDESC = 1) LAST_CONFIRMATION_DATE,

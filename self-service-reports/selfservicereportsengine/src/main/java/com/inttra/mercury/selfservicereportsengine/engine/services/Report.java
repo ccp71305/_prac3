@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ERROR_TEXT_MAX_LENGTH;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
 
@@ -107,7 +108,8 @@ public abstract class Report {
         catch (Exception ex) {
             try {
                 this.reportRequestService.updateStatusToErrored(this.requestId);
-                this.reportRequestService.logDBError(this.requestId, ex.getMessage());
+                String errorMessage = ex.getMessage().length() > ERROR_TEXT_MAX_LENGTH ? ex.getMessage().substring(0, ERROR_TEXT_MAX_LENGTH) : ex.getMessage();
+                this.reportRequestService.logDBError(this.requestId, errorMessage);
             }
             catch (Exception ex2) {
                 log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, "Error : "), ex2);
