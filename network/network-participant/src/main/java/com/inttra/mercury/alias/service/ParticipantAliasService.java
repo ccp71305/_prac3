@@ -9,7 +9,7 @@ import org.mybatis.guice.transactional.Transactional;
 import java.math.BigDecimal;
 import java.util.Optional;
 
-@Singleton
+
 public class ParticipantAliasService {
 
     private final ParticipantAliasMercuryService participantAliasMercuryService;
@@ -48,12 +48,10 @@ public class ParticipantAliasService {
     }
 
     @Transactional
-    public void delete(int aliasId, InttraPrincipal user) {
+    public void delete(Alias alias, InttraPrincipal inttraPrincipal) {
 
-        Optional<Alias> oldAlias = participantAliasMercuryService.getAliasById(aliasId);
-        participantAliasMercuryService.delete(aliasId);
-
-        oldAlias.ifPresent(alias -> participantAliasInttraService.delete(alias, getLegacyUserId(user)));
+        participantAliasMercuryService.delete(alias.getId());
+        participantAliasInttraService.delete(alias, getLegacyUserId(inttraPrincipal));
     }
 
     private BigDecimal getLegacyUserId(InttraPrincipal actor) {
