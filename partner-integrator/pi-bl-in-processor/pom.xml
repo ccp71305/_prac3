@@ -21,8 +21,8 @@
         <commons-io.version>2.6</commons-io.version>
         <dynamodb-local.version>1.11.86</dynamodb-local.version>
         <si-model-s3-repo-url>s3://inttra-deployment/Shipping-instruction/repo</si-model-s3-repo-url>
-        <jest.version>5.3.3</jest.version>
-        <vc.inreach.aws.version>0.0.20</vc.inreach.aws.version>
+        <jest.version>6.3.1</jest.version>
+        <vc.inreach.aws.version>0.0.22</vc.inreach.aws.version>
         <elasticsearch.version>7.9.0</elasticsearch.version>
     </properties>
 
@@ -80,11 +80,23 @@
             <groupId>io.searchbox</groupId>
             <artifactId>jest</artifactId>
             <version>${jest.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.httpcomponents</groupId>
+                    <artifactId>httpclient</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>vc.inreach.aws</groupId>
             <artifactId>aws-signing-request-interceptor</artifactId>
             <version>${vc.inreach.aws.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.httpcomponents</groupId>
+                    <artifactId>httpclient</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.elasticsearch.client</groupId>
