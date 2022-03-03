@@ -42,6 +42,7 @@ public interface LocationAliasInttraMapper {
             " AE.ALIAS_TYPE_ID IN (2,4) AND " +
             " AE.OWNER_ENTITY_ID = #{ownerEntityId, jdbcType=NUMERIC} AND " +
             " AE.OWNER_ENTITY_TYPE_ID = #{ownerEntityTypeId, jdbcType=NUMERIC} AND " +
+            " A.DELETED = 0 AND " +
             " A.ALIAS = #{alias, jdbcType=VARCHAR}"})
     int findIfAliasExists(@Param("ownerEntityId") BigDecimal ownerEntityId, @Param("ownerEntityTypeId") BigDecimal ownerEntityTypeId, @Param("alias") String alias);
 
