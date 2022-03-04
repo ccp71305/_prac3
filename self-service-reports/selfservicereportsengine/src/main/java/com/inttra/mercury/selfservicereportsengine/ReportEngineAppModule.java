@@ -10,7 +10,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceRepo
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
-import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailIWHDao;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
 import io.dropwizard.setup.Environment;
 import io.dropwizard.util.Duration;
 import lombok.extern.slf4j.Slf4j;
@@ -57,6 +57,6 @@ public class ReportEngineAppModule extends AbstractModule {
         reportMapBinder.addBinding(Constants.REPORT_CARRIER_BK_DETAIL).to(BookingDetailReport.class);
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
-        bind(BookingDetailDao.class).to(BookingDetailIWHDao.class); // Set data source to IWH
+        bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to IWH
     }
 }

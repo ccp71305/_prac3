@@ -8,20 +8,20 @@ select
     carrier_booking_reference,
     bill_of_lading ,
     move_type_desc,
-    (case plor_city_name
-         when null then NULL
+    (case nvl(plor_city_name, '00')
+         when '00' then NULL
          else plor_city_name || ' (' || plor_city_un_code || ')'  end) plor_location,
     plor_etd,
-    (case main_pol_city_name
-         when null then NULL
+    (case nvl(main_pol_city_name, '00')
+         when '00' then NULL
          else main_pol_city_name || ' (' || main_pol_city_un_code  || ')'  end) pol_location,
     main_pol_etd,
-    (case main_pod_city_name
-         when null then NULL
+    (case nvl(main_pod_city_name, '00')
+         when '00' then NULL
          else main_pod_city_name || ' (' || main_pod_city_un_code || ')'  end) pod_location,
     main_pod_eta,
-    (case plod_city_name
-         when null then NULL
+    (case nvl(plod_city_name, '00')
+         when '00' then NULL
          else plod_city_name || ' (' || plod_city_un_code || ')'  end) plod_location,
     plod_eta,
     container_profile_code,
@@ -31,8 +31,8 @@ select
     latest_event_voyage,
     latest_event_typedesc,
     latest_event_date,
-    (case latest_event_city_name
-         when null then NULL
+    (case nvl(latest_event_city_name, '00')
+         when '00' then NULL
          else latest_event_city_name || ' (' || latest_event_cityunlocode || ')'  end) latest_event_location,
     first_revision_date,
     first_confirmed_date,
@@ -63,10 +63,10 @@ select
     forwarder_company_id,
     booking_type,
     total_container_count,
-    '' cargo_description,
+    cargo_description,
     reefer_ind,
     hazmat_ind,
     shippers_reference,
-    '' customer_shipment_id,
-    '' carrier_comments
-from edw.edw_booking_report
+    customer_shipment_id,
+    carrier_comments
+from edw.v_edw_booking_report where inttra_reference in ($INTTRA_REFERENCE_LIST)
