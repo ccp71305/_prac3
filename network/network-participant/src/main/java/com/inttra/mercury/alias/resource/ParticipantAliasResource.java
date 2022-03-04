@@ -126,7 +126,7 @@ public class ParticipantAliasResource {
                 throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
             } else {
                 verifyUserCompany(actor, alias.getOwnerId());
-                aliasService.delete(aliasId, actor);
+                aliasService.delete(alias, actor);
             }
         }
     }

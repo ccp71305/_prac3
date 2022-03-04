@@ -255,20 +255,24 @@ public class LocationAliasInttraService {
 
     @Transactional
     public void delete(LocationAlias oldAlias, BigDecimal userId) {
+        log.info("LocationAliasInttraService delete() :: getEntityId() start");
         Integer entityId = getEntityId(oldAlias.getRefId());
 
+        log.info("LocationAliasInttraService delete() :: aliasRepository.getAlias() start");
         InttraLocationAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(), new BigDecimal(entityId));
 
         if (existingAlias != null) {
+            log.info("LocationAliasInttraService delete() :: aliasRepository.getAliasEntityById() start");
             InttraLocationAliasEntity aliasEntity = aliasRepository.getAliasEntityById(
                     existingAlias.getAliasEntityId());
             aliasEntity.setPreferredAliasId(null);
 
+            log.info("LocationAliasInttraService delete() :: aliasRepository.updateAliasEntity() start");
             aliasRepository.updateAliasEntity(aliasEntity);
 
+            log.info("LocationAliasInttraService delete() :: aliasRepository.updateAlias() start");
             existingAlias.setDeleted(new BigDecimal(1));
             existingAlias.setModifiedByUserId(userId);
-
             aliasRepository.updateAlias(existingAlias);
 
         } else {

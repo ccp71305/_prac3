@@ -4,12 +4,13 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.LocationAlias;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
-@Singleton
+@Slf4j
 public class LocationAliasService {
 
     private final LocationAliasMercuryService locationAliasMercuryService;
@@ -47,12 +48,13 @@ public class LocationAliasService {
     }
 
     @Transactional
-    public void delete(int aliasId, InttraPrincipal user) {
-
-        Optional<LocationAlias> oldAlias = locationAliasMercuryService.getAliasById(aliasId);
-        locationAliasMercuryService.delete(aliasId);
-
-        oldAlias.ifPresent(locationAlias -> locationAliasInttraService.delete(locationAlias, getLegacyUserId(user)));
+    public void delete(LocationAlias locationAlias, InttraPrincipal inttraPrincipal) {
+        log.info("LocationAliasService delete() :: delete alias from network db start");
+        locationAliasMercuryService.delete(locationAlias.getId());
+        log.info("LocationAliasService delete() :: delete alias from network db end");
+        log.info("LocationAliasService delete() :: delete alias from legacy db start");
+        locationAliasInttraService.delete(locationAlias, getLegacyUserId(inttraPrincipal));
+        log.info("LocationAliasService delete() :: delete alias from legacy db end");
     }
 
 

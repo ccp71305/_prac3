@@ -129,7 +129,7 @@ public class LocationAliasResource {
                 throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
             } else {
                 verifyUserCompany(actor, locationAlias.getOwnerId());
-                aliasService.delete(aliasId, actor);
+                aliasService.delete(locationAlias, actor);
             }
         }
     }

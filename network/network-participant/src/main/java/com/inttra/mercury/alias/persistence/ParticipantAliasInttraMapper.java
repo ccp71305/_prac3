@@ -62,7 +62,8 @@ public interface ParticipantAliasInttraMapper {
             " A.ALIAS_ENTITY_ID = AE.ALIAS_ENTITY_ID AND " +
             " AE.ALIAS_TYPE_ID IN (1,3) AND " +
             " AE.ENTITY_ID = #{entityId, jdbcType=NUMERIC} AND " +
-            " A.ALIAS = #{alias, jdbcType=VARCHAR}"})
+            " A.ALIAS = #{alias, jdbcType=VARCHAR} AND " +
+            " A.DELETED = 0 "})
     InttraParticipantAlias getAlias(@Param("alias") String alias, @Param("entityId") BigDecimal entityId);
 
 
