@@ -2,6 +2,7 @@ package com.inttra.mercury.alias.service;
 
 import com.inttra.mercury.alias.model.*;
 import com.inttra.mercury.alias.persistence.LocationAliasInttraRepository;
+import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +19,9 @@ public class LocationAliasInttraService {
 
     public static final String ALIAS_EXISTS_MSG = "Location Alias already exists for the given location id, owner id and the alias name in legacy system";
     public static final String ALIAS_NOT_FOUND = "Location Alias not found for the given id in legacy system";
-    public static final String ENTITY_ID_NOT_EXIST = "Entity id not available for given alias in legacy system";
+    public static final String ENTITY_ID_NOT_EXIST = "Entity id not available for given alias in cloud system";
+    public static final String LEGACY_ENTITY_ID_NOT_EXIST = "Entity id not available for given alias in legacy system, " +
+                                                            "Please create location in legacy system and try again.";
 
     private final GeographyDao geographyRepository;
     private final LocationAliasInttraRepository aliasRepository;
@@ -70,12 +73,17 @@ public class LocationAliasInttraService {
 
 
     public Integer getEntityId(int refId) {
-        String cityName = geographyRepository.getLocationNameById(refId);
-        if (!cityName.isEmpty()) {
-            return aliasRepository.getEntityId(cityName.toUpperCase());
+        Optional<Geography> geography = geographyRepository.getById(refId);
+        if (geography.isPresent()) {
+            Integer entityId = aliasRepository.getEntityId(geography.get().getUnLocode());
+            if (entityId != null && entityId != 0) {
+                return entityId;
+            }
+            log.error(LEGACY_ENTITY_ID_NOT_EXIST);
+            throw new WebApplicationException(LEGACY_ENTITY_ID_NOT_EXIST, Response.Status.NOT_FOUND);
         }
         log.error(ENTITY_ID_NOT_EXIST);
-        throw new WebApplicationException(ENTITY_ID_NOT_EXIST, Response.Status.BAD_REQUEST);
+        throw new WebApplicationException(ENTITY_ID_NOT_EXIST, Response.Status.NOT_FOUND);
     }
 
 
@@ -84,10 +92,11 @@ public class LocationAliasInttraService {
                                                            InttraLocationAlias inttraAlias) {
 
         Optional<InttraLocationAlias> savedAlias;
-        InttraLocationAliasEntity preferredAliasEntity = aliasRepository.getAliasEntity(LocationAliasType.Geography.getCode(),
-                                                                                        inttraAliasEntity.getOwnerEntityId(),
-                                                                                        inttraAliasEntity.getOwnerEntityTypeId(),
-                                                                                        inttraAliasEntity.getEntityId());
+        InttraLocationAliasEntity preferredAliasEntity = aliasRepository.getAliasEntity(
+                LocationAliasType.Geography.getCode(),
+                inttraAliasEntity.getOwnerEntityId(),
+                inttraAliasEntity.getOwnerEntityTypeId(),
+                inttraAliasEntity.getEntityId());
 
         if (preferredAliasEntity == null) {
             // when PAE == null
