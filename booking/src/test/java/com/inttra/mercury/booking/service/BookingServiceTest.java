@@ -119,6 +119,9 @@ public class BookingServiceTest {
     private CarrierValidations carrierValidations;
 
     @Mock
+    private InttraValidations inttraValidations;
+
+    @Mock
     private MoveTypeValidations moveTypeValidations;
 
     @Mock
@@ -215,7 +218,7 @@ public class BookingServiceTest {
     public void setup() {
         MockitoAnnotations.initMocks(this);
         partyValidations = Mockito.mock(PartyValidations.class);
-        validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
+        validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations, inttraValidations,
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, optionalValidationsService, requestLegValidations,
                 confirmPendingReferenceValidations, requestAmendReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
