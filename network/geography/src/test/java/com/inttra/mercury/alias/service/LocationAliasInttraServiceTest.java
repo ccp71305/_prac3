@@ -2,6 +2,7 @@ package com.inttra.mercury.alias.service;
 
 import com.inttra.mercury.alias.model.*;
 import com.inttra.mercury.alias.persistence.*;
+import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import org.junit.Assert;
 import org.junit.Before;
@@ -113,8 +114,8 @@ public class LocationAliasInttraServiceTest {
                                            BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
                                            alias.getAlias())).thenReturn(false);
 
-        when(geographyRepository.getLocationNameById(265035)).thenReturn("Ahmedabad");
-        when(aliasRepository.getEntityId("Ahmedabad".toUpperCase())).thenReturn(149861);
+        when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("INAMD").build()));
+        when(aliasRepository.getEntityId("INAMD")).thenReturn(149861);
 
         when(aliasRepository.getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
                                               inttraAliasEntity.getOwnerEntityId(),
@@ -135,20 +136,20 @@ public class LocationAliasInttraServiceTest {
     @Test
     public void getEntityId() {
 
-        when(geographyRepository.getLocationNameById(265035)).thenReturn("Ahmedabad");
-        when(aliasRepository.getEntityId("Ahmedabad".toUpperCase())).thenReturn(149861);
+        when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("INAMD").build()));
+        when(aliasRepository.getEntityId("INAMD")).thenReturn(149861);
 
         Integer entityId = locationAliasInttraService.getEntityId(265035);
         Assert.assertNotNull(entityId);
         Assert.assertEquals(Integer.valueOf(149861), entityId);
 
-        when(geographyRepository.getLocationNameById(265035)).thenReturn("");
+        when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("").build()));
 
         try {
             locationAliasInttraService.getEntityId(265035);
         } catch (Exception e) {
             Assert.assertTrue(e instanceof WebApplicationException);
-            Assert.assertEquals(LocationAliasInttraService.ENTITY_ID_NOT_EXIST, e.getMessage());
+            Assert.assertEquals(LocationAliasInttraService.LEGACY_ENTITY_ID_NOT_EXIST, e.getMessage());
         }
     }
 
@@ -353,8 +354,8 @@ public class LocationAliasInttraServiceTest {
                 .build();
         BigDecimal userId = BigDecimal.valueOf(1000);
 
-        when(geographyRepository.getLocationNameById(265035)).thenReturn("Ahmedabad");
-        when(aliasRepository.getEntityId("Ahmedabad".toUpperCase())).thenReturn(149861);
+        when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("INAMD").build()));
+        when(aliasRepository.getEntityId("INAMD")).thenReturn(149861);
         Integer entityId = locationAliasInttraService.getEntityId(265035);
 
         when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(null);
@@ -406,8 +407,8 @@ public class LocationAliasInttraServiceTest {
                 .build();
         BigDecimal userId = BigDecimal.valueOf(1000);
 
-        when(geographyRepository.getLocationNameById(265035)).thenReturn("Ahmedabad");
-        when(aliasRepository.getEntityId("Ahmedabad".toUpperCase())).thenReturn(149861);
+        when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("INAMD").build()));
+        when(aliasRepository.getEntityId("INAMD")).thenReturn(149861);
         Integer entityId = locationAliasInttraService.getEntityId(265035);
 
         when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(null);

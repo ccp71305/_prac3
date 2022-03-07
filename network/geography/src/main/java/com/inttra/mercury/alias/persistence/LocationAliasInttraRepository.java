@@ -78,7 +78,7 @@ public class LocationAliasInttraRepository {
         return mapper.getAlias(alias, entityId);
     }
 
-    public Integer getEntityId(String cityName) {
-        return mapper.getEntityId(cityName);
+    public Integer getEntityId(String cityUNCode) {
+        return mapper.getEntityId(cityUNCode);
     }
 }
