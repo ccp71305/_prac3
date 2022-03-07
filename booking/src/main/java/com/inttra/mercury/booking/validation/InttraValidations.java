@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -20,6 +21,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Book
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
 
 @Singleton
+@Slf4j
 public class InttraValidations {
 
     public static final String DISABLE_BOOKING_FOR_LOCATIONS = "disableBookingForLocations";
@@ -40,7 +42,8 @@ public class InttraValidations {
             BookingRequestContract request = (BookingRequestContract) contract;
             List<String> sanctionedCountries = getSanctionedCountries();
             if (!sanctionedCountries.isEmpty()) {
-                List<String> countriesToEvaluate = getBookingCountries(request);
+                List<String> countriesToEvaluate = getBookingCountries(request, context);
+                log.info("Booking locations being checked for sanctions :" + String.join(",", countriesToEvaluate));
                 if (sanctionedCountries.stream().anyMatch(countriesToEvaluate::contains)) {
                     return Collections.singletonList(ValidationError.builder(messages,
                             ERROR_UNAUTHORIZED_TRANSACTION).name(COMPANY_INTTRA).build());
@@ -51,7 +54,7 @@ public class InttraValidations {
         return errors;
     }
 
-    private List<String> getBookingCountries(BookingRequestContract request) {
+    private List<String> getBookingCountries(BookingRequestContract request, ValidationContext context) {
         List<TransactionParty> bookerOrRequester =
                 request.getTransactionParties().stream().filter(party -> party.calcPartyRole() == Booker || party.calcPartyRole() == Requestor).collect(Collectors.toList());
         List<String> countriesToEvaluate = new ArrayList<>();
@@ -65,10 +68,10 @@ public class InttraValidations {
             });
         }
 
-        request.getTransactionLocations().stream().filter(location ->
+        context.getTransactionLocationAddInfoList().stream().filter(location ->
                         location.getLocationType() == LocationType.PlaceOfDelivery
                                 || location.getLocationType() == LocationType.PlaceOfReceipt)
-                .forEach(location -> countriesToEvaluate.add(location.getCountry().getCountryCodeValue()));
+                .forEach(location -> countriesToEvaluate.add(location.getCountryIdentifierValue()));
 
         return countriesToEvaluate;
     }
@@ -92,5 +95,4 @@ public class InttraValidations {
 
         return sanctionedCountries;
     }
-
 }
