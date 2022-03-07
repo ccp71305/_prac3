@@ -1,11 +1,11 @@
 package com.inttra.mercury.vas.client.hapaglloyd;
 
-import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalContractPartyClient;
 import com.inttra.mercury.vas.common.SharedUtil;
@@ -79,11 +79,9 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                 PartyResponse partyResponse =
                         mapper.mapResponse(response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {
                         }), response, contractOrTariffNumber);
-                log.info("Contract party response : " + new Gson().toJson(partyResponse));
-                /*contractDao.save(actor, scacCode, null, partyResponse);*/
                 Map<String, String> tokens = new HashMap<>();
                 tokens.put(CONTRACT_REQUEST, contractOrTariffNumber);
-                tokens.put(CONTRACT_RESPONSE, new Gson().toJson(partyResponse));
+                tokens.put(CONTRACT_RESPONSE, JsonSupport.toJson(partyResponse));
                 MetaData metaData = getMetaData(partyResponse.getId());
                 eventLogger.logCloseRunEvent(metaData, null, partyResponse.getId(), null, VAS_CONTRACT_DETERMINATION, LocalDateTime.now(), true,
                         tokens);
@@ -131,9 +129,10 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
         }
 
         partyResponse.setError(errorResponse);
+        log.info("Contract Error Response: " + JsonSupport.toJson(partyResponse));
         Map<String, String> tokens = new HashMap<>();
         tokens.put(CONTRACT_REQUEST, contractOrTariffNumber);
-        tokens.put(CONTRACT_RESPONSE, new Gson().toJson(partyResponse));
+        tokens.put(CONTRACT_RESPONSE, JsonSupport.toJson(partyResponse));
         MetaData metaData = getMetaData(partyResponse.getId());
         eventLogger.logCloseRunEvent(metaData, null, partyResponse.getId(), null, VAS_CONTRACT_DETERMINATION, LocalDateTime.now(),
                 false,
