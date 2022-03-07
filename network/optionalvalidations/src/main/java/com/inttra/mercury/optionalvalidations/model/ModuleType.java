@@ -11,7 +11,8 @@ public enum ModuleType {
     ContainerEvent("container-event"),
     eInvoice("e-invoice"),
     OceanSchedule("ocean-schedules"),
-    ShippingInstruction("shipping-instruction");
+    ShippingInstruction("shipping-instruction"),
+    ShippingOrder("shipping-order");
 
     @Getter
     private String code;
@@ -41,6 +42,8 @@ public enum ModuleType {
                 return OceanSchedule;
             case "shipping-instruction":
                 return ShippingInstruction;
+            case "shipping-order":
+                return ShippingOrder;
             default:
                 try {
                     return valueOf(code);

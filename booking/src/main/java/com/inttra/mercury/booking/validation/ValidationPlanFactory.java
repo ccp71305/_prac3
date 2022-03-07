@@ -47,6 +47,8 @@ public class ValidationPlanFactory {
 
 	private BookerValidations bookerValidations;
 
+	private InttraValidations inttraValidations;
+
 	private PartyValidations partyValidations;
 
 	private com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations;
@@ -93,6 +95,7 @@ public class ValidationPlanFactory {
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
 			BookerValidations bookerValidations,
+			InttraValidations inttraValidations,
 			PartyValidations partyValidations,
 			com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations,
 			com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations,
@@ -116,6 +119,7 @@ public class ValidationPlanFactory {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
+		this.inttraValidations = inttraValidations;
 		this.partyValidations = partyValidations;
 		this.headerLocationValidations = headerLocationValidations;
 		this.confirmPendingHeaderLocationValidations = confirmPendingHeaderLocationValidations;
@@ -180,6 +184,7 @@ public class ValidationPlanFactory {
 		rules.add(requestAmendReferenceValidations::checkReferenceLength);
 		rules.add(partyValidations::checkForHaulageParties);
 		rules.add(carrierValidations::smartContainerAllowed);
+		rules.add(inttraValidations::isBookingFromOrToSanctionedCountry);
 
 
 		if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
