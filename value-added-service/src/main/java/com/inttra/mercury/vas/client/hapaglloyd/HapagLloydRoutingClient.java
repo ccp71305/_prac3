@@ -86,7 +86,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
             if (null != response && Response.Status.OK.getStatusCode() == response.getStatus()) {
                 HapagLloydRoutingResponse routingResponse = response.readEntity(new GenericType<HapagLloydRoutingResponse>() {
                 });
-                log.info("Response from Routing Request : " + new Gson().toJson(routingResponse));
+                log.info("Success Response from Routing Request : " + new Gson().toJson(routingResponse));
                 RoutingsResponse routingsResponse = responseMapper.mapResponse(routingResponse, response);
                 Collections.sort(routingsResponse.getRoutings());
                 Map<String, String> tokens = new HashMap<>();
@@ -136,6 +136,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
             errorResponse.setType(response.getStatusInfo().getFamily().name());
         }
 
+        log.info("Routing Error response : " + new Gson().toJson(errorResponse));
         routingsResponse.setError(errorResponse);
         Map<String, String> tokens = new HashMap<>();
         tokens.put(ROUTING_REQUEST, new Gson().toJson(routingRequest));

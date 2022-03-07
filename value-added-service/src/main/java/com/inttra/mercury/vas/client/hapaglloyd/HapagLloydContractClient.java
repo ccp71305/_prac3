@@ -80,7 +80,6 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                         mapper.mapResponse(response.readEntity(new GenericType<HapagLlyodContractPartyResponse>() {
                         }), response, contractOrTariffNumber);
                 log.info("Contract party response : " + new Gson().toJson(partyResponse));
-                /*contractDao.save(actor, scacCode, null, partyResponse);*/
                 Map<String, String> tokens = new HashMap<>();
                 tokens.put(CONTRACT_REQUEST, contractOrTariffNumber);
                 tokens.put(CONTRACT_RESPONSE, new Gson().toJson(partyResponse));
@@ -130,6 +129,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
             errorResponse.setType(response.getStatusInfo().getFamily().name());
         }
 
+        log.info("Contract Error Response: "+new Gson().toJson(partyResponse));
         partyResponse.setError(errorResponse);
         Map<String, String> tokens = new HashMap<>();
         tokens.put(CONTRACT_REQUEST, contractOrTariffNumber);
