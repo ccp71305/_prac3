@@ -103,6 +103,6 @@ public interface LocationAliasInttraMapper {
                                                          @Param("ownerEntityTypeId") BigDecimal ownerEntityTypeId, @Param("entityId") BigDecimal entityId);
 
 
-    @Select({"SELECT GEOGRAPHY_AREA_ID FROM INTTRA.ES_GEOGRAPHY_AREA WHERE CITY_NAME = #{cityName} AND APPROVED_FLAG = 'Y' AND ACTIVE_FLAG = 'Y'"})
-    Integer getEntityId(@Param("cityName") String cityName);
+    @Select({"SELECT GEOGRAPHY_AREA_ID FROM INTTRA.ES_GEOGRAPHY_AREA WHERE CITY_UN_CODE = #{cityUNCode} AND APPROVED_FLAG = 'Y' AND ACTIVE_FLAG = 'Y'"})
+    Integer getEntityId(@Param("cityUNCode") String cityUNCode);
 }
