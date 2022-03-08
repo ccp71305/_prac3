@@ -18,8 +18,8 @@ public class ParticipantAliasInttraRepository {
         this.mapper = mapper;
     }
 
-    public boolean isAliasExists(BigDecimal ownerEntityId, BigDecimal ownerEntityTypeId, String alias) {
-        return mapper.findIfAliasExists(ownerEntityId, ownerEntityTypeId, alias) > 0;
+    public boolean isAliasExists(BigDecimal ownerEntityId, BigDecimal ownerEntityTypeId, BigDecimal entityId, String alias) {
+        return mapper.findIfAliasExists(ownerEntityId, ownerEntityTypeId, entityId, alias) > 0;
     }
 
     public Optional<InttraParticipantAlias> createAlias(InttraParticipantAlias alias) {
@@ -73,7 +73,7 @@ public class ParticipantAliasInttraRepository {
         return mapper.getAliasEntityByEntityInfo(aliasTypeid, ownerEntityId, ownerEntityTypeId, entityId);
     }
 
-    public InttraParticipantAlias getAlias(String alias, BigDecimal entityId) {
-        return mapper.getAlias(alias, entityId);
+    public InttraParticipantAlias getAlias(String alias, BigDecimal ownerEntityId, BigDecimal entityId) {
+        return mapper.getAlias(alias, ownerEntityId, entityId);
     }
 }

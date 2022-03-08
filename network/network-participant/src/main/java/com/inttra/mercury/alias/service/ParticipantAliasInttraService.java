@@ -18,9 +18,9 @@ import java.util.Optional;
 @Singleton
 public class ParticipantAliasInttraService {
 
-    public static final String ALIAS_EXISTS_MSG = "Participant Alias already exists for the given company id, owner id and the alias name in legacy system";
-    public static final String ALIAS_NOT_FOUND = "Participant Alias not found for the given id in legacy system";
-    public static final String ENTITY_ID_NOT_EXIST = "Entity id not available for given alias in legacy system";
+    public static final String ALIAS_EXISTS_MSG = "Participant Alias already exists for the given company id, owner id and the alias name";
+    public static final String ALIAS_NOT_FOUND = "Participant Alias not found for the given id";
+    public static final String ENTITY_ID_NOT_EXIST = "Entity id not available for given alias";
 
     private final NetworkParticipantDao networkparticipantDao;
     private final ParticipantAliasInttraRepository aliasRepository;
@@ -33,18 +33,19 @@ public class ParticipantAliasInttraService {
     }
 
     @Transactional
-    public Optional<InttraParticipantAlias> create(Alias alias, Integer ownerEntityId, BigDecimal userId) {
+    public Optional<InttraParticipantAlias> create(Alias alias, BigDecimal userId) {
+
+        Integer ownerEntityId = getOwnerId(alias.getOwnerId());
+        Integer entityId = getEntityId(alias.getRefId());
 
         boolean isExist = aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(
-                InttraOwnerEntityType.Organization.getCode()), alias.getAlias());
+                InttraOwnerEntityType.Organization.getCode()), BigDecimal.valueOf(entityId), alias.getAlias());
         Optional<InttraParticipantAlias> savedAlias;
 
         if (isExist) {
             log.error(ALIAS_EXISTS_MSG);
             throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
         } else {
-            Integer entityId = getEntityId(alias.getRefId());
-
             InttraParticipantAlias inttraParticipantAlias = InttraParticipantAlias.builder()
                     .alias(alias.getAlias())
                     .deleted(BigDecimal.valueOf(0))
@@ -69,6 +70,16 @@ public class ParticipantAliasInttraService {
         }
 
         return savedAlias;
+    }
+
+
+    public Integer getOwnerId(int ownerId) {
+        NetworkParticipant networkParticipant = networkparticipantDao.getNetworkParticipantById(ownerId);
+        if (networkParticipant != null && networkParticipant.getInttraCompanyId() != null) {
+            return networkParticipant.getInttraCompanyId();
+        }
+        log.error(ENTITY_ID_NOT_EXIST);
+        throw new WebApplicationException("asdgfds", Response.Status.BAD_REQUEST);
     }
 
 
@@ -239,9 +250,11 @@ public class ParticipantAliasInttraService {
     @Transactional
     public Optional<InttraParticipantAlias> update(Alias oldAlias, Alias changedAlias, BigDecimal userId) {
 
+        Integer ownerEntityId = getOwnerId(oldAlias.getOwnerId());
         Integer entityId = getEntityId(oldAlias.getRefId());
 
         InttraParticipantAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(),
+                                                                        BigDecimal.valueOf(ownerEntityId),
                                                                         BigDecimal.valueOf(entityId));
 
         if (existingAlias != null) {
@@ -257,9 +270,12 @@ public class ParticipantAliasInttraService {
 
     @Transactional
     public void delete(Alias oldAlias, BigDecimal userId) {
+
+        Integer ownerEntityId = getOwnerId(oldAlias.getOwnerId());
         Integer entityId = getEntityId(oldAlias.getRefId());
 
         InttraParticipantAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(),
+                                                                        BigDecimal.valueOf(ownerEntityId),
                                                                         BigDecimal.valueOf(entityId));
 
         if (existingAlias != null) {
