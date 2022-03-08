@@ -1,10 +1,12 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -40,13 +42,17 @@ public class InttraValidations {
         List<ValidationError> errors = new ArrayList<>();
         if (contract instanceof BookingRequestContract) {
             BookingRequestContract request = (BookingRequestContract) contract;
-            List<String> sanctionedCountries = getSanctionedCountries();
-            if (!sanctionedCountries.isEmpty()) {
-                List<String> countriesToEvaluate = getBookingCountries(request, context);
-                log.info("Booking locations being checked for sanctions :" + String.join(",", countriesToEvaluate));
-                if (sanctionedCountries.stream().anyMatch(countriesToEvaluate::contains)) {
-                    return Collections.singletonList(ValidationError.builder(messages,
-                            ERROR_UNAUTHORIZED_TRANSACTION).name(COMPANY_INTTRA).build());
+            List<OptionalValidation> rules =
+                    optionalValidationsService.getOptionalValidations(ValidationPlanFactory.INTTRA_COMPANY_ID);
+            if (null != rules && !rules.isEmpty()) {
+                Optional<OptionalValidation> rule =
+                        rules.stream().filter(ov -> DISABLE_BOOKING_FOR_LOCATIONS.equalsIgnoreCase(ov.getRuleName())).findFirst();
+                if (rule.isPresent() && null != rule.get().getConditions() && !rule.get().getConditions().isEmpty()) {
+                    if (isBookerOrRequesterLocationSanctioned(request, rule) || isPlaceOfReceiptSanctioned(context,
+                            rule) || isPlaceOfDeliverySanctioned(context, rule)) {
+                        return Collections.singletonList(ValidationError.builder(messages,
+                                ERROR_UNAUTHORIZED_TRANSACTION).name(COMPANY_INTTRA).build());
+                    }
                 }
             }
         }
@@ -54,7 +60,57 @@ public class InttraValidations {
         return errors;
     }
 
-    private List<String> getBookingCountries(BookingRequestContract request, ValidationContext context) {
+    private boolean isBookerOrRequesterLocationSanctioned(BookingRequestContract request,
+                                                          Optional<OptionalValidation> rule) {
+        List<String> sanctionedBookerSubmitterLocations = new ArrayList<>();
+        rule.get().getConditions().stream().filter(condition -> TargetType.BOOKERS_LOCATION ==
+                condition.getTargetType() || TargetType.SUBMITTER_LOCATION ==
+                condition.getTargetType()).forEach(condition -> {
+            if (null != condition.getValues()) {
+                sanctionedBookerSubmitterLocations.addAll(condition.getValues());
+            }
+        });
+
+        if (!sanctionedBookerSubmitterLocations.isEmpty()) {
+            List<String> bookerOrRequester = getBookerRequesterCountries(request);
+            return sanctionedBookerSubmitterLocations.stream().anyMatch(bookerOrRequester::contains);
+        }
+        return false;
+    }
+
+    private boolean isPlaceOfReceiptSanctioned(ValidationContext context, Optional<OptionalValidation> rule) {
+        List<String> sanctionedPlaceOfReceipts = new ArrayList<>();
+        rule.get().getConditions().stream().filter(condition -> TargetType.PLACE_OF_RECEIPT ==
+                condition.getTargetType()).forEach(condition -> {
+            if (null != condition.getValues()) {
+                sanctionedPlaceOfReceipts.addAll(condition.getValues());
+            }
+        });
+
+        if (!sanctionedPlaceOfReceipts.isEmpty()) {
+            String plor = getBookingPlaceOfReceipt(context);
+            return sanctionedPlaceOfReceipts.stream().anyMatch(plor::equalsIgnoreCase);
+        }
+        return false;
+    }
+
+    private boolean isPlaceOfDeliverySanctioned(ValidationContext context, Optional<OptionalValidation> rule) {
+        String bookingPlaceOfDelivery = getBookingPlaceOfDelivery(context);
+        List<String> sanctionedPlaceOfDeliveries = new ArrayList<>();
+        rule.get().getConditions().stream().filter(condition -> TargetType.PLACE_OF_DELIVERY ==
+                condition.getTargetType()).forEach(condition -> {
+            if (null != condition.getValues()) {
+                sanctionedPlaceOfDeliveries.addAll(condition.getValues());
+            }
+        });
+        if (!sanctionedPlaceOfDeliveries.isEmpty()) {
+            String plod = bookingPlaceOfDelivery;
+            return sanctionedPlaceOfDeliveries.stream().anyMatch(plod::equalsIgnoreCase);
+        }
+        return false;
+    }
+
+    private List<String> getBookerRequesterCountries(BookingRequestContract request) {
         List<TransactionParty> bookerOrRequester =
                 request.getTransactionParties().stream().filter(party -> party.calcPartyRole() == Booker || party.calcPartyRole() == Requestor).collect(Collectors.toList());
         List<String> countriesToEvaluate = new ArrayList<>();
@@ -67,32 +123,28 @@ public class InttraValidations {
                 }
             });
         }
-
-        context.getTransactionLocationAddInfoList().stream().filter(location ->
-                        location.getLocationType() == LocationType.PlaceOfDelivery
-                                || location.getLocationType() == LocationType.PlaceOfReceipt)
-                .forEach(location -> countriesToEvaluate.add(location.getCountryIdentifierValue()));
-
+        log.info("Requester or Booker Country Code to check for sanctions : " + countriesToEvaluate);
         return countriesToEvaluate;
     }
 
-    private List<String> getSanctionedCountries() {
-        List<String> sanctionedCountries = new ArrayList<>();
-        List<OptionalValidation> rules =
-                optionalValidationsService.getOptionalValidations(ValidationPlanFactory.INTTRA_COMPANY_ID);
-
-        if (!rules.isEmpty()) {
-            Optional<OptionalValidation> rule =
-                    rules.stream().filter(ov -> DISABLE_BOOKING_FOR_LOCATIONS.equalsIgnoreCase(ov.getRuleName())).findFirst();
-            if (rule.isPresent()) {
-                rule.get().getConditions().stream().forEach(condition -> {
-                    if (null != condition.getValues()) {
-                        condition.getValues().stream().forEach(sanctionedCountries::add);
-                    }
-                });
-            }
+    private String getBookingPlaceOfReceipt(ValidationContext context) {
+        String plorCode = "";
+        Optional<LocationAdditionalInfo> plor = context.getTransactionLocationAddInfoList().stream().filter(location ->
+                location.getLocationType() == LocationType.PlaceOfReceipt).findFirst();
+        if (plor.isPresent()) {
+            plorCode = plor.get().getCountryIdentifierValue();
         }
+        return plorCode;
+    }
 
-        return sanctionedCountries;
+    private String getBookingPlaceOfDelivery(ValidationContext context) {
+
+        String plodCode = "";
+        Optional<LocationAdditionalInfo> plod = context.getTransactionLocationAddInfoList().stream().filter(location ->
+                location.getLocationType() == LocationType.PlaceOfDelivery).findFirst();
+        if (plod.isPresent()) {
+            plodCode = plod.get().getCountryIdentifierValue();
+        }
+        return plodCode;
     }
 }

@@ -22,10 +22,14 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -119,6 +123,8 @@ public class ValidationService {
         } else {
             // Booker & Carrier Validation with Booker as Owner
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
+            enrichBookerCountry(bookerParty);
+
             partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
             /*
             Carrier resolution sequence
@@ -172,6 +178,21 @@ public class ValidationService {
 
         return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos)
                 , contract.getChannel(), packageTypeSet, containerTypeSet, networkParticipantService);
+    }
+
+    private void enrichBookerCountry(TransactionParty bookerParty) {
+        if (bookerParty != null && bookerParty.getAddress() != null && bookerParty.getAddress().getCountry() != null
+                && bookerParty.getAddress().getCountry().getCountryName() != null && bookerParty.getAddress().getCountry().getCountryCodeValue() == null) {
+            Optional<Country> bookerCountry =
+                    locationEnrichment.getCountryByName(bookerParty.getAddress().getCountry().getCountryName());
+            if (bookerCountry.isPresent() && null != bookerCountry.get().getIdentifiers()) {
+                Optional<CountryIdentifier> isoAlpha2Identifier =
+                        bookerCountry.get().getIdentifiers().stream().filter(countryIdentifier -> CountryIdentifierType.ISOAlpha2 == countryIdentifier.getType()).findFirst();
+                if (isoAlpha2Identifier.isPresent()) {
+                    bookerParty.getAddress().getCountry().setCountryCodeValue(isoAlpha2Identifier.get().getValue());
+                }
+            }
+        }
     }
 
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {

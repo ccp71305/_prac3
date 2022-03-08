@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.carrierrule.model.Condition;
 import com.inttra.mercury.booking.carrierrule.model.ModuleType;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
@@ -38,7 +39,7 @@ public class InttraValidationsTest {
     @Test
     public void testBookingRequesterWithSanctionedCountries() {
         BookingRequestContract contract = new BookingRequestContract();
-        Address address = populatePartyAddress(contract, PartyRole.Booker, "BY");
+        Address address = populatePartyAddress(contract, PartyRole.Booker, "RU");
 
         List<ValidationError> validationErrors = inttraValidations.isBookingFromOrToSanctionedCountry(contract,
                 validationContext);
@@ -74,7 +75,7 @@ public class InttraValidationsTest {
     @Test
     public void testBookingLocationsWithSanctionedCountries() {
         BookingRequestContract contract = new BookingRequestContract();
-        Address address = populatePartyAddress(contract, PartyRole.Booker,"US");
+        Address address = populatePartyAddress(contract, PartyRole.Booker, "US");
 
         Set<LocationAdditionalInfo> locations = new HashSet<>();
         LocationAdditionalInfo pod =
@@ -120,11 +121,22 @@ public class InttraValidationsTest {
 
     private void mockGetOptionalValidations() {
         List<Condition> conditions = new ArrayList<>();
+
         List<String> values = new ArrayList<>();
         values.add("RU");
         values.add("BY");
-        Condition condition = Condition.builder().values(values).build();
-        conditions.add(condition);
+        Condition plorCondtion = Condition.builder().values(values).targetType(TargetType.PLACE_OF_RECEIPT).build();
+        conditions.add(plorCondtion);
+
+
+        Condition plodCondition = Condition.builder().values(values).targetType(TargetType.PLACE_OF_DELIVERY).build();
+        conditions.add(plodCondition);
+
+        List<String> bookerValues = new ArrayList<>();
+        bookerValues.add("RU");
+        Condition bookerCondition = Condition.builder().values(bookerValues).targetType(TargetType.SUBMITTER_LOCATION).build();
+        conditions.add(bookerCondition);
+
         OptionalValidation optionalValidation =
                 OptionalValidation.builder().ruleName(InttraValidations.DISABLE_BOOKING_FOR_LOCATIONS)
                         .moduleType(ModuleType.Booking).conditions(conditions).validationType("error").build();
