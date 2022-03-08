@@ -41,14 +41,13 @@ public class InttraValidations {
     public List<ValidationError> isBookingFromOrToSanctionedCountry(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         if (contract instanceof BookingRequestContract) {
-            BookingRequestContract request = (BookingRequestContract) contract;
             List<OptionalValidation> rules =
                     optionalValidationsService.getOptionalValidations(ValidationPlanFactory.INTTRA_COMPANY_ID);
             if (null != rules && !rules.isEmpty()) {
                 Optional<OptionalValidation> rule =
                         rules.stream().filter(ov -> DISABLE_BOOKING_FOR_LOCATIONS.equalsIgnoreCase(ov.getRuleName())).findFirst();
                 if (rule.isPresent() && null != rule.get().getConditions() && !rule.get().getConditions().isEmpty()) {
-                    if (isBookerOrRequesterLocationSanctioned(request, rule) || isPlaceOfReceiptSanctioned(context,
+                    if (isBookerOrRequesterLocationSanctioned(context, rule) || isPlaceOfReceiptSanctioned(context,
                             rule) || isPlaceOfDeliverySanctioned(context, rule)) {
                         return Collections.singletonList(ValidationError.builder(messages,
                                 ERROR_UNAUTHORIZED_TRANSACTION).name(COMPANY_INTTRA).build());
@@ -60,7 +59,7 @@ public class InttraValidations {
         return errors;
     }
 
-    private boolean isBookerOrRequesterLocationSanctioned(BookingRequestContract request,
+    private boolean isBookerOrRequesterLocationSanctioned(ValidationContext context,
                                                           Optional<OptionalValidation> rule) {
         List<String> sanctionedBookerSubmitterLocations = new ArrayList<>();
         rule.get().getConditions().stream().filter(condition -> TargetType.BOOKERS_LOCATION ==
@@ -72,7 +71,7 @@ public class InttraValidations {
         });
 
         if (!sanctionedBookerSubmitterLocations.isEmpty()) {
-            List<String> bookerOrRequester = getBookerRequesterCountries(request);
+            List<String> bookerOrRequester = getBookerRequesterCountries(context);
             return sanctionedBookerSubmitterLocations.stream().anyMatch(bookerOrRequester::contains);
         }
         return false;
@@ -110,9 +109,9 @@ public class InttraValidations {
         return false;
     }
 
-    private List<String> getBookerRequesterCountries(BookingRequestContract request) {
+    private List<String> getBookerRequesterCountries(ValidationContext context) {
         List<TransactionParty> bookerOrRequester =
-                request.getTransactionParties().stream().filter(party -> party.calcPartyRole() == Booker || party.calcPartyRole() == Requestor).collect(Collectors.toList());
+                context.getResolvedParties().values().stream().filter(party -> party.calcPartyRole() == Booker || party.calcPartyRole() == Requestor).collect(Collectors.toList());
         List<String> countriesToEvaluate = new ArrayList<>();
 
         if (null != bookerOrRequester) {
