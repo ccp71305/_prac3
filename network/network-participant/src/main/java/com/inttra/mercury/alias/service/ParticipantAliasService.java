@@ -27,7 +27,7 @@ public class ParticipantAliasService {
         newAlias.setLastModifiedBy(actor.calcFullName());
         Optional<Alias> alias = participantAliasMercuryService.create(newAlias);
 
-        participantAliasInttraService.create(newAlias, actor.getCompanyId(), getLegacyUserId(actor));
+        participantAliasInttraService.create(newAlias, getLegacyUserId(actor));
         return alias;
 
     }

@@ -97,13 +97,20 @@ public class ParticipantAliasInttraServiceTest {
     public void isAliasExist() {
         Alias alias = new Alias(OwnerEntityType.PARTICIPANT, 119, 119, "AliasTest500", false, true, true);
         int ownerEntityId = 1000;
+        BigDecimal entityId = BigDecimal.valueOf(1000);
         BigDecimal userId = BigDecimal.valueOf(1000);
+
+        NetworkParticipant np = new NetworkParticipant();
+        np.setInttraCompanyId(1000);
+        when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
+
         when(aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId),
                                            BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()),
+                                           entityId,
                                            alias.getAlias())).thenReturn(true);
 
         try {
-            participantAliasInttraService.create(alias, ownerEntityId, userId);
+            participantAliasInttraService.create(alias, userId);
         } catch (Exception e) {
             Assert.assertTrue(e instanceof WebApplicationException);
             Assert.assertEquals(ParticipantAliasInttraService.ALIAS_EXISTS_MSG, e.getMessage());
@@ -111,17 +118,14 @@ public class ParticipantAliasInttraServiceTest {
 
         when(aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId),
                                            BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()),
+                                           entityId,
                                            alias.getAlias())).thenReturn(false);
-
-        NetworkParticipant np = new NetworkParticipant();
-        np.setInttraCompanyId(1000);
-        when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
 
         when(aliasRepository.getUIAliasEntity(AliasType.CompanyUIAlias.getCode(), inttraAliasEntity.getOwnerEntityId(),
                                               inttraAliasEntity.getOwnerEntityTypeId(),
                                               inttraAliasEntity.getEntityId())).thenReturn(inttraAliasEntity);
 
-        participantAliasInttraService.create(alias, ownerEntityId, userId);
+        participantAliasInttraService.create(alias, userId);
 
 
         verify(aliasRepository, times(1)).getUIAliasEntity(AliasType.CompanyUIAlias.getCode(),
@@ -353,7 +357,9 @@ public class ParticipantAliasInttraServiceTest {
         when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
         Integer entityId = participantAliasInttraService.getEntityId(119);
 
-        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(null);
+        int ownerEntityId = 1000;
+
+        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(null);
 
         try {
             participantAliasInttraService.update(oldAlias, changedAlias, userId);
@@ -362,7 +368,7 @@ public class ParticipantAliasInttraServiceTest {
             Assert.assertEquals(ParticipantAliasInttraService.ALIAS_NOT_FOUND, e.getMessage());
         }
 
-        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
+        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
         when(aliasRepository.updateAlias(existingAlias)).thenReturn(Optional.ofNullable(changedInttraAlias));
 
         Optional<InttraParticipantAlias> updatedAlias = participantAliasInttraService.update(oldAlias, changedAlias,
@@ -406,7 +412,8 @@ public class ParticipantAliasInttraServiceTest {
         when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
         Integer entityId = participantAliasInttraService.getEntityId(119);
 
-        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(null);
+        int ownerEntityId = 1000;
+        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(null);
 
         try {
             participantAliasInttraService.delete(oldAlias, userId);
@@ -415,7 +422,7 @@ public class ParticipantAliasInttraServiceTest {
             Assert.assertEquals(ParticipantAliasInttraService.ALIAS_NOT_FOUND, e.getMessage());
         }
 
-        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
+        when(aliasRepository.getAlias(oldAlias.getAlias(),BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
         when(aliasRepository.getAliasEntityById(existingAlias.getAliasEntityId())).thenReturn(existingAliasEntity);
         when(aliasRepository.updateAlias(existingAlias)).thenReturn(Optional.ofNullable(changedInttraAlias));
 
