@@ -98,13 +98,18 @@ public class LocationAliasInttraServiceTest {
                                                 true,
                                                 "AliasTest51 description");
         int ownerEntityId = 1000;
+        BigDecimal entityId = BigDecimal.valueOf(149861);
         BigDecimal userId = BigDecimal.valueOf(1000);
+        when(aliasRepository.getInttraCompanyId(119)).thenReturn(Long.valueOf(1000));
+        when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("INAMD").build()));
+        when(aliasRepository.getEntityId("INAMD")).thenReturn(149861);
         when(aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId),
                                            BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
+                                           entityId,
                                            alias.getAlias())).thenReturn(true);
 
         try {
-            locationAliasInttraService.create(alias, ownerEntityId, userId);
+            locationAliasInttraService.create(alias, userId);
         } catch (Exception e) {
             Assert.assertTrue(e instanceof WebApplicationException);
             Assert.assertEquals(LocationAliasInttraService.ALIAS_EXISTS_MSG, e.getMessage());
@@ -112,6 +117,7 @@ public class LocationAliasInttraServiceTest {
 
         when(aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId),
                                            BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
+                                           entityId,
                                            alias.getAlias())).thenReturn(false);
 
         when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("INAMD").build()));
@@ -122,7 +128,7 @@ public class LocationAliasInttraServiceTest {
                                               inttraAliasEntity.getOwnerEntityTypeId(),
                                               inttraAliasEntity.getEntityId())).thenReturn(inttraAliasEntity);
 
-        locationAliasInttraService.create(alias, ownerEntityId, userId);
+        locationAliasInttraService.create(alias, userId);
 
 
         verify(aliasRepository, times(1)).getUIAliasEntity(LocationAliasType.GeographyUIAlias.getCode(),
@@ -354,11 +360,14 @@ public class LocationAliasInttraServiceTest {
                 .build();
         BigDecimal userId = BigDecimal.valueOf(1000);
 
+        int ownerEntityId = 1000;
+        when(aliasRepository.getInttraCompanyId(119)).thenReturn(Long.valueOf(1000));
+
         when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("INAMD").build()));
         when(aliasRepository.getEntityId("INAMD")).thenReturn(149861);
         Integer entityId = locationAliasInttraService.getEntityId(265035);
 
-        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(null);
+        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(null);
 
         try {
             locationAliasInttraService.update(oldAlias, changedAlias, userId);
@@ -367,7 +376,7 @@ public class LocationAliasInttraServiceTest {
             Assert.assertEquals(LocationAliasInttraService.ALIAS_NOT_FOUND, e.getMessage());
         }
 
-        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
+        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
         when(aliasRepository.updateAlias(existingAlias)).thenReturn(Optional.ofNullable(changedInttraAlias));
 
         Optional<InttraLocationAlias> updatedAlias = locationAliasInttraService.update(oldAlias, changedAlias,
@@ -407,11 +416,14 @@ public class LocationAliasInttraServiceTest {
                 .build();
         BigDecimal userId = BigDecimal.valueOf(1000);
 
+        int ownerEntityId = 1000;
+        when(aliasRepository.getInttraCompanyId(119)).thenReturn(Long.valueOf(1000));
+
         when(geographyRepository.getById(265035)).thenReturn(Optional.of(Geography.builder().unLocode("INAMD").build()));
         when(aliasRepository.getEntityId("INAMD")).thenReturn(149861);
         Integer entityId = locationAliasInttraService.getEntityId(265035);
 
-        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(null);
+        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(null);
 
         try {
             locationAliasInttraService.delete(oldAlias, userId);
@@ -420,7 +432,7 @@ public class LocationAliasInttraServiceTest {
             Assert.assertEquals(LocationAliasInttraService.ALIAS_NOT_FOUND, e.getMessage());
         }
 
-        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
+        when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
         when(aliasRepository.getAliasEntityById(existingAlias.getAliasEntityId())).thenReturn(existingAliasEntity);
         when(aliasRepository.updateAlias(existingAlias)).thenReturn(Optional.ofNullable(changedInttraAlias));
 

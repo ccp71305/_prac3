@@ -28,7 +28,7 @@ public class LocationAliasService {
         newAlias.setLastModifiedBy(actor.calcFullName());
         Optional<LocationAlias> alias = locationAliasMercuryService.create(newAlias);
 
-        locationAliasInttraService.create(newAlias, actor.getCompanyId(), getLegacyUserId(actor));
+        locationAliasInttraService.create(newAlias, getLegacyUserId(actor));
         return alias;
     }
 
@@ -49,12 +49,8 @@ public class LocationAliasService {
 
     @Transactional
     public void delete(LocationAlias locationAlias, InttraPrincipal inttraPrincipal) {
-        log.info("LocationAliasService delete() :: delete alias from network db start");
         locationAliasMercuryService.delete(locationAlias.getId());
-        log.info("LocationAliasService delete() :: delete alias from network db end");
-        log.info("LocationAliasService delete() :: delete alias from legacy db start");
         locationAliasInttraService.delete(locationAlias, getLegacyUserId(inttraPrincipal));
-        log.info("LocationAliasService delete() :: delete alias from legacy db end");
     }
 
 

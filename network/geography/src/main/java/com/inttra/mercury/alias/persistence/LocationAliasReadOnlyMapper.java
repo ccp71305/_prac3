@@ -80,4 +80,6 @@ public interface LocationAliasReadOnlyMapper {
     List<LocationAlias> findIfAliasExists(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId,
                                     @Param("refId") int refId, @Param("alias") String alias);
 
+    @Select({"SELECT inttraCompanyId FROM NetworkParticipant where Id = #{id}"})
+    Long getInttraCompanyId(@Param("id") int id);
 }
