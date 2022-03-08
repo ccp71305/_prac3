@@ -99,7 +99,6 @@ public class OutboundServiceImpl implements OutboundService {
     private final BookingConfig bookingConfig;
     private final EmailSenderConfig emailSenderConfig;
     private final PartyNameAddressFormatter partyNameAddressFormatter;
-    private final static Integer PARTNER_INTEGRATOR_COMPANY_ID = -100;
 
 
     @Inject
@@ -154,9 +153,7 @@ public class OutboundServiceImpl implements OutboundService {
         executorService.submit(() -> {
             try {
                 log.debug("Outbound executor: {}", executorService);
-                BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
-                process(booking, metaData, errors);
-                processPartnerIntegrationSubscriptions(booking, detail);
+                process(booking, metaData, errors);                
             } catch (Exception ex) {
                 log.error(ex.getMessage(), ex);
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
@@ -335,19 +332,6 @@ public class OutboundServiceImpl implements OutboundService {
             log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
         }
         eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
-    }
-
-    // Partner Integration Subscription processing
-    private boolean processPartnerIntegrationSubscriptions(Booking booking, BookingDetail detail){
-        MetaData metadata = eventLogger.logStartRootWorkflowEvent(true);
-        Event event = eventLogger.logStartRunEvent(metadata, "-outbound-partnerintegration");
-        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(PARTNER_INTEGRATOR_COMPANY_ID);
-       
-        Map<String, String> tokenAccumalator = calcTokens(booking, detail.getSequenceNumber());
-        tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
-        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
-        eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
-        return true;        
     }
     
     /*

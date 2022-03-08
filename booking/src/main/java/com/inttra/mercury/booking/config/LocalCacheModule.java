@@ -54,9 +54,9 @@ public class LocalCacheModule extends AbstractModule {
     public static final String SUBSCRIPTION_CACHE = "SUBSCRIPTION_CACHE";
     public static final String EDIID_SUBSCRIPTION_CACHE = "EDIID_SUBSCRIPTION_CACHE";
     public static final String OV_CACHE = "OV_CACHE";
-    public static final String USER_CACHE = "USER_CACHE";
-    private final int EXPIRE_DURATION = 5;
+    public static final String USER_CACHE = "USER_CACHE";    
     private final int EXPIRE_DURATION_30 = 30;
+    private final int EXPIRE_DURATION_DAY = 1440;
 
     private Environment environment;
 
@@ -84,7 +84,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<GeographyCacheKey, Geography> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
-                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                 .recordStats()
                 .build(geographyCacheLoader),
             GEOGRAPHY_CACHE
@@ -116,7 +116,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<CountryCacheKey, Country> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
-                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .expireAfterWrite(EXPIRE_DURATION_DAY, TimeUnit.MINUTES)
                 .recordStats()
                 .build(countryCacheLoader),
             COUNTRY_CACHE
@@ -141,7 +141,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<String, NetworkParticipant> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
-                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             PARTICIPANT_CACHE);
@@ -165,7 +165,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<PackageTypeCacheKey, PackageType> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
-                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             PACKAGE_TYPE_CACHE);
@@ -189,7 +189,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<String, ContainerType> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
-                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             CONTAINER_TYPE_CACHE);
@@ -214,7 +214,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
-                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             CONTAINER_TYPE_BY_CATEGORY_CACHE);
@@ -241,7 +241,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<ParticipantAliasCacheKey, Alias> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
-                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             ALIAS_CACHE);
@@ -269,7 +269,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<ParticipantAliasCacheKey, List<Alias>> cache = new ServiceCache<>(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                         .recordStats()
                         .build(cacheLoader),
                 MULTIPLE_ALIAS_CACHE);
@@ -294,7 +294,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<String, List<ParticipantHierarchy>> cache = new ServiceCache<>(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                         .recordStats()
                         .build(cacheLoader),
                 PARTICIPANT_CHILDREN_CACHE);
@@ -318,7 +318,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<PartnerCustomLocationCacheKey, Geography> cache = new ServiceCache<>(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                         .recordStats()
                         .build(geographyCacheLoader),
                 PARTNER_CUSTOM_LOCATION_CACHE
