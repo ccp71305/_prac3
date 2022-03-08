@@ -17,9 +17,9 @@ import java.util.Optional;
 @Slf4j
 public class LocationAliasInttraService {
 
-    public static final String ALIAS_EXISTS_MSG = "Location Alias already exists for the given location id, owner id and the alias name in legacy system";
-    public static final String ALIAS_NOT_FOUND = "Location Alias not found for the given id in legacy system";
-    public static final String ENTITY_ID_NOT_EXIST = "Entity id not available for given alias in cloud system";
+    public static final String ALIAS_EXISTS_MSG = "Location Alias already exists for the given company id, owner id and the alias name";
+    public static final String ALIAS_NOT_FOUND = "Location Alias not found for the given id";
+    public static final String ENTITY_ID_NOT_EXIST = "Entity id not available for given alias";
     public static final String LEGACY_ENTITY_ID_NOT_EXIST = "Entity id not available for given alias in legacy system, " +
                                                             "Please create location in legacy system and try again.";
 
@@ -33,11 +33,14 @@ public class LocationAliasInttraService {
     }
 
     @Transactional
-    public Optional<InttraLocationAlias> create(LocationAlias alias, Integer ownerEntityId, BigDecimal userId) {
+    public Optional<InttraLocationAlias> create(LocationAlias alias, BigDecimal userId) {
+
+        Long ownerEntityId = getOwnerId(alias.getOwnerId());
+        Integer entityId = getEntityId(alias.getRefId());
 
         boolean isExist = aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId),
-                                                        BigDecimal.valueOf(
-                                                                InttraLocationOwnerEntityType.Organization.getCode()),
+                                                        BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
+                                                        BigDecimal.valueOf(entityId),
                                                         alias.getAlias());
         Optional<InttraLocationAlias> savedAlias;
 
@@ -45,7 +48,6 @@ public class LocationAliasInttraService {
             log.error(ALIAS_EXISTS_MSG);
             throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
         } else {
-            Integer entityId = getEntityId(alias.getRefId());
             InttraLocationAlias inttraAlias = InttraLocationAlias.builder()
                     .alias(alias.getAlias())
                     .deleted(BigDecimal.valueOf(0))
@@ -69,6 +71,16 @@ public class LocationAliasInttraService {
         }
 
         return savedAlias;
+    }
+
+
+    public Long getOwnerId(int id) {
+        Long ownerId = aliasRepository.getInttraCompanyId(id);
+        if (ownerId != null) {
+            return ownerId;
+        }
+        log.error(ENTITY_ID_NOT_EXIST);
+        throw new WebApplicationException(ENTITY_ID_NOT_EXIST, Response.Status.BAD_REQUEST);
     }
 
 
@@ -248,9 +260,10 @@ public class LocationAliasInttraService {
     @Transactional
     public Optional<InttraLocationAlias> update(LocationAlias oldAlias, LocationAlias changedAlias, BigDecimal userId) {
 
+        Long ownerEntityId = getOwnerId(oldAlias.getOwnerId());
         Integer entityId = getEntityId(oldAlias.getRefId());
 
-        InttraLocationAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(), new BigDecimal(entityId));
+        InttraLocationAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId));
 
         if (existingAlias != null) {
             existingAlias.setAlias(changedAlias.getAlias());
@@ -264,22 +277,19 @@ public class LocationAliasInttraService {
 
     @Transactional
     public void delete(LocationAlias oldAlias, BigDecimal userId) {
-        log.info("LocationAliasInttraService delete() :: getEntityId() start");
+
+        Long ownerEntityId = getOwnerId(oldAlias.getOwnerId());
         Integer entityId = getEntityId(oldAlias.getRefId());
 
-        log.info("LocationAliasInttraService delete() :: aliasRepository.getAlias() start");
-        InttraLocationAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(), new BigDecimal(entityId));
+        InttraLocationAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId));
 
         if (existingAlias != null) {
-            log.info("LocationAliasInttraService delete() :: aliasRepository.getAliasEntityById() start");
             InttraLocationAliasEntity aliasEntity = aliasRepository.getAliasEntityById(
                     existingAlias.getAliasEntityId());
             aliasEntity.setPreferredAliasId(null);
 
-            log.info("LocationAliasInttraService delete() :: aliasRepository.updateAliasEntity() start");
             aliasRepository.updateAliasEntity(aliasEntity);
 
-            log.info("LocationAliasInttraService delete() :: aliasRepository.updateAlias() start");
             existingAlias.setDeleted(new BigDecimal(1));
             existingAlias.setModifiedByUserId(userId);
             aliasRepository.updateAlias(existingAlias);

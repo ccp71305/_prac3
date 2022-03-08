@@ -13,14 +13,16 @@ import java.util.Optional;
 public class LocationAliasInttraRepository {
 
     private final LocationAliasInttraMapper mapper;
+    private final LocationAliasReadOnlyMapper readOnlyMapper;
 
     @Inject
-    public LocationAliasInttraRepository(LocationAliasInttraMapper mapper) {
+    public LocationAliasInttraRepository(LocationAliasInttraMapper mapper, LocationAliasReadOnlyMapper readOnlyMapper) {
         this.mapper = mapper;
+        this.readOnlyMapper = readOnlyMapper;
     }
 
-    public boolean isAliasExists(BigDecimal ownerEntityId, BigDecimal ownerEntityTypeId, String alias) {
-        return (mapper.findIfAliasExists(ownerEntityId, ownerEntityTypeId, alias)) > 0;
+    public boolean isAliasExists(BigDecimal ownerEntityId, BigDecimal ownerEntityTypeId, BigDecimal entityId, String alias) {
+        return (mapper.findIfAliasExists(ownerEntityId, ownerEntityTypeId, entityId, alias)) > 0;
     }
 
     public Optional<InttraLocationAlias> createAlias(InttraLocationAlias alias) {
@@ -74,11 +76,15 @@ public class LocationAliasInttraRepository {
         return mapper.getAliasEntityByEntityInfo(aliasTypeid, ownerEntityId, ownerEntityTypeId, entityId);
     }
 
-    public InttraLocationAlias getAlias(String alias, BigDecimal entityId) {
-        return mapper.getAlias(alias, entityId);
+    public InttraLocationAlias getAlias(String alias, BigDecimal ownerEntityId, BigDecimal entityId) {
+        return mapper.getAlias(alias, ownerEntityId, entityId);
     }
 
     public Integer getEntityId(String cityUNCode) {
         return mapper.getEntityId(cityUNCode);
+    }
+
+    public Long getInttraCompanyId(int id) {
+        return readOnlyMapper.getInttraCompanyId(id);
     }
 }

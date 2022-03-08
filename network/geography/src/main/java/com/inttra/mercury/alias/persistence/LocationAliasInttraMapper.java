@@ -42,9 +42,11 @@ public interface LocationAliasInttraMapper {
             " AE.ALIAS_TYPE_ID IN (2,4) AND " +
             " AE.OWNER_ENTITY_ID = #{ownerEntityId, jdbcType=NUMERIC} AND " +
             " AE.OWNER_ENTITY_TYPE_ID = #{ownerEntityTypeId, jdbcType=NUMERIC} AND " +
+            " AE.ENTITY_ID = #{entityId, jdbcType=NUMERIC} AND " +
             " A.DELETED = 0 AND " +
             " A.ALIAS = #{alias, jdbcType=VARCHAR}"})
-    int findIfAliasExists(@Param("ownerEntityId") BigDecimal ownerEntityId, @Param("ownerEntityTypeId") BigDecimal ownerEntityTypeId, @Param("alias") String alias);
+    int findIfAliasExists(@Param("ownerEntityId") BigDecimal ownerEntityId, @Param("ownerEntityTypeId") BigDecimal ownerEntityTypeId,
+                          @Param("entityId") BigDecimal entityId, @Param("alias") String alias);
 
     @Results(id = "InttraAliasResult", value = {
             @Result(column = "aliasId", property = "aliasId"),
@@ -61,10 +63,11 @@ public interface LocationAliasInttraMapper {
             " WHERE " +
             " A.ALIAS_ENTITY_ID = AE.ALIAS_ENTITY_ID AND " +
             " AE.ALIAS_TYPE_ID IN (2,4) AND " +
+            " AE.OWNER_ENTITY_ID = #{ownerEntityId, jdbcType=NUMERIC} AND " +
             " AE.ENTITY_ID = #{entityId, jdbcType=NUMERIC} AND " +
             " A.ALIAS = #{alias, jdbcType=VARCHAR} AND " +
             " A.DELETED = 0 "})
-    InttraLocationAlias getAlias(@Param("alias") String alias, @Param("entityId") BigDecimal entityId);
+    InttraLocationAlias getAlias(@Param("alias") String alias, @Param("ownerEntityId") BigDecimal ownerEntityId, @Param("entityId") BigDecimal entityId);
 
 
     @Update({"UPDATE " + ALIAS_TABLE_NAME + " SET ALIAS = #{alias, jdbcType=VARCHAR}, ALIAS_ENTITY_ID = #{aliasEntityId, jdbcType=NUMERIC}, DELETED = #{deleted, jdbcType=NUMERIC}, " +
