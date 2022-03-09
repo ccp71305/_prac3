@@ -1,0 +1,119 @@
+server:
+  type: default
+  rootPath: /ssreports
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+
+
+securityResources:
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 15s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: ${awsps:/inttra2/prod/mercuryservices/ssr/authclientid}
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/ssr/authclientsecret}
+  - name: network-participants
+    uri: https://api.inttra.com/network/reference/participants
+  - name: company
+    uri: https://api.inttra.com/network/company
+
+
+# Database settings.
+inttraDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: oracle.jdbc.driver.OracleDriver
+  # the username
+  user: ${awsps:/inttra2/prod/mercuryservices/ssr/inttradb/user}
+  # the password
+  password: ${awsps:/inttra2/prod/mercuryservices/ssr/inttradb/password}
+  # the JDBC URL;
+  url: jdbc:oracle:thin:@172.17.2.20:1521/prod.nj.inttra.com
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
+# Database settings.
+iwhDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: oracle.jdbc.driver.OracleDriver
+  # the username
+  user: ${awsps:/inttra2/prod/mercuryservices/ssr/inttraiwhdb/user}
+  # the password
+  password: ${awsps:/inttra2/prod/mercuryservices/ssr/inttraiwhdb/password}
+  # the JDBC URL;
+  url: jdbc:oracle:thin:@172.17.2.22:1521/prodrpt.nj.inttra.com
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
+
+# Database settings.
+redshiftDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  # the username
+  user: ${awsps:/inttra2/prod/mercuryservices/ssr/inttrarsdb/user}
+  # the password
+  password: ${awsps:/inttra2/prod/mercuryservices/ssr/inttrars/password}
+  # the JDBC URL;
+  url: jdbc:redshift://starsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1
+
+# Processor Thread Configuration
+processorConfiguration:
+  # polling interval for new requests in Seconds.
+  reportRequestPollingIntervalInSeconds: 30
+  # processing Queue size.
+  processingQueueSize: 15
+  # Minimum number of threads
+  numberOfThreadsMin: 10
+  # Maximum number of threads
+  numberOfThreadsMax: 15
+  # Number of revision per batch while fetching the data
+  numberOfRecordsPerBatch: 25
