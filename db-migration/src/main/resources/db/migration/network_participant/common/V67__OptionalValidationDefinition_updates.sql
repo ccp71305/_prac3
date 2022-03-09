@@ -36,3 +36,9 @@ UPDATE Network.Optionalvalidationdefinitions SET Description = 'Validate Contain
 UPDATE Network.Optionalvalidationdefinitions SET Description = 'Do not accept generic Cargo Description.' where OriginalValue = 'notAcceptGenericCargoDescription' and module = 'ShippingInstruction';
 UPDATE Network.Optionalvalidationdefinitions SET Description = 'Incomplete document in the B/L Print Instructions.' where OriginalValue = 'incompleteDocument' and module = 'ShippingInstruction';
 
+INSERT INTO
+    Network.OptionalValidationDefinitions (module, originalValue, displayValue, description, lastModifiedBy, lastModifiedDt, active)
+VALUES
+('Booking', 'disableBookingForLocations', 'Disable Booking for locations', 'Disable Booking for locations', 'Admin', CURRENT_TIMESTAMP, 1),
+('Booking', 'enableRealTimeVesselSpaceVisibility', 'Enable real time vessel space availability', 'Enable real time vessel space availability.', 'Admin', CURRENT_TIMESTAMP, 1),
+('ShippingOrder', 'disableSOForLocations', 'Disable Shipping Order for locations', 'Disable Shipping Order for locations', 'Admin', CURRENT_TIMESTAMP, 1);
