@@ -76,6 +76,10 @@ public class LocationEnrichment {
         return Collections.emptyList();
     }
 
+    public Optional<Country> getCountryByName(String standardName) {
+        return geographyService.getCountryByName(standardName);
+    }
+
     private List<Location> getChargedLocations(Contract contract) {
         return contract.getTransactionParties().stream()
                 .map(TransactionParty::getCharges)
