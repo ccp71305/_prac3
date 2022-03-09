@@ -71,8 +71,15 @@ public class InttraValidations {
         });
 
         if (!sanctionedBookerSubmitterLocations.isEmpty()) {
-            List<String> bookerOrRequester = getBookerRequesterCountries(context);
-            return sanctionedBookerSubmitterLocations.stream().anyMatch(bookerOrRequester::contains);
+            List<String> bookerRequesterCountries = getBookerRequesterCountries(context);
+            if (sanctionedBookerSubmitterLocations.stream().anyMatch(bookerRequesterCountries::contains)) {
+                log.info("Booking Rejected Carrier Id:{} Carrier Name:{} Channel:{} Booker Id:{} Booker Name:{} Booker Country:{}",
+                        context.getCarrier().getPartyId(), context.getCarrier().getPartyName(), context.getChannel(),
+                        context.getBooker().getPartyId(),
+                        context.getBooker().getPartyName(),
+                        bookerRequesterCountries);
+                return true;
+            }
         }
         return false;
     }
@@ -88,7 +95,12 @@ public class InttraValidations {
 
         if (!sanctionedPlaceOfReceipts.isEmpty()) {
             String plor = getBookingPlaceOfReceipt(context);
-            return sanctionedPlaceOfReceipts.stream().anyMatch(plor::equalsIgnoreCase);
+            if (sanctionedPlaceOfReceipts.stream().anyMatch(plor::equalsIgnoreCase)) {
+                log.info("Booking Rejected Carrier Id:{} Carrier Name:{} Channel:{} Booker Id:{} Booker Name:{} " +
+                                "PLOR:{} Container Count:{}",
+                        context.getCarrier().getPartyId(), context.getCarrier().getPartyName(), context.getChannel(), context.getBooker().getPartyId(), context.getBooker().getPartyName(), plor);
+                return true;
+            }
         }
         return false;
     }
@@ -104,7 +116,12 @@ public class InttraValidations {
         });
         if (!sanctionedPlaceOfDeliveries.isEmpty()) {
             String plod = bookingPlaceOfDelivery;
-            return sanctionedPlaceOfDeliveries.stream().anyMatch(plod::equalsIgnoreCase);
+            if (sanctionedPlaceOfDeliveries.stream().anyMatch(plod::equalsIgnoreCase)) {
+                log.info("Booking Rejected Carrier Id:{} Carrier Name:{} Channel:{} Booker Id:{} Booker Name:{} PLOD:{}",
+                        context.getCarrier().getPartyId(), context.getCarrier().getPartyName(), context.getChannel(),
+                        context.getBooker().getPartyId(), context.getBooker().getPartyName(), plod);
+                return true;
+            }
         }
         return false;
     }
@@ -122,7 +139,6 @@ public class InttraValidations {
                 }
             });
         }
-        log.info("Requester or Booker Country Code to check for sanctions : " + countriesToEvaluate);
         return countriesToEvaluate;
     }
 

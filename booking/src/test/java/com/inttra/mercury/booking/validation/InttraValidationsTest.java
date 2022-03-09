@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -148,5 +149,10 @@ public class InttraValidationsTest {
         List<OptionalValidation> optionalValidations = new ArrayList<>();
         optionalValidations.add(optionalValidation);
         Mockito.when(optionalValidationsService.getOptionalValidations("1000")).thenReturn(optionalValidations);
+
+        Party dummyParty = TransactionParty.builder().build();
+        Mockito.when(validationContext.getBooker()).thenReturn(dummyParty);
+        Mockito.when(validationContext.getCarrier()).thenReturn(dummyParty);
+
     }
 }
