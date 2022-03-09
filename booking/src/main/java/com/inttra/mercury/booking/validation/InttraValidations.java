@@ -130,7 +130,7 @@ public class InttraValidations {
         String plorCode = "";
         Optional<LocationAdditionalInfo> plor = context.getTransactionLocationAddInfoList().stream().filter(location ->
                 location.getLocationType() == LocationType.PlaceOfReceipt).findFirst();
-        if (plor.isPresent()) {
+        if (plor.isPresent() && plor.get().getCountryIdentifierValue() != null) {
             plorCode = plor.get().getCountryIdentifierValue();
         }
         return plorCode;
@@ -141,7 +141,7 @@ public class InttraValidations {
         String plodCode = "";
         Optional<LocationAdditionalInfo> plod = context.getTransactionLocationAddInfoList().stream().filter(location ->
                 location.getLocationType() == LocationType.PlaceOfDelivery).findFirst();
-        if (plod.isPresent()) {
+        if (plod.isPresent() && plod.get().getCountryIdentifierValue() != null) {
             plodCode = plod.get().getCountryIdentifierValue();
         }
         return plodCode;
