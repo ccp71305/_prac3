@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.common.model.versions.v1;
+package com.inttra.mercury.visibility.common.model.versions.v1.containerEvent;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;

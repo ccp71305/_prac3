@@ -33,6 +33,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorC
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselCoordinates;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
@@ -115,6 +116,9 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
 
     @ApiModelProperty("Number of voyage asscociated with equipment's movement.")
     private String voyageNumber;
+
+    @ApiModelProperty("Last known vessel location.")
+    private VesselCoordinates lastKnownCoordinates;
 
     @ApiModelProperty("Transportation details.")
     private List<TransportationDetail> transportationDetails = new ArrayList<>();
@@ -344,6 +348,9 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 if (vesselDetails != null) {
                     vesselName = vesselDetails.getVesselName();
                     vesselIMONumber = vesselDetails.getImoNumber();
+                    if (vesselDetails.getLastKnownCoordinates() != null) {
+                        lastKnownCoordinates = vesselDetails.getLastKnownCoordinates();
+                    }
                 }
             }
         }
