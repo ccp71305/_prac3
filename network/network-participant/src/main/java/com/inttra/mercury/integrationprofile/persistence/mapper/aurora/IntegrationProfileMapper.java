@@ -87,4 +87,8 @@ public interface IntegrationProfileMapper {
           "WHERE integrationProfileId = #{id}")
     int deleteIntegrationProfileAttribute(int integrationProfileId);
 
+    @SelectProvider(type = IntegrationProfileSQLBuilder.class, method = "buildIntegrationProfileSearchQueryByNameOrEdiId")
+    @ResultMap("IntegrationProfileResult")
+    List<IntegrationProfile> search(String nameOrEdiId);
+
 }
