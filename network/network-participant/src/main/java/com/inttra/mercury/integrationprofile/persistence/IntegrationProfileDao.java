@@ -20,6 +20,7 @@ import java.util.List;
  */
 @Log
 public class IntegrationProfileDao {
+    public static final String WILDCARD = "%";
 
     @Inject
     private IntegrationProfileMapper mapper;
@@ -39,7 +40,7 @@ public class IntegrationProfileDao {
     public List<IntegrationProfile> searchByNameOrEdiId(String nameOrEdiId) {
         return (Strings.isNullOrEmpty(nameOrEdiId) || nameOrEdiId.trim().length() < 3)
             ? Collections.emptyList()
-            : mapper.search(nameOrEdiId);
+            : mapper.search(WILDCARD + nameOrEdiId + WILDCARD);
     }
 
     @Transactional
