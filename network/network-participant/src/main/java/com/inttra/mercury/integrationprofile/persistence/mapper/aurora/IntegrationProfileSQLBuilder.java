@@ -44,4 +44,17 @@ public class IntegrationProfileSQLBuilder {
         }}.toString();
     }
 
+    public String buildIntegrationProfileSearchQueryByNameOrEdiId(String nameOrEdiId) {
+        return new SQL(){{
+            SELECT ("Id, networkParticipantId, name, integrationProtocolCode, status, " +
+                    "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("IntegrationProfile ip");
+
+            WHERE("ip.name like #{nameOrEdiId} " +
+                    " OR exists (" +
+                    " select 1 from IntegrationProfileAttribute ipa " +
+                    " where ipa.integrationProfileAttrTypeCode = 'ediId' " +
+                    " and ipa.value like #{nameOrEdiId} " +
+                    " and ipa.integrationProfileId = ip.id)");
+        }}.toString();
+    }
 }
