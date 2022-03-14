@@ -45,17 +45,17 @@ public class IntegrationProfileSQLBuilder {
     }
 
     public String buildIntegrationProfileSearchQueryByNameOrEdiId(String nameOrEdiId) {
-        String wildcardSearch = "*" +  nameOrEdiId + "*";
+        String wildcardSearch = "%" +  nameOrEdiId + "%";
         return new SQL(){{
             SELECT ("Id, networkParticipantId, name, integrationProtocolCode, status, " +
                     "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("IntegrationProfile ip");
 
-            WHERE("ip.name like '" + wildcardSearch + "'");
-            WHERE("exists (" +
-                            " select 1 from IntegrationProfileAttribute ipa " +
-                            " where ipa.integrationProfileAttrTypeCode = 'ediId' " +
-                            " and ipa.value = '" + wildcardSearch + "' " +
-                            " and ipa.integrationProfileId = ip.id)");
+            WHERE("ip.name like '" + wildcardSearch + "' " +
+                    " OR exists (" +
+                    " select 1 from IntegrationProfileAttribute ipa " +
+                    " where ipa.integrationProfileAttrTypeCode = 'ediId' " +
+                    " and ipa.value = '" + wildcardSearch + "' " +
+                    " and ipa.integrationProfileId = ip.id)");
         }}.toString();
     }
 }
