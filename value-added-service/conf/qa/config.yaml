@@ -27,7 +27,7 @@ logging:
       level: ERROR
     "com.inttra.mercury":
       level: INFO
-    "com.inttra.mercury.vas":
+    "com.inttra.mercury.vas.client.ExternalClient":
       level: DEBUG
   appenders:
     - type: console
@@ -92,7 +92,7 @@ externalVasServices:
     headers:
     scacs:
   - name: hapaglloydVas
-    uri: https://api-test.hlag.com/test-qa/v1/valueaddedservices
+    uri: https://api.hlag.com/v1/valueaddedservices
     method: POST
     headers:
       Authorization: Bearer
@@ -102,7 +102,7 @@ externalVasServices:
     scacs:
       - HLCU
   - name: hapaglloydAuth
-    uri: https://api-test.hlag.com/test-qa/v1/basis/authentication/authenticate
+    uri: https://api.hlag.com/v1/basis/authentication/authenticate
     method: POST
     headers:
       x-ibm-client-id: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientid}
@@ -110,7 +110,7 @@ externalVasServices:
     userId: ${awsps:/inttra2/qa/vas/hapaglloyd/userId}
     password: ${awsps:/inttra2/qa/vas/hapaglloyd/password}
   - name: hapaglloydContract
-    uri: https://api-test.hlag.com/test-qa/v1/sales/contract-parties/
+    uri: https://api.hlag.com/v1/sales/contract-parties/
     method: GET
     headers:
       Authorization: Bearer
@@ -120,7 +120,7 @@ externalVasServices:
     scacs:
       - HLCU
   - name: hapaglloydRoutings
-    uri: https://api-test.hlag.com/test-qa/v1/base-routings/routings
+    uri: https://api.hlag.com/v1/base-routings/routings
     method: POST
     headers:
       Authorization: Bearer
