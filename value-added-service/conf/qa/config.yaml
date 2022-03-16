@@ -96,27 +96,27 @@ externalVasServices:
     method: POST
     headers:
       Authorization: Bearer
-      x-ibm-client-id: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientid}
-      x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
-      APIM-Debug: ${awsps:/inttra2/prod/vas/hapaglloyd/apimdebug}
+      x-ibm-client-id: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientid}
+      x-ibm-client-secret: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientsecret}
+      APIM-Debug: ${awsps:/inttra2/qa/vas/hapaglloyd/apimdebug}
     scacs:
       - HLCU
   - name: hapaglloydAuth
     uri: https://api.hlag.com/v1/basis/authentication/authenticate
     method: POST
     headers:
-      x-ibm-client-id: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientid}
-      x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
-    userId: ${awsps:/inttra2/prod/vas/hapaglloyd/userId}
-    password: ${awsps:/inttra2/prod/vas/hapaglloyd/password}
+      x-ibm-client-id: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientid}
+      x-ibm-client-secret: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientsecret}
+    userId: ${awsps:/inttra2/qa/vas/hapaglloyd/userId}
+    password: ${awsps:/inttra2/qa/vas/hapaglloyd/password}
   - name: hapaglloydContract
     uri: https://api.hlag.com/v1/sales/contract-parties/
     method: GET
     headers:
       Authorization: Bearer
-      x-ibm-client-id: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientid}
-      x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
-      APIM-Debug: ${awsps:/inttra2/prod/vas/hapaglloyd/apimdebug}
+      x-ibm-client-id: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientid}
+      x-ibm-client-secret: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientsecret}
+      APIM-Debug: ${awsps:/inttra2/qa/vas/hapaglloyd/apimdebug}
     scacs:
       - HLCU
   - name: hapaglloydRoutings
@@ -124,9 +124,9 @@ externalVasServices:
     method: POST
     headers:
       Authorization: Bearer
-      x-ibm-client-id: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientid}
-      x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
-      APIM-Debug: ${awsps:/inttra2/prod/vas/hapaglloyd/apimdebug}
+      x-ibm-client-id: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientid}
+      x-ibm-client-secret: ${awsps:/inttra2/qa/vas/hapaglloyd/authclientsecret}
+      APIM-Debug: ${awsps:/inttra2/qa/vas/hapaglloyd/apimdebug}
     scacs:
       - HLCU
 dynamoDbConfig:
