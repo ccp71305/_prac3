@@ -27,7 +27,7 @@ logging:
       level: ERROR
     "com.inttra.mercury":
       level: INFO
-    "com.inttra.mercury.vas":
+    "com.inttra.mercury.vas.client.ExternalClient":
       level: DEBUG
   appenders:
     - type: console
