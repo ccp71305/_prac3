@@ -123,4 +123,11 @@ public class IntegrationProfileDaoTest {
                 });
     }
 
+    @Test
+    public void searchIntegrationProfileByNameOrEdiId() throws Exception {
+        String nameOrEdiId = "test";
+        List<IntegrationProfile> integrationProfiles = persistenceLayer.searchByNameOrEdiId(nameOrEdiId);
+        assertEquals(2, integrationProfiles.size(), 2);
+    }
+
 }

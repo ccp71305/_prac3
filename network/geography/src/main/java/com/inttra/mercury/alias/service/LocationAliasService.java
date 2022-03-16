@@ -1,7 +1,6 @@
 package com.inttra.mercury.alias.service;
 
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.LocationAlias;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +27,7 @@ public class LocationAliasService {
         newAlias.setLastModifiedBy(actor.calcFullName());
         Optional<LocationAlias> alias = locationAliasMercuryService.create(newAlias);
 
-        //locationAliasInttraService.create(newAlias, getLegacyUserId(actor));
+        locationAliasInttraService.create(newAlias, getLegacyUserId(actor));
         return alias;
     }
 
@@ -41,16 +40,16 @@ public class LocationAliasService {
         changedAlias.setId(aliasId);
         Optional<LocationAlias> alias = locationAliasMercuryService.update(changedAlias);
 
-        /*if (oldAlias.isPresent() && alias.isPresent()) {
+        if (oldAlias.isPresent() && alias.isPresent()) {
             locationAliasInttraService.update(oldAlias.get(), alias.get(), getLegacyUserId(actor));
-        }*/
+        }
         return alias;
     }
 
     @Transactional
     public void delete(LocationAlias locationAlias, InttraPrincipal inttraPrincipal) {
         locationAliasMercuryService.delete(locationAlias.getId());
-        //locationAliasInttraService.delete(locationAlias, getLegacyUserId(inttraPrincipal));
+        locationAliasInttraService.delete(locationAlias, getLegacyUserId(inttraPrincipal));
     }
 
 

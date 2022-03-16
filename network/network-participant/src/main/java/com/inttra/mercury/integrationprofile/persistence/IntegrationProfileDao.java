@@ -1,14 +1,17 @@
 package com.inttra.mercury.integrationprofile.persistence;
 
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfiles;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Singleton;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -17,6 +20,7 @@ import java.util.List;
  */
 @Log
 public class IntegrationProfileDao {
+    public static final String WILDCARD = "%";
 
     @Inject
     private IntegrationProfileMapper mapper;
@@ -31,6 +35,12 @@ public class IntegrationProfileDao {
 
     public List<IntegrationProfile> getIntegrationProfile(IntegrationProfile integrationProfile) {
         return mapper.select(integrationProfile);
+    }
+
+    public List<IntegrationProfile> searchByNameOrEdiId(String nameOrEdiId) {
+        return (Strings.isNullOrEmpty(nameOrEdiId) || nameOrEdiId.trim().length() < 3)
+            ? Collections.emptyList()
+            : mapper.search(WILDCARD + nameOrEdiId + WILDCARD);
     }
 
     @Transactional

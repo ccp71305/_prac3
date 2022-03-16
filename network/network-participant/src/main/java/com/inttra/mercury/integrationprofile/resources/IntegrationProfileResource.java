@@ -15,6 +15,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -134,6 +135,13 @@ public class IntegrationProfileResource {
         }
 
         return integrationProfile;
+    }
+
+    @GET
+    @Timed
+    @Path("/search/{search}")
+    public IntegrationProfiles searchByNameOrEdiId(@PathParam("search") String searchString) {
+        return new IntegrationProfiles(persistenceLayer.searchByNameOrEdiId(searchString));
     }
 
 }
