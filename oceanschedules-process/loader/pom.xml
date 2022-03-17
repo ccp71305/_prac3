@@ -19,11 +19,6 @@
 
     <properties>
         <!-- overriding any parent setting -->
-        <java.version>1.8</java.version>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
-        <guice.version>4.1.0</guice.version>
-        <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
 
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -45,9 +40,8 @@
         <jackson.databind.version>2.6.7</jackson.databind.version>
 
         <jmockit.version>1.34</jmockit.version>
-        <beanutils.version>1.9.3</beanutils.version>
+        <beanutils.version>1.9.4</beanutils.version>
         <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
-        <guice.version>4.2.2</guice.version>
     </properties>
 
     <dependencies>
