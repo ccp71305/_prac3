@@ -2,7 +2,10 @@ package com.inttra.mercury.oceanschedules.process.common.spark;
 
 public enum SparkConfigDefaultValues {
     SPARK_MASTER("local[*]"),
-    SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER("org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider, com.amazonaws.auth.DefaultAWSCredentialsProviderChain"),
+    SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER("com.amazonaws.auth.profile.ProfileCredentialsProvider," +
+                                                "com.amazonaws.auth.InstanceProfileCredentialsProvider," +
+                                                "org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider," +
+                                                "com.amazonaws.auth.EnvironmentVariableCredentialsProvider"),
     SPARK_SERIALIZER("org.apache.spark.serializer.KryoSerializer"),
     SPARK_HADOOP_FS_S3A_CONNECTION_MAX("256"),
     SPARK_HADOOP_FS_S3A_CONNECTION_ESTABLISH_TIMEOUT("60000"), // 1 minute to make connection

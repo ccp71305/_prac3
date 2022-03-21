@@ -7,19 +7,22 @@ import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConf
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
+import io.searchbox.core.Cat;
 import io.searchbox.core.CatResult;
+import io.searchbox.indices.CreateIndex;
+import io.searchbox.indices.DeleteIndex;
+import io.searchbox.indices.IndicesExists;
 import io.searchbox.indices.aliases.ModifyAliases;
 import io.searchbox.indices.mapping.PutMapping;
-import mockit.Deencapsulation;
+import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.time.ZoneId;
@@ -33,14 +36,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 
-@RunWith(JMockit.class)
 public class ElasticSearchUtilTest {
     private final String separator = ElasticSearchUtil.INDEX_SEPARATOR;
     private final String scac = "scac";
     private final String indexPrefix = "os_data";
-    private final ZonedDateTime processDatetime = ZonedDateTime.now(ZoneId.of("UTC"));
+    private final ZonedDateTime processDatetime = ZonedDateTime.of(2022, 1, 1, 1, 1, 1, 1, ZoneId.of("UTC"));
     private final String currentIndexName = indexPrefix + separator + scac + separator + ElasticSearchUtil.INDEX_DATE_TIME_FORMATTER.format(processDatetime);
 
     private final String key1 = indexPrefix + separator + scac + separator + "20180201123456";
@@ -81,569 +84,201 @@ public class ElasticSearchUtilTest {
     }
 
     /**
-     * test createIndexName - returns valid index name
+     * test failed createCarrierDatetimeIndex
      */
     @Test
-    public void testCreateIndexName() {
-        String scac = "scac";
-        String processDate = "processDate";
-        String expectedResult = (indexPrefix + separator +
-                scac + separator  +
-                processDate).toLowerCase();
-
-        String actualResult = Deencapsulation.invoke(elasticSearchUtil,
-                "createIndexName", scac, processDate);
-        assertEquals(expectedResult, actualResult);
-    }
-
-    /**
-     * test getPlainText - All indices are valid
-     */
-    @Test
-    public void testGetPlainTextAllValidIndices(@Mocked CatResult catResult) {
-        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-epir-20180801175800\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-gosu-20180801163256\",\"uuid\":\"3KkCQhd1Sdi9fot5XEfQ8g\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"55710\",\"docs.deleted\":\"0\",\"store.size\":\"39.6mb\",\"pri.store.size\":\"19.7mb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-wecc-20180802130645\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
-        JsonParser parser = new JsonParser();
-        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
+    public void testElasticsearchConnectionFailure() throws Exception {
+        String error = "mocked error";
         new Expectations() {{
-            catResult.getJsonObject();
-            result = jsonResponse;
-            catResult.getPathToResult();
-            result = "result";
+            jestClient.execute((IndicesExists)any);
+            result = new IOException(error);
         }};
 
-        String[][] actualResult = Deencapsulation.invoke(elasticSearchUtil,
-                "getPlainText",
-                new Class<?>[] { CatResult.class },
-                catResult);
-        assertEquals(4, actualResult.length);
-        assertNotNull(actualResult[1][2]);
-        assertNotNull(actualResult[2][2]);
-        assertNotNull(actualResult[3][2]);
+        try {
+            elasticSearchUtil.createCarrierDatetimeIndex(scac, processDatetime);
+        } catch (Exception e) {
+            assertEquals(error, e.getMessage());
+        }
     }
 
     /**
-     * test getPlainText - One index is null
+     * test index already exists createCarrierDatetimeIndex
      */
     @Test
-    public void testGetPlainTextOneNullInex(@Mocked CatResult catResult) {
-        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-epir-20180801175800\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{},{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-wecc-20180802130645\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
-        JsonParser parser = new JsonParser();
-        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
+    public void testCreateCarrierDatetimeIndexExists() throws Exception {
+        String indexName = esConfig.getEsIndexPrefix() + "-" + scac + "-" + processDatetime.format(ElasticSearchUtil.INDEX_DATE_TIME_FORMATTER);
+        String error = String.format("Index %s already exists", indexName);
         new Expectations() {{
-            catResult.getJsonObject();
-            result = jsonResponse;
-            catResult.getPathToResult();
-            result = "result";
+            jestClient.execute((IndicesExists)any);
+            result = jestResult;
+            jestResult.isSucceeded();
+            result = true;
         }};
 
-        String[][] actualResult = Deencapsulation.invoke(elasticSearchUtil,
-                "getPlainText",
-                new Class<?>[] { CatResult.class },
-                catResult);
-        assertEquals(4, actualResult.length);
-        assertNotNull(actualResult[1][2]);
-        assertNull(actualResult[2][2]);
-        assertNotNull(actualResult[3][2]);
+        try {
+            elasticSearchUtil.createCarrierDatetimeIndex(scac, processDatetime);
+        } catch (Exception e) {
+            assertEquals(error, e.getMessage());
+        }
     }
 
     /**
-     * test getMatchingIndices - found
+     * test failed create index
      */
     @Test
-    public void getMatchingIndicesFound(@Mocked CatResult catResult) throws IOException {
-        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key1 + "\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key2 + "\",\"uuid\":\"3KkCQhd1Sdi9fot5XEfQ8g\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"55710\",\"docs.deleted\":\"0\",\"store.size\":\"39.6mb\",\"pri.store.size\":\"19.7mb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key3 + "\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
-        JsonParser parser = new JsonParser();
-        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
-
-        int expectedResult = 1;
+    public void testCreateIndexFailed() throws Exception {
+        String indexName = esConfig.getEsIndexPrefix() + "-" + scac + "-" + processDatetime.format(ElasticSearchUtil.INDEX_DATE_TIME_FORMATTER);
+        String error = String.format("Unable to create index %s", indexName);
         new Expectations() {{
-            jestClient.execute((Action)any);
+            jestClient.execute((IndicesExists)any);
+            result = jestResult;
+            jestResult.isSucceeded();
+            result = false;
+            jestClient.execute((CreateIndex)any);
+            result = jestResult;
+            jestResult.isSucceeded();
+            result = false;
+        }};
+
+        try {
+            elasticSearchUtil.createCarrierDatetimeIndex(scac, processDatetime);
+        } catch (Exception e) {
+            assertTrue(e.getMessage().contains(error));
+        }
+    }
+
+    /**
+     * test failed set map
+     */
+    @Test
+    public void testSetMappingFailed() throws Exception {
+        String indexName = esConfig.getEsIndexPrefix() + "-" + scac + "-" + processDatetime.format(ElasticSearchUtil.INDEX_DATE_TIME_FORMATTER);
+        String error = String.format("Unable to create mapping for index %s", indexName);
+        new Expectations() {{
+            jestClient.execute((IndicesExists)any);
+            result = jestResult;
+            jestClient.execute((CreateIndex)any);
+            result = jestResult;
+            jestClient.execute((IndicesExists)any);
+            result = jestResult;
+            jestClient.execute((PutMapping)any);
+            result = jestResult;
+            jestResult.isSucceeded();
+            returns(false, true, true, false);
+        }};
+
+        try {
+            elasticSearchUtil.createCarrierDatetimeIndex(scac, processDatetime);
+        } catch (Exception e) {
+            assertTrue(e.getMessage().contains(error));
+        }
+    }
+
+    /**
+     * test passed createCarrierDatetimeIndex
+     */
+    @Test
+    public void validCreateCarrierDatetimeIndex() throws Exception {
+        String expectedIndex = esConfig.getEsIndexPrefix() + "-" + scac + "-" + processDatetime.format(ElasticSearchUtil.INDEX_DATE_TIME_FORMATTER);
+        new Expectations() {{
+            jestClient.execute((IndicesExists)any);
+            result = jestResult;
+            jestClient.execute((CreateIndex)any);
+            result = jestResult;
+            jestClient.execute((IndicesExists)any);
+            result = jestResult;
+            jestClient.execute((PutMapping)any);
+            result = jestResult;
+            jestResult.isSucceeded();
+            returns(false, true, true, true);
+        }};
+
+        try {
+            String indexName = elasticSearchUtil.createCarrierDatetimeIndex(scac, processDatetime);
+            assertEquals(expectedIndex, indexName);
+        } catch (Exception e) {
+            fail("exception should not be thrown");
+        }
+    }
+
+
+    /**
+     * test List indices failed
+     */
+    @Test
+    public void testDeleteExpiredFailedCatList(@Mocked CatResult catResult) throws Exception {
+        String error = "Unable to retrieve list of indices";
+        new Expectations() {{
+            jestClient.execute((Cat) any);
+            result = catResult;
+            catResult.isSucceeded();
+            result = false;
+        }};
+
+        try {
+            elasticSearchUtil.deleteExpiredIndices(scac);
+        } catch (Exception e) {
+            assertTrue(e.getMessage().contains(error));
+        }
+    }
+
+    /**
+     * test no indices found
+     */
+    @Test
+    public void testDeleteExpiredNoIndices(@Mocked CatResult catResult, @Capturing Logger logger) throws Exception {
+        new Expectations() {{
+            jestClient.execute((Cat) any);
             result = catResult;
             catResult.isSucceeded();
             result = true;
             catResult.getJsonObject();
-            result = jsonResponse;
-            catResult.getPathToResult();
-            result = "result";
+            result = null;
         }};
 
-        List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil,
-                "getMatchingIndices",
-                new Class<?>[] { String.class },
-                key2);
-        assertEquals(expectedResult, actualResult.size());
+        try {
+            elasticSearchUtil.deleteExpiredIndices(scac);
+        } catch (Exception e) {
+            fail("Exception should not be thrown");
+        }
+        new Verifications() {{
+            logger.warn("No Elasticsearch indices found!");
+        }};
     }
 
     /**
-     * test getMatchingIndices - not found
+     * test failed delete
      */
     @Test
-    public void getMatchingIndicesNotFound(@Mocked CatResult catResult) throws IOException {
-        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key1 + "\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key2 + "\",\"uuid\":\"3KkCQhd1Sdi9fot5XEfQ8g\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"55710\",\"docs.deleted\":\"0\",\"store.size\":\"39.6mb\",\"pri.store.size\":\"19.7mb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key3 + "\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
+    public void testDeleteExpiredDeleteFailed(@Mocked CatResult catResult) throws Exception {
+        String error = "Unable to delete index";
+        String response = "{\"result\":[" +
+                "{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-scac-20180801175800\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"}," +
+                "{}," +
+                "{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-scac-20190802130645\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}," +
+                "{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-scac-20200802130645\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}," +
+                "{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-scac-202180802130645\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]" +
+                "}";
         JsonParser parser = new JsonParser();
         JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
-
-        int expectedResult = 0;
         new Expectations() {{
-            jestClient.execute((Action)any);
+            jestClient.execute((Cat) any);
             result = catResult;
-            catResult.isSucceeded();
-            result = true;
             catResult.getJsonObject();
             result = jsonResponse;
             catResult.getPathToResult();
             result = "result";
-        }};
-
-        List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil,
-                "getMatchingIndices",
-                new Class<?>[] { String.class },
-                key4);
-        assertEquals(expectedResult, actualResult.size());
-    }
-
-    /**
-     * test getMatchingIndices - found, with null response
-     */
-    @Test
-    public void getMatchingIndicesFoundWithNullIndex(@Mocked CatResult catResult) throws IOException {
-        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key1 + "\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key3 + "\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
-        JsonParser parser = new JsonParser();
-        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
-
-        int expectedResult = 1;
-        new Expectations() {{
-            jestClient.execute((Action)any);
-            result = catResult;
             catResult.isSucceeded();
-            result = true;
-            catResult.getJsonObject();
-            result = jsonResponse;
-            catResult.getPathToResult();
-            result = "result";
+            returns(true, false);
+            catResult.getErrorMessage();
+            result = "Non-ignorable";
         }};
 
-        List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil,
-                "getMatchingIndices",
-                new Class<?>[] { String.class },
-                key3);
-        assertEquals(expectedResult, actualResult.size());
-    }
-
-    /**
-     * test sortByAscendingOrder - Sorts as expected
-     */
-    @Test
-    public void sortByAscendingOrderSortsAsExpected() {
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"sortByAscendingOrder"
-                , keys);
-        assertEquals(key2, keys.get(0));
-    }
-
-    /**
-     * test createIndex - Fail
-     */
-    @Test(expected = IOException.class)
-    public void createIndexFailed() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = false;
-        }};
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"createIndex"
-                , scac);
-
-    }
-
-    /**
-     * test createIndex - Passed
-     */
-    @Test
-    public void createIndexPassed() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"createIndex"
-                , scac);
-
-    }
-
-    /**
-     * test indexExists - True
-     */
-    @Test
-    public void indexExistsTrue() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
-        boolean expectedValue = Deencapsulation.invoke(elasticSearchUtil
-                ,"indexExists"
-                , "indexName");
-        assertTrue(expectedValue);
-    }
-
-    /**
-     * test waitUntilActive - delayed
-     */
-    @Test(expected = IOException.class)
-    public void waitUntilActiveDelayed() {
-        int sleepTimeout = 1;
-        String indexName = "indexName";
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = false;
-        }};
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"waitUntilActive"
-                , indexName
-                , sleepTimeout);
-    }
-
-
-    /**
-     * test waitUntilActive - passed
-     */
-    @Test
-    public void waitUntilActivePassed() {
-        int sleepTimeout = 1;
-        String indexName = "indexName";
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"waitUntilActive"
-                , indexName
-                , sleepTimeout);
-    }
-
-    /**
-     * test setOSMappingToIndex - passed
-     */
-    @Test
-    public void setOSMappingToIndexPassed(@Mocked PutMapping putMapping) {
-        String indexName = "scac";
-        String json = "json";
-        new MockUp<ElasticSearchUtil>() {
-            @Mock
-            String getIndexMapping(String resourceName) throws IOException {
-                return json;
-            }
-        };
-
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"setOSMappingToIndex"
-                , indexName);
-    }
-
-    /**
-     * test createCarrierDatetimeIndex - index already exists
-     */
-    @Test(expected = IOException.class)
-    public void createCarrierDatetimeIndexIndexExists(@Mocked PutMapping putMapping) {
-        new MockUp<ElasticSearchUtil>() {
-            @Mock
-            void setOSMappingToIndex(String indexName) throws IOException {}
-
-            @Mock
-            boolean indexExists(String indexName) throws IOException {
-                return true;
-            }
-
-            @Mock
-            void createIndex(String indexName) throws IOException {}
-
-            @Mock
-            void waitUntilActive(String indexName, int sleepTimeout) throws IOException, InterruptedException {}
-
-        };
-
-        String actualIndexName =  Deencapsulation.invoke(elasticSearchUtil
-                ,"createCarrierDatetimeIndex"
-                , scac
-                , processDatetime);
-        assertEquals(currentIndexName, actualIndexName);
-    }
-
-    /**
-     * test createCarrierDatetimeIndex - create passed
-     */
-    @Test
-    public void createCarrierDatetimeIndexPassed(@Mocked PutMapping putMapping) {
-        new MockUp<ElasticSearchUtil>() {
-            @Mock
-            void setOSMappingToIndex(String indexName) throws IOException {}
-
-            @Mock
-            boolean indexExists(String indexName) throws IOException {
-                return false;
-            }
-
-            @Mock
-            void createIndex(String indexName) throws IOException {}
-
-            @Mock
-            void waitUntilActive(String indexName, int sleepTimeout) throws IOException, InterruptedException {}
-
-        };
-        String actualIndexName =  Deencapsulation.invoke(elasticSearchUtil
-                ,"createCarrierDatetimeIndex"
-                , scac
-                , processDatetime);
-        assertEquals(currentIndexName, actualIndexName);
-    }
-
-    /**
-     * test getExpiredIndices - passed
-     */
-    @Test
-    public void getExpiredIndicesPassed() {
-        new MockUp<ElasticSearchUtil>() {
-            @Mock
-            List<String> getMatchingIndices(String filter) throws IOException {
-                return keys;
-            }
-        };
-        int indexCount = Deencapsulation.getField(ElasticSearchUtil.class, "VALID_INDEX_COUNT");
-        int expectedSize = keys.size() - indexCount;
-
-        List<String> expired = Deencapsulation.invoke(elasticSearchUtil
-                ,"getExpiredIndices"
-                , scac);
-        assertEquals(expectedSize, expired.size());
-    }
-
-    /**
-     * test deleteExpiredIndices - Fail
-     */
-    @Test(expected = IOException.class)
-    public void deleteExpiredIndicesFailed() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-            result = true;
-            result = false;
-            jestResult.getErrorMessage();
-            result = "Mocked error";
-        }};
-
-        new MockUp<ElasticSearchUtil>() {
-            @Mock
-            List<String> getExpiredIndices(String filter) throws IOException {
-                return keys;
-            }
-        };
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"deleteExpiredIndices"
-                , scac);
-
-        new Verifications() {{
-            jestResult.isSucceeded(); times = 3;
-        }};
-    }
-
-    /**
-     * test deleteExpiredIndices - Passed
-     */
-    @Test
-    public void deleteExpiredIndicesPassed() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
-
-        new MockUp<ElasticSearchUtil>() {
-            @Mock
-            List<String> getExpiredIndices(String filter) throws IOException {
-                return keys;
-            }
-        };
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"deleteExpiredIndices"
-                , scac);
-
-        new Verifications() {{
-            jestResult.isSucceeded(); times = keys.size();
-        }};
-    }
-
-    /**
-     * test delete index - Fail
-     */
-    @Test(expected = IOException.class)
-    public void deleteIndexFailed() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = false;
-            jestResult.getErrorMessage();
-            result = "Mocked error";
-        }};
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"deleteIndex"
-                , scac);
-
-        new Verifications() {{
-            jestResult.isSucceeded(); times = 1;
-        }};
-    }
-
-    /**
-     * test delete index - ignorable Fail
-     */
-    @Test
-    public void deleteIndexIgnorableFailure() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = false;
-            jestResult.getErrorMessage();
-            result = "Cannot delete indices that are being snapshotted";
-        }};
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"deleteIndex"
-                , scac);
-
-        new Verifications() {{
-            jestResult.isSucceeded(); times = 1;
-        }};
-    }
-
-    /**
-     * test delete index - Pass
-     */
-    @Test
-    public void deleteIndexPassed() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"deleteIndex"
-                , scac);
-
-        new Verifications() {{
-            jestResult.isSucceeded(); times = 1;
-        }};
-    }
-
-    /**
-     * test removeAliasFromIndices - Passed
-     */
-    @Test
-    public void removeAliasFromIndices(@Mocked ModifyAliases modifyAliases) {
-        int size = keys.size();
-        String alias = "alias";
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"removeAliasFromIndices"
-                , alias
-                , keys);
-
-        new Verifications() {{
-            jestResult.isSucceeded(); times = size * 2;
-        }};
-    }
-
-    /**
-     *
-     * test removeAliasFromIndices - Failed
-     */
-    @Test(expected = IOException.class)
-    public void removeAliasFromIndicesFailed(@Mocked ModifyAliases modifyAliases) {
-        String alias = "alias";
-        int size = keys.size();
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-            result = false;
-        }};
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"removeAliasFromIndices"
-                , alias
-                , keys);
-
-        new Verifications() {{
-            jestResult.isSucceeded(); times = 2;
-        }};
-    }
-
-    /**
-     * test assignAlias - Failed
-     */
-    @Test(expected = IOException.class)
-    public void assignAliasFailed(@Mocked ModifyAliases modifyAliases) {
-        String alias = "alias";
-        String indexName = "index";
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = false;
-        }};
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"assignAlias"
-                , alias
-                , indexName);
-
-    }
-
-    /**
-     * test assignAlias - Passed
-     */
-    @Test
-    public void assignAliasPassed(@Mocked ModifyAliases modifyAliases) {
-        String alias = "alias";
-        String indexName = "index";
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"assignAlias"
-                , alias
-                , indexName);
-    }
-
-    /**
-     * test assignAliasToMostRecentIndex - Passed
-     */
-    @Test
-    public void assignAliasToMostRecentIndexPassed() {
-        esConfig.setEsAliasName("alias");
-        String indexName = "index";
-        new MockUp<ElasticSearchUtil>() {
-            @Mock
-            List<String> getMatchingIndices(String filter) throws IOException {
-                return keys;
-            }
-
-            @Mock
-            void removeAliasFromIndices(String alias, List<String> indices) throws IOException {}
-
-            @Mock
-            void assignAlias(String alias, String indexName) throws IOException {}
-        };
-
-        Deencapsulation.invoke(elasticSearchUtil
-                ,"assignAliasToMostRecentIndex"
-                , indexName);
+        try {
+            elasticSearchUtil.deleteExpiredIndices(scac);
+        } catch (Exception e) {
+            assertTrue(e.getMessage().contains(error));
+        }
     }
 
     private Map.Entry<String, JsonElement> createMapEntry(String key) {

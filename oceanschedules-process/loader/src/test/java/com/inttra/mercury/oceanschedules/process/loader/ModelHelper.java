@@ -3,11 +3,16 @@ package com.inttra.mercury.oceanschedules.process.loader;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
+import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
+import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.loader.config.S3Config;
+import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipmentPort;
 import java.util.List;
 import java.util.Map;
-import mockit.Deencapsulation;
 
 public class ModelHelper {
 
@@ -48,16 +53,54 @@ public class ModelHelper {
         return elasticSearchOSRecord;
     }
 
-    public static Object get(Object testObject, String fieldName, Object expectedValue) {
-        Deencapsulation.setField(testObject, fieldName, expectedValue);
-        String getMethod = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
-        return Deencapsulation.invoke(testObject, getMethod);
-    }
+    public static OceanSchedulesLoaderConfig createOceanSchedulesLoaderConfig() {
+        OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = new OceanSchedulesLoaderConfig();
+        BaseAWSConfig awsConfig = new BaseAWSConfig();
+        awsConfig.setComponentName("a");
+        awsConfig.setExitOnEmptyQueue(true);
+        awsConfig.setInQueueUrl("sqs");
+        awsConfig.setSnsTopicArn("sns");
+        awsConfig.setWaitTimeSeconds(1);
+        awsConfig.setMaxNumberOfMessages(1);
 
-    public static Object set(Object testObject, String fieldName, Object expectedValue) {
-        String setMethod = "set" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
-        Deencapsulation.invoke(testObject, setMethod, expectedValue);
-        return Deencapsulation.getField(testObject, fieldName);
+        ElasticSearchConfig elasticSearchConfig = new ElasticSearchConfig();
+        elasticSearchConfig.setEndpointUrl("url");
+        elasticSearchConfig.setRegion("region");
+
+        S3Config s3Config = new S3Config();
+        s3Config.setS3ConfigBucket("bucket1");
+        s3Config.setS3WorkspaceBucket("bucket2");
+        s3Config.setS3StagingPath("path1");
+        s3Config.setS3CurrentPath("path2");
+        s3Config.setS3LoaderPath("path3");
+        s3Config.setS3DeltaPath("path4");
+        s3Config.setS3ServiceTranshipment("path5");
+        s3Config.setS3LogPath("path6");
+
+        SparkConfig sparkConfig = new SparkConfig();
+        sparkConfig.setDebugMaxToStringFields("200");
+        sparkConfig.setDriverMaxResultSize("1");
+        sparkConfig.setDriverMemory("1");
+        sparkConfig.setExecutorMemory("1");
+        sparkConfig.setHadoopFsS3aAttemptsMaximum("1");
+        sparkConfig.setHadoopFsS3aFastUpload("true");
+        sparkConfig.setHadoopValidateOutputSpecs("true");
+        sparkConfig.setKryoserializerBuffer("1");
+        sparkConfig.setExecutorInstance("1");
+        sparkConfig.setExecutorCores("1");
+        sparkConfig.setOutputPartitionCount(1);
+        sparkConfig.setLocalTempDir("path");
+
+        EventHandlerConfig eventHandlerConfig = new EventHandlerConfig();
+        eventHandlerConfig.setErrorQueueUrl("url");
+
+        oceanSchedulesLoaderConfig.setAwsConfig(awsConfig);
+        oceanSchedulesLoaderConfig.setEsConfig(elasticSearchConfig);
+        oceanSchedulesLoaderConfig.setS3Config(s3Config);
+        oceanSchedulesLoaderConfig.setSparkConfig(sparkConfig);
+        oceanSchedulesLoaderConfig.setEventHandlerConfig(eventHandlerConfig);
+
+        return oceanSchedulesLoaderConfig;
     }
 
 }
