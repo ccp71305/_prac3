@@ -45,6 +45,10 @@ import java.util.stream.Stream;
 @Singleton
 @Slf4j
 public class GISTransaction {
+    private static final String LATITUDE_REF_QUALIFIER = "LL";
+    private static final String LONGITUDE_REF_QUALIFIER = "LH";
+    private static final String SEAL_NUMBER_REF_QUALIFIER = "SN";
+
     private static final Map<ReferenceType, String> GIS_REFERENCE_QUALIFIER = Map.of(
             ReferenceType.CarrierBookingReference, "BN",
             ReferenceType.BillOfLadingNumber, "BM",
@@ -259,9 +263,46 @@ public class GISTransaction {
           - name: DSTATUSREF_RefQua
           - name: DSTATUSREF_RefNum
 */
-        Set<ReferenceType> singleReferences = new HashSet<>();
         StringBuilder sb = new StringBuilder();
         int maxRefCount = (StatusEventFormat.ANSI == containerEventOutbound.getGisOutboundDetails().getOutboundFormat()) ? 29 : 30;
+        maxRefCount = addVesselCoordinatesReferences(containerEventInbound, sb, maxRefCount);
+        maxRefCount = addReferences(containerEventOutbound, containerEventInbound, sb, maxRefCount);
+        addSealNumberReferences(containerEventOutbound, containerEventInbound, sb, maxRefCount);
+
+        return (sb.length() > 0)
+                ? sb.substring(0, sb.length()-1)
+                : null;
+    }
+
+    private int addVesselCoordinatesReferences(ContainerEvent containerEventInbound, StringBuilder sb, int maxRefCount) {
+        // Add Vessel Coordinates (Latitude and Longitude)
+        if (containerEventInbound.getContainerEventSubmission().getTransportationDetails() != null &&
+                containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails() != null &&
+                containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates() != null) {
+            if (!Strings.isNullOrEmpty(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLatitude())) {
+                sb.append(
+                        String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                , GISFileSegmentFormat.DSTSREF315.name()
+                                , LATITUDE_REF_QUALIFIER
+                                , containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLatitude())
+                ).append("\n");
+                maxRefCount--;
+            }
+            if (!Strings.isNullOrEmpty(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLongitude())) {
+                sb.append(
+                        String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                , GISFileSegmentFormat.DSTSREF315.name()
+                                , LONGITUDE_REF_QUALIFIER
+                                , containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLongitude())
+                ).append("\n");
+                maxRefCount--;
+            }
+        }
+        return maxRefCount;
+    }
+
+    private int addReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, StringBuilder sb, int maxRefCount) {
+        Set<ReferenceType> singleReferences = new HashSet<>();
         Set<ReferenceType> includedReferences = getIncludedReferences(containerEventOutbound);
 
         // If includedReferences is empty, then only use CarrierBookingReference and BillOfLadingNumber from original inbound message
@@ -280,21 +321,7 @@ public class GISTransaction {
             maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount, includedReferences);
         }
 
-        if (containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers() != null &&
-                Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeSealNumbers.name(), "false"))) {
-            Iterator<String> sealNumbers = containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().iterator();
-            while (sealNumbers.hasNext() && (maxRefCount-- > 0)) {
-                sb.append(
-                        String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
-                                , GISFileSegmentFormat.DSTSREF315.name()
-                                , "SN"
-                                , sealNumbers.next())
-                ).append("\n");
-            }
-        }
-        return (sb.length() > 0)
-                ? sb.substring(0, sb.length()-1)
-                : null;
+        return maxRefCount;
     }
 
     private Set<ReferenceType> getIncludedReferences(ContainerEventOutbound containerEventOutbound) {
@@ -347,6 +374,22 @@ public class GISTransaction {
                         }
                         break;
                 }
+            }
+        }
+        return maxRefCount;
+    }
+
+    private int addSealNumberReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, StringBuilder sb, int maxRefCount) {
+        if (containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers() != null &&
+                Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeSealNumbers.name(), "false"))) {
+            Iterator<String> sealNumbers = containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().iterator();
+            while (sealNumbers.hasNext() && (maxRefCount-- > 0)) {
+                sb.append(
+                        String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                , GISFileSegmentFormat.DSTSREF315.name()
+                                , SEAL_NUMBER_REF_QUALIFIER
+                                , sealNumbers.next())
+                ).append("\n");
             }
         }
         return maxRefCount;
