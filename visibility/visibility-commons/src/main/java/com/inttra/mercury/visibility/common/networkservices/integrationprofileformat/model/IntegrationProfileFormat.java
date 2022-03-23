@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.common.networkservices.integrationprofilef
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
+import org.apache.logging.log4j.util.Strings;
 
 import java.util.List;
 
@@ -58,7 +59,7 @@ public class IntegrationProfileFormat {
                 ? null
                 : integrationProfileFormatAttributes
                 .stream()
-                .filter(attribute ->{return attributeCode.equalsIgnoreCase(attribute.getCode());})
+                .filter(attribute -> attributeCode.equalsIgnoreCase(attribute.getCode()) && Strings.isNotBlank(attribute.getValue()))
                 .map(IntegrationProfileFormatAttribute::getValue)
                 .findFirst()
                 .orElse(null);
