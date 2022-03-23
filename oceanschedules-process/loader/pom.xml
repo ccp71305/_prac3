@@ -118,6 +118,10 @@
                     <groupId>vc.inreach.aws</groupId>
                     <artifactId>aws-signing-request-interceptor</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>org.coursera</groupId>
+                    <artifactId>dropwizard-metrics-datadog</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
