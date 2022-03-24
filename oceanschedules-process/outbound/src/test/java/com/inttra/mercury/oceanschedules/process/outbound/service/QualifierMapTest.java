@@ -1,13 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service;
 
-import mockit.integration.junit4.JMockit;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import static org.junit.Assert.assertNull;
 
 
-@RunWith(JMockit.class)
+
 public class QualifierMapTest {
 
     @Test

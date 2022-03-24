@@ -18,20 +18,17 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.config.S3Config;
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
-import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 /**
  *
  *
  */
-@RunWith(JMockit.class)
+
 public class OutboundProcessorTaskTest {
     private final static String SOURCE_DATE = "sourceDate";
     protected final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();

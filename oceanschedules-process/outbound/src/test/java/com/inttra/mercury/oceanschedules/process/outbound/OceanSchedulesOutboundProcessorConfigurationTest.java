@@ -4,7 +4,6 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandle
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.config.S3Config;
 import junit.framework.Assert;
-import mockit.Deencapsulation;
 import org.junit.Test;
 
 /**

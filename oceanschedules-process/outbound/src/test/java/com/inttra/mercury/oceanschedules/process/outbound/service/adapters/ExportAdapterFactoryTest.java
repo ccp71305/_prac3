@@ -15,16 +15,14 @@ import com.inttra.mercury.oceanschedules.process.outbound.service.CSVWrite;
 import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.glv.ExportAdapterForGLV;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@RunWith(JMockit.class)
+
 public class ExportAdapterFactoryTest {
 
     @Mocked

@@ -10,19 +10,16 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
 import junit.framework.Assert;
-import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.mockito.Matchers;
 
 /**
  *
  *
  */
-@RunWith(JMockit.class)
+
 public class OceanSchedulesOutboundProcessModuleTest {
 
     public OceanSchedulesOutboundProcessModuleTest() {

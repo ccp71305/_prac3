@@ -14,11 +14,9 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogC
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
-import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
-import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaRDD;
@@ -29,7 +27,6 @@ import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -37,7 +34,7 @@ import java.util.Set;
 import java.util.UUID;
 
 
-@RunWith(JMockit.class)
+
 public class ExportServiceTest {
     private ExportService exportService;
 

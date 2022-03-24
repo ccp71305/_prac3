@@ -7,20 +7,15 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.model.Sched
 import java.util.Set;
 import java.util.function.Predicate;
 import junit.framework.Assert;
-import mockit.Deencapsulation;
-import mockit.integration.junit4.JMockit;
 import org.junit.Test;
-import org.junit.runner.RunWith;
+
+import static org.junit.Assert.assertTrue;
 
 /**
  * Test class for the PortCombinationFilterPreference class
  *
  */
-@RunWith(JMockit.class)
 public class PortCombinationFilterPreferenceTest {
-
-    public PortCombinationFilterPreferenceTest() {
-    }
 
     /**
      * Test of PortCombinationFilterPreference method, of class PortCombinationFilterPreference.
@@ -49,7 +44,7 @@ public class PortCombinationFilterPreferenceTest {
         schedulePortPair.setDestinationPortUnLocCode("KRPUS");
 
         Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
-        Assert.assertTrue(carrierPortFilter.test(schedulePortPair));
+        assertTrue(carrierPortFilter.test(schedulePortPair));
     }
 
     /**

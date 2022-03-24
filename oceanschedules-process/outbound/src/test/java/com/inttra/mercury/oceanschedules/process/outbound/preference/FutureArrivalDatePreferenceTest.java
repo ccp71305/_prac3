@@ -5,20 +5,14 @@ import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSch
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.time.LocalDateTime;
-import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 /**
  * Test class for the FutureArrivalDatePreference class
  *
  */
-@RunWith(JMockit.class)
 public class FutureArrivalDatePreferenceTest {
-
-    public FutureArrivalDatePreferenceTest() {
-    }
 
     /**
      * Test of FutureArrivalDatePreference method, of class FutureArrivalDatePreference.

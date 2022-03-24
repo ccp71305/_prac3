@@ -1,15 +1,13 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import junit.framework.Assert;
-import mockit.integration.junit4.JMockit;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 /**
  * Test class for the PortCombination class
  *
  */
-@RunWith(JMockit.class)
+
 public class PortCombinationTest {
 
     public PortCombinationTest() {
