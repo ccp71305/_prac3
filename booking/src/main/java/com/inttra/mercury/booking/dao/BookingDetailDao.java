@@ -66,5 +66,12 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
     			carrierReferenceNumber, "carrierScac = :hashKeyValue and carrierReferenceNumber = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
-
+    
+    public BookingDetail findByBookingIdSequenceNumber(String bookingId, String sequenceNumber){
+        List<BookingDetail> bookingDetails = query(bookingId, sequenceNumber,
+            "bookingId = :hashKeyValue and sequenceNumber = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+        if(bookingDetails != null && !bookingDetails.isEmpty())
+            return bookingDetails.get(0);
+        return null;
+    }
 }
