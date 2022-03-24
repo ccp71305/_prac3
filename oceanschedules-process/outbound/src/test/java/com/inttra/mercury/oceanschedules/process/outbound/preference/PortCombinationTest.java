@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
-import junit.framework.Assert;
+import org.junit.Assert;
 import org.junit.Test;
 
 /**
@@ -9,9 +9,6 @@ import org.junit.Test;
  */
 
 public class PortCombinationTest {
-
-    public PortCombinationTest() {
-    }
 
     /**
      * Test of getLoadPortUnloc method, of class PortCombination.
@@ -34,7 +31,7 @@ public class PortCombinationTest {
         System.out.println("testSetLoadPortUnlocNull");
         PortCombination portCombination = new PortCombination();
         portCombination.setLoadPortUnloc(null);
-        Assert.assertEquals(null, portCombination.getLoadPortUnloc());
+        Assert.assertNull(portCombination.getLoadPortUnloc());
     }
 
     /**
@@ -46,7 +43,7 @@ public class PortCombinationTest {
         System.out.println("testGetDestinationPortUnlocNull");
         PortCombination portCombination = new PortCombination();
         String result = portCombination.getDestinationPortUnloc();
-        Assert.assertEquals(null, result);
+        Assert.assertNull(result);
     }
 
     /**
@@ -58,7 +55,7 @@ public class PortCombinationTest {
         System.out.println("testSetDestinationPortUnlocNull");
         PortCombination portCombination = new PortCombination();
         portCombination.setLoadPortUnloc(null);
-        Assert.assertEquals(null, portCombination.getDestinationPortUnloc());
+        Assert.assertNull(portCombination.getDestinationPortUnloc());
     }
 
     /**
