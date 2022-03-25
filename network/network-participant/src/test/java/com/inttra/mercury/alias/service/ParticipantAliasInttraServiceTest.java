@@ -138,19 +138,19 @@ public class ParticipantAliasInttraServiceTest {
 
 
     @Test
-    public void getEntityId() {
+    public void getInttraCompanyId() {
         NetworkParticipant np = new NetworkParticipant();
         np.setInttraCompanyId(1000);
         when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
 
-        Integer entityId = participantAliasInttraService.getEntityId(119);
+        Integer entityId = participantAliasInttraService.getInttraCompanyId(119);
         Assert.assertNotNull(entityId);
         Assert.assertEquals(np.getInttraCompanyId(), entityId);
 
         when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(null);
 
         try {
-            participantAliasInttraService.getEntityId(119);
+            participantAliasInttraService.getInttraCompanyId(119);
         } catch (Exception e) {
             Assert.assertTrue(e instanceof WebApplicationException);
             Assert.assertEquals(ParticipantAliasInttraService.ENTITY_ID_NOT_EXIST, e.getMessage());
@@ -355,7 +355,7 @@ public class ParticipantAliasInttraServiceTest {
         NetworkParticipant np = new NetworkParticipant();
         np.setInttraCompanyId(1000);
         when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
-        Integer entityId = participantAliasInttraService.getEntityId(119);
+        Integer entityId = participantAliasInttraService.getInttraCompanyId(119);
 
         int ownerEntityId = 1000;
 
@@ -410,7 +410,7 @@ public class ParticipantAliasInttraServiceTest {
         NetworkParticipant np = new NetworkParticipant();
         np.setInttraCompanyId(1000);
         when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
-        Integer entityId = participantAliasInttraService.getEntityId(119);
+        Integer entityId = participantAliasInttraService.getInttraCompanyId(119);
 
         int ownerEntityId = 1000;
         when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(null);
