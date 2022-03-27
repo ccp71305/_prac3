@@ -3,6 +3,7 @@ package com.inttra.mercury.optionalvalidations.persistance;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -10,10 +11,14 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.optionalvalidations.model.ModuleType;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class OptionalValidationsDao extends DynamoDBCrudRepository<OptionalValidation, DynamoHashKey<String>> {
+
+    private static final int DEFAULT_BATCH_SIZE = 25;
 
     @Inject
     public OptionalValidationsDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -27,27 +32,24 @@ public class OptionalValidationsDao extends DynamoDBCrudRepository<OptionalValid
 
 
     public List<OptionalValidation> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {
-        List<OptionalValidation> optionalVallidations = query(OptionalValidation.getIndexName(),
+        List<OptionalValidation> optionalValidationsKeys = query(OptionalValidation.getIndexName(),
                 new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
                 "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
 
-        if(includeInActive) {
-            return optionalVallidations
-                    .stream()
-                    .map(s -> findOne(s).orElse(null))
+
+        List<OptionalValidation> optionalValidationRecords = new ArrayList<>();
+
+        for (List<OptionalValidation> batchedKeys : Lists.partition(optionalValidationsKeys, DEFAULT_BATCH_SIZE)) {
+            optionalValidationRecords.addAll(findAll(batchedKeys.stream().collect(Collectors.toList())));
+        }
+
+        if(!includeInActive) {
+            return optionalValidationRecords.stream()
+                    .filter(Objects::nonNull)
+                    .filter(optionalValidation -> optionalValidation.getActiveFlag())
                     .collect(Collectors.toList());
         }
-        List <OptionalValidation> optionalValidations = optionalVallidations
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
-                .collect(Collectors.toList());
-        // default validationType to error if null or blank
-        optionalValidations.forEach(s -> {
-                if (s.getValidationType() == null || s.getValidationType().isEmpty()) {
-                    s.setValidationType(OptionalValidation.OPTIONAL_VALIDATION_DEFAULT_VALIDATION_TYPE);
-                }
-        });
-        return optionalValidations;
+
+        return optionalValidationRecords;
     }
 }

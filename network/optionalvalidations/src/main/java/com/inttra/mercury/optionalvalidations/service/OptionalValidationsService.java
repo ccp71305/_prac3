@@ -10,9 +10,12 @@ import com.inttra.mercury.optionalvalidations.model.Audit;
 import com.inttra.mercury.optionalvalidations.model.ModuleType;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidationDefinition;
+import com.inttra.mercury.optionalvalidations.model.ValidationType;
 import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationDefinitionDao;
 import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationsDao;
+import org.apache.commons.lang3.EnumUtils;
 
+import javax.ws.rs.BadRequestException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -30,6 +33,12 @@ public class OptionalValidationsService {
 
     public OptionalValidation createOrUpdate(InttraPrincipal actor, OptionalValidation optionalValidation) {
         if(optionalValidation != null) {
+
+            // validate validationType value
+            if(!EnumUtils.isValidEnum(ValidationType.class, optionalValidation.getValidationType())) {
+                throw new BadRequestException("Invalid validation type value");
+            }
+
             Optional<OptionalValidation> ov = null;
             if(!Strings.isNullOrEmpty(optionalValidation.getHashKey())) {
                 ov = findByHashKey(optionalValidation.getHashKey());

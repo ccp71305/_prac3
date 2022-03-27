@@ -12,6 +12,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.google.common.base.Strings;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,7 +34,7 @@ public class OptionalValidation implements DynamoHashKey<String> {
 
     @DynamoDBIgnore
     @JsonIgnore
-    public static final String OPTIONAL_VALIDATION_DEFAULT_VALIDATION_TYPE = "error";
+    private static final String OPTIONAL_VALIDATION_DEFAULT_VALIDATION_TYPE = "error";
 
     @DynamoDBIgnore
     @JsonIgnore
@@ -102,4 +103,7 @@ public class OptionalValidation implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private String validationType;
 
+    public String getValidationType() {
+        return Strings.isNullOrEmpty(this.validationType) ? OPTIONAL_VALIDATION_DEFAULT_VALIDATION_TYPE : this.validationType;
+    }
 }
