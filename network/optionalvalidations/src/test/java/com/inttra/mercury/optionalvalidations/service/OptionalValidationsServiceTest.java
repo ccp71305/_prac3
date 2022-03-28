@@ -9,6 +9,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.BadRequestException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -69,6 +70,19 @@ public class OptionalValidationsServiceTest {
         OptionalValidation resultOv = optionalValidationsService.createOrUpdate(user, activeOv);
         Assert.assertNotNull(resultOv);
         Assert.assertEquals(resultOv, activeOv);
+    }
+
+    @Test (expected = BadRequestException.class)
+    public void createOrUpdateEx() {
+        User user = genTestUser(inttraCompanyId);
+        OptionalValidation testOV = OptionalValidation.builder().validationType("ABC").build();
+        optionalValidationsService.createOrUpdate(user, testOV);
+    }
+
+    @Test
+    public void defaulValidationType() {
+        OptionalValidation testOV = OptionalValidation.builder().build();
+        Assert.assertEquals(ValidationType.error.name(), testOV.getValidationType());
     }
 
     @Test
