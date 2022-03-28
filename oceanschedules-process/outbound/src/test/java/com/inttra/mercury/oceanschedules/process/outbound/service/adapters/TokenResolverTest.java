@@ -1,15 +1,13 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service.adapters;
 
-import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
-@RunWith(JMockit.class)
+
 public class TokenResolverTest {
 
     private final String allTokenPattern = TokenResolver.DATE +

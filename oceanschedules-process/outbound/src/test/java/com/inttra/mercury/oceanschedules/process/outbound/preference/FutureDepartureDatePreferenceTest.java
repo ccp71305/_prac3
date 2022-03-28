@@ -7,19 +7,13 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.model.Sched
 
 import java.time.LocalDateTime;
 
-import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 /**
  * Test class for the FutureDepartureDatePreference class
  */
-@RunWith(JMockit.class)
 public class FutureDepartureDatePreferenceTest {
-
-    public FutureDepartureDatePreferenceTest() {
-    }
 
     /**
      * Test of FutureDepartureDatePreference method, of class FutureDepartureDatePreference.
