@@ -22,12 +22,12 @@ public class ParticipantAliasInttraRepository {
         return mapper.findIfAliasExists(ownerEntityId, ownerEntityTypeId, entityId, alias) > 0;
     }
 
-    public Optional<InttraParticipantAlias> createAlias(InttraParticipantAlias alias) {
+    public InttraParticipantAlias createAlias(InttraParticipantAlias alias) {
         if (alias.getAliasId() == null) {
             alias.setAliasId(getAliasSequenceValue());
         }
         mapper.createAlias(alias);
-        return Optional.ofNullable(getAliasById(alias.getAliasId()));
+        return getAliasById(alias.getAliasId());
     }
 
     public Optional<InttraParticipantAlias> updateAlias(InttraParticipantAlias alias) {
@@ -39,18 +39,18 @@ public class ParticipantAliasInttraRepository {
         return mapper.getAliasById(id);
     }
 
-    public Optional<InttraParticipantAliasEntity> createAliasEntity(InttraParticipantAliasEntity aliasEntity) {
+    public InttraParticipantAliasEntity createAliasEntity(InttraParticipantAliasEntity aliasEntity) {
         if (aliasEntity.getAliasEntityId() == null) {
             aliasEntity.setAliasEntityId(getAliasEntitySequenceValue());
         }
         aliasEntity.setDeleted(BigDecimal.valueOf(0));
         mapper.createAliasEntity(aliasEntity);
-        return Optional.ofNullable(getAliasEntityById(aliasEntity.getAliasEntityId()));
+        return getAliasEntityById(aliasEntity.getAliasEntityId());
     }
 
-    public Optional<InttraParticipantAliasEntity> updateAliasEntity(InttraParticipantAliasEntity aliasEntity) {
+    public InttraParticipantAliasEntity updateAliasEntity(InttraParticipantAliasEntity aliasEntity) {
         mapper.updateAliasEntity(aliasEntity);
-        return Optional.ofNullable(getAliasEntityById(aliasEntity.getAliasEntityId()));
+        return getAliasEntityById(aliasEntity.getAliasEntityId());
     }
 
     public InttraParticipantAliasEntity getAliasEntityById(BigDecimal id) {
@@ -66,10 +66,6 @@ public class ParticipantAliasInttraRepository {
     }
 
     public InttraParticipantAliasEntity getAliasEntity(int aliasTypeid, BigDecimal ownerEntityId, BigDecimal ownerEntityTypeId, BigDecimal entityId) {
-        return mapper.getAliasEntityByEntityInfo(aliasTypeid, ownerEntityId, ownerEntityTypeId, entityId);
-    }
-
-    public InttraParticipantAliasEntity getUIAliasEntity(int aliasTypeid, BigDecimal ownerEntityId, BigDecimal ownerEntityTypeId, BigDecimal entityId) {
         return mapper.getAliasEntityByEntityInfo(aliasTypeid, ownerEntityId, ownerEntityTypeId, entityId);
     }
 

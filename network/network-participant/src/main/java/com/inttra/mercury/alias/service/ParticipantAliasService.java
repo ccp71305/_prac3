@@ -11,22 +11,20 @@ import java.util.Optional;
 
 public class ParticipantAliasService {
 
-    private final ParticipantAliasMercuryService participantAliasMercuryService;
-    private final ParticipantAliasInttraService participantAliasInttraService;
+    private final ParticipantAliasMercuryService aliasMercuryService;
+    private final ParticipantAliasInttraService aliasInttraService;
 
     @Inject
-    public ParticipantAliasService(ParticipantAliasMercuryService participantAliasMercuryService, ParticipantAliasInttraService participantAliasInttraService) {
-        this.participantAliasMercuryService = participantAliasMercuryService;
-        this.participantAliasInttraService = participantAliasInttraService;
+    public ParticipantAliasService(ParticipantAliasMercuryService aliasMercuryService, ParticipantAliasInttraService aliasInttraService) {
+        this.aliasMercuryService = aliasMercuryService;
+        this.aliasInttraService = aliasInttraService;
     }
 
     @Transactional
     public Optional<Alias> create(Alias newAlias, InttraPrincipal actor) {
-
         newAlias.setLastModifiedBy(actor.calcFullName());
-        Optional<Alias> alias = participantAliasMercuryService.create(newAlias);
-
-        participantAliasInttraService.create(newAlias, getLegacyUserId(actor));
+        Optional<Alias> alias = aliasMercuryService.create(newAlias);
+        aliasInttraService.create(newAlias, getLegacyUserId(actor));
         return alias;
 
     }
@@ -34,14 +32,14 @@ public class ParticipantAliasService {
     @Transactional
     public Optional<Alias> update(int aliasId, Alias changedAlias, InttraPrincipal actor) {
 
-        Optional<Alias> oldAlias = participantAliasMercuryService.getAliasById(aliasId);
+        Optional<Alias> oldAlias = aliasMercuryService.getAliasById(aliasId);
 
         changedAlias.setLastModifiedBy(actor.calcFullName());
         changedAlias.setId(aliasId);
-        Optional<Alias> alias = participantAliasMercuryService.update(changedAlias);
+        Optional<Alias> alias = aliasMercuryService.update(changedAlias);
 
         if (oldAlias.isPresent() && alias.isPresent()) {
-            participantAliasInttraService.update(oldAlias.get(), alias.get(), getLegacyUserId(actor));
+            aliasInttraService.update(oldAlias.get(), alias.get(), getLegacyUserId(actor));
         }
         return alias;
     }
@@ -49,8 +47,8 @@ public class ParticipantAliasService {
     @Transactional
     public void delete(Alias alias, InttraPrincipal inttraPrincipal) {
 
-        participantAliasMercuryService.delete(alias.getId());
-        participantAliasInttraService.delete(alias, getLegacyUserId(inttraPrincipal));
+        aliasMercuryService.delete(alias.getId());
+        aliasInttraService.delete(alias, getLegacyUserId(inttraPrincipal));
     }
 
     private BigDecimal getLegacyUserId(InttraPrincipal actor) {
