@@ -10,15 +10,12 @@ import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
-import mockit.Deencapsulation;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
 import mockit.Expectations;
-import mockit.integration.junit4.JMockit;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.validation.Validation;
 import javax.validation.ValidationException;
@@ -34,7 +31,6 @@ import java.util.Arrays;
 
 import static org.junit.Assert.assertTrue;
 
-@RunWith(JMockit.class)
 public class OceanSchedulesLoaderTest {
     @Mocked
     private Injector injector;
@@ -165,16 +161,23 @@ public class OceanSchedulesLoaderTest {
      * validateConfig - Test int value
      */
     @Test
-    public void testMissingIntValue() throws Exception {
-        OceanSchedulesLoader osLoader = new OceanSchedulesLoader();
-
+    public void testMissingIntValue(@Mocked ObjectMapper mapper) throws Exception {
         BaseAWSConfig awsConfig = new BaseAWSConfig();
 
         OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = new OceanSchedulesLoaderConfig();
         oceanSchedulesLoaderConfig.setAwsConfig(awsConfig);
-
+        new MockUp<Files>() {
+            @Mock
+            boolean exists(Path path,LinkOption... options) {
+                return true;
+            }
+        };
+        new Expectations() {{
+            mapper.readValue((File)any, (Class)any);
+            result = oceanSchedulesLoaderConfig;
+        }};
         try {
-            Deencapsulation.invoke(osLoader, "validateConfig", oceanSchedulesLoaderConfig, "FILE_NAME");
+            OceanSchedulesLoader.main(new String[] {"arg1"});
         } catch (ValidationException e) {
             assertTrue(e.getMessage().contains("awsConfig.maxNumberOfMessages -> must be greater than or equal to 1"));
         }
@@ -184,18 +187,26 @@ public class OceanSchedulesLoaderTest {
      * validateConfig - Test not null value
      */
     @Test
-    public void testMissingStringValue() throws Exception {
-        OceanSchedulesLoader osLoader = new OceanSchedulesLoader();
-
+    public void testMissingStringValue(@Mocked ObjectMapper mapper) throws Exception {
         BaseAWSConfig awsConfig = new BaseAWSConfig();
         awsConfig.setMaxNumberOfMessages(1);
         awsConfig.setWaitTimeSeconds(1);
 
         OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = new OceanSchedulesLoaderConfig();
         oceanSchedulesLoaderConfig.setAwsConfig(awsConfig);
+        new MockUp<Files>() {
+            @Mock
+            boolean exists(Path path,LinkOption... options) {
+                return true;
+            }
+        };
+        new Expectations() {{
+            mapper.readValue((File)any, (Class)any);
+            result = oceanSchedulesLoaderConfig;
+        }};
 
         try {
-            Deencapsulation.invoke(osLoader, "validateConfig", oceanSchedulesLoaderConfig, "FILE_NAME");
+            OceanSchedulesLoader.main(new String[] {"arg1"});
         } catch (ValidationException e) {
             assertTrue(e.getMessage().contains("awsConfig.inQueueUrl -> may not be null"));
         }
@@ -205,9 +216,7 @@ public class OceanSchedulesLoaderTest {
      * validateConfig - Test empty value
      */
     @Test
-    public void testEmptyStringValue() throws Exception {
-        OceanSchedulesLoader osLoader = new OceanSchedulesLoader();
-
+    public void testEmptyStringValue(@Mocked ObjectMapper mapper) throws Exception {
         BaseAWSConfig awsConfig = new BaseAWSConfig();
         awsConfig.setMaxNumberOfMessages(1);
         awsConfig.setWaitTimeSeconds(1);
@@ -215,9 +224,19 @@ public class OceanSchedulesLoaderTest {
 
         OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = new OceanSchedulesLoaderConfig();
         oceanSchedulesLoaderConfig.setAwsConfig(awsConfig);
+        new MockUp<Files>() {
+            @Mock
+            boolean exists(Path path,LinkOption... options) {
+                return true;
+            }
+        };
+        new Expectations() {{
+            mapper.readValue((File)any, (Class)any);
+            result = oceanSchedulesLoaderConfig;
+        }};
 
         try {
-            Deencapsulation.invoke(osLoader, "validateConfig", oceanSchedulesLoaderConfig, "FILE_NAME");
+            OceanSchedulesLoader.main(new String[] {"arg1"});
         } catch (ValidationException e) {
             assertTrue(e.getMessage().contains("awsConfig.inQueueUrl -> size must be between 1 and 2147483647"));
         }
