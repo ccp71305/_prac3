@@ -124,14 +124,14 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
         RoutingsResponse routingsResponse = RoutingsResponse.builder().id(UUID.randomUUID().toString()).build();
         ErrorResponse errorResponse;
         try {
-            errorResponse = response.readEntity(new GenericType<ErrorResponse>() {
-            });
+            errorResponse = response.readEntity(new GenericType<ErrorResponse>() {});
             log.info("Error response from Routing Request : " + JsonSupport.toJson(errorResponse));
         } catch (Exception e) {
             log.error("Error parsing error response from HL", e);
             errorResponse = ErrorResponse.builder().statusCode(response.getStatus()).build();
             errorResponse.setReasonPhrase(response.getStatusInfo().getReasonPhrase());
             errorResponse.setType(response.getStatusInfo().getFamily().name());
+            errorResponse.setGlobalTransactionId(response.getHeaderString("X-Global-Transaction-ID"));
         }
 
         routingsResponse.setError(errorResponse);

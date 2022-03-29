@@ -126,6 +126,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
             errorResponse = ErrorResponse.builder().statusCode(response.getStatus()).build();
             errorResponse.setReasonPhrase(response.getStatusInfo().getReasonPhrase());
             errorResponse.setType(response.getStatusInfo().getFamily().name());
+            errorResponse.setGlobalTransactionId(response.getHeaderString("X-Global-Transaction-ID"));
         }
 
         partyResponse.setError(errorResponse);
