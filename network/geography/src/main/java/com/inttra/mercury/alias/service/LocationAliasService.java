@@ -12,44 +12,44 @@ import java.util.Optional;
 @Slf4j
 public class LocationAliasService {
 
-    private final LocationAliasMercuryService locationAliasMercuryService;
-    private final LocationAliasInttraService locationAliasInttraService;
+    private final LocationAliasMercuryService aliasMercuryService;
+    private final LocationAliasInttraService aliasInttraService;
 
     @Inject
-    public LocationAliasService(LocationAliasMercuryService locationAliasMercuryService, LocationAliasInttraService locationAliasInttraService) {
-        this.locationAliasMercuryService = locationAliasMercuryService;
-        this.locationAliasInttraService = locationAliasInttraService;
+    public LocationAliasService(LocationAliasMercuryService aliasMercuryService, LocationAliasInttraService aliasInttraService) {
+        this.aliasMercuryService = aliasMercuryService;
+        this.aliasInttraService = aliasInttraService;
     }
 
     @Transactional
     public Optional<LocationAlias> create(LocationAlias newAlias, InttraPrincipal actor) {
 
         newAlias.setLastModifiedBy(actor.calcFullName());
-        Optional<LocationAlias> alias = locationAliasMercuryService.create(newAlias);
+        Optional<LocationAlias> alias = aliasMercuryService.create(newAlias);
 
-        locationAliasInttraService.create(newAlias, getLegacyUserId(actor));
+        aliasInttraService.create(newAlias, getLegacyUserId(actor));
         return alias;
     }
 
     @Transactional
     public Optional<LocationAlias> update(int aliasId, LocationAlias changedAlias, InttraPrincipal actor) {
 
-        Optional<LocationAlias> oldAlias = locationAliasMercuryService.getAliasById(aliasId);
+        Optional<LocationAlias> oldAlias = aliasMercuryService.getAliasById(aliasId);
 
         changedAlias.setLastModifiedBy(actor.calcFullName());
         changedAlias.setId(aliasId);
-        Optional<LocationAlias> alias = locationAliasMercuryService.update(changedAlias);
+        Optional<LocationAlias> alias = aliasMercuryService.update(changedAlias);
 
         if (oldAlias.isPresent() && alias.isPresent()) {
-            locationAliasInttraService.update(oldAlias.get(), alias.get(), getLegacyUserId(actor));
+            aliasInttraService.update(oldAlias.get(), alias.get(), getLegacyUserId(actor));
         }
         return alias;
     }
 
     @Transactional
     public void delete(LocationAlias locationAlias, InttraPrincipal inttraPrincipal) {
-        locationAliasMercuryService.delete(locationAlias.getId());
-        locationAliasInttraService.delete(locationAlias, getLegacyUserId(inttraPrincipal));
+        aliasMercuryService.delete(locationAlias.getId());
+        aliasInttraService.delete(locationAlias, getLegacyUserId(inttraPrincipal));
     }
 
 

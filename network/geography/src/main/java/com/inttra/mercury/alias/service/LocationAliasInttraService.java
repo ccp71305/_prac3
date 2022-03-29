@@ -33,27 +33,24 @@ public class LocationAliasInttraService {
     }
 
     @Transactional
-    public Optional<InttraLocationAlias> create(LocationAlias alias, BigDecimal userId) {
+    public InttraLocationAlias create(LocationAlias alias, BigDecimal userId) {
 
-        Long ownerEntityId = getOwnerId(alias.getOwnerId());
-        Integer entityId = getEntityId(alias.getRefId());
+        Long ownerEntityId = getInttraCompanyId(alias.getOwnerId());
+        Integer entityId = getGeographyAreaId(alias.getRefId());
 
         boolean isExist = aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId),
                                                         BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
                                                         BigDecimal.valueOf(entityId),
                                                         alias.getAlias());
-        Optional<InttraLocationAlias> savedAlias;
+        InttraLocationAlias savedAlias;
 
-        if (isExist) {
-            log.error(ALIAS_EXISTS_MSG);
-            throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
-        } else {
-            InttraLocationAlias inttraAlias = InttraLocationAlias.builder()
+        if (!isExist) {
+            InttraLocationAlias newAlias = InttraLocationAlias.builder()
                     .alias(alias.getAlias())
                     .deleted(BigDecimal.valueOf(0))
                     .modifiedByUserId(userId)
                     .build();
-            InttraLocationAliasEntity inttraAliasEntity = InttraLocationAliasEntity.builder()
+            InttraLocationAliasEntity newAliasEntity = InttraLocationAliasEntity.builder()
                     .ownerEntityId(BigDecimal.valueOf(ownerEntityId))
                     .ownerEntityTypeId(BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()))
                     .entityId(BigDecimal.valueOf(entityId))
@@ -61,20 +58,18 @@ public class LocationAliasInttraService {
                     .modifiedByUserId(userId)
                     .build();
 
-            if (alias.isPrime()) {
-                // if userOutbound = true add alias entity considering preferred alias
-                savedAlias = addPreferredAlias(inttraAliasEntity, inttraAlias);
-            } else {
-                // if userOutbound = false
-                savedAlias = addAlias(inttraAliasEntity, inttraAlias);
-            }
+            InttraLocationAliasEntity dbSavedAliasEntity = alias.isPrime() ? getOrCreatePreferredAliasEntity(newAliasEntity) : getOrCreateUIAliasEntity(newAliasEntity);
+            savedAlias = createAliasForAliasEntity(dbSavedAliasEntity, newAlias);
+        } else {
+            log.error(ALIAS_EXISTS_MSG);
+            throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
         }
 
         return savedAlias;
     }
 
 
-    public Long getOwnerId(int id) {
+    public Long getInttraCompanyId(int id) {
         Long ownerId = aliasRepository.getInttraCompanyId(id);
         if (ownerId != null) {
             return ownerId;
@@ -84,60 +79,77 @@ public class LocationAliasInttraService {
     }
 
 
-    public Integer getEntityId(int refId) {
+    public Integer getGeographyAreaId(int refId) {
         Optional<Geography> geography = geographyRepository.getById(refId);
         if (geography.isPresent()) {
             Integer entityId = aliasRepository.getEntityId(geography.get().getUnLocode());
             if (entityId != null && entityId != 0) {
                 return entityId;
             }
-            log.error(LEGACY_ENTITY_ID_NOT_EXIST);
-            throw new WebApplicationException(LEGACY_ENTITY_ID_NOT_EXIST, Response.Status.NOT_FOUND);
         }
         log.error(ENTITY_ID_NOT_EXIST);
         throw new WebApplicationException(ENTITY_ID_NOT_EXIST, Response.Status.NOT_FOUND);
     }
 
 
-    @Transactional
-    public Optional<InttraLocationAlias> addPreferredAlias(InttraLocationAliasEntity inttraAliasEntity,
-                                                           InttraLocationAlias inttraAlias) {
+    private InttraLocationAliasEntity getOrCreatePreferredAliasEntity(InttraLocationAliasEntity newAliasEntity) {
 
-        Optional<InttraLocationAlias> savedAlias;
-        InttraLocationAliasEntity preferredAliasEntity = aliasRepository.getAliasEntity(
-                LocationAliasType.Geography.getCode(),
-                inttraAliasEntity.getOwnerEntityId(),
-                inttraAliasEntity.getOwnerEntityTypeId(),
-                inttraAliasEntity.getEntityId());
+        InttraLocationAliasEntity companyAliasEntity = aliasRepository.getAliasEntity(LocationAliasType.Geography.getEntityTypeCode(),
+                                                                                      newAliasEntity.getOwnerEntityId(),
+                                                                                      newAliasEntity.getOwnerEntityTypeId(),
+                                                                                      newAliasEntity.getEntityId());
 
-        if (preferredAliasEntity == null) {
-            // when PAE == null
-            savedAlias = createPreferredAlias(inttraAliasEntity, inttraAlias);
+        if (companyAliasEntity == null) {
+            // create CompanyAliasEntity
+            newAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.Geography.getEntityTypeCode()));
+            return aliasRepository.createAliasEntity(newAliasEntity);
+
         } else {
+            if (companyAliasEntity.getPreferredAliasId() != null) {
+                InttraLocationAlias companyPreferredAlias = aliasRepository.getAliasById(
+                        companyAliasEntity.getPreferredAliasId());
+                InttraLocationAliasEntity companyUIAliasEntity = aliasRepository.getAliasEntity(
+                        LocationAliasType.GeographyUIAlias.getEntityTypeCode(), newAliasEntity.getOwnerEntityId(),
+                        newAliasEntity.getOwnerEntityTypeId(), newAliasEntity.getEntityId());
 
-            if (preferredAliasEntity.getPreferredAliasId() != null) {
-
-                InttraLocationAlias preferredAlias = aliasRepository.getAliasById(
-                        preferredAliasEntity.getPreferredAliasId());
-                InttraLocationAliasEntity preferredUIAliasEntity = aliasRepository.getUIAliasEntity(
-                        LocationAliasType.GeographyUIAlias.getCode(),
-                        inttraAliasEntity.getOwnerEntityId(), inttraAliasEntity.getOwnerEntityTypeId(),
-                        inttraAliasEntity.getEntityId());
-
-                if (preferredUIAliasEntity == null) {
-                    // when PAE != null && PAE.PAId != null && PUIAE == null
-                    savedAlias = createPreferredUIAlias(preferredAliasEntity, preferredAlias, inttraAliasEntity,
-                                                        inttraAlias);
-                } else {
-                    // when PAE != null && PAE.PAId != null && PUIAE != null
-                    savedAlias = updatePreferredUIAlias(preferredUIAliasEntity, preferredAlias, preferredAliasEntity,
-                                                        inttraAlias);
+                if (companyUIAliasEntity == null) {
+                    //Create CompanyUI Alias Entity
+                    newAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getEntityTypeCode()));
+                    companyUIAliasEntity = aliasRepository.createAliasEntity(newAliasEntity);
                 }
 
-            } else {
-                // when PAE != null && PAE.PAId == null
-                savedAlias = createAliasWithPreferredAliasEntity(preferredAliasEntity, inttraAlias);
+                // swap
+                //Update companyPreferredAlias with CompanyUI Alias Entity
+                companyPreferredAlias.setAliasEntityId(companyUIAliasEntity.getAliasEntityId());
+                aliasRepository.updateAlias(companyPreferredAlias);
             }
+            return companyAliasEntity;
+        }
+    }
+
+
+    private InttraLocationAliasEntity getOrCreateUIAliasEntity(InttraLocationAliasEntity newAliasEntity) {
+        InttraLocationAliasEntity companyUIAliasEntity = aliasRepository.getAliasEntity(
+                LocationAliasType.GeographyUIAlias.getEntityTypeCode(), newAliasEntity.getOwnerEntityId(),
+                newAliasEntity.getOwnerEntityTypeId(), newAliasEntity.getEntityId());
+
+        if (companyUIAliasEntity == null) {
+            newAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getEntityTypeCode()));
+            companyUIAliasEntity = aliasRepository.createAliasEntity(newAliasEntity);
+        }
+
+        return companyUIAliasEntity;
+    }
+
+    private InttraLocationAlias createAliasForAliasEntity(
+            InttraLocationAliasEntity aliasEntity, InttraLocationAlias newAlias) {
+        newAlias.setAliasEntityId(aliasEntity.getAliasEntityId());
+        InttraLocationAlias savedAlias = aliasRepository.createAlias(newAlias);
+
+        // Update AliasEntity 'PreferredAlias' value only for EntityType 'Company'
+        if (LocationAliasType.Geography.equals(LocationAliasType.fromEntityTypeCode(aliasEntity.getAliasTypeId().intValue()))) {
+            aliasEntity.setPreferredAliasId(savedAlias.getAliasId());
+            aliasRepository.updateAliasEntity(aliasEntity);
         }
 
         return savedAlias;
@@ -145,123 +157,10 @@ public class LocationAliasInttraService {
 
 
     @Transactional
-    public Optional<InttraLocationAlias> createPreferredAlias(InttraLocationAliasEntity inttraAliasEntity,
-                                                              InttraLocationAlias inttraAlias) {
-        /*
-         * 1. create PAE
-         * 2. create PA -> PAE
-         * 3. update PAE -> PA id
-         * */
-        inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.Geography.getCode()));
-        Optional<InttraLocationAliasEntity> preferredAliasEntity = aliasRepository.createAliasEntity(inttraAliasEntity);
+    public InttraLocationAlias update(LocationAlias oldAlias, LocationAlias changedAlias, BigDecimal userId) {
 
-        if (preferredAliasEntity.isPresent()) {
-            inttraAlias.setAliasEntityId(preferredAliasEntity.get().getAliasEntityId());
-            Optional<InttraLocationAlias> savedAlias = aliasRepository.createAlias(inttraAlias);
-
-            if (savedAlias.isPresent()) {
-                preferredAliasEntity.get().setPreferredAliasId(savedAlias.get().getAliasId());
-                aliasRepository.updateAliasEntity(preferredAliasEntity.get());
-
-                return savedAlias;
-            }
-        }
-        return null;
-    }
-
-    @Transactional
-    public Optional<InttraLocationAlias> createPreferredUIAlias(InttraLocationAliasEntity preferredAliasEntity,
-                                                                InttraLocationAlias preferredAlias,
-                                                                InttraLocationAliasEntity inttraAliasEntity,
-                                                                InttraLocationAlias inttraAlias) {
-        /*
-         * 1. create PUIAE
-         * 2. update PA -> PUIAE
-         * 3. create NewAlias -> PAE
-         * 4. update PAE -> NewAlias id
-         * */
-
-        inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getCode()));
-        Optional<InttraLocationAliasEntity> preferredUIAliasEntity = aliasRepository.createAliasEntity(
-                inttraAliasEntity);
-
-        return preferredUIAliasEntity.map(
-                inttraParticipantAliasEntity -> updatePreferredUIAlias(inttraParticipantAliasEntity, preferredAlias,
-                                                                       preferredAliasEntity, inttraAlias)).orElse(null);
-    }
-
-    @Transactional
-    public Optional<InttraLocationAlias> updatePreferredUIAlias(InttraLocationAliasEntity preferredUIAliasEntity,
-                                                                InttraLocationAlias preferredAlias,
-                                                                InttraLocationAliasEntity preferredAliasEntity,
-                                                                InttraLocationAlias inttraAlias) {
-
-        /*
-         * 1. update PA -> PUIAE
-         * 2. create NewAlias -> PAE
-         * 3. update PAE -> NewAlias id
-         * */
-
-        preferredAlias.setAliasEntityId(preferredUIAliasEntity.getAliasEntityId());
-        aliasRepository.updateAlias(preferredAlias);
-
-        return createAliasWithPreferredAliasEntity(preferredAliasEntity, inttraAlias);
-    }
-
-    @Transactional
-    public Optional<InttraLocationAlias> createAliasWithPreferredAliasEntity(
-            InttraLocationAliasEntity preferredAliasEntity, InttraLocationAlias inttraAlias) {
-        /*
-         * 1. create NewAlias -> PAE
-         * 2. update PAE -> NewAlias id
-         * */
-        inttraAlias.setAliasEntityId(preferredAliasEntity.getAliasEntityId());
-        Optional<InttraLocationAlias> savedAlias = aliasRepository.createAlias(inttraAlias);
-
-        if (savedAlias.isPresent()) {
-            preferredAliasEntity.setPreferredAliasId(savedAlias.get().getAliasId());
-            aliasRepository.updateAliasEntity(preferredAliasEntity);
-            return savedAlias;
-        }
-
-        return null;
-    }
-
-    @Transactional
-    public Optional<InttraLocationAlias> addAlias(InttraLocationAliasEntity inttraAliasEntity,
-                                                  InttraLocationAlias inttraAlias) {
-        /*
-         * if userOutbound = false
-         * get PUIAE
-         * if PUIAE == null
-         *   1. create PUIAE
-         *   2. create NewAlias -> PUIAE
-         * else
-         *   1. create NewAlias -> PUIAE
-         * */
-        Optional<InttraLocationAlias> savedAlias;
-        InttraLocationAliasEntity preferredUIAliasEntity = aliasRepository.getUIAliasEntity(
-                LocationAliasType.GeographyUIAlias.getCode(),
-                inttraAliasEntity.getOwnerEntityId(), inttraAliasEntity.getOwnerEntityTypeId(),
-                inttraAliasEntity.getEntityId());
-
-        if (preferredUIAliasEntity == null) {
-            inttraAliasEntity.setAliasTypeId(BigDecimal.valueOf(LocationAliasType.GeographyUIAlias.getCode()));
-            preferredUIAliasEntity = aliasRepository.createAliasEntity(inttraAliasEntity).get();
-        }
-
-        inttraAlias.setAliasEntityId(preferredUIAliasEntity.getAliasEntityId());
-        savedAlias = aliasRepository.createAlias(inttraAlias);
-
-        return savedAlias;
-    }
-
-
-    @Transactional
-    public Optional<InttraLocationAlias> update(LocationAlias oldAlias, LocationAlias changedAlias, BigDecimal userId) {
-
-        Long ownerEntityId = getOwnerId(oldAlias.getOwnerId());
-        Integer entityId = getEntityId(oldAlias.getRefId());
+        Long ownerEntityId = getInttraCompanyId(oldAlias.getOwnerId());
+        Integer entityId = getGeographyAreaId(oldAlias.getRefId());
 
         InttraLocationAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId));
 
@@ -278,8 +177,8 @@ public class LocationAliasInttraService {
     @Transactional
     public void delete(LocationAlias oldAlias, BigDecimal userId) {
 
-        Long ownerEntityId = getOwnerId(oldAlias.getOwnerId());
-        Integer entityId = getEntityId(oldAlias.getRefId());
+        Long ownerEntityId = getInttraCompanyId(oldAlias.getOwnerId());
+        Integer entityId = getGeographyAreaId(oldAlias.getRefId());
 
         InttraLocationAlias existingAlias = aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId));
 
