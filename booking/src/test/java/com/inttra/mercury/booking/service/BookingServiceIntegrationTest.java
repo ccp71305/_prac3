@@ -1357,7 +1357,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
         //Assert.assertFalse(result.getBooking().getLatestCarrierBookingDetail().getEnrichedAttributes().isBookingWithMigratedParties());
         Assert.assertNotNull(result);
-       // Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
+        Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
 
         confirm.setParties(Arrays.asList(TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.name()).build(),
                 TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.name()).build()));
