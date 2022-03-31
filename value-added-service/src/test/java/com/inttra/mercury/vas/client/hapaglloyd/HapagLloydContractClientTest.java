@@ -26,6 +26,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 import static org.mockito.Mockito.any;
@@ -46,7 +47,7 @@ public class HapagLloydContractClientTest {
     private HapagLloydContractPartyIdentificator contractPartyIdentificator;
 
     @Before
-    public void setUp() {
+    public void setUp() throws ExecutionException {
         client = mock(ExternalClient.class);
         HapaglloydAuthClient authClient = mock(HapaglloydAuthClient.class);
         InttraContractPartyRequestValidatorHapagLloyd contractValidator = mock(InttraContractPartyRequestValidatorHapagLloyd.class);

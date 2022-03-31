@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
@@ -94,13 +95,16 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
 
             valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, inttraValueAddedServiceResponse);
             return inttraValueAddedServiceResponse;
+        } catch (ExecutionException e) {
+           log.error("Error getting auth token :",e);
+           return new ValueAddedServiceResponse();
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();
             log.debug("INTTRA to HapagLloyd VAS took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
         }
     }
 
-    private Response sendRequest(HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) {
+    private Response sendRequest(HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) throws ExecutionException {
         return client.makeApiCall(serviceDefinition.getMethod(),
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
@@ -110,7 +114,7 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
                         Response.class));
     }
 
-    private MultivaluedMap<String, Object> getHeaders() {
+    private MultivaluedMap<String, Object> getHeaders() throws ExecutionException {
         String token = TOKEN_TYPE_BEARER + " " + authClient.getToken();
         MultivaluedMap<String, Object> headers = this.requestHeaders;
         headers.putSingle(AUTHORIZATION, token);

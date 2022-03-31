@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
@@ -114,6 +115,9 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
         } catch (JsonProcessingException e) {
             log.error("Error in converting request to json", e);
             return Optional.empty();
+        } catch (ExecutionException e) {
+            log.error("Error getting Auth Token", e);
+            return Optional.empty();
         } finally {
             log.info("INTTRA to HapagLloyd Routing Request took {} ms",
                     ChronoUnit.MILLIS.between(startDateTime, LocalDateTime.now()));
@@ -150,7 +154,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
         return serviceDefinition.getScacs();
     }
 
-    private Response sendRequest(HapagLlyodRoutingRequest routingRequest) throws JsonProcessingException {
+    private Response sendRequest(HapagLlyodRoutingRequest routingRequest) throws JsonProcessingException, ExecutionException {
         String jsonRequest = JsonSupport.toJson(routingRequest);
         log.info("Routing Request Payload : " + jsonRequest);
         return client.makeApiCall(HttpMethod.POST,
@@ -162,7 +166,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
                         Response.class));
     }
 
-    private MultivaluedMap<String, Object> getHeaders() {
+    private MultivaluedMap<String, Object> getHeaders() throws ExecutionException {
         String token = TOKEN_TYPE_BEARER + authClient.getToken();
         MultivaluedMap<String, Object> headers = this.requestHeaders;
         headers.putSingle(AUTHORIZATION, token);
