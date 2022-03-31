@@ -4,7 +4,6 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.persistence.ParticipantAliasRepository;
-import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
@@ -41,7 +40,7 @@ public class ParticipantAliasMercuryService {
         return aliasRepository.find(ownerType, ownerId, refId);
     }
 
-    public Optional<Alias> getAliasById(int aliasId) {
+    public Alias getAliasById(int aliasId) {
         return aliasRepository.findByAliasId(aliasId);
     }
 
@@ -62,18 +61,18 @@ public class ParticipantAliasMercuryService {
     }
 
     public Optional<Alias> update(Alias alias) {
-        Optional<Alias> existingAlias = getAliasById(alias.getId());
+        Alias existingAlias = getAliasById(alias.getId());
 
-        if (existingAlias.isPresent()) {
-            if (existingAlias.get().isDefaultCompany() && !(alias.isDefaultCompany())) {
+        if (existingAlias != null) {
+            if (existingAlias.isDefaultCompany() && !(alias.isDefaultCompany())) {
                 throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
             }
 
-            if (existingAlias.get().isPrime() && !(alias.isPrime())) {
+            if (existingAlias.isPrime() && !(alias.isPrime())) {
                 throw new WebApplicationException(ALIAS_PRIME_UPDATE_MSG, Response.Status.BAD_REQUEST);
             }
 
-            if (!(alias.getAlias().equals(existingAlias.get().getAlias()))) {
+            if (!(alias.getAlias().equals(existingAlias.getAlias()))) {
                 List<Alias> existingAliasForOwner = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(),
                         alias.getRefId(), alias.getAlias());
 
