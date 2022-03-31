@@ -2,10 +2,12 @@ package com.inttra.mercury.alias.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 
@@ -31,15 +33,13 @@ public class ParticipantAliasService {
 
     @Transactional
     public Optional<Alias> update(int aliasId, Alias changedAlias, InttraPrincipal actor) {
-
-        Optional<Alias> oldAlias = aliasMercuryService.getAliasById(aliasId);
-
+        Alias oldAlias = getAliasById(aliasId);
         changedAlias.setLastModifiedBy(actor.calcFullName());
         changedAlias.setId(aliasId);
         Optional<Alias> alias = aliasMercuryService.update(changedAlias);
 
-        if (oldAlias.isPresent() && alias.isPresent()) {
-            aliasInttraService.update(oldAlias.get(), alias.get(), getLegacyUserId(actor));
+        if (oldAlias != null && alias.isPresent()) {
+            aliasInttraService.update(oldAlias, alias.get(), getLegacyUserId(actor));
         }
         return alias;
     }
@@ -56,5 +56,21 @@ public class ParticipantAliasService {
             return BigDecimal.valueOf(actor.getLegacyId());
         }
         return new BigDecimal(actor.getId());
+    }
+
+    public Optional<Alias> getParticipantAlias(Integer ownerId, Integer refParticipantId) {
+        return aliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT,ownerId, refParticipantId);
+    }
+
+    public List<Alias> getParticipantAlias(Integer ownerId, String alias) {
+        return aliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT,ownerId, alias);
+    }
+
+    public List<Alias> getParticipantAliasByOwner(Integer ownerId) {
+        return aliasMercuryService.getAlias(ownerId);
+    }
+
+    public Alias getAliasById(int aliasId) {
+        return aliasMercuryService.getAliasById(aliasId);
     }
 }

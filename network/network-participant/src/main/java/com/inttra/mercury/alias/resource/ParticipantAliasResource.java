@@ -5,9 +5,8 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
-import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import lombok.extern.slf4j.Slf4j;
 
@@ -43,12 +42,10 @@ public class ParticipantAliasResource {
     public static final String ALIAS_EMPTY_MSG = "Participant Alias value cannot be empty";
 
     private final ParticipantAliasService aliasService;
-    private final ParticipantAliasMercuryService participantAliasMercuryService;
 
     @Inject
     public ParticipantAliasResource(ParticipantAliasService aliasService, ParticipantAliasMercuryService participantAliasMercuryService) {
         this.aliasService = aliasService;
-        this.participantAliasMercuryService = participantAliasMercuryService;
     }
 
     @GET
@@ -56,7 +53,7 @@ public class ParticipantAliasResource {
     @Path("/{participantId}/aliases")
     public Optional<Alias> findAlias(@PathParam("participantId") Integer refParticipantId,
                                      @NotNull @QueryParam("ownerId") Integer ownerId) {
-        return participantAliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, refParticipantId);
+        return aliasService.getParticipantAlias(ownerId, refParticipantId);
     }
 
     @GET
@@ -64,7 +61,7 @@ public class ParticipantAliasResource {
     @Path("/aliases/{alias}")
     public Optional<List<Alias>> findAlias(@NotNull @PathParam("alias") String alias,
                                            @NotNull @QueryParam("participantId") Integer ownerId) {
-        List<Alias> aliasList = participantAliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
+        List<Alias> aliasList = aliasService.getParticipantAlias(ownerId, alias);
         return aliasList.isEmpty() ? Optional.empty() : Optional.of(aliasList);
     }
 
@@ -76,7 +73,7 @@ public class ParticipantAliasResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(loggedInUser, ownerId);
 
-        return participantAliasMercuryService.getAlias(ownerId);
+        return aliasService.getParticipantAliasByOwner(ownerId);
     }
 
     @POST
@@ -88,9 +85,7 @@ public class ParticipantAliasResource {
         } else {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
             verifyUserCompany(actor, newAlias.getOwnerId());
-
             Optional<Alias> alias = aliasService.create(newAlias, actor);
-
             return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
     }
@@ -105,9 +100,7 @@ public class ParticipantAliasResource {
         } else {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
             verifyUserCompany(actor, changedAlias.getOwnerId());
-
             Optional<Alias> alias = aliasService.update(aliasId, changedAlias, actor);
-
             return alias.orElseThrow(
                     () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
@@ -118,9 +111,9 @@ public class ParticipantAliasResource {
     @Path("/aliases/{id}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void deleteAlias(@Context SecurityContext context, @PathParam("id") int aliasId) {
-        Alias alias = findAliasById(aliasId);
-        InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
 
+        InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+        Alias alias = aliasService.getAliasById(aliasId);
         if (alias != null) {
             if(alias.isDefaultCompany()) {
                 throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
@@ -129,12 +122,9 @@ public class ParticipantAliasResource {
                 aliasService.delete(alias, actor);
             }
         }
-    }
-
-
-    public Alias findAliasById(int aliasId) {
-        Optional<Alias> alias = participantAliasMercuryService.getAliasById(aliasId);
-        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+        else {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
     }
 
 

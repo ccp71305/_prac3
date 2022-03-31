@@ -1,330 +1,240 @@
 package com.inttra.mercury.alias.service;
 
-import com.inttra.mercury.alias.model.*;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.AliasType;
+import com.inttra.mercury.alias.model.InttraOwnerEntityType;
+import com.inttra.mercury.alias.model.InttraParticipantAlias;
+import com.inttra.mercury.alias.model.InttraParticipantAliasEntity;
+import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.persistence.ParticipantAliasInttraRepository;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 
 import javax.ws.rs.WebApplicationException;
-
 import java.math.BigDecimal;
 import java.util.Optional;
+import java.util.Random;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 public class ParticipantAliasInttraServiceTest {
 
     private NetworkParticipantDao networkparticipantDao;
     private ParticipantAliasInttraRepository aliasRepository;
-    private ParticipantAliasInttraService participantAliasInttraService;
-    private InttraParticipantAliasEntity inttraAliasEntity;
-    private InttraParticipantAlias inttraAlias;
+    private ParticipantAliasInttraService aliasInttraService;
+    private Random randomNumb = new Random();
 
-    private InttraParticipantAliasEntity preferredAliasEntity;
-    private InttraParticipantAliasEntity preferredUIAliasEntity;
-    private InttraParticipantAlias preferredAlias;
+    private final int ownerNpId = 100;
+    private final int ownerNpInttraCompanyId = 99999;
+    private final int refNpId = 200;
+    private final int refNpInttraCompanyId = 88888;
+    private final String requestAliasStr = "TESTALIAS";
+
 
     @Before
     public void setUp() throws Exception {
         this.networkparticipantDao = mock(NetworkParticipantDao.class);
         this.aliasRepository = mock(ParticipantAliasInttraRepository.class);
-        this.participantAliasInttraService = new ParticipantAliasInttraService(networkparticipantDao, aliasRepository);
+        this.aliasInttraService = new ParticipantAliasInttraService(networkparticipantDao, aliasRepository);
 
-        this.inttraAliasEntity = InttraParticipantAliasEntity.builder()
-                .aliasEntityId(BigDecimal.valueOf(9999999))
-                .aliasTypeId(BigDecimal.valueOf(AliasType.CompanyUIAlias.getEntityTypeCode()))
-                .ownerEntityId(BigDecimal.valueOf(1000))
-                .ownerEntityTypeId(new BigDecimal(InttraOwnerEntityType.Organization.getCode()))
-                .entityId(BigDecimal.valueOf(1000))
+        NetworkParticipant ownerNp = NetworkParticipant.builder().id(ownerNpId).inttraCompanyId(ownerNpInttraCompanyId).build();
+        when(networkparticipantDao.getNetworkParticipantById(eq(ownerNpId))).thenReturn(ownerNp);
+
+        NetworkParticipant refNp = NetworkParticipant.builder().id(refNpId).inttraCompanyId(refNpInttraCompanyId).build();
+        when(networkparticipantDao.getNetworkParticipantById(eq(refNpId))).thenReturn(refNp);
+
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocationOnMock) throws Throwable {
+                InttraParticipantAliasEntity aliasEntity = (InttraParticipantAliasEntity)  invocationOnMock.getArgument(0);
+                aliasEntity.setAliasEntityId(new BigDecimal(randomNumb.nextInt()));
+                return aliasEntity;
+            }
+        }).when(aliasRepository).createAliasEntity(any(InttraParticipantAliasEntity.class));
+
+       doAnswer(new Answer() {
+           @Override
+           public Object answer(InvocationOnMock invocationOnMock) throws Throwable {
+               InttraParticipantAlias alias = (InttraParticipantAlias) invocationOnMock.getArgument(0);
+               alias.setAliasId(new BigDecimal(randomNumb.nextInt()));
+               return alias;
+           }
+       }).when(aliasRepository).createAlias(any(InttraParticipantAlias.class));
+
+        when(aliasRepository.isAliasExists(any(), any(), any(), eq(requestAliasStr) )).thenReturn(false);
+
+    }
+
+    @Test
+    public void createAliasEntityIdDoesNotExists() {
+        when(aliasRepository.getAliasEntity(eq(AliasType.Company.getEntityTypeCode()),
+                eq(new BigDecimal(ownerNpInttraCompanyId)),
+                eq(new BigDecimal(InttraOwnerEntityType.Organization.getCode())),
+                eq(new BigDecimal(refNpInttraCompanyId))))
+                .thenReturn(null);
+        Alias requestAlias = Alias.builder().alias(requestAliasStr).ownerId(ownerNpId).refId(refNpId)
+                .ownerType(OwnerEntityType.PARTICIPANT).prime(true).build();
+        InttraParticipantAlias responseAlias = aliasInttraService.create(requestAlias, new BigDecimal(19891));
+
+        Assert.assertNotNull(responseAlias);
+        Assert.assertEquals(requestAliasStr, responseAlias.getAlias());
+
+        verify(networkparticipantDao, times(2)).getNetworkParticipantById(anyInt());
+        verify(aliasRepository, times(1)).isAliasExists(any(), any(), any(), any());
+        verify(aliasRepository, times(1)).getAliasEntity(anyInt(), any(), any(), any());
+        verify(aliasRepository, times(1)).createAliasEntity(any(InttraParticipantAliasEntity.class));
+        verify(aliasRepository, times(1)).createAlias(any(InttraParticipantAlias.class));
+        verify(aliasRepository, times(1)).updateAliasEntity(any(InttraParticipantAliasEntity.class));
+        verifyNoMoreInteractions(networkparticipantDao, aliasRepository);
+    }
+
+    @Test
+    public void createAliasWithCompanyAliasEntity_NoPreferredAliasId() {
+        InttraParticipantAliasEntity companyAliasEntity = InttraParticipantAliasEntity.builder()
+                .aliasEntityId(new BigDecimal(randomNumb.nextInt()))
+                .aliasTypeId(new BigDecimal(AliasType.Company.getEntityTypeCode()))
+                .ownerEntityId(BigDecimal.valueOf(ownerNpInttraCompanyId))
+                .ownerEntityTypeId(BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()))
+                .entityId(BigDecimal.valueOf(refNpInttraCompanyId))
+                .build();
+        when(aliasRepository.getAliasEntity(eq(AliasType.Company.getEntityTypeCode()),
+                eq(new BigDecimal(ownerNpInttraCompanyId)),
+                eq(new BigDecimal(InttraOwnerEntityType.Organization.getCode())),
+                eq(new BigDecimal(refNpInttraCompanyId))))
+                .thenReturn(companyAliasEntity);
+
+        Alias requestAlias = Alias.builder().alias(requestAliasStr).ownerId(ownerNpId).refId(refNpId)
+                .ownerType(OwnerEntityType.PARTICIPANT).prime(true).build();
+        InttraParticipantAlias responseAlias = aliasInttraService.create(requestAlias, new BigDecimal(19891));
+        Assert.assertNotNull(responseAlias);
+        Assert.assertEquals(requestAliasStr, responseAlias.getAlias());
+
+        verify(networkparticipantDao, times(2)).getNetworkParticipantById(anyInt());
+        verify(aliasRepository, times(1)).isAliasExists(any(), any(), any(), any());
+        verify(aliasRepository, times(1)).getAliasEntity(anyInt(), any(), any(), any());
+        verify(aliasRepository, times(1)).createAlias(any(InttraParticipantAlias.class));
+        verify(aliasRepository, times(1)).updateAliasEntity(any(InttraParticipantAliasEntity.class));
+        verifyNoMoreInteractions(networkparticipantDao, aliasRepository);
+    }
+
+    @Test
+    public void createAliasWithCompanyAliasEntity_WithPreferredAliasId() {
+        BigDecimal preferredAliasId = new BigDecimal(randomNumb.nextInt());
+        InttraParticipantAliasEntity companyAliasEntity = InttraParticipantAliasEntity.builder()
+                .aliasEntityId(new BigDecimal(randomNumb.nextInt()))
+                .aliasTypeId(new BigDecimal(AliasType.Company.getEntityTypeCode()))
+                .ownerEntityId(BigDecimal.valueOf(ownerNpInttraCompanyId))
+                .ownerEntityTypeId(BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()))
+                .entityId(BigDecimal.valueOf(refNpInttraCompanyId))
+                .preferredAliasId(preferredAliasId)
+                .build();
+        when(aliasRepository.getAliasEntity(eq(AliasType.Company.getEntityTypeCode()),
+                eq(new BigDecimal(ownerNpInttraCompanyId)),
+                eq(new BigDecimal(InttraOwnerEntityType.Organization.getCode())),
+                eq(new BigDecimal(refNpInttraCompanyId))))
+                .thenReturn(companyAliasEntity);
+
+        InttraParticipantAliasEntity companyUIAliasEntity = InttraParticipantAliasEntity.builder()
+                .aliasEntityId(new BigDecimal(randomNumb.nextInt()))
+                .aliasTypeId(new BigDecimal(AliasType.CompanyUIAlias.getEntityTypeCode()))
+                .ownerEntityId(BigDecimal.valueOf(ownerNpInttraCompanyId))
+                .ownerEntityTypeId(BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()))
+                .entityId(BigDecimal.valueOf(refNpInttraCompanyId))
+                .build();
+        when(aliasRepository.getAliasEntity(eq(AliasType.CompanyUIAlias.getEntityTypeCode()),
+                eq(new BigDecimal(ownerNpInttraCompanyId)),
+                eq(new BigDecimal(InttraOwnerEntityType.Organization.getCode())),
+                eq(new BigDecimal(refNpInttraCompanyId))))
+                .thenReturn(companyUIAliasEntity);
+
+        InttraParticipantAlias existingPreferredAlias = InttraParticipantAlias.builder()
+                .alias("PreferredAlias")
                 .deleted(BigDecimal.valueOf(0))
-                .createdByUserId(BigDecimal.valueOf(1000))
-                .modifiedByUserId(BigDecimal.valueOf(1000))
+                .aliasId(preferredAliasId)
+                .aliasEntityId(companyAliasEntity.getAliasEntityId())
                 .build();
 
-        this.inttraAlias = InttraParticipantAlias.builder()
-                .alias("AliasTest500")
-                .aliasEntityId(BigDecimal.valueOf(9999999))
-                .deleted(new BigDecimal(0))
-                .modifiedByUserId(BigDecimal.valueOf(1000))
+        when(aliasRepository.getAliasById(existingPreferredAlias.getAliasId())).thenReturn(existingPreferredAlias);
+
+        Alias requestAlias = Alias.builder().alias(requestAliasStr).ownerId(ownerNpId).refId(refNpId)
+                .ownerType(OwnerEntityType.PARTICIPANT).prime(true).build();
+        InttraParticipantAlias responseAlias = aliasInttraService.create(requestAlias, new BigDecimal(19891));
+        Assert.assertNotNull(responseAlias);
+        Assert.assertEquals(requestAliasStr, responseAlias.getAlias());
+
+        verify(networkparticipantDao, times(2)).getNetworkParticipantById(anyInt());
+        verify(aliasRepository, times(1)).isAliasExists(any(), any(), any(), any());
+        verify(aliasRepository, times(1)).getAliasEntity(eq(AliasType.CompanyUIAlias.getEntityTypeCode()), any(), any(), any());
+        verify(aliasRepository, times(1)).getAliasEntity(eq(AliasType.Company.getEntityTypeCode()), any(), any(), any());
+        verify(aliasRepository, times(1)).getAliasById(eq(preferredAliasId));
+        verify(aliasRepository, times(1)).updateAlias(any(InttraParticipantAlias.class));
+        verify(aliasRepository, times(1)).createAlias(any(InttraParticipantAlias.class));
+        verify(aliasRepository, times(1)).updateAliasEntity(any(InttraParticipantAliasEntity.class));
+        verifyNoMoreInteractions(networkparticipantDao, aliasRepository);
+    }
+
+    @Test
+    public void createNonPreferredAlias_NoExistingAliasEntity() {
+        when(aliasRepository.getAliasEntity(eq(AliasType.CompanyUIAlias.getEntityTypeCode()),
+                eq(new BigDecimal(ownerNpInttraCompanyId)),
+                eq(new BigDecimal(InttraOwnerEntityType.Organization.getCode())),
+                eq(new BigDecimal(refNpInttraCompanyId))))
+                .thenReturn(null);
+        Alias requestAlias = Alias.builder().alias(requestAliasStr).ownerId(ownerNpId).refId(refNpId)
+                .ownerType(OwnerEntityType.PARTICIPANT).prime(false).build();
+        InttraParticipantAlias responseAlias = aliasInttraService.create(requestAlias, new BigDecimal(19891));
+        Assert.assertNotNull(responseAlias);
+        Assert.assertEquals(requestAliasStr, responseAlias.getAlias());
+
+        verify(networkparticipantDao, times(2)).getNetworkParticipantById(anyInt());
+        verify(aliasRepository, times(1)).isAliasExists(any(), any(), any(), any());
+        verify(aliasRepository, times(1)).getAliasEntity(eq(AliasType.CompanyUIAlias.getEntityTypeCode()), any(), any(), any());
+        verify(aliasRepository, times(1)).createAliasEntity(any(InttraParticipantAliasEntity.class));
+        verify(aliasRepository, times(1)).createAlias(any(InttraParticipantAlias.class));
+        verifyNoMoreInteractions(networkparticipantDao, aliasRepository);
+    }
+
+    @Test
+    public void createNonPreferredAlias_ExistingAliasEntity() {
+        InttraParticipantAliasEntity companyUIAliasEntity = InttraParticipantAliasEntity.builder()
+                .aliasEntityId(new BigDecimal(randomNumb.nextInt()))
+                .aliasTypeId(new BigDecimal(AliasType.CompanyUIAlias.getEntityTypeCode()))
+                .ownerEntityId(BigDecimal.valueOf(ownerNpInttraCompanyId))
+                .ownerEntityTypeId(BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()))
+                .entityId(BigDecimal.valueOf(refNpInttraCompanyId))
                 .build();
+        when(aliasRepository.getAliasEntity(eq(AliasType.CompanyUIAlias.getEntityTypeCode()),
+                eq(new BigDecimal(ownerNpInttraCompanyId)),
+                eq(new BigDecimal(InttraOwnerEntityType.Organization.getCode())),
+                eq(new BigDecimal(refNpInttraCompanyId))))
+                .thenReturn(companyUIAliasEntity);
+        Alias requestAlias = Alias.builder().alias(requestAliasStr).ownerId(ownerNpId).refId(refNpId)
+                .ownerType(OwnerEntityType.PARTICIPANT).prime(false).build();
+        InttraParticipantAlias responseAlias = aliasInttraService.create(requestAlias, new BigDecimal(19891));
+        Assert.assertNotNull(responseAlias);
+        Assert.assertEquals(requestAliasStr, responseAlias.getAlias());
 
-
-        this.preferredAliasEntity = InttraParticipantAliasEntity.builder()
-                .aliasEntityId(BigDecimal.valueOf(9999998))
-                .aliasTypeId(BigDecimal.valueOf(AliasType.Company.getEntityTypeCode()))
-                .ownerEntityId(BigDecimal.valueOf(1000))
-                .ownerEntityTypeId(new BigDecimal(InttraOwnerEntityType.Organization.getCode()))
-                .entityId(BigDecimal.valueOf(1000))
-                .deleted(BigDecimal.valueOf(0))
-                .createdByUserId(BigDecimal.valueOf(1000))
-                .modifiedByUserId(BigDecimal.valueOf(1000))
-                .build();
-
-        this.preferredUIAliasEntity = InttraParticipantAliasEntity.builder()
-                .aliasEntityId(BigDecimal.valueOf(9999997))
-                .aliasTypeId(BigDecimal.valueOf(AliasType.CompanyUIAlias.getEntityTypeCode()))
-                .ownerEntityId(BigDecimal.valueOf(1000))
-                .ownerEntityTypeId(new BigDecimal(InttraOwnerEntityType.Organization.getCode()))
-                .entityId(BigDecimal.valueOf(1000))
-                .deleted(BigDecimal.valueOf(0))
-                .createdByUserId(BigDecimal.valueOf(1000))
-                .modifiedByUserId(BigDecimal.valueOf(1000))
-                .build();
-
-
-        this.preferredAlias = InttraParticipantAlias.builder()
-                .alias("AliasTest500")
-                .aliasEntityId(BigDecimal.valueOf(9999998))
-                .deleted(new BigDecimal(0))
-                .modifiedByUserId(BigDecimal.valueOf(1000))
-                .build();
-
-
-        when(aliasRepository.getAliasById(any(BigDecimal.class))).thenReturn(inttraAlias);
-        when(aliasRepository.getAliasById(BigDecimal.valueOf(1000000))).thenReturn(preferredAlias);
-        when(aliasRepository.getAliasEntityById(BigDecimal.valueOf(9999999))).thenReturn(inttraAliasEntity);
-
-        when(aliasRepository.createAlias(inttraAlias)).thenReturn(inttraAlias);
-        when(aliasRepository.createAliasEntity(inttraAliasEntity)).thenReturn(inttraAliasEntity);
-
+        verify(networkparticipantDao, times(2)).getNetworkParticipantById(anyInt());
+        verify(aliasRepository, times(1)).isAliasExists(any(), any(), any(), any());
+        verify(aliasRepository, times(1)).getAliasEntity(eq(AliasType.CompanyUIAlias.getEntityTypeCode()), any(), any(), any());
+        verify(aliasRepository, times(1)).createAlias(any(InttraParticipantAlias.class));
+        verifyNoMoreInteractions(networkparticipantDao, aliasRepository);
     }
 
-    @Test
-    public void isAliasExist() {
-        Alias alias = new Alias(OwnerEntityType.PARTICIPANT, 119, 119, "AliasTest500", false, true, true);
-        int ownerEntityId = 1000;
-        BigDecimal entityId = BigDecimal.valueOf(1000);
-        BigDecimal userId = BigDecimal.valueOf(1000);
 
-        NetworkParticipant np = new NetworkParticipant();
-        np.setInttraCompanyId(1000);
-        when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
-
-        when(aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId),
-                                           BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()),
-                                           entityId,
-                                           alias.getAlias())).thenReturn(true);
-
-        try {
-            participantAliasInttraService.create(alias, userId);
-        } catch (Exception e) {
-            Assert.assertTrue(e instanceof WebApplicationException);
-            Assert.assertEquals(ParticipantAliasInttraService.ALIAS_EXISTS_MSG, e.getMessage());
-        }
-
-        when(aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId),
-                                           BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()),
-                                           entityId,
-                                           alias.getAlias())).thenReturn(false);
-
-        when(aliasRepository.getAliasEntity(AliasType.CompanyUIAlias.getEntityTypeCode(), inttraAliasEntity.getOwnerEntityId(),
-                                              inttraAliasEntity.getOwnerEntityTypeId(),
-                                              inttraAliasEntity.getEntityId())).thenReturn(inttraAliasEntity);
-
-        participantAliasInttraService.create(alias, userId);
-
-
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.CompanyUIAlias.getEntityTypeCode(),
-                                                           inttraAliasEntity.getOwnerEntityId(),
-                                                           inttraAliasEntity.getOwnerEntityTypeId(),
-                                                           inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).createAlias(inttraAlias);
-
-    }
-
-    /*
-    @Test
-    public void addPreferredAliasTest1() {
-
-
-         * createPreferredAlias() calling
-         * when PAE == null
-         * 1. create PAE
-         * 2. create PA -> PAE
-         * 3. update PAE -> PA id
-
-
-        when(aliasRepository.getAliasEntity(AliasType.Company.getCode(), inttraAliasEntity.getOwnerEntityId(),
-                                            inttraAliasEntity.getOwnerEntityTypeId(),
-                                            inttraAliasEntity.getEntityId())).thenReturn(null);
-
-        participantAliasInttraService.addPreferredAlias(inttraAliasEntity, inttraAlias);
-
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Company.getCode(),
-                                                         inttraAliasEntity.getOwnerEntityId(),
-                                                         inttraAliasEntity.getOwnerEntityTypeId(),
-                                                         inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).createAliasEntity(inttraAliasEntity);
-        verify(aliasRepository, times(1)).createAlias(inttraAlias);
-        verify(aliasRepository, times(1)).updateAliasEntity(inttraAliasEntity);
-
-    }
-     */
-
-    /*
-    @Test
-    public void addPreferredAlias2() {
-        preferredAliasEntity.setPreferredAliasId(BigDecimal.valueOf(1000000));
-        when(aliasRepository.getAliasEntity(AliasType.Company.getCode(), inttraAliasEntity.getOwnerEntityId(),
-                                            inttraAliasEntity.getOwnerEntityTypeId(),
-                                            inttraAliasEntity.getEntityId())).thenReturn(preferredAliasEntity);
-
-
-        when(aliasRepository.getUIAliasEntity(AliasType.CompanyUIAlias.getCode(), inttraAliasEntity.getOwnerEntityId(),
-                                              inttraAliasEntity.getOwnerEntityTypeId(),
-                                              inttraAliasEntity.getEntityId())).thenReturn(null);
-
-
-         * createPreferredUIAlias
-         * when PAE != null && PAE.PAId != null && PUIAE == null
-         * 1. create PUIAE
-         * 2. update PA -> PUIAE
-         * 3. create NewAlias -> PAE
-         * 4. update PAE -> NewAlias id
-
-        //participantAliasInttraService.createPreferredUIAlias(preferredAliasEntity, preferredAlias, inttraAliasEntity, inttraAlias);
-        participantAliasInttraService.addPreferredAlias(inttraAliasEntity, inttraAlias);
-
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Company.getCode(),
-                                                         inttraAliasEntity.getOwnerEntityId(),
-                                                         inttraAliasEntity.getOwnerEntityTypeId(),
-                                                         inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).getUIAliasEntity(AliasType.CompanyUIAlias.getCode(),
-                                                           inttraAliasEntity.getOwnerEntityId(),
-                                                           inttraAliasEntity.getOwnerEntityTypeId(),
-                                                           inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).createAliasEntity(inttraAliasEntity);
-        verify(aliasRepository, times(1)).updateAlias(preferredAlias);
-        verify(aliasRepository, times(1)).createAlias(inttraAlias);
-        verify(aliasRepository, times(1)).updateAliasEntity(preferredAliasEntity);
-    }
-
-     */
-
-    /*
-    @Test
-    public void addPreferredAlias3() {
-        preferredAliasEntity.setPreferredAliasId(BigDecimal.valueOf(1000000));
-        when(aliasRepository.getAliasEntity(AliasType.Company.getCode(), inttraAliasEntity.getOwnerEntityId(),
-                                            inttraAliasEntity.getOwnerEntityTypeId(),
-                                            inttraAliasEntity.getEntityId())).thenReturn(preferredAliasEntity);
-
-
-        when(aliasRepository.getUIAliasEntity(AliasType.CompanyUIAlias.getCode(), inttraAliasEntity.getOwnerEntityId(),
-                                              inttraAliasEntity.getOwnerEntityTypeId(),
-                                              inttraAliasEntity.getEntityId())).thenReturn(preferredUIAliasEntity);
-
-
-         * updatePreferredUIAlias
-         * when PAE != null && PAE.PAId != null && PUIAE != null
-         * 1. update PA -> PUIAE
-         * 2. create NewAlias -> PAE
-         * 3. update PAE -> NewAlias id
-
-        participantAliasInttraService.addPreferredAlias(inttraAliasEntity, inttraAlias);
-
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Company.getCode(),
-                                                         inttraAliasEntity.getOwnerEntityId(),
-                                                         inttraAliasEntity.getOwnerEntityTypeId(),
-                                                         inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).getUIAliasEntity(AliasType.CompanyUIAlias.getCode(),
-                                                           inttraAliasEntity.getOwnerEntityId(),
-                                                           inttraAliasEntity.getOwnerEntityTypeId(),
-                                                           inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).updateAlias(preferredAlias);
-        verify(aliasRepository, times(1)).createAlias(inttraAlias);
-        verify(aliasRepository, times(1)).updateAliasEntity(preferredAliasEntity);
-    }
-
-     */
-
-    /*
-    @Test
-    public void addPreferredAlias4() {
-        when(aliasRepository.getAliasEntity(AliasType.Company.getCode(), inttraAliasEntity.getOwnerEntityId(),
-                                            inttraAliasEntity.getOwnerEntityTypeId(),
-                                            inttraAliasEntity.getEntityId())).thenReturn(preferredAliasEntity);
-
-
-        when(aliasRepository.getUIAliasEntity(AliasType.CompanyUIAlias.getCode(), inttraAliasEntity.getOwnerEntityId(),
-                                              inttraAliasEntity.getOwnerEntityTypeId(),
-                                              inttraAliasEntity.getEntityId())).thenReturn(preferredUIAliasEntity);
-
-
-         * createAliasWithPreferredAliasEntity()
-         * when PAE != null && PAE.PAId == null
-         * 1. create NewAlias -> PAE
-         * 2. update PAE -> NewAlias id
-
-        participantAliasInttraService.addPreferredAlias(inttraAliasEntity, inttraAlias);
-
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Company.getCode(),
-                                                         inttraAliasEntity.getOwnerEntityId(),
-                                                         inttraAliasEntity.getOwnerEntityTypeId(),
-                                                         inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).createAlias(inttraAlias);
-        verify(aliasRepository, times(1)).updateAliasEntity(preferredAliasEntity);
-    }
-
-     */
-
-
-    @Test
-    public void addAliasTest1() {
-        /*
-         * if userOutbound = false
-         * get PUIAE
-         * if PUIAE == null
-         *   1. create PUIAE
-         *   2. create NewAlias -> PUIAE
-         * else
-         *   1. create NewAlias -> PUIAE
-         * */
-
-        //if PUIAE == null
-        when(aliasRepository.getAliasEntity(AliasType.CompanyUIAlias.getEntityTypeCode(), inttraAliasEntity.getOwnerEntityId(),
-                                              inttraAliasEntity.getOwnerEntityTypeId(),
-                                              inttraAliasEntity.getEntityId())).thenReturn(null);
-
-        //participantAliasInttraService.addAlias(inttraAliasEntity, inttraAlias);
-
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.CompanyUIAlias.getEntityTypeCode(),
-                                                           inttraAliasEntity.getOwnerEntityId(),
-                                                           inttraAliasEntity.getOwnerEntityTypeId(),
-                                                           inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).createAliasEntity(inttraAliasEntity);
-        verify(aliasRepository, times(1)).createAlias(inttraAlias);
-    }
-
-    @Test
-    public void addAliasTest2() {
-        /*
-         * if userOutbound = false
-         * get PUIAE
-         * if PUIAE == null
-         *   1. create PUIAE
-         *   2. create NewAlias -> PUIAE
-         * else
-         *   1. create NewAlias -> PUIAE
-         * */
-
-        // if PUIAE != null
-        when(aliasRepository.getAliasEntity(AliasType.CompanyUIAlias.getEntityTypeCode(), inttraAliasEntity.getOwnerEntityId(),
-                                              inttraAliasEntity.getOwnerEntityTypeId(),
-                                              inttraAliasEntity.getEntityId())).thenReturn(inttraAliasEntity);
-
-        //participantAliasInttraService.addAlias(inttraAliasEntity, inttraAlias);
-
-        verify(aliasRepository, times(1)).getAliasEntity(AliasType.CompanyUIAlias.getEntityTypeCode(),
-                                                           inttraAliasEntity.getOwnerEntityId(),
-                                                           inttraAliasEntity.getOwnerEntityTypeId(),
-                                                           inttraAliasEntity.getEntityId());
-        verify(aliasRepository, times(1)).createAlias(inttraAlias);
-    }
 
     @Test
     public void update() {
@@ -354,7 +264,7 @@ public class ParticipantAliasInttraServiceTest {
         when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(null);
 
         try {
-            participantAliasInttraService.update(oldAlias, changedAlias, userId);
+            aliasInttraService.update(oldAlias, changedAlias, userId);
         } catch (Exception e) {
             Assert.assertTrue(e instanceof WebApplicationException);
             Assert.assertEquals(ParticipantAliasInttraService.ALIAS_NOT_FOUND, e.getMessage());
@@ -363,7 +273,7 @@ public class ParticipantAliasInttraServiceTest {
         when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(existingAlias);
         when(aliasRepository.updateAlias(existingAlias)).thenReturn(Optional.ofNullable(changedInttraAlias));
 
-        Optional<InttraParticipantAlias> updatedAlias = participantAliasInttraService.update(oldAlias, changedAlias,
+        Optional<InttraParticipantAlias> updatedAlias = aliasInttraService.update(oldAlias, changedAlias,
                                                                                              userId);
 
         verify(aliasRepository, times(1)).updateAlias(existingAlias);
@@ -408,7 +318,7 @@ public class ParticipantAliasInttraServiceTest {
         when(aliasRepository.getAlias(oldAlias.getAlias(), BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(entityId))).thenReturn(null);
 
         try {
-            participantAliasInttraService.delete(oldAlias, userId);
+            aliasInttraService.delete(oldAlias, userId);
         } catch (Exception e) {
             Assert.assertTrue(e instanceof WebApplicationException);
             Assert.assertEquals(ParticipantAliasInttraService.ALIAS_NOT_FOUND, e.getMessage());
@@ -418,7 +328,7 @@ public class ParticipantAliasInttraServiceTest {
         when(aliasRepository.getAliasEntityById(existingAlias.getAliasEntityId())).thenReturn(existingAliasEntity);
         when(aliasRepository.updateAlias(existingAlias)).thenReturn(Optional.ofNullable(changedInttraAlias));
 
-        participantAliasInttraService.delete(oldAlias, userId);
+        aliasInttraService.delete(oldAlias, userId);
 
         verify(aliasRepository, times(1)).updateAlias(existingAlias);
     }

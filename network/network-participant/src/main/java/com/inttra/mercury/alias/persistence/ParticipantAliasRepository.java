@@ -40,9 +40,8 @@ public class ParticipantAliasRepository {
         return aliasList == null ? Collections.emptyList() : aliasList;
     }
 
-    public Optional<Alias> findByAliasId(int aliasId) {
-        Alias result = readOnlyMapper.findByAliasId(aliasId);
-        return Optional.ofNullable(result);
+    public Alias findByAliasId(int aliasId) {
+        return readOnlyMapper.findByAliasId(aliasId);
     }
 
     public Optional<Alias> create(Alias alias) {
