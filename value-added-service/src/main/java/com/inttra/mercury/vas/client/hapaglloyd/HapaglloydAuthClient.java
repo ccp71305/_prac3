@@ -1,5 +1,8 @@
 package com.inttra.mercury.vas.client.hapaglloyd;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -15,10 +18,13 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Singleton
 public class HapaglloydAuthClient {
+    public static final String AUTH_TOKEN_CACHE_KEY = "AuthToken";
     private static final String SERVICE_KEY_NAME = "hapaglloydAuth";
     private static final String EXT = "ext";
     private final ExternalClient client;
@@ -26,6 +32,7 @@ public class HapaglloydAuthClient {
     private final MultivaluedMap<String, Object> authRequestHeaders;
     private final String userId;
     private final String password;
+    private final LoadingCache<String, String> hapagAuthCache;
 
     @Inject
     public HapaglloydAuthClient(@Named(SERVICE_KEY_NAME) ExternalServiceDefinition serviceDefinition,
@@ -40,23 +47,39 @@ public class HapaglloydAuthClient {
         if (StringUtils.isBlank(userId) || StringUtils.isBlank(password) || authRequestHeaders == null || authRequestHeaders.size() == 0) {
             throw new IllegalArgumentException("Missing authentication parameters for HapagLloyd");
         }
+
+        hapagAuthCache = CacheBuilder.newBuilder()
+                .expireAfterAccess(serviceDefinition.getCacheTimeout(), TimeUnit.MINUTES)
+                .build(createCacheLoaderForAuthToken());
     }
 
-    public String getToken() {
-        AuthRequest authRequest = AuthRequest.builder()
-                .userId(userId)
-                .password(password)
-                .orgUnit(EXT)
-                .build();
-        AuthResponse authResponse = client.makeApiCall(serviceDefinition.getMethod(),
-                serviceDefinition.getUri(),
-                serviceDefinition.getRetries(),
-                authRequestHeaders,
-                null,
-                (request) -> request.post(Entity.json(authRequest), AuthResponse.class));
-        if (authResponse == null || StringUtils.isBlank(authResponse.getToken())) {
-            throw new WebApplicationException("Could not retrieve Hapaglloyd Auth token", Response.Status.FORBIDDEN);
-        }
-        return authResponse.getToken();
+    public String getToken() throws ExecutionException {
+        return hapagAuthCache.get(AUTH_TOKEN_CACHE_KEY);
+    }
+
+    /**
+     * Cache Geography by UN Location Code
+     */
+    private CacheLoader<String, String> createCacheLoaderForAuthToken() {
+        return new CacheLoader<>() {
+            @Override
+            public String load(final String test) {
+                AuthRequest authRequest = AuthRequest.builder()
+                        .userId(userId)
+                        .password(password)
+                        .orgUnit(EXT)
+                        .build();
+                AuthResponse authResponse = client.makeApiCall(serviceDefinition.getMethod(),
+                        serviceDefinition.getUri(),
+                        serviceDefinition.getRetries(),
+                        authRequestHeaders,
+                        null,
+                        (request) -> request.post(Entity.json(authRequest), AuthResponse.class));
+                if (authResponse == null || StringUtils.isBlank(authResponse.getToken())) {
+                    throw new WebApplicationException("Could not retrieve Hapaglloyd Auth token", Response.Status.FORBIDDEN);
+                }
+                return authResponse.getToken();
+            }
+        };
     }
 }

@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 
@@ -94,9 +95,9 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                     return Optional.empty();
                 }
             }
-        } catch (WebApplicationException wae) {
-            if (null != wae.getResponse()) {
-                return Optional.of(populateErrorResponse(wae.getResponse(), contractOrTariffNumber));
+        } catch (WebApplicationException | ExecutionException wae) {
+            if ( wae instanceof  WebApplicationException && null != ((WebApplicationException)wae).getResponse()) {
+                return Optional.of(populateErrorResponse(((WebApplicationException)wae).getResponse(), contractOrTariffNumber));
             } else {
                 return Optional.empty();
             }
@@ -145,7 +146,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
         return serviceDefinition.getScacs();
     }
 
-    private Response sendRequest(String contractNumber) {
+    private Response sendRequest(String contractNumber) throws ExecutionException {
         return client.makeApiCall(serviceDefinition.getMethod(),
                 serviceDefinition.getUri() + contractNumber + "?third_party_id=INTTRA",
                 serviceDefinition.getRetries(),
@@ -154,7 +155,7 @@ public class HapagLloydContractClient implements ExternalContractPartyClient {
                 (request) -> request.get(Response.class));
     }
 
-    private MultivaluedMap<String, Object> getHeaders() {
+    private MultivaluedMap<String, Object> getHeaders() throws ExecutionException {
         String token = TOKEN_TYPE_BEARER + authClient.getToken();
         MultivaluedMap<String, Object> headers = this.requestHeaders;
         headers.putSingle(AUTHORIZATION, token);
