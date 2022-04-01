@@ -1,0 +1,72 @@
+select
+    original_booking_id,
+    last_source_version_id,
+    total_revisions,
+    last_status,
+    carrier_name,
+    carrier_id,
+    carrier_booking_reference,
+    bill_of_lading ,
+    move_type_desc,
+    (case nvl(plor_city_name, '00')
+         when '00' then NULL
+         else plor_city_name || ' (' || plor_city_un_code || ')'  end) plor_location,
+    plor_etd,
+    (case nvl(main_pol_city, '00')
+         when '00' then NULL
+         else main_pol_city || ' (' || main_pol_city_unlocode  || ')'  end) pol_location,
+    main_pol_etd,
+    (case nvl(main_pod_city, '00')
+         when '00' then NULL
+         else main_pod_city || ' (' || main_pod_city_unlocode || ')'  end) pod_location,
+    main_pod_eta,
+    (case nvl(plod_city_name, '00')
+         when '00' then NULL
+         else plod_city_name || ' (' || plod_city_un_code || ')'  end) plod_location,
+    plod_eta,
+    container_profile_code,
+    equivalent_to_code as containerType,
+    container_number,
+    latest_event_vessel,
+    latest_event_voyage,
+    latest_event_typedesc,
+    latest_event_date,
+    (case nvl(latest_event_city_name, '00')
+         when '00' then NULL
+         else latest_event_city_name || ' (' || latest_event_cityunlocode || ')'  end) latest_event_location,
+    first_revision_date,
+    first_confirmed_date,
+    last_confirmed_date,
+    last_revision_date revision_date,
+    inttra_reference,
+    forwarders_reference,
+    purchase_order,
+    contract_number,
+    tariff_number,
+    contract_party_reference,
+    consignee_reference,
+    booker_name ,
+    booker_id,
+    shipper_name,
+    shipper_id,
+    consignee_name,
+    consignee_id,
+    contractparty_name,
+    contractparty_id,
+    main_notify_party_name,
+    main_notify_party_id ,
+    additional_notify_party1_name,
+    additional_notify_party1_id,
+    additional_notify_party2_name,
+    additional_notify_party2_id,
+    exportforwarder_name,
+    exportforwarder_id,
+    booking_type,
+    total_container_count,
+    cargo_description,
+    reefer_shipment,
+    hazmat_shipment,
+    shippers_reference,
+    customer_shipment_id,
+    carrier_comments
+from edw.v_edw_booking_report where inttra_reference in ($INTTRA_REFERENCE_LIST)
