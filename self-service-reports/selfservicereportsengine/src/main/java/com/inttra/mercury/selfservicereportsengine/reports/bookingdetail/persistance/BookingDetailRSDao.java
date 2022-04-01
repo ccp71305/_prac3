@@ -37,12 +37,13 @@ public class BookingDetailRSDao extends BookingDetailDao {
         List<String> filteredIdList = bookingDetailRSMapper.getBookingFilteredIdList(requestParameters, locationCodeList);
         List<BookingDetail> bookingDetailList = new ArrayList<>();
         for (List<String> batchedFilterIdList : Lists.partition(filteredIdList, revisionBatchSize)) {
-            List<BookingDetail> tempBookingDetailList = bookingDetailRSMapper.getBookingDetails(batchedFilterIdList);
-            prepBookingDetails(tempBookingDetailList);
-            bookingDetailList.addAll(tempBookingDetailList);
+            if(batchedFilterIdList != null && !batchedFilterIdList.isEmpty()) {
+                List<BookingDetail> tempBookingDetailList = bookingDetailRSMapper.getBookingDetails(batchedFilterIdList);
+                prepBookingDetails(tempBookingDetailList);
+                bookingDetailList.addAll(tempBookingDetailList);
+            }
         }
         return bookingDetailList;
-
     }
 
     @Override
@@ -57,15 +58,13 @@ public class BookingDetailRSDao extends BookingDetailDao {
 
     @Override
     protected void prepAdditionalInfo(BookingDetail bookingDetail) {
-        // Not required
+        setInTransitValue(bookingDetail);
     }
 
     @Override
     protected void prepBookingDetails(List<BookingDetail> bookingDetailList) {
         if(bookingDetailList != null && !bookingDetailList.isEmpty()) {
             for (BookingDetail bookingDetail : bookingDetailList) {
-                setInTransitValue(bookingDetail);
-
                 prepAdditionalInfo(bookingDetail);
             }
         }

@@ -79,13 +79,12 @@ public class BookingSummary {
     @Column(index = 19)
     private String inttraReferenceNumbers;
 
-    @Column(index = 20)
     private String childBookingNumbers;
 
-    @Column(index = 21)
+    @Column(index = 20)
     private String bookingType;
 
-    @Column(index = 22)
+    @Column(index = 21)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastUpdatedDate;
 }

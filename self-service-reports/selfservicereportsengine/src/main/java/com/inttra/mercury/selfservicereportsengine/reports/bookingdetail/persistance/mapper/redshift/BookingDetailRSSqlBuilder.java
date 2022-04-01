@@ -27,13 +27,16 @@ public class BookingDetailRSSqlBuilder {
     private static final String BOOKING_DETAIL_SQL = "templates/sql/bk_detail/redshift/getbookingdetails.sql";
 
 
-    public String buildQueryToGetBookingDetails(@Param("revisionIdList") List<String> idList) {
+    public String buildQueryToGetBookingDetails(@Param("inttraReferenceList") List<String> idList) {
         try {
+            if(idList == null || idList.isEmpty()) {
+                throw new IllegalArgumentException("IDList to the query cannot be empty.");
+            }
             String bookingdetailSql = ResourceHelper.getResourceAsString(BOOKING_DETAIL_SQL);
             String parameterStr = idList.stream().map(ir -> String.format("'%s'", ir)).collect(Collectors.joining(", "));
             return bookingdetailSql.replace("$INTTRA_REFERENCE_LIST", parameterStr);
         }catch (Exception ex) {
-            throw new RuntimeException("Booking Detail Sql not found in location: " + BOOKING_DETAIL_SQL, ex);
+            throw new RuntimeException("Error while building GetBookingDetails Sql : " + BOOKING_DETAIL_SQL, ex);
         }
     }
 
@@ -66,19 +69,19 @@ public class BookingDetailRSSqlBuilder {
             // add CarrierID
             List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
             if(carrierIdList != null && !carrierIdList.isEmpty()) {
-                WHERE(SqlUtils.buildClause("br.carrier_company_id", carrierIdList));
+                WHERE(SqlUtils.buildClause("br.carrier_id", carrierIdList));
             }
 
             // add partnerid (BOOKER)
             List<Long> partnerIdList = requestParameters.getLongCollection(Parameter.PARTNER_ID);
             if(partnerIdList != null && !partnerIdList.isEmpty()) {
-                WHERE(SqlUtils.buildClause("br.booker_company_id", partnerIdList));
+                WHERE(SqlUtils.buildClause("br.booker_id", partnerIdList));
             }
 
             // add requestorID
             List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
             if(requestorIdList != null && !requestorIdList.isEmpty()) {
-                //WHERE(SqlUtils.buildClause(null, requestorIdList, REQUESTOR_FILTER_CLAUSE));
+                WHERE(SqlUtils.buildClause(null, requestorIdList, REQUESTOR_FILTER_CLAUSE));
             }
 
 
@@ -102,11 +105,11 @@ public class BookingDetailRSSqlBuilder {
     }
 
     private void addPOLCondition(SQL sql, RequestParameters requestParameters, List<LocationCode> locationCodeList) {
-        addLocationFilter(sql, requestParameters, locationCodeList, Parameter.PORT_OF_LOAD_ID, "br.main_pol_city_un_code", null);
+        addLocationFilter(sql, requestParameters, locationCodeList, Parameter.PORT_OF_LOAD_ID, "br.main_pol_city_unlocode", null);
     }
 
     private void addPODCondition(SQL sql, RequestParameters requestParameters, List<LocationCode> locationCodeList) {
-        addLocationFilter(sql, requestParameters, locationCodeList, Parameter.PORT_OF_DISCHARGE_ID, "br.main_pod_city_un_code", null);
+        addLocationFilter(sql, requestParameters, locationCodeList, Parameter.PORT_OF_DISCHARGE_ID, "br.main_pod_city_unlocode", null);
     }
 
     private void addLocationFilter(SQL sql,

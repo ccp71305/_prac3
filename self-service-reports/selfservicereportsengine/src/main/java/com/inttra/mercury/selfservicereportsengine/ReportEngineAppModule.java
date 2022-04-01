@@ -57,6 +57,6 @@ public class ReportEngineAppModule extends AbstractModule {
         reportMapBinder.addBinding(Constants.REPORT_CARRIER_BK_DETAIL).to(BookingDetailReport.class);
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
-        bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to IWH
+        bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to RedShift
     }
 }
