@@ -49,7 +49,7 @@ public class HapaglloydAuthClient {
         }
 
         hapagAuthCache = CacheBuilder.newBuilder()
-                .expireAfterAccess(serviceDefinition.getCacheTimeout(), TimeUnit.MINUTES)
+                .expireAfterWrite(serviceDefinition.getCacheTimeout(), TimeUnit.MINUTES)
                 .build(createCacheLoaderForAuthToken());
     }
 
