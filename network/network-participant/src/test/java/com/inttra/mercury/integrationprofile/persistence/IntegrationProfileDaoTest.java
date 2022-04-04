@@ -130,4 +130,10 @@ public class IntegrationProfileDaoTest {
         assertEquals(2, integrationProfiles.size(), 2);
     }
 
+    @Test
+    public void searchIntegrationProfileByNameOrEdiIdWithSpace() throws Exception {
+        String nameOrEdiId = " test ";
+        List<IntegrationProfile> integrationProfiles = persistenceLayer.searchByNameOrEdiId(nameOrEdiId);
+        assertEquals(2, integrationProfiles.size(), 2);
+    }
 }

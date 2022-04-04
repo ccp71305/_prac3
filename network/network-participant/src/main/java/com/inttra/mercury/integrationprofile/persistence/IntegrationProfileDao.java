@@ -14,6 +14,7 @@ import javax.inject.Singleton;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * {@inheritDoc}
@@ -38,7 +39,8 @@ public class IntegrationProfileDao {
     }
 
     public List<IntegrationProfile> searchByNameOrEdiId(String nameOrEdiId) {
-        return (Strings.isNullOrEmpty(nameOrEdiId) || nameOrEdiId.trim().length() < 3)
+        nameOrEdiId = Objects.toString(nameOrEdiId, "").trim();
+        return (Strings.isNullOrEmpty(nameOrEdiId) || nameOrEdiId.length() < 3)
             ? Collections.emptyList()
             : mapper.search(WILDCARD + nameOrEdiId + WILDCARD);
     }
