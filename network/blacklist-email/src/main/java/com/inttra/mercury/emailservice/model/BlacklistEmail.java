@@ -51,10 +51,12 @@ public class BlacklistEmail implements Expires, DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @Valid
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdOn;
 
     @DynamoDBAttribute
     @Valid
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date expiresOn;
 
     @JsonIgnore

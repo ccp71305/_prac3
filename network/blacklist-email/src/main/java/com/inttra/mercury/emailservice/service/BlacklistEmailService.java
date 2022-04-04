@@ -16,7 +16,12 @@ import javax.inject.Singleton;
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
-import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.Set;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -108,7 +113,12 @@ public class BlacklistEmailService {
         exclusiveStartKey = exclusiveStartKey.toLowerCase();
         ScanResultPage<BlacklistEmail> scanResults = blacklistEmailDao.scanPage(limit, exclusiveStartKey);
         if(scanResults != null && scanResults.getResults() != null) {
-            return scanResults.getResults();
+            List<BlacklistEmail> finalResults = new ArrayList<BlacklistEmail>();
+            scanResults.getResults().forEach((result) -> {
+                result.setEmailMessageStorageLink(null);
+                finalResults.add(result);
+            });
+            return finalResults;
         }
         return Collections.emptyList();
     }
@@ -124,7 +134,8 @@ public class BlacklistEmailService {
 
     private List<String> generatePresignedURL(List<String> emailMessageStorageLinks){
         List<String> preSignedUrls = new ArrayList<String>();
-        emailMessageStorageLinks.forEach((emailMessageLink) -> {
+        // Taking only the first 5 emailMessageStorageLinks
+        emailMessageStorageLinks.stream().limit(5).forEach((emailMessageLink) -> {
             AmazonS3URI s3URI = new AmazonS3URI(emailMessageLink);
             preSignedUrls.add(s3SignatureService.getPresignedUrl(s3URI.getBucket(),s3URI.getKey()));
         });
