@@ -6,8 +6,6 @@ import com.inttra.mercury.alias.model.InttraLocationAlias;
 import com.inttra.mercury.alias.model.InttraLocationAliasEntity;
 
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.Optional;
 
 @Singleton
 public class LocationAliasInttraRepository {
@@ -25,35 +23,35 @@ public class LocationAliasInttraRepository {
         return (mapper.findIfAliasExists(ownerEntityId, ownerEntityTypeId, entityId, alias)) > 0;
     }
 
-    public Optional<InttraLocationAlias> createAlias(InttraLocationAlias alias) {
+    public InttraLocationAlias createAlias(InttraLocationAlias alias) {
         if (alias.getAliasId() == null) {
             alias.setAliasId(getAliasSequenceValue());
         }
         mapper.createAlias(alias);
-        return Optional.ofNullable(getAliasById(alias.getAliasId()));
+        return getAliasById(alias.getAliasId());
     }
 
-    public Optional<InttraLocationAlias> updateAlias(InttraLocationAlias alias) {
+    public InttraLocationAlias updateAlias(InttraLocationAlias alias) {
         mapper.updateAlias(alias);
-        return Optional.ofNullable(getAliasById(alias.getAliasId()));
+        return getAliasById(alias.getAliasId());
     }
 
     public InttraLocationAlias getAliasById(BigDecimal id) {
         return mapper.getAliasById(id);
     }
 
-    public Optional<InttraLocationAliasEntity> createAliasEntity(InttraLocationAliasEntity aliasEntity) {
+    public InttraLocationAliasEntity createAliasEntity(InttraLocationAliasEntity aliasEntity) {
         if (aliasEntity.getAliasEntityId() == null) {
             aliasEntity.setAliasEntityId(getAliasEntitySequenceValue());
         }
         aliasEntity.setDeleted(BigDecimal.valueOf(0));
         mapper.createAliasEntity(aliasEntity);
-        return Optional.ofNullable(getAliasEntityById(aliasEntity.getAliasEntityId()));
+        return getAliasEntityById(aliasEntity.getAliasEntityId());
     }
 
-    public Optional<InttraLocationAliasEntity> updateAliasEntity(InttraLocationAliasEntity aliasEntity) {
+    public InttraLocationAliasEntity updateAliasEntity(InttraLocationAliasEntity aliasEntity) {
         mapper.updateAliasEntity(aliasEntity);
-        return Optional.ofNullable(getAliasEntityById(aliasEntity.getAliasEntityId()));
+        return getAliasEntityById(aliasEntity.getAliasEntityId());
     }
 
     public InttraLocationAliasEntity getAliasEntityById(BigDecimal id) {
@@ -69,10 +67,6 @@ public class LocationAliasInttraRepository {
     }
 
     public InttraLocationAliasEntity getAliasEntity(int aliasTypeid, BigDecimal ownerEntityId, BigDecimal ownerEntityTypeId, BigDecimal entityId) {
-        return mapper.getAliasEntityByEntityInfo(aliasTypeid, ownerEntityId, ownerEntityTypeId, entityId);
-    }
-
-    public InttraLocationAliasEntity getUIAliasEntity(int aliasTypeid, BigDecimal ownerEntityId, BigDecimal ownerEntityTypeId, BigDecimal entityId) {
         return mapper.getAliasEntityByEntityInfo(aliasTypeid, ownerEntityId, ownerEntityTypeId, entityId);
     }
 
