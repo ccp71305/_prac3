@@ -135,6 +135,7 @@ public class BlacklistEmailService {
     private List<String> generatePresignedURL(List<String> emailMessageStorageLinks){
         List<String> preSignedUrls = new ArrayList<String>();
         // Taking only the first 5 emailMessageStorageLinks
+        Collections.reverse(emailMessageStorageLinks);
         emailMessageStorageLinks.stream().limit(5).forEach((emailMessageLink) -> {
             AmazonS3URI s3URI = new AmazonS3URI(emailMessageLink);
             preSignedUrls.add(s3SignatureService.getPresignedUrl(s3URI.getBucket(),s3URI.getKey()));
