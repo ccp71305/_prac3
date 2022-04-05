@@ -1,7 +1,7 @@
 package com.inttra.mercury.emailservice.service;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.ScanResultPage;
-import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.s3.AmazonS3URI;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -9,21 +9,20 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.emailservice.persistence.BlacklistEmailDao;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import javax.inject.Singleton;
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.Set;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -32,10 +31,12 @@ public class BlacklistEmailService {
     private static final Logger logger = LoggerFactory.getLogger(BlacklistEmailService.class);
     private BlacklistEmailDao blacklistEmailDao;
     private static final Integer MAX_COUNT = 200;
+    private final S3SignatureService s3SignatureService;
 
     @Inject
-    public BlacklistEmailService(BlacklistEmailDao blacklistEmailDao) {
+    public BlacklistEmailService(BlacklistEmailDao blacklistEmailDao, S3SignatureService s3SignatureService) {
         this.blacklistEmailDao = blacklistEmailDao;
+        this.s3SignatureService = s3SignatureService;
     }
 
     public List<BlacklistEmail> getFilteredBlackListEmails(List<String> emailAddressList) {
@@ -112,13 +113,33 @@ public class BlacklistEmailService {
         exclusiveStartKey = exclusiveStartKey.toLowerCase();
         ScanResultPage<BlacklistEmail> scanResults = blacklistEmailDao.scanPage(limit, exclusiveStartKey);
         if(scanResults != null && scanResults.getResults() != null) {
-            return scanResults.getResults();
+            List<BlacklistEmail> finalResults = new ArrayList<BlacklistEmail>();
+            scanResults.getResults().forEach((result) -> {
+                result.setEmailMessageStorageLink(null);
+                finalResults.add(result);
+            });
+            return finalResults;
         }
         return Collections.emptyList();
     }
 
     public Optional<BlacklistEmail> find(String emailAddress) {
         emailAddress = emailAddress.toLowerCase();
-        return blacklistEmailDao.findOne(new DynamoHashKeyImpl<String>(emailAddress.toLowerCase()));
+        BlacklistEmail blacklistEmail = blacklistEmailDao.findOne(new DynamoHashKeyImpl<String>(emailAddress.toLowerCase())).get();
+        if(blacklistEmail.getEmailMessageStorageLink() != null && blacklistEmail.getEmailMessageStorageLink().size() >0){
+            blacklistEmail.setEmailMessageStorageLink(generatePresignedURL(blacklistEmail.getEmailMessageStorageLink()));
+        }
+        return Optional.ofNullable(blacklistEmail);
+    }
+
+    private List<String> generatePresignedURL(List<String> emailMessageStorageLinks){
+        List<String> preSignedUrls = new ArrayList<String>();
+        // Taking only the first 5 emailMessageStorageLinks
+        Collections.reverse(emailMessageStorageLinks);
+        emailMessageStorageLinks.stream().limit(5).forEach((emailMessageLink) -> {
+            AmazonS3URI s3URI = new AmazonS3URI(emailMessageLink);
+            preSignedUrls.add(s3SignatureService.getPresignedUrl(s3URI.getBucket(),s3URI.getKey()));
+        });
+        return preSignedUrls;
     }
 }
