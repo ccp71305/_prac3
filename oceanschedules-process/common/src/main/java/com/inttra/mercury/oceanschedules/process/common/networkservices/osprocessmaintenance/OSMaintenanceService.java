@@ -38,7 +38,7 @@ public class OSMaintenanceService {
      * @param parentMetaData - Metadata containing the root and parent workflow IDs, typically starting from staging process
      */
     public void startOceanScheduleLoaderProcess(MetaData parentMetaData) {
-        validateOsProcessResult(networkServiceClient.post(osLoaderProcessDefinition.getUri(), parentMetaData, new GenericType<List<Map>>(){}), "OS Loader Process");
+        validateOsProcessResult(networkServiceClient.post(osLoaderProcessDefinition.getUri(), parentMetaData, new GenericType<List<Map<String, Map<String, String>>>>(){}), "OS Loader Process");
     }
 
     /**
@@ -47,16 +47,16 @@ public class OSMaintenanceService {
      * @param parentMetaData - Metadata containing the root and parent workflow IDs, typically starting from staging process
      */
     public void startOceanScheduleOutboundProcess(MetaData parentMetaData) {
-        validateOsProcessResult(networkServiceClient.post(osOutboundProcessDefinition.getUri(), parentMetaData, new GenericType<List<Map>>(){}), "OS Outbound Process");
+        validateOsProcessResult(networkServiceClient.post(osOutboundProcessDefinition.getUri(), parentMetaData, new GenericType<List<Map<String, Map<String, String>>>>(){}), "OS Outbound Process");
     }
 
-    private void validateOsProcessResult(List<Map> results, String message) {
+    private void validateOsProcessResult(List<Map<String, Map<String, String>>> results, String message) {
         log.debug("Submission result = {}", results);
         if (results != null && !results.isEmpty()) {
-            Map<String, Map> resultMap = (Map<String, Map>)results.get(0);
-            Map.Entry resultEntry = resultMap.entrySet().stream().findFirst().orElse(null);
+            Map<String, Map<String,String>> resultMap = results.get(0);
+            Map.Entry<String, Map<String,String>> resultEntry = resultMap.entrySet().stream().findFirst().orElse(null);
             if (resultEntry != null) {
-                Map<String, String> submissionResult = (Map<String, String>) resultEntry.getValue();
+                Map<String, String> submissionResult = resultEntry.getValue();
                 if (submissionResult != null
                         && OS_PROCESS_API_SUCCESS.equalsIgnoreCase(submissionResult.getOrDefault("status", null))) {
                     return;
