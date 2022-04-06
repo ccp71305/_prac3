@@ -222,6 +222,56 @@ public class LocationAliasInttraServiceTest {
         verifyNoMoreInteractions(geographyRepository, aliasRepository);
     }
 
+
+    @Test
+    public void shouldUpdatePrimeAliasSuccessfully() {
+
+        LocationAlias oldAlias = new LocationAlias(OwnerEntityType.PARTICIPANT, OWNER_ENTITY_ID,
+                                                   LOCATION_ID, "ExistingAlias", false, true,
+                                                   true, "ExistingAlias description");
+        LocationAlias changedAlias = new LocationAlias(OwnerEntityType.PARTICIPANT, OWNER_ENTITY_ID,
+                                                       LOCATION_ID, "ChangedAlias", true, true,
+                                                       true, "ChangedAlias description");
+        InttraLocationAlias existingAlias = InttraLocationAlias.builder()
+                .alias("ExistingAlias")
+                .aliasEntityId(BigDecimal.valueOf(9999998))
+                .deleted(new BigDecimal(0))
+                .modifiedByUserId(USER_ID)
+                .build();
+        InttraLocationAlias changedInttraAlias = InttraLocationAlias.builder()
+                .alias("ChangedAlias")
+                .aliasEntityId(BigDecimal.valueOf(9999999))
+                .deleted(new BigDecimal(0))
+                .modifiedByUserId(USER_ID)
+                .build();
+
+        when(aliasRepository.getAlias(any(), any(), any())).thenReturn(existingAlias);
+        when(aliasRepository.updateAlias(existingAlias)).thenReturn(changedInttraAlias);
+
+        when(aliasRepository.getAliasEntityById(existingAlias.getAliasEntityId())).thenReturn(newNonPrimeAliasEntity);
+        when(aliasRepository.getAliasEntity(LocationAliasType.Geography.getEntityTypeCode(),BigDecimal.valueOf(OWNER_ENTITY_ID),
+                                            BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
+                                            ENTITY_ID)).thenReturn(null);
+        when(aliasRepository.createAliasEntity(any())).thenReturn(this.newPrimeAliasEntity);
+
+        InttraLocationAlias updatedAlias = locationAliasInttraService.update(oldAlias, changedAlias, USER_ID);
+
+        verify(geographyRepository, times(1)).getById(LOCATION_ID);
+        verify(aliasRepository, times(1)).getInttraCompanyId(OWNER_ENTITY_ID);
+        verify(aliasRepository, times(1)).getEntityId(CITY_UN_CODE);
+        verify(aliasRepository, times(1)).getAlias(any(), any(), any());
+        verify(aliasRepository, times(1)).updateAlias(existingAlias);
+        verify(aliasRepository, times(1)).getAliasEntityById(existingAlias.getAliasEntityId());
+        verify(aliasRepository, times(1)).getAliasEntity(LocationAliasType.Geography.getEntityTypeCode(),BigDecimal.valueOf(OWNER_ENTITY_ID),
+                                                         BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
+                                                         ENTITY_ID);
+        verify(aliasRepository, times(1)).createAliasEntity(any());
+        Assert.assertNotNull(updatedAlias);
+        Assert.assertEquals(changedInttraAlias.getAlias(), updatedAlias.getAlias());
+        verifyNoMoreInteractions(geographyRepository, aliasRepository);
+    }
+
+
     @Test(expected = WebApplicationException.class)
     public void shouldPropagateAliasNotFoundExceptionWhileDeleteAlias() {
         LocationAlias oldAlias = new LocationAlias(OwnerEntityType.PARTICIPANT, OWNER_ENTITY_ID,
