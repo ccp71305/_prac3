@@ -38,7 +38,6 @@ public class BlacklistEmail implements Expires, DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @Valid
-    @NotEmpty
     private List<String> emailMessageStorageLink = new ArrayList<>();
 
     @DynamoDBAttribute
