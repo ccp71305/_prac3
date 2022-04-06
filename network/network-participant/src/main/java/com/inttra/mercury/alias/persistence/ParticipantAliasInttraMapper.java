@@ -19,12 +19,12 @@ public interface ParticipantAliasInttraMapper {
 
 
     @Insert({"INSERT INTO " + ALIAS_ENTITY_TABLE_NAME +
-            " (ALIAS_ENTITY_ID, ALIAS_TYPE_ID, OWNER_ENTITY_ID, OWNER_ENTITY_TYPE_ID, ENTITY_ID, " +
+            " (ALIAS_ENTITY_ID, ALIAS_TYPE_ID, OWNER_ENTITY_ID, OWNER_ENTITY_TYPE_ID, ENTITY_ID, PREFERRED_ALIAS_ID, " +
             " DELETED, CREATED_DATE, CREATED_BY_USER_ID, MODIFIED_DATE, MODIFIED_BY_USER_ID) " +
             " VALUES " +
             " (#{aliasEntityId, jdbcType=NUMERIC}, #{aliasTypeId, jdbcType=NUMERIC}, #{ownerEntityId, jdbcType=NUMERIC}, " +
-            " #{ownerEntityTypeId, jdbcType=NUMERIC}, #{entityId, jdbcType=NUMERIC}, #{deleted, jdbcType=NUMERIC}, " +
-            " SYSDATE, #{createdByUserId, jdbcType=NUMERIC}, SYSDATE, " +
+            " #{ownerEntityTypeId, jdbcType=NUMERIC}, #{entityId, jdbcType=NUMERIC}, #{preferredAliasId, jdbcType=NUMERIC}, " +
+            " #{deleted, jdbcType=NUMERIC}, SYSDATE, #{createdByUserId, jdbcType=NUMERIC}, SYSDATE, " +
             " #{modifiedByUserId, jdbcType=NUMERIC})"})
     void createAliasEntity(InttraParticipantAliasEntity aliasEntity);
 
@@ -76,6 +76,7 @@ public interface ParticipantAliasInttraMapper {
     void updateAlias(InttraParticipantAlias alias);
 
     @Update({"UPDATE " + ALIAS_ENTITY_TABLE_NAME + " SET PREFERRED_ALIAS_ID = #{preferredAliasId, jdbcType=NUMERIC}," +
+            " ALIAS_TYPE_ID = #{aliasTypeId, jdbcType=NUMERIC}, " +
             " MODIFIED_DATE = SYSDATE, MODIFIED_BY_USER_ID = #{modifiedByUserId, jdbcType=NUMERIC} " +
             " WHERE ALIAS_ENTITY_ID = #{aliasEntityId, jdbcType=NUMERIC}"})
     void updateAliasEntity(InttraParticipantAliasEntity aliasEntity);
