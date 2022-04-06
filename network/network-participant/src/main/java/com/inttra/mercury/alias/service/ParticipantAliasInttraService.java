@@ -163,12 +163,56 @@ public class ParticipantAliasInttraService {
             existingAlias.setAlias(changedAlias.getAlias());
             existingAlias.setModifiedByUserId(userId);
 
+            if(!oldAlias.isPrime() && changedAlias.isPrime()) {
+                InttraParticipantAliasEntity aliasEntity = createOrUpdatePreferredAliasEntity(existingAlias);
+                existingAlias.setAliasEntityId(aliasEntity.getAliasEntityId());
+            }
+
             return aliasRepository.updateAlias(existingAlias);
 
         } else {
             throw new WebApplicationException(ALIAS_NOT_FOUND, Response.Status.NOT_FOUND);
         }
     }
+
+
+    private InttraParticipantAliasEntity createOrUpdatePreferredAliasEntity(InttraParticipantAlias alias) {
+
+        InttraParticipantAliasEntity companyUIAliasEntity = aliasRepository.getAliasEntityById(alias.getAliasEntityId());
+
+        InttraParticipantAliasEntity companyAliasEntity = aliasRepository.getAliasEntity(AliasType.Company.getEntityTypeCode(),
+                                                                                      companyUIAliasEntity.getOwnerEntityId(),
+                                                                                      companyUIAliasEntity.getOwnerEntityTypeId(),
+                                                                                      companyUIAliasEntity.getEntityId());
+        if (companyAliasEntity == null) {
+            // create CompanyAliasEntity
+            InttraParticipantAliasEntity newAliasEntity = InttraParticipantAliasEntity.builder()
+                    .ownerEntityId(companyUIAliasEntity.getOwnerEntityId())
+                    .aliasTypeId(BigDecimal.valueOf(AliasType.Company.getEntityTypeCode()))
+                    .ownerEntityTypeId(BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()))
+                    .entityId(companyUIAliasEntity.getEntityId())
+                    .preferredAliasId(alias.getAliasId())
+                    .createdByUserId(alias.getModifiedByUserId())
+                    .modifiedByUserId(alias.getModifiedByUserId())
+                    .build();
+            return aliasRepository.createAliasEntity(newAliasEntity);
+        } else {
+            if (companyAliasEntity.getPreferredAliasId() != null) {
+                InttraParticipantAlias companyPreferredAlias = aliasRepository.getAliasById(
+                        companyAliasEntity.getPreferredAliasId());
+
+                // swap
+                //Update companyPreferredAlias with CompanyUI Alias Entity
+                companyPreferredAlias.setAliasEntityId(companyUIAliasEntity.getAliasEntityId());
+                aliasRepository.updateAlias(companyPreferredAlias);
+            }
+            companyAliasEntity.setPreferredAliasId(alias.getAliasId());
+            companyAliasEntity = aliasRepository.updateAliasEntity(companyAliasEntity);
+            return companyAliasEntity;
+        }
+
+    }
+
 
     @Transactional
     public void delete(Alias oldAlias, BigDecimal userId) {

@@ -32,6 +32,10 @@ import static org.mockito.Mockito.when;
 
 public class ParticipantAliasInttraServiceTest {
 
+    private static final BigDecimal USER_ID = BigDecimal.valueOf(1000);
+    private static final BigDecimal ENTITY_ID = BigDecimal.valueOf(9861);
+    private static final Integer INTTRA_ENTITY_ID = 9861;
+
     private NetworkParticipantDao networkparticipantDao;
     private ParticipantAliasInttraRepository aliasRepository;
     private ParticipantAliasInttraService aliasInttraService;
@@ -280,6 +284,81 @@ public class ParticipantAliasInttraServiceTest {
         Assert.assertTrue(updatedAlias.isPresent());
         Assert.assertEquals(changedInttraAlias.getAlias(), updatedAlias.get().getAlias());
     }
+
+    @Test
+    public void shouldUpdatePrimeAliasSuccessfully() {
+
+        Alias oldAlias = new Alias(OwnerEntityType.PARTICIPANT, 119,
+                                                   119, "ExistingAlias", false, true,
+                                                   true);
+        Alias changedAlias = new Alias(OwnerEntityType.PARTICIPANT, 119,
+                                                       119, "ChangedAlias", true, true,
+                                                       true);
+        InttraParticipantAlias existingAlias = InttraParticipantAlias.builder()
+                .alias("ExistingAlias")
+                .aliasEntityId(BigDecimal.valueOf(9999998))
+                .deleted(new BigDecimal(0))
+                .modifiedByUserId(USER_ID)
+                .build();
+        InttraParticipantAlias changedInttraAlias = InttraParticipantAlias.builder()
+                .alias("ChangedAlias")
+                .aliasEntityId(BigDecimal.valueOf(9999999))
+                .deleted(new BigDecimal(0))
+                .modifiedByUserId(USER_ID)
+                .build();
+
+        InttraParticipantAliasEntity newNonPrimeAliasEntity = InttraParticipantAliasEntity.builder()
+                .aliasEntityId(BigDecimal.valueOf(9999999))
+                .aliasTypeId(BigDecimal.valueOf(AliasType.CompanyUIAlias.getEntityTypeCode()))
+                .ownerEntityId(BigDecimal.valueOf(119))
+                .ownerEntityTypeId(new BigDecimal(InttraOwnerEntityType.Organization.getCode()))
+                .entityId(BigDecimal.valueOf(INTTRA_ENTITY_ID))
+                .deleted(BigDecimal.valueOf(0))
+                .createdByUserId(USER_ID)
+                .modifiedByUserId(USER_ID)
+                .build();
+
+        InttraParticipantAliasEntity newPrimeAliasEntity = InttraParticipantAliasEntity.builder()
+                .aliasEntityId(BigDecimal.valueOf(9999998))
+                .aliasTypeId(BigDecimal.valueOf(AliasType.Company.getEntityTypeCode()))
+                .ownerEntityId(BigDecimal.valueOf(119))
+                .ownerEntityTypeId(new BigDecimal(InttraOwnerEntityType.Organization.getCode()))
+                .entityId(BigDecimal.valueOf(INTTRA_ENTITY_ID))
+                .deleted(BigDecimal.valueOf(0))
+                .createdByUserId(USER_ID)
+                .modifiedByUserId(USER_ID)
+                .build();
+
+        NetworkParticipant np = new NetworkParticipant();
+        np.setInttraCompanyId(1000);
+        when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
+
+        when(networkparticipantDao.getNetworkParticipantById(119)).thenReturn(np);
+
+        when(aliasRepository.getAlias(any(), any(), any())).thenReturn(existingAlias);
+        when(aliasRepository.updateAlias(existingAlias)).thenReturn(Optional.ofNullable(changedInttraAlias));
+
+        when(aliasRepository.getAliasEntityById(existingAlias.getAliasEntityId())).thenReturn(newNonPrimeAliasEntity);
+        when(aliasRepository.getAliasEntity(AliasType.Company.getEntityTypeCode(),BigDecimal.valueOf(119),
+                                            BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()),
+                                            ENTITY_ID)).thenReturn(null);
+        when(aliasRepository.createAliasEntity(any())).thenReturn(newPrimeAliasEntity);
+
+        Optional<InttraParticipantAlias> updatedAlias = aliasInttraService.update(oldAlias, changedAlias, USER_ID);
+
+        verify(aliasRepository, times(1)).getAlias(any(), any(), any());
+        verify(aliasRepository, times(1)).updateAlias(existingAlias);
+        verify(aliasRepository, times(1)).getAliasEntityById(existingAlias.getAliasEntityId());
+        verify(aliasRepository, times(1)).getAliasEntity(AliasType.Company.getEntityTypeCode(),BigDecimal.valueOf(119),
+                                                         BigDecimal.valueOf(InttraOwnerEntityType.Organization.getCode()),
+                                                         ENTITY_ID);
+        verify(aliasRepository, times(1)).createAliasEntity(any());
+        verifyNoMoreInteractions(aliasRepository);
+
+        Assert.assertTrue(updatedAlias.isPresent());
+        Assert.assertEquals(changedInttraAlias.getAlias(), updatedAlias.get().getAlias());
+    }
+
 
     @Test
     public void delete() {
