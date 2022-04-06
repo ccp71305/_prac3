@@ -125,11 +125,14 @@ public class BlacklistEmailService {
 
     public Optional<BlacklistEmail> find(String emailAddress) {
         emailAddress = emailAddress.toLowerCase();
-        BlacklistEmail blacklistEmail = blacklistEmailDao.findOne(new DynamoHashKeyImpl<String>(emailAddress.toLowerCase())).get();
-        if(blacklistEmail.getEmailMessageStorageLink() != null && blacklistEmail.getEmailMessageStorageLink().size() >0){
-            blacklistEmail.setEmailMessageStorageLink(generatePresignedURL(blacklistEmail.getEmailMessageStorageLink()));
+        Optional<BlacklistEmail> blacklistEmails = blacklistEmailDao.findOne(new DynamoHashKeyImpl<String>(emailAddress.toLowerCase()));
+        if(blacklistEmails.isPresent()) {
+            BlacklistEmail blacklistEmail = blacklistEmails.get();
+            if (blacklistEmail.getEmailMessageStorageLink() != null && blacklistEmail.getEmailMessageStorageLink().size() > 0) {
+                blacklistEmail.setEmailMessageStorageLink(generatePresignedURL(blacklistEmail.getEmailMessageStorageLink()));
+            }
         }
-        return Optional.ofNullable(blacklistEmail);
+        return blacklistEmails;
     }
 
     private List<String> generatePresignedURL(List<String> emailMessageStorageLinks){
