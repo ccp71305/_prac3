@@ -478,6 +478,10 @@
           "type" : "string",
           "description" : "Number of voyage asscociated with equipment's movement."
         },
+        "lastKnownCoordinates" : {
+          "description" : "Last known vessel location.",
+          "$ref" : "#/definitions/VesselCoordinates"
+        },
         "transportationDetails" : {
           "type" : "array",
           "description" : "Transportation details.",
@@ -847,10 +851,16 @@
       "type" : "object",
       "properties" : {
         "longitude" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Longitude position of container",
+          "minLength" : 0,
+          "maxLength" : 35
         },
         "latitude" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Latitude position of container",
+          "minLength" : 0,
+          "maxLength" : 35
         }
       }
     },

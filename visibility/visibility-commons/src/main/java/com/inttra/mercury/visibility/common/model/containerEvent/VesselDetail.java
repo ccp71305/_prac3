@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
 import javax.validation.constraints.Size;
 
 @Data
@@ -24,5 +25,6 @@ public class VesselDetail {
     private String vesselOperator;
     @Size(max = 3)
     private String vesselCountryFlag;
+    @Valid
     private VesselCoordinates lastKnownCoordinates;
 }
