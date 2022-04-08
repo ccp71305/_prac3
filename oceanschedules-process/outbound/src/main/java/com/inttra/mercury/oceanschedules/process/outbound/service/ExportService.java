@@ -328,11 +328,11 @@ public class ExportService implements Serializable {
         sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(row.getAs("destinationPortActualDepartureIndicator"));
         sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs("destinationPortArrivalDate"));
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(row.getAs("destinationPortActualArrivalIndicator"));
-        String validLloydsNumber = row.getAs("validLloydsNumber");
-        if (validLloydsNumber == null || validLloydsNumber.trim().length() == 0) {
+        Boolean validLloydsNumber = row.getAs("validLloydsNumber");
+        if (validLloydsNumber == null) {
             sparkPortPairSchedule.setValidLloydsNumber(checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber()));
         } else {
-            sparkPortPairSchedule.setValidLloydsNumber(Boolean.parseBoolean(validLloydsNumber));
+            sparkPortPairSchedule.setValidLloydsNumber(validLloydsNumber);
         }
         sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
         return sparkPortPairSchedule;
