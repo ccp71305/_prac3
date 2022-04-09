@@ -16,6 +16,8 @@ import javax.inject.Singleton;
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +34,8 @@ public class BlacklistEmailService {
     private BlacklistEmailDao blacklistEmailDao;
     private static final Integer MAX_COUNT = 200;
     private final S3SignatureService s3SignatureService;
+    private static final String EMAIL_ALREADY_BLACKLISTED_ERROR_MESSAGE = "Email already Blacklisted";
+    private static final String TYPE_MANUAL = "Manual";
 
     @Inject
     public BlacklistEmailService(BlacklistEmailDao blacklistEmailDao, S3SignatureService s3SignatureService) {
@@ -64,6 +68,10 @@ public class BlacklistEmailService {
         }
         else
         {
+            // If type is manual through
+            if(TYPE_MANUAL.equalsIgnoreCase(blacklistEmailDBResult.getType())){
+                throw new WebApplicationException(EMAIL_ALREADY_BLACKLISTED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            }
             // email is present in DB
             if(blacklistEmailDBResult.getEmailMessageStorageLink() == null){
                 blacklistEmailDBResult.setEmailMessageStorageLink( new ArrayList<>());
