@@ -34,8 +34,8 @@ public class BlacklistEmailService {
     private BlacklistEmailDao blacklistEmailDao;
     private static final Integer MAX_COUNT = 200;
     private final S3SignatureService s3SignatureService;
-    public static final String EMAIL_ALREADY_BLACKLISTED_ERROR_MESSAGE = "Email already Blacklisted";
-    public static final String TYPE_MANUAL = "Manual";
+    private static final String EMAIL_ALREADY_BLACKLISTED_ERROR_MESSAGE = "Email already Blacklisted";
+    private static final String TYPE_MANUAL = "Manual";
 
     @Inject
     public BlacklistEmailService(BlacklistEmailDao blacklistEmailDao, S3SignatureService s3SignatureService) {

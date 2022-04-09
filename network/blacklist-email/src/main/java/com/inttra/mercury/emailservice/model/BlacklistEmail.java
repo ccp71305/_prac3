@@ -30,8 +30,8 @@ import org.hibernate.validator.constraints.NotEmpty;
 @DynamoDBTable(tableName = "blacklisted_email")
 public class BlacklistEmail implements Expires, DynamoHashKey<String> {
 
-    public static final String TYPE_MANUAL = "Manual";
-    public static final String NOT_APPLICABLE = "N/A";
+    private static final String TYPE_MANUAL = "Manual";
+    private static final String NOT_APPLICABLE = "N/A";
 
     @DynamoDBAttribute
     @NotNull
