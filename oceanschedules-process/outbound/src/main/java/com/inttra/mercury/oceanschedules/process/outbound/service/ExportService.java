@@ -132,6 +132,7 @@ public class ExportService implements Serializable {
         sparkConf.set("spark.executor.memoryOverhead","1000");
         sparkConf.set("spark.driver.memoryOverhead","1000");
         sparkConf.set("spark.yarn.am.memoryOverhead","1000");
+        sparkConf.set("spark.sql.jsonGenerator.ignoreNullFields", "false");
         LogManager.getLogger("org").setLevel(Level.ERROR);
         LogManager.getLogger("akka").setLevel(Level.ERROR);
     }
@@ -327,11 +328,8 @@ public class ExportService implements Serializable {
         sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(row.getAs("destinationPortActualDepartureIndicator"));
         sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs("destinationPortArrivalDate"));
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(row.getAs("destinationPortActualArrivalIndicator"));
-        if (row.getAs("validLloydsNumber") == null) {
-            sparkPortPairSchedule.setValidLloydsNumber(checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber()));
-        } else {
-            sparkPortPairSchedule.setValidLloydsNumber(Boolean.TRUE.equals(row.getAs("validLloydsNumber")));
-        }
+        Boolean validLloydsNumber = row.getAs("validLloydsNumber");
+        sparkPortPairSchedule.setValidLloydsNumber(Objects.requireNonNullElseGet(validLloydsNumber, () -> checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber())));
         sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
         return sparkPortPairSchedule;
     }
