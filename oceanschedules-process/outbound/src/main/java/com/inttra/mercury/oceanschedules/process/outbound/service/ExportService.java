@@ -205,14 +205,12 @@ public class ExportService implements Serializable {
             if (delta != null && delta) {
                 if (deltaDateFolder != null) {
                     JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
-                    informationLogger.addInfoLog(String.format("%s - Processing delta dataset with filtered count %s", inttraCompanyId, sparkPortPairScheduleJavaRDDFiltered.count()));
                     groupAndSaveDataset(sparkPortPairScheduleJavaRDDFiltered, inttraCompanyId, scheduleExportSummary, outboundProcessingDate);
                 } else {
                     informationLogger.addErrorLog(String.format("%s - Delta export requested but no delta file found", inttraCompanyId));
                 }
             } else {
                 JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = fullJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
-                informationLogger.addInfoLog(String.format("%s - Processing full dataset with filtered count %s", inttraCompanyId, sparkPortPairScheduleJavaRDDFiltered.count()));
                 groupAndSaveDataset(sparkPortPairScheduleJavaRDDFiltered, inttraCompanyId, scheduleExportSummary, outboundProcessingDate);
             }
         } catch (Exception e) {
@@ -267,7 +265,6 @@ public class ExportService implements Serializable {
         informationLogger.addInfoLog(String.format("%s - count of filtered port pairs - %s", inttraCompanyId, sparkPortPairScheduleJavaRDD.count()));
         if (sparkPortPairScheduleJavaRDD.count() != 0) {
             ExportAdapter exportAdapter = exportAdapterFactory.getAdapter(scheduleExportSummary.getScheduleExportRequest().getCustomAdapter());
-            informationLogger.addInfoLog(String.format("%s - Adapter is %s", inttraCompanyId, exportAdapter.getClass().getSimpleName()));
             exportAdapter.saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, outboundProcessingDate);
         } else {
             informationLogger.addWarnLog(String.format("%s - No filtered port pairs to write", inttraCompanyId));
@@ -331,13 +328,8 @@ public class ExportService implements Serializable {
         sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(row.getAs("destinationPortActualDepartureIndicator"));
         sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs("destinationPortArrivalDate"));
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(row.getAs("destinationPortActualArrivalIndicator"));
-        try {
-            Boolean validLloydsNumber = row.getAs("validLloydsNumber");
-            sparkPortPairSchedule.setValidLloydsNumber(Objects.requireNonNullElseGet(validLloydsNumber, () -> checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber())));
-        } catch (Exception e) {
-            log.info("something when wrong: {}", e.getMessage());
-            sparkPortPairSchedule.setValidLloydsNumber(checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber()));
-        }
+        Boolean validLloydsNumber = row.getAs("validLloydsNumber");
+        sparkPortPairSchedule.setValidLloydsNumber(Objects.requireNonNullElseGet(validLloydsNumber, () -> checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber())));
         sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
         return sparkPortPairSchedule;
     }
@@ -345,14 +337,12 @@ public class ExportService implements Serializable {
 
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
-        informationLogger.addInfoLog(String.format("Full File path: %s ", fileName));
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).format("org.apache.spark.sql.execution.datasources.json.JsonFileFormat").json(S3_Prefix + fileName);
         return removeCharacters(outboundPortPairs, REMOVE_INVALID_CHAR_REGEX).javaRDD();
     }
 
     private JavaRDD<Row> getDeltaJavaRDD(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
-        informationLogger.addInfoLog(String.format("Delta File path: %s ", fileName));
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).format("org.apache.spark.sql.execution.datasources.json.JsonFileFormat").json(S3_Prefix + fileName);
         return removeCharacters(outboundPortPairs, REMOVE_INVALID_CHAR_REGEX).javaRDD();
     }
