@@ -56,18 +56,24 @@ public class TransactionQueryUtil {
      * @param containerEvent - Inbound message
      * @return BoolQueryBuilder - An Elasticsearch Boolean Query for a specific index
      */
-    private BoolQueryBuilder buildIndexQuery(IndexAttributes indexAttributes, ContainerEvent containerEvent) {
+    private BoolQueryBuilder buildIndexQuery(String indexType, IndexAttributes indexAttributes, ContainerEvent containerEvent) {
         BoolQueryBuilder indexQuery = new BoolQueryBuilder();
 
+        // Index name
+        indexQuery.must(QueryBuilders.termQuery(IndexAttributes.TYPE_ATTRIBUTE, indexType));
+
+        // Date Range
         indexQuery.must(QueryBuilders
                 .rangeQuery(indexAttributes.getAttributeName(IndexAttributes.LAST_MODIFIED_ATTRIBUTE_KEY))
                 .gte("now-400d/d")
                 .to("now/d"));
 
+        // Carrier
         indexQuery.must(QueryBuilders
                 .matchPhraseQuery(indexAttributes.getAttributeName(IndexAttributes.CARRIER_ID_ATTRIBUTE_KEY),
                         containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getInttraCompanyId()));
 
+        // References
         containerEvent.getContainerEventSubmission()
                 .getReferences()
                 .stream()
@@ -78,6 +84,8 @@ public class TransactionQueryUtil {
                         indexQuery.should(QueryBuilders.matchPhraseQuery(attributeName,reference.getReferenceValue()));
                     }
                 });
+
+        // At least one reference must be found
         indexQuery.minimumShouldMatch(1);
         return indexQuery;
     }
@@ -91,9 +99,9 @@ public class TransactionQueryUtil {
         BoolQueryBuilder combinedQuery = new BoolQueryBuilder();
 
         // Create query for each searchable index
-        indexAttributesMap.values()
-                .forEach(indexAttributes -> combinedQuery.should(buildIndexQuery(indexAttributes, containerEvent)));
+        indexAttributesMap.forEach((index, attributes) -> combinedQuery.should(buildIndexQuery(index, attributes, containerEvent)));
 
+        // At least one index must return a match
         combinedQuery.minimumShouldMatch(1);
 
         // Convert combined query ro string
