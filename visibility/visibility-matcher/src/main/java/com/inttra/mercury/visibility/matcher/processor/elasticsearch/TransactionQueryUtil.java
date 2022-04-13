@@ -11,6 +11,7 @@ import io.searchbox.core.Search;
 import io.searchbox.params.Parameters;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.util.Strings;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.MatchPhraseQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
@@ -44,114 +45,68 @@ public class TransactionQueryUtil {
             .flatMap(attributes -> attributes.getAttributeNames().stream())
             .collect(Collectors.toSet());
 
-    private final String allReferenceCombinedTemplateQuery;
-    private final String carrierNumberOnlyCombinedTemplateQuery;
-    private final String blNumberOnlyCombinedTemplateQuery;
 
     @Inject
     public TransactionQueryUtil() {
-        this.allReferenceCombinedTemplateQuery = buildCombinedQueryTemplate(null);
-        this.carrierNumberOnlyCombinedTemplateQuery = buildCombinedQueryTemplate(ReferenceType.CarrierBookingReference);
-        this.blNumberOnlyCombinedTemplateQuery = buildCombinedQueryTemplate(ReferenceType.BillOfLadingNumber);
     }
 
     /**
-     * Build a template for Elasticsearch to match carrier, date range, and one or more references
-     * There are three types of templates
-     * 1. A template to search for carrier, date range and (booking number or bl number references)
-     * 2. A template to search for carrier, date range and booking number
-     * 3. A template to search for carrier, date range and bl number
-     * Each template will contain queries for 3 indices - Booking, SI, BL
-     * A template will be updated with specific details from the inbound Container Event
-     * Carrier in template will be updated with SCAC from inbound message
-     * Booking Number in template will be updated with Carrier Reference Number from inbound message (if provided)
-     * BL Number in template will be updated with Bill Of Lading Number from inbound message (if provided)
-     * @param includedReference Null for all references. Otherwise, Carrier or BL
-     * @return String - String representation of an Elasticsearch Boolean Query
+     * Build index specific query for given Container event
+     * @param indexAttributes - Attribute names for an index
+     * @param containerEvent - Inbound message
+     * @return BoolQueryBuilder - An Elasticsearch Boolean Query for a specific index
      */
-    private String buildCombinedQueryTemplate(ReferenceType includedReference) {
-        BoolQueryBuilder query = new BoolQueryBuilder();
-        indexAttributesMap
-                .values()
-                .forEach(indexAttributes -> query.should(buildIndexQueryTemplate(indexAttributes, includedReference)));
+    private BoolQueryBuilder buildIndexQuery(IndexAttributes indexAttributes, ContainerEvent containerEvent) {
+        BoolQueryBuilder indexQuery = new BoolQueryBuilder();
 
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        return searchSourceBuilder
-                .query(query)
-                .toString();
-    }
-
-    /**
-     * Builds index specific template for Elasticsearch Boolean Query
-     * @param indexAttributes - Access to attribute names for an index
-     * @param includedReference - Access to attribute names for an index
-     * @return BoolQueryBuilder - An Elasticsearch Boolean Query for a specific index attribute
-     */
-    private BoolQueryBuilder buildIndexQueryTemplate(IndexAttributes indexAttributes, ReferenceType includedReference) {
-        RangeQueryBuilder lastModifiedDateQuery = QueryBuilders
+        indexQuery.must(QueryBuilders
                 .rangeQuery(indexAttributes.getAttributeName(IndexAttributes.LAST_MODIFIED_ATTRIBUTE_KEY))
                 .gte("now-400d/d")
-                .to("now/d");
-        MatchPhraseQueryBuilder carrierQuery = QueryBuilders
-                .matchPhraseQuery(indexAttributes.getAttributeName(IndexAttributes.CARRIER_ID_ATTRIBUTE_KEY), CARRIER_ID_PARAMETER);
+                .to("now/d"));
 
-        MatchPhraseQueryBuilder carrierRefQuery = QueryBuilders.matchPhraseQuery(indexAttributes.getAttributeName(ReferenceType.CarrierBookingReference.name()), CARRIER_BOOKING_REF_PARAMETER);
-        MatchPhraseQueryBuilder blRefQuery = QueryBuilders.matchPhraseQuery(indexAttributes.getAttributeName(ReferenceType.BillOfLadingNumber.name()), BILL_OF_LADING_REF_PARAMETER);
+        indexQuery.must(QueryBuilders
+                .matchPhraseQuery(indexAttributes.getAttributeName(IndexAttributes.CARRIER_ID_ATTRIBUTE_KEY),
+                        containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getInttraCompanyId()));
 
-        BoolQueryBuilder referenceQuery = new BoolQueryBuilder();
-
-        if (ReferenceType.CarrierBookingReference == includedReference) {
-            referenceQuery
-                    .should(carrierRefQuery);
-        } else if (ReferenceType.BillOfLadingNumber == includedReference) {
-            referenceQuery
-                    .should(blRefQuery);
-        } else {
-            referenceQuery
-                    .should(carrierRefQuery)
-                    .should(blRefQuery);
-        }
-
-        return new BoolQueryBuilder()
-                .must(lastModifiedDateQuery)
-                .must(carrierQuery)
-                .must(referenceQuery);
+        containerEvent.getContainerEventSubmission()
+                .getReferences()
+                .stream()
+                .filter(reference -> !reference.isIgnoreForOutbound() && Strings.isNotBlank(reference.getReferenceValue()))
+                .forEach(reference -> {
+                    String attributeName = indexAttributes.getAttributeName(reference.getReferenceType().name());
+                    if (attributeName != null) {
+                        indexQuery.should(QueryBuilders.matchPhraseQuery(attributeName,reference.getReferenceValue()));
+                    }
+                });
+        indexQuery.minimumShouldMatch(1);
+        return indexQuery;
     }
 
     /**
-     * Builds a Search.Builder from Template Query, populated with Container Event details
+     * Build a Search.Builder for the given Container Event, for each searchable index
      * @param containerEvent - Container Event containing the carrier booking number or bl reference to be searched
      * @return Search.Builder
      */
     private Search.Builder newSearchBuilder(ContainerEvent containerEvent) {
-        String carrierId = containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getInttraCompanyId();
-        String carrierBookingNumbers = getReferencesAsString(containerEvent.getContainerEventSubmission().getReferences(), ReferenceType.CarrierBookingReference);
-        String billOfLadingReferences = getReferencesAsString(containerEvent.getContainerEventSubmission().getReferences(), ReferenceType.BillOfLadingNumber);
-        String query = null;
+        BoolQueryBuilder combinedQuery = new BoolQueryBuilder();
 
-        if (StringUtils.isNotBlank(billOfLadingReferences) &&
-                StringUtils.isNotBlank(carrierBookingNumbers)) {
-            query = allReferenceCombinedTemplateQuery
-                    .replaceAll(CARRIER_ID_PARAMETER, carrierId)
-                    .replaceAll(CARRIER_BOOKING_REF_PARAMETER, carrierBookingNumbers)
-                    .replaceAll(BILL_OF_LADING_REF_PARAMETER, billOfLadingReferences);
-        } else if (StringUtils.isBlank(carrierBookingNumbers)) {
-            query = blNumberOnlyCombinedTemplateQuery
-                    .replaceAll(CARRIER_ID_PARAMETER, carrierId)
-                    .replaceAll(BILL_OF_LADING_REF_PARAMETER, billOfLadingReferences);
-        } else {
-            query = carrierNumberOnlyCombinedTemplateQuery
-                    .replaceAll(CARRIER_ID_PARAMETER, carrierId)
-                    .replaceAll(CARRIER_BOOKING_REF_PARAMETER, carrierBookingNumbers);
-        }
+        // Create query for each searchable index
+        indexAttributesMap.values()
+                .forEach(indexAttributes -> combinedQuery.should(buildIndexQuery(indexAttributes, containerEvent)));
 
-        log.debug("Query String = {}", query);
+        combinedQuery.minimumShouldMatch(1);
 
+        // Convert combined query ro string
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        String query = searchSourceBuilder.query(combinedQuery).toString();
+
+        // Limit size and returned fields for Elasticsearch Query
         Search.Builder searchBuilder = new Search.Builder(query)
                 .addIndex("_all")
                 .setParameter(Parameters.FROM, 0)
                 .setParameter(Parameters.SIZE, RESULT_SIZE);
         allSourceFields.forEach(searchBuilder::addSourceIncludePattern);
+
         return searchBuilder;
     }
 
@@ -193,21 +148,6 @@ public class TransactionQueryUtil {
                 .map(containerEvent -> newSearchBuilder(containerEvent).build())
                 .collect(Collectors.toList());
         return new MultiSearch.Builder(searchCollection).build();
-    }
-
-    /**
-     * Get comma separate list of references
-     * @param inboundContainerEventReferences Set of references from Inbound Container Event to be searched
-     * @param referenceType Reference type to collect
-     * @return String
-     */
-    private String getReferencesAsString(Set<Reference> inboundContainerEventReferences,
-                                         ReferenceType referenceType) {
-        return inboundContainerEventReferences
-                .stream()
-                .filter(reference -> referenceType == reference.getReferenceType() && !reference.isIgnoreForOutbound())
-                .map(Reference::getReferenceValue)
-                .collect(Collectors.joining(","));
     }
 
     /**
