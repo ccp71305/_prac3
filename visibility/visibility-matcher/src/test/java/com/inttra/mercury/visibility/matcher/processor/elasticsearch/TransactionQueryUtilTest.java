@@ -143,4 +143,27 @@ public class TransactionQueryUtilTest {
         assertTrue(query.contains("\"carrierBookingNumbers\":{\"query\":\"bk\""));
         assertTrue(query.contains("\"billOfLadingNumbers\":{\"query\":\"bl\""));
     }
+
+    @Test
+    public void multipleBkAndBlSearchSearch() {
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        Reference bkRef = Reference.builder()
+                .referenceType(ReferenceType.CarrierBookingReference)
+                .referenceValue("bk")
+                .build();
+        Reference bk1Ref = Reference.builder()
+                .referenceType(ReferenceType.CarrierBookingReference)
+                .referenceValue("bk1")
+                .build();
+        Reference blRef = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("bl")
+                .build();
+        containerEvent.getContainerEventSubmission().setReferences(Set.of(bkRef, blRef, bk1Ref));
+        Search search = transactionQueryUtil.buildSearch(containerEvent);
+        String query = search.getData(GSON);
+        assertTrue(query.contains("\"carrierBookingNumbers\":{\"query\":\"bk\""));
+        assertTrue(query.contains("\"billOfLadingNumbers\":{\"query\":\"bl\""));
+        assertTrue(query.contains("\"carrierBookingNumbers\":{\"query\":\"bk1\""));
+    }
 }
