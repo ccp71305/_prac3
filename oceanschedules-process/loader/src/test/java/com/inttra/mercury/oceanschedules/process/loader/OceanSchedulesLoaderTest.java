@@ -208,7 +208,7 @@ public class OceanSchedulesLoaderTest {
         try {
             OceanSchedulesLoader.main(new String[] {"arg1"});
         } catch (ValidationException e) {
-            assertTrue(e.getMessage().contains("awsConfig.inQueueUrl -> may not be null"));
+            assertTrue(e.getMessage().contains("awsConfig.inQueueUrl -> must not be null"));
         }
     }
 
