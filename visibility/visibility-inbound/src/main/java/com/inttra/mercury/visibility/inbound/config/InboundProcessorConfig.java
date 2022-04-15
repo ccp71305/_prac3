@@ -14,4 +14,5 @@ public class InboundProcessorConfig implements ProcessorConfig {
     private ThreadPoolConfig threadPoolConfig;
     private SQSConfig inboundSqsConfig;
     private boolean enabled = false;
+    private SQSConfig outboundSqsConfig;
 }
