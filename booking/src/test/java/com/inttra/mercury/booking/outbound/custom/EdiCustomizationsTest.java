@@ -20,13 +20,12 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.util.JsonSupport;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Optional;
 
 
 public class EdiCustomizationsTest {
@@ -41,7 +40,7 @@ public class EdiCustomizationsTest {
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
         confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
 
-        Assert.assertFalse(ediCustomizations.diageoCustomization(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList()));
+        Assert.assertFalse(ediCustomizations.diageoCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList()));
 
 
         ConfirmPendingMessage confirmPendingMessage1 = new ConfirmPendingMessage();
@@ -49,7 +48,7 @@ public class EdiCustomizationsTest {
         confirmPendingMessage1.setBookingState(BookingState.CONFIRM);
         confirmPendingMessage1.setReferences(Collections.singletonList(shipmentID2));
 
-        Assert.assertTrue(ediCustomizations.diageoCustomization(confirmPendingMessage1,null, Collections.emptyList(), Collections.emptyList()));
+        Assert.assertTrue(ediCustomizations.diageoCustomization(confirmPendingMessage1, null, Collections.emptyList(), Collections.emptyList()));
     }
 
     @Test
@@ -101,7 +100,7 @@ public class EdiCustomizationsTest {
                 .build();
 
         confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
-        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(),Collections.emptyList());
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
 
         Country firstStartLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
                 .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
@@ -113,18 +112,146 @@ public class EdiCustomizationsTest {
         Assert.assertNotNull(firstStartLocationCountry);
         Assert.assertEquals(firstStartLocationCountry.getCountryCodeValue(), "00HAN");
     }
-    
-    
+
+    @Test
+    public void testBayerCustomization() {
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        Leg preCarriage = Leg.builder()
+                .stage(TransportStageType.PreCarriage)
+                .mode(TransportModeType.Rail_RoadTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("A")
+                                .countryCodeValue("A")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("B")
+                                .countryCodeValue("B")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .build();
+        Leg mainCarriage = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .mode(TransportModeType.MaritimeTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("B")
+                                .countryCodeValue("B")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("C")
+                                .countryCodeValue("C")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .build();
+        confirmPendingMessage.setTransportLegs(Arrays.asList(preCarriage, mainCarriage));
+
+        System.out.println(JsonSupport.toJson(confirmPendingMessage.getTransportLegs()));
+        ediCustomizations.performBayerCustomizations(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+        System.out.println(JsonSupport.toJson(confirmPendingMessage.getTransportLegs()));
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().size(),1);
+        Leg carriage = confirmPendingMessage.getTransportLegs().stream().findFirst().get();
+        Assert.assertTrue(TransportStageType.MainCarriage.equals(carriage.getStage()));
+        Assert.assertEquals(carriage.getStartLocation().getCountry().getCountryCodeValue(),"B");
+        Assert.assertEquals(carriage.getEndLocation().getCountry().getCountryCodeValue(),"C");
+
+         preCarriage = Leg.builder()
+                .stage(TransportStageType.PreCarriage)
+                .mode(TransportModeType.Rail_RoadTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("A")
+                                .countryCodeValue("A")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                 .startLocation(Location.builder()
+                         .locationType(LocationType.PlaceOfLoad)
+                         .country(Country.builder()
+                                 .countryName("B")
+                                 .countryCodeValue("B")
+                                 .countryCodeType(CountryCodeType.ISO)
+                                 .build())
+                         .build())
+                .build();
+         mainCarriage = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .mode(TransportModeType.MaritimeTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("B")
+                                .countryCodeValue("B")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("C")
+                                .countryCodeValue("C")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .build();
+
+        Leg onCarriage = Leg.builder()
+                .stage(TransportStageType.OnCarriage)
+                .mode(TransportModeType.MaritimeTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("C")
+                                .countryCodeValue("C")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("D")
+                                .countryCodeValue("D")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .build();
+        confirmPendingMessage.setTransportLegs(Arrays.asList(preCarriage, mainCarriage, onCarriage));
+        System.out.println(JsonSupport.toJson(confirmPendingMessage.getTransportLegs()));
+        ediCustomizations.performBayerCustomizations(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+        carriage = confirmPendingMessage.getTransportLegs().stream().findFirst().get();
+        System.out.println(JsonSupport.toJson(confirmPendingMessage.getTransportLegs()));
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().size(),1);
+        Assert.assertTrue(TransportStageType.MainCarriage.equals(carriage.getStage()));
+        Assert.assertEquals(carriage.getStartLocation().getCountry().getCountryCodeValue(),"B");
+        Assert.assertEquals(carriage.getEndLocation().getCountry().getCountryCodeValue(),"D");
+    }
+
+
     @Test
     public void testDiageoCustomizationWithNoShipmentId() {
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         BCReference shipmentID = BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue(null).build();
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
         confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
-        
-        Assert.assertFalse(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList()));
+
+        Assert.assertFalse(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList()));
     }
-    
+
     @Test
     public void testDiageoCustomizationWithShipmentId() {
         // For Diageo DIAGEOSAS EDI shipment id not starting with '000' is not acceptable
@@ -132,10 +259,10 @@ public class EdiCustomizationsTest {
         BCReference shipmentID = BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue("DoesNotStartWith000").build();
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
         confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
-        
-        Assert.assertFalse(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList()));
+
+        Assert.assertFalse(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList()));
     }
-    
+
     @Test
     public void testDiageoCustomizationWithValidShipmentId() {
         // For Diageo DIAGEOSAS EDI shipment id starting with '000' is OK
@@ -143,8 +270,8 @@ public class EdiCustomizationsTest {
         BCReference shipmentID = BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue("000ShipmentId").build();
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
         confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
-        
-        Assert.assertTrue(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList()));
+
+        Assert.assertTrue(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList()));
     }
 
     @Test
@@ -152,7 +279,7 @@ public class EdiCustomizationsTest {
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
 
-        LocationDate date =  new LocationDate();
+        LocationDate date = new LocationDate();
         date.setType(LocationDateType.ClosingDate);
         date.setDateFormat(DateFormat.CCYYMMDDHHMM);
         date.setDateValue("202108241122");

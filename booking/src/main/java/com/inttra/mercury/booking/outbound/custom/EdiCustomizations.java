@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.custom.model.HeinekenCustomization;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -333,6 +334,21 @@ public class EdiCustomizations {
                 .collect(Collectors.toList());
     }
 
+    private Optional<Leg> getFirstMaritimeLeg(List<Leg> transportLegs) {
+        return transportLegs.stream()
+                .filter(l -> TransportModeType.MaritimeTransport.equals(l.getMode())).findFirst();
+    }
+
+    private Optional<Leg> getLastMaritimeLeg(List<Leg> transportLegs) {
+        return transportLegs.stream()
+                .filter(l -> TransportModeType.MaritimeTransport.equals(l.getMode())).reduce((first, second) -> second);
+    }
+
+    private int getMaritimeLegsCount(List<Leg> transportLegs) {
+        return (int) transportLegs.stream()
+                .filter(l -> TransportModeType.MaritimeTransport.equals(l.getMode())).count();
+    }
+
     //Diageo Customization for IFTMBC OUT for EDI DIAGEOSAS
     public boolean diageoOBConfirmSuppress(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
         sendOneCutOffDate(contract);
@@ -391,5 +407,37 @@ public class EdiCustomizations {
         return TransportModeType.MaritimeTransport.equals(leg.getMode())
                 || TransportModeType.InLandWaterTransport.equals(leg.getMode())
                 || TransportModeType.InlandWaterTransport.equals(leg.getMode());
+    }
+
+    public boolean performBayerCustomizations(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        performBayerTransportCustomization(contract);
+        return true;
+    }
+
+    private void performBayerTransportCustomization(Contract contract) {
+        if (contract.getBookingStateValue().isCarrierStatus()) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+            List<Leg> transportLegs = confirmPendingMessage.getTransportLegs();
+            log.info("Bayer transport before customization : "+JsonSupport.toJson(transportLegs));
+            Optional<Leg> firstMaritimeLeg = getFirstMaritimeLeg(transportLegs);
+            Optional<Leg> lastMaritimeLeg = getLastMaritimeLeg(transportLegs);
+            int maritimeLegCount = getMaritimeLegsCount(transportLegs);
+            confirmPendingMessage.setTransportLegs(new ArrayList<>());
+            Leg mainCarriage = null;
+            if (firstMaritimeLeg.isPresent()) {
+                mainCarriage = firstMaritimeLeg.get();
+            }
+
+            if(maritimeLegCount > 1 && lastMaritimeLeg.isPresent()) {
+                Leg lastOceanLeg = lastMaritimeLeg.get();
+                mainCarriage.setEndLocation(lastOceanLeg.getEndLocation());
+            }
+
+            if (mainCarriage != null) {
+                confirmPendingMessage.getTransportLegs().add(mainCarriage);
+            }
+
+            log.info("Bayer transport after customization : "+JsonSupport.toJson(confirmPendingMessage.getTransportLegs()));
+        }
     }
 }
