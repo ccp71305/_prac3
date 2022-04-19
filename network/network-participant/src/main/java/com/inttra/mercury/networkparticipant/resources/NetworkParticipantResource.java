@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
+import com.inttra.mercury.networkparticipant.model.IdentifierType;
 import com.inttra.mercury.networkparticipant.model.MigratedStatus;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -214,6 +215,22 @@ public class NetworkParticipantResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         return networkParticipantService.getEntitlements(networkParticipantId);
+    }
+
+    @GET
+    @Timed
+    @Path("/entitlementsbyidentifier")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<Entitlement> getEntitlementsByIdentifier(@NotNull @QueryParam("identifierType") IdentifierType identifierType, @QueryParam("identifiervalue") String identifierValue) {
+        IdentifierType.validateIdentifierValue(identifierType, identifierValue);
+        switch (identifierType) {
+            case NetworkParticipantId:
+                return networkParticipantService.getEntitlements(Integer.valueOf(identifierValue));
+            case EdiId:
+                return networkParticipantService.getAllEntitlements();
+            default:
+                throw new IllegalArgumentException("Invalid Identifier Type");
+        }
     }
 
     @POST
