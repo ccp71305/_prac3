@@ -1,5 +1,5 @@
 
-CREATE TABLE `ModuleAttributes` (
+CREATE TABLE IF NOT EXISTS `ModuleAttributes` (
                                     `id` int(11) NOT NULL AUTO_INCREMENT,
                                     `moduleCode` varchar(70) NOT NULL,
                                     `attributeName` varchar(70) NOT NULL,
@@ -11,12 +11,12 @@ CREATE TABLE `ModuleAttributes` (
                                     `lastModifiedBy` varchar(35) DEFAULT NULL,
                                     PRIMARY KEY (`id`),
                                     KEY `moduleCode` (`moduleCode`),
-                                    CONSTRAINT `ma_context_ibfk` FOREIGN KEY (`moduleCode`) REFERENCES `module` (`code`)
+                                    FOREIGN KEY (`moduleCode`) REFERENCES `module` (`code`)
 ) ENGINE=InnoDB;
 
 
 
-CREATE TABLE `SubscriptionContext` (
+CREATE TABLE IF NOT EXISTS `SubscriptionContext` (
                                        `id` int(11) NOT NULL AUTO_INCREMENT,
                                        `moduleCode` varchar(70) NOT NULL,
                                        `code` varchar(70) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE `SubscriptionContext` (
                                        `lastModifiedBy` varchar(35) DEFAULT NULL,
                                        PRIMARY KEY (`id`),
                                        KEY `moduleCode` (`moduleCode`),
-                                       CONSTRAINT `sb_context_ibfk` FOREIGN KEY (`moduleCode`) REFERENCES `module` (`code`)
+                                       FOREIGN KEY (`moduleCode`) REFERENCES `module` (`code`)
 ) ENGINE=InnoDB;
 
 INSERT INTO network.moduleattributes (moduleCode, attributeName, attributeValue, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
