@@ -38,7 +38,7 @@ CREATE TABLE `SubscriptionContext` (
 INSERT INTO network.moduleattributes (moduleCode, attributeName, attributeValue, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
 VALUES
 ('Booking', 'contextMultiSelect', 'true', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, '1'),
-('ContainerEvent', 'contextMultiSelect', 'true', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, '1'),
+('ContainerEvent', 'contextMultiSelect', 'false', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, '1'),
 ('OceanSchedule', 'contextMultiSelect', 'true', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, '1');
 
 INSERT INTO network.subscriptioncontext (moduleCode, code, displayName, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
