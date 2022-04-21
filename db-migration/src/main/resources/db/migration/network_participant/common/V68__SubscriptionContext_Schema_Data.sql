@@ -1,6 +1,4 @@
 
-DROP TABLE IF EXISTS ModuleAttributes;
-
 CREATE TABLE `ModuleAttributes` (
                                     `id` int(11) NOT NULL AUTO_INCREMENT,
                                     `moduleCode` varchar(70) NOT NULL,
@@ -17,8 +15,6 @@ CREATE TABLE `ModuleAttributes` (
 ) ENGINE=InnoDB;
 
 
-
-DROP TABLE IF EXISTS SubscriptionContext;
 
 CREATE TABLE `SubscriptionContext` (
                                        `id` int(11) NOT NULL AUTO_INCREMENT,
