@@ -2,15 +2,15 @@ package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-public interface NetworkParticipantEntitlementsMapper {
+public interface  NetworkParticipantEntitlementsMapper {
 
     @Insert("INSERT INTO Entitlement " +
             "(networkParticipantId, module, effectiveStartDt, effectiveEndDt) " +
@@ -26,5 +26,9 @@ public interface NetworkParticipantEntitlementsMapper {
             @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
     })
     List<Entitlement> getEntitlements(int networkParticipantId);
+
+    @Select("select m.code as module, m.rootPath as rootPath from Module m where m.code not in ('Shipment') order by m.code")
+    @ResultMap("EntitlementResult")
+    List<Entitlement> getAllEntitlements();
 
 }

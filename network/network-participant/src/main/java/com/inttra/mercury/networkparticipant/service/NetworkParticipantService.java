@@ -3,8 +3,6 @@ package com.inttra.mercury.networkparticipant.service;
 import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
@@ -22,7 +20,6 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -282,5 +279,9 @@ public class NetworkParticipantService {
 
     public Reward getReward(String inttraCompanyId) {
         return networkParticipantDao.getReward(inttraCompanyId);
+    }
+
+    public List<Entitlement> getAllEntitlements() {
+        return entitlementsDao.getAllEntitlements();
     }
 }
