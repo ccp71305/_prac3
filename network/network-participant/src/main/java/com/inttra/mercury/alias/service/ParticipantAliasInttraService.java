@@ -5,6 +5,7 @@ import com.inttra.mercury.alias.model.*;
 import com.inttra.mercury.alias.persistence.ParticipantAliasInttraRepository;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -40,7 +41,7 @@ public class ParticipantAliasInttraService {
         boolean isExist = aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(
                 InttraOwnerEntityType.Organization.getCode()), BigDecimal.valueOf(entityId), alias.getAlias());
 
-        InttraParticipantAlias savedAlias;
+        InttraParticipantAlias savedAlias = null;
 
         if (!isExist) {
             InttraParticipantAlias newAlias = InttraParticipantAlias.builder()
@@ -61,8 +62,8 @@ public class ParticipantAliasInttraService {
             savedAlias = createAliasForAliasEntity(dbSavedAliasEntity, newAlias);
         }
         else {
-            log.error(ALIAS_EXISTS_MSG);
-            throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
+            // This is scenario where Alias update was only performed in Legacy & Not via Myadmin
+            log.warn(ALIAS_EXISTS_MSG + "new AliasPayload: " + JsonSupport.toJson(alias));
         }
 
         return savedAlias;

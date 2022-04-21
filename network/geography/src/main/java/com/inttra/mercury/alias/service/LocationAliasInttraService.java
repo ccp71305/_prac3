@@ -1,10 +1,14 @@
 package com.inttra.mercury.alias.service;
 
-import com.inttra.mercury.alias.model.*;
+import com.inttra.mercury.alias.model.InttraLocationAlias;
+import com.inttra.mercury.alias.model.InttraLocationAliasEntity;
+import com.inttra.mercury.alias.model.InttraLocationOwnerEntityType;
+import com.inttra.mercury.alias.model.LocationAlias;
+import com.inttra.mercury.alias.model.LocationAliasType;
 import com.inttra.mercury.alias.persistence.LocationAliasInttraRepository;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
-
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -42,7 +46,7 @@ public class LocationAliasInttraService {
                                                         BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
                                                         BigDecimal.valueOf(entityId),
                                                         alias.getAlias());
-        InttraLocationAlias savedAlias;
+        InttraLocationAlias savedAlias =  null;
 
         if (!isExist) {
             InttraLocationAlias newAlias = InttraLocationAlias.builder()
@@ -61,8 +65,8 @@ public class LocationAliasInttraService {
             InttraLocationAliasEntity dbSavedAliasEntity = alias.isPrime() ? getOrCreatePreferredAliasEntity(newAliasEntity) : getOrCreateUIAliasEntity(newAliasEntity);
             savedAlias = createAliasForAliasEntity(dbSavedAliasEntity, newAlias);
         } else {
-            log.error(ALIAS_EXISTS_MSG);
-            throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
+            // This is scenario where Alias update was only performed in Legacy & Not via Myadmin
+            log.warn(ALIAS_EXISTS_MSG + "new AliasPayload: " + JsonSupport.toJson(alias));
         }
 
         return savedAlias;
