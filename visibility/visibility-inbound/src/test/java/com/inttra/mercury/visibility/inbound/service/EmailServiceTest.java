@@ -27,7 +27,7 @@ import java.util.Set;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-public class SupportServiceTest {
+public class EmailServiceTest {
     @Mocked
     private NetworkParticipantService networkParticipantService;
 
@@ -43,11 +43,11 @@ public class SupportServiceTest {
     @Mocked
     private BlacklistEmailService blacklistEmailService;
 
-    private SupportService supportService;
+    private EmailService emailService;
 
     @Before
     public void setup() {
-        supportService = new SupportService(
+        emailService = new EmailService(
                 networkParticipantService,
                 subscriptionService,
                 emailSender,
@@ -57,7 +57,7 @@ public class SupportServiceTest {
 
     @Test(expected = WebApplicationException.class)
     public void sendByScacNullScac() {
-        supportService.sendInboundErrorReportByScacCode(null, null, null);
+        emailService.sendInboundErrorReportByScacCode(null, null, null);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -77,7 +77,7 @@ public class SupportServiceTest {
             blacklistEmailService.validate((List<String>)any);
             result = Collections.emptySet();
         }};
-        supportService.sendInboundErrorReportByScacCode(scac, null, null);
+        emailService.sendInboundErrorReportByScacCode(scac, null, null);
     }
 
     @Test
@@ -103,7 +103,7 @@ public class SupportServiceTest {
             result = Collections.emptyList();
 
         }};
-        Map<String, String> result = supportService.sendInboundErrorReportByScacCode(scac, null, null);
+        Map<String, String> result = emailService.sendInboundErrorReportByScacCode(scac, null, null);
         assertEquals(2, result.size());
         assertEquals("No errors to report - did not send email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
     }
@@ -135,7 +135,7 @@ public class SupportServiceTest {
             result = true;
 
         }};
-        Map<String, String> result = supportService.sendInboundErrorReportByScacCode(scac, null, null);
+        Map<String, String> result = emailService.sendInboundErrorReportByScacCode(scac, null, null);
         assertEquals(3, result.size());
         assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
         assertTrue(result.containsKey(ProcessingConstants.EMAIL_DATE));
@@ -169,7 +169,7 @@ public class SupportServiceTest {
             result = true;
 
         }};
-        Map<String, String> result = supportService.sendInboundErrorReportByInttraCompanyId(inttraCompanyId, null, null);
+        Map<String, String> result = emailService.sendInboundErrorReportByInttraCompanyId(inttraCompanyId, null, null);
         assertEquals(3, result.size());
         assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
         assertTrue(result.containsKey(ProcessingConstants.EMAIL_DATE));
@@ -201,7 +201,7 @@ public class SupportServiceTest {
             result = true;
 
         }};
-        Map<String, String> result = supportService.sendInboundErrorReportByEdiId(ediId, null, null);
+        Map<String, String> result = emailService.sendInboundErrorReportByEdiId(ediId, null, null);
         assertEquals(3, result.size());
         assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
         assertTrue(result.containsKey(ProcessingConstants.EMAIL_DATE));

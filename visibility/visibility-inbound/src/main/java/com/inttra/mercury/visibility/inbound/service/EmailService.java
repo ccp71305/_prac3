@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
-public class SupportService {
+public class EmailService {
     private static final DateTimeFormatter SUBJECT_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MMM-dd");
     private final NetworkParticipantService networkParticipantService;
     private final SubscriptionService subscriptionService;
@@ -36,11 +36,11 @@ public class SupportService {
     private final BlacklistEmailService blacklistEmailService;
 
     @Inject
-    public SupportService(NetworkParticipantService networkParticipantService,
-                          SubscriptionService subscriptionService,
-                          EmailSender emailSender,
-                          ContainerEventInboundErrorReportService reportService,
-                          BlacklistEmailService blacklistEmailService) {
+    public EmailService(NetworkParticipantService networkParticipantService,
+                        SubscriptionService subscriptionService,
+                        EmailSender emailSender,
+                        ContainerEventInboundErrorReportService reportService,
+                        BlacklistEmailService blacklistEmailService) {
         this.networkParticipantService = networkParticipantService;
         this.subscriptionService = subscriptionService;
         this.emailSender = emailSender;

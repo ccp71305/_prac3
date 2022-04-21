@@ -164,6 +164,9 @@ inboundProcessorConfig:
     waitInSeconds: 10
     url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_validate
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_validate_dlq
+  outboundSqsConfig:
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_outbound
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_outbound_dlq
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event_ce

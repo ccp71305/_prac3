@@ -2,7 +2,8 @@ package com.inttra.mercury.visibility.inbound.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.visibility.inbound.service.CustomerType;
-import com.inttra.mercury.visibility.inbound.service.SupportService;
+import com.inttra.mercury.visibility.inbound.service.EmailService;
+import com.inttra.mercury.visibility.inbound.service.ReprocessService;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -10,10 +11,12 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.logging.log4j.util.Strings;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -24,17 +27,21 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 @Path("/support")
 @Slf4j
 @Api(value = "Visibility Support API")
 public class SupportResource {
-    private final SupportService supportService;
+    private final EmailService emailService;
+    private final ReprocessService reprocessService;
 
     @Inject
-    public SupportResource(SupportService supportService) {
-        this.supportService = supportService;
+    public SupportResource(EmailService emailService,
+                           ReprocessService reprocessService) {
+        this.emailService = emailService;
+        this.reprocessService = reprocessService;
     }
 
     @POST
@@ -59,15 +66,45 @@ public class SupportResource {
         LocalDate sd = (startDate != null) ? startDate.get() : null;
         LocalDate ed = (endDate != null) ? endDate.get() : null;
         if (CustomerType.scacCode == customerType) {
-            return supportService.sendInboundErrorReportByScacCode(customerCode, sd, ed);
+            return emailService.sendInboundErrorReportByScacCode(customerCode, sd, ed);
         } else if (CustomerType.ediId == customerType) {
-            return supportService.sendInboundErrorReportByEdiId(customerCode, sd, ed);
+            return emailService.sendInboundErrorReportByEdiId(customerCode, sd, ed);
         } else if (CustomerType.companyId == customerType) {
-            return supportService.sendInboundErrorReportByInttraCompanyId(customerCode, sd, ed);
+            return emailService.sendInboundErrorReportByInttraCompanyId(customerCode, sd, ed);
         } else {
             throw new WebApplicationException("Invalid customer type", Response.Status.BAD_REQUEST);
         }
     }
 
+    @POST
+    @Timed
+    @ApiOperation(
+            value = "Reprocess inbound transaction",
+            hidden = true,
+            notes = "Notes: Provide Container Event Id to be reprocessed")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/reprocess/inbound/{inboundContainerEventId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<String> reprocessInboundContainerEvent(@Context SecurityContext sc,
+                                                       @PathParam("inboundContainerEventId") String inboundContainerEventId) {
+        return reprocessService.reprocessInbound(inboundContainerEventId);
+    }
+
+    @POST
+    @Timed
+    @ApiOperation(
+            value = "Reprocess outbound transaction",
+            hidden = true,
+            notes = "Notes: Provide Container Event Outbound Id (IPF ID) and Sort Key to be reprocessed")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/reprocess/outbound/{ipfId}/{sortKey}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<String> reprocessOutboundContainerEvent(@Context SecurityContext sc,
+                                                        @PathParam("ipfId") Integer ipfId,
+                                                        @PathParam("sortKey") String sortKey) {
+        return reprocessService.reprocessOutbound(ipfId, sortKey);
+    }
 }
 
