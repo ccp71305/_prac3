@@ -1,22 +1,24 @@
 
-CREATE TABLE IF NOT EXISTS `ModuleAttributes` (
+-- Network.ModuleAttributes definition
+DROP TABLE IF EXISTS `ModuleAttributes`;
+CREATE TABLE `ModuleAttributes` (
                                     `id` int(11) NOT NULL AUTO_INCREMENT,
                                     `moduleCode` varchar(70) NOT NULL,
                                     `attributeName` varchar(70) NOT NULL,
                                     `attributeValue` varchar(256) NOT NULL,
-                                    `active` bit NOT NULL DEFAULT 0,
+                                    `active` bit(1) NOT NULL DEFAULT b'0',
                                     `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
                                     `createdBy` varchar(35) DEFAULT NULL,
                                     `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
                                     `lastModifiedBy` varchar(35) DEFAULT NULL,
                                     PRIMARY KEY (`id`),
                                     KEY `moduleCode` (`moduleCode`),
-                                    FOREIGN KEY (`moduleCode`) REFERENCES `module` (`code`)
-) ENGINE=InnoDB;
+                                    CONSTRAINT `ma_ibfk` FOREIGN KEY (`moduleCode`) REFERENCES `Module` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
-
-CREATE TABLE IF NOT EXISTS `SubscriptionContext` (
+DROP TABLE IF EXISTS `SubscriptionContext`;
+CREATE TABLE `SubscriptionContext` (
                                        `id` int(11) NOT NULL AUTO_INCREMENT,
                                        `moduleCode` varchar(70) NOT NULL,
                                        `code` varchar(70) NOT NULL,
@@ -28,8 +30,8 @@ CREATE TABLE IF NOT EXISTS `SubscriptionContext` (
                                        `lastModifiedBy` varchar(35) DEFAULT NULL,
                                        PRIMARY KEY (`id`),
                                        KEY `moduleCode` (`moduleCode`),
-                                       FOREIGN KEY (`moduleCode`) REFERENCES `module` (`code`)
-) ENGINE=InnoDB;
+                                       CONSTRAINT `sb_context_ibfk` FOREIGN KEY (`moduleCode`) REFERENCES `Module` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO network.moduleattributes (moduleCode, attributeName, attributeValue, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
 VALUES
