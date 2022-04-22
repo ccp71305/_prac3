@@ -15,9 +15,6 @@ CREATE TABLE `ModuleAttributes` (
                                     KEY `moduleCode` (`moduleCode`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-ALTER TABLE Network.ModuleAttributes ADD CONSTRAINT `ma_ibfk` FOREIGN KEY (`moduleCode`) REFERENCES Network.Module (`code`);
-
-
 DROP TABLE IF EXISTS `SubscriptionContext`;
 CREATE TABLE `SubscriptionContext` (
                                        `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -32,8 +29,6 @@ CREATE TABLE `SubscriptionContext` (
                                        PRIMARY KEY (`id`)
                                        KEY `moduleCode` (`moduleCode`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-ALTER TABLE Network.SubscriptionContext ADD CONSTRAINT `sa_ibfk` FOREIGN KEY (`moduleCode`) REFERENCES Network.Module (`code`);
 
 INSERT INTO network.moduleattributes (moduleCode, attributeName, attributeValue, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
 VALUES
