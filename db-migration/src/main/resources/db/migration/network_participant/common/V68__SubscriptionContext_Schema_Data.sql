@@ -26,7 +26,7 @@ CREATE TABLE `SubscriptionContext` (
                                        `createdBy` varchar(35) DEFAULT NULL,
                                        `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
                                        `lastModifiedBy` varchar(35) DEFAULT NULL,
-                                       PRIMARY KEY (`id`)
+                                       PRIMARY KEY (`id`),
                                        KEY `moduleCode` (`moduleCode`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
