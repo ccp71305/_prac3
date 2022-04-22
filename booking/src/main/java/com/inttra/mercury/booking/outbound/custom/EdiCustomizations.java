@@ -409,12 +409,12 @@ public class EdiCustomizations {
                 || TransportModeType.InlandWaterTransport.equals(leg.getMode());
     }
 
-    public boolean performBayerCustomizations(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
-        performBayerTransportCustomization(contract);
+    public boolean performTransportCustomizations(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        mergeMaritimeLegsToSingleMainCarriage(contract);
         return true;
     }
 
-    private void performBayerTransportCustomization(Contract contract) {
+    private void mergeMaritimeLegsToSingleMainCarriage(Contract contract) {
         if (contract.getBookingStateValue().isCarrierStatus()) {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
             List<Leg> transportLegs = confirmPendingMessage.getTransportLegs();
@@ -426,6 +426,7 @@ public class EdiCustomizations {
             Leg mainCarriage = null;
             if (firstMaritimeLeg.isPresent()) {
                 mainCarriage = firstMaritimeLeg.get();
+                mainCarriage.setStage(TransportStageType.MainCarriage);
             }
 
             if(maritimeLegCount > 1 && lastMaritimeLeg.isPresent()) {
