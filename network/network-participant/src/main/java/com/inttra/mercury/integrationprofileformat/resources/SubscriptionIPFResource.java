@@ -170,7 +170,7 @@ public class SubscriptionIPFResource {
     @Path("/{moduleType}")
     public List<SubscriptionIPF> getIntegrationProfileFormats(@Context SecurityContext securityContext,
                                                               @NotNull @PathParam("moduleType") ModuleType moduleType,
-                                                              @NotNull @QueryParam("identifierType")IdentifierType identifierType,
+                                                              @NotNull @QueryParam("identifierType") IdentifierType identifierType,
                                                               @NotNull @QueryParam("identifierValue") String identifierValue,
                                                               @QueryParam("contextCodes") String contextCodes) {
         List<String> contextCodeList = new ArrayList<>();
@@ -181,11 +181,26 @@ public class SubscriptionIPFResource {
         if(moduleType == null) {
             throw new IllegalArgumentException("ModuleType cannot be null");
         }
-
+        IdentifierType.validateIdentifierValue(identifierType, identifierValue);
         switch (moduleType) {
 
             case Booking:
+                return subscriptionIPFService.getIntegrationProfileFormatsForBooking(identifierType, identifierValue, contextCodeList);
 
+            case ContainerEvent:
+                return subscriptionIPFService.getIntegrationProfileFormatForContainerEvents(identifierType, identifierValue, contextCodeList);
+
+            case OceanSchedule:
+                return subscriptionIPFService.getIntegrationProfileFormatsForOceanSchedules(identifierType, identifierValue, contextCodeList);
+
+            case Rates:
+                return subscriptionIPFService.getIntegrationProfileFormatsForRates(identifierType, identifierValue, contextCodeList);
+
+            case ShippingInstruction:
+                return subscriptionIPFService.getIntegrationProfileFormatsForShippingInstructions();
+
+            case VAS:
+                return subscriptionIPFService.getIntegrationProfileFormatsForVAS(identifierType, identifierValue, contextCodeList);
 
             default:
                 return Collections.emptyList();
