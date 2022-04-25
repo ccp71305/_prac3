@@ -51,7 +51,7 @@ public class BlacklistEmailResource {
         if (!blacklistEmailService.isValidRequest(blacklistEmail)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        return blacklistEmailService.addOrUpdateToBlackListEmails(blacklistEmail);
+        return blacklistEmailService.addOrUpdateToBlackListEmails(blacklistEmail,inttraPrincipal);
 
     }
 

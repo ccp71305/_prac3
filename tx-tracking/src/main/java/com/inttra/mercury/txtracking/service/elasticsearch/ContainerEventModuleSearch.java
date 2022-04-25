@@ -2,6 +2,7 @@ package com.inttra.mercury.txtracking.service.elasticsearch;
 
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.networkServices.ContainerEventService;
+import com.inttra.mercury.txtracking.service.S3SignatureService;
 import io.searchbox.core.MultiSearchResult;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
@@ -85,6 +86,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         containerEventOutboundCreateDate("tokens.containerEventOutboundCreateDate", true, true, false),
         containerEventOutboundS3Bucket("tokens.containerEventOutboundS3Bucket", true, true, false),
         containerEventOutboundIPFId("tokens.containerEventOutboundIPFId", true, true, false),
+        containerEventOutboundSortKey("tokens.containerEventOutboundSortKey", true, true, false),
         annotations("annotations", false, false, false),
         messageId("eventContent.messageId", false, false, false),
         foundMatchingTransactions("tokens.foundMatchingTransactions", true, false, false),
@@ -141,45 +143,32 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
     @Override
     public GetWorkflowsResult getSearchResults(MultivaluedMap<String, String> queryParams) {
+        int totalWorkflowCount = 0;
+        List<Map<String, Object>> workflowResults = Collections.emptyList();
+
+        // Get distinct set of workflowIds
+        Map<String, Map<String, Object>> workflowMap = getDistinctWorkflowsFromSearchParameters(queryParams);
+        if (workflowMap.size() > 0) {
+            // Total workflows based on search request
+            totalWorkflowCount = workflowMap.keySet().size();
+
+            // Pagination details (limit workflow list to desired page details)
+            Map<String, Map<String, Object>> pagedWorkflow = paginateWorkflows(queryParams, workflowMap);
+            if (pagedWorkflow.size() > 0) {
+                workflowResults = getPagedWorkflowResults(pagedWorkflow);
+            }
+        }
+
+        return new GetWorkflowsResult(totalWorkflowCount, workflowResults);
+    }
+
+    private Map<String, Map<String, Object>> getDistinctWorkflowsFromSearchParameters(MultivaluedMap<String, String> queryParams) {
         // Find workFlowIds matching search parameters
         SearchSourceBuilder searchSourceBuilder = buildQuerySearchRequest(queryParams);
         SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder);
 
         // Get distinct set of workflowIds
-        Map<String, Map<String, Object>> workflowMap = getContainerEventWorkflowsFromSearchResults(searchResult);
-        if (workflowMap.isEmpty()) {
-            return new GetWorkflowsResult(0, Collections.emptyList());
-        }
-
-        // Total workflows based on search request
-        int totalWorkflowCount = workflowMap.keySet().size();
-
-        // Pagination details (limit workflow list to desired page details)
-        int from = Math.max(0, ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.from.name(), DEFAULT_FROM));
-        int size = Math.max(0, ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.size.name(), DEFAULT_SIZE));
-        Map<String, Map<String, Object>> pagedWorkflow = workflowMap.entrySet()
-                .stream()
-                .skip(from)
-                .limit(size)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new));
-
-        if (pagedWorkflow.isEmpty()) {
-            return new GetWorkflowsResult(totalWorkflowCount, Collections.emptyList());
-        }
-
-        // Collect all workflow transactions per workflow id
-        // One workflowId may have many ES transactions
-        // ce-splitter -> ce-transformer -> visibility-inbound -> visibility-matcher -> visibility-outbound
-        List<SearchSourceBuilder> searchSourceBuilderList = pagedWorkflow.keySet()
-                .stream()
-                .map(this::buildWorkflowQuery)
-                .collect(Collectors.toList());
-        MultiSearchResult multiSearchResult = elasticSearchUtil.executeMultiSearch(searchSourceBuilderList);
-
-        // Merge group of workflow transactions into one map
-        GetWorkflowsResult workflowsResult = updateWorkflows(pagedWorkflow, multiSearchResult);
-        workflowsResult.setTotal(totalWorkflowCount);
-        return workflowsResult;
+        return getContainerEventWorkflowsFromSearchResults(searchResult);
     }
 
     /**
@@ -189,7 +178,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
      */
     private SearchSourceBuilder buildQuerySearchRequest(MultivaluedMap<String, String> queryParams ) {
         // Limit search to visibility components
-        BoolQueryBuilder componentQuery = createVisibilityComponentQuery("visibility-", "ce-");
+        BoolQueryBuilder componentQuery = ElasticSearchUtil.createComponentQuery(ES_FIELDS.component.getField(), "visibility-", "ce-");
 
         // Limit search by date range, default to last SEARCH_DAYS if not provided
         RangeQueryBuilder dateQuery = createStartDateRange(queryParams);
@@ -197,46 +186,22 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 .must(componentQuery)
                 .must(dateQuery);
 
-        // Add single valued search parameters
-        // If requested search parameter is known
-        // and Not in found in QUERY_PARAMETERS enum
-        // and Not in found in MULTI_VALUE_SEARCH_PARAMETERS set
-        // and has a valid value
-        // then add a MUST search query
-        queryParams.forEach((searchParameter, values) -> {
-            if (ES_FIELDS.contains(searchParameter) &&
-                    !QUERY_PARAMETERS.contains(searchParameter) &&
-                    values != null &&
-                    values.size() > 0) {
-                ES_FIELDS searchField = ES_FIELDS.valueOf(searchParameter);
-                QueryBuilder parameterQuery;
-                if (searchField.isMultiSearch()) {
-                    parameterQuery = createMultiMatchPhraseQuery(searchField.name(), queryParams, searchField.getField());
-                } else {
-                    parameterQuery = QueryBuilders.matchPhraseQuery(searchField.getField(), values.get(0));
-                }
-                if (parameterQuery != null) {
-                    searchQuery.must(parameterQuery);
-                }
-            }
-        });
+        // Add search parameters
+        // If requested search parameter is known (found in ES_FIELDS enum)
+        // and NOT found in QUERY_PARAMETERS enum
+        // then add a MUST query
+        queryParams
+                .forEach((searchParameter, searchValues) -> {
+                    QueryBuilder parameterQuery;
+                    if (ES_FIELDS.contains(searchParameter) &&
+                            !QUERY_PARAMETERS.contains(searchParameter) &&
+                            ((parameterQuery = createQueryForSearchParameter(searchParameter, searchValues)) != null) ) {
+                        searchQuery.must(parameterQuery);
+                    }
+                });
 
         // Create Search Builder - always collect the maximum number of logs in the initial request
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.from(0);
-        searchSourceBuilder.size(10000);
-        searchSourceBuilder.query(searchQuery);
-        searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
-
-        return searchSourceBuilder;
-    }
-
-    private BoolQueryBuilder createVisibilityComponentQuery(String ... componentNames) {
-        BoolQueryBuilder componentQuery = new BoolQueryBuilder();
-        for (String componentName : componentNames) {
-            componentQuery.should(QueryBuilders.matchPhraseQuery(ES_FIELDS.component.getField(), componentName));
-        }
-        return componentQuery;
+        return ElasticSearchUtil.createSearchSourceBuilder(searchQuery, ES_FIELDS.timestamp.getField(), SortOrder.ASC);
     }
 
     private RangeQueryBuilder createStartDateRange(MultivaluedMap<String, String> queryParams) {
@@ -248,10 +213,15 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 QUERY_PARAMETERS.endTimestamp.name(),
                 ElasticSearchUtil.ES_TIMESTAMP_FORMATTER,
                 LocalDateTime.now(Clock.systemUTC()));
-        return QueryBuilders
-                .rangeQuery(ES_FIELDS.startTimestamp.getField())
-                .gte(startTimestamp)
-                .to(endTimestamp);
+        return ElasticSearchUtil.createDateRangeQuery(ES_FIELDS.startTimestamp.getField(), startTimestamp, endTimestamp);
+    }
+
+    private QueryBuilder createQueryForSearchParameter(String queryParameterField, List<String> queryParameterValues) {
+        List<String> values = ParameterUtil.splitValues(queryParameterValues, ParameterUtil.FIELD_SEPARATOR);
+        ES_FIELDS searchField = ES_FIELDS.valueOf(queryParameterField);
+        return (searchField.isMultiSearch())
+            ? ElasticSearchUtil.createMultiMatchPhraseQuery(searchField.getField(), values)
+            : ElasticSearchUtil.createSingleMatchPhraseQuery(searchField.getField(), values);
     }
 
     /**
@@ -263,6 +233,32 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         List<Map<String, Object>> hits = elasticSearchUtil.getHitsFromSearchResult(searchResult);
         mapSearchResultHitsTpContainerEventWorkflows(hits, workflowMap);
         return workflowMap;
+    }
+
+    private Map<String, Map<String, Object>> paginateWorkflows(MultivaluedMap<String, String> queryParams,
+                                                               Map<String, Map<String, Object>> workflowMap) {
+        // Pagination details (limit workflow list to desired page details)
+        int from = Math.max(0, ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.from.name(), DEFAULT_FROM));
+        int size = Math.max(0, ParameterUtil.getIntegerFromQueryParameters(queryParams, QUERY_PARAMETERS.size.name(), DEFAULT_SIZE));
+        return workflowMap.entrySet()
+                .stream()
+                .skip(from)
+                .limit(size)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new));
+    }
+
+    private List<Map<String, Object>> getPagedWorkflowResults(Map<String, Map<String, Object>> pagedWorkflow) {
+        // Collect all workflow transactions per workflow id
+        // One workflowId may have many ES transactions
+        // ce-splitter -> ce-transformer -> visibility-inbound -> visibility-matcher -> visibility-outbound
+        List<SearchSourceBuilder> searchSourceBuilderList = pagedWorkflow.keySet()
+                .stream()
+                .map(this::buildWorkflowQuery)
+                .collect(Collectors.toList());
+        MultiSearchResult multiSearchResult = elasticSearchUtil.executeMultiSearch(searchSourceBuilderList);
+
+        // Merge group of workflow transactions into one map
+        return enrichWorkflowsFromSearchResults(pagedWorkflow, multiSearchResult);
     }
 
     /**
@@ -333,19 +329,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         return searchSourceBuilder;
     }
 
-    private BoolQueryBuilder createMultiMatchPhraseQuery(String queryParameterField, MultivaluedMap<String, String> queryParams, String esAttributeName) {
-        Set<String> values = ParameterUtil.getNonNullValuesFromQueryParameters(queryParameterField, queryParams);
-        if (values != null && !values.isEmpty()) {
-            BoolQueryBuilder queryBuilder = new BoolQueryBuilder();
-            values.forEach(value -> queryBuilder.should(QueryBuilders.matchPhraseQuery(esAttributeName, value)));
-            return queryBuilder;
-        } else {
-            return null;
-        }
-    }
-
-    private GetWorkflowsResult updateWorkflows(Map<String, Map<String, Object>> workflowMap, MultiSearchResult multiSearchResult) {
-        GetWorkflowsResult workflowsResult = new GetWorkflowsResult();
+    private List<Map<String, Object>> enrichWorkflowsFromSearchResults(Map<String, Map<String, Object>> workflowMap, MultiSearchResult multiSearchResult) {
         Map<String, List<Map<String, Object>>> resultsAsMap = elasticSearchUtil.getResultAsMap(multiSearchResult.getJsonString(), ElasticSearchUtil.MULTI_SEARCH_RESULT_TYPE);
         if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
             // list of response per workflowId query
@@ -360,9 +344,9 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 mapContainerEventDetailsToTransaction(transactionDetails);
                 transformOutboundTransactionsMapToList(transactionDetails);
             });
-            workflowsResult.setWorkflows(new ArrayList(workflowMap.values()));
+            return new ArrayList<>(workflowMap.values());
         }
-        return workflowsResult;
+        return Collections.emptyList();
     }
 
     @SuppressWarnings("unchecked")

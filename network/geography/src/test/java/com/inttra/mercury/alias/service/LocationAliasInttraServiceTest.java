@@ -110,8 +110,8 @@ public class LocationAliasInttraServiceTest {
 
     }
 
-    @Test(expected = WebApplicationException.class)
-    public void shouldPropagateAliasAlreadyExistException() {
+    @Test
+    public void shouldPropagateAliasAlreadyExistIgnore() {
 
         when(aliasRepository.isAliasExists(BigDecimal.valueOf(OWNER_ENTITY_ID),
                                            BigDecimal.valueOf(InttraLocationOwnerEntityType.Organization.getCode()),
