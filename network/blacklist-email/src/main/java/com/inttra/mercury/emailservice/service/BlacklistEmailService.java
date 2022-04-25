@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Objects;
+import java.util.Date;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -62,7 +63,7 @@ public class BlacklistEmailService {
         }
         blacklistEmail.setEmailAddress(blacklistEmail.getEmailAddress().toLowerCase());
         BlacklistEmail blacklistEmailDBResult = blacklistEmailDao.findOne(blacklistEmail).orElse(null);
-
+        blacklistEmail.setCreatedOn(new Date());
         if(blacklistEmailDBResult == null){
             return blacklistEmailDao.save(blacklistEmail);
         }
