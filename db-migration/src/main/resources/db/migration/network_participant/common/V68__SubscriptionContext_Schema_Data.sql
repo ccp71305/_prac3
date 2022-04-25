@@ -30,13 +30,13 @@ CREATE TABLE `SubscriptionContext` (
                                        KEY `moduleCode` (`moduleCode`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO network.moduleattributes (moduleCode, attributeName, attributeValue, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+INSERT INTO Network.ModuleAttributes (moduleCode, attributeName, attributeValue, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
 VALUES
 ('Booking', 'contextMultiSelect', 'true', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, '1'),
 ('ContainerEvent', 'contextMultiSelect', 'false', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, '1'),
 ('OceanSchedule', 'contextMultiSelect', 'true', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, '1');
 
-INSERT INTO network.subscriptioncontext (moduleCode, code, displayName, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+INSERT INTO Network.SubscriptionContext (moduleCode, code, displayName, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
 VALUES
 ('Booking', 'requestBooking', 'Request Booking', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, 'admin'),
 ('Booking', 'confirmBooking', 'Confirm Booking', 1, CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP, 'admin'),
