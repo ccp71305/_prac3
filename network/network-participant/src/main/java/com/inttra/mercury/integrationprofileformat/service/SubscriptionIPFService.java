@@ -10,6 +10,7 @@ import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
+import com.inttra.mercury.networkparticipant.model.IdentifierType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
@@ -17,7 +18,6 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -34,6 +34,24 @@ public class SubscriptionIPFService {
         this.integrationProfileDao = integrationProfileDao;
         this.formatDao = formatDao;
         this.integrationProfileFormatDao = integrationProfileFormatDao;
+    }
+
+    public List<SubscriptionIPF> getIntegrationProfileFormatForBooking(NetworkParticipant networkParticipant, List<String> contextCodeList) {
+
+
+    }
+
+    private List<IntegrationProfile> getIntegrationProfilesByNetworkParticipant(NetworkParticipant networkParticipant) {
+        List<IntegrationProfile> resultList = new ArrayList<>();
+        if (networkParticipant != null) {
+            resultList.addAll(integrationProfileDao.getIntegrationProfile(IntegrationProfile.builder()
+                    .networkParticipantId(networkParticipant.getId()).build()));
+            if (networkParticipant.getGlobalParentId() != null) {
+                resultList.addAll(integrationProfileDao.getIntegrationProfile(IntegrationProfile.builder()
+                        .networkParticipantId(networkParticipant.getGlobalParentId()).build()));
+            }
+        }
+        return resultList;
     }
 
     public List<SubscriptionIPF> getIntegrationProfileFormats(NetworkParticipant networkParticipant, String contextCodes) {
@@ -91,10 +109,6 @@ public class SubscriptionIPFService {
     }
 
     public List<SubscriptionIPF> getAllIntegrationProfileFormatByModuleType(ModuleType moduleType) {
-        if (ModuleType.ContainerEvent == moduleType) {
-            return integrationProfileFormatDao.getAllIntegrationProfileFormatsByModuleType(moduleType);
-        } else {
-            return Collections.emptyList();
-        }
+        return integrationProfileFormatDao.getAllIntegrationProfileFormatsByModuleType(moduleType);
     }
 }
