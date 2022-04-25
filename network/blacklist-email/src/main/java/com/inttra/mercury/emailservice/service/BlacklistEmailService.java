@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.ScanResultPage;
 import com.amazonaws.services.s3.AmazonS3URI;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
@@ -24,6 +25,7 @@ import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Objects;
+import java.util.Date;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -51,7 +53,7 @@ public class BlacklistEmailService {
         return blacklistEmailDao.findAll(hashKeyList);
     }
 
-    public BlacklistEmail addOrUpdateToBlackListEmails(BlacklistEmail blacklistEmail) {
+    public BlacklistEmail addOrUpdateToBlackListEmails(BlacklistEmail blacklistEmail, InttraPrincipal inttraPrincipal) {
 
         if (blacklistEmail.getEmailMessageStorageLink() == null) {
             blacklistEmail.setEmailMessageStorageLink( new ArrayList<>());
@@ -64,6 +66,8 @@ public class BlacklistEmailService {
         BlacklistEmail blacklistEmailDBResult = blacklistEmailDao.findOne(blacklistEmail).orElse(null);
 
         if(blacklistEmailDBResult == null){
+            blacklistEmail.setCreatedBy(inttraPrincipal.getName());
+            blacklistEmail.setLastModifiedBy(inttraPrincipal.getName());
             return blacklistEmailDao.save(blacklistEmail);
         }
         else
@@ -88,6 +92,8 @@ public class BlacklistEmailService {
             if(blacklistEmailDBResult.getExpiresOn() == null) {
                 blacklistEmailDBResult.setExpiresOn(blacklistEmail.getExpiresOn());
             }
+            blacklistEmailDBResult.setLastModifiedBy(inttraPrincipal.getName());
+            blacklistEmailDBResult.setLastModifiedOn(new Date());
 
             return blacklistEmailDao.save(blacklistEmailDBResult);
         }
