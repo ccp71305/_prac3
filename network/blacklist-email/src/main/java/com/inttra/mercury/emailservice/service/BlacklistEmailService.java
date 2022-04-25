@@ -68,6 +68,7 @@ public class BlacklistEmailService {
         if(blacklistEmailDBResult == null){
             blacklistEmail.setCreatedBy(inttraPrincipal.getName());
             blacklistEmail.setLastModifiedBy(inttraPrincipal.getName());
+            blacklistEmail.setLastModifiedOn(new Date());
             return blacklistEmailDao.save(blacklistEmail);
         }
         else
