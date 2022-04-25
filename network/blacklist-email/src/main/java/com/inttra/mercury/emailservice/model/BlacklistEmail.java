@@ -74,4 +74,17 @@ public class BlacklistEmail implements Expires, DynamoHashKey<String> {
     }
 
     public String getSubType(){if(TYPE_MANUAL.equalsIgnoreCase(this.type)){ return NOT_APPLICABLE;}return this.subType;}
+
+    @DynamoDBAttribute
+    @Valid
+    private String createdBy;
+
+    @DynamoDBAttribute
+    @Valid
+    private String lastModifiedBy;
+
+    @DynamoDBAttribute
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @Valid
+    private Date lastModifiedOn;
 }
