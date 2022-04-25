@@ -63,7 +63,6 @@ public class BlacklistEmailService {
         }
         blacklistEmail.setEmailAddress(blacklistEmail.getEmailAddress().toLowerCase());
         BlacklistEmail blacklistEmailDBResult = blacklistEmailDao.findOne(blacklistEmail).orElse(null);
-        
         blacklistEmail.setCreatedOn(new Date());
         if(blacklistEmailDBResult == null){
             return blacklistEmailDao.save(blacklistEmail);
