@@ -12,8 +12,6 @@ import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
-import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
-import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
@@ -117,7 +115,7 @@ public class GPSEventProcessor implements StatusEventProcessor<Message> {
                                 upsert.getPrimaryKey());
                         containerEventSubmission = itvgpsEventMapper.createContainerEventSubmission(upsert);
                         containerEvent = containerEventValidator.validate(containerEventSubmission);
-                        containerEvent = saveContainerEvent(containerEvent);
+                        containerEvent = containerEventDao.save(containerEvent);
                         logEvent(metaData, null, createTokens(containerEvent, null),true, null);
                     } catch (Exception e) {
                         log.error("Failed to process ITV UPSERT transaction {} - {}", itvEvent.getMessageId(), upsert,
@@ -129,21 +127,6 @@ public class GPSEventProcessor implements StatusEventProcessor<Message> {
                         }
                     }
                 });
-    }
-
-    private ContainerEvent saveContainerEvent(ContainerEvent containerEvent) {
-        String scacCode = containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode();
-        String bkNumber = containerEvent.getContainerEventSubmission().getReferences()
-                .stream()
-                .filter(ref -> ReferenceType.CarrierBookingReference == ref.getReferenceType())
-                .findFirst()
-                .map(Reference::getReferenceValue)
-                .orElse("NoBookingNumber");
-        String containerNumber = containerEvent.getContainerEventSubmission().getEquipmentDetails().getEquipmentReference();
-
-        String primaryKey = ContainerEvent.PRIMARY_KEY_PREFIX + scacCode + "-" + bkNumber + "-" + containerNumber;
-        containerEvent.setHashKey(primaryKey);
-        return containerEventDao.save(containerEvent);
     }
 
     private Map<String, String> createTokens(ContainerEvent containerEvent, ContainerEventSubmission containerEventSubmission) {
