@@ -29,11 +29,14 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SubscriptionIPFService {
 
-    private IntegrationProfileDao integrationProfileDao;
+    private final IntegrationProfileDao integrationProfileDao;
     private final FormatDao formatDao;
     private final IntegrationProfileFormatDao integrationProfileFormatDao;
     private final NetworkParticipantService networkParticipantService;
     private final IntegrationProfileFormatInttraDao integrationProfileFormatInttraDao;
+
+    private final static String BOOKING_CONTEXT_CODE_REQUEST = "requestBooking";
+    private final static String BOOKING_CONTEXT_CODE_CONFIRM = "confirmBooking";
 
 
     @Inject
@@ -58,6 +61,9 @@ public class SubscriptionIPFService {
      * @return
      */
     public List<SubscriptionIPF> getIntegrationProfileFormatsForBooking(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
+        if(contextCodeList == null || contextCodeList.isEmpty()) {
+            contextCodeList = Arrays.asList(BOOKING_CONTEXT_CODE_REQUEST, BOOKING_CONTEXT_CODE_CONFIRM);
+        }
         List<Format> acceptedFormats = getOutboundFormatForContextCodes(contextCodeList);
         switch (identifierType) {
             case NetworkParticipantId:
@@ -81,6 +87,7 @@ public class SubscriptionIPFService {
      * @return
      */
     public List<SubscriptionIPF> getIntegrationProfileFormatsForOceanSchedules(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
+        validateContextCodes(contextCodeList);
         List<Format> acceptedFormats = getOutboundFormatForContextCodes(contextCodeList);
         switch (identifierType) {
             case NetworkParticipantId:
@@ -159,6 +166,7 @@ public class SubscriptionIPFService {
      * @return
      */
     public List<SubscriptionIPF> getIntegrationProfileFormatForContainerEvents(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
+        validateContextCodes(contextCodeList);
         switch (identifierType) {
             case NetworkParticipantId:
             case InttraCompanyId:
@@ -169,6 +177,12 @@ public class SubscriptionIPFService {
 
             default:
                 throw new IllegalArgumentException("Invalid identifierType");
+        }
+    }
+
+    private void validateContextCodes(List<String> contextCodeList) {
+        if(contextCodeList == null || contextCodeList.isEmpty()) {
+            throw new IllegalArgumentException("At least one context code value has to be selected");
         }
     }
 
@@ -194,11 +208,13 @@ public class SubscriptionIPFService {
     }
 
     private List<SubscriptionIPF> getSubscriptionIPFsByNetworkParticipant(NetworkParticipant networkParticipant, List<Format> acceptedFormats) {
-        return getIntegrationProfileFormats(getIntegrationProfilesByNetworkParticipant(networkParticipant), acceptedFormats);
+        List<IntegrationProfile> integrationProfileListByNp = getIntegrationProfilesByNetworkParticipant(networkParticipant);
+        return getIntegrationProfileFormats(integrationProfileListByNp, acceptedFormats);
     }
 
     private List<SubscriptionIPF> getSubscriptionIPFsByEdiId(String ediId, List<Format> acceptedFormats) {
-        return getIntegrationProfileFormats(getIntegrationProfilesByEdiId(ediId), acceptedFormats);
+        List<IntegrationProfile> integrationProfileListByEdiId = getIntegrationProfilesByEdiId(ediId);
+        return getIntegrationProfileFormats(integrationProfileListByEdiId, acceptedFormats);
     }
 
     private List<IntegrationProfile> getIntegrationProfilesByNetworkParticipant(NetworkParticipant networkParticipant) {
@@ -226,7 +242,7 @@ public class SubscriptionIPFService {
                                                                List<Format> acceptedFormats) {
 
         List<SubscriptionIPF> results = new ArrayList<>();
-        if(acceptedFormats != null && !acceptedFormats.isEmpty()) {
+        if(acceptedFormats == null && acceptedFormats.isEmpty()) {
             throw new IllegalArgumentException("Accepted formats cannot be empty");
         }
 
@@ -324,24 +340,15 @@ public class SubscriptionIPFService {
         return integrationProfileFormatDao.getAllIntegrationProfileFormatsByModuleType(moduleType);
     }
 
-    private List<String> formatContextCodes(List<String> contextCodeList) {
-        if(contextCodeList != null && !contextCodeList.isEmpty()) {
-            return contextCodeList.stream().map(String::toLowerCase).collect(Collectors.toList());
-        }
-        return Collections.emptyList();
-    }
-
     private List<Format> getInboundFormatForContextCodes(List<String> contextCodeList) {
-        List<String> formattedContextCodeList = formatContextCodes(contextCodeList);
         return formatDao.getInboundFormat().stream()
-                .filter(frmt -> foundInList(formattedContextCodeList, frmt.getContextCode()))
+                .filter(frmt -> foundInList(contextCodeList, frmt.getContextCode()))
                 .collect(Collectors.toList());
     }
 
     private List<Format> getOutboundFormatForContextCodes(List<String> contextCodeList) {
-        List<String> formattedContextCodeList = formatContextCodes(contextCodeList);
         return formatDao.getOutboundFormat().stream()
-                .filter(frmt -> foundInList(formattedContextCodeList, frmt.getContextCode()))
+                .filter(frmt -> foundInList(contextCodeList, frmt.getContextCode()))
                 .collect(Collectors.toList());
     }
 
