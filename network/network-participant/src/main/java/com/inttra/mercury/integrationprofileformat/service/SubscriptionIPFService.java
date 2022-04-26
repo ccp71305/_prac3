@@ -11,6 +11,9 @@ import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfil
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatInttraDao;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
+import com.inttra.mercury.module.model.ContextCode;
+import com.inttra.mercury.module.model.ModuleContext;
+import com.inttra.mercury.module.service.ModuleService;
 import com.inttra.mercury.networkparticipant.model.IdentifierType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -34,6 +37,7 @@ public class SubscriptionIPFService {
     private final IntegrationProfileFormatDao integrationProfileFormatDao;
     private final NetworkParticipantService networkParticipantService;
     private final IntegrationProfileFormatInttraDao integrationProfileFormatInttraDao;
+    private final ModuleService moduleService;
 
     private final static String BOOKING_CONTEXT_CODE_REQUEST = "requestBooking";
     private final static String BOOKING_CONTEXT_CODE_CONFIRM = "confirmBooking";
@@ -44,12 +48,14 @@ public class SubscriptionIPFService {
                                   FormatDao formatDao,
                                   IntegrationProfileFormatDao integrationProfileFormatDao,
                                   IntegrationProfileFormatInttraDao integrationProfileFormatInttraDao,
-                                  NetworkParticipantService networkParticipantService) {
+                                  NetworkParticipantService networkParticipantService,
+                                  ModuleService moduleService) {
         this.integrationProfileDao = integrationProfileDao;
         this.formatDao = formatDao;
         this.integrationProfileFormatDao = integrationProfileFormatDao;
         this.integrationProfileFormatInttraDao = integrationProfileFormatInttraDao;
         this.networkParticipantService = networkParticipantService;
+        this.moduleService = moduleService;
     }
 
     /**
@@ -61,9 +67,7 @@ public class SubscriptionIPFService {
      * @return
      */
     public List<SubscriptionIPF> getIntegrationProfileFormatsForBooking(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
-        if(contextCodeList == null || contextCodeList.isEmpty()) {
-            contextCodeList = Arrays.asList(BOOKING_CONTEXT_CODE_REQUEST, BOOKING_CONTEXT_CODE_CONFIRM);
-        }
+        validateContextCodes(contextCodeList, true, ModuleType.Booking);
         List<Format> acceptedFormats = getOutboundFormatForContextCodes(contextCodeList);
         switch (identifierType) {
             case NetworkParticipantId:
@@ -87,7 +91,7 @@ public class SubscriptionIPFService {
      * @return
      */
     public List<SubscriptionIPF> getIntegrationProfileFormatsForOceanSchedules(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
-        validateContextCodes(contextCodeList);
+        validateContextCodes(contextCodeList, true, ModuleType.OceanSchedule);
         List<Format> acceptedFormats = getOutboundFormatForContextCodes(contextCodeList);
         switch (identifierType) {
             case NetworkParticipantId:
@@ -111,6 +115,7 @@ public class SubscriptionIPFService {
      * @return
      */
     public List<SubscriptionIPF> getIntegrationProfileFormatsForVAS(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
+        validateContextCodes(contextCodeList, false, ModuleType.VAS);
         List<Format> acceptedFormats = getOutboundFormatForContextCodes(contextCodeList);
         switch (identifierType) {
             case NetworkParticipantId:
@@ -134,6 +139,7 @@ public class SubscriptionIPFService {
      * @return
      */
     public List<SubscriptionIPF> getIntegrationProfileFormatsForRates(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
+        validateContextCodes(contextCodeList, false, ModuleType.Rates);
         List<Format> acceptedFormats = getOutboundFormatForContextCodes(contextCodeList);
         switch (identifierType) {
             case NetworkParticipantId:
@@ -166,7 +172,7 @@ public class SubscriptionIPFService {
      * @return
      */
     public List<SubscriptionIPF> getIntegrationProfileFormatForContainerEvents(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
-        validateContextCodes(contextCodeList);
+        validateContextCodes(contextCodeList, true, ModuleType.ContainerEvent);
         switch (identifierType) {
             case NetworkParticipantId:
             case InttraCompanyId:
@@ -180,9 +186,21 @@ public class SubscriptionIPFService {
         }
     }
 
-    private void validateContextCodes(List<String> contextCodeList) {
-        if(contextCodeList == null || contextCodeList.isEmpty()) {
+    private void validateContextCodes(List<String> contextCodeList, boolean contextIsRequired, ModuleType moduleType) {
+        if(contextIsRequired && (contextCodeList == null || contextCodeList.isEmpty())) {
             throw new IllegalArgumentException("At least one context code value has to be selected");
+        }
+
+        ModuleContext moduleContext =  moduleService.getModuleContext(moduleType);
+        boolean matched = false;
+        if(moduleContext != null && moduleContext.getContextCodes() != null) {
+            matched = moduleContext.getContextCodes().stream().map(ContextCode::getCodeValue)
+                    .anyMatch(codeValue -> foundInList(contextCodeList, codeValue));
+        }
+
+        if(!contextCodeList.isEmpty() && !matched) {
+            String acceptedValues = moduleContext.getContextCodes().stream().map(ContextCode::getDisplayName).collect(Collectors.joining(", "));
+            throw new IllegalArgumentException("Invalid contextcode values provided: accepted values: " + acceptedValues);
         }
     }
 

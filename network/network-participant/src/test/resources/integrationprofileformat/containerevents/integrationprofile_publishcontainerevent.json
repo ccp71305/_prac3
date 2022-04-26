@@ -1,39 +1,11 @@
 {
-  "integrationProfileId": 669,
-  "networkParticipantId": 200,
-  "name": "EDI IPF for TEstQAShipper",
+  "integrationProfileId": 4,
+  "networkParticipantId": 201,
+  "name": "CU21mftFTP",
   "integrationProtocolCode": "mftFTP",
-  "integrationProfileAttributes": [
-    {
-      "integrationProfileAttributeId": 2185,
-      "code": "ediId",
-      "value": "CU2100",
-      "createdDateUtc": "2022-04-22 11:09:34",
-      "lastModifiedByDateUtc": "2022-04-22 11:09:34"
-    },
-    {
-      "integrationProfileAttributeId": 2186,
-      "code": "mftId",
-      "value": "CU2100",
-      "createdDateUtc": "2022-04-22 11:09:34",
-      "lastModifiedByDateUtc": "2022-04-22 11:09:34"
-    },
-    {
-      "integrationProfileAttributeId": 2187,
-      "code": "tpCode",
-      "value": "ZZZ",
-      "createdDateUtc": "2022-04-22 11:09:34",
-      "lastModifiedByDateUtc": "2022-04-22 11:09:34"
-    },
-    {
-      "integrationProfileAttributeId": 2188,
-      "code": "inttraTPId",
-      "value": "18659",
-      "createdDateUtc": "2022-04-22 11:09:34",
-      "lastModifiedByDateUtc": "2022-04-22 11:09:34"
-    }
-  ],
+  "integrationProfileAttributes": [],
   "status": "Active",
-  "createdDateUtc": "2022-04-22 11:09:34",
-  "lastModifiedByDateUtc": "2022-04-22 11:09:34"
+  "createdBy": "Admin",
+  "createdDateUtc": "2017-08-22 00:00:00",
+  "lastModifiedByDateUtc": "2022-04-22 10:15:52"
 }
