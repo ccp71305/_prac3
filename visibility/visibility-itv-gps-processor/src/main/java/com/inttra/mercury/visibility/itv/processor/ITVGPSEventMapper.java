@@ -16,10 +16,9 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselCoordinates;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
-import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.itv.processor.model.EndLocation;
 import com.inttra.mercury.visibility.itv.processor.model.GPSEvent;
-import com.inttra.mercury.visibility.itv.processor.model.ITVEvent;
 import com.inttra.mercury.visibility.itv.processor.model.StartLocation;
 import com.inttra.mercury.visibility.itv.processor.model.Upsert;
 import lombok.extern.slf4j.Slf4j;
@@ -34,24 +33,17 @@ import java.util.Set;
 @Slf4j
 public class ITVGPSEventMapper {
     public static final String ITV_GPS_EVENT_CODE = "GPS";
-    public static final String INTTRA_GPS_EVENT_CODE = "CI";
-
 
     @Inject
     public ITVGPSEventMapper() {
 
     }
 
-    public ContainerEventSubmission map(ITVEvent itvEvent)  throws ProcessingException {
-        if (itvEvent == null ||
-                itvEvent.getUpserts() == null ||
-                itvEvent.getUpserts().size() == 0
-                || itvEvent.getUpserts().get(0) == null) {
-            throw new ProcessingException("Inbound ITV message missing an UPSERT transaction");
+    public ContainerEventSubmission createContainerEventSubmission(Upsert upsert) {
+        if (upsert == null) {
+            return null;
         }
-
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        Upsert upsert = itvEvent.getUpserts().get(0);
         mapCarrier(upsert, containerEventSubmission);
         mapEventTypeCode(upsert, containerEventSubmission);
         mapEventDateTime(upsert, containerEventSubmission);
@@ -63,14 +55,16 @@ public class ITVGPSEventMapper {
     }
 
     protected void mapCarrier(Upsert upsert, ContainerEventSubmission containerEventSubmission) {
-        containerEventSubmission.setCarrierScac(upsert.getCarrier().getScac());
+        if (upsert.getCarrier() != null) {
+            containerEventSubmission.setCarrierScac(upsert.getCarrier().getScac());
+        }
     }
 
     protected void mapEventTypeCode(Upsert upsert, ContainerEventSubmission containerEventSubmission) {
         if (upsert.getEvents() != null && upsert.getEvents().size() > 0 && upsert.getEvents().get(0) != null) {
             GPSEvent gpsEvent = upsert.getEvents().get(0);
             if (ITV_GPS_EVENT_CODE.equalsIgnoreCase(gpsEvent.getCode())) {
-                containerEventSubmission.setEventTypeCode(INTTRA_GPS_EVENT_CODE);
+                containerEventSubmission.setEventTypeCode(ProcessingConstants.GPS_EVENT_CODE);
             } else {
                 log.warn("Invalid ITV Event Code {}", gpsEvent.getCode());
             }
@@ -145,6 +139,7 @@ public class ITVGPSEventMapper {
             transportationDetail.setTransportationLocations(transportationLocations);
             transportationDetail.setVesselDetails(vesselDetail);
 
+            containerEventSubmission.setTransportationDetails(transportationDetail);
         }
     }
 
