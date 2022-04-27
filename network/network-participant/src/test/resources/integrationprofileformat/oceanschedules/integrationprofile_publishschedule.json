@@ -1,0 +1,46 @@
+{
+  "integrationProfileId": 3,
+  "networkParticipantId": 200,
+  "name": "CU20mftFTP",
+  "integrationProtocolCode": "mftFTP",
+  "integrationProfileAttributes": [
+    {
+      "integrationProfileAttributeId": 5,
+      "code": "mftId",
+      "value": "CU2000",
+      "createdBy": "Admin",
+      "createdDateUtc": "2017-08-22 00:00:00",
+      "lastModifiedByDateUtc": "2021-08-10 13:23:23"
+    },
+    {
+      "integrationProfileAttributeId": 6,
+      "code": "ediId",
+      "value": "IN2000",
+      "createdBy": "Admin",
+      "createdDateUtc": "2017-08-22 00:00:00",
+      "lastModifiedByDateUtc": "2021-08-10 13:23:23"
+    },
+    {
+      "integrationProfileAttributeId": 7,
+      "code": "interchangeControlNumberBase",
+      "value": "200001001",
+      "createdBy": "Admin",
+      "createdDateUtc": "2017-08-22 00:00:00",
+      "lastModifiedBy": "Admin",
+      "lastModifiedByDateUtc": "2017-08-22 00:00:00"
+    },
+    {
+      "integrationProfileAttributeId": 8,
+      "code": "transactionControlNumberBase",
+      "value": "200001001",
+      "createdBy": "Admin",
+      "createdDateUtc": "2017-08-22 00:00:00",
+      "lastModifiedBy": "Admin",
+      "lastModifiedByDateUtc": "2017-08-22 00:00:00"
+    }
+  ],
+  "status": "Active",
+  "createdBy": "Admin",
+  "createdDateUtc": "2017-08-22 00:00:00",
+  "lastModifiedByDateUtc": "2021-08-10 13:23:23"
+}
