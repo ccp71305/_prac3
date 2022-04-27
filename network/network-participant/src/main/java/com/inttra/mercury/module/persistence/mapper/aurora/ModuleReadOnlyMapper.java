@@ -14,8 +14,8 @@ import java.util.List;
 public interface ModuleReadOnlyMapper {
 
 
-    @Select("SELECT m.code module,  (CASE ma.attributeValue WHEN 'true' THEN 1 ELSE 0 END) multiselect " +
-            "FROM Network.module m INNER JOIN Network.ModuleAttributes ma ON m.code = ma.moduleCode " +
+    @Select("SELECT m.code module, (CASE ma.attributeValue WHEN 'true' THEN 1 ELSE 0 END) multiselect " +
+            "FROM Network.Module m INNER JOIN Network.ModuleAttributes ma ON m.code = ma.moduleCode " +
             "AND ma.attributeName = 'contextMultiSelect' WHERE m.code = #{moduleType}")
     @Results(id = "ModuleContextResult", value = {
             @Result(column = "module", property = "moduleType", javaType = ModuleType.class),
@@ -27,7 +27,7 @@ public interface ModuleReadOnlyMapper {
 
 
     @Select("SELECT sc.code codeValue, sc.displayName " +
-            "FROM Network.module m INNER JOIN Network.subscriptioncontext sc " +
+            "FROM Network.Module m INNER JOIN Network.SubscriptionContext sc " +
             "ON m.code = sc.moduleCode WHERE sc.active = 1 AND m.code = #{moduleType}")
     public List<ContextCode> getContextCodes(@Param("moduleType") String moduleType);
 }
