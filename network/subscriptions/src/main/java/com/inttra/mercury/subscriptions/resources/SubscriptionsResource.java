@@ -49,7 +49,7 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
-    public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid Subscription subscription) {
+    public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid @NotNull Subscription subscription) {
 
         if ((subscription.getInttraCompanyId() == null
                 || subscription.getInttraCompanyId() == 0)
