@@ -1,0 +1,1266 @@
+{
+  "integrationProfileFormats": [
+    {
+      "integrationProfileFormatId": 5,
+      "integrationProfileId": 2,
+      "formatId": 121,
+      "transformer": "CONTRL_D99B_OUT",
+      "active": true,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 20,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/CONTRL/[YYYYMMDD]/",
+          "createdBy": "Admin",
+          "createdDateUtc": "2017-11-22 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2017-11-22 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 21,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/[format]/",
+          "createdBy": "Admin",
+          "createdDateUtc": "2017-11-22 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2017-11-22 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 22,
+          "code": "fileNamePattern",
+          "value": "[format]_[gmtDateTime]_[randomSequence] ",
+          "createdBy": "Admin",
+          "createdDateUtc": "2017-11-22 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2017-11-22 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 23,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdBy": "Admin",
+          "createdDateUtc": "2017-11-22 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2017-11-22 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 38,
+          "code": "unaRequested",
+          "value": "Y",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-07-06 12:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-07-06 12:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 39,
+          "code": "ungRequested",
+          "value": "Y",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-07-06 12:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-07-06 12:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 40,
+          "code": "testIndicatorRequested",
+          "value": "Y",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-07-06 12:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-07-06 12:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 41,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-07-11 12:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-07-11 12:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 42,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-07-11 12:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-07-11 12:00:00"
+        }
+      ],
+      "createdBy": "Admin",
+      "createdDateUtc": "2017-11-22 00:00:00",
+      "lastModifiedBy": "Admin",
+      "lastModifiedByDateUtc": "2018-07-06 12:00:00"
+    },
+    {
+      "integrationProfileFormatId": 8,
+      "integrationProfileId": 2,
+      "formatId": 124,
+      "transformer": "JSON_to_IFTMBF",
+      "active": true,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 24,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-03-01 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 25,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-03-01 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 26,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-03-01 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 27,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-03-01 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 28,
+          "code": "senderEDIId",
+          "value": "INTTRANG2",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-03-01 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 29,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-03-01 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 30,
+          "code": "groupReceiverEDIId",
+          "value": "CA2000",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-03-01 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+        },
+        {
+          "integrationProfileFormatAttributeId": 31,
+          "code": "groupSenderEDIId",
+          "value": "INTTRANG2",
+          "createdBy": "Admin",
+          "createdDateUtc": "2018-03-01 00:00:00",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+        }
+      ],
+      "createdBy": "Admin",
+      "createdDateUtc": "2018-03-01 00:00:00",
+      "lastModifiedBy": "Admin",
+      "lastModifiedByDateUtc": "2018-03-01 00:00:00"
+    },
+    {
+      "integrationProfileFormatId": 74,
+      "integrationProfileId": 2,
+      "formatId": 24,
+      "archiveFormatType": "301_IFTMBC",
+      "transformer": "aaaabbbbc",
+      "active": false,
+      "integrationProfileFormatAttributes": [],
+      "createdBy": "Admin",
+      "createdDateUtc": "2018-06-18 19:00:46",
+      "lastModifiedByDateUtc": "2021-11-19 20:37:18"
+    },
+    {
+      "integrationProfileFormatId": 390,
+      "integrationProfileId": 2,
+      "formatId": 125,
+      "transformer": "iiiiiii",
+      "active": false,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 263,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdBy": "Admin",
+          "createdDateUtc": "2019-01-30 17:48:16",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        },
+        {
+          "integrationProfileFormatAttributeId": 264,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdBy": "Admin",
+          "createdDateUtc": "2019-01-30 17:48:16",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        },
+        {
+          "integrationProfileFormatAttributeId": 265,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdBy": "Admin",
+          "createdDateUtc": "2019-01-30 17:48:16",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        },
+        {
+          "integrationProfileFormatAttributeId": 266,
+          "code": "fileNameSuffix",
+          "value": "xml",
+          "createdBy": "Admin",
+          "createdDateUtc": "2019-01-30 17:48:16",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        },
+        {
+          "integrationProfileFormatAttributeId": 267,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdBy": "Admin",
+          "createdDateUtc": "2019-01-30 17:48:16",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        },
+        {
+          "integrationProfileFormatAttributeId": 268,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdBy": "Admin",
+          "createdDateUtc": "2019-01-30 17:48:16",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        },
+        {
+          "integrationProfileFormatAttributeId": 269,
+          "code": "groupReceiverEDIId",
+          "value": "CA2000",
+          "createdBy": "Admin",
+          "createdDateUtc": "2019-01-30 17:48:16",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2019-01-30 17:48:16"
+        },
+        {
+          "integrationProfileFormatAttributeId": 270,
+          "code": "groupSenderEDIId",
+          "value": "INTTRA",
+          "createdBy": "Admin",
+          "createdDateUtc": "2019-01-30 17:48:16",
+          "lastModifiedBy": "Admin",
+          "lastModifiedByDateUtc": "2019-01-30 17:48:16"
+        },
+        {
+          "integrationProfileFormatAttributeId": 3643,
+          "code": "unaRequested",
+          "value": "false",
+          "createdDateUtc": "2021-11-11 13:42:28",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        },
+        {
+          "integrationProfileFormatAttributeId": 3644,
+          "code": "unstreamedRequested",
+          "value": "false",
+          "createdDateUtc": "2021-11-11 13:42:28",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        },
+        {
+          "integrationProfileFormatAttributeId": 3645,
+          "code": "zipCompression",
+          "value": "false",
+          "createdDateUtc": "2021-11-11 13:42:28",
+          "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+        }
+      ],
+      "createdBy": "Migration",
+      "createdDateUtc": "2018-09-23 04:52:35",
+      "lastModifiedByDateUtc": "2021-11-11 13:42:28"
+    },
+    {
+      "integrationProfileFormatId": 431,
+      "integrationProfileId": 2,
+      "formatId": 58,
+      "archiveFormatType": "323_IFTSAI",
+      "transformer": "IFTSAI_D99B_IN_V1",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdBy": "Migration",
+      "createdDateUtc": "2020-01-14 19:15:00",
+      "lastModifiedBy": "Admin",
+      "lastModifiedByDateUtc": "2020-01-14 19:15:00"
+    },
+    {
+      "integrationProfileFormatId": 434,
+      "integrationProfileId": 2,
+      "formatId": 30,
+      "archiveFormatType": "301_IFTMBC",
+      "transformer": "IFTMBC_XML_IN_V1",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdBy": "Admin",
+      "createdDateUtc": "2020-05-26 14:19:56",
+      "lastModifiedBy": "Admin",
+      "lastModifiedByDateUtc": "2020-05-26 14:30:15"
+    },
+    {
+      "integrationProfileFormatId": 438,
+      "integrationProfileId": 2,
+      "formatId": 141,
+      "archiveFormatType": "315_IFTSTA",
+      "transformer": "T315_4010_IN_V1",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdBy": "Admin",
+      "createdDateUtc": "2020-11-20 14:52:17",
+      "lastModifiedByDateUtc": "2020-11-24 17:06:29"
+    },
+    {
+      "integrationProfileFormatId": 440,
+      "integrationProfileId": 2,
+      "formatId": 142,
+      "archiveFormatType": "315_IFTSTA",
+      "transformer": "IFTSTA_D99B_IN_V2",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdBy": "Admin",
+      "createdDateUtc": "2020-11-24 20:32:29",
+      "lastModifiedByDateUtc": "2020-11-25 12:46:49"
+    },
+    {
+      "integrationProfileFormatId": 670,
+      "integrationProfileId": 2,
+      "formatId": 121,
+      "transformer": "CONTRL_D99B_OUT",
+      "active": true,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 949,
+          "code": "fileNamePattern",
+          "value": "[format]_[gmtDateTime]_[randomSequence] ",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 950,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 951,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/[format]/",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 952,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 953,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 954,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/CONTRL/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 955,
+          "code": "unaRequested",
+          "value": "false",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        }
+      ],
+      "createdDateUtc": "2021-08-01 08:06:18",
+      "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+    },
+    {
+      "integrationProfileFormatId": 671,
+      "integrationProfileId": 2,
+      "formatId": 124,
+      "transformer": "JSON_to_IFTMBF",
+      "active": true,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 956,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 957,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 958,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 959,
+          "code": "senderEDIId",
+          "value": "INTTRANG2",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 960,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 961,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        }
+      ],
+      "createdDateUtc": "2021-08-01 08:06:18",
+      "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+    },
+    {
+      "integrationProfileFormatId": 672,
+      "integrationProfileId": 2,
+      "formatId": 125,
+      "transformer": "IFTMBF_XML_OUT_V1",
+      "active": true,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 962,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 963,
+          "code": "fileNameSuffix",
+          "value": "xml",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 964,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 965,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 966,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        },
+        {
+          "integrationProfileFormatAttributeId": 967,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-01 08:06:18",
+          "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+        }
+      ],
+      "createdDateUtc": "2021-08-01 08:06:18",
+      "lastModifiedByDateUtc": "2021-08-01 08:06:18"
+    },
+    {
+      "integrationProfileFormatId": 673,
+      "integrationProfileId": 2,
+      "formatId": 24,
+      "archiveFormatType": "301_IFTMBC",
+      "transformer": "something",
+      "active": false,
+      "integrationProfileFormatAttributes": [],
+      "createdDateUtc": "2021-08-01 08:06:19",
+      "lastModifiedBy": "hemanth.vakkapatla@e2open.com",
+      "lastModifiedByDateUtc": "2021-11-14 21:46:02"
+    },
+    {
+      "integrationProfileFormatId": 674,
+      "integrationProfileId": 2,
+      "formatId": 58,
+      "archiveFormatType": "323_IFTSAI",
+      "transformer": "IFTSAI_D99B_IN_V1",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdDateUtc": "2021-08-01 08:06:19",
+      "lastModifiedByDateUtc": "2021-08-03 20:24:42"
+    },
+    {
+      "integrationProfileFormatId": 675,
+      "integrationProfileId": 2,
+      "formatId": 30,
+      "archiveFormatType": "301_IFTMBC",
+      "transformer": "IFTMBC_XML_IN_V1",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdDateUtc": "2021-08-01 08:06:19",
+      "lastModifiedByDateUtc": "2021-08-01 08:06:19"
+    },
+    {
+      "integrationProfileFormatId": 678,
+      "integrationProfileId": 2,
+      "formatId": 121,
+      "transformer": "CONTRL_D99B_OUT1222",
+      "active": true,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 968,
+          "code": "fileNamePattern",
+          "value": "[format]_[gmtDateTime]_[randomSequence] ",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 969,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 970,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/[format]/",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 971,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 972,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 973,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/CONTRL/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 974,
+          "code": "unaRequested",
+          "value": "false",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1123,
+          "code": "fileNamePattern",
+          "value": "[format]_[gmtDateTime]_[randomSequence] ",
+          "createdDateUtc": "2021-08-03 06:42:41",
+          "lastModifiedByDateUtc": "2021-08-03 06:42:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1124,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-03 06:42:41",
+          "lastModifiedByDateUtc": "2021-08-03 06:42:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1125,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/[format]/",
+          "createdDateUtc": "2021-08-03 06:42:41",
+          "lastModifiedByDateUtc": "2021-08-03 06:42:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1126,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-03 06:42:41",
+          "lastModifiedByDateUtc": "2021-08-03 06:42:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1127,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 06:42:41",
+          "lastModifiedByDateUtc": "2021-08-03 06:42:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1128,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/CONTRL/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 06:42:41",
+          "lastModifiedByDateUtc": "2021-08-03 06:42:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1129,
+          "code": "unaRequested",
+          "value": "false",
+          "createdDateUtc": "2021-08-03 06:42:41",
+          "lastModifiedByDateUtc": "2021-08-03 06:42:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1130,
+          "code": "fileNamePattern",
+          "value": "[format]_[gmtDateTime]_[randomSequence] ",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1131,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1132,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/[format]/",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1133,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1134,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1135,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/CONTRL/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1136,
+          "code": "unaRequested",
+          "value": "false",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1326,
+          "code": "fileNamePattern",
+          "value": "[format]_[gmtDateTime]_[randomSequence] ",
+          "createdDateUtc": "2021-08-03 20:24:40",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:40"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1327,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-03 20:24:40",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:40"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1328,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/[format]/",
+          "createdDateUtc": "2021-08-03 20:24:40",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:40"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1329,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-03 20:24:40",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:40"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1330,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 20:24:40",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:40"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1331,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/CONTRL/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 20:24:40",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:40"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1332,
+          "code": "unaRequested",
+          "value": "false",
+          "createdDateUtc": "2021-08-03 20:24:40",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:40"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1768,
+          "code": "fileNamePattern",
+          "value": "[format]_[gmtDateTime]_[randomSequence] ",
+          "createdDateUtc": "2021-09-06 03:00:21",
+          "lastModifiedByDateUtc": "2021-09-06 03:00:21"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1769,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-09-06 03:00:21",
+          "lastModifiedByDateUtc": "2021-09-06 03:00:21"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1770,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/[format]/",
+          "createdDateUtc": "2021-09-06 03:00:21",
+          "lastModifiedByDateUtc": "2021-09-06 03:00:21"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1771,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-09-06 03:00:21",
+          "lastModifiedByDateUtc": "2021-09-06 03:00:21"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1772,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-09-06 03:00:21",
+          "lastModifiedByDateUtc": "2021-09-06 03:00:21"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1773,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/CONTRL/[YYYYMMDD]/",
+          "createdDateUtc": "2021-09-06 03:00:21",
+          "lastModifiedByDateUtc": "2021-09-06 03:00:21"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1774,
+          "code": "unaRequested",
+          "value": "false",
+          "createdDateUtc": "2021-09-06 03:00:21",
+          "lastModifiedByDateUtc": "2021-09-06 03:00:21"
+        }
+      ],
+      "createdDateUtc": "2021-08-01 08:10:39",
+      "lastModifiedByDateUtc": "2021-09-06 03:00:22"
+    },
+    {
+      "integrationProfileFormatId": 679,
+      "integrationProfileId": 2,
+      "formatId": 124,
+      "transformer": "JSON_to_IFTMBF",
+      "active": true,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 975,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 976,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 977,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 978,
+          "code": "senderEDIId",
+          "value": "INTTRANG2",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 979,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 980,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-08-01 08:10:39"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1137,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1138,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1139,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1140,
+          "code": "senderEDIId",
+          "value": "INTTRANG2",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1141,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1142,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1333,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1334,
+          "code": "fileNameSuffix",
+          "value": "txt",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1335,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1336,
+          "code": "senderEDIId",
+          "value": "INTTRANG2",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1337,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1338,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        }
+      ],
+      "createdDateUtc": "2021-08-01 08:10:39",
+      "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+    },
+    {
+      "integrationProfileFormatId": 680,
+      "integrationProfileId": 2,
+      "formatId": 125,
+      "transformer": "315",
+      "active": true,
+      "integrationProfileFormatAttributes": [
+        {
+          "integrationProfileFormatAttributeId": 981,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        },
+        {
+          "integrationProfileFormatAttributeId": 982,
+          "code": "fileNameSuffix",
+          "value": "xml",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        },
+        {
+          "integrationProfileFormatAttributeId": 983,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        },
+        {
+          "integrationProfileFormatAttributeId": 984,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        },
+        {
+          "integrationProfileFormatAttributeId": 985,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        },
+        {
+          "integrationProfileFormatAttributeId": 986,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-01 08:10:39",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1143,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1144,
+          "code": "fileNameSuffix",
+          "value": "xml",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1145,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1146,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1147,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1148,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 07:10:02",
+          "lastModifiedByDateUtc": "2021-08-03 07:10:02"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1240,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-03 14:27:33",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:33"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1241,
+          "code": "fileNameSuffix",
+          "value": "xml",
+          "createdDateUtc": "2021-08-03 14:27:33",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:33"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1242,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-03 14:27:33",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:33"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1243,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-03 14:27:33",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:33"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1244,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 14:27:33",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:33"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1245,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 14:27:33",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:33"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1246,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-03 14:27:42",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:42"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1247,
+          "code": "fileNameSuffix",
+          "value": "xml",
+          "createdDateUtc": "2021-08-03 14:27:42",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:42"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1248,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-03 14:27:42",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:42"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1249,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-03 14:27:42",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:42"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1250,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 14:27:42",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:42"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1251,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 14:27:42",
+          "lastModifiedByDateUtc": "2021-08-03 14:27:42"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1339,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1340,
+          "code": "fileNameSuffix",
+          "value": "xml",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1341,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1342,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1343,
+          "code": "receiverEDIId",
+          "value": "CA2000",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1344,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-08-03 20:24:41",
+          "lastModifiedByDateUtc": "2021-08-03 20:24:41"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1681,
+          "code": "fileNamePattern",
+          "value": "[randomSequence]_[gmtDateTime]_[joe1]_[joe2]",
+          "createdDateUtc": "2021-09-04 07:01:48",
+          "lastModifiedByDateUtc": "2021-09-04 07:01:48"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1682,
+          "code": "fileNameSuffix",
+          "value": "xml",
+          "createdDateUtc": "2021-09-04 07:01:48",
+          "lastModifiedByDateUtc": "2021-09-04 07:01:48"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1683,
+          "code": "fileDeliveryPath",
+          "value": "carriers/[mftId]/outbound/",
+          "createdDateUtc": "2021-09-04 07:01:48",
+          "lastModifiedByDateUtc": "2021-09-04 07:01:48"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1684,
+          "code": "senderEDIId",
+          "value": "INTTRA",
+          "createdDateUtc": "2021-09-04 07:01:48",
+          "lastModifiedByDateUtc": "2021-09-04 07:01:48"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1685,
+          "code": "receiverEDIId",
+          "value": "ccccc",
+          "createdDateUtc": "2021-09-04 07:01:48",
+          "lastModifiedByDateUtc": "2021-09-04 07:01:48"
+        },
+        {
+          "integrationProfileFormatAttributeId": 1686,
+          "code": "fileArchivePath",
+          "value": "carriers/[mftId]/outbound_archive/300_IFTMBF/[YYYYMMDD]/",
+          "createdDateUtc": "2021-09-04 07:01:48",
+          "lastModifiedByDateUtc": "2021-09-04 07:01:48"
+        },
+        {
+          "integrationProfileFormatAttributeId": 3646,
+          "code": "unaRequested",
+          "value": "false",
+          "createdDateUtc": "2021-11-11 15:11:18",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        },
+        {
+          "integrationProfileFormatAttributeId": 3647,
+          "code": "unstreamedRequested",
+          "value": "false",
+          "createdDateUtc": "2021-11-11 15:11:18",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        },
+        {
+          "integrationProfileFormatAttributeId": 3648,
+          "code": "zipCompression",
+          "value": "false",
+          "createdDateUtc": "2021-11-11 15:11:18",
+          "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+        }
+      ],
+      "createdDateUtc": "2021-08-01 08:10:39",
+      "lastModifiedByDateUtc": "2021-11-11 15:15:27"
+    },
+    {
+      "integrationProfileFormatId": 681,
+      "integrationProfileId": 2,
+      "formatId": 24,
+      "archiveFormatType": "301_IFTMBC",
+      "transformer": "555555",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdDateUtc": "2021-08-01 08:10:39",
+      "lastModifiedByDateUtc": "2021-11-19 20:43:05"
+    },
+    {
+      "integrationProfileFormatId": 682,
+      "integrationProfileId": 2,
+      "formatId": 58,
+      "archiveFormatType": "323_IFTSAI",
+      "transformer": "IFTSAI_D99B_IN_V1jj",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdDateUtc": "2021-08-01 08:10:39",
+      "lastModifiedByDateUtc": "2021-08-03 20:24:42"
+    },
+    {
+      "integrationProfileFormatId": 683,
+      "integrationProfileId": 2,
+      "formatId": 30,
+      "archiveFormatType": "301_IFTMBC",
+      "transformer": "IFTMBC_XML_IN_V1",
+      "active": true,
+      "integrationProfileFormatAttributes": [],
+      "createdDateUtc": "2021-08-01 08:10:39",
+      "lastModifiedByDateUtc": "2021-08-03 20:24:42"
+    },
+    {
+      "integrationProfileFormatId": 686,
+      "integrationProfileId": 2,
+      "formatId": 24,
+      "archiveFormatType": "301_IFTMBC",
+      "transformer": "wwww",
+      "active": false,
+      "integrationProfileFormatAttributes": [],
+      "createdDateUtc": "2021-08-01 08:12:19",
+      "lastModifiedBy": "qacloud2+Admin_1000@inttra.com",
+      "lastModifiedByDateUtc": "2021-09-28 05:44:07"
+    }
+  ]
+}

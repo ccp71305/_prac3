@@ -69,6 +69,7 @@ public class BlacklistEmailService {
             blacklistEmail.setCreatedBy(inttraPrincipal.getName());
             blacklistEmail.setLastModifiedBy(inttraPrincipal.getName());
             blacklistEmail.setLastModifiedOn(new Date());
+            blacklistEmail.setEmailAddress(blacklistEmail.getEmailAddress().replaceAll("\\s+",""));
             return blacklistEmailDao.save(blacklistEmail);
         }
         else
