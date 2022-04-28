@@ -45,10 +45,6 @@ public class NetworkParticipantDao {
         return mapper.selectByIds(ids);
     }
 
-    public NetworkParticipant getNetworkParticipantByInttraCompanyId(String inttraCompanyId) {
-        return mapper.selectByInttraCompanyId(inttraCompanyId);
-    }
-
     public List<NetworkParticipant> getAllActiveNetworkParticipants() {
         return mapper.selectAllActiveParticipants();
     }

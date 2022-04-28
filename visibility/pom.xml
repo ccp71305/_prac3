@@ -35,6 +35,5 @@
         <module>visibility-pending-start</module>
         <module>visibility-error-email</module>
         <module>visibility-outbound-poller</module>
-        <module>visibility-itv-gps-processor</module>
     </modules>
 </project>

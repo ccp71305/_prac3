@@ -71,10 +71,6 @@ public class NetworkParticipantService {
         return networkParticipantDao.getNetworkParticipants(networkParticipantIds);
     }
 
-    public NetworkParticipant getNetworkParticipant(String inttraCompanyId) {
-        return networkParticipantDao.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
-    }
-
     public NetworkParticipant addNetworkParticipant(NetworkParticipant participant) {
         if (Strings.isNullOrEmpty(participant.getStatus())) {
             participant.setStatus(STATUS_ACTIVE);

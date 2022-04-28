@@ -159,37 +159,4 @@ public class SubscriptionsServiceTest {
         Assert.assertEquals(1, inactiveSubscriptionList.size());
         Assert.assertEquals(inactiveEdiIdSubscription, inactiveSubscriptionList.get(0));
     }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void validateEmailAddressEx() {
-        User user = genTestUser(888999);
-        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
-                .hashKey(UUID.randomUUID().toString())
-                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
-                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com, test2@e2open.com").build()))
-                .build();
-        subscriptionsService.createOrUpdate(user, subscription);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void validateEmailAddressEx1() {
-        User user = genTestUser(888999);
-        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
-                .hashKey(UUID.randomUUID().toString())
-                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
-                .actions(Arrays.asList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("test@inttra.com, test2@e2open.com").build()))
-                .build();
-        subscriptionsService.createOrUpdate(user, subscription);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void validateEmailAddressEx2() {
-        User user = genTestUser(888999);
-        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
-                .hashKey(UUID.randomUUID().toString())
-                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
-                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test").build()))
-                .build();
-        subscriptionsService.createOrUpdate(user, subscription);
-    }
 }
