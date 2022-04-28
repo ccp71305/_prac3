@@ -17,7 +17,7 @@ public class ConnectionsResourceEndpointTest {
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
-            .addResource(new ConnectionsResource(null, null, null))
+            .addResource(new ConnectionsResource(null, null, null, null))
             .build();
 
     @Test
