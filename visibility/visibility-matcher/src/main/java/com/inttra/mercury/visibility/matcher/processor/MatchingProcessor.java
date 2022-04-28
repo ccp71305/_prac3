@@ -12,7 +12,6 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
@@ -29,9 +28,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.common.Strings;
 
 import java.io.IOException;
-import java.time.Clock;
-import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -39,7 +35,6 @@ import java.util.Set;
 public class MatchingProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibility-matcher";
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
-
     private final ObjectMapper objectMapper = MatcherObjectMapper.getObjectMapper();
     private final SqsMessageHandler sqsMessageHandler;
     private final MatcherProcessorConfig config;
@@ -98,7 +93,10 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 return;
             }
             containerEvent = containerEventDao.getSingleById(containerEventId);
-            if (containerEvent != null) {
+            if (containerEvent != null &&
+                    !(containerEvent.getEnrichedProperties() != null &&
+                      containerEvent.getEnrichedProperties().getStatusEventCode() != null &&
+                      ProcessingConstants.GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode()))) {
                 // find matching transactions
                 boolean foundMatchedTransactions = transactionSearchService.findMatchingTransactions(containerEvent);
                 log.info("Container Event: {} - match result: {}", containerEventId, foundMatchedTransactions);

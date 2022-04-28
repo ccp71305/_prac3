@@ -47,6 +47,13 @@ public interface NetworkParticipantMapper {
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAllActiveParticipants();
 
+
+    @Select({"select n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status, " +
+            "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.inttraCompanyId = #{inttraCompanyId}"})
+    @ResultMap("NetworkParticipantResult")
+    NetworkParticipant selectByInttraCompanyId(@Param("inttraCompanyId") String inttraCompanyId);
+
+
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> search(@Param("inttraCompanyId") final Integer inttraCompanyId,
