@@ -282,11 +282,10 @@ public class SubscriptionIPFServiceTest {
     }
 
     @Test
-    public void getIntegrationProfileFormatForContainerEventsNetworkParticipant() {
+    public void getIntegrationProfileFormatForContainerEventsForNetworkParticipant() {
 
-        IntegrationProfile ipRequestNp = IntegrationProfile.builder().networkParticipantId(networkParticipantId).build();
         IntegrationProfile ipResponse = ResourceHelper.getJsonResource("integrationprofileformat/containerevents/integrationprofile_publishcontainerevent.json", IntegrationProfile.class);
-        when(integrationProfileDao.getIntegrationProfile(eq(ipRequestNp))).thenReturn(Arrays.asList(ipResponse));
+        when(integrationProfileDao.getIntegrationProfilesByModule(eq(ModuleType.ContainerEvent))).thenReturn(Arrays.asList(ipResponse));
 
         IntegrationProfileFormat ipfRequest = IntegrationProfileFormat.builder().integrationProfileId(ipResponse.getIntegrationProfileId()).build();
         IntegrationProfileFormats ipfResponses = ResourceHelper.getJsonResource("integrationprofileformat/containerevents/integrationprofileformat_publishcontainerevent.json", IntegrationProfileFormats.class);
@@ -299,7 +298,7 @@ public class SubscriptionIPFServiceTest {
 
         verify(formatDao, times(1)).getOutboundFormat();
         verify(networkParticipantService, times(1)).getNetworkParticipantById(anyInt());
-        verify(integrationProfileDao, times(1)).getIntegrationProfile(eq(ipRequestNp));
+        verify(integrationProfileDao, times(1)).getIntegrationProfilesByModule(eq(ModuleType.ContainerEvent));
         verify(integrationProfileFormatDao, times(1)).getIntegrationProfileFormat(eq(ipfRequest));
         verify(moduleService, times(1)).getModuleContext(ModuleType.ContainerEvent);
         verifyNoMoreInteractions(formatDao, networkParticipantService, integrationProfileDao, integrationProfileFormatDao, integrationProfileFormatInttraDao, moduleService);
