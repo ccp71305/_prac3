@@ -45,7 +45,6 @@ public class ProcessingConstants {
     public static final String REPORT_CONTEXT = "errorReport";
     public static final String EMAIL_STATUS = "emailStatus";
     public static final String EMAIL_DATE = "emailDate";
-    public static final String GPS_EVENT_CODE = "CI";
     public static DateTimeFormatter UTC_DATETIME_FORMATTER = Json.DATE_FORMATTER.withZone(ZoneId.of("UTC"));
 
     public static Map<String, String> buildContainerEventTokens(ContainerEvent containerEvent) {

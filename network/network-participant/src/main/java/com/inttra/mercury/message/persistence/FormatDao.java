@@ -20,12 +20,4 @@ public class FormatDao {
         return formatMapper.selectAll();
     }
 
-    public List<Format> getOutboundFormat() {
-        return formatMapper.selectAllOutbound();
-    }
-
-    public List<Format> getInboundFormat() {
-        return formatMapper.selectAllInbound();
-    }
-
 }

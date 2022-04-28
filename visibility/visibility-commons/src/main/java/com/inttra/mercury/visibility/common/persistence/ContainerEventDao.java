@@ -10,9 +10,6 @@ import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
-import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
-import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -66,7 +63,7 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 	@Override
 	public  ContainerEvent save(ContainerEvent containerEvent) {
 		if (Strings.isNullOrEmpty(containerEvent.getHashKey())) {
-			containerEvent.setHashKey(deriveHashKey(containerEvent));
+			containerEvent.setHashKey(ContainerEvent.PRIMARY_KEY_PREFIX + UUID.randomUUID().toString().toLowerCase());
 		} else if (!containerEvent.getHashKey().startsWith(ContainerEvent.PRIMARY_KEY_PREFIX)) {
 			containerEvent.setHashKey(ContainerEvent.PRIMARY_KEY_PREFIX + containerEvent.getHashKey());
 		}
@@ -122,28 +119,4 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 				.build();
 	}
 
-	private String deriveHashKey(ContainerEvent containerEvent) {
-		String primaryKey = containerEvent.getHashKey();
-		if (Strings.isNullOrEmpty(primaryKey)) {
-			if (containerEvent.getEnrichedProperties() != null &&
-					containerEvent.getEnrichedProperties().getStatusEventCode() != null &&
-					ProcessingConstants.GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode())) {
-				String bkNumber = containerEvent.getContainerEventSubmission().getReferences()
-						.stream()
-						.filter(ref -> ReferenceType.CarrierBookingReference == ref.getReferenceType())
-						.findFirst()
-						.map(Reference::getReferenceValue)
-						.orElse("NoBookingNumber");
-				String containerNumber = containerEvent.getContainerEventSubmission().getEquipmentDetails().getEquipmentReference();
-				String scacCode = (containerEvent.getEnrichedProperties().getCarrierNetworkParticipant() != null)
-						? containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode()
-						: containerEvent.getContainerEventSubmission().getCarrierScac().toUpperCase();
-
-				primaryKey = ContainerEvent.PRIMARY_KEY_PREFIX + scacCode + "-" + bkNumber + "-" + containerNumber;
-			} else {
-				primaryKey = ContainerEvent.PRIMARY_KEY_PREFIX + UUID.randomUUID().toString().toLowerCase();
-			}
-		}
-		return primaryKey;
-	}
 }

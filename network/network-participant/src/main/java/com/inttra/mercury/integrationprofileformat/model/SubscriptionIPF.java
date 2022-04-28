@@ -27,7 +27,6 @@ public class SubscriptionIPF {
     private String actionType;
     private String refId;
     private String envelope;
-    private String transformerName;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;

@@ -1,19 +1,16 @@
 package com.inttra.mercury.subscriptions.service;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
-import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.Audit;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -28,7 +25,6 @@ public class SubscriptionsService {
     }
 
     public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
-        validateSubscription(subscription);
         if(subscription.getAudit() == null) {
             subscription.setAudit(new Audit(actor));
         }
@@ -94,19 +90,5 @@ public class SubscriptionsService {
             return subscriptionsDao.save(subscriptionToUpdate);
         }
     }
-
-    private void validateSubscription(Subscription subscription) {
-        List<Action> emailBasedActions = new ArrayList<>();
-        emailBasedActions.addAll(subscription.getEmailActions());
-        emailBasedActions.addAll(subscription.getErrorEmailActions());
-        if(emailBasedActions.stream().anyMatch(emailAction -> isInvalidEmail(emailAction.getRefId()))) {
-            throw new IllegalArgumentException("Invalid email Address");
-        }
-    }
-
-    private boolean isInvalidEmail(String emailString) {
-        return Strings.isNullOrEmpty(emailString) || (emailString.chars().filter(ch -> ch == '@').count() != 1);
-    }
-
 
 }

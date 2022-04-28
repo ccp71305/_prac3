@@ -148,7 +148,7 @@ public class UMSServiceResource {
         } catch (NotFoundException ex) {
             log.error("User not found error.", ex);
             errorResponse = Response.status(Response.Status.NOT_FOUND)
-                    .entity(ErrorResponse.builder().errors(Collections.singletonList("userNotFound")).build())
+                    .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                     .build();
             throw new WebApplicationException(errorResponse);
         } catch (Exception ex) {

@@ -1,5 +1,10 @@
 package com.inttra.mercury.visibility.lambda;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.lambda.runtime.ClientContext;
+import com.amazonaws.services.lambda.runtime.CognitoIdentity;
+import com.amazonaws.services.lambda.runtime.Context;
+import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
@@ -11,11 +16,8 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
-import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
@@ -100,26 +102,6 @@ public class VisibilityS3ArchiverTest {
     public void notCorrectContainerEventModel() {
         ContainerEvent containerEvent = new ContainerEvent();
         containerEvent.setHashKey(containerEventId);
-        new Expectations() {{
-            containerEventDao.getSingleById(containerEventId);
-            result = containerEvent;
-        }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
-        new Verifications() {{
-            s3Client.putObject(anyString, anyString, anyString); times = 0;
-        }};
-    }
-
-    @Test
-    public void ignoreGPSEvent() {
-        StatusEventCode statusEventCode = new StatusEventCode();
-        statusEventCode.setEventCode(ProcessingConstants.GPS_EVENT_CODE);
-
-        ContainerEvent containerEvent = new ContainerEvent();
-        containerEvent.setHashKey(containerEventId);
-        containerEvent.setEnrichedProperties(new ContainerEventEnrichedProperties());
-        containerEvent.getEnrichedProperties().setStatusEventCode(statusEventCode);
-
         new Expectations() {{
             containerEventDao.getSingleById(containerEventId);
             result = containerEvent;

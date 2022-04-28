@@ -19,7 +19,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
@@ -307,24 +306,6 @@ public class MatchingProcessorTest {
         matchingProcessor.process(message);
         new Verifications() {{
             sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString);
-        }};
-    }
-
-    @Test
-    public void ignoreGPSEvent(@Capturing Logger logger) throws Exception {
-        ContainerEvent containerEvent = createContainerEvent("1");
-        StatusEventCode statusEventCode = new StatusEventCode();
-        statusEventCode.setEventCode(ProcessingConstants.GPS_EVENT_CODE);
-        containerEvent.getEnrichedProperties().setStatusEventCode(statusEventCode);
-
-        Message message = createMessage(SNS_MESSAGE_BODY);
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
-            result = containerEvent;
-        }};
-        matchingProcessor.process(message);
-        new Verifications() {{
-            logger.debug("Ignoring Container Event Id: {}", anyString);
         }};
     }
 
