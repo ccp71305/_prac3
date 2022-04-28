@@ -39,10 +39,6 @@ public class SubscriptionIPFService {
     private final IntegrationProfileFormatInttraDao integrationProfileFormatInttraDao;
     private final ModuleService moduleService;
 
-    private final static String BOOKING_CONTEXT_CODE_REQUEST = "requestBooking";
-    private final static String BOOKING_CONTEXT_CODE_CONFIRM = "confirmBooking";
-
-
     @Inject
     public SubscriptionIPFService(IntegrationProfileDao integrationProfileDao,
                                   FormatDao formatDao,
@@ -176,7 +172,8 @@ public class SubscriptionIPFService {
         switch (identifierType) {
             case NetworkParticipantId:
             case InttraCompanyId:
-                return getSubscriptionIPFsByNetworkParticipant(getNetworkParticipant(identifierType, identifierValue), getOutboundFormatForContextCodes(contextCodeList));
+                getNetworkParticipant(identifierType, identifierValue); // validate identifier
+                return getSubscriptionIPFByModule(ModuleType.ContainerEvent, getOutboundFormatForContextCodes(contextCodeList));
 
             case EdiId:
                 return getSubscriptionIPFsByEdiId(identifierValue, getInboundFormatForContextCodes(contextCodeList));
@@ -225,6 +222,11 @@ public class SubscriptionIPFService {
         return networkParticipant;
     }
 
+    private List<SubscriptionIPF> getSubscriptionIPFByModule(ModuleType moduleType, List<Format> acceptedFormats) {
+        List<IntegrationProfile> integrationProfileListByModule = getIntegrationProfilesByModule(moduleType);
+        return getIntegrationProfileFormats(integrationProfileListByModule, acceptedFormats);
+    }
+
     private List<SubscriptionIPF> getSubscriptionIPFsByNetworkParticipant(NetworkParticipant networkParticipant, List<Format> acceptedFormats) {
         List<IntegrationProfile> integrationProfileListByNp = getIntegrationProfilesByNetworkParticipant(networkParticipant);
         return getIntegrationProfileFormats(integrationProfileListByNp, acceptedFormats);
@@ -233,6 +235,10 @@ public class SubscriptionIPFService {
     private List<SubscriptionIPF> getSubscriptionIPFsByEdiId(String ediId, List<Format> acceptedFormats) {
         List<IntegrationProfile> integrationProfileListByEdiId = getIntegrationProfilesByEdiId(ediId);
         return getIntegrationProfileFormats(integrationProfileListByEdiId, acceptedFormats);
+    }
+
+    private List<IntegrationProfile> getIntegrationProfilesByModule(ModuleType moduleType) {
+        return integrationProfileDao.getIntegrationProfilesByModule(moduleType);
     }
 
     private List<IntegrationProfile> getIntegrationProfilesByNetworkParticipant(NetworkParticipant networkParticipant) {
