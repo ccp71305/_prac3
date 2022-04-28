@@ -18,6 +18,7 @@ import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
+import com.inttra.mercury.visibility.common.service.SNSMapper;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
 import com.inttra.mercury.visibility.itv.config.GPSEventProcessorConfig;
 import com.inttra.mercury.visibility.itv.processor.model.ITVEvent;
@@ -93,7 +94,7 @@ public class GPSEventProcessor implements StatusEventProcessor<Message> {
 
     // S3 create -> SNS -> SQS
     private ITVEvent getITVEventFromSqsMessage(Message sqsMessage) throws IOException {
-        SNSEvent.SNS sns = Json.fromJsonString(sqsMessage.getBody(), SNSEvent.SNS.class);
+        SNSEvent.SNS sns = SNSMapper.fromJsonString(sqsMessage.getBody(), SNSEvent.SNS.class);
         S3EventNotification s3EventNotification = S3Event.parseJson(sns.getMessage());
         S3EventNotification.S3EventNotificationRecord s3EventNotificationRecord = s3EventNotification.getRecords().get(0);
         S3EventNotification.S3Entity s3Entity = s3EventNotificationRecord.getS3();
