@@ -8,7 +8,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -99,7 +98,7 @@ public class GPSEventProcessor implements StatusEventProcessor<Message> {
         S3EventNotification.S3EventNotificationRecord s3EventNotificationRecord = s3EventNotification.getRecords().get(0);
         S3EventNotification.S3Entity s3Entity = s3EventNotificationRecord.getS3();
         String content = s3WorkspaceService.getEncodedContent(s3Entity.getBucket().getName(), s3Entity.getObject().getKey());
-        return Json.fromJsonString(content, ITVEvent.class);
+        return SNSMapper.fromJsonString(content, ITVEvent.class);
     }
 
     private void processItvEvents(ITVEvent itvEvent) {
