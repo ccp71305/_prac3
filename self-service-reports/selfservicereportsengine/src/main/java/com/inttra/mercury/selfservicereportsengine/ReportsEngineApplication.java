@@ -21,7 +21,9 @@ public class ReportsEngineApplication {
 
     public static void main(String[] args) throws Exception {
 
-        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class, GeographyMapper.class);
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class,
+                GeographyMapper.class,
+                com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.GeographyMapper.class);
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailIWHMapper.class);
         List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class);
         List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);

@@ -2,10 +2,13 @@ package com.inttra.mercury.selfservicereportsengine.engine.services;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
+import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.persistence.GeographyDao;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.ReportRequestDao;
 import lombok.extern.slf4j.Slf4j;
+
 import javax.ws.rs.BadRequestException;
 import java.util.List;
 
@@ -13,10 +16,12 @@ import java.util.List;
 public class ReportRequestService {
 
     private ReportRequestDao reportRequestDao;
+    private GeographyDao geographyDao;
 
     @Inject
-    public ReportRequestService(ReportRequestDao reportRequestDao) {
+    public ReportRequestService(ReportRequestDao reportRequestDao, GeographyDao geographyDao) {
         this.reportRequestDao = reportRequestDao;
+        this.geographyDao = geographyDao;
     }
 
     public List<ReportRequest> getNewRequests(int batchSize) {
@@ -73,4 +78,7 @@ public class ReportRequestService {
         reportRequestDao.createReportGeneratedNotificationEvent(requestId);
     }
 
+    public List<LocationCode> getLocationCodes(List<String> geographyAreaIdList) {
+        return geographyDao.getLocationCodes(geographyAreaIdList);
+    }
 }

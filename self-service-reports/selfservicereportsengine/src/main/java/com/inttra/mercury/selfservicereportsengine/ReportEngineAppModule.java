@@ -8,6 +8,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.BookingContainerStatusReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
@@ -53,8 +54,15 @@ public class ReportEngineAppModule extends AbstractModule {
 
         // Bind ReportNames to Report class.
         MapBinder<String, Report> reportMapBinder = MapBinder.newMapBinder(binder(), String.class, Report.class);
+
+        // Booking Details
         reportMapBinder.addBinding(Constants.REPORT_BK_DETAIL).to(BookingDetailReport.class);
         reportMapBinder.addBinding(Constants.REPORT_CARRIER_BK_DETAIL).to(BookingDetailReport.class);
+
+        // Booking Container Status
+        reportMapBinder.addBinding(Constants.REPORT_BK_CONTAINER_STATUS).to(BookingContainerStatusReport.class);
+        reportMapBinder.addBinding(Constants.REPORT_CARRIER_BK_CONTAINER_STATUS).to(BookingContainerStatusReport.class);
+
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
         bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to RedShift
