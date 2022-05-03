@@ -21,7 +21,7 @@ public interface SharedAliasInttraMapper {
             " AND ACTIVE = 1  "})
     void deActivateAllAliasForGivenPair(@Param("carrierId") String carrierId,
                            @Param("customerId") String customerId,
-                           @Param("modifiedByUserId") String modifiedByUserId);
+                           @Param("modifiedByUserId") BigDecimal modifiedByUserId);
 
     @Update({"UPDATE " + ALIAS_TABLE_NAME +
             " SET " +
@@ -35,7 +35,7 @@ public interface SharedAliasInttraMapper {
     void activateAllAliasForGivenPair(@Param("sharedAlias") String sharedAlias,
                                         @Param("carrierId") String carrierId,
                                         @Param("customerId") String customerId,
-                                        @Param("modifiedByUserId") String modifiedByUserId);
+                                        @Param("modifiedByUserId") BigDecimal modifiedByUserId);
 
 
     @Results(id = "InttraAliasResult", value = {
@@ -74,5 +74,5 @@ public interface SharedAliasInttraMapper {
                            @Param("isDefault") Boolean isDefault,
                            @Param("carrierId") String carrierId,
                            @Param("customerId") String customerId,
-                           @Param("userId") String userId);
+                           @Param("userId") BigDecimal userId);
 }

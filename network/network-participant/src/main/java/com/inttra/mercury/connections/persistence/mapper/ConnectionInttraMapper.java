@@ -28,28 +28,28 @@ public interface ConnectionInttraMapper {
     @Select("CALL INTTRA.PKG_REGISTRATION.PRC_BUSINESS_PARTNER_MAPPING(" +
             " #{carrierId, mode=IN, jdbcType=NUMERIC}," +
             " #{customerId, mode=IN, jdbcType=NUMERIC}," +
-            " #{status, mode=IN, jdbcType=NUMERIC}," +
-            " #{serviceId, mode=IN, jdbcType=VARCHAR}," +
+            " 1," +
+            " ''," +
             " #{userId, mode=IN, jdbcType=NUMERIC}," +
             " #{ipAddress, mode=IN, jdbcType=VARCHAR}," +
             " #{loginUserName, mode=IN, jdbcType=VARCHAR}," +
-            " #{rejectionReason, mode=IN, jdbcType=VARCHAR}," +
+            " ''," +
             " #{accountQualification, mode=IN, jdbcType=VARCHAR}," +
-            " #{declineReasonId, mode=IN, jdbcType=NUMERIC}," +
-            " #{errorMessage, mode=OUT, jdbcType=VARCHAR})")
+            " 0," +
+            " '')")
     @Options(statementType = StatementType.CALLABLE)
     void approveConnection(@Param("carrierId") BigDecimal carrierId, @Param("customerId") BigDecimal customerId,
-                           @Param("status") int status, @Param("serviceId") String serviceId,
                            @Param("userId") BigDecimal userId, @Param("ipAddress") String ipAddress,
-                           @Param("loginUserName") String loginUserName, @Param("rejectionReason") String rejectionReason,
-                           @Param("accountQualification") String accountQualification, @Param("declineReasonId") int declineReasonId,
-                           @Param("errorMessage") String errorMessage);
+                           @Param("loginUserName") String loginUserName,
+                           @Param("accountQualification") String accountQualification);
 
 
-    //Todo: Rewrite with Joins (add Distinct)
-    @Select({"SELECT SERVICE_CODE FROM INTTRA.SERVICE WHERE SERVICE_ID IN (" +
-            " SELECT SERVICE_ID FROM INTTRA.BUSINESS_PARTNER_SERVICE WHERE Active = 1 AND BUSINESS_PARTNER_ID  IN (" +
-            " SELECT BUSINESS_PARTNER_ID FROM INTTRA.BUSINESS_PARTNER WHERE COMPANY_ID = #{companyId, jdbcType=NUMERIC} " +
-            " AND PARTNER_COMPANY_ID IN (#{carrierId, jdbcType=NUMERIC})))"})
+    @Select({"SELECT DISTINCT(SERVICE_CODE)" +
+            " FROM SERVICE S " +
+            " JOIN BUSINESS_PARTNER_SERVICE BPS ON BPS.SERVICE_ID = S.SERVICE_ID " +
+            " JOIN BUSINESS_PARTNER BP ON BP.BUSINESS_PARTNER_ID = BPS.BUSINESS_PARTNER_ID " +
+            " WHERE BPS.ACTIVE = 1" +
+            " AND BP.COMPANY_ID = #{companyId, jdbcType=NUMERIC} " +
+            " AND BP.PARTNER_COMPANY_ID = #{carrierId, jdbcType=NUMERIC}"})
     List<String> getConnectionServices(@Param("companyId") String companyId, @Param("carrierId") String carrierId);
 }

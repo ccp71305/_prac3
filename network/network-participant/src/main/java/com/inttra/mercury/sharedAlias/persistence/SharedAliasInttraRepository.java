@@ -17,11 +17,11 @@ public class SharedAliasInttraRepository {
     }
 
 
-    public void deactivateAllSharedAliasForCarrierCustomerPair(String carrierId, String customerId, String userId) {
+    public void deactivateAllSharedAliasForCarrierCustomerPair(String carrierId, String customerId, BigDecimal userId) {
         mapper.deActivateAllAliasForGivenPair(carrierId, customerId, userId);
     }
 
-    public void activateSharedAliasForGiveCompanyPair(String sharedAlias, String carrierId, String customerId, String userId) {
+    public void activateSharedAliasForGiveCompanyPair(String sharedAlias, String carrierId, String customerId, BigDecimal userId) {
         mapper.activateAllAliasForGivenPair(sharedAlias, carrierId, customerId, userId);
     }
 
@@ -31,7 +31,7 @@ public class SharedAliasInttraRepository {
     }
 
 
-    public void createSharedAlias(String sharedAlias, Boolean isDefaultSharedAlias, String carrierId, String customerId, String userId) {
+    public void createSharedAlias(String sharedAlias, Boolean isDefaultSharedAlias, String carrierId, String customerId, BigDecimal userId) {
         mapper.createSharedAlias(getAliasSequenceValue(), sharedAlias, isDefaultSharedAlias, carrierId, customerId, userId);
     }
 

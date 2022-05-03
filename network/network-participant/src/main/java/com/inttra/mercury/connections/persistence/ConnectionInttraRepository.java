@@ -26,8 +26,7 @@ public class ConnectionInttraRepository {
     // Todo: Confirm Service Id to be empty && Move all the constants as SP parameter (hardcoded)
     public void approveConnectionProcedureCall(BigDecimal carrierId, BigDecimal customerId, BigDecimal userId,
                                                String ipAddress, String loginUserName) {
-        mapper.approveConnection(carrierId, customerId, 1, "", userId, ipAddress, loginUserName,
-                                 "", null, 0, "");
+        mapper.approveConnection(carrierId, customerId, userId, ipAddress, loginUserName,null);
     }
 
     public List<String> getConnectionServices(String companyId, String carrierId) {

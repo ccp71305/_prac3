@@ -4,6 +4,7 @@ import com.inttra.mercury.sharedAlias.model.SharedAlias;
 import com.inttra.mercury.sharedAlias.persistence.SharedAliasInttraRepository;
 
 import javax.inject.Inject;
+import java.math.BigDecimal;
 
 public class SharedAliasInttraService {
 
@@ -15,7 +16,7 @@ public class SharedAliasInttraService {
     }
 
     public void saveSharedAlias(String sharedAlias, Boolean isDefaultSharedAlias, String carrierId,
-                                String customerId, String userId) {
+                                String customerId, BigDecimal userId) {
 
         /**
          * Existing ShareAlias
@@ -45,12 +46,12 @@ public class SharedAliasInttraService {
      * @param customerId
      * @param userId
      */
-    private void ensurePrime(String sharedAlias, String carrierId, String customerId, String userId) {
+    private void ensurePrime(String sharedAlias, String carrierId, String customerId, BigDecimal userId) {
         sharedAliasInttraRepository.deactivateAllSharedAliasForCarrierCustomerPair(carrierId, customerId, userId);
         sharedAliasInttraRepository.activateSharedAliasForGiveCompanyPair(sharedAlias, carrierId, customerId, userId);
     }
 
-    private void createSharedAlias(String sharedAlias, Boolean isDefaultSharedAlias, String carrierId, String customerId, String userId) {
+    private void createSharedAlias(String sharedAlias, Boolean isDefaultSharedAlias, String carrierId, String customerId, BigDecimal userId) {
         sharedAliasInttraRepository.createSharedAlias(sharedAlias, isDefaultSharedAlias, carrierId, customerId, userId);
     }
 

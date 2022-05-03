@@ -82,8 +82,6 @@ public enum ModuleType {
         }
 
         switch(legacyCode) {
-            case "BL":
-                return BillOfLading;
             case "BOOKING":
             case "BOOKING2":
                 return Booking;
@@ -92,8 +90,10 @@ public enum ModuleType {
                 return OceanSchedule;
             case "SI":
                 return ShippingInstruction;
-            case "Registration":
-                return Registration;
+            case "WEBBL":
+            case "TRACK":
+            case "BL":
+                return Network; // There is no corresponding Mercury Model for these types, hence defaulted to Networks.
             default:
                 try {
                     return valueOf(legacyCode);
