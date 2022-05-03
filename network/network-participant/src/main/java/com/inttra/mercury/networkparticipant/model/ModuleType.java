@@ -82,17 +82,15 @@ public enum ModuleType {
         }
 
         switch(legacyCode) {
-            case "Bill Of Lading 1.0":
+            case "BL":
                 return BillOfLading;
-            case "Booking 2.0":
+            case "BOOKING":
+            case "BOOKING2":
                 return Booking;
-            case "Idle Container Management":
-                return ContainerAllocationManagement;
-            case "eInvoice":
-                return eInvoice;
-            case "Ocean Schedules 3.0":
+            case "OSWebService":
+            case "SCHEDULES":
                 return OceanSchedule;
-            case "Shipping Instruction":
+            case "SI":
                 return ShippingInstruction;
             case "Registration":
                 return Registration;
