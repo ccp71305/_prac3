@@ -30,5 +30,7 @@ public class Parameter {
     public static final String POD_REGION = "P_REGION_DESTINATION";
     public static final String P_REGION    = "P_REGION";
     public static final String LOCATION_TYPE = "P_PORT_CITY_LOCATION";
+    public static final String P_FROM_OCEAN_START_DATE = "P_FROM_OCEAN_START_DATE";
+    public static final String P_TO_OCEAN_START_DATE = "P_TO_OCEAN_START_DATE";
 
 }
