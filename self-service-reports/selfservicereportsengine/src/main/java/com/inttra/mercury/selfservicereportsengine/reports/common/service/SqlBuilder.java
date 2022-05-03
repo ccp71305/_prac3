@@ -16,17 +16,11 @@ public abstract class SqlBuilder {
 
     public abstract String buildFilterSqlQuery(RequestParameters requestParameters, AdditionalParameters additionalParameters, long requestId);
 
-    public String buildGetSummarySqlQuery(List<String> idList, String sqlResourcePath, String parameterPlaceHolder, long requestId) {
-       String summarySql = buildSqlQueryFromResource(idList, sqlResourcePath, parameterPlaceHolder);
-       return summarySql;
-    }
+    public abstract String buildGetSummarySqlQuery(List<String> idList, long requestId);
 
-    public String buildGetDetailSqlQuery(List<String> idList, String sqlResourcePath, String parameterPlaceHolder, long requestId) {
-        String detailQuery = buildSqlQueryFromResource(idList, sqlResourcePath, parameterPlaceHolder);
-        return detailQuery;
-    }
+    public abstract String buildGetDetailSqlQuery(List<String> idList, long requestId);
 
-    private String buildSqlQueryFromResource(List<String> idList, String sqlResourcePath, String parameterPlaceHolder) {
+    public String buildSqlQueryFromResource(List<String> idList, String sqlResourcePath, String parameterPlaceHolder) {
         try {
             if(idList == null || idList.isEmpty()) {
                 throw new IllegalArgumentException("IDList to the query cannot be empty.");
