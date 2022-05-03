@@ -19,10 +19,11 @@ public class ConnectionInttraRepository {
     }
 
 
-    public List<String> getExistingConnectionForCompanyAlias(CustomerConnection connection) {
-        return mapper.getExistingConnectionForCompanyAlias(connection.getCarrierInttraCompanyId(), connection.getCustomerInttraCompanyId(), connection.getCompanyAlias());
+    public boolean aliasMappingExists(CustomerConnection connection) {
+        return mapper.getAliasMappingCount(connection) > 0;
     }
 
+    // Todo: Confirm Service Id to be empty && Move all the constants as SP parameter (hardcoded)
     public void approveConnectionProcedureCall(BigDecimal carrierId, BigDecimal customerId, BigDecimal userId,
                                                String ipAddress, String loginUserName) {
         mapper.approveConnection(carrierId, customerId, 1, "", userId, ipAddress, loginUserName,

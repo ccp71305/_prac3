@@ -4,6 +4,7 @@ import lombok.Getter;
 
 public enum ModuleType {
 
+    // Todo: Change legacy code from description to service_code
     BillOfLading("bill-of-lading", "Bill Of Lading 1.0"),
     Booking("booking", "Booking 2.0"),
     ContainerAllocationManagement("cfast", "Idle Container Management"),

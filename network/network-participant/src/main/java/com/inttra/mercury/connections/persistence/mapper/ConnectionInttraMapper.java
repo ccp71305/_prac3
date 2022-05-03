@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.persistence.mapper;
 
+import com.inttra.mercury.connections.model.CustomerConnection;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -15,15 +16,13 @@ public interface ConnectionInttraMapper {
     String ALIAS_TABLE_NAME = "INTTRA.ES_ALIAS";
 
 
-    @Select({"SELECT A.ALIAS_FOR " +
+    @Select({"SELECT count(1) " +
             " FROM " + ALIAS_TABLE_NAME + " A " +
             " WHERE A.ALIAS_TYPE = 'COMPANY'" +
-            " AND A.COMPANY_ID  = #{carrierId, jdbcType=NUMERIC}" +
-            " AND UPPER((A.ALIAS) = #{alias, jdbcType=VARCHAR}" +
-            " AND A.ALIAS_FOR NOT IN (#{companyId, jdbcType=NUMERIC})"})
-    List<String> getExistingConnectionForCompanyAlias(@Param("carrierId") String carrierId,
-                                                      @Param("companyId") String companyId,
-                                                      @Param("alias") String alias);
+            " AND A.COMPANY_ID  = #{conn.carrierInttraCompanyId, jdbcType=NUMERIC}" +
+            " AND UPPER((A.ALIAS) = #{conn.companyAlias, jdbcType=VARCHAR}" +
+            " AND A.ALIAS_FOR = (#{conn.customerInttraCompanyId, jdbcType=NUMERIC})"})
+    int getAliasMappingCount(@Param("conn") CustomerConnection connection);
 
 
     @Select("CALL INTTRA.PKG_REGISTRATION.PRC_BUSINESS_PARTNER_MAPPING(" +
@@ -47,7 +46,8 @@ public interface ConnectionInttraMapper {
                            @Param("errorMessage") String errorMessage);
 
 
-    @Select({"SELECT DESCRIPTION FROM INTTRA.SERVICE WHERE SERVICE_ID IN (" +
+    //Todo: Rewrite with Joins (add Distinct)
+    @Select({"SELECT SERVICE_CODE FROM INTTRA.SERVICE WHERE SERVICE_ID IN (" +
             " SELECT SERVICE_ID FROM INTTRA.BUSINESS_PARTNER_SERVICE WHERE Active = 1 AND BUSINESS_PARTNER_ID  IN (" +
             " SELECT BUSINESS_PARTNER_ID FROM INTTRA.BUSINESS_PARTNER WHERE COMPANY_ID = #{companyId, jdbcType=NUMERIC} " +
             " AND PARTNER_COMPANY_ID IN (#{carrierId, jdbcType=NUMERIC})))"})

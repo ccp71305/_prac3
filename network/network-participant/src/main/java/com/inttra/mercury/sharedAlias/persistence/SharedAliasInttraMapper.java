@@ -18,12 +18,24 @@ public interface SharedAliasInttraMapper {
             " WHERE " +
             " COMPANY_ID = #{carrierId, jdbcType=NUMERIC} " +
             " AND ALIAS_FOR  = #{customerId, jdbcType=NUMERIC} " +
-            " AND ACTIVE = 1  " +
-            " AND ALIAS  NOT IN (#{sharedAlias, jdbcType=VARCHAR}) "})
-    void updateSharedAlias(@Param("sharedAlias") String sharedAlias,
-                           @Param("carrierId") String carrierId,
+            " AND ACTIVE = 1  "})
+    void deActivateAllAliasForGivenPair(@Param("carrierId") String carrierId,
                            @Param("customerId") String customerId,
                            @Param("modifiedByUserId") String modifiedByUserId);
+
+    @Update({"UPDATE " + ALIAS_TABLE_NAME +
+            " SET " +
+            " ACTIVE = 1, " +
+            " MODIFIED_DATE = SYSDATE, " +
+            " MODIFIED_BY_USER_ID = #{modifiedByUserId, jdbcType=NUMERIC} " +
+            " WHERE " +
+            " COMPANY_ID = #{carrierId, jdbcType=NUMERIC} " +
+            " AND ALIAS_FOR  = #{customerId, jdbcType=NUMERIC} " +
+            " AND ALIAS = (#{sharedAlias, jdbcType=VARCHAR}) "})
+    void activateAllAliasForGivenPair(@Param("sharedAlias") String sharedAlias,
+                                        @Param("carrierId") String carrierId,
+                                        @Param("customerId") String customerId,
+                                        @Param("modifiedByUserId") String modifiedByUserId);
 
 
     @Results(id = "InttraAliasResult", value = {
@@ -46,15 +58,6 @@ public interface SharedAliasInttraMapper {
                                  @Param("customerId") String customerId);
 
 
-    @Update({"UPDATE " + ALIAS_TABLE_NAME +
-            " SET " +
-            " ACTIVE = 0, " +
-            " MODIFIED_DATE = SYSDATE, " +
-            " MODIFIED_BY_USER_ID = #{modifiedByUserId, jdbcType=NUMERIC} " +
-            " WHERE SHARED_ALIAS_ID = #{aliasId, jdbcType=NUMERIC} "})
-    void activeSharedAlias(@Param("aliasId") String aliasId, @Param("modifiedByUserId") String modifiedByUserId);
-
-
     @Select({"SELECT INTTRA.SHARED_ALIAS_SEQ.NEXTVAL FROM DUAL"})
     Long getNextAliasSequenceNumber();
 
@@ -64,7 +67,7 @@ public interface SharedAliasInttraMapper {
             " CREATED_DATE, CREATED_BY_USER_ID, MODIFIED_DATE, MODIFIED_BY_USER_ID) " +
             " VALUES " +
             " (#{aliasId, jdbcType=NUMERIC}, #{customerId, jdbcType=NUMERIC}, #{carrierId, jdbcType=NUMERIC}," +
-            " #{sharedAlias, jdbcType=VARCHAR}, 13,#{isDefault, jdbcType=NUMERIC}, 1," +
+            " #{sharedAlias, jdbcType=VARCHAR}, 13,#{isDefault, jdbcType=NUMERIC}, 0," +
             " SYSDATE, #{userId, jdbcType=NUMERIC}, SYSDATE, #{userId, jdbcType=NUMERIC})"})
     void createSharedAlias(@Param("aliasId") BigDecimal aliasId,
                            @Param("sharedAlias") String sharedAlias,

@@ -3,9 +3,11 @@ package com.inttra.mercury.connections.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
-import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
-import com.inttra.mercury.connections.model.*;
+import com.inttra.mercury.connections.model.Connection;
+import com.inttra.mercury.connections.model.ConnectionApproval;
+import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.ConnectionService;
@@ -134,9 +136,11 @@ public class ConnectionsResource {
 
     @POST
     @Path("/approve")
-    public void approveConnection(@NotNull @Valid ConnectionApproval connectionApproval) {
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void approveConnection(@Context SecurityContext context, @NotNull @Valid ConnectionApproval connectionApproval) {
         try {
-            connectionService.approveCustomerConnection(connectionApproval);
+            final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
+            connectionService.approveCustomerConnection(principal, connectionApproval);
         } catch (ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }

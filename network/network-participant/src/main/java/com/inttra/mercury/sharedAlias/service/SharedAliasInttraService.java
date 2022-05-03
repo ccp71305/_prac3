@@ -17,34 +17,38 @@ public class SharedAliasInttraService {
     public void saveSharedAlias(String sharedAlias, Boolean isDefaultSharedAlias, String carrierId,
                                 String customerId, String userId) {
 
-        deactiveAllSharedAliasForCarrierCustomerPair(sharedAlias, carrierId, customerId, userId);
+        /**
+         * Existing ShareAlias
+         *       Deactivate existing Alias (all)
+         *       Activate requested alias for existing pair
+         */
+
+
+        /**
+         * New ShareAlias
+         *      Deactivate all existing Alias for this pair
+         *      Create & activate new Share Alias for this pair
+         */
 
         SharedAlias existingAlias = sharedAliasInttraRepository.getExistingAlias(sharedAlias, carrierId, customerId);
-        if (existingAlias != null) {
-            if (!isExistingSharedAliasActive(existingAlias)) {
-                activateExistingSharedAlias(existingAlias, userId);
-            }
-        } else {
+        if(existingAlias == null) {
             createSharedAlias(sharedAlias, isDefaultSharedAlias, carrierId, customerId, userId);
         }
-
+        ensurePrime(sharedAlias, carrierId, customerId, userId);
     }
 
 
-    private void deactiveAllSharedAliasForCarrierCustomerPair(String sharedAlias, String carrierId, String customerId, String userId) {
-        sharedAliasInttraRepository.deactiveAllSharedAliasForCarrierCustomerPair(sharedAlias, carrierId, customerId, userId);
+    /**
+     * Ensure only one Shared Alias is active for the given company pair
+     * @param sharedAlias
+     * @param carrierId
+     * @param customerId
+     * @param userId
+     */
+    private void ensurePrime(String sharedAlias, String carrierId, String customerId, String userId) {
+        sharedAliasInttraRepository.deactivateAllSharedAliasForCarrierCustomerPair(carrierId, customerId, userId);
+        sharedAliasInttraRepository.activateSharedAliasForGiveCompanyPair(sharedAlias, carrierId, customerId, userId);
     }
-
-
-    private boolean isExistingSharedAliasActive(SharedAlias existingAlias) {
-        return existingAlias.getActive() == 1;
-    }
-
-
-    private void activateExistingSharedAlias(SharedAlias existingAlias, String userId) {
-        sharedAliasInttraRepository.activeSharedAlias(existingAlias, userId);
-    }
-
 
     private void createSharedAlias(String sharedAlias, Boolean isDefaultSharedAlias, String carrierId, String customerId, String userId) {
         sharedAliasInttraRepository.createSharedAlias(sharedAlias, isDefaultSharedAlias, carrierId, customerId, userId);
