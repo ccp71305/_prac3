@@ -2,6 +2,7 @@ package com.inttra.mercury.connections.model;
 
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotBlank;
@@ -11,6 +12,7 @@ import javax.validation.constraints.Size;
 import java.util.Date;
 
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class ParticipantConnection {
