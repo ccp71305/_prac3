@@ -61,14 +61,14 @@ public class BookingContainerStatusSqlBuilder extends SqlBuilder {
     }
 
     @Override
-    public String buildGetSummarySqlQuery(List<String> idList, long requestId) {
+    public String buildGetSummarySqlQuery(@Param("idList") List<String> idList, @Param("requestId") long requestId) {
         String summarySql = buildSqlQueryFromResource(idList, BK_CONTAINER_SUMMARY_QUERY_PATH, PARMATER_PLACE_HOLDER_INTTRA_REF_NUM);
         log.info(String.format(REQUEST_LOG_FORMAT, requestId, "Summary Query: " + summarySql));
         return summarySql;
     }
 
     @Override
-    public String buildGetDetailSqlQuery(List<String> idList, long requestId) {
+    public String buildGetDetailSqlQuery(@Param("idList") List<String> idList, @Param("requestId") long requestId) {
         String detailSql = buildSqlQueryFromResource(idList, BK_CONTAINER_DETAIL_QUERY_PATH, PARMATER_PLACE_HOLDER_INTTRA_REF_NUM);
         log.info(String.format(REQUEST_LOG_FORMAT, requestId, "Detail Query: " + detailSql));
         return detailSql;
