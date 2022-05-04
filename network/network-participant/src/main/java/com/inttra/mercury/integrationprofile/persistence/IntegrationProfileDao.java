@@ -5,12 +5,11 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
-import com.inttra.mercury.integrationprofile.model.IntegrationProfiles;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.inject.Singleton;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -43,6 +42,10 @@ public class IntegrationProfileDao {
         return (Strings.isNullOrEmpty(nameOrEdiId) || nameOrEdiId.length() < 3)
             ? Collections.emptyList()
             : mapper.search(WILDCARD + nameOrEdiId + WILDCARD);
+    }
+
+    public List<IntegrationProfile> getIntegrationProfilesByModule(ModuleType moduleType) {
+        return mapper.getIntegrationProfilesByModule(moduleType.name());
     }
 
     @Transactional

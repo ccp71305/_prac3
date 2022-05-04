@@ -5,11 +5,13 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -130,5 +132,13 @@ public abstract class Report {
             throw new IllegalStateException("Report output not generated:");
         }
         this.reportRequestService.persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
+    }
+
+    protected ResultSheet getParameterSheet() {
+        return ResultSheet.builder()
+                .name("Parameters")
+                .rowsOffSet(1)
+                .results(Arrays.asList(this.getDisplayParameterList().toArray()))
+                .build();
     }
 }

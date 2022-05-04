@@ -11,6 +11,9 @@ public class Constants {
     public static final String REPORT_BK_DETAIL = "BK_DETAIL";
     public static final String REPORT_CARRIER_BK_DETAIL = "CAR_BK_DETAIL";
 
+    public static final String REPORT_BK_CONTAINER_STATUS = "CONT_STATUS";
+    public static final String REPORT_CARRIER_BK_CONTAINER_STATUS = "CAR_CONT_STATUS";
+
 
 
 
@@ -34,4 +37,6 @@ public class Constants {
     public static final String REVISION_BATCH_SIZE = "RevisionBatchSize";
 
     public static final int ERROR_TEXT_MAX_LENGTH = 3000;
+
+    public static final String PARMATER_PLACE_HOLDER_INTTRA_REF_NUM = "$INTTRA_REFERENCE_LIST";
 }

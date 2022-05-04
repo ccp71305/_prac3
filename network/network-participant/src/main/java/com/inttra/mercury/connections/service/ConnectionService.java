@@ -7,6 +7,9 @@ import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.CustomerConnection;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
@@ -25,13 +28,15 @@ public class ConnectionService {
 
     private final ConnectionMercuryService connectionMercuryService;
     private final ConnectionInttraService connectionInttraService;
-
+    private final NetworkParticipantService networkParticipantService;
 
     @Inject
     public ConnectionService(ConnectionMercuryService connectionMercuryService,
-                             ConnectionInttraService connectionInttraService) {
+                             ConnectionInttraService connectionInttraService,
+                             NetworkParticipantService networkParticipantService) {
         this.connectionMercuryService = connectionMercuryService;
         this.connectionInttraService = connectionInttraService;
+        this.networkParticipantService = networkParticipantService;
     }
 
 
@@ -53,24 +58,15 @@ public class ConnectionService {
 
 
     private void validateUserForConnectionApproval(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
-        // Todo::
-        /*
-        1. LoggedIn User has to either Inttra Admin (Network Admin + 1000 Company)
-        2. Or
-           User with Company_User_Admin role and companyfunction should be carrier.(Carrier_VO/ Carrier_NVO)
-           Else throw UserNotAuthorized error
-
-           If Carrier, he should approve only the connection requests for this company
-
-        * */
 
         if( INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId()) && loggedInUser.getRoles().contains(NETWORK_ADMIN)) {
             return;
         } else if(loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
-            //final List<String> userCompanyFunctions = userDao.getUserCompanyFunctions(loggedInUser.getCompanyId());
-            final List<String> userCompanyFunctions = new ArrayList<>();
-            if(userCompanyFunctions != null && userCompanyFunctions.size() > 0
-                    && (userCompanyFunctions.contains(CARRIER_VO_FUNCTION) || userCompanyFunctions.contains(CARRIER_NVO_FUNCTION))) {
+            List<NetworkFunction> companyFunctions = networkParticipantService.getNetworkParticipant(loggedInUser.getCompanyId().toString()).getNetworkFunction();
+            if(companyFunctions != null && companyFunctions.size() > 0
+                    && ( companyFunctions.stream()
+                            .anyMatch(function -> NetworkFunctionCodeType.Carrier_VO.equals(function.getFunctionCode()) ||
+                                                  NetworkFunctionCodeType.Carrier_NVO.equals(function.getFunctionCode())) )) {
                 for (ParticipantConnection participantConnection : participantConnections) {
                     if (!participantConnection.getTargetINTTRACompanyId().equals(loggedInUser.getCompanyId())) {
                         throw new WebApplicationException("Logged in carrier has not right to approve request.", Response.Status.FORBIDDEN);
@@ -83,7 +79,7 @@ public class ConnectionService {
         throw new WebApplicationException("Logged in user should be either Inttra Admin or Company User Admin", Response.Status.FORBIDDEN);
     }
 
-    // TOdo:: Move this to connectionservice class
+
     private void validateConnectionApprovalRequest(ConnectionApproval connectionApproval) {
         if (!hasDuplicateCompanyAlias(connectionApproval.getConnections())
                 && !requestAliasFoundInDB(connectionApproval.getConnections())) {
@@ -93,7 +89,6 @@ public class ConnectionService {
     }
 
 
-    // Todo : Explain why this is required.
     private boolean hasDuplicateCompanyAlias(List<CustomerConnection> connections) {
         //for each carrier company & customer company pair should have unique company alias
         //so for duplicate company alias request is not valid.

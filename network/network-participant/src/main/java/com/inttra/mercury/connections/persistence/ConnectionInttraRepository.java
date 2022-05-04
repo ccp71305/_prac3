@@ -23,7 +23,6 @@ public class ConnectionInttraRepository {
         return mapper.getAliasMappingCount(connection) > 0;
     }
 
-    // Todo: Confirm Service Id to be empty && Move all the constants as SP parameter (hardcoded)
     public void approveConnectionProcedureCall(BigDecimal carrierId, BigDecimal customerId, BigDecimal userId,
                                                String ipAddress, String loginUserName) {
         mapper.approveConnection(carrierId, customerId, userId, ipAddress, loginUserName,null);

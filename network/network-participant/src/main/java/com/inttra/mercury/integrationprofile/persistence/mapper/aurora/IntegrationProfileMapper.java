@@ -35,6 +35,18 @@ public interface IntegrationProfileMapper {
     @ResultMap("IntegrationProfileResult")
     List<IntegrationProfile> selectAll();
 
+    @Select("SELECT distinct ip.Id, ip.networkParticipantId, ip.name, ip.integrationProtocolCode, ip.status, " +
+            " ip.createdDate, ip.createdBy, ip.lastModifiedDate, ip.lastModifiedBy " +
+            " FROM Network.Module m " +
+            " INNER JOIN Network.Context c ON m.code = c.moduleCode " +
+            " INNER JOIN Network.Format f ON f.contextCode = c.code " +
+            " INNER JOIN Network.IntegrationProfileFormat ipf ON ipf.formatId = f.Id " +
+            " INNER JOIN Network.IntegrationProfile ip ON ip.id = ipf.integrationProfileId " +
+            " WHERE m.code = #{modulecode}" )
+    @ResultMap("IntegrationProfileResult")
+    List<IntegrationProfile> getIntegrationProfilesByModule(@Param("modulecode") String moduleCode);
+
+
     @SelectProvider(type = IntegrationProfileSQLBuilder.class, method = "buildIntegrationProfileSearchQuery")
     @ResultMap("IntegrationProfileResult")
     List<IntegrationProfile> select(IntegrationProfile integrationProfile);

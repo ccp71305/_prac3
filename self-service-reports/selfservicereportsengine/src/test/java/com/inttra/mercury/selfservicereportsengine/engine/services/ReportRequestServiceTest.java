@@ -2,10 +2,10 @@ package com.inttra.mercury.selfservicereportsengine.engine.services;
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.persistence.GeographyDao;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.ReportRequestDao;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
 import com.inttra.mercury.util.JsonSupport;
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -16,7 +16,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -32,11 +31,13 @@ public class ReportRequestServiceTest {
 
     private ReportRequestService reportRequestService;
     private ReportRequestDao reportRequestDao;
+    private GeographyDao geographyDao;
 
     @Before
     public void setup(){
         reportRequestDao = mock(ReportRequestDao.class);
-        reportRequestService = new ReportRequestService(reportRequestDao);
+        geographyDao = mock(GeographyDao.class);
+        reportRequestService = new ReportRequestService(reportRequestDao, geographyDao);
     }
 
     @Test

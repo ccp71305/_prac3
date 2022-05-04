@@ -1,7 +1,6 @@
 package com.inttra.mercury.txtracking.service.elasticsearch;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.common.base.Strings;
 import com.inttra.mercury.txtracking.support.Json;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.MultiSearch;
@@ -10,20 +9,22 @@ import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.util.Strings;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.MatchPhraseQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilder;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.elasticsearch.search.sort.SortOrder;
 
 import javax.inject.Inject;
-import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Slf4j
 public class ElasticSearchUtil {
@@ -38,6 +39,64 @@ public class ElasticSearchUtil {
     @Inject
     public ElasticSearchUtil(JestClient jestClient) {
         this.jestClient = jestClient;
+    }
+
+    public static BoolQueryBuilder createComponentQuery(String elasticSearchName, String ... componentNames) {
+        BoolQueryBuilder componentQuery = new BoolQueryBuilder();
+        for (String componentName : componentNames) {
+            if (Strings.isNotBlank(componentName)) {
+                componentQuery.should(QueryBuilders.matchPhraseQuery(elasticSearchName, componentName));
+            }
+        }
+        componentQuery.minimumShouldMatch(1);
+        return componentQuery;
+    }
+
+    public static RangeQueryBuilder createDateRangeQuery(String elasticSearchName, String startDateTime, String endDateTime) {
+        return QueryBuilders
+                .rangeQuery(elasticSearchName)
+                .gte(startDateTime)
+                .to(endDateTime);
+    }
+
+    public static BoolQueryBuilder createMultiMatchPhraseQuery(String  elasticSearchName, List<String> searchValues) {
+        if (Strings.isNotBlank(elasticSearchName) && searchValues != null && searchValues.size() > 0) {
+            BoolQueryBuilder queryBuilder = new BoolQueryBuilder();
+            searchValues
+                    .stream()
+                    .filter(Strings::isNotBlank)
+                    .forEach(value -> queryBuilder.should(QueryBuilders.matchPhraseQuery(elasticSearchName, value)));
+            if (queryBuilder.should().size() > 0) {
+                queryBuilder.minimumShouldMatch(1);
+                return queryBuilder;
+            }
+        }
+        return null;
+    }
+
+    public static MatchPhraseQueryBuilder createSingleMatchPhraseQuery(String  elasticSearchName, List<String> searchValues) {
+        if (Strings.isNotBlank(elasticSearchName) && searchValues != null && searchValues.size() > 0) {
+            String firstNonBlankValue = searchValues
+                    .stream()
+                    .filter(Strings::isNotBlank)
+                    .findFirst()
+                    .orElse(null);
+            if (firstNonBlankValue != null) {
+                return QueryBuilders.matchPhraseQuery(elasticSearchName, firstNonBlankValue);
+            }
+        }
+        return null;
+    }
+
+    public static SearchSourceBuilder createSearchSourceBuilder(QueryBuilder  query, String sortField, SortOrder sortOrder) {
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.from(0);
+        searchSourceBuilder.size(10000);
+        searchSourceBuilder.query(query);
+        if (Strings.isNotBlank(sortField) && sortOrder != null) {
+            searchSourceBuilder.sort(sortField, sortOrder);
+        }
+        return searchSourceBuilder;
     }
 
     public SearchResult executeSearch(SearchSourceBuilder searchSourceBuilder) {
@@ -96,7 +155,7 @@ public class ElasticSearchUtil {
     }
 
     public <T> T getResultAsMap(String sourceString, TypeReference<T> typeReference) {
-        return (Strings.isNullOrEmpty(sourceString))
+        return (Strings.isBlank(sourceString))
                 ? null
                 : Json.fromJsonArrayString(sourceString, typeReference);
     }
