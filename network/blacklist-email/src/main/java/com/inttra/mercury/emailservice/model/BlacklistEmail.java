@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,6 +37,7 @@ public class BlacklistEmail implements Expires, DynamoHashKey<String> {
     @DynamoDBAttribute
     @NotNull
     @NotEmpty
+    @NotBlank
     @Valid
     private String emailAddress;
 
