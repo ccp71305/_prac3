@@ -27,6 +27,11 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIG
 @Slf4j
 public class EnrichmentService {
 
+    public static final String DEFAULT_VESSEL_NAME = "TO BE DECIDED";
+    public static final int NINETY_DAYS_IN_HOURS = 2160;
+    public static final int HOURS_IN_A_DAY = 24;
+    public static final int SIX_HOURS = 6;
+
     private final GeographyClient geographyClient;
     private final CutoffOffsetService cutoffOffsetService;
     private final NetworkParticipantClient networkParticipantClient;
@@ -52,7 +57,15 @@ public class EnrichmentService {
             enrichScheduleCutoffDate(schedule);
             enrichScheduleDuration(schedule);
             enrichLegs(schedule.getLegs(), originPort, originPortAlternatives, destPort, destPortAlternatives);
+            enrichVesselName(schedule);
         });
+
+        // Remove schedules if valid UNLOC, voyage number, arrival date and destination date are not provided
+        schedules.removeIf(schedule -> ( schedule.getOriginDepartureDate() == null )
+                || ( schedule.getDestinationArrivalDate() == null )
+                || ( schedule.getVoyageNumber() == null || schedule.getVoyageNumber().isEmpty())
+                || ( schedule.getOriginUnloc() == null || schedule.getOriginUnloc().isEmpty())
+                || ( validateTransitTime(schedule) ));
     }
 
     // Set carrier name for the given scac code
@@ -159,5 +172,22 @@ public class EnrichmentService {
     // Set leg duration, if not set
     private void enrichLegDuration(InttraLeg leg) {
         leg.setTransitDuration(SharedUtil.durationInDays(leg.getDepartureDate(), leg.getArrivalDate()));
+    }
+
+    // Default the vessel name to "TO BE DECIDED" if not provided
+    private void enrichVesselName(InttraSchedule schedule) {
+        if ((schedule.getVesselName() == null) || schedule.getVesselName().isEmpty()) {
+            schedule.setVesselName(DEFAULT_VESSEL_NAME);
+        }
+    }
+
+    // Find the schedule to remove, if transit time is greater than or equal to 90 days (2160 hours) or less than or equal to 6 hours
+    private boolean validateTransitTime(InttraSchedule schedule) {
+        boolean removable = false;
+
+        if ((schedule.getTotalDuration() * HOURS_IN_A_DAY) >= NINETY_DAYS_IN_HOURS) {
+          removable = true;
+        } else if ((schedule.getTotalDuration() * HOURS_IN_A_DAY) <= SIX_HOURS) removable = true;
+        return removable;
     }
 }
