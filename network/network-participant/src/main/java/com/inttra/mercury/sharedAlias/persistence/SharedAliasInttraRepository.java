@@ -21,7 +21,7 @@ public class SharedAliasInttraRepository {
         mapper.deActivateAllAliasForGivenPair(carrierId, customerId, userId);
     }
 
-    public void activateSharedAliasForGiveCompanyPair(String sharedAlias, String carrierId, String customerId, BigDecimal userId) {
+    public void activateSharedAliasForGivenCompanyPair(String sharedAlias, String carrierId, String customerId, BigDecimal userId) {
         mapper.activateAllAliasForGivenPair(sharedAlias, carrierId, customerId, userId);
     }
 

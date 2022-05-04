@@ -44,7 +44,7 @@ public class SharedAliasInttraServiceTest {
         verify(sharedAliasInttraRepository, times(1)).getExistingAlias(any(),any(),any());
         verify(sharedAliasInttraRepository, times(1)).createSharedAlias(any(),any(),any(),any(),any());
         verify(sharedAliasInttraRepository, times(1)).deactivateAllSharedAliasForCarrierCustomerPair(any(),any(),any());
-        verify(sharedAliasInttraRepository, times(1)).activateSharedAliasForGiveCompanyPair(any(),any(),any(),any());
+        verify(sharedAliasInttraRepository, times(1)).activateSharedAliasForGivenCompanyPair(any(),any(),any(),any());
         verifyNoMoreInteractions(sharedAliasInttraRepository);
 
     }
@@ -58,7 +58,7 @@ public class SharedAliasInttraServiceTest {
 
         verify(sharedAliasInttraRepository, times(1)).getExistingAlias(any(),any(),any());
         verify(sharedAliasInttraRepository, times(1)).deactivateAllSharedAliasForCarrierCustomerPair(any(),any(),any());
-        verify(sharedAliasInttraRepository, times(1)).activateSharedAliasForGiveCompanyPair(any(),any(),any(),any());
+        verify(sharedAliasInttraRepository, times(1)).activateSharedAliasForGivenCompanyPair(any(),any(),any(),any());
         verifyNoMoreInteractions(sharedAliasInttraRepository);
 
     }

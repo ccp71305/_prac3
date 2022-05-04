@@ -138,12 +138,8 @@ public class ConnectionsResource {
     @Path("/approve")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void approveConnection(@Context SecurityContext context, @NotNull @Valid ConnectionApproval connectionApproval) {
-        try {
-            final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
-            connectionService.approveCustomerConnection(principal, connectionApproval);
-        } catch (ParticipantNotFoundException e) {
-            throw new NotFoundException(e.getMessage());
-        }
+        final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
+        connectionService.approveCustomerConnection(principal, connectionApproval);
     }
 }
 

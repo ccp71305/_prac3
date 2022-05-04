@@ -48,7 +48,7 @@ public class SharedAliasInttraService {
      */
     private void ensurePrime(String sharedAlias, String carrierId, String customerId, BigDecimal userId) {
         sharedAliasInttraRepository.deactivateAllSharedAliasForCarrierCustomerPair(carrierId, customerId, userId);
-        sharedAliasInttraRepository.activateSharedAliasForGiveCompanyPair(sharedAlias, carrierId, customerId, userId);
+        sharedAliasInttraRepository.activateSharedAliasForGivenCompanyPair(sharedAlias, carrierId, customerId, userId);
     }
 
     private void createSharedAlias(String sharedAlias, Boolean isDefaultSharedAlias, String carrierId, String customerId, BigDecimal userId) {

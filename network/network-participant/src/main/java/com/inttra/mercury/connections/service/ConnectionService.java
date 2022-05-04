@@ -59,23 +59,22 @@ public class ConnectionService {
 
     private void validateUserForConnectionApproval(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
 
-        if( INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId()) && loggedInUser.getRoles().contains(NETWORK_ADMIN)) {
+        if(INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId()) && loggedInUser.getRoles().contains(NETWORK_ADMIN)) {
             return;
         } else if(loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
             List<NetworkFunction> companyFunctions = networkParticipantService.getNetworkParticipant(loggedInUser.getCompanyId().toString()).getNetworkFunction();
             if(companyFunctions != null && companyFunctions.size() > 0
-                    && ( companyFunctions.stream()
+                    && (companyFunctions.stream()
                             .anyMatch(function -> NetworkFunctionCodeType.Carrier_VO.equals(function.getFunctionCode()) ||
                                                   NetworkFunctionCodeType.Carrier_NVO.equals(function.getFunctionCode())) )) {
                 for (ParticipantConnection participantConnection : participantConnections) {
                     if (!participantConnection.getTargetINTTRACompanyId().equals(loggedInUser.getCompanyId())) {
-                        throw new WebApplicationException("Logged in carrier has not right to approve request.", Response.Status.FORBIDDEN);
+                        throw new WebApplicationException("Logged in user is not authorized to approve this request.", Response.Status.FORBIDDEN);
                     }
                 }
                 return;
             }
         }
-
         throw new WebApplicationException("Logged in user should be either Inttra Admin or Company User Admin", Response.Status.FORBIDDEN);
     }
 
