@@ -1,4 +1,4 @@
-SELECT carrier_booking_number,
+SELECT carrier_booking_reference,
        bill_of_lading,
        carrier_name,
        container_profile_code,
