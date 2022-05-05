@@ -64,8 +64,7 @@ public class EnrichmentService {
         schedules.removeIf(schedule -> ( schedule.getOriginDepartureDate() == null )
                 || ( schedule.getDestinationArrivalDate() == null )
                 || ( schedule.getVoyageNumber() == null || schedule.getVoyageNumber().isEmpty())
-                || ( schedule.getOriginUnloc() == null || schedule.getOriginUnloc().isEmpty())
-                || ( validateTransitTime(schedule) ));
+                || ( schedule.getOriginUnloc() == null || schedule.getOriginUnloc().isEmpty()) );
     }
 
     // Set carrier name for the given scac code
@@ -179,15 +178,5 @@ public class EnrichmentService {
         if ((schedule.getVesselName() == null) || schedule.getVesselName().isEmpty()) {
             schedule.setVesselName(DEFAULT_VESSEL_NAME);
         }
-    }
-
-    // Find the schedule to remove, if transit time is greater than or equal to 90 days (2160 hours) or less than or equal to 6 hours
-    private boolean validateTransitTime(InttraSchedule schedule) {
-        boolean removable = false;
-
-        if ((schedule.getTotalDuration() * HOURS_IN_A_DAY) >= NINETY_DAYS_IN_HOURS) {
-          removable = true;
-        } else if ((schedule.getTotalDuration() * HOURS_IN_A_DAY) <= SIX_HOURS) removable = true;
-        return removable;
     }
 }

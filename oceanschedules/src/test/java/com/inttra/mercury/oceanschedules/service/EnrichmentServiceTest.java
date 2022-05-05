@@ -8,7 +8,6 @@ import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
-import lombok.extern.slf4j.Slf4j;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
@@ -25,7 +24,6 @@ import java.util.Map;
 import static com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierType.UNLOCODE;
 import static org.junit.Assert.assertEquals;
 
-@Slf4j
 @RunWith(JMockit.class)
 public class EnrichmentServiceTest {
 
@@ -116,22 +114,6 @@ public class EnrichmentServiceTest {
         assertEquals(1, schedules.size());
     }
 
-    @Test
-    public void removeScheduleWithGrtThan90days() {
-        schedules.get(0).setOriginDepartureDate(LocalDateTime.of(2022, 5, 5, 1, 1, 1, 1));
-        schedules.get(0).setDestinationArrivalDate(LocalDateTime.of(2022, 8, 5, 1, 1, 1, 1));
-        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
-        assertEquals(1, schedules.size());
-    }
-
-    @Test
-    public void removeScheduleWithLessThan6Hours() {
-        schedules.get(0).setOriginDepartureDate(LocalDateTime.of(2022, 5, 5, 1, 1, 1, 1));
-        schedules.get(0).setDestinationArrivalDate(LocalDateTime.of(2022, 4, 4, 2, 1, 1, 1));
-        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
-        assertEquals(1, schedules.size());
-    }
-
     private Map<String, Object> buildRequest(String scacs, String origin, String destination, String dateType,
                                              String searchDate, int weeksOut, String directOnly) {
         Map<String, Object> inputQueryParam = new HashMap<>();
@@ -148,7 +130,6 @@ public class EnrichmentServiceTest {
         inputQueryParam.put(SharedConstants.SEARCH_DATE, searchDate);
         inputQueryParam.put(SharedConstants.WEEKS_OUT, weeksOut);
         inputQueryParam.put(SharedConstants.DIRECT_ONLY, directOnly);
-
         return inputQueryParam;
     }
 
@@ -164,7 +145,6 @@ public class EnrichmentServiceTest {
         geographyIdentifier.setValue("NLRTM");
         geographyIdentifier.setEffectiveUntilUtc(null);
         originGeography.setIdentifiers(Arrays.asList(geographyIdentifier));
-
         return originGeography;
     }
 
@@ -180,7 +160,6 @@ public class EnrichmentServiceTest {
         geographyIdentifier.setValue("AUMEL");
         geographyIdentifier.setEffectiveUntilUtc(null);
         destGeography.setIdentifiers(Arrays.asList(geographyIdentifier));
-
         return destGeography;
     }
 
