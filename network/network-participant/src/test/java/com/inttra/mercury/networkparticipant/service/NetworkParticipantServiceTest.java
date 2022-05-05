@@ -125,4 +125,15 @@ public class NetworkParticipantServiceTest {
         Assert.assertNotNull(entitlementList);
         Assert.assertEquals(5, entitlementList.size());
     }
+
+    @Test
+    public void getEntitlementsDistinct() {
+        List<Entitlement> entitlementsfromDB = Arrays.asList(Entitlement.builder().module(ModuleType.Booking).build(),
+                Entitlement.builder().module(ModuleType.OceanSchedule).build(), Entitlement.builder().module(ModuleType.ContainerEvent).build(),
+                Entitlement.builder().module(ModuleType.VAS).build());
+        given(entitlementsDao.getEntitlements(200)).willReturn(entitlementsfromDB);
+        List<Entitlement> entitlementList = networkParticipantService.getEntitlements(200);
+        Assert.assertNotNull(entitlementList);
+        Assert.assertEquals(5, entitlementList.size());
+    }
 }
