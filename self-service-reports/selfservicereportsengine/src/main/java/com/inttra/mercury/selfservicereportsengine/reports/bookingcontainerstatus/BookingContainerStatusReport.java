@@ -95,7 +95,7 @@ public class BookingContainerStatusReport extends Report {
     private ResultSheet getSummarySheet() {
         return ResultSheet.builder()
                 .name("Container Events - Summary")
-                .rowsOffSet(2)
+                .rowsOffSet(1)
                 .results(Arrays.asList(summaryList.toArray()))
                 .build();
     }
@@ -103,7 +103,7 @@ public class BookingContainerStatusReport extends Report {
     private ResultSheet getDetailSheet() {
         return ResultSheet.builder()
                 .name("Container Events - Detail")
-                .rowsOffSet(2)
+                .rowsOffSet(1)
                 .results(Arrays.asList(detailList.toArray()))
                 .build();
     }
