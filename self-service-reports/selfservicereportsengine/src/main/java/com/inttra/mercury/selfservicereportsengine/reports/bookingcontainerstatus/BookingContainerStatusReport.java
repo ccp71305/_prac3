@@ -58,6 +58,7 @@ public class BookingContainerStatusReport extends Report {
     @Override
     protected void execute() {
         List<String> filteredIdList = bookingContainerStatusDao.getFilteredIdList(requestParameters, additionalParameters, getRequestId());
+        log.info(String.format("RequestId: %s - FilteredId count", this.getRequestId(), filteredIdList.size()));
         summaryList = bookingContainerStatusDao.getBookingContainerStatusSummaries(filteredIdList, this.revisionBatchSize, getRequestId());
         detailList = bookingContainerStatusDao.getBookingContainerStatusDetails(filteredIdList, this.revisionBatchSize, getRequestId());
     }
@@ -66,7 +67,7 @@ public class BookingContainerStatusReport extends Report {
     protected void postExecute() {
         try {
             outputTemplate = ResourceHelper.getResource(TEMPLATE_PATH);
-            log.info(String.format("Booking Container Summary count - %s; Booking Container Details count - %s", summaryList.size(), detailList.size()));
+            log.info(String.format("RequestId: %s - Booking Container Summary count - %s; Booking Container Details count - %s", this.getRequestId(), summaryList.size(), detailList.size()));
             ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailSheet()), outputTemplate);
             ReportFile reportFile = ReportFile.builder()
                     .dataStream(inputStream)
@@ -94,7 +95,7 @@ public class BookingContainerStatusReport extends Report {
     private ResultSheet getSummarySheet() {
         return ResultSheet.builder()
                 .name("Container Events - Summary")
-                .rowsOffSet(2)
+                .rowsOffSet(1)
                 .results(Arrays.asList(summaryList.toArray()))
                 .build();
     }
@@ -102,7 +103,7 @@ public class BookingContainerStatusReport extends Report {
     private ResultSheet getDetailSheet() {
         return ResultSheet.builder()
                 .name("Container Events - Detail")
-                .rowsOffSet(2)
+                .rowsOffSet(1)
                 .results(Arrays.asList(detailList.toArray()))
                 .build();
     }
