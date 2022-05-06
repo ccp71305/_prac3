@@ -21,7 +21,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
 
 @Data
 @NoArgsConstructor
@@ -36,7 +35,6 @@ public class BlacklistEmail implements Expires, DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @NotNull
-    @NotEmpty
     @NotBlank
     @Valid
     private String emailAddress;
