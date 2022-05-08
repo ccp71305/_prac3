@@ -1,7 +1,7 @@
 package com.inttra.mercury.connections.persistence.mapper;
 
-import com.inttra.mercury.connections.model.AuditTrail;
-import com.inttra.mercury.connections.model.AuditTrailValues;
+import com.inttra.mercury.connections.persistence.model.inttra.PartnerMapping;
+import com.inttra.mercury.connections.persistence.model.inttra.Service;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -33,31 +33,22 @@ public interface ConnectionInttraMapper {
                            @Param("accountQualification") String accountQualification);
 
 
-    @Select({"SELECT DISTINCT(SERVICE_CODE)" +
+    @Select({"SELECT DISTINCT SERVICE_ID as serviceId, SERVICE_CODE as serviceCode" +
             " FROM SERVICE S " +
             " JOIN BUSINESS_PARTNER_SERVICE BPS ON BPS.SERVICE_ID = S.SERVICE_ID " +
             " JOIN BUSINESS_PARTNER BP ON BP.BUSINESS_PARTNER_ID = BPS.BUSINESS_PARTNER_ID " +
             " WHERE BPS.ACTIVE = 1" +
             " AND BP.COMPANY_ID = #{companyId, jdbcType=NUMERIC} " +
             " AND BP.PARTNER_COMPANY_ID = #{carrierId, jdbcType=NUMERIC}"})
-    List<String> getConnectionServices(@Param("companyId") String companyId, @Param("carrierId") String carrierId);
+    List<Service> getConnectionServices(@Param("companyId") String companyId, @Param("carrierId") String carrierId);
 
-    @Select("{CALL INTTRA.PKG_AUDIT.PRC_INSERT_AUDIT_TRAIL(#{atrail.auditTrailId, mode=IN, jdbcType=NUMERIC}, #{atrail.entityId, mode=IN, jdbcType=NUMERIC}, " +
-            " #{atrail.entityTypeId, mode=IN, jdbcType=NUMERIC}, #{atrail.loginName, mode=IN, jdbcType=VARCHAR}, " +
-            " #{atrail.sessionContextTypeId, mode=IN, jdbcType=NUMERIC}, #{atrail.hostName, mode=IN, jdbcType=VARCHAR})}")
-    @Options(statementType = StatementType.CALLABLE)
-    void addAuditTrail(@Param("atrail") AuditTrail auditTrail);
+    @Select({" SELECT DISTINCT SERVICE_ID as serviceId, SERVICE_CODE as serviceCode" +
+            " FROM SERVICE WHERE SERVICE_ID IN (#{serviceIds, mode=IN, jdbcType=VARCHAR}) "})
+    List<Service> getConnectionServices(@Param("serviceIdStr") String serviceIds);
 
-    @Select("{CALL INTTRA.PKG_AUDIT.PRC_INSERT_AUDIT_TRAIL_VALUES(#{atrailValues.auditTrailId, mode=IN, jdbcType=NUMERIC}, #{atrailValues.action, mode=IN, jdbcType=VARCHAR}, " +
-            " #{atrailValues.fieldName, mode=IN, jdbcType=VARCHAR}, #{atrailValues.fieldValue, mode=IN, jdbcType=VARCHAR}, #{atrailValues.tableName, mode=IN, jdbcType=VARCHAR}, " +
-            " #{atrailValues.tableColumnName, mode=IN, jdbcType=VARCHAR})}")
-    @Options(statementType = StatementType.CALLABLE)
-    void addAuditTrailValues(@Param("atrailValues") AuditTrailValues auditTrailValues);
-
-    @Select("SELECT BUSINESS_PARTNER_ID FROM INTTRA.BUSINESS_PARTNER " +
-            " WHERE COMPANY_ID = #{companyId, mode=IN, jdbcType=NUMERIC} AND PARTNER_COMPANY_ID = #{partnerCompanyId, mode=IN, jdbcType=NUMERIC}")
-    BigDecimal getBusinessPartnerId(@Param("companyId") BigDecimal companyId, @Param("partnerCompanyId") BigDecimal partnerCompanyId);
-
-    @Select({"SELECT INTTRA.AUDIT_TRAIL_SEQ.NEXTVAL FROM DUAL"})
-    Long getAuditTrailNextSequenceNumber();
+    @Select(" {CALL PKG_REGISTRATION.PRC_BUSINESS_PARTNER_MAPPING(#{pm.companyId, mode=IN, jdbcType=VARCHAR}, #{pm.partnerCompanyId, mode=IN, jdbcType=VARCHAR}, " +
+            " #{pm.mappingStatus, mode=IN, jdbcType=NUMERIC}, #{pm.serviceIdStr, mode=IN, jdbcType=VARCHAR}, #{pm.userId, mode=IN, jdbcType=NUMERIC}, " +
+            " #{pm.hostName, mode=IN, jdbcType=VARCHAR}, #{pm.loginName, mode=IN, jdbcType=VARCHAR}, #{pm.rejectReason, mode=IN, jdbcType=VARCHAR}, " +
+            " #{pm.accountQualification, mode=IN, jdbcType=VARCHAR}, #{pm.statusReasonId, mode=IN, jdbcType=NUMERIC}, #{pm.errorMessageOut, mode=OUT, jdbcType=VARCHAR}) }")
+    void updatePartnerMapping(@Param("pm") PartnerMapping partnerMapping);
 }

@@ -4,14 +4,16 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.ESAlias;
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
-import com.inttra.mercury.connections.model.AuditTrail;
-import com.inttra.mercury.connections.model.AuditTrailValues;
+import com.inttra.mercury.alias.service.SharedAliasInttraService;
 import com.inttra.mercury.connections.model.BulkConnectionRequest;
 import com.inttra.mercury.connections.model.ConnectionRequest;
 import com.inttra.mercury.connections.model.CustomerConnection;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
+import com.inttra.mercury.connections.persistence.model.inttra.PartnerMapping;
+import com.inttra.mercury.connections.persistence.model.inttra.Service;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
-import com.inttra.mercury.alias.service.SharedAliasInttraService;
+import com.inttra.mercury.util.JsonSupport;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
 
 import java.math.BigDecimal;
@@ -20,32 +22,36 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class ConnectionInttraService {
 
     private final ConnectionInttraRepository connectionInttraRepository;
     private final SharedAliasInttraService sharedAliasInttraService;
     private final ParticipantAliasInttraService participantAliasInttraService;
-    private static final int BUSINESS_PARTNER_ENTITY_TYPE = 49;
-    private static final int SESSION_CONTEXT_TYPE_REG_2_CARRIER = 7;
-    private static final String AUDIT_TRAIL_ACTION_UPDATE = "UPDATE";
-    private static final String TABLE_ES_ALIAS = "ES_ALIAS";
-    private static final String COL_ALIAS = "ALIAS";
-    private static final String FIELD_ALIAS = "Company Alias";
-    private static final String TABLE_SHARED_ALIAS = "SHARED_ALIAS";
-    private static final String FIELD_SHARED_ALIAS = "Shared Alias";
-    private static final String	DEFAULT = "Default";
-    private static final String	NON_DEFAULT = "NonDefault";
-    private static final String USER_ACTION_APPROVED = "approved";
+    private final AuditTrailService auditTrailService;
+
+
+    public static final String	DEFAULT = "Default";
+    public static final String	NON_DEFAULT = "NonDefault";
+    public static final String USER_ACTION_APPROVED = "approved";
+    public static final String USER_ACTION_PENDING_ADD_INFO = "pendingAddInfo";
+    public static final String USER_ACTION_DECLINED = "declined";
+
+    private static final int MAPPING_STATUS_REQ_ACCESS_DEMAPPED = 2;
+    private static final int MAPPING_STATUS_REQ_ACCESS_MAPPED = 1;
+    private static final int MAPPING_STATUS_REQ_ACCESS_PENDING_INTERNAL_VERIFICATION = 5;
 
 
     @Inject
     public ConnectionInttraService(
             ConnectionInttraRepository connectionInttraRepository,
             SharedAliasInttraService sharedAliasInttraService,
-            ParticipantAliasInttraService participantAliasInttraService) {
+            ParticipantAliasInttraService participantAliasInttraService,
+            AuditTrailService auditTrailService) {
         this.connectionInttraRepository = connectionInttraRepository;
         this.sharedAliasInttraService = sharedAliasInttraService;
         this.participantAliasInttraService = participantAliasInttraService;
+        this.auditTrailService = auditTrailService;
     }
 
 
@@ -80,8 +86,9 @@ public class ConnectionInttraService {
         }
     }
 
-    public void approveCustomerConnectionRequest(ConnectionRequest connectionRequest) {
+    public void manageCustomerConnectionRequest(ConnectionRequest connectionRequest) {
 
+        prepConnectionRequest(connectionRequest);
         // CompanyAlias
         CustomerConnection connection = CustomerConnection.builder()
                 .carrierInttraCompanyId(connectionRequest.getCarrierId())
@@ -92,7 +99,27 @@ public class ConnectionInttraService {
 
         updateSharedAlias(connectionRequest);
 
+        managePartnerMapping(connectionRequest);
 
+    }
+
+    private void managePartnerMapping(ConnectionRequest connectionRequest) {
+        if(!USER_ACTION_APPROVED.equalsIgnoreCase(connectionRequest.getCurrentMappingStatus())) {
+            switch (connectionRequest.getApprovalAction()) {
+                case USER_ACTION_DECLINED:
+                    rejectedPartnerMapping(connectionRequest);
+                    break;
+
+                case USER_ACTION_APPROVED:
+                case USER_ACTION_PENDING_ADD_INFO:
+                    approvedPartnerMapping(connectionRequest);
+                    break;
+
+                default:
+                    throw new IllegalArgumentException("Invalid user action");
+
+            }
+        }
     }
 
     private void updateSharedAlias(ConnectionRequest connectionRequest) {
@@ -111,8 +138,82 @@ public class ConnectionInttraService {
     }
 
 
-    private void removePartnerMapping(ConnectionRequest connectionRequest) {
+    private void rejectedPartnerMapping(ConnectionRequest connectionRequest) {
+        BigDecimal userId = NumberUtils.isNumber(connectionRequest.getUserId()) ? new BigDecimal(connectionRequest.getUserId()) : BigDecimal.ZERO;
+        PartnerMapping partnerMappingUpd = PartnerMapping.builder()
+                .companyId(connectionRequest.getCarrierId())
+                .partnerCompanyId(connectionRequest.getPartnerCompanyId())
+                .mappingStatus(MAPPING_STATUS_REQ_ACCESS_DEMAPPED)
+                .serviceIdStr(prepBusinessServiceIdStr(connectionRequest))
+                .userId(userId)
+                .hostName(getHostAddress())
+                .loginName(connectionRequest.getUserName())
+                .rejectReason(connectionRequest.getRejectReason())
+                .accountQualification(null)
+                .statusReasonId(NumberUtils.isNumber(connectionRequest.getReasonStatusDeclinedVal()) ? Integer.valueOf(connectionRequest.getReasonStatusDeclinedVal()) : 0)
+                .businessPartnerId(connectionRequest.getBusinessPartnerId())
+                .build();
+        log.info(String.format("Remove Partner Mapping request: " + JsonSupport.toJson(partnerMappingUpd)));
+        connectionInttraRepository.updatePartnerMapping(partnerMappingUpd);
 
+        if(!Strings.isNullOrEmpty(connectionRequest.getRejectReason())) {
+            auditTrailService.processAuditTrailForBusinessPartner(connectionRequest.getCarrierId(), connectionRequest.getPartnerCompanyId(), connectionRequest.getUserName(), connectionRequest.getRejectReason());
+        }
+
+        if(!Strings.isNullOrEmpty(connectionRequest.getReasonStatusDeclinedValStr())) {
+            auditTrailService.processAuditTrailForBusinessPartnerDetail(connectionRequest.getCarrierId(), connectionRequest.getPartnerCompanyId(), connectionRequest.getUserName(), connectionRequest.getReasonStatusDeclinedValStr());
+        }
+
+        updateBusinessPartnerAudit(connectionRequest);
+    }
+
+    private void approvedPartnerMapping(ConnectionRequest connectionRequest) {
+        BigDecimal userId = NumberUtils.isNumber(connectionRequest.getUserId()) ? new BigDecimal(connectionRequest.getUserId()) : BigDecimal.ZERO;
+        int mappingStatus = connectionRequest.getApprovalAction().equalsIgnoreCase(USER_ACTION_PENDING_ADD_INFO) ?
+                MAPPING_STATUS_REQ_ACCESS_PENDING_INTERNAL_VERIFICATION : MAPPING_STATUS_REQ_ACCESS_MAPPED;
+        PartnerMapping partnerMappingUpd = PartnerMapping.builder()
+                .companyId(connectionRequest.getCarrierId())
+                .partnerCompanyId(connectionRequest.getPartnerCompanyId())
+                .mappingStatus(mappingStatus)
+                .serviceIdStr(prepBusinessServiceIdStr(connectionRequest))
+                .userId(userId)
+                .hostName(getHostAddress())
+                .loginName(connectionRequest.getUserName())
+                .rejectReason(connectionRequest.getRejectReason())
+                .accountQualification(null)
+                .statusReasonId(NumberUtils.isNumber(connectionRequest.getReasonStatusInfoVal()) ? Integer.valueOf(connectionRequest.getReasonStatusInfoVal()) : 0)
+                .businessPartnerId(connectionRequest.getBusinessPartnerId())
+                .build();
+        log.info(String.format("Approved Partner Mapping request: " + JsonSupport.toJson(partnerMappingUpd)));
+        connectionInttraRepository.updatePartnerMapping(partnerMappingUpd);
+
+        if(!Strings.isNullOrEmpty(connectionRequest.getRejectReason())) {
+            auditTrailService.processAuditTrailForBusinessPartner(connectionRequest.getCarrierId(), connectionRequest.getPartnerCompanyId(), connectionRequest.getUserName(), connectionRequest.getRejectReason());
+        }
+
+        if(!Strings.isNullOrEmpty(connectionRequest.getReasonStatusInfoValStr())) {
+            auditTrailService.processAuditTrailForBusinessPartnerDetail(connectionRequest.getCarrierId(), connectionRequest.getPartnerCompanyId(), connectionRequest.getUserName(), connectionRequest.getReasonStatusInfoValStr());
+        }
+
+        updateBusinessPartnerAudit(connectionRequest);
+    }
+
+
+
+    private void updateBusinessPartnerAudit(ConnectionRequest connectionRequest) {
+        BigDecimal userId = NumberUtils.isNumber(connectionRequest.getUserId()) ? new BigDecimal(connectionRequest.getUserId()) : BigDecimal.ZERO;
+        auditTrailService.updateBusinessPartnerAudit(connectionRequest.getCarrierId(), connectionRequest.getPartnerCompanyId(), userId);
+    }
+
+    private String prepBusinessServiceIdStr(ConnectionRequest connectionRequest) {
+        if(!Strings.isNullOrEmpty(connectionRequest.getBusServiceCheckBox())) {
+            return Arrays.stream(connectionRequest.getBusServiceCheckBox().split(","))
+                    .filter(Objects::nonNull)
+                    .filter(str -> !Strings.isNullOrEmpty(str))
+                    .map(serviceId -> serviceId.trim())
+                    .collect(Collectors.joining(","));
+        }
+        return "";
     }
 
 
@@ -149,7 +250,7 @@ public class ConnectionInttraService {
         }
         else if(!Strings.isNullOrEmpty(connectionRequest.getDefaultSharedAlias())
                 && Strings.isNullOrEmpty(connectionRequest.getNewSharedAlias())
-                && companyHasSharedAlias(connectionRequest.getCarrierId(), connectionRequest.getDefaultSharedAlias())) {
+                && !companyHasSharedAlias(connectionRequest.getCarrierId(), connectionRequest.getDefaultSharedAlias())) {
             // Default shared alias is present, New Shared Alias is empty and Carrier does not have any shared mapping for default alias
             deactivateSharedAlias(connectionRequest.getCarrierId(), connectionRequest.getPartnerCompanyId(), userId, connectionRequest.getUserName(), true);
         }
@@ -185,7 +286,7 @@ public class ConnectionInttraService {
                 companyId,
                 aliasForCompanyId, userId);
         if(addAuditTrail) {
-            processAuditTrailForSharedAlias(companyId, aliasForCompanyId, loggedInUserName, sharedAlias);
+            auditTrailService.processAuditTrailForSharedAlias(companyId, aliasForCompanyId, loggedInUserName, sharedAlias);
         }
     }
     private void saveSharedAlias(String sharedAlias, boolean isDefaultSharedAlias, CustomerConnection connection,
@@ -197,7 +298,7 @@ public class ConnectionInttraService {
     private void deactivateSharedAlias(String companyId, String aliasForCompanyId, BigDecimal loggedInUserId, String loggedInUserName, boolean addAuditTrail) {
         sharedAliasInttraService.deactivateSharedAlias(companyId, aliasForCompanyId, loggedInUserId);
         if(addAuditTrail) {
-            processAuditTrailForSharedAlias(companyId, aliasForCompanyId, loggedInUserName, "");
+            auditTrailService.processAuditTrailForSharedAlias(companyId, aliasForCompanyId, loggedInUserName, "");
         }
     }
 
@@ -226,75 +327,41 @@ public class ConnectionInttraService {
                 participantAliasInttraService.addESAlias(newESAlias);
 
                 if(addAuditTrail) {
-                    processAuditTrailForCompanyAlias(connection, loggedInUserName, tempAliasValue);
+                    auditTrailService.processAuditTrailForCompanyAlias(connection.getCarrierInttraCompanyId(), connection.getCustomerInttraCompanyId(), loggedInUserName, tempAliasValue);
                 }
             }
         }else {
             for (ESAlias existingESAlias : existingESAliasListForCompanyPair) {
                 participantAliasInttraService.deactivateESAlias(existingESAlias);
-                processAuditTrailForCompanyAlias(connection, loggedInUserName, "");
+                auditTrailService.processAuditTrailForCompanyAlias(connection.getCarrierInttraCompanyId(), connection.getCustomerInttraCompanyId(), loggedInUserName, "");
             }
         }
     }
 
-    private void processAuditTrailForCompanyAlias(CustomerConnection conn, String loggedInUserName, String fieldValue) {
-        processAuditTrail(conn.getCarrierInttraCompanyId(), conn.getCustomerInttraCompanyId(), loggedInUserName,
-                TABLE_ES_ALIAS, COL_ALIAS, FIELD_ALIAS, fieldValue);
-        processAuditTrail(conn.getCustomerInttraCompanyId(), conn.getCarrierInttraCompanyId(), loggedInUserName,
-                TABLE_ES_ALIAS, COL_ALIAS, FIELD_ALIAS, fieldValue);
-    }
-
-    private void processAuditTrailForSharedAlias(String companyId, String partnerCompanyId, String loggedInUserName, String fieldValue) {
-        processAuditTrail(companyId, partnerCompanyId, loggedInUserName,
-                TABLE_SHARED_ALIAS, COL_ALIAS, FIELD_SHARED_ALIAS, fieldValue);
-        processAuditTrail(partnerCompanyId, companyId, loggedInUserName,
-                TABLE_SHARED_ALIAS, COL_ALIAS, FIELD_SHARED_ALIAS, fieldValue);
-    }
-
-    private void processAuditTrail(String companyIdStr, String partnerCompanyIdStr, String loggedInUserName, String tableName, String colName, String fieldName, String fieldValue) {
-        BigDecimal companyId = new BigDecimal(companyIdStr);
-        BigDecimal partnerCompanyId = new BigDecimal(partnerCompanyIdStr);
-        BigDecimal businessPartnerId = connectionInttraRepository.getBusinessPartnerId(companyId, partnerCompanyId);
-        if(businessPartnerId != null && businessPartnerId.compareTo(BigDecimal.ZERO) > 0) {
-
-            BigDecimal auditTrailId = connectionInttraRepository.getAuditTrailNextSequenceNumber();
-            // Add audit trail
-            AuditTrail auditTrail = AuditTrail.builder()
-                    .auditTrailId(auditTrailId)
-                    .entityId(businessPartnerId)
-                    .entityTypeId(BigDecimal.valueOf(BUSINESS_PARTNER_ENTITY_TYPE))
-                    .loginName(loggedInUserName)
-                    .sessionContextTypeId(BigDecimal.valueOf(SESSION_CONTEXT_TYPE_REG_2_CARRIER))
-                    .hostName(getHostAddress())
-                    .build();
-            connectionInttraRepository.addAuditTrail(auditTrail);
-
-            // Add audit trail values
-            AuditTrailValues auditTrailValues = AuditTrailValues.builder()
-                    .auditTrailId(auditTrailId)
-                    .action(AUDIT_TRAIL_ACTION_UPDATE)
-                    .tableName(tableName)
-                    .tableColumnName(colName)
-                    .fieldName(fieldName)
-                    .fieldValue(fieldValue)
-                    .build();
-            connectionInttraRepository.addAuditTrailValues(auditTrailValues);
-
-        }
-    }
-
     public List<ModuleType> getModuleTypesForLegacyModules(CustomerConnection customerConnection) {
-        List<String> moduleTypeStrList = connectionInttraRepository.getConnectionServices(customerConnection.getCustomerInttraCompanyId(),
+        List<Service> serviceList = connectionInttraRepository.getConnectionServices(customerConnection.getCustomerInttraCompanyId(),
                 customerConnection.getCarrierInttraCompanyId());
-        if(moduleTypeStrList != null && !moduleTypeStrList.isEmpty()) {
-            return moduleTypeStrList.stream().filter(str -> !Strings.isNullOrEmpty(str)).
-                    map(str -> ModuleType.fromLegacyCode(str)).
+        return getModulesFromServices(serviceList);
+    }
+
+    public List<ModuleType> getModuleTypesForLegacyServices(ConnectionRequest connectionRequest) {
+        String serviceIdStr = prepBusinessServiceIdStr(connectionRequest);
+        if(Strings.isNullOrEmpty(serviceIdStr)) {
+            throw new IllegalArgumentException("ServiceIdStr cannot be empty");
+        }
+        List<Service> serviceList = connectionInttraRepository.getConnectionServices(serviceIdStr);
+        return getModulesFromServices(serviceList);
+    }
+
+    private List<ModuleType> getModulesFromServices(List<Service> serviceList) {
+        if(serviceList != null && !serviceList.isEmpty()) {
+            return serviceList.stream().filter(service -> !Strings.isNullOrEmpty(service.getServiceCode())).
+                    map(service -> ModuleType.fromLegacyCode(service.getServiceCode())).
                     filter(moduleType -> !ModuleType.Network.equals(moduleType)).
                     collect(Collectors.toList());
         }
         else{
-            throw new IllegalArgumentException(String.format("No module found for carrier company connections: CompanyId: %s, CarrierId: %s",
-                    customerConnection.getCustomerInttraCompanyId(), customerConnection.getCarrierInttraCompanyId()));
+            throw new IllegalArgumentException("Atleast one module is required");
         }
     }
 
@@ -309,5 +376,36 @@ public class ConnectionInttraService {
 
     public boolean companyHasSharedAlias(String companyId, String sharedAlias) {
         return sharedAliasInttraService.companyHasSharedAlias(companyId, sharedAlias);
+    }
+
+    public void prepConnectionRequest(ConnectionRequest connectionRequest) {
+        if(connectionRequest != null) {
+            connectionRequest.setCarrierId(prepField(connectionRequest.getCarrierId()));
+            connectionRequest.setUserId(prepField(connectionRequest.getUserId()));
+            connectionRequest.setUserName(prepField(connectionRequest.getUserName()));
+            connectionRequest.setPartnerCompanyId(prepField(connectionRequest.getPartnerCompanyId()));
+            connectionRequest.setExistingSharedAlias(prepField(connectionRequest.getExistingSharedAlias()));
+            connectionRequest.setNewSharedAlias(prepField(connectionRequest.getNewSharedAlias()));
+            connectionRequest.setNewCompanyAlias(prepField(connectionRequest.getNewCompanyAlias()));
+            connectionRequest.setCurrentCompanyAlias(prepField(connectionRequest.getCurrentCompanyAlias()));
+
+            connectionRequest.setDefaultSharedAlias(prepField(connectionRequest.getDefaultSharedAlias()));
+            connectionRequest.setNonDefaultSharedAlias(prepField(connectionRequest.getNonDefaultSharedAlias()));
+            connectionRequest.setCurrentMappingStatus(prepField(connectionRequest.getCurrentMappingStatus()));
+            connectionRequest.setSharedAliasOperation(prepField(connectionRequest.getSharedAliasOperation()));
+            connectionRequest.setApprovalAction(prepField(connectionRequest.getApprovalAction()));
+            connectionRequest.setBusinessPartnerId(prepField(connectionRequest.getBusinessPartnerId()));
+            connectionRequest.setRejectReason(prepField(connectionRequest.getRejectReason()));
+
+            connectionRequest.setReasonStatusInfoVal(prepField(connectionRequest.getReasonStatusInfoVal()));
+            connectionRequest.setReasonStatusInfoValStr(prepField(connectionRequest.getReasonStatusInfoValStr()));
+            connectionRequest.setBusServiceCheckBox(prepField(connectionRequest.getBusServiceCheckBox()));
+            connectionRequest.setReasonStatusDeclinedVal(prepField(connectionRequest.getReasonStatusDeclinedVal()));
+            connectionRequest.setReasonStatusDeclinedValStr(prepField(connectionRequest.getReasonStatusDeclinedValStr()));
+        }
+    }
+
+    private String prepField(String strValue) {
+        return Strings.nullToEmpty(strValue).trim();
     }
 }

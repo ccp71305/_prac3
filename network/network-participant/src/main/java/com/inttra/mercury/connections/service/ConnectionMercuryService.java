@@ -21,4 +21,10 @@ public class ConnectionMercuryService {
             connectionInvitationService.connect(participantConnection);
         });
     }
+
+    public void deleteCustomerConnection(List<ParticipantConnection> participantConnections) {
+        participantConnections.forEach(participantConnection -> {
+            connectionInvitationService.delete(participantConnection);
+        });
+    }
 }

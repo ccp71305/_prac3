@@ -1,8 +1,10 @@
 package com.inttra.mercury.connections.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.BulkConnectionRequest;
+import com.inttra.mercury.connections.model.ConnectionRequest;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.CustomerConnection;
 import com.inttra.mercury.connections.model.ParticipantConnection;
@@ -16,6 +18,11 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.inttra.mercury.connections.service.ConnectionInttraService.DEFAULT;
+import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_APPROVED;
+import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_DECLINED;
+import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_PENDING_ADD_INFO;
 
 public class ConnectionService {
 
@@ -47,6 +54,34 @@ public class ConnectionService {
         connectionInttraService.approveBulkCustomerConnections(bulkConnectionRequest);
     }
 
+    @Transactional
+    public void manageCustomerConnection(InttraPrincipal loggedInUser, ConnectionRequest connectionRequest) {
+        connectionInttraService.prepConnectionRequest(connectionRequest);
+        List<ParticipantConnection> participantConnections = getParticipantConnections(connectionRequest);
+        validateManageConnectionRequest(loggedInUser, participantConnections, connectionRequest);
+        manageMercuryConnections(connectionRequest, participantConnections);
+        connectionInttraService.manageCustomerConnectionRequest(connectionRequest);
+
+    }
+
+    private void manageMercuryConnections(ConnectionRequest connectionRequest, List<ParticipantConnection> participantConnections) {
+        if(!USER_ACTION_APPROVED.equalsIgnoreCase(connectionRequest.getCurrentMappingStatus())) {
+            switch (connectionRequest.getApprovalAction()) {
+                case USER_ACTION_DECLINED:
+                    connectionMercuryService.deleteCustomerConnection(participantConnections);
+                    break;
+
+                case USER_ACTION_APPROVED:
+                case USER_ACTION_PENDING_ADD_INFO:
+                    connectionMercuryService.approveCustomerConnection(participantConnections);
+                    break;
+
+                default:
+                    throw new IllegalArgumentException("Invalid user action");
+
+            }
+        }
+    }
 
 
     private void validateConnectionApprovalRequest(InttraPrincipal loggedInUser,
@@ -55,6 +90,43 @@ public class ConnectionService {
         validateUserForConnectionApproval(loggedInUser, participantConnections);
         validateConnectionApprovalRequest(BulkConnectionRequest);
     }
+
+    private void validateManageConnectionRequest(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections, ConnectionRequest connectionRequest) {
+        validateUserForConnectionApproval(loggedInUser, participantConnections);
+        validateConnectionRequest(connectionRequest);
+    }
+
+    private void validateConnectionRequest(ConnectionRequest connReq) {
+        if(!Strings.isNullOrEmpty(connReq.getExistingSharedAlias()) && connReq.getDefaultSharedAlias().equalsIgnoreCase(connReq.getExistingSharedAlias())) {
+            throw new IllegalArgumentException(String.format("The shared alias %s is already assigned to this account", connReq.getExistingSharedAlias()));
+
+        } else if(Strings.isNullOrEmpty(connReq.getNewSharedAlias()) && connReq.getNonDefaultSharedAlias().equalsIgnoreCase(connReq.getNewSharedAlias())) {
+            throw new IllegalArgumentException(String.format("The shared alias %s is already assigned to this account", connReq.getNewSharedAlias()));
+
+        }else if(DEFAULT.equalsIgnoreCase(connReq.getSharedAliasOperation()) &&
+                !Strings.isNullOrEmpty(connReq.getDefaultSharedAlias())
+                && Strings.isNullOrEmpty(connReq.getNewSharedAlias())
+                && !connectionInttraService.companyHasSharedAlias(connReq.getCarrierId(), connReq.getDefaultSharedAlias())) {
+            // For default option,
+            //      Default Shared Alias is present
+            //      New Shared Alias is empty (requesting to delete)
+            //      carrier has default shared alias mapping with other customers
+            throw new IllegalArgumentException(String.format("This default Shared Alias %s cannot be deleted as it has already been assigned to other companies. " +
+                    "Please contact Customer Experience Team for any updates.", connReq.getDefaultSharedAlias()));
+        }else if(DEFAULT.equalsIgnoreCase(connReq.getSharedAliasOperation()) &&
+                !Strings.isNullOrEmpty(connReq.getDefaultSharedAlias())
+                && !Strings.isNullOrEmpty(connReq.getNewSharedAlias())
+                && !connReq.getDefaultSharedAlias().equalsIgnoreCase(connReq.getNewSharedAlias())
+                && !connectionInttraService.companyHasSharedAlias(connReq.getCarrierId(), connReq.getDefaultSharedAlias())) {
+            // For default option,
+            //      Default Shared Alias is present
+            //      New Shared Alias is preset (requesting to change)
+            //      carrier has default shared alias mapping with other customers
+            throw new IllegalArgumentException(String.format("This default Shared Alias %s cannot be changed as it has already been assigned to other companies. " +
+                    "Please contact Customer Experience Team for any updates.", connReq.getDefaultSharedAlias()));
+        }
+    }
+
 
 
     private void validateUserForConnectionApproval(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
@@ -121,6 +193,25 @@ public class ConnectionService {
         });
 
         return participantConnections;
+    }
+
+    private List<ParticipantConnection> getParticipantConnections(ConnectionRequest connectionRequest) {
+        List<ParticipantConnection> participantConnections = new ArrayList<>();
+        List<ModuleType> moduleTypes = connectionInttraService.getModuleTypesForLegacyServices(connectionRequest);
+
+        moduleTypes.forEach(moduleType -> {
+            ParticipantConnection participantConnection = ParticipantConnection.builder()
+                    .sourceINTTRACompanyId(Integer.valueOf(connectionRequest.getPartnerCompanyId()))
+                    .targetINTTRACompanyId(Integer.valueOf(connectionRequest.getCarrierId()))
+                    .alias(connectionRequest.getNewCompanyAlias())
+                    .module(moduleType)
+                    .type(ConnectionType.CARRIER)
+                    .active(true)
+                    .build();
+            participantConnections.add(participantConnection);
+        });
+        return participantConnections;
+
     }
 
 }

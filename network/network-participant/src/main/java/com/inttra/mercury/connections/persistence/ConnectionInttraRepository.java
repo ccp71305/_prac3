@@ -1,9 +1,9 @@
 package com.inttra.mercury.connections.persistence;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.connections.model.AuditTrail;
-import com.inttra.mercury.connections.model.AuditTrailValues;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
+import com.inttra.mercury.connections.persistence.model.inttra.PartnerMapping;
+import com.inttra.mercury.connections.persistence.model.inttra.Service;
 
 import javax.inject.Inject;
 import java.math.BigDecimal;
@@ -24,23 +24,15 @@ public class ConnectionInttraRepository {
         mapper.approveConnection(carrierId, customerId, userId, ipAddress, loginUserName, serviceId, null);
     }
 
-    public List<String> getConnectionServices(String companyId, String carrierId) {
+    public List<Service> getConnectionServices(String companyId, String carrierId) {
         return mapper.getConnectionServices(companyId, carrierId);
     }
 
-    public void addAuditTrail(AuditTrail auditTrail) {
-        mapper.addAuditTrail(auditTrail);
+    public List<Service> getConnectionServices(String commaSeperatedServiceIdStr) {
+        return mapper.getConnectionServices(commaSeperatedServiceIdStr);
     }
 
-    public void addAuditTrailValues(AuditTrailValues auditTrailValues) {
-        mapper.addAuditTrailValues(auditTrailValues);
-    }
-
-    public BigDecimal getBusinessPartnerId(BigDecimal companyId, BigDecimal partnerCompanyId) {
-        return mapper.getBusinessPartnerId(companyId, partnerCompanyId);
-    }
-
-    public BigDecimal getAuditTrailNextSequenceNumber() {
-        return BigDecimal.valueOf(mapper.getAuditTrailNextSequenceNumber());
+    public void updatePartnerMapping(PartnerMapping partnerMapping) {
+        mapper.updatePartnerMapping(partnerMapping);
     }
 }

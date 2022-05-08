@@ -5,6 +5,7 @@ import com.inttra.mercury.connections.model.CustomerConnection;
 import com.inttra.mercury.connections.model.BulkConnectionRequest;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
 import com.inttra.mercury.alias.service.SharedAliasInttraService;
+import com.inttra.mercury.connections.persistence.model.inttra.Service;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -82,9 +83,9 @@ public class ConnectionInttraServiceTest {
     @Test
     public void shouldReturnModuleTypeList() {
 
-        List<String> moduleTypeList = new ArrayList<>();
-        moduleTypeList.add("BOOKING");
-        moduleTypeList.add("SI");
+        List<Service> moduleTypeList = new ArrayList<>();
+        moduleTypeList.add(Service.builder().serviceCode("BOOKING").serviceId(20).build());
+        moduleTypeList.add(Service.builder().serviceCode("SI").serviceId(2).build());
         given(connectionInttraRepository.getConnectionServices(any(), any()))
                 .willReturn(moduleTypeList);
 

@@ -6,6 +6,7 @@ import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.BulkConnectionRequest;
+import com.inttra.mercury.connections.model.ConnectionRequest;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
@@ -137,9 +138,17 @@ public class ConnectionsResource {
     @POST
     @Path("/bulkapprove")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void approveConnection(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest BulkConnectionRequest) {
+    public void approveConnection(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
         final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
-        connectionService.approveCustomerConnection(principal, BulkConnectionRequest);
+        connectionService.approveCustomerConnection(principal, bulkConnectionRequest);
+    }
+
+    @POST
+    @Path("/manage")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void manageConnetion(@Context SecurityContext context, @NotNull @Valid ConnectionRequest connectionRequest) {
+        final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
+        connectionService.manageCustomerConnection(principal, connectionRequest);
     }
 }
 
