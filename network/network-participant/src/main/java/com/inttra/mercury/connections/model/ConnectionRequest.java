@@ -13,7 +13,7 @@ public class ConnectionRequest {
 
     private String carrierId;
     private String userId;
-    private String userName;
+    private String userLoginName;
     private String partnerCompanyId;
     private String existingSharedAlias;
     private String newSharedAlias;

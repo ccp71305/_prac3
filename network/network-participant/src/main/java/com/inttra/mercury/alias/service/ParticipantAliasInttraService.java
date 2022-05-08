@@ -265,7 +265,7 @@ public class ParticipantAliasInttraService {
 
     public void updateEDIFlagForAllESAlias(ESAlias esAlias) {
         ESAlias copyESAlias = JsonSupport.deepCopy(esAlias);
-        copyESAlias.setNameFlag("Y");
+        copyESAlias.setNameFlag("Y"); // Override the values to reset all other Aliases
         copyESAlias.setPreferredFlag("N");
         copyESAlias.setCompanyId(esAlias.getCompanyId());
         copyESAlias.setAliasFor(esAlias.getAliasFor());

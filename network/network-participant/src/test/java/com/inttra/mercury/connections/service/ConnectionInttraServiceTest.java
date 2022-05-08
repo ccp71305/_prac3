@@ -1,10 +1,12 @@
 package com.inttra.mercury.connections.service;
 
+import com.inttra.mercury.alias.model.ESAlias;
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
 import com.inttra.mercury.connections.model.CustomerConnection;
 import com.inttra.mercury.connections.model.BulkConnectionRequest;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
 import com.inttra.mercury.alias.service.SharedAliasInttraService;
+import com.inttra.mercury.connections.persistence.model.inttra.PartnerMapping;
 import com.inttra.mercury.connections.persistence.model.inttra.Service;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,6 +21,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -58,14 +61,17 @@ public class ConnectionInttraServiceTest {
 
     @Test
     public void shouldApproveConnection() {
-        connectionInttraService.approveBulkCustomerConnections(connectionApproval);
+        connectionInttraService.bulkApproveConnections(connectionApproval);
 
         verify(sharedAliasInttraService, times(1))
                 .saveSharedAlias(connectionApproval.getExistingAlias(), false,
                                  CARRIER_ID, CUSTOMER_ID, new BigDecimal(LOGGED_IN_USERID));
 
-        verify(participantAliasInttraService, times(1)).createAlias(any(),any(),any(),any());
-        verify(connectionInttraRepository, times(1)).approveConnectionProcedureCall(any(),any(),any(),any(),any(), any());
+        verify(participantAliasInttraService, times(1)).getESAliases(eq(CARRIER_ID), eq(CUSTOMER_ID));
+        verify(participantAliasInttraService, times(1)).updateEDIFlagForAllESAlias(any(ESAlias.class));
+        verify(participantAliasInttraService, times(1)).addESAlias(any(ESAlias.class));
+        verify(participantAliasInttraService, times(1)).getESAliasPrefix();
+        verify(connectionInttraRepository, times(1)).updatePartnerMapping(any(PartnerMapping.class));
 
         verifyNoMoreInteractions(sharedAliasInttraService, participantAliasInttraService, connectionInttraRepository);
     }
@@ -77,7 +83,7 @@ public class ConnectionInttraServiceTest {
 
         assertThatThrownBy(() -> connectionInttraService.getModuleTypesForLegacyModules(customerConnection))
                 .isExactlyInstanceOf(IllegalArgumentException.class)
-                .hasMessageStartingWith("No module found for carrier company connections");
+                .hasMessageStartingWith("Atleast one module is required");
     }
 
     @Test

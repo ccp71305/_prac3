@@ -138,9 +138,17 @@ public class ConnectionsResource {
     @POST
     @Path("/bulkapprove")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void approveConnection(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
+    public void bulkApproveConnections(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
         final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
-        connectionService.approveCustomerConnection(principal, bulkConnectionRequest);
+        connectionService.bulkApproveConnections(principal, bulkConnectionRequest);
+    }
+
+    @POST
+    @Path("/bulkdecline")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void bulkDeclineConnections(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
+        final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
+        connectionService.bulkDeclineConnections(principal, bulkConnectionRequest);
     }
 
     @POST

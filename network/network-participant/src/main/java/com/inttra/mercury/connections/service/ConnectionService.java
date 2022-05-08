@@ -47,11 +47,18 @@ public class ConnectionService {
 
 
     @Transactional
-    public void approveCustomerConnection(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
+    public void bulkApproveConnections(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
         List<ParticipantConnection> participantConnections = getParticipantConnections(bulkConnectionRequest);
         validateConnectionApprovalRequest(loggedInUser, participantConnections, bulkConnectionRequest);
         connectionMercuryService.approveCustomerConnection(participantConnections);
-        connectionInttraService.approveBulkCustomerConnections(bulkConnectionRequest);
+        connectionInttraService.bulkApproveConnections(bulkConnectionRequest);
+    }
+
+    @Transactional
+    public void bulkDeclineConnections(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
+        List<ParticipantConnection> participantConnections = getParticipantConnections(bulkConnectionRequest);
+        connectionMercuryService.deleteCustomerConnection(participantConnections);
+        connectionInttraService.bulkDeclineConnections(bulkConnectionRequest);
     }
 
     @Transactional
@@ -86,9 +93,9 @@ public class ConnectionService {
 
     private void validateConnectionApprovalRequest(InttraPrincipal loggedInUser,
                                                    List<ParticipantConnection> participantConnections,
-                                                   BulkConnectionRequest BulkConnectionRequest) {
+                                                   BulkConnectionRequest bulkConnectionRequest) {
         validateUserForConnectionApproval(loggedInUser, participantConnections);
-        validateConnectionApprovalRequest(BulkConnectionRequest);
+        validateConnectionApprovalRequest(bulkConnectionRequest);
     }
 
     private void validateManageConnectionRequest(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections, ConnectionRequest connectionRequest) {
@@ -97,16 +104,16 @@ public class ConnectionService {
     }
 
     private void validateConnectionRequest(ConnectionRequest connReq) {
-        if(!Strings.isNullOrEmpty(connReq.getExistingSharedAlias()) && connReq.getDefaultSharedAlias().equalsIgnoreCase(connReq.getExistingSharedAlias())) {
+        if(!Strings.isNullOrEmpty(connReq.getExistingSharedAlias())  && connReq.getDefaultSharedAlias().equalsIgnoreCase(connReq.getExistingSharedAlias())) {
             throw new IllegalArgumentException(String.format("The shared alias %s is already assigned to this account", connReq.getExistingSharedAlias()));
 
-        } else if(Strings.isNullOrEmpty(connReq.getNewSharedAlias()) && connReq.getNonDefaultSharedAlias().equalsIgnoreCase(connReq.getNewSharedAlias())) {
+        } else if(!Strings.isNullOrEmpty(connReq.getNewSharedAlias()) && connReq.getNonDefaultSharedAlias().equalsIgnoreCase(connReq.getNewSharedAlias())) {
             throw new IllegalArgumentException(String.format("The shared alias %s is already assigned to this account", connReq.getNewSharedAlias()));
 
         }else if(DEFAULT.equalsIgnoreCase(connReq.getSharedAliasOperation()) &&
                 !Strings.isNullOrEmpty(connReq.getDefaultSharedAlias())
                 && Strings.isNullOrEmpty(connReq.getNewSharedAlias())
-                && !connectionInttraService.companyHasSharedAlias(connReq.getCarrierId(), connReq.getDefaultSharedAlias())) {
+                && connectionInttraService.companyHasSharedAlias(connReq.getCarrierId(), connReq.getDefaultSharedAlias())) {
             // For default option,
             //      Default Shared Alias is present
             //      New Shared Alias is empty (requesting to delete)
@@ -117,7 +124,7 @@ public class ConnectionService {
                 !Strings.isNullOrEmpty(connReq.getDefaultSharedAlias())
                 && !Strings.isNullOrEmpty(connReq.getNewSharedAlias())
                 && !connReq.getDefaultSharedAlias().equalsIgnoreCase(connReq.getNewSharedAlias())
-                && !connectionInttraService.companyHasSharedAlias(connReq.getCarrierId(), connReq.getDefaultSharedAlias())) {
+                && connectionInttraService.companyHasSharedAlias(connReq.getCarrierId(), connReq.getDefaultSharedAlias())) {
             // For default option,
             //      Default Shared Alias is present
             //      New Shared Alias is preset (requesting to change)
@@ -157,7 +164,7 @@ public class ConnectionService {
         }
         else {
             for (CustomerConnection conn : bulkConnectionRequest.getConnections()) {
-                if(connectionInttraService.aliasMappingExists(conn)) {
+                if(!Strings.isNullOrEmpty(conn.getCompanyAlias()) && connectionInttraService.aliasMappingExists(conn)) {
                     throw new WebApplicationException(String.format("This Alias %s is already being used by carrier %s and customer %s", conn.getCompanyAlias(), conn.getCarrierInttraCompanyId(), conn.getCustomerInttraCompanyId()));
                 }
             }
