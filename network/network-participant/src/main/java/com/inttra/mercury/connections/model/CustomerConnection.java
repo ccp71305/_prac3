@@ -18,5 +18,5 @@ public class CustomerConnection {
 
     @NotEmpty
     private String customerInttraCompanyId;
-    private String companyAlias; // Always has to new Alias. Fail if its already found
+    private String companyAlias;
 }

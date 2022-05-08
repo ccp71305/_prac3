@@ -1,7 +1,8 @@
 package com.inttra.mercury.sharedAlias.service;
 
-import com.inttra.mercury.sharedAlias.model.SharedAlias;
-import com.inttra.mercury.sharedAlias.persistence.SharedAliasInttraRepository;
+import com.inttra.mercury.alias.model.SharedAlias;
+import com.inttra.mercury.alias.persistence.SharedAliasInttraRepository;
+import com.inttra.mercury.alias.service.SharedAliasInttraService;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

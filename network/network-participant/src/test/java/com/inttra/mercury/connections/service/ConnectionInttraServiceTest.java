@@ -1,10 +1,10 @@
 package com.inttra.mercury.connections.service;
 
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
-import com.inttra.mercury.connections.model.ConnectionApproval;
 import com.inttra.mercury.connections.model.CustomerConnection;
+import com.inttra.mercury.connections.model.BulkConnectionRequest;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
-import com.inttra.mercury.sharedAlias.service.SharedAliasInttraService;
+import com.inttra.mercury.alias.service.SharedAliasInttraService;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -19,7 +19,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ConnectionInttraServiceTest {
@@ -44,7 +46,7 @@ public class ConnectionInttraServiceTest {
     @InjectMocks
     private ConnectionInttraService connectionInttraService;
 
-    private ConnectionApproval connectionApproval;
+    private BulkConnectionRequest connectionApproval;
     private CustomerConnection customerConnection;
 
     @Before
@@ -55,14 +57,14 @@ public class ConnectionInttraServiceTest {
 
     @Test
     public void shouldApproveConnection() {
-        connectionInttraService.approveCustomerConnection(connectionApproval);
+        connectionInttraService.approveBulkCustomerConnections(connectionApproval);
 
         verify(sharedAliasInttraService, times(1))
                 .saveSharedAlias(connectionApproval.getExistingAlias(), false,
                                  CARRIER_ID, CUSTOMER_ID, new BigDecimal(LOGGED_IN_USERID));
 
         verify(participantAliasInttraService, times(1)).createAlias(any(),any(),any(),any());
-        verify(connectionInttraRepository, times(1)).approveConnectionProcedureCall(any(),any(),any(),any(),any());
+        verify(connectionInttraRepository, times(1)).approveConnectionProcedureCall(any(),any(),any(),any(),any(), any());
 
         verifyNoMoreInteractions(sharedAliasInttraService, participantAliasInttraService, connectionInttraRepository);
     }
@@ -102,7 +104,7 @@ public class ConnectionInttraServiceTest {
     private void initializeConnectionApproval() {
         List<CustomerConnection> connections = new ArrayList<>();
         connections.add(customerConnection);
-        connectionApproval = ConnectionApproval.builder()
+        connectionApproval = BulkConnectionRequest.builder()
                             .existingAlias(EXISTING_ALIAS)
                             .connections(connections)
                             .declineReasonId(DECLINE_REASON_ID)

@@ -2,7 +2,7 @@ package com.inttra.mercury.connections.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.connections.model.ConnectionApproval;
+import com.inttra.mercury.connections.model.BulkConnectionRequest;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.CustomerConnection;
 import com.inttra.mercury.connections.model.ParticipantConnection;
@@ -16,7 +16,6 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class ConnectionService {
 
@@ -41,19 +40,20 @@ public class ConnectionService {
 
 
     @Transactional
-    public void approveCustomerConnection(InttraPrincipal loggedInUser, ConnectionApproval connectionApproval) {
-        List<ParticipantConnection> participantConnections = getParticipantConnections(connectionApproval);
-        validateConnectionApprovalRequest(loggedInUser, participantConnections, connectionApproval);
+    public void approveCustomerConnection(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
+        List<ParticipantConnection> participantConnections = getParticipantConnections(bulkConnectionRequest);
+        validateConnectionApprovalRequest(loggedInUser, participantConnections, bulkConnectionRequest);
         connectionMercuryService.approveCustomerConnection(participantConnections);
-        connectionInttraService.approveCustomerConnection(connectionApproval);
+        connectionInttraService.approveBulkCustomerConnections(bulkConnectionRequest);
     }
+
 
 
     private void validateConnectionApprovalRequest(InttraPrincipal loggedInUser,
                                                    List<ParticipantConnection> participantConnections,
-                                                   ConnectionApproval connectionApproval) {
+                                                   BulkConnectionRequest BulkConnectionRequest) {
         validateUserForConnectionApproval(loggedInUser, participantConnections);
-        validateConnectionApprovalRequest(connectionApproval);
+        validateConnectionApprovalRequest(BulkConnectionRequest);
     }
 
 
@@ -79,12 +79,17 @@ public class ConnectionService {
     }
 
 
-    private void validateConnectionApprovalRequest(ConnectionApproval connectionApproval) {
-        if (!hasDuplicateCompanyAlias(connectionApproval.getConnections())
-                && !requestAliasFoundInDB(connectionApproval.getConnections())) {
-            return;
+    private void validateConnectionApprovalRequest(BulkConnectionRequest bulkConnectionRequest) {
+        if (!hasDuplicateCompanyAlias(bulkConnectionRequest.getConnections())) {
+            throw new WebApplicationException("Connection approval request has duplicate company alias.", Response.Status.BAD_REQUEST);
         }
-        throw new WebApplicationException("Connection approval request has duplicate company alias.", Response.Status.BAD_REQUEST);
+        else {
+            for (CustomerConnection conn : bulkConnectionRequest.getConnections()) {
+                if(connectionInttraService.aliasMappingExists(conn)) {
+                    throw new WebApplicationException(String.format("This Alias %s is already being used by carrier %s and customer %s", conn.getCompanyAlias(), conn.getCarrierInttraCompanyId(), conn.getCustomerInttraCompanyId()));
+                }
+            }
+        }
     }
 
 
@@ -95,16 +100,10 @@ public class ConnectionService {
     }
 
 
-    private boolean requestAliasFoundInDB(List<CustomerConnection> connections) {
-        return connections.stream().filter(
-                Objects::nonNull).anyMatch(connection -> connectionInttraService.aliasMappingExists(connection));
-    }
-
-
-    private List<ParticipantConnection> getParticipantConnections(ConnectionApproval connectionApproval) {
+    private List<ParticipantConnection> getParticipantConnections(BulkConnectionRequest BulkConnectionRequest) {
         List<ParticipantConnection> participantConnections = new ArrayList<>();
 
-        connectionApproval.getConnections().forEach(customerConnection -> {
+        BulkConnectionRequest.getConnections().forEach(customerConnection -> {
             List<ModuleType> moduleTypes = connectionInttraService.getModuleTypesForLegacyModules(customerConnection);
 
             moduleTypes.forEach(moduleType -> {

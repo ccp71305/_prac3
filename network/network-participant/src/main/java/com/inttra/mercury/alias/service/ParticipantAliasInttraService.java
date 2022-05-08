@@ -1,7 +1,13 @@
 package com.inttra.mercury.alias.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Singleton;
-import com.inttra.mercury.alias.model.*;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.AliasType;
+import com.inttra.mercury.alias.model.ESAlias;
+import com.inttra.mercury.alias.model.InttraOwnerEntityType;
+import com.inttra.mercury.alias.model.InttraParticipantAlias;
+import com.inttra.mercury.alias.model.InttraParticipantAliasEntity;
 import com.inttra.mercury.alias.persistence.ParticipantAliasInttraRepository;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -13,6 +19,7 @@ import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -22,6 +29,8 @@ public class ParticipantAliasInttraService {
     public static final String ALIAS_EXISTS_MSG = "Participant Alias already exists for the given company id, owner id and the alias name";
     public static final String ALIAS_NOT_FOUND = "Participant Alias not found for the given id";
     public static final String ENTITY_ID_NOT_EXIST = "Entity id not available for given alias";
+    private final String ES_ALIAS_PREFIX = "Z16087";
+    private static final String PARTICIPANT_ES_ALIAS_TYPE = "COMPANY";
 
     private final NetworkParticipantDao networkparticipantDao;
     private final ParticipantAliasInttraRepository aliasRepository;
@@ -242,5 +251,47 @@ public class ParticipantAliasInttraService {
         } else {
             throw new WebApplicationException(ALIAS_NOT_FOUND, Response.Status.NOT_FOUND);
         }
+    }
+
+    public void addESAlias(ESAlias esAlias) {
+       prefixESAliasValue(esAlias);
+       esAlias.setAliasType(PARTICIPANT_ES_ALIAS_TYPE);
+       aliasRepository.addESAlias(esAlias);
+    }
+
+    public List<ESAlias> getESAliases(String ownerCompanyId, String aliasForCompanyId) {
+        return aliasRepository.getESAliases(ownerCompanyId, aliasForCompanyId);
+    }
+
+    public void updateEDIFlagForAllESAlias(ESAlias esAlias) {
+        ESAlias copyESAlias = JsonSupport.deepCopy(esAlias);
+        copyESAlias.setNameFlag("Y");
+        copyESAlias.setPreferredFlag("N");
+        copyESAlias.setCompanyId(esAlias.getCompanyId());
+        copyESAlias.setAliasFor(esAlias.getAliasFor());
+        aliasRepository.updateEDIFlagsForAllESAlias(copyESAlias);
+    }
+
+    public void deactivateESAlias(ESAlias esAlias) {
+        prefixESAliasValue(esAlias);
+        aliasRepository.deactivateESAlias(esAlias);
+    }
+
+    public boolean esAliasPresentInDB(ESAlias esAlias) {
+        prefixESAliasValue(esAlias);
+        return aliasRepository.esAliasPresentInDB(esAlias);
+    }
+
+    private void prefixESAliasValue(ESAlias esAlias) {
+        if(esAlias == null || Strings.isNullOrEmpty(esAlias.getAlias())) {
+            throw new IllegalArgumentException("Alias value cannot be empty");
+        }
+        if(!esAlias.getAlias().startsWith(ES_ALIAS_PREFIX)) {
+            esAlias.setAlias(ES_ALIAS_PREFIX + esAlias.getAlias());
+        }
+    }
+
+    public String getESAliasPrefix() {
+        return this.ES_ALIAS_PREFIX;
     }
 }

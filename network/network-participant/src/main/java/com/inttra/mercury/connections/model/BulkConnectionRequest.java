@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ConnectionApproval {
+public class BulkConnectionRequest {
 
     private String existingAlias;
     private String newAlias;

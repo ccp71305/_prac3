@@ -1,6 +1,5 @@
-package com.inttra.mercury.sharedAlias.model;
+package com.inttra.mercury.alias.model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +13,7 @@ public class SharedAlias {
 
     private String id;
     private String companyId;
-    private String carrierId;
+    private String aliasForCompanyId;
     private String alias;
     private Boolean defaultFlag;
     private int active;

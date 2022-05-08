@@ -1,10 +1,17 @@
 package com.inttra.mercury.alias.persistence;
 
+import com.inttra.mercury.alias.model.ESAlias;
 import com.inttra.mercury.alias.model.InttraParticipantAlias;
 import com.inttra.mercury.alias.model.InttraParticipantAliasEntity;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface ParticipantAliasInttraMapper {
 
@@ -105,4 +112,49 @@ public interface ParticipantAliasInttraMapper {
             " ENTITY_ID = #{entityId, jdbcType=NUMERIC}"})
     InttraParticipantAliasEntity getAliasEntityByEntityInfo(@Param("aliasTypeId") int aliasTypeId, @Param("ownerEntityId") BigDecimal ownerEntityId,
                                                             @Param("ownerEntityTypeId") BigDecimal ownerEntityTypeId, @Param("entityId") BigDecimal entityId);
+
+    @Select({" SELECT COMPANY_ID, ALIAS_TYPE, ALIAS_FOR, ALIAS, NAME_FLAG, DESCRIPTION, PREFERRED_FLAG FROM INTTRA.ES_ALIAS" +
+            " WHERE COMPANY_ID =  #{companyId, jdbcType=VARCHAR} " +
+            " AND ALIAS_TYPE = 'COMPANY' " +
+            " AND ALIAS_FOR = #{aliasFor, jdbcType=VARCHAR} " +
+            " AND PREFERRED_FLAG = 'Y' " +
+            "AND NAME_FLAG = 'N'"})
+    @Results(id = "ESAliasResults", value = {
+            @Result(property = "companyId", column = "COMPANY_ID"),
+            @Result(property = "aliasType", column = "ALIAS_TYPE"),
+            @Result(property = "aliasFor", column = "ALIAS_FOR"),
+            @Result(property = "alias", column = "ALIAS"),
+            @Result(property = "nameFlag", column = "NAME_FLAG"),
+            @Result(property = "description", column = "DESCRIPTION"),
+            @Result(property = "preferredFlag", column = "PREFERRED_FLAG")
+    })
+    List<ESAlias> getESAliases(@Param("companyId") String companyId, @Param("aliasFor") String aliasFor);
+
+    @Update(" UPDATE INTTRA.ES_ALIAS " +
+            " SET NAME_FLAG =  #{esAlias.nameFlag, jdbcType=VARCHAR}, PREFERRED_FLAG =  #{esAlias.preferredFlag, jdbcType=VARCHAR} " +
+            " WHERE COMPANY_ID = #{esAlias.companyId, jdbcType=VARCHAR} " +
+            " AND ALIAS_FOR =  #{esAlias.aliasFor, jdbcType=VARCHAR} " +
+            " AND ALIAS_TYPE = 'COMPANY' ")
+    void updateEDIFlagsForAllESAlias(@Param("esAlias") ESAlias esAlias);
+
+    @Update(" UPDATE INTTRA.ES_ALIAS " +
+            " SET NAME_FLAG =  'Y', PREFERRED_FLAG =  'N' " +
+            " WHERE COMPANY_ID = #{esAlias.companyId, jdbcType=VARCHAR} " +
+            " AND ALIAS_FOR =  #{esAlias.aliasFor, jdbcType=VARCHAR} " +
+            " AND ALIAS_TYPE = 'COMPANY' AND ALIAS =  #{esAlias.alias, jdbcType=VARCHAR} ")
+    void deactivateESAlias(@Param("esAlias") ESAlias esAlias);
+
+    @Insert("INSERT INTO INTTRA.ES_ALIAS (company_id, alias_type, alias_for, alias, name_flag, description, preferred_flag)  " +
+            " VALUES (#{esAlias.companyId, jdbcType=VARCHAR}, 'COMPANY',  #{esAlias.aliasFor, jdbcType=VARCHAR}, " +
+            " #{esAlias.alias, jdbcType=VARCHAR}, #{esAlias.nameFlag, jdbcType=VARCHAR}, #{esAlias.description, jdbcType=VARCHAR}, " +
+            " #{esAlias.preferredFlag, jdbcType=VARCHAR})")
+    void insertESAlias(@Param("esAlias") ESAlias esAlias);
+
+    @Select({"SELECT count(1) " +
+            " FROM INTTRA.ES_ALIAS A " +
+            " WHERE A.ALIAS_TYPE = 'COMPANY'" +
+            " AND A.COMPANY_ID = #{esAlias.companyId, jdbcType=VARCHAR} " +
+            " AND UPPER((A.ALIAS) = #{esAlias.alias, jdbcType=VARCHAR} " +
+            " AND A.ALIAS_FOR = #{esAlias.aliasFor, jdbcType=VARCHAR} "})
+    int getESAliasCountInDB(@Param("esAlias") ESAlias esAlias);
 }

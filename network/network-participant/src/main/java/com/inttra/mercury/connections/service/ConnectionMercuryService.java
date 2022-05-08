@@ -1,9 +1,7 @@
 package com.inttra.mercury.connections.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.connections.model.ConnectionApproval;
 import com.inttra.mercury.connections.model.ParticipantConnection;
-import com.inttra.mercury.networkparticipant.model.ModuleType;
 
 import java.util.List;
 
