@@ -4,27 +4,32 @@ import lombok.Getter;
 
 public enum ModuleType {
 
-    BillOfLading("bill-of-lading"),
-    Booking("booking"),
-    ContainerAllocationManagement("cfast"),
-    ContainerEvent("container-event"),
-    eInvoice("e-invoice"),
-    OceanSchedule("ocean-schedules"),
-    ShippingInstruction("shipping-instruction"),
-    Network("network"),
-    Pipeline("pipeline"),
-    Rates("rates"),
-    Uploads("uploads"),
-    AIS("ais"),
-    IOT("iot"),
-    VAS("vas"),
-    Registration("registration");
+    // Todo: Change legacy code from description to service_code
+    BillOfLading("bill-of-lading", "Bill Of Lading 1.0"),
+    Booking("booking", "Booking 2.0"),
+    ContainerAllocationManagement("cfast", "Idle Container Management"),
+    ContainerEvent("container-event", ""),
+    eInvoice("e-invoice","eInvoice"),
+    OceanSchedule("ocean-schedules", "Ocean Schedules 3.0"),
+    ShippingInstruction("shipping-instruction","Shipping Instruction"),
+    Network("network", ""),
+    Pipeline("pipeline", ""),
+    Rates("rates", ""),
+    Uploads("uploads", ""),
+    AIS("ais", ""),
+    IOT("iot", ""),
+    VAS("vas", ""),
+    Registration("registration", "Registration");
 
     @Getter
     private String code;
 
-    private ModuleType(String code) {
+    @Getter
+    private String legacyCode;
+
+    private ModuleType(String code, String legacyCode) {
         this.code = code;
+        this.legacyCode = legacyCode;
     }
 
     public static ModuleType fromCode(String code) {
@@ -70,4 +75,31 @@ public enum ModuleType {
         }
     }
 
+
+    public static ModuleType fromLegacyCode(String legacyCode) {
+        if (legacyCode == null) {
+            throw new IllegalArgumentException("No legacy code provided for ModuleType");
+        }
+
+        switch(legacyCode) {
+            case "BOOKING":
+            case "BOOKING2":
+                return Booking;
+            case "OSWebService":
+            case "SCHEDULES":
+                return OceanSchedule;
+            case "SI":
+                return ShippingInstruction;
+            case "WEBBL":
+            case "TRACK":
+            case "BL":
+                return Network; // There is no corresponding Mercury Model for these types, hence defaulted to Networks.
+            default:
+                try {
+                    return valueOf(legacyCode);
+                } catch (IllegalArgumentException iae) {
+                    throw new IllegalArgumentException("No Module found for legacy code:" + legacyCode);
+                }
+        }
+    }
 }

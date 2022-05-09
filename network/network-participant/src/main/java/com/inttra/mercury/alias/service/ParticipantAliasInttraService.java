@@ -38,6 +38,10 @@ public class ParticipantAliasInttraService {
         Integer ownerEntityId = getInttraCompanyId(alias.getOwnerId());
         Integer entityId = getInttraCompanyId(alias.getRefId());
 
+        return this.createAlias(ownerEntityId, entityId, alias, userId);
+    }
+
+    public InttraParticipantAlias createAlias(Integer ownerEntityId, Integer entityId, Alias alias, BigDecimal userId) {
         boolean isExist = aliasRepository.isAliasExists(BigDecimal.valueOf(ownerEntityId), BigDecimal.valueOf(
                 InttraOwnerEntityType.Organization.getCode()), BigDecimal.valueOf(entityId), alias.getAlias());
 
@@ -68,7 +72,6 @@ public class ParticipantAliasInttraService {
 
         return savedAlias;
     }
-
 
 
     private Integer getInttraCompanyId(int ownerId) {

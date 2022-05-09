@@ -18,7 +18,7 @@ public interface BookingContainerStatusMapper {
 
     @SelectProvider(type = BookingContainerStatusSqlBuilder.class, method = "buildGetDetailSqlQuery")
     @Results(id = "bkContainerDetail", value = {
-            @Result(property = "carrierBookingNumber", column = "carrier_booking_number"),
+            @Result(property = "carrierBookingNumber", column = "carrier_booking_reference"),
             @Result(property = "billOfLadingNumber", column = "bill_of_lading"),
             @Result(property = "carrierName", column = "carrier_name"),
             @Result(property = "containerTypeCode", column = "container_profile_code"),
@@ -34,7 +34,7 @@ public interface BookingContainerStatusMapper {
 
     @SelectProvider(type = BookingContainerStatusSqlBuilder.class, method = "buildGetSummarySqlQuery")
     @Results(id = "bkContainerSummary", value = {
-            @Result(property = "carrierBookingNumber", column = "carrier_booking_number"),
+            @Result(property = "carrierBookingNumber", column = "carrier_booking_reference"),
             @Result(property = "billOfLadingNumber", column = "bill_of_lading"),
             @Result(property = "carrierName", column = "carrier_name"),
             @Result(property = "moveType", column = "move_type_desc"),

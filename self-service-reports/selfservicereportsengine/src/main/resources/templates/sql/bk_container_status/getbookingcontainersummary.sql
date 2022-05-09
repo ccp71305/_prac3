@@ -1,5 +1,5 @@
 SELECT
-    carrier_booking_number,
+    carrier_booking_reference,
     bill_of_lading,
     carrier_name,
     move_type_desc,
