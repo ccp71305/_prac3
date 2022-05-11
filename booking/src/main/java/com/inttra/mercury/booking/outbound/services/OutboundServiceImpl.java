@@ -590,6 +590,7 @@ public class OutboundServiceImpl implements OutboundService {
                     List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
                     if (!detail.isNonInttraBooking()) {
                         customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
+                        supplementRequestedDate(booking, copyOfContract);
                     }
                     if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
                             subscription.getCustomizations(), customerReferences)) {
@@ -621,6 +622,19 @@ public class OutboundServiceImpl implements OutboundService {
 
         actionsPerformed.removeIf(a -> a.getActionType() == null);
         return actionsPerformed;
+    }
+
+    private void supplementRequestedDate(Booking booking, Contract copyOfContract) {
+        if (copyOfContract instanceof  ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
+            BookingDetail firstCustomerVersion = booking.getEarliestCustomerBookingDetail();
+            if (null != firstCustomerVersion && null != firstCustomerVersion.getPayload() && BookingState.REQUEST == firstCustomerVersion.getState()) {
+                BookingRequestContract requestContract = (BookingRequestContract) firstCustomerVersion.getPayload();
+                if (null != requestContract) {
+                    confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
+                }
+            }
+        }
     }
 
     private void removeNewLineFromAddressAndComments(Contract copyOfContract) {
