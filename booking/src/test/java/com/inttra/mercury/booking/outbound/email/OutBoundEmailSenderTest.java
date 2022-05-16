@@ -340,7 +340,7 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_confirm_email.html");
 
         // Send email
-        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_house_bill.json", ConfirmPendingMessage.class);
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
             Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
 
