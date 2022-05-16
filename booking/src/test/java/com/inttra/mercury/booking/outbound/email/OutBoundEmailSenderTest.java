@@ -370,15 +370,6 @@ public class OutBoundEmailSenderTest {
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_house_bill.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
                 Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
-
-        Map<String,Object> vars;
-
-        vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
-        vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
-        vars.put("IsIncludeHTMLAttachment",false);
-        vars.put("InttraReference",confirm.getInttraReference());
-        vars.put(REMOVE_NESTED_EMAIL_TAG, false);
-
         // verify
         verify(rawEmailSender, times(1)).sendEmail(emailContent.capture(),any());
         String actualHtml = emailContent.getValue().getContentHtml();
@@ -388,6 +379,18 @@ public class OutBoundEmailSenderTest {
         String actualText = emailContent.getValue().getContentHtml();
         Assert.assertTrue(actualText.contains("HOUSE BILL OF LADING NUMBER(S)"));
         Assert.assertTrue(actualText.contains("housebillnumber123"));
+
+        confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        outboundEmailSender.sendSuccessEmail(confirm, null, null,
+                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+        verify(rawEmailSender, times(2)).sendEmail(emailContent.capture(),any());
+        actualHtml = emailContent.getValue().getContentHtml();
+        Assert.assertFalse(actualHtml.contains("HOUSE BILL OF LADING NUMBER(S)"));
+        Assert.assertFalse(actualHtml.contains("housebillnumber123"));
+
+        actualText = emailContent.getValue().getContentHtml();
+        Assert.assertFalse(actualText.contains("HOUSE BILL OF LADING NUMBER(S)"));
+        Assert.assertFalse(actualText.contains("housebillnumber123"));
     }
 
     @Test
