@@ -64,8 +64,6 @@ public class ConnectionInttraService {
         BigDecimal userId = bulkConnectionRequest.getLoggedInUserId() != null ?
                 BigDecimal.valueOf(bulkConnectionRequest.getLoggedInUserId()) : BigDecimal.valueOf(0);
         String loginUserName = bulkConnectionRequest.getLoggedInUserName();
-        String ipAddress = getHostAddress();
-
 
         for (CustomerConnection connection : bulkConnectionRequest.getConnections()) {
 

@@ -7,6 +7,11 @@ import com.inttra.mercury.connections.model.BulkConnectionRequest;
 import com.inttra.mercury.connections.model.ConnectionRequest;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.CustomerConnection;
+import com.inttra.mercury.connections.model.PTUI.CarrierSettingsResponse;
+import com.inttra.mercury.connections.model.PTUI.DuplicateRequestException;
+import com.inttra.mercury.connections.model.PTUI.PTUIConnection;
+import com.inttra.mercury.connections.model.PTUI.Payload;
+import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
@@ -17,7 +22,13 @@ import org.mybatis.guice.transactional.Transactional;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.inttra.mercury.connections.service.ConnectionInttraService.DEFAULT;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_APPROVED;
@@ -49,7 +60,12 @@ public class ConnectionService {
     @Transactional
     public void bulkApproveConnections(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
         List<ParticipantConnection> participantConnections = getParticipantConnections(bulkConnectionRequest);
-        validateConnectionApprovalRequest(loggedInUser, participantConnections, bulkConnectionRequest);
+
+        // Validate request
+        validateUserForConnectionRequest(loggedInUser, participantConnections);
+        if(!getDuplicateConnectionsFromRequest(bulkConnectionRequest).isEmpty()) {
+            throw new DuplicateRequestException("Duplicate Requests Or Already existing request found.");
+        }
         connectionMercuryService.approveCustomerConnection(participantConnections);
         connectionInttraService.bulkApproveConnections(bulkConnectionRequest);
     }
@@ -57,6 +73,7 @@ public class ConnectionService {
     @Transactional
     public void bulkDeclineConnections(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
         List<ParticipantConnection> participantConnections = getParticipantConnections(bulkConnectionRequest);
+        validateUserForConnectionRequest(loggedInUser, participantConnections);
         connectionMercuryService.deleteCustomerConnection(participantConnections);
         connectionInttraService.bulkDeclineConnections(bulkConnectionRequest);
     }
@@ -65,10 +82,30 @@ public class ConnectionService {
     public void manageCustomerConnection(InttraPrincipal loggedInUser, ConnectionRequest connectionRequest) {
         connectionInttraService.prepConnectionRequest(connectionRequest);
         List<ParticipantConnection> participantConnections = getParticipantConnections(connectionRequest);
-        validateManageConnectionRequest(loggedInUser, participantConnections, connectionRequest);
+        validateUserForConnectionRequest(loggedInUser, participantConnections);
+        validateConnectionRequest(connectionRequest);
         manageMercuryConnections(connectionRequest, participantConnections);
         connectionInttraService.manageCustomerConnectionRequest(connectionRequest);
 
+    }
+
+    public ServiceResponse getPTUIServiceResponseForDuplicates(BulkConnectionRequest bulkConnectionRequest) {
+        CarrierSettingsResponse response = CarrierSettingsResponse.builder()
+                .duplicateAliases(getDuplicateConnectionsFromRequest(bulkConnectionRequest).stream()
+                        .map(conn -> PTUIConnection.builder()
+                                .companyAlias(conn.getCompanyAlias())
+                                .customerId(conn.getCarrierInttraCompanyId())
+                                .customerId(conn.getCustomerInttraCompanyId())
+                                .build())
+                        .collect(Collectors.toList()))
+                .operationSuccessFlag("Duplicate")
+                .build();
+
+        return ServiceResponse.builder()
+                .content(Payload.builder()
+                        .carrierSettingsResponse(response)
+                        .build())
+                .build();
     }
 
     private void manageMercuryConnections(ConnectionRequest connectionRequest, List<ParticipantConnection> participantConnections) {
@@ -90,18 +127,6 @@ public class ConnectionService {
         }
     }
 
-
-    private void validateConnectionApprovalRequest(InttraPrincipal loggedInUser,
-                                                   List<ParticipantConnection> participantConnections,
-                                                   BulkConnectionRequest bulkConnectionRequest) {
-        validateUserForConnectionApproval(loggedInUser, participantConnections);
-        validateConnectionApprovalRequest(bulkConnectionRequest);
-    }
-
-    private void validateManageConnectionRequest(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections, ConnectionRequest connectionRequest) {
-        validateUserForConnectionApproval(loggedInUser, participantConnections);
-        validateConnectionRequest(connectionRequest);
-    }
 
     private void validateConnectionRequest(ConnectionRequest connReq) {
         if(!Strings.isNullOrEmpty(connReq.getExistingSharedAlias())  && connReq.getDefaultSharedAlias().equalsIgnoreCase(connReq.getExistingSharedAlias())) {
@@ -136,8 +161,7 @@ public class ConnectionService {
 
 
 
-    private void validateUserForConnectionApproval(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
-
+    private void validateUserForConnectionRequest(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
         if(INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId()) && loggedInUser.getRoles().contains(NETWORK_ADMIN)) {
             return;
         } else if(loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
@@ -148,7 +172,7 @@ public class ConnectionService {
                                                   NetworkFunctionCodeType.Carrier_NVO.equals(function.getFunctionCode())) )) {
                 for (ParticipantConnection participantConnection : participantConnections) {
                     if (!participantConnection.getTargetINTTRACompanyId().equals(loggedInUser.getCompanyId())) {
-                        throw new WebApplicationException("Logged in user is not authorized to approve this request.", Response.Status.FORBIDDEN);
+                        throw new WebApplicationException("Logged in user is not authorized for this request.", Response.Status.FORBIDDEN);
                     }
                 }
                 return;
@@ -158,24 +182,37 @@ public class ConnectionService {
     }
 
 
-    private void validateConnectionApprovalRequest(BulkConnectionRequest bulkConnectionRequest) {
-        if (!hasDuplicateCompanyAlias(bulkConnectionRequest.getConnections())) {
-            throw new WebApplicationException("Connection approval request has duplicate company alias.", Response.Status.BAD_REQUEST);
-        }
-        else {
-            for (CustomerConnection conn : bulkConnectionRequest.getConnections()) {
-                if(!Strings.isNullOrEmpty(conn.getCompanyAlias()) && connectionInttraService.aliasMappingExists(conn)) {
-                    throw new WebApplicationException(String.format("This Alias %s is already being used by carrier %s and customer %s", conn.getCompanyAlias(), conn.getCarrierInttraCompanyId(), conn.getCustomerInttraCompanyId()));
-                }
-            }
-        }
+    public List<CustomerConnection> getDuplicateConnectionsFromRequest(BulkConnectionRequest bulkConnectionRequest) {
+        return Stream.of(getDuplicateRequestConnections(bulkConnectionRequest), getExistingConnectionsFromRequest(bulkConnectionRequest))
+                .flatMap(Collection::stream)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
+    private List<CustomerConnection> getDuplicateRequestConnections(BulkConnectionRequest bulkConnectionRequest) {
 
-    private boolean hasDuplicateCompanyAlias(List<CustomerConnection> connections) {
-        //for each carrier company & customer company pair should have unique company alias
-        //so for duplicate company alias request is not valid.
-        return connections.stream().map(CustomerConnection::getCompanyAlias).distinct().count() == connections.size();
+        /** Group by CarrierId & Alias (as key) and number of occurances as value
+         * Filter entries were occurances are more than 1 (duplicate)
+        */
+        final Map<String, Long> carrierIdAliasCountMap = bulkConnectionRequest.getConnections().stream()
+                .filter(conn -> !Strings.isNullOrEmpty(conn.getCompanyAlias()))
+                .collect(Collectors.groupingBy(CustomerConnection::getCarrierIdAliasConnectionFormat, Collectors.counting()))
+                .entrySet()
+                .stream().filter(entry -> entry.getValue() > 1)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+        return carrierIdAliasCountMap.isEmpty() ? Collections.emptyList() : bulkConnectionRequest.getConnections().stream()
+                .filter(conn -> !Strings.isNullOrEmpty(conn.getCompanyAlias()))
+                .filter(conn ->  carrierIdAliasCountMap.containsKey(conn.getCarrierIdAliasConnectionFormat()))
+                .collect(Collectors.toList());
+
+    }
+
+    private List<CustomerConnection> getExistingConnectionsFromRequest(BulkConnectionRequest bulkConnectionRequest) {
+        return bulkConnectionRequest.getConnections().stream()
+                .filter(conn -> !Strings.isNullOrEmpty(conn.getCompanyAlias()))
+                .filter(conn -> connectionInttraService.aliasMappingExists(conn))
+                .collect(Collectors.toList());
     }
 
 
