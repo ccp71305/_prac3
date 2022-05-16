@@ -64,7 +64,8 @@ public class EnrichmentService {
         schedules.removeIf(schedule -> ( schedule.getOriginDepartureDate() == null )
                 || ( schedule.getDestinationArrivalDate() == null )
                 || ( schedule.getVoyageNumber() == null || schedule.getVoyageNumber().isEmpty())
-                || ( schedule.getOriginUnloc() == null || schedule.getOriginUnloc().isEmpty()) );
+                || ( schedule.getOriginUnloc() == null || schedule.getOriginUnloc().isEmpty())
+                || ( schedule.getDestinationUnloc() == null || schedule.getDestinationUnloc().isEmpty()));
     }
 
     // Set carrier name for the given scac code
