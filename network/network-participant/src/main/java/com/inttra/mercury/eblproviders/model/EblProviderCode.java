@@ -1,6 +1,6 @@
 package com.inttra.mercury.eblproviders.model;
 
-public enum EBLProviderCode {
+public enum EblProviderCode {
     TRADELENS("TRADELENS", "TR"),
     WAVE_BL("WAVE BL", "WL"),
     CARGO_X("CargoX", "CX"),
@@ -10,7 +10,7 @@ public enum EBLProviderCode {
     private String name;
     private String code;
 
-    EBLProviderCode(String name, String code) {
+    EblProviderCode(String name, String code) {
         this.name = name;
         this.code = code;
     }

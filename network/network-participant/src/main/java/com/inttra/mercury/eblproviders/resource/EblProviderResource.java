@@ -1,15 +1,24 @@
 package com.inttra.mercury.eblproviders.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Singleton;
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
-import com.inttra.mercury.eblproviders.model.EBLProviderCode;
+import com.inttra.mercury.eblproviders.model.EblProviderCode;
+import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
 import java.util.ArrayList;
 import java.util.List;
 
+@Singleton
 @Path("/participants")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
 public class EblProviderResource {
 
     @GET
@@ -20,43 +29,43 @@ public class EblProviderResource {
         List<CarrierEblProvider> availableEblProviders = new ArrayList<>();
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("MAEU")
-            .eblProviders(List.of(EBLProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EBLProviderCode.TRADELENS.getCode()))
+            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
             .build());
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("SEAU")
-            .eblProviders(List.of(EBLProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EBLProviderCode.TRADELENS.getCode()))
+            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
             .build());
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("MCCQ")
-            .eblProviders(List.of(EBLProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EBLProviderCode.TRADELENS.getCode()))
+            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
             .build());
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("SEJJ")
-            .eblProviders(List.of(EBLProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EBLProviderCode.TRADELENS.getCode()))
+            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
             .build());
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("SUDU")
-            .eblProviders(List.of(EBLProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EBLProviderCode.TRADELENS.getCode()))
+            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
             .build());
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("ANRM")
-            .eblProviders(List.of(EBLProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EBLProviderCode.TRADELENS.getCode()))
+            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
             .build());
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("MSCU")
-            .eblProviders(List.of(EBLProviderCode.WAVE_BL.getName()))
-            .eblProviderCodes(List.of(EBLProviderCode.WAVE_BL.getCode()))
+            .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode()))
             .build());
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("CA20")
-            .eblProviders(List.of(EBLProviderCode.TRADELENS.getName(), EBLProviderCode.WAVE_BL.getName(), EBLProviderCode.CARGO_X.getName(), EBLProviderCode.BOLERO.getName(), EBLProviderCode.ESSDOCS.getName()))
-            .eblProviderCodes(List.of(EBLProviderCode.TRADELENS.getCode(), EBLProviderCode.WAVE_BL.getCode(), EBLProviderCode.CARGO_X.getCode(), EBLProviderCode.BOLERO.getCode(), EBLProviderCode.ESSDOCS.getCode()))
+            .eblProviders(List.of(EblProviderCode.TRADELENS.getName(), EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode(), EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
             .build());
         return availableEblProviders;
     }
