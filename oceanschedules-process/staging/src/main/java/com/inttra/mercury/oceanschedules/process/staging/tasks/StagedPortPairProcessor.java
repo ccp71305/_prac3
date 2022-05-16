@@ -319,6 +319,7 @@ public class StagedPortPairProcessor {
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_THREADS_MAX.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_THREADS_MAX.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_SERIALIZER.getKey(), SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
+        conf.set("spark.sql.jsonGenerator.ignoreNullFields", "false");
         conf.registerKryoClasses(new Class[]{PortPairSchedule.class});
         return conf;
     }

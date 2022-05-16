@@ -110,6 +110,7 @@ externalVasServices:
       x-ibm-client-secret: ${awsps:/inttra/int/vas/hapaglloyd/authclientsecret}
     userId: ${awsps:/inttra/int/vas/hapaglloyd/userId}
     password: ${awsps:/inttra/int/vas/hapaglloyd/password}
+    cacheTimeout: 18
   - name: hapaglloydContract
     uri: https://api-test.hlag.com/test-qa/v1/sales/contract-parties/
     method: GET

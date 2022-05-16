@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
-import junit.framework.Assert;
+import org.junit.Assert;
 import org.junit.Test;
 
 /**
@@ -11,9 +11,6 @@ import org.junit.Test;
  *
  */
 public class SingleVoyageNumberOnlyPreferenceTest {
-
-    public SingleVoyageNumberOnlyPreferenceTest() {
-    }
 
     /**
      * Test of SingleVoyageNumberPreferenceOnlyTest method, of class SingleVoyageNumberPreferenceOnlyTest

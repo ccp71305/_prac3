@@ -7,6 +7,9 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
+import com.inttra.mercury.networkparticipant.model.Entitlement;
+import com.inttra.mercury.networkparticipant.model.IdentifierType;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
@@ -305,4 +308,90 @@ public class NetworkParticipantResourceTest {
             Assert.assertTrue(true);
         }
     }
+
+    @Test
+    public void testIdentifierTypeWithValue() {
+        testIdentifierSuccess(IdentifierType.NetworkParticipantId, "100");
+        testIdentifierSuccess(IdentifierType.EdiId, "CA2000");
+        testIdentifierSuccess(IdentifierType.InttraCompanyId, "802441");
+
+        testIdentifierFailure(IdentifierType.NetworkParticipantId, "");
+        testIdentifierFailure(IdentifierType.NetworkParticipantId, "0");
+        testIdentifierFailure(IdentifierType.NetworkParticipantId, null);
+        testIdentifierFailure(IdentifierType.NetworkParticipantId, "-1928");
+
+        testIdentifierFailure(IdentifierType.EdiId, "");
+        testIdentifierFailure(IdentifierType.EdiId, null);
+        testIdentifierFailure(IdentifierType.InttraCompanyId, "");
+        testIdentifierFailure(IdentifierType.InttraCompanyId, "0");
+        testIdentifierFailure(IdentifierType.InttraCompanyId, null);
+        testIdentifierFailure(IdentifierType.InttraCompanyId, "-900");
+        testIdentifierFailure(null, "");
+    }
+
+
+    private void testIdentifierSuccess(IdentifierType identifierType, String identifierValue) {
+        IdentifierType.validateIdentifierValue(identifierType, identifierValue);
+    }
+
+
+    private void testIdentifierFailure(IdentifierType identifierType, String identifierValue) {
+        try{
+            IdentifierType.validateIdentifierValue(identifierType, identifierValue);
+            Assert.fail("This is not suppose to happen");
+        }
+        catch (IllegalArgumentException illegalArgumentException) {
+            // This is expected.
+        }
+    }
+
+    @Test
+    public void getEntitlementsByIdentifier() {
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
+
+        final int networkParticipantId = networkParticipant.getId();
+
+        Entitlement entitlement1 = Entitlement.builder().networkParticipantId(networkParticipantId)
+                .module(ModuleType.Booking)
+                .effectiveEndDateUtc(new java.util.Date())
+                .build();
+
+        instance.addEntitlement(entitlement1);
+
+        List<Entitlement> entitlementList = instance.getEntitlementsByIdentifier(IdentifierType.NetworkParticipantId, String.valueOf(networkParticipantId));
+        Assert.assertNotNull(entitlementList);
+        Assert.assertFalse(entitlementList.isEmpty());
+
+        List<Entitlement> entitlementListForEDI = instance.getEntitlementsByIdentifier(IdentifierType.EdiId, "CA2000");
+        Assert.assertNotNull(entitlementListForEDI);
+        Assert.assertFalse(entitlementListForEDI.isEmpty());
+    }
+
+    @Test()
+    public void getEntitlementsByIdentifierEx() {
+        getEntitlementsByIdentifierException(IdentifierType.NetworkParticipantId, "");
+        getEntitlementsByIdentifierException(IdentifierType.NetworkParticipantId, "0");
+        getEntitlementsByIdentifierException(IdentifierType.NetworkParticipantId, null);
+        getEntitlementsByIdentifierException(IdentifierType.NetworkParticipantId, "-1928");
+
+        getEntitlementsByIdentifierException(IdentifierType.EdiId, "");
+        getEntitlementsByIdentifierException(IdentifierType.EdiId, null);
+        getEntitlementsByIdentifierException(IdentifierType.InttraCompanyId, "");
+        getEntitlementsByIdentifierException(IdentifierType.InttraCompanyId, "0");
+        getEntitlementsByIdentifierException(IdentifierType.InttraCompanyId, null);
+        getEntitlementsByIdentifierException(IdentifierType.InttraCompanyId, "-900");
+        getEntitlementsByIdentifierException(null, "");
+    }
+
+    private void getEntitlementsByIdentifierException(IdentifierType identifierType, String identifierValue) {
+        try{
+            instance.getEntitlementsByIdentifier(identifierType, identifierValue);
+            Assert.fail("This is not expected");
+        }
+        catch (IllegalArgumentException ex) {
+            // this is expected
+        }
+    }
+
 }

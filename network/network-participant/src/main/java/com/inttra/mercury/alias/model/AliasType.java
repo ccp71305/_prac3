@@ -6,18 +6,25 @@ public enum AliasType {
     Company(1),
     CompanyUIAlias(3);
 
-    private int code;
+    private int entityTypeCode;
 
-    AliasType(int code) {
-        this.code = code;
+    AliasType(int entityTypeCode) {
+        this.entityTypeCode = entityTypeCode;
     }
 
-    public int getCode() {
-        return code;
+    public int getEntityTypeCode() {
+        return entityTypeCode;
     }
 
-    public void setCode(int code) {
-        this.code = code;
+    public static AliasType fromEntityTypeCode(int entityTypeCode) {
+        switch (entityTypeCode) {
+            case 1:
+                return Company;
+            case 3:
+                return CompanyUIAlias;
+            default:
+                throw new IllegalArgumentException("Invalid EntityTypeCode");
+        }
     }
 }
 

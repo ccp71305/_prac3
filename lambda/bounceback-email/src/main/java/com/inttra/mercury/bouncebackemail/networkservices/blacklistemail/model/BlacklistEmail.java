@@ -1,5 +1,6 @@
 package com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.bouncebackemail.model.NotificationSubType;
 import com.inttra.mercury.bouncebackemail.model.NotificationType;
@@ -15,7 +16,9 @@ public class BlacklistEmail {
     private List<String> emailMessageStorageLink;
     private String type;
     private String subType;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdOn;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date expiresOn;
 
     public BlacklistEmail() {}

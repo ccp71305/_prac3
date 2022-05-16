@@ -38,5 +38,6 @@ public class ExternalServiceDefinition {
     private Set<String> scacs;
     private String userId;
     private String password;
+    private int cacheTimeout;
 
 }

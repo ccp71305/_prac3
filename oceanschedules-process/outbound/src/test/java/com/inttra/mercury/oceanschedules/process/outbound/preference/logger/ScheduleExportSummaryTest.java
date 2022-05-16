@@ -5,20 +5,14 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombina
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
-import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 /**
  * Test class for the ScheduleExportSummary class
  *
  */
-@RunWith(JMockit.class)
 public class ScheduleExportSummaryTest {
-
-    public ScheduleExportSummaryTest() {
-    }
 
     @Test
     public void testScheduleExportSummary() {

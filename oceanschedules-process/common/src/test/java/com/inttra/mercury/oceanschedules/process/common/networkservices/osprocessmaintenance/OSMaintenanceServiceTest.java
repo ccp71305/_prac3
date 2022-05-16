@@ -12,6 +12,7 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -66,7 +67,7 @@ public class OSMaintenanceServiceTest {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_SUCCESS);
 
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
             result = apiResult;
         }};
 
@@ -79,7 +80,7 @@ public class OSMaintenanceServiceTest {
     @Test(expected = Exception.class)
     public void testSystemFailureStartOceanScheduleLoaderProcess() {
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
             result = new Exception("Mocked error");
         }};
 
@@ -94,7 +95,7 @@ public class OSMaintenanceServiceTest {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_FAILURE);
 
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
             result = apiResult;
         }};
 
@@ -109,7 +110,7 @@ public class OSMaintenanceServiceTest {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_SUCCESS);
 
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
             result = apiResult;
         }};
 
@@ -122,7 +123,7 @@ public class OSMaintenanceServiceTest {
     @Test(expected = Exception.class)
     public void testSystemFailureStartOceanScheduleOutboundProcess() {
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
             result = new Exception("Mocked error");
         }};
 
@@ -137,7 +138,7 @@ public class OSMaintenanceServiceTest {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_FAILURE);
 
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
             result = apiResult;
         }};
 
@@ -148,8 +149,10 @@ public class OSMaintenanceServiceTest {
         Map<String, String> osProcessStatus = new HashMap<>();
         osProcessStatus.put("status", status);
         osProcessStatus.put("submissionTimestamp", ZonedDateTime.now(ZoneId.of("UTC")).toString());
-        Map<String, Map> submitResult = new HashMap<>();
+        Map<String, Map<String, String>> submitResult = new HashMap<>();
         submitResult.put(scac, osProcessStatus);
-        return Arrays.asList(submitResult);
+        List<Map> result = new ArrayList<>();
+        result.add(submitResult);
+        return result;
     }
 }

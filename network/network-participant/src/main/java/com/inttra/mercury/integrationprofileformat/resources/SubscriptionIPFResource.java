@@ -14,11 +14,13 @@ import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFInttra
 import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFService;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
+import com.inttra.mercury.networkparticipant.model.IdentifierType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
 
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -26,8 +28,10 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -134,6 +138,7 @@ public class SubscriptionIPFResource {
     @GET
     @Timed
     @Path("/module")
+    @Deprecated // Will be monitored for few months before removing the endpoint
     public List<SubscriptionIPF> getIntegrationProfileFormatsForInttraCompanyId(@QueryParam("inttraCompanyId") int inttraCompanyId,
                                                                                 @QueryParam("contextCodes") String contextCodes, @QueryParam("module") String module) {
         NetworkParticipant networkParticipant = networkParticipantService.findNetworkParticipant(inttraCompanyId).orElse(null);
@@ -147,6 +152,7 @@ public class SubscriptionIPFResource {
 
     @GET
     @Path("/module/{moduleType}/all")
+    @Deprecated // Will be monitored for few months before removing the endpoint
     public List<SubscriptionIPF> getAllIntegrationProfileFormatsForModule(@PathParam("moduleType") String moduleType) {
         try {
             ModuleType validatedModuleType = ModuleType.fromCode(moduleType);
@@ -157,6 +163,47 @@ public class SubscriptionIPFResource {
             }
         } catch (IllegalArgumentException e) {
             return Collections.emptyList();
+        }
+    }
+
+    @GET
+    @Path("/{moduleType}")
+    public List<SubscriptionIPF> getIntegrationProfileFormats(@Context SecurityContext securityContext,
+                                                              @NotNull @PathParam("moduleType") ModuleType moduleType,
+                                                              @NotNull @QueryParam("identifierType") IdentifierType identifierType,
+                                                              @NotNull @QueryParam("identifierValue") String identifierValue,
+                                                              @QueryParam("contextCodes") String contextCodes) {
+        List<String> contextCodeList = new ArrayList<>();
+        if(!Strings.isNullOrEmpty(contextCodes)) {
+            contextCodeList = Arrays.asList(contextCodes.split(",")).stream().filter(Objects::nonNull)
+                    .map(String::toLowerCase).collect(Collectors.toList());
+        }
+        if(moduleType == null) {
+            throw new IllegalArgumentException("ModuleType cannot be null");
+        }
+        IdentifierType.validateIdentifierValue(identifierType, identifierValue);
+        switch (moduleType) {
+
+            case Booking:
+                return subscriptionIPFService.getIntegrationProfileFormatsForBooking(identifierType, identifierValue, contextCodeList);
+
+            case ContainerEvent:
+                return subscriptionIPFService.getIntegrationProfileFormatForContainerEvents(identifierType, identifierValue, contextCodeList);
+
+            case OceanSchedule:
+                return subscriptionIPFService.getIntegrationProfileFormatsForOceanSchedules(identifierType, identifierValue, contextCodeList);
+
+            case Rates:
+                return subscriptionIPFService.getIntegrationProfileFormatsForRates(identifierType, identifierValue, contextCodeList);
+
+            case ShippingInstruction:
+                return subscriptionIPFService.getIntegrationProfileFormatsForShippingInstructions();
+
+            case VAS:
+                return subscriptionIPFService.getIntegrationProfileFormatsForVAS(identifierType, identifierValue, contextCodeList);
+
+            default:
+                return Collections.emptyList();
         }
     }
 }

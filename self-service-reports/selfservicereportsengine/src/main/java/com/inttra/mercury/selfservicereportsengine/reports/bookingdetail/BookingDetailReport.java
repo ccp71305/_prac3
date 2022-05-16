@@ -98,7 +98,7 @@ public class BookingDetailReport extends Report {
                 .build();
     }
 
-    private ResultSheet getParameterSheet() {
+    public ResultSheet getParameterSheet() {
         return ResultSheet.builder()
                 .name("Parameters")
                 .rowsOffSet(1)

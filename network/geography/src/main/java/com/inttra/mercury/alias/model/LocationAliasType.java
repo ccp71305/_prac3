@@ -6,18 +6,25 @@ public enum LocationAliasType {
     Geography(2),
     GeographyUIAlias(4);
 
-    private int code;
+    private int entityTypeCode;
 
-    LocationAliasType(int code) {
-        this.code = code;
+    LocationAliasType(int entityTypeCode) {
+        this.entityTypeCode = entityTypeCode;
     }
 
-    public int getCode() {
-        return code;
+    public int getEntityTypeCode() {
+        return entityTypeCode;
     }
 
-    public void setCode(int code) {
-        this.code = code;
+    public static LocationAliasType fromEntityTypeCode(int entityTypeCode) {
+        switch (entityTypeCode) {
+            case 2:
+                return Geography;
+            case 4:
+                return GeographyUIAlias;
+            default:
+                throw new IllegalArgumentException("Invalid EntityTypeCode");
+        }
     }
 }
 

@@ -19,4 +19,8 @@ public class EntitlementsDao {
         return mapper.getEntitlements(networkParticipantId);
     }
 
+    public List<Entitlement> getAllEntitlements() {
+        return mapper.getAllEntitlements();
+    }
+
 }

@@ -3,9 +3,14 @@ package com.inttra.mercury.booking.dao;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
+import org.junit.After;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -22,7 +27,21 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.util.CollectionSupport;
 
+import static com.inttra.mercury.booking.dao.BookingDetailDaoTest.BookingAttribute.BOOKING_ID;
+import static com.inttra.mercury.booking.dao.BookingDetailDaoTest.BookingAttribute.CARRIER_ID;
+import static com.inttra.mercury.booking.dao.BookingDetailDaoTest.BookingAttribute.CARRIER_REFERENCE_NUMBER;
+import static com.inttra.mercury.booking.dao.BookingDetailDaoTest.BookingAttribute.CARRIER_SCAC;
+import static com.inttra.mercury.booking.dao.BookingDetailDaoTest.BookingAttribute.INTTRA_REFERENCE;
+import static org.assertj.core.api.Assertions.assertThat;
+
 public class BookingDetailDaoTest extends AbstractIntegrationTest {
+    
+    private static EnumMap<BookingAttribute, String> map = new EnumMap<>(BookingAttribute.class);
+    
+    @After
+    public void cleanup(){
+        map.clear();
+    }
 
     private BookingDetail newBookingDetail(String bookingId, String inttraReferenceNumber, BookingState state, Contract contract, Date expiresOn) {
 
@@ -310,4 +329,111 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
     }
 
+    @Test(groups = {"integration"})
+    public void testFindByBookingIdAndSequenceNumber() {
+        BookingDetailDao dao = getInstance(BookingDetailDao.class);
+        
+        BookingDetail request = getBookingDetail(
+            getValue(() -> TestSupport.genRandomString(BOOKING_ID.toString()), false, BOOKING_ID),
+            getValue(() -> TestSupport.genRandomString(INTTRA_REFERENCE.toString()), false, INTTRA_REFERENCE),
+            getValue(() -> TestSupport.genRandomString(CARRIER_SCAC.toString()), false, CARRIER_SCAC),
+            null,
+            null,
+            BookingState.REQUEST,
+            Optional.of(() -> new BookingRequestContract()),
+            Optional.empty()
+            );
+        
+        String bookingId = request.getBookingId();
+        String seqNoRequest = request.getSequenceNumber();
+
+        dao.save(request);
+        
+        BookingDetail confirm = getBookingDetail(
+            getValue(() -> TestSupport.genRandomString(BOOKING_ID.toString()), true, BOOKING_ID), // use same booking id 
+            getValue(() -> TestSupport.genRandomString(INTTRA_REFERENCE.toString()), true, INTTRA_REFERENCE), // use same IR #
+            getValue(() -> TestSupport.genRandomString(CARRIER_SCAC.toString()), true, CARRIER_SCAC), // use same carrier 
+            getValue(() -> TestSupport.genRandomString(CARRIER_REFERENCE_NUMBER.toString()), false, CARRIER_REFERENCE_NUMBER),
+            getValue(() -> TestSupport.genRandomString(CARRIER_ID.toString()), false, CARRIER_ID),
+            BookingState.CONFIRM,
+            Optional.empty(),
+            Optional.of(() -> new ConfirmPendingMessage())
+        );
+        
+        String seqNoConfirm = confirm.getSequenceNumber();
+        dao.save(confirm);
+        
+        BookingDetail reqSearch = dao.findByBookingIdSequenceNumber(bookingId, seqNoRequest);
+        assertThat(reqSearch).isNotNull();
+        assertThat(reqSearch).isEqualTo(request);
+    
+        // check for the confirm, same booking id but different sequence number
+        BookingDetail confSearch = dao.findByBookingIdSequenceNumber(bookingId, seqNoConfirm);
+        assertThat(confSearch).isNotNull();
+        assertThat(confSearch).isEqualTo(confirm);
+        assertThat(reqSearch).isNotEqualTo(confSearch);
+    }
+    
+    private static String getValue(Supplier<String> supplier, boolean cached, BookingAttribute attribute){        
+        String value;
+        Function<String, IllegalArgumentException> function = IllegalArgumentException::new;
+        if(cached){                       
+            return Optional.ofNullable(map.get(attribute)).orElseThrow(
+                () -> function.apply("Attribute " + attribute +", not found or is not cached"));
+        }else{
+            value = supplier.get();
+            map.put(attribute, value);
+            return Optional.ofNullable(map.get(attribute)).orElseThrow(
+                () -> function.apply("Could not generate value for attribute" + attribute));
+        }
+    }
+    
+    enum BookingAttribute{
+        BOOKING_ID, 
+        INTTRA_REFERENCE, 
+        CARRIER_SCAC,
+        CARRIER_REFERENCE_NUMBER,
+        CARRIER_ID
+    }
+    
+    private BookingDetail getBookingDetail(String bookingId,
+                                           String inttraRef,
+                                           String carrierScac,
+                                           String carrierRef,
+                                           String carrierId,
+                                           BookingState state, 
+                                           Optional<Supplier<BookingRequestContract>> reqAmend,
+                                           Optional<Supplier<ConfirmPendingMessage>> confPending ) {
+        
+        OffsetDateTime now = OffsetDateTime.now();
+        BookingRequestContract requestContract = null;
+        ConfirmPendingMessage confirmContract = null;
+        BookingDetail detail0 = null;
+        
+        
+        if(state == BookingState.REQUEST){
+            if(reqAmend.isPresent()) requestContract = reqAmend.get().get();
+            
+            requestContract.setInttraReference(inttraRef);
+            requestContract.setBookingState(state);
+            
+            detail0 = newBookingDetail(bookingId, inttraRef, state, requestContract,
+                Date.from(now.plusDays(400).toInstant()));
+            detail0.setCarrierScac(carrierScac);
+        }
+    
+        if(state == BookingState.CONFIRM){
+            if(confPending.isPresent()) confirmContract = confPending.get().get();
+            confirmContract.setInttraReference(inttraRef);
+            confirmContract.setBookingState(state);
+            confirmContract.setCarrierReferenceNumber(carrierRef);
+            
+            detail0 = newBookingDetail(bookingId, inttraRef, state, confirmContract,
+                Date.from(now.plusDays(400).toInstant()));
+            detail0.setCarrierId(carrierId);
+            detail0.setCarrierScac(carrierScac);
+            detail0.setCarrierReferenceNumber(carrierRef);
+        }
+        return detail0;
+    }
 }

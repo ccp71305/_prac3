@@ -3,14 +3,14 @@ package com.inttra.mercury.connections.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
-import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
+import com.inttra.mercury.connections.model.ConnectionApproval;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantConnection;
-import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
+import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.slf4j.Slf4j;
@@ -46,12 +46,17 @@ public class ConnectionsResource {
     private final ConnectionSearchService connectionSearchService;
     private final ConnectionInvitationService connectionInvitationService;
     private final InvitationValidationService invitationValidationService;
+    private final ConnectionService connectionService;
 
     @Inject
-    public ConnectionsResource(final ConnectionSearchService connectionSearchService, ConnectionInvitationService connectionInvitationService, InvitationValidationService invitationValidationService) {
+    public ConnectionsResource(final ConnectionSearchService connectionSearchService,
+                               ConnectionInvitationService connectionInvitationService,
+                               InvitationValidationService invitationValidationService,
+                               ConnectionService connectionService) {
         this.connectionSearchService = connectionSearchService;
         this.connectionInvitationService = connectionInvitationService;
         this.invitationValidationService = invitationValidationService;
+        this.connectionService = connectionService;
     }
 
 
@@ -126,6 +131,15 @@ public class ConnectionsResource {
         } catch (ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
+    }
+
+
+    @POST
+    @Path("/approve")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void approveConnection(@Context SecurityContext context, @NotNull @Valid ConnectionApproval connectionApproval) {
+        final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
+        connectionService.approveCustomerConnection(principal, connectionApproval);
     }
 }
 

@@ -2,6 +2,7 @@ package com.inttra.mercury.emailservice.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.emailservice.service.BlacklistEmailService;
@@ -19,8 +20,10 @@ import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import lombok.extern.java.Log;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -42,11 +45,13 @@ public class BlacklistEmailResource {
     @POST
     @Timed
     @Path("/add")
-    public BlacklistEmail addToBlackListEmail(@Valid BlacklistEmail blacklistEmail) {
+    public BlacklistEmail addToBlackListEmail(@Context SecurityContext context,@Valid BlacklistEmail blacklistEmail) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        log.info("Fetch all initiated by user:"+ inttraPrincipal.getId());
         if (!blacklistEmailService.isValidRequest(blacklistEmail)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        return blacklistEmailService.addOrUpdateToBlackListEmails(blacklistEmail);
+        return blacklistEmailService.addOrUpdateToBlackListEmails(blacklistEmail,inttraPrincipal);
 
     }
 
@@ -54,7 +59,9 @@ public class BlacklistEmailResource {
     @Timed
     @Path("/delete")
     @RolesAllowed("NETWORK_ADMIN")
-    public boolean deleteFromBlackList(@Valid @NotNull @NotEmpty String emailAddress){
+    public boolean deleteFromBlackList(@Context SecurityContext context, @Valid @NotNull @NotEmpty String emailAddress){
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        log.info("Blacklist Email delete initiated by user:"+ inttraPrincipal.getId());
         try {
             blacklistEmailService.deleteFromBlackListEmails(emailAddress);
             return true;
@@ -75,14 +82,18 @@ public class BlacklistEmailResource {
     @Timed
     @Path("/all")
     @RolesAllowed("NETWORK_ADMIN")
-    public List<BlacklistEmail> fetchAll(@QueryParam("limit") Integer limit, String exclusiveStartKey) {
+    public List<BlacklistEmail> fetchAll(@Context SecurityContext context, @QueryParam("limit") Integer limit, String exclusiveStartKey) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        log.info("Blacklist Email fetch all initiated by user:"+ inttraPrincipal.getId());
         return blacklistEmailService.fetchAll(limit, exclusiveStartKey);
     }
 
     @POST
     @Timed
     @Path("/find")
-    public BlacklistEmail find(@NotNull @NotEmpty String emailAddress) {
+    public BlacklistEmail find(@Context SecurityContext context, @NotNull @NotEmpty String emailAddress) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        log.info("BlackList Email find initiated by user:"+ inttraPrincipal.getId());
         Optional<BlacklistEmail> blacklistEmail = blacklistEmailService.find(emailAddress);
         return blacklistEmail.orElseThrow(() -> new NotFoundException(emailAddress));
     }

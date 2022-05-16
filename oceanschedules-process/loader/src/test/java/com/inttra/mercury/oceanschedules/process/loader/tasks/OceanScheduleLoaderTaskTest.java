@@ -3,38 +3,45 @@ package com.inttra.mercury.oceanschedules.process.loader.tasks;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
+import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import mockit.Deencapsulation;
+import com.inttra.mercury.oceanschedules.process.loader.config.S3Config;
+import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
+import mockit.Capturing;
+import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+
+import mockit.Verifications;
+import mockit.internal.expectations.transformation.ExpectationsTransformer;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.slf4j.Logger;
 
-@RunWith(JMockit.class)
 public class OceanScheduleLoaderTaskTest {
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
 
-    @Mocked
-    private OceanSchedulesLoaderConfig config;
+    private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
 
     @Mocked
-    private TransshipmentAndUploadTask processor;
+    private TransshipmentAndUploadTask transshipmentAndUploadTask;
 
     @Mocked
     private EventLogger eventLogger;
@@ -48,7 +55,8 @@ public class OceanScheduleLoaderTaskTest {
 
     @Before
     public void setup() {
-        task = new OceanScheduleLoaderTask(config, processor, exceptionEventHandler, eventLogger);
+        oceanSchedulesLoaderConfig = ModelHelper.createOceanSchedulesLoaderConfig();
+        task = new OceanScheduleLoaderTask(oceanSchedulesLoaderConfig, transshipmentAndUploadTask, exceptionEventHandler, eventLogger);
         metaData = "{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
                 "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
@@ -75,200 +83,122 @@ public class OceanScheduleLoaderTaskTest {
     }
 
     /**
-     * Test new Instance
-     */
-    @Test
-    public void testNewInstance() {
-
-        OceanSchedulesLoaderConfig actualConfig = Deencapsulation.getField(
-                task,
-                "oceanSchedulesLoaderConfig");
-        assertEquals(config, actualConfig);
-
-        TransshipmentAndUploadTask actualProcessor = Deencapsulation.getField(
-                task,
-                "transshipmentAndUploadTask");
-        assertEquals(processor, actualProcessor);
-    }
-
-    /**
      * Test get metaData - no value
      */
-    @Test(expected = NullPointerException.class)
-    public void testNoMetaData() {
-
+    @Test
+    public void testNoMetaData() throws Exception {
         Message message = new Message();
-        Deencapsulation.invoke(
-                task,
-                "getMetaData",
-                new Class<?>[]{Message.class},
-                message
-        );
+        task.process(List.of(message));
+        new Verifications() {{
+            transshipmentAndUploadTask.process(anyString); times = 0;
+        }};
     }
 
     /**
      * Test get metaData - invalid data
      */
-    @Test(expected = IOException.class)
-    public void testBadMetaData() {
-
+    @Test
+    public void testBadMetaData() throws Exception {
         Message message = new Message();
         message.setBody("this will not work");
-        Deencapsulation.invoke(
-                task,
-                "getMetaData",
-                new Class<?>[]{Message.class},
-                message
-        );
+        task.process(List.of(message));
+        new Verifications() {{
+            transshipmentAndUploadTask.process(anyString); times = 0;
+        }};
     }
 
     /**
      * Test get metaData - valid data
      */
     @Test
-    public void testValidMetaData() throws IOException {
+    public void testValidMetaData() throws Exception {
         SNSNotification snsNotification = new SNSNotification();
         snsNotification.setMessage(metaData);
         String sqsMessageBody = OBJECT_MAPPER.writeValueAsString(snsNotification);
         Message message = new Message();
         message.setBody(sqsMessageBody);
-        MetaData actualMetaData = Deencapsulation.invoke(
-                task,
-                "getMetaData",
-                new Class<?>[]{Message.class},
-                message
-        );
-        assertEquals("f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac", actualMetaData.getWorkflowId());
+        task.process(List.of(message));
+        new Verifications() {{
+            transshipmentAndUploadTask.process(anyString);
+        }};
     }
 
     /**
      * Test get messageId from metaData - no id
      */
-    @Test(expected = NullPointerException.class)
-    public void testNoMessageIdFromMetaData() throws IOException {
-
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("messageId", "noMessageId"), MetaData.class);
-        Deencapsulation.invoke(
-                task,
-                "getMessageId",
-                new Class<?>[]{MetaData.class},
-                metaDataObj
-        );
-    }
-
-    /**
-     * Test get messageId from metaData - valid id
-     */
     @Test
-    public void testValidMessageIdFromMetaData() throws IOException {
-
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
-        String actualMessageId = Deencapsulation.invoke(
-                task,
-                "getMessageId",
-                new Class<?>[]{MetaData.class},
-                metaDataObj
-        );
-        assertEquals(actualMessageId, metaDataObj.getMessageId());
+    public void testNoMessageIdFromMetaData() throws Exception {
+        String badMetaData = metaData.replace("messageId", "noMessageId");
+        SNSNotification snsNotification = new SNSNotification();
+        snsNotification.setMessage(badMetaData);
+        String sqsMessageBody = OBJECT_MAPPER.writeValueAsString(snsNotification);
+        Message message = new Message();
+        message.setBody(sqsMessageBody);
+        task.process(List.of(message));
+        new Verifications() {{
+            transshipmentAndUploadTask.process(anyString); times = 0;
+        }};
     }
 
     /**
      * Test get getScacCode from metaData - no projection
      */
-    @Test(expected = NullPointerException.class)
-    public void testNoProjectionsFromMetaData() throws IOException {
-
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("projections", "noProjections"), MetaData.class);
-        Deencapsulation.invoke(
-                task,
-                "getScac",
-                new Class<?>[]{Map.class, String.class},
-                metaDataObj.getProjections(),
-                "id"
-        );
+    @Test
+    public void testNoProjectionsFromMetaData() throws Exception {
+        String badMetaData = metaData.replace("projections", "noProjections");
+        SNSNotification snsNotification = new SNSNotification();
+        snsNotification.setMessage(badMetaData);
+        String sqsMessageBody = OBJECT_MAPPER.writeValueAsString(snsNotification);
+        Message message = new Message();
+        message.setBody(sqsMessageBody);
+        task.process(List.of(message));
+        new Verifications() {{
+            transshipmentAndUploadTask.process(anyString); times = 0;
+        }};
     }
 
     /**
      * Test get getScacCode from metaData - projection, no scac code
      */
-    @Test(expected = IllegalArgumentException.class)
-    public void testNoScacCodeFromMetaData() throws IOException {
-
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("scac", "noScac"), MetaData.class);
-        Deencapsulation.invoke(
-                task,
-                "getScac",
-                new Class<?>[]{Map.class, String.class},
-                metaDataObj.getProjections(),
-                "id"
-        );
-    }
-
-    /**
-     * Test get getScacCode from metaData - valid scac code
-     */
     @Test
-    public void testValidScacCodeFromMetaData() throws IOException {
-
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
-        String actualScac = Deencapsulation.invoke(
-                task,
-                "getScac",
-                new Class<?>[]{Map.class, String.class},
-                metaDataObj.getProjections(),
-                "id"
-        );
-        assertEquals(actualScac, metaDataObj.getProjections().get("scac"));
+    public void testNoScacCodeFromMetaData() throws Exception {
+        String badMetaData = metaData.replace("scac", "noScac");
+        SNSNotification snsNotification = new SNSNotification();
+        snsNotification.setMessage(badMetaData);
+        String sqsMessageBody = OBJECT_MAPPER.writeValueAsString(snsNotification);
+        Message message = new Message();
+        message.setBody(sqsMessageBody);
+        task.process(List.of(message));
+        new Verifications() {{
+            transshipmentAndUploadTask.process(anyString); times = 0;
+        }};
     }
 
     /**
      * Test process - TransshipmentAndUploadTask failure
      */
     @Test
-    public void testProcessFailedTransshipmentAndUploadTask() {
+    public void testProcessFailedTransshipmentAndUploadTask() throws Exception {
         String errorMsg = "This is a mocked error";
-        new MockUp<TransshipmentAndUploadTask>() {
-            @Mock
-            public void process(String scac) throws Exception {
-                throw new Exception(errorMsg);
-            }
-        };
-
-        new MockUp<InformationLogger>() {
-            @Mock
-            String saveToS3(String bucket, String folder, boolean clearList) {
-                return "key";
-            }
-        };
-
-        List<Message> messages = new ArrayList<>();
+        SNSNotification snsNotification = new SNSNotification();
+        snsNotification.setMessage(metaData);
+        String sqsMessageBody = OBJECT_MAPPER.writeValueAsString(snsNotification);
         Message message = new Message();
-        message.setBody(metaData);
-        messages.add(message);
-        try {
-            task.process(messages);
-        } catch (Exception e) {
-            assertTrue(e.getMessage().contains(errorMsg));
-        }
-    }
+        message.setBody(sqsMessageBody);
+        new Expectations() {{
+            transshipmentAndUploadTask.process(anyString);
+            result = new Exception(errorMsg);
+        }};
 
-    /**
-     * Test process - TransshipmentAndUploadTask passed
-     */
-    @Test
-    public void testProcessPassedTransshipmentAndUploadTask() {
-
-        new MockUp<InformationLogger>() {
-            @Mock
-            String saveToS3(String bucket, String folder, boolean clearList) {
-                return "key";
-            }
-        };
-
-        List<Message> messages = new ArrayList<>();
-        Message message = new Message();
-        message.setBody(metaData);
-        messages.add(message);
-        task.process(messages);
+        task.process(List.of(message));
+        new Verifications() {{
+            eventLogger.logCloseRunEvent((MetaData)any,
+                    (Event)any,
+                    anyString,
+                    anyString,
+                    anyString,
+                    false,
+                    (Map<String, String>)any);
+        }};
     }
 }

@@ -97,7 +97,7 @@ redshiftDatabase:
   # the password
   password: ${awsps:/inttra2/prod/mercuryservices/ssr/inttrarsdb/password}
   # the JDBC URL;
-  url: jdbc:redshift://starsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
+  url: jdbc:redshift://prarsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
   # Connection pool Settings
   initialSize: 5
   minSize: 5

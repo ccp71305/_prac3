@@ -15,12 +15,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
 
 @Data
 @NoArgsConstructor
@@ -30,15 +30,17 @@ import org.hibernate.validator.constraints.NotEmpty;
 @DynamoDBTable(tableName = "blacklisted_email")
 public class BlacklistEmail implements Expires, DynamoHashKey<String> {
 
+    private static final String TYPE_MANUAL = "Manual";
+    private static final String NOT_APPLICABLE = "N/A";
+
     @DynamoDBAttribute
     @NotNull
-    @NotEmpty
+    @NotBlank
     @Valid
     private String emailAddress;
 
     @DynamoDBAttribute
     @Valid
-    @NotEmpty
     private List<String> emailMessageStorageLink = new ArrayList<>();
 
     @DynamoDBAttribute
@@ -51,10 +53,12 @@ public class BlacklistEmail implements Expires, DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @Valid
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdOn;
 
     @DynamoDBAttribute
     @Valid
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date expiresOn;
 
     @JsonIgnore
@@ -68,4 +72,19 @@ public class BlacklistEmail implements Expires, DynamoHashKey<String> {
     public void setHashKey(String hashKey) {
         this.emailAddress = hashKey;
     }
+
+    public String getSubType(){if(TYPE_MANUAL.equalsIgnoreCase(this.type)){ return NOT_APPLICABLE;}return this.subType;}
+
+    @DynamoDBAttribute
+    @Valid
+    private String createdBy;
+
+    @DynamoDBAttribute
+    @Valid
+    private String lastModifiedBy;
+
+    @DynamoDBAttribute
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @Valid
+    private Date lastModifiedOn;
 }

@@ -170,6 +170,7 @@ public class DeltaProcessor {
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_THREADS_MAX.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_THREADS_MAX.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_SERIALIZER.getKey(), SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
+        conf.set("spark.sql.jsonGenerator.ignoreNullFields", "false");
         conf.registerKryoClasses(new Class[]{PortPairSchedule.class});
         return conf;
     }
@@ -299,7 +300,7 @@ public class DeltaProcessor {
         String[] subFolderSplit = currentProcessDateSubFolder.split(BACK_SLASH);
         String latestProcessDate = subFolderSplit[subFolderSplit.length - 1];
         if (!latestProcessDate.equalsIgnoreCase(processDate)) {
-            log.warn("Could not find process date {} in carrier folder {} ", processDate);
+            log.warn("Could not find process date {} in carrier folder {} ", processDate, currentProcessDateSubFolder);
             return null;
         }
         log.info("Found carrier current folder {}", createSparkPath(bucket, currentProcessDateSubFolder));

@@ -13,6 +13,7 @@ import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
@@ -61,6 +62,8 @@ import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
 import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.module.persistence.mapper.aurora.ModuleReadOnlyMapper;
+import com.inttra.mercury.module.resources.ModuleResource;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
@@ -79,6 +82,7 @@ import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
 import com.inttra.mercury.rewards.service.RewardsService;
+import com.inttra.mercury.sharedAlias.persistence.SharedAliasInttraMapper;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
@@ -147,7 +151,8 @@ public class NetworkServices {
                 com.inttra.mercury.user.persistence.mercury.UserReadOnlyMapper.class,
                 StatusEventCodeMapper.class,
                 RewardsReadOnlyMapper.class,
-                OptionalValidationDefinitionMapper.class));
+                OptionalValidationDefinitionMapper.class,
+                ModuleReadOnlyMapper.class));
 
         List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
                 CustomLocationMapper.class,
@@ -171,6 +176,8 @@ public class NetworkServices {
                 InttraGlobalCompanyMapper.class,
                 ParticipantAliasInttraMapper.class,
                 LocationAliasInttraMapper.class,
+                ConnectionInttraMapper.class,
+                SharedAliasInttraMapper.class,
                 IntegrationProfileFormatInttraMapper.class,
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
                 com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class);
@@ -211,7 +218,8 @@ public class NetworkServices {
                 ComplianceScreeningResource.class,
                 CompanyResource.class,
                 StatusEventCodeResource.class,
-                RewardsResource.class));
+                RewardsResource.class,
+                ModuleResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

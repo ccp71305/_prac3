@@ -35,4 +35,16 @@ public interface FormatMapper {
             "createdBy, lastModifiedDate, lastModifiedBy from Format")
     @ResultMap("Format")
     List<Format> selectAll();
+
+    @Select("select id, code, format, directionCode, envelopeCode, contextCode, " +
+            "description, inttraVersion, envelopeVersion, grouped, active, createdDate, " +
+            "createdBy, lastModifiedDate, lastModifiedBy from Format where directionCode = 'outbound' ")
+    @ResultMap("Format")
+    List<Format> selectAllOutbound();
+
+    @Select("select id, code, format, directionCode, envelopeCode, contextCode, " +
+            "description, inttraVersion, envelopeVersion, grouped, active, createdDate, " +
+            "createdBy, lastModifiedDate, lastModifiedBy from Format where directionCode = 'inbound' ")
+    @ResultMap("Format")
+    List<Format> selectAllInbound();
 }

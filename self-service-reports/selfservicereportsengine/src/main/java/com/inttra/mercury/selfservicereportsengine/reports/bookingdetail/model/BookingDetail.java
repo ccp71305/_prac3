@@ -197,7 +197,7 @@ public class BookingDetail {
 
     private String childBookingNumbers;
 
-    @Column(index = 45)
+    @Column(index = 51)
     private String carrierComments;
 
 

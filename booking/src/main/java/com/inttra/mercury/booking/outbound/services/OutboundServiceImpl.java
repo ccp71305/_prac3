@@ -340,8 +340,24 @@ public class OutboundServiceImpl implements OutboundService {
     public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber, Integer piInttraCompanyId) {
         MetaData metadata = eventLogger.logStartRootWorkflowEvent(true);
         Event event = eventLogger.logStartRunEvent(metadata, "-outbound-partnerintegration");
-        
-        Booking booking = getBooking(bookingId);
+    
+        /**
+         * Business has confirmed that for SA (stand-alone) bookings, only the last CONFIRM be loaded
+         * This method processPartnerIntegrationSubscriptions() s triggered async when an INSERT happens to BookingDetail table 
+         * Following chain of events commences : SNS event -> SQS message -> PI Booking Lambda trigger -> calls OutboundResource's "/partnerintegration" endpoint 
+         * 
+         * Check if the booking is a SA booking (invariant is BookingDetail record will have the nonInttraBooking attribute set to true for SA bookings)
+         *      call getSABooking(bookingid, sequenceNo)         *      
+         *      use this booking version to process the PI subscription for the SA booking 
+         * call getBooking(bookingId) if not 
+         */
+        Booking booking;
+        Optional<Booking> result = getSABooking(bookingId, sequenceNumber);
+        if(result.isPresent()) {
+            booking = result.get();
+        }else{
+            booking = getBooking(bookingId);
+        }
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
         Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber);
         tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
@@ -365,6 +381,17 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
+    private Optional<Booking> getSABooking(String bookingId, String seqNo) {
+        Booking booking = null;
+        BookingDetail detail = bookingDetailDao.findByBookingIdSequenceNumber(bookingId, seqNo);
+        if(detail == null) throw new IllegalArgumentException(String.format("Booking not found with bookingId= %s and sequenceNumber=%s", bookingId, seqNo));        
+        if(detail.isNonInttraBooking()) {
+            log.info((String.format("Stand-alone booking found with bookingId = %s and sequenceNumber = %s", bookingId, seqNo)));
+            booking = new Booking(detail);
+        }
+        Optional<Booking> bkOpt = Optional.ofNullable(booking);
+        return bkOpt;
+    }
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
