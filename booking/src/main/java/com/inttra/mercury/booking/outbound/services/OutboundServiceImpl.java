@@ -528,6 +528,10 @@ public class OutboundServiceImpl implements OutboundService {
                     removeNewLineFromAddressAndComments(copyOfContract);
                 }
 
+                if (!subscription.includeSeawayBillAndHouseBillOfLadingInEDI() && subscription.getEDIActions().size() > 0) {
+                    removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
+                }
+
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                     copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
@@ -631,6 +635,13 @@ public class OutboundServiceImpl implements OutboundService {
             if (!list.isEmpty()) {
                 copyOfContract.setGeneralComments(list);
             }
+        }
+    }
+
+    private void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
+        if (copyOfContract instanceof ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
+            confirmPendingMessage.getReferences().removeIf(ref ->ref.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber);
         }
     }
 
