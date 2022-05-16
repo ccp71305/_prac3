@@ -114,6 +114,20 @@ public class EnrichmentServiceTest {
         assertEquals(1, schedules.size());
     }
 
+    @Test
+    public void removeNullDestinationUNLOC() {
+        schedules.get(0).setDestinationUnloc(null);
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        assertEquals(1, schedules.size());
+    }
+
+    @Test
+    public void removeEmptyDestinationUNLOC() {
+        schedules.get(0).setDestinationUnloc("");
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        assertEquals(1, schedules.size());
+    }
+
     private Map<String, Object> buildRequest(String scacs, String origin, String destination, String dateType,
                                              String searchDate, int weeksOut, String directOnly) {
         Map<String, Object> inputQueryParam = new HashMap<>();
