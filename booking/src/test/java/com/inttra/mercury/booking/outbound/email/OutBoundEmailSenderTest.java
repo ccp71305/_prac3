@@ -340,11 +340,11 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_confirm_email.html");
 
         // Send email
-        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_house_bill.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
             Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
 
-        Map<String,Object> vars = new HashMap<String,Object>();
+        Map<String,Object> vars;
 
         vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
@@ -358,8 +358,36 @@ public class OutBoundEmailSenderTest {
             "CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, SID=ShipmentId1, SR=ShipperReferenceNumber_12345_conf, " +
             "FFR=Number_12345_conf, BPC=999999, POL=CNSHA, POD=USSAV, VE...",
             expectedEmailHtmlContent, expectedEmailContent),vars);
+    }
 
+    @Test
+    public void testConfirmEmailWithHouseBillOfLadingNumber() throws Exception {
+        // expected
+        ArgumentCaptor<EmailContent> emailContent = ArgumentCaptor.forClass(EmailContent.class);
 
+        Channel channel = Channel.EDI;
+        // Send email
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_house_bill.json", ConfirmPendingMessage.class);
+        outboundEmailSender.sendSuccessEmail(confirm, null, null,
+                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+
+        Map<String,Object> vars;
+
+        vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
+        vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+        vars.put("IsIncludeHTMLAttachment",false);
+        vars.put("InttraReference",confirm.getInttraReference());
+        vars.put(REMOVE_NESTED_EMAIL_TAG, false);
+
+        // verify
+        verify(rawEmailSender, times(1)).sendEmail(emailContent.capture(),any());
+        String actualHtml = emailContent.getValue().getContentHtml();
+        Assert.assertTrue(actualHtml.contains("HOUSE BILL OF LADING NUMBER(S)"));
+        Assert.assertTrue(actualHtml.contains("housebillnumber123"));
+
+        String actualText = emailContent.getValue().getContentHtml();
+        Assert.assertTrue(actualText.contains("HOUSE BILL OF LADING NUMBER(S)"));
+        Assert.assertTrue(actualText.contains("housebillnumber123"));
     }
 
     @Test
