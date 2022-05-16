@@ -15,6 +15,8 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.*;
@@ -545,6 +547,10 @@ public class OutboundServiceImpl implements OutboundService {
                     removeNewLineFromAddressAndComments(copyOfContract);
                 }
 
+                if (!subscription.includeSeawayBillAndHouseBillOfLadingInEDI() && subscription.getEDIActions().size() > 0) {
+                    removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
+                }
+
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                     copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
@@ -661,6 +667,13 @@ public class OutboundServiceImpl implements OutboundService {
             if (!list.isEmpty()) {
                 copyOfContract.setGeneralComments(list);
             }
+        }
+    }
+
+    private void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
+        if (copyOfContract instanceof ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
+            confirmPendingMessage.getReferences().removeIf(ref ->ref.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber);
         }
     }
 
