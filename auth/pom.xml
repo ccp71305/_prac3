@@ -18,7 +18,6 @@
     <properties>
         <build.number>1.0</build.number>
         <jackson.annotations.version>2.9.9</jackson.annotations.version>
-        <localrepo.location>${project.basedir}/local-repo</localrepo.location>
         <oracle.version>19.14.0.0</oracle.version>
     </properties>
 
@@ -244,21 +243,6 @@
             <id>shibboleth</id>
             <name>shibboleth</name>
             <url>https://build.shibboleth.net/nexus/content/repositories/releases/</url>
-        </repository>
-        <repository>
-            <id>auth-local-repo</id>
-            <name>auth-local-repo</name>
-            <url>file:${localrepo.location}</url>
-            <releases>
-                <enabled>true</enabled>
-                <updatePolicy>always</updatePolicy>
-                <checksumPolicy>warn</checksumPolicy>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-                <updatePolicy>always</updatePolicy>
-                <checksumPolicy>warn</checksumPolicy>
-            </snapshots>
         </repository>
     </repositories>
     <build>
