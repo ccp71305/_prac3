@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.common.exception.EPersistence;
 import com.inttra.mercury.common.util.CVisibilityConstants;
 import lombok.extern.slf4j.Slf4j;
-import oracle.jdbc.driver.OracleCallableStatement;
+import oracle.jdbc.OracleCallableStatement;
 import oracle.jdbc.driver.OracleConnection;
 import oracle.sql.ARRAY;
 import oracle.sql.ArrayDescriptor;
@@ -52,7 +52,7 @@ public class StatusEventFeedDao {
             selectStmt = conn.prepareCall("{call IKVF.PKG_GET_SE_DETAILS.prc_get_se_feed_byBatch(?, ?, ?)}");
             selectStmt.setString(1, getIntegerListAsCommaSeparatedString(batchNumbers));
             selectStmt.setInt(2, fetchSize);
-            selectStmt.registerOutParameter(3, oracle.jdbc.driver.OracleTypes.CURSOR);
+            selectStmt.registerOutParameter(3, oracle.jdbc.OracleTypes.CURSOR);
             selectStmt.execute();
 
             resultSet = (ResultSet) selectStmt.getObject(3);

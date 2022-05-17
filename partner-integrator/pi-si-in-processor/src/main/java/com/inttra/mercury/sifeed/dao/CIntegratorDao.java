@@ -58,17 +58,17 @@ public class CIntegratorDao {
     private void setSIParameters(String transactionId, CallableStatement stmt) throws Exception {
 
         stmt.setLong(1, Long.parseLong(transactionId));
-        stmt.registerOutParameter(2, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(3, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(4, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(5, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(6, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(7, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(8, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(9, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(10, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(11, oracle.jdbc.driver.OracleTypes.CURSOR);
-        stmt.registerOutParameter(12, oracle.jdbc.driver.OracleTypes.CURSOR);
+        stmt.registerOutParameter(2, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(3, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(4, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(5, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(6, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(7, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(8, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(9, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(10, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(11, oracle.jdbc.OracleTypes.CURSOR);
+        stmt.registerOutParameter(12, oracle.jdbc.OracleTypes.CURSOR);
     }
 
     /**
@@ -99,7 +99,7 @@ public class CIntegratorDao {
     private void setPkgParameters(String sid, String code, CallableStatement stmt) throws Exception {
         stmt.setLong(1, Long.parseLong(sid));
         stmt.setString(2, code);
-        stmt.registerOutParameter(3, oracle.jdbc.driver.OracleTypes.CURSOR);
+        stmt.registerOutParameter(3, oracle.jdbc.OracleTypes.CURSOR);
     }
 
     private void close(Handle handle, Connection conn, CallableStatement stmt){
