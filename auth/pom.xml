@@ -19,7 +19,7 @@
         <build.number>1.0</build.number>
         <jackson.annotations.version>2.9.9</jackson.annotations.version>
         <localrepo.location>${project.basedir}/local-repo</localrepo.location>
-        <oracle.version>19.3.0.0</oracle.version>
+        <oracle.version>19.14.0.0</oracle.version>
     </properties>
 
     <dependencies>
@@ -213,7 +213,7 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.oracle</groupId>
+            <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc10</artifactId>
             <version>${oracle.version}</version>
         </dependency>
