@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -1524,6 +1525,95 @@ public class OutboundServiceTest {
                 getHaulageParty().getAddress().getUnstructuredAddress03(), "Test Z  ip");
     }
 
+    @Test
+    public  void testIncludeSeawayBillAndHouseBillOfLadingInEDI() {
+        ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
+
+        Subscription subscriptionEDI = Subscription.builder().conditions(Arrays.asList(getContextCondition(
+                "confirmBooking")))
+                .actions(Arrays.asList(getEDIAction("1234")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND)
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .priority(1).build();
+
+        Subscription subscriptionEMAIL = Subscription.builder().conditions(Arrays.asList(getContextCondition(
+                        "confirmBooking")))
+                .actions(Arrays.asList(getEmailAction("testDEFAULT@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND)
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .priority(1000).build();
+
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_house_bill.json",
+                ConfirmPendingMessage.class);
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, confirm, new java.util.Date());
+        detail0.setState(BookingState.CONFIRM);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.EDI);
+
+        Booking booking = new Booking(CollectionSupport.list(detail0));
+        MetaData metaData = mock(MetaData.class);
+        Event event = mock(Event.class);
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(eq(metaData), any())).thenReturn(event);
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+
+        subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
+        HashMap<String, Object> conditionValueMap = new HashMap<>();
+        conditionValueMap.put("CONDITION_CONTEXT_CODE","confirmBooking");
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
+        when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
+            @Override
+            public List<String> answer(InvocationOnMock invocation) throws Throwable {
+                Object[] args = invocation.getArguments();
+                return new ArrayList<String>((HashSet)args[0]);
+            }
+        });
+
+        EnrichmentService enrichmentService1 = mock(EnrichmentService.class);
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService1, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter);
+
+        outboundService.processSubscriptions(Arrays.asList(subscriptionEDI),
+                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
+        verify(enrichmentService1, times(1)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+               any(Integer.class), anyBoolean());
+
+        Contract contract = contractArgumentCaptor.getValue();
+        ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+        assertTrue(confirmPendingMessage.getReferences().stream().filter( item -> item.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber).count()==0);
+
+         outboundService.processSubscriptions(Arrays.asList(subscriptionEMAIL),
+                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
+        verify(enrichmentService1, times(2)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+                any(Integer.class), anyBoolean());
+
+        contract = contractArgumentCaptor.getValue();
+        confirmPendingMessage = (ConfirmPendingMessage) contract;
+        assertTrue(confirmPendingMessage.getReferences().stream().filter( item -> item.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber).count()==1);
+
+        Map<String, String> preferenceMap = new HashMap<>();
+        preferenceMap.put("BK_Include_SWB_HBL_In_EDI", "true");
+        subscriptionEDI.setPreferences(preferenceMap);
+        outboundService.processSubscriptions(Arrays.asList(subscriptionEDI),
+                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
+        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+                any(Integer.class), anyBoolean());
+
+        // When there is  preference  send House Bill Number to transformer
+        contract = contractArgumentCaptor.getValue();
+        confirmPendingMessage = (ConfirmPendingMessage) contract;
+        assertTrue(confirmPendingMessage.getReferences().stream().filter( item -> item.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber).count()==1);
+
+    }
+
     private Condition getContextCondition(String contextCodeValue) {
         return Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ)
                 .valueType(ValueType.CONTEXT_CODE).values(Arrays.asList(contextCodeValue)).build();
@@ -1536,6 +1626,10 @@ public class OutboundServiceTest {
 
     private Action getEmailAction(String emailAddress) {
         return Action.builder().actionType(ActionType.EMAIL).refId(emailAddress).build();
+    }
+
+    private Action getEDIAction(String ipfId) {
+        return Action.builder().actionType(ActionType.EDI).refId(ipfId).build();
     }
 
     @Test

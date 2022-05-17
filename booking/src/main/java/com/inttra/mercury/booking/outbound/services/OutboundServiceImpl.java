@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.*;
@@ -153,7 +154,7 @@ public class OutboundServiceImpl implements OutboundService {
         executorService.submit(() -> {
             try {
                 log.debug("Outbound executor: {}", executorService);
-                process(booking, metaData, errors);                
+                process(booking, metaData, errors);
             } catch (Exception ex) {
                 log.error(ex.getMessage(), ex);
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
@@ -333,23 +334,23 @@ public class OutboundServiceImpl implements OutboundService {
         }
         eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
     }
-    
+
     /*
      *  Partner Integration Subscription processing.
      * */
     public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber, Integer piInttraCompanyId) {
         MetaData metadata = eventLogger.logStartRootWorkflowEvent(true);
         Event event = eventLogger.logStartRunEvent(metadata, "-outbound-partnerintegration");
-    
+
         /**
          * Business has confirmed that for SA (stand-alone) bookings, only the last CONFIRM be loaded
-         * This method processPartnerIntegrationSubscriptions() s triggered async when an INSERT happens to BookingDetail table 
-         * Following chain of events commences : SNS event -> SQS message -> PI Booking Lambda trigger -> calls OutboundResource's "/partnerintegration" endpoint 
-         * 
+         * This method processPartnerIntegrationSubscriptions() s triggered async when an INSERT happens to BookingDetail table
+         * Following chain of events commences : SNS event -> SQS message -> PI Booking Lambda trigger -> calls OutboundResource's "/partnerintegration" endpoint
+         *
          * Check if the booking is a SA booking (invariant is BookingDetail record will have the nonInttraBooking attribute set to true for SA bookings)
-         *      call getSABooking(bookingid, sequenceNo)         *      
-         *      use this booking version to process the PI subscription for the SA booking 
-         * call getBooking(bookingId) if not 
+         *      call getSABooking(bookingid, sequenceNo)         *
+         *      use this booking version to process the PI subscription for the SA booking
+         * call getBooking(bookingId) if not
          */
         Booking booking;
         Optional<Booking> result = getSABooking(bookingId, sequenceNumber);
@@ -361,17 +362,17 @@ public class OutboundServiceImpl implements OutboundService {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
         Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber);
         tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
-        
+
         BookingDetail detail = booking.getDetails().stream().filter(x -> sequenceNumber.equalsIgnoreCase(x.getSequenceNumber())).findFirst().orElse(null);
         if (detail == null) {
             throw new IllegalArgumentException(String.format("Cannot find booking with bookingid: %s & sequence number %s", bookingId, sequenceNumber));
         }
-        
+
         processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
         eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
         return true;
     }
-    
+
     private Booking getBooking(String bookingId) {
         List<BookingDetail> bookingDetailList = bookingDetailDao.findByBookingId(bookingId);
         if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
@@ -384,7 +385,7 @@ public class OutboundServiceImpl implements OutboundService {
     private Optional<Booking> getSABooking(String bookingId, String seqNo) {
         Booking booking = null;
         BookingDetail detail = bookingDetailDao.findByBookingIdSequenceNumber(bookingId, seqNo);
-        if(detail == null) throw new IllegalArgumentException(String.format("Booking not found with bookingId= %s and sequenceNumber=%s", bookingId, seqNo));        
+        if(detail == null) throw new IllegalArgumentException(String.format("Booking not found with bookingId= %s and sequenceNumber=%s", bookingId, seqNo));
         if(detail.isNonInttraBooking()) {
             log.info((String.format("Stand-alone booking found with bookingId = %s and sequenceNumber = %s", bookingId, seqNo)));
             booking = new Booking(detail);
@@ -545,6 +546,10 @@ public class OutboundServiceImpl implements OutboundService {
                     removeNewLineFromAddressAndComments(copyOfContract);
                 }
 
+                if (!subscription.includeSeawayBillAndHouseBillOfLadingInEDI() && subscription.getEDIActions().size() > 0) {
+                    removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
+                }
+
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                     copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
@@ -647,6 +652,13 @@ public class OutboundServiceImpl implements OutboundService {
             if (!list.isEmpty()) {
                 copyOfContract.setGeneralComments(list);
             }
+        }
+    }
+
+    private void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
+        if (copyOfContract instanceof ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
+            confirmPendingMessage.getReferences().removeIf(ref ->ref.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber);
         }
     }
 
