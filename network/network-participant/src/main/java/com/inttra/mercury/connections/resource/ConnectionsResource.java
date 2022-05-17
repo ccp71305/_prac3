@@ -4,9 +4,16 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
+import com.inttra.mercury.connections.model.BulkConnectionRequest;
 import com.inttra.mercury.connections.model.Connection;
-import com.inttra.mercury.connections.model.ConnectionApproval;
+import com.inttra.mercury.connections.model.ConnectionRequest;
 import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.PTUI.CarrierSettingsResponse;
+import com.inttra.mercury.connections.model.PTUI.CustomerConnectionManageResponse;
+import com.inttra.mercury.connections.model.PTUI.DuplicateRequestException;
+import com.inttra.mercury.connections.model.PTUI.PTUIConnection;
+import com.inttra.mercury.connections.model.PTUI.Payload;
+import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
@@ -31,10 +38,12 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Singleton
 @Path("/connections")
@@ -47,6 +56,10 @@ public class ConnectionsResource {
     private final ConnectionInvitationService connectionInvitationService;
     private final InvitationValidationService invitationValidationService;
     private final ConnectionService connectionService;
+
+    private static final String SUCCESS_RESPONSE_MESSAGE = "Success";
+    private static final String FAILED_RESPONSE_MESSAGE = "Failed";
+    private static final String DUPLICATE_RESPONSE_MESSAGE = "Duplicate";
 
     @Inject
     public ConnectionsResource(final ConnectionSearchService connectionSearchService,
@@ -135,11 +148,84 @@ public class ConnectionsResource {
 
 
     @POST
-    @Path("/approve")
+    @Path("/bulkapprove")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void approveConnection(@Context SecurityContext context, @NotNull @Valid ConnectionApproval connectionApproval) {
-        final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
-        connectionService.approveCustomerConnection(principal, connectionApproval);
+    public ServiceResponse bulkApproveConnections(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
+        try {
+            final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
+            connectionService.bulkApproveConnections(principal, bulkConnectionRequest);
+            return getServiceResponse(CarrierSettingsResponse.builder()
+                    .operationSuccessFlag(SUCCESS_RESPONSE_MESSAGE)
+                    .build());
+        }
+        catch (DuplicateRequestException dupEx) {
+            CarrierSettingsResponse response = CarrierSettingsResponse.builder()
+                    .duplicateAliases(connectionService.getDuplicateConnectionsFromRequest(bulkConnectionRequest).stream()
+                            .map(conn -> PTUIConnection.builder()
+                                    .companyAlias(conn.getCompanyAlias())
+                                    .carrierId(conn.getCarrierInttraCompanyId())
+                                    .customerId(conn.getCustomerInttraCompanyId())
+                                    .build())
+                            .collect(Collectors.toList()))
+                    .operationSuccessFlag(DUPLICATE_RESPONSE_MESSAGE)
+                    .build();
+            return getServiceResponse(response);
+        }
+        catch (Exception ex) {
+            return getServiceResponse(CarrierSettingsResponse.builder()
+                    .operationSuccessFlag(FAILED_RESPONSE_MESSAGE)
+                    .errorList(Arrays.asList(ex.getMessage()))
+                    .build());
+        }
+    }
+
+    @POST
+    @Path("/bulkdecline")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ServiceResponse bulkDeclineConnections(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
+        try {
+            final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
+            connectionService.bulkDeclineConnections(principal, bulkConnectionRequest);
+            return getServiceResponse(CarrierSettingsResponse.builder()
+                    .operationSuccessFlag(SUCCESS_RESPONSE_MESSAGE)
+                    .build());
+        }
+        catch (Exception ex) {
+            return getServiceResponse(CarrierSettingsResponse.builder()
+                    .operationSuccessFlag(FAILED_RESPONSE_MESSAGE)
+                    .errorList(Arrays.asList(ex.getMessage()))
+                    .build());
+        }
+    }
+
+    @POST
+    @Path("/manage")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ServiceResponse manageConnetion(@Context SecurityContext context, @NotNull @Valid ConnectionRequest connectionRequest) {
+        try {
+            final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
+            connectionService.manageCustomerConnection(principal, connectionRequest);
+            return getServiceResponse(CustomerConnectionManageResponse.builder()
+                    .operationStatus(SUCCESS_RESPONSE_MESSAGE)
+                    .build());
+        }
+        catch (Exception ex) {
+            return getServiceResponse(CustomerConnectionManageResponse.builder()
+                    .errorMessage(ex.getMessage())
+                    .operationStatus(FAILED_RESPONSE_MESSAGE)
+                    .build());
+        }
+    }
+
+    private ServiceResponse getServiceResponse (Object response) {
+        Payload payload = Payload.builder().build();
+        if(response instanceof CarrierSettingsResponse) {
+            payload.setCarrierSettingsResponse((CarrierSettingsResponse) response);
+        }
+        else if(response instanceof CustomerConnectionManageResponse) {
+            payload.setCustomerConnectionManageResponse((CustomerConnectionManageResponse) response);
+        }
+        return ServiceResponse.builder().content(payload).build();
     }
 }
 

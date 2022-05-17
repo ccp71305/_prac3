@@ -1,11 +1,11 @@
 package com.inttra.mercury.connections.persistence;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.connections.model.CustomerConnection;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
+import com.inttra.mercury.connections.persistence.model.inttra.PartnerMapping;
+import com.inttra.mercury.connections.persistence.model.inttra.Service;
 
 import javax.inject.Inject;
-import java.math.BigDecimal;
 import java.util.List;
 
 @Singleton
@@ -18,17 +18,15 @@ public class ConnectionInttraRepository {
         this.mapper = mapper;
     }
 
-
-    public boolean aliasMappingExists(CustomerConnection connection) {
-        return mapper.getAliasMappingCount(connection) > 0;
-    }
-
-    public void approveConnectionProcedureCall(BigDecimal carrierId, BigDecimal customerId, BigDecimal userId,
-                                               String ipAddress, String loginUserName) {
-        mapper.approveConnection(carrierId, customerId, userId, ipAddress, loginUserName,null);
-    }
-
-    public List<String> getConnectionServices(String companyId, String carrierId) {
+    public List<Service> getConnectionServices(String companyId, String carrierId) {
         return mapper.getConnectionServices(companyId, carrierId);
+    }
+
+    public List<Service> getConnectionServices(List<Integer> serviceIdList) {
+        return mapper.getConnectionServicesByIds(serviceIdList);
+    }
+
+    public void updatePartnerMapping(PartnerMapping partnerMapping) {
+        mapper.updatePartnerMapping(partnerMapping);
     }
 }

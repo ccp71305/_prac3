@@ -2,11 +2,13 @@ package com.inttra.mercury.alias.persistence;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.alias.model.ESAlias;
 import com.inttra.mercury.alias.model.InttraParticipantAlias;
 import com.inttra.mercury.alias.model.InttraParticipantAliasEntity;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
 @Singleton
 public class ParticipantAliasInttraRepository {
@@ -71,5 +73,25 @@ public class ParticipantAliasInttraRepository {
 
     public InttraParticipantAlias getAlias(String alias, BigDecimal ownerEntityId, BigDecimal entityId) {
         return mapper.getAlias(alias, ownerEntityId, entityId);
+    }
+
+    public List<ESAlias> getESAliases(String companyId, String aliasFor) {
+        return mapper.getESAliases(companyId, aliasFor);
+    }
+
+    public void updateEDIFlagsForAllESAlias(ESAlias esAlias) {
+        mapper.updateEDIFlagsForAllESAlias(esAlias);
+    }
+
+    public void addESAlias(ESAlias esAlias) {
+        mapper.insertESAlias(esAlias);
+    }
+
+    public void deactivateESAlias(ESAlias esAlias) {
+        mapper.deactivateESAlias(esAlias);
+    }
+
+    public boolean esAliasPresentInDB(ESAlias esAlias) {
+        return mapper.getESAliasCountInDB(esAlias) > 0;
     }
 }

@@ -1,11 +1,13 @@
 package com.inttra.mercury.connections.persistence.mapper;
 
 import com.inttra.mercury.connections.model.ConnectionDetails;
+import com.inttra.mercury.connections.model.ConnectionType;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 
 import java.util.List;
@@ -33,6 +35,12 @@ public interface ConnectionsMapper {
 
 
     @Delete({"DELETE from Connections where sourceNetworkParticipantId = #{sourceNetworkParticipantId} and targetNetworkParticipantId = #{targetNetworkParticipantId} " +
-            "and globalNetworkParticipantId = #{globalNetworkParticipantId} and module = #{module} and type = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}"})
+            "and module = #{module} and type = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}"})
     void delete(ConnectionDetails connectionDetails);
+
+    @Select("SELECT COUNT(1) FROM Network.Connections WHERE module = #{module} and type = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}" +
+            " and sourceNetworkParticipantId = (Select id from Network.NetworkParticipant where inttraCompanyId = #{sourceInttraCompanyId})" +
+            " and targetNetworkParticipantId = (Select id from Network.NetworkParticipant where inttraCompanyId = #{targetInttraCompanyId})")
+    int getConnectionsCount(@Param("module") String module, @Param("type") ConnectionType connectionType,
+                            @Param("sourceInttraCompanyId") String sourceInttraCompanyId, @Param("targetInttraCompanyId") String targetInttraCompanyId);
 }
