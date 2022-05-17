@@ -16,7 +16,7 @@
     <properties>
         <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
-        <oracle.version>19.3.0.0</oracle.version>
+        <oracle.version>19.14.0.0</oracle.version>
         <localrepo.location>${project.basedir}/local-repo</localrepo.location>
     </properties>
 
@@ -147,7 +147,7 @@
             <version>3.9</version>
         </dependency>
         <dependency>
-            <groupId>com.oracle</groupId>
+            <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc10</artifactId>
             <version>${oracle.version}</version>
         </dependency>
