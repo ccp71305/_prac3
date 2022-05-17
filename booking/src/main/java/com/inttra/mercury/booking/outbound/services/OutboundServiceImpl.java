@@ -182,7 +182,7 @@ public class OutboundServiceImpl implements OutboundService {
         Channel channel = booking.getChannel();
 
         // get subscriptions
-        List<TransactionParty> allHeaderParties = booking.calcAllHeaderParties();
+        List<TransactionParty> allHeaderParties = booking.calcAllHeaderPartiesFromEnrichedAttributes();
         List<TransactionParty> transactionPartyList = allHeaderParties.stream()
                 // XXX provisional step to suppress duplicate output for non-INTTRA bookings
                 // that are also being processed by the legacy system

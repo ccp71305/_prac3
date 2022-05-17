@@ -804,12 +804,11 @@ public class BookingService {
     }
     
     private MultiVersionAttributes enrichCodedPartyAttribute(ValidationContext context){        
-        if(context.getBooking() == null){
-            // BookingState.REQUEST 
-            log.info("Booking State is REQUEST, enriching MultiVersionAttributes attribute in EnrichedAttributes");
-            return getResolvedParties(context);
+        if(context.getBooking() != null){
+            return checkAndComputeCodedParties(context);            
         }else{
-            return checkAndComputeCodedParties(context);
+            // BookingState.REQUEST or SA booking first confirm            
+            return getResolvedParties(context);            
         }
     }
     
@@ -822,10 +821,9 @@ public class BookingService {
             // Previous version has MultiVersionAttributes already set. 
             // Add the new additions only from parties already resolved
             newMultiVersionAttributes.setPartyMap(new HashMap<String,List<TransactionParty>>(multiVersionAttributes.getPartyMap()));            
-            context.getResolvedParties().entrySet().forEach(entry -> {
-                newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue());                
-            });
-        }else{
+            context.getResolvedParties().entrySet().forEach(entry -> 
+                newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue()));
+        }else {
             // Previous version does not have MultiVersionAttributes set in EnrichedAttributes. 
             // Aggregate all coded parties from previous versions 
             final Set<BookingState> multiVersionStates = CollectionSupport.set(
@@ -838,10 +836,13 @@ public class BookingService {
                 .filter(Objects::nonNull)
                 .flatMap(st -> st.stream())
                 .collect(Collectors.toList());
-            
+    
             // now add these coded parties in MultiVersionAttributes
-            prevVersionParties.stream().forEach(party -> 
-                newMultiVersionAttributes.addCodedParty(PartyRole.valueOf(party.getPartyRole()), party));            
+            prevVersionParties.stream().forEach(party ->
+                newMultiVersionAttributes.addCodedParty(PartyRole.valueOf(party.getPartyRole()), party));
+            // add any new coded parties in the current transaction context 
+            context.getResolvedParties().entrySet().forEach(entry ->
+                newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue()));
         }
         return newMultiVersionAttributes;
     }

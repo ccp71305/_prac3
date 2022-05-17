@@ -173,8 +173,8 @@ public class ValidationPlanFactory {
 		rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
 		rules.add(partyValidations::checkForContactMaxOccurance);
 		rules.add(headerLocationValidations::executeHeaderLocationRules);
-		rules.add(partyValidations::checkShipperFreightForwarderExists);
-		rules.add(partyValidations::checkShipperFreightForwarderPartyId);
+		rules.add(partyValidations::checkShipperFreightForwarderExists); // TODO why under ValidationPlan, Refactor, should be handled during PartyResolution for main booking parties : C, B, S/F
+		rules.add(partyValidations::checkShipperFreightForwarderPartyId); // TODO same as above
 
 		rules.add(requestLegValidations::executeRequestLegRules);
 		rules.add(requestAmendReferenceValidations::checkNotBothExistContractNumberTarrifNumber);

@@ -14,10 +14,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -57,9 +56,24 @@ public class MultiVersionAttributes {
     public Stream<TransactionParty> getAllParties(){
         List<TransactionParty> allParties = partyMap.values()
             .stream()
+            .filter(Objects::nonNull)
             .flatMap(coll-> coll.stream())
+            .filter(Objects::nonNull)
             .collect(Collectors.toList());
         
+        return allParties.stream();
+    }
+    
+    @DynamoDBIgnore
+    public Stream<String> getAllPartyCompanyIds(){
+        List<String> allParties = partyMap.values()
+            .stream()
+            .filter(Objects::nonNull)
+            .flatMap(coll-> coll.stream())
+            .filter(Objects::nonNull)
+            .map(party-> party.getPartyINTTRACompanyId())
+            .distinct()
+            .collect(Collectors.toList());
         return allParties.stream();
     }
     
