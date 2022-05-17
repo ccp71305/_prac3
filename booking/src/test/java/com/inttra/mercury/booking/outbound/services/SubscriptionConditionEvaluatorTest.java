@@ -62,7 +62,7 @@ public class SubscriptionConditionEvaluatorTest {
         TransactionParty party3 = TransactionParty.builder().partyINTTRACompanyId("999999").build();
         EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder().transactionPartyList(Arrays.asList(party, party2, party3)).build();
         when(bookingDetail.getEnrichedAttributes()).thenReturn(enrichedAttributes);
-        when(booking.calcAllHeaderParties()).thenReturn(Arrays.asList(party, party2, party3));
+        when(booking.calcAllHeaderPartiesFromEnrichedAttributes()).thenReturn(Arrays.asList(party, party2, party3));
         when(booking.getDetails()).thenReturn(Collections.singletonList(bookingDetail));
     }
 
@@ -144,7 +144,7 @@ public class SubscriptionConditionEvaluatorTest {
 
     }
 
-    @Ignore // TODO need to set up mock correctly 
+    @Test 
     public void testForTransactionPartyCondition() {
         Condition condition = getCondition(TargetType.TRANSACTION_PARTY, Operator.CONTAINS,
                 ValueType.INTTRA_COMPANY_ID, Arrays.asList("666666"));
