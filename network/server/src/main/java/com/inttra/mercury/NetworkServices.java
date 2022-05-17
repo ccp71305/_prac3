@@ -23,6 +23,7 @@ import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
+import com.inttra.mercury.eblproviders.resource.EblProviderResource;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
@@ -198,6 +199,7 @@ public class NetworkServices {
                 UIConfigurationResource.class,
                 LocationAliasResource.class,
                 ParticipantAliasResource.class,
+                EblProviderResource.class,
                 ConnectionsResource.class,
                 CarrierServiceResource.class,
                 CarrierServiceAutocompleteResource.class,
