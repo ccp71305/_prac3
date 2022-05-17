@@ -738,16 +738,15 @@ public class Booking {
 		return null;
 	}
 	
-	public List<TransactionParty> calcAllHeaderPartiesFromEnrichedAttributes(){		
-		if(!details.isEmpty()){
-			BookingDetail lastVersion = details.get(details.size() -1);
+	public List<TransactionParty> calcAllHeaderPartiesFromEnrichedAttributes() {
+		if (!details.isEmpty()) {
+			BookingDetail lastVersion = details.get(details.size() - 1);
 			MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
-			if(multiVersionAttributes.hasCodedParties()){
+			if (multiVersionAttributes.hasCodedParties()) {
 				return multiVersionAttributes.getAllParties().collect(Collectors.toList());
-			}
-			else{
-				log.error("Coded Parties not found in MultiversionAttributes for Booking Detail having booking id ="+lastVersion.getBookingId() 
-				+ ", sequence number ="+lastVersion.getSequenceNumber() + ", InttraReference number ="+lastVersion.getInttraReferenceNumber());
+			} else {
+				log.error("Coded Parties not found in MultiversionAttributes for Booking Detail having booking id =" + lastVersion.getBookingId()
+					+ ", sequence number =" + lastVersion.getSequenceNumber() + ", InttraReference number =" + lastVersion.getInttraReferenceNumber());
 			}
 		}
 		return Collections.emptyList();

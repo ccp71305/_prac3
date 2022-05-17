@@ -393,7 +393,7 @@ public class OutboundServiceTest {
         transformerService = mock(TransformerService.class);
     }
 
-    @Ignore // TODO need to setup mock correctly 
+    @Test
     public void testProcessBookingOutbound() throws Exception {
 
         List<String> subErrorEmailList = carrierSubscriptionList.stream().map(Subscription::getEmailActions)
@@ -443,8 +443,8 @@ public class OutboundServiceTest {
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
         assertEquals(tokensList.get(2).get(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS),
-                StringUtils.join(carrierSubscriptionList.get(2).getEmailActions().stream().map(a -> a.getRefId()).collect(Collectors.toList()), ","));
-        tokensList.get(2).get(EventGenerator.TOKEN_WARNINGS).
+                StringUtils.join(carrierSubscriptionList.get(0).getEmailActions().stream().map(a -> a.getRefId()).collect(Collectors.toList()), ","));
+        tokensList.get(0).get(EventGenerator.TOKEN_WARNINGS).
                 equalsIgnoreCase("{\"testQuotedCharacter\":[\"The input with carrierId 888999 has a 'obscure' validation failure!\"],\"testResolveMessage\":[\"The input with carrierId 888999, inttraReference  and state REQUEST is being tested\"]}");
         carrierSubscriptionList.forEach(
                 s -> {
