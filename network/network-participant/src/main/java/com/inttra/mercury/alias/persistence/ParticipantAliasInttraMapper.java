@@ -154,7 +154,7 @@ public interface ParticipantAliasInttraMapper {
             " FROM INTTRA.ES_ALIAS A " +
             " WHERE A.ALIAS_TYPE = 'COMPANY'" +
             " AND A.COMPANY_ID = #{esAlias.companyId, jdbcType=VARCHAR} " +
-            " AND UPPER((A.ALIAS) = #{esAlias.alias, jdbcType=VARCHAR} " +
+            " AND UPPER(A.ALIAS) = #{esAlias.alias, jdbcType=VARCHAR} " +
             " AND A.ALIAS_FOR = #{esAlias.aliasFor, jdbcType=VARCHAR} "})
     int getESAliasCountInDB(@Param("esAlias") ESAlias esAlias);
 }

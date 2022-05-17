@@ -163,7 +163,7 @@ public class ConnectionsResource {
                     .duplicateAliases(connectionService.getDuplicateConnectionsFromRequest(bulkConnectionRequest).stream()
                             .map(conn -> PTUIConnection.builder()
                                     .companyAlias(conn.getCompanyAlias())
-                                    .customerId(conn.getCarrierInttraCompanyId())
+                                    .carrierId(conn.getCarrierInttraCompanyId())
                                     .customerId(conn.getCustomerInttraCompanyId())
                                     .build())
                             .collect(Collectors.toList()))
