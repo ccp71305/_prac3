@@ -19,6 +19,7 @@ import com.inttra.mercury.subscription.model.Operator;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.subscription.model.TargetType;
 import com.inttra.mercury.subscription.model.ValueType;
+import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
@@ -61,7 +62,7 @@ public class SubscriptionConditionEvaluatorTest {
         TransactionParty party3 = TransactionParty.builder().partyINTTRACompanyId("999999").build();
         EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder().transactionPartyList(Arrays.asList(party, party2, party3)).build();
         when(bookingDetail.getEnrichedAttributes()).thenReturn(enrichedAttributes);
-        when(booking.calcAllHeaderParties()).thenReturn(Arrays.asList(party, party2, party3));
+        when(booking.calcAllHeaderPartiesFromEnrichedAttributes()).thenReturn(Arrays.asList(party, party2, party3));
         when(booking.getDetails()).thenReturn(Collections.singletonList(bookingDetail));
     }
 
@@ -143,7 +144,7 @@ public class SubscriptionConditionEvaluatorTest {
 
     }
 
-    @Test
+    @Test 
     public void testForTransactionPartyCondition() {
         Condition condition = getCondition(TargetType.TRANSACTION_PARTY, Operator.CONTAINS,
                 ValueType.INTTRA_COMPANY_ID, Arrays.asList("666666"));

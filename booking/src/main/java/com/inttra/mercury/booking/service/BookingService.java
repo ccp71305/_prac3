@@ -30,6 +30,7 @@ import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
+import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
@@ -54,6 +55,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -789,7 +791,60 @@ public class BookingService {
         enrichedAttributes.setPackageTypeList(context.getPackageTypeSet().stream().collect(Collectors.toList()));
         enrichedAttributes.setContainerTypeList(context.getContainerTypeSet().stream().collect(Collectors.toList()));
         enrichedAttributes.setBookingWithMigratedParties(hasMigratedParties(context));
+        enrichedAttributes.setMultiVersionAttributes(enrichCodedPartyAttribute(context));
         return enrichedAttributes;
+    }
+    
+    private MultiVersionAttributes getResolvedParties(ValidationContext context){
+        MultiVersionAttributes multiVersionAttributes = new MultiVersionAttributes();
+        context.getResolvedParties().entrySet().forEach(entry -> {
+            multiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue());
+        });
+        return multiVersionAttributes;
+    }
+    
+    private MultiVersionAttributes enrichCodedPartyAttribute(ValidationContext context){        
+        if(context.getBooking() != null){
+            return checkAndComputeCodedParties(context);            
+        }else{
+            // BookingState.REQUEST or SA booking first confirm            
+            return getResolvedParties(context);            
+        }
+    }
+    
+    private MultiVersionAttributes checkAndComputeCodedParties(ValidationContext context){
+        final MultiVersionAttributes newMultiVersionAttributes = new MultiVersionAttributes();
+        Booking booking = context.getBooking();
+        BookingDetail lastVersion = booking.getDetails().get(booking.getDetails().size() -1 );
+        MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
+        if(multiVersionAttributes != null && multiVersionAttributes.hasCodedParties()){
+            // Previous version has MultiVersionAttributes already set. 
+            // Add the new additions only from parties already resolved
+            newMultiVersionAttributes.setPartyMap(new HashMap<String,List<TransactionParty>>(multiVersionAttributes.getPartyMap()));            
+            context.getResolvedParties().entrySet().forEach(entry -> 
+                newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue()));
+        }else {
+            // Previous version does not have MultiVersionAttributes set in EnrichedAttributes. 
+            // Aggregate all coded parties from previous versions 
+            final Set<BookingState> multiVersionStates = CollectionSupport.set(
+                BookingState.REQUEST, BookingState.AMEND, BookingState.CONFIRM, BookingState.PENDING, BookingState.DECLINE);
+            List<TransactionParty> prevVersionParties = booking.getDetails().stream()
+                .filter(detail -> multiVersionStates.contains(detail.getState()) && detail.getState().isActive())
+                .map(detail -> detail.getEnrichedAttributes())
+                .filter(Objects::nonNull)
+                .map(ea -> ea.getTransactionPartyList())
+                .filter(Objects::nonNull)
+                .flatMap(st -> st.stream())
+                .collect(Collectors.toList());
+    
+            // now add these coded parties in MultiVersionAttributes
+            prevVersionParties.stream().forEach(party ->
+                newMultiVersionAttributes.addCodedParty(PartyRole.valueOf(party.getPartyRole()), party));
+            // add any new coded parties in the current transaction context 
+            context.getResolvedParties().entrySet().forEach(entry ->
+                newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue()));
+        }
+        return newMultiVersionAttributes;
     }
 
     BookingDetailDao getBookingDetailDao() {

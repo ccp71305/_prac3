@@ -38,6 +38,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -63,6 +64,7 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -81,6 +83,7 @@ import com.inttra.mercury.subscription.model.TargetType;
 import com.inttra.mercury.subscription.model.ValueType;
 import com.inttra.mercury.util.CollectionSupport;
 import org.apache.commons.lang.StringUtils;
+import org.junit.Ignore;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
@@ -215,6 +218,7 @@ public class OutboundServiceTest {
         bookingDetail.setBookerId(bookerID);
         bookingDetail.setState(bookingRequestContract.getBookingStateValue());
         bookingDetail.setAudit(Audit.builder().createdById("1").createdByChannel(Channel.WEB.getDescription()).createdBy("user").build());
+        
     }
 
 
@@ -226,6 +230,10 @@ public class OutboundServiceTest {
                 OutboundSupport.getTransactionParty(carrierID, PartyRole.Carrier));
         enrichedAttributes.addTransactionLocationInfo(
                 OutboundSupport.getLocationAdditionalInfo(locationId, LocationType.PlaceOfDelivery));
+        MultiVersionAttributes multiVersionAttributes = enrichedAttributes.getMultiVersionAttributes();
+        multiVersionAttributes.addCodedParty(PartyRole.Booker, OutboundSupport.getTransactionParty(bookerID, PartyRole.Booker));
+        multiVersionAttributes.addCodedParty(PartyRole.Carrier, OutboundSupport.getTransactionParty(carrierID, PartyRole.Carrier));
+        enrichedAttributes.setMultiVersionAttributes(multiVersionAttributes);        
     }
 
     private void setUpEnrichmentService() {

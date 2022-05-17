@@ -12,10 +12,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -34,6 +33,7 @@ public class EnrichedAttributes {
     private List<PackageType> packageTypeList = new ArrayList<>();
     private List<ContainerType> containerTypeList = new ArrayList<>();
     private boolean bookingWithMigratedParties;
+    private MultiVersionAttributes multiVersionAttributes = new MultiVersionAttributes();
 
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){
         if(this.transactionLocationInfoList == null){

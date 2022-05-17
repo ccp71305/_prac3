@@ -1128,6 +1128,8 @@ public class BookingServiceTest {
 
         Booking original = Mockito.mock(Booking.class);
         when(original.getBookingId()).thenReturn(originalBookingId);
+    
+        EnrichedAttributes attributes = Mockito.mock(EnrichedAttributes.class);
 
         BookingRequestContract request = new BookingRequestContract();
         request.addTransactionParty(carrier);
@@ -1143,6 +1145,7 @@ public class BookingServiceTest {
         confirm.setInttraReference(originalInttraReference);
         BookingDetail detail1 = mockDetailAndPayload(confirm, originalInttraReference, BookingState.CONFIRM, "999999", "888999");
         when(detail1.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
+        when(detail1.getEnrichedAttributes()).thenReturn(attributes);
 
         DeclineReplaceMessage decline = new DeclineReplaceMessage();
         decline.addTransactionParty(carrier);
@@ -1152,6 +1155,7 @@ public class BookingServiceTest {
         decline.setInttraReference(originalInttraReference);
         BookingDetail detail2 = mockDetailAndPayload(decline, originalInttraReference, BookingState.DECLINE, "999999", "888999");
         when(detail2.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
+        when(detail2.getEnrichedAttributes()).thenReturn(attributes);
 
         when(original.getInttraReferenceNumber()).thenReturn(originalInttraReference);
         when(original.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
