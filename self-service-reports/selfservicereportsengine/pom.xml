@@ -16,30 +16,12 @@
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
         <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
-        <oracle.version>19.3.0.0</oracle.version>
-        <oracle.localrepo>${project.basedir}/../../local-repositories/oracle-19.3.0.0</oracle.localrepo>
+        <oracle.version>19.14.0.0</oracle.version>
         <mybatis.version>3.4.2</mybatis.version>
         <mybatis.guice.version>3.9</mybatis.guice.version>
     </properties>
 
-    <repositories>
-        <repository>
-            <id>oracle-local-repo</id>
-            <name>oracle-local-repo</name>
-            <url>file:${oracle.localrepo}</url>
-            <releases>
-                <enabled>true</enabled>
-                <updatePolicy>always</updatePolicy>
-                <checksumPolicy>warn</checksumPolicy>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-                <updatePolicy>always</updatePolicy>
-                <checksumPolicy>warn</checksumPolicy>
-            </snapshots>
-        </repository>
-    </repositories>
-    <dependencies>
+      <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
@@ -113,7 +95,7 @@
             <version>${mybatis.guice.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.oracle</groupId>
+            <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc10</artifactId>
             <version>${oracle.version}</version>
         </dependency>
