@@ -55,7 +55,7 @@ public class IdGeneratorTest {
 
 			IdGenerator idGenerator = new IdGenerator(taskIdGenerator, null, null);
 
-			long currentTimestamp = System.currentTimeMillis();
+			long currentTimestamp = 1652207353471L;
 
 			String uniqueId = idGenerator.getUniqueId(currentTimestamp, null);
 
