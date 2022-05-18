@@ -61,11 +61,11 @@ public class PartnershipResourceTest {
     @Test
     public void addPartnerships() {
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(120).build());
-        instance.addParticipantPartnerships(Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
+        instance.addParticipantPartnerships(securityContext, Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
         assertEquals(119, instance.getPartnerships(securityContext).get(0).getId());
 
         try {
-            instance.addParticipantPartnerships(Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
+            instance.addParticipantPartnerships(securityContext, Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
             Assert.assertTrue(true);
         }catch (WebApplicationException pe) {
             pe.printStackTrace();

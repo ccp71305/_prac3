@@ -78,7 +78,7 @@ public class PartnershipResource {
     @Timed
     @Path("/list/{sourceParticipantId}")
     public List<PartnershipView> getPartnershipViews(@PathParam("sourceParticipantId") Integer sourceParticipantId) {
-        List<Partnership> partnerships = partnershipDao.getPartnerships(sourceParticipantId);
+        List<Partnership> partnerships = partnershipDao.getPartnershipDetails(sourceParticipantId);
         if (partnerships == null || partnerships.isEmpty()) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
@@ -101,9 +101,10 @@ public class PartnershipResource {
     @POST
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void addParticipantPartnerships(List<Partnership> partnerships) {
+    public void addParticipantPartnerships(@Context SecurityContext securityContext, List<Partnership> partnerships) {
         try {
-            partnershipDao.addParticipantPartnerships(partnerships);
+            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+            partnershipDao.addParticipantPartnerships(principal, partnerships);
         } catch (PersistenceException pe) {
             throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
         }
