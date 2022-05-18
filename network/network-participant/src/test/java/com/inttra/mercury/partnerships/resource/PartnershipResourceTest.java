@@ -7,6 +7,7 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVPartic
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.partnerships.model.Partnership;
+import com.inttra.mercury.partnerships.model.PartnershipView;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -17,6 +18,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -45,6 +47,15 @@ public class PartnershipResourceTest {
     public void getPartnerships() {
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(119).build());
         assertEquals(190, instance.getPartnerships(securityContext).get(0).getId());
+    }
+
+    @Test
+    public void getPartnerShipViews() {
+        List<PartnershipView> partnershipViewList = instance.getPartnershipViews(119);
+        Assert.assertNotNull(partnershipViewList);
+        Assert.assertEquals(1, partnershipViewList.size());
+        Assert.assertNotNull(partnershipViewList.get(0).getNetworkParticipant());
+        Assert.assertEquals(190, partnershipViewList.get(0).getNetworkParticipant().getId());
     }
 
     @Test

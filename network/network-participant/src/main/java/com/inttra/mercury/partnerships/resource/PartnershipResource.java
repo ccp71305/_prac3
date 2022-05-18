@@ -6,19 +6,28 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.partnerships.model.Partnership;
+import com.inttra.mercury.partnerships.model.PartnershipView;
 import com.inttra.mercury.partnerships.persistence.PartnershipDao;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -67,6 +76,18 @@ public class PartnershipResource {
     
     @GET
     @Timed
+    @Path("/list/{sourceParticipantId}")
+    public List<PartnershipView> getPartnershipViews(@PathParam("sourceParticipantId") Integer sourceParticipantId) {
+        List<Partnership> partnerships = partnershipDao.getPartnerships(sourceParticipantId);
+        if (partnerships == null || partnerships.isEmpty()) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+        return partnerships.stream().filter(Objects::nonNull)
+                .map(this::getPartnershipView).collect(Collectors.toList());
+    }
+
+    @GET
+    @Timed
     @Path("/verify/{sourceParticipantId}")
     public List<NetworkParticipant> getPartnershipParticipants(@PathParam("sourceParticipantId") Integer sourceParticipantId) {
         List<Partnership> partnerships = partnershipDao.getPartnerships(sourceParticipantId);
@@ -74,7 +95,7 @@ public class PartnershipResource {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
         List<Integer> partnershipParticipants = partnerships.stream().map(Partnership::getTargetNetworkParticipantId).collect(Collectors.toList());
-        return networkParticipantService.getNetworkParticipants(partnershipParticipants);        
+        return networkParticipantService.getNetworkParticipants(partnershipParticipants);
     }
 
     @POST
@@ -98,6 +119,17 @@ public class PartnershipResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         partnershipDao.deleteParticipantPartnerships(partnership);
+    }
+
+
+    private PartnershipView getPartnershipView(Partnership partnership) {
+        NetworkParticipant partnerNetworkParticipant = networkParticipantService.getNetworkParticipantById(partnership.getTargetNetworkParticipantId())
+                .orElseThrow(() -> new NotFoundException("Participant not found for Target NpId -> " + partnership.getTargetNetworkParticipantId()));
+        return PartnershipView.builder()
+                .networkParticipant(partnerNetworkParticipant)
+                .lastModifiedDate(partnership.getLastModifiedDateUtc())
+                .lastModifiedBy(partnership.getLastModifiedBy())
+                .build();
     }
 
 }
