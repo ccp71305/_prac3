@@ -100,7 +100,8 @@ public class ConfirmPendingEmailVariablesConverter {
         return vars.get("ContractPartyReferenceNumber") != null || vars.get("BillOfLadingNumber") != null
             || vars.get("ConsigneeReferenceNumber") != null || vars.get("FreightForwarderRefNumber") != null
             || vars.get("ShipperReferenceNumber") != null || vars.get("PurchaseOrderNumber") != null
-            || vars.get("VehicleIdentificationNumber") != null || vars.get("LocalBookingNumber") != null;
+            || vars.get("VehicleIdentificationNumber") != null || vars.get("LocalBookingNumber") != null
+                || vars.get("HouseBillOfLadingNumber") != null;
     }
 
     private void firstAndLastMainCarriage(Map<String, Object> vars) {

@@ -58,11 +58,11 @@ public class BookingFeedDao {
             call = conn.prepareCall("{call  IKVF.PKG_GET_BOOKING_DETAILS.prc_getbookingdatafeed_details(:VERSION_ID,:OUT_BK_DETAILS, " +
                     ":OUT_BK_CONTACT, :OUT_BK_LOCATION, :OUT_BK_LINE_ITEM, :OUT_BK_ACCESS_PARTIES)}");
             call.setBigDecimal(1, version_id);
-            call.registerOutParameter(2, oracle.jdbc.driver.OracleTypes.CURSOR);
-            call.registerOutParameter(3, oracle.jdbc.driver.OracleTypes.CURSOR);
-            call.registerOutParameter(4, oracle.jdbc.driver.OracleTypes.CURSOR);
-            call.registerOutParameter(5, oracle.jdbc.driver.OracleTypes.CURSOR);
-            call.registerOutParameter(6, oracle.jdbc.driver.OracleTypes.CURSOR);
+            call.registerOutParameter(2, oracle.jdbc.OracleTypes.CURSOR);
+            call.registerOutParameter(3, oracle.jdbc.OracleTypes.CURSOR);
+            call.registerOutParameter(4, oracle.jdbc.OracleTypes.CURSOR);
+            call.registerOutParameter(5, oracle.jdbc.OracleTypes.CURSOR);
+            call.registerOutParameter(6, oracle.jdbc.OracleTypes.CURSOR);
             call.execute();
             rsBKDetails = (ResultSet) call.getObject(2);
             rsBKContact = (ResultSet) call.getObject(3);

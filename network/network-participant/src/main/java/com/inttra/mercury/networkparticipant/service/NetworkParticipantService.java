@@ -158,8 +158,15 @@ public class NetworkParticipantService {
 
     public List<Entitlement> getEntitlements(int networkParticipantId) {
         List<Entitlement> entitlements = new ArrayList<>();
-        entitlements.addAll(getDefaultEntitlements());
         entitlements.addAll(entitlementsDao.getEntitlements(networkParticipantId)); // Entitlements from DB
+
+        //Add default Entitlement
+        getDefaultEntitlements().forEach(defaultEntitlement -> {
+            if(!entitlements.stream().anyMatch(entitlement -> defaultEntitlement.getModule().equals(entitlement.getModule()))) {
+                entitlements.add(defaultEntitlement);
+            }
+        });
+
         return entitlements.stream().distinct().collect(Collectors.toList());
     }
 

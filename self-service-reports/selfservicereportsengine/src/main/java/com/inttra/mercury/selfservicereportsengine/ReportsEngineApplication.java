@@ -8,6 +8,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceRepo
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
 import com.inttra.mercury.selfservicereportsengine.engine.resources.SelfServiceEngineAdminResource;
+import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.persistance.mapper.BookingContainerStatusMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailIWHMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
@@ -21,9 +22,11 @@ public class ReportsEngineApplication {
 
     public static void main(String[] args) throws Exception {
 
-        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class, GeographyMapper.class);
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ReportMapper.class,
+                GeographyMapper.class,
+                com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.GeographyMapper.class);
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailIWHMapper.class);
-        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class);
+        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class, BookingContainerStatusMapper.class);
         List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
 
 

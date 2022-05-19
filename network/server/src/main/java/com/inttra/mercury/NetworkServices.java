@@ -1,9 +1,20 @@
 package com.inttra.mercury;
 
-import com.inttra.mercury.alias.persistence.*;
+import com.inttra.mercury.alias.persistence.LocationAliasInttraMapper;
+import com.inttra.mercury.alias.persistence.LocationAliasMapper;
+import com.inttra.mercury.alias.persistence.LocationAliasReadOnlyMapper;
+import com.inttra.mercury.alias.persistence.ParticipantAliasInttraMapper;
+import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
+import com.inttra.mercury.alias.persistence.ParticipantAliasReadOnlyMapper;
+import com.inttra.mercury.alias.persistence.SharedAliasInttraMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
-import com.inttra.mercury.alias.service.*;
+import com.inttra.mercury.alias.service.LocationAliasInttraService;
+import com.inttra.mercury.alias.service.LocationAliasMercuryService;
+import com.inttra.mercury.alias.service.LocationAliasService;
+import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
+import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteResource;
@@ -13,6 +24,8 @@ import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
+import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
@@ -22,6 +35,7 @@ import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
+import com.inttra.mercury.eblproviders.resource.EblProviderResource;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
@@ -174,9 +188,12 @@ public class NetworkServices {
                 InttraGlobalCompanyMapper.class,
                 ParticipantAliasInttraMapper.class,
                 LocationAliasInttraMapper.class,
+                ConnectionInttraMapper.class,
+                SharedAliasInttraMapper.class,
                 IntegrationProfileFormatInttraMapper.class,
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
-                com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class);
+                com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class,
+                AuditTrailInttraMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -194,6 +211,7 @@ public class NetworkServices {
                 UIConfigurationResource.class,
                 LocationAliasResource.class,
                 ParticipantAliasResource.class,
+                EblProviderResource.class,
                 ConnectionsResource.class,
                 CarrierServiceResource.class,
                 CarrierServiceAutocompleteResource.class,

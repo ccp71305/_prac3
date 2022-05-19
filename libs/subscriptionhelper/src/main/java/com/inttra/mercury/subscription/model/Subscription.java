@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTMLATTACHMENT;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVENEWLINECHARACTERS;
 
@@ -143,6 +144,20 @@ public class Subscription {
             String removeNewLineCharacters = preferences.get(REMOVENEWLINECHARACTERS.getCode());
             if (removeNewLineCharacters != null) {
                 result = Boolean.valueOf(removeNewLineCharacters);
+            }
+        } catch (Exception ex){
+            result = false;
+        }
+        return result;
+    }
+
+    public boolean includeSeawayBillAndHouseBillOfLadingInEDI() {
+        boolean result = false;
+        try {
+            String includeSeawayBillAndHouseBillOfLading =
+                    preferences.get(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING.getCode());
+            if (includeSeawayBillAndHouseBillOfLading != null) {
+                result = Boolean.valueOf(includeSeawayBillAndHouseBillOfLading);
             }
         } catch (Exception ex){
             result = false;

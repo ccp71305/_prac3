@@ -2,12 +2,16 @@ package com.inttra.mercury.connections.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.connections.model.ConnectionDetails;
+import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
+import com.inttra.mercury.util.JsonSupport;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 
+@Slf4j
 public class ConnectionsDao {
 
     private final ConnectionsMapper connectionsMapper;
@@ -36,7 +40,12 @@ public class ConnectionsDao {
     }
 
     public void delete(ConnectionDetails connectionDetails) {
+        log.info("Deleting connection: " + JsonSupport.toJson(connectionDetails));
         connectionsMapper.delete(connectionDetails);
+    }
+
+    public boolean foundConnectionInDB(String module, ConnectionType connectionType, String sourceInttraCompanyId, String targetInttraCompanyId) {
+        return connectionsMapper.getConnectionsCount(module, connectionType, sourceInttraCompanyId, targetInttraCompanyId) > 0;
     }
 }
 

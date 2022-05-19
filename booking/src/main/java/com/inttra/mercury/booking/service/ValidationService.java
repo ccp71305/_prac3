@@ -147,7 +147,7 @@ public class ValidationService {
         String bookerPartyId = resolvedParties.stream()
                 .filter(p -> p.calcPartyRole() == Booker)
                 .map(Party::getPartyId).findFirst().orElse(null);
-
+        log.info("Booker Party resolved is {} and Carrier Party resolved is {}", bookerPartyId, carrierPartyId);
         try {
             booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
         } catch (ResolutionException e) {
