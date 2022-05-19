@@ -121,8 +121,9 @@ public class SqsMessageHandler {
     protected void taskExceptionHandler(Message sqsMessage, Exception exception) {
         try {
             // If the exception can be retried, then do not move to DLQ
-            if (exception.getCause() != null &&
-                    exception.getCause() instanceof ProvisionedThroughputExceededException) {
+            if (exception instanceof ProvisionedThroughputExceededException ||
+                    (exception.getCause() != null &&
+                            exception.getCause() instanceof ProvisionedThroughputExceededException)) {
                 log.warn("SQS Message Id: {} will be retried. Moving back to SQS {}",
                         sqsMessage.getMessageId(), sqsConfig.getUrl());
                 Map<String, String> attributes = Objects.requireNonNullElse(sqsMessage.getAttributes(),

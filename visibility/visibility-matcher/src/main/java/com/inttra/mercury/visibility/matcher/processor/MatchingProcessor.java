@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.matcher.processor;
 
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
@@ -122,6 +123,11 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             } else {
                 log.debug("Ignoring Container Event Id: {}", containerEventId);
             }
+        } catch (ProvisionedThroughputExceededException provisionedThroughputExceededException) {
+            if (containerEvent != null) {
+                log.warn("Container Event Id {} - Provisioning error", containerEvent.getHashKey());
+            }
+            throw provisionedThroughputExceededException;
         } catch (Exception e) {
             String ceId =  (containerEvent != null)
                     ? "Container Event Id: " + containerEvent.getHashKey()

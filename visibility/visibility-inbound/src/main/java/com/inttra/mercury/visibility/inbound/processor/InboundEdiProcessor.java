@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.inbound.processor;
 
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
@@ -105,6 +106,12 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             containerEvent = containerEventService.validateAndPersist(containerEventSubmission, metaData);
 
             logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, null), true, null);
+        } catch (ProvisionedThroughputExceededException provisionedThroughputExceededException) {
+            if (metaData != null) {
+                log.warn("RootWorkflowId {}, WorkflowId: {} - Provisioning error", metaData.getRootWorkflowId(),
+                        metaData.getWorkflowId());
+            }
+            throw provisionedThroughputExceededException;
         } catch (Exception e) {
             log.error("Failed inbound EDI processing", e);
             try {

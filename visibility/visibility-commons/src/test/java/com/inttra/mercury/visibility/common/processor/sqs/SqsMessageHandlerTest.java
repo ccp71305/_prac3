@@ -190,7 +190,7 @@ public class SqsMessageHandlerTest {
     }
 
     @Test
-    public void testRetryFailure() throws Exception {
+    public void testProcessingErrorWithProvisionedThroughputExceededExceptionFailure() throws Exception {
         // Read one message, second in queue
         ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
         localThreadPoolConfig.setThreads(1);
@@ -204,7 +204,6 @@ public class SqsMessageHandlerTest {
 
         Consumer<Message> task = (msg) -> {
             try {
-                System.out.println("SQS Body = " + msg.getBody());
                 // Mimic processing something
                 Thread.sleep(25);
                 // Mock error condition
@@ -212,6 +211,54 @@ public class SqsMessageHandlerTest {
             } catch (Exception e) {
                 throw new ProcessingException(e);
             }
+        };
+
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                task);
+
+        Thread t = createHandlerThread(sqsMessageHandler);
+        t.start();
+        try {
+            Thread.sleep(35);
+        } catch(Exception e) {
+            //do nothing
+        }
+        sqsMessageHandler.stop();
+        if (t.isAlive()) {
+            t.interrupt();
+        }
+        new Verifications() {{
+            sqsClient.sendMessage(anyString, anyString); times = 0;
+            sqsClient.deleteMessage(anyString, anyString); times = 0;
+        }};
+
+    }
+
+    @Test
+    public void testProvisionedThroughputExceededExceptionFailure() throws Exception {
+        // Read one message, second in queue
+        ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
+        localThreadPoolConfig.setThreads(1);
+        localThreadPoolConfig.setMaximumTasks(2);
+
+        AtomicInteger sqsCounter = new AtomicInteger(0);
+        new Expectations() {{
+            sqsClient.receiveMessage(anyString, anyInt, anyInt);
+            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
+        }};
+
+        Consumer<Message> task = (msg) -> {
+            try {
+                // Mimic processing something
+                Thread.sleep(25);
+            } catch (Exception e) {
+                throw new ProcessingException(e);
+            }
+            // Mock error condition
+            throw new ProvisionedThroughputExceededException("mocked error");
         };
 
         SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
