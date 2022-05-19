@@ -69,6 +69,7 @@ public class BookingProcessorTaskTest {
     private MigrationLogic migrationLogic;
     private BookingConfig bookingConfig;
     private EventLogger eventLogger;
+    private NonInttraBookingValidator nonInttraBookingValidator;
 
     @BeforeClass
     public void setup() {
@@ -83,7 +84,7 @@ public class BookingProcessorTaskTest {
         when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService,
-                partyLocator,outboundService, eventLogger, migrationLogic, bookingConfig);
+                partyLocator,outboundService, eventLogger, migrationLogic, nonInttraBookingValidator);
     }
 
     @BeforeMethod
