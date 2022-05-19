@@ -8,7 +8,6 @@ import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
-import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.Customization;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
@@ -29,7 +28,6 @@ import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.time.Clock;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -49,8 +47,6 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     private final InboundProcessorConfig config;
     private final InboundTransformerFactory inboundTransformerFactory;
     private final SubscriptionService subscriptionService;
-    private final Clock clock = Clock.systemUTC();
-    private final RandomGenerator randomGenerator = new RandomGenerator();
 
     @Inject
     public InboundEdiProcessor(SQSClient sqsClient,
@@ -62,7 +58,8 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
                                InboundTransformerFactory inboundTransformerFactory,
                                SubscriptionService subscriptionService) {
         this.config = config;
-        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
+        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(),
+                this::process);
         this.s3WorkspaceService = s3WorkspaceService;
         this.ediMapperFactory = ediMapperFactory;
         this.containerEventService = containerEventService;

@@ -1,9 +1,11 @@
 package com.inttra.mercury.visibility.common.processor.sqs;
 
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
@@ -184,6 +186,55 @@ public class SqsMessageHandlerTest {
         }
         System.out.println("result = " + counter.get());
         assertEquals(1, sqsCounter.get());
+
+    }
+
+    @Test
+    public void testRetryFailure() throws Exception {
+        // Read one message, second in queue
+        ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
+        localThreadPoolConfig.setThreads(1);
+        localThreadPoolConfig.setMaximumTasks(2);
+
+        AtomicInteger sqsCounter = new AtomicInteger(0);
+        new Expectations() {{
+            sqsClient.receiveMessage(anyString, anyInt, anyInt);
+            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
+        }};
+
+        Consumer<Message> task = (msg) -> {
+            try {
+                System.out.println("SQS Body = " + msg.getBody());
+                // Mimic processing something
+                Thread.sleep(25);
+                // Mock error condition
+                throw new ProvisionedThroughputExceededException("mocked error");
+            } catch (Exception e) {
+                throw new ProcessingException(e);
+            }
+        };
+
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                task);
+
+        Thread t = createHandlerThread(sqsMessageHandler);
+        t.start();
+        try {
+            Thread.sleep(35);
+        } catch(Exception e) {
+            //do nothing
+        }
+        sqsMessageHandler.stop();
+        if (t.isAlive()) {
+            t.interrupt();
+        }
+        new Verifications() {{
+            sqsClient.sendMessage(anyString, anyString); times = 0;
+            sqsClient.deleteMessage(anyString, anyString); times = 0;
+        }};
 
     }
 

@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.common.processor.sqs;
 
 import com.amazonaws.AbortedException;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -9,11 +10,15 @@ import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.processor.threading.BoundedThreadPool;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 @Slf4j
 public class SqsMessageHandler {
+    public static final String SKIP_DELETE = "SKIP_DELETE";
     protected final SQSClient sqsClient;
     protected final SQSConfig sqsConfig;
     protected final BoundedThreadPool threadPool;
@@ -115,8 +120,19 @@ public class SqsMessageHandler {
 
     protected void taskExceptionHandler(Message sqsMessage, Exception exception) {
         try {
-            log.error("Moving SQS Message: {} to DLQ {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl());
-            sqsClient.sendMessage(sqsConfig.getDlqUrl(), sqsMessage.getBody());
+            // If the exception can be retried, then do not move to DLQ
+            if (exception.getCause() != null &&
+                    exception.getCause() instanceof ProvisionedThroughputExceededException) {
+                log.warn("SQS Message Id: {} will be retried. Moving back to SQS {}",
+                        sqsMessage.getMessageId(), sqsConfig.getUrl());
+                Map<String, String> attributes = Objects.requireNonNullElse(sqsMessage.getAttributes(),
+                        new HashMap<>());
+                attributes.put(SKIP_DELETE, Boolean.TRUE.toString());
+                sqsMessage.setAttributes(attributes);
+            } else {
+                log.error("Moving SQS Message: {} to DLQ {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl());
+                sqsClient.sendMessage(sqsConfig.getDlqUrl(), sqsMessage.getBody());
+            }
         } catch (Exception e) {
             log.error("Could not send SQS Message {} to DLQ SQS {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), e);
         }
@@ -124,9 +140,14 @@ public class SqsMessageHandler {
 
     protected void taskFinallyHandler(Message sqsMessage) {
         try {
-            // if successful (no exceptions thrown) delete message from SQS
-            log.debug("Deleting SQS Message: {}", sqsMessage.getMessageId());
-            sqsClient.deleteMessage(sqsConfig.getUrl(), sqsMessage.getReceiptHandle());
+            if (sqsMessage.getAttributes() != null &&
+                    Boolean.parseBoolean(sqsMessage.getAttributes().get(SKIP_DELETE))) {
+                log.debug("Skipping delete for SQS Message: {}", sqsMessage.getMessageId());
+            } else {
+                // if successful (no exceptions thrown) delete message from SQS
+                log.debug("Deleting SQS Message: {}", sqsMessage.getMessageId());
+                sqsClient.deleteMessage(sqsConfig.getUrl(), sqsMessage.getReceiptHandle());
+            }
         } catch (Exception e) {
             log.error("Could not delete SQS Message {} from SQS {}", sqsMessage.getMessageId(), sqsConfig.getUrl(), e);
         }
