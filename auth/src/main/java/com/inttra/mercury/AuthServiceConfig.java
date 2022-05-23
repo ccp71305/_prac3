@@ -13,7 +13,6 @@ import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.security.model.TextEncryptionConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
-import lombok.NonNull;
 import lombok.Setter;
 
 import javax.validation.Valid;
@@ -24,10 +23,18 @@ public class AuthServiceConfig extends ApplicationConfiguration
 
     @Valid
     @NotNull
+    @Getter
+    @Setter
     private DataSourceFactory database;
 
     @Valid
-    @NonNull
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory readOnlyDatabase;
+
+    @Valid
+    @NotNull
     private DataSourceFactory inttraDatabase;
 
     private EnvironmentConfig environmentConfig;
@@ -38,10 +45,10 @@ public class AuthServiceConfig extends ApplicationConfiguration
     @NotNull
     private DynamoDbConfig dynamoDbConfig;
 
-    @NonNull
+    @NotNull
     private XlogConfig xlogConfig;
 
-    @NonNull
+    @NotNull
     private SamlConfig samlConfig;
 
     @Valid
