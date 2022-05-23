@@ -172,6 +172,7 @@ emailSenderConfig:
     - appianway@inttra.com
 
 nonInttraEnabled: ${awsps:/inttra/int/booking/config/noninttra}
+bookingAppIdentity: INTTRA
 useSequenceId: ${awsps:/inttra/int/booking/config/useSequence}
 
 customizationConfig:

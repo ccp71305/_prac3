@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
@@ -92,22 +93,23 @@ public class BookingProcessorTask {
     private MigrationLogic migrationLogic;
     private EventLogger eventLogger;
     final ExecutorService executor;
-
-    private final NonInttraBookingValidator nonInttraBookingValidator; 
+	private BookingConfig bookingConfig;
+    private NonInttraBookingValidator nonInttraBookingValidator; 
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService,
-                                EventLogger eventLogger, MigrationLogic migrationLogic, 
+                                EventLogger eventLogger, MigrationLogic migrationLogic, BookingConfig config, 
 								NonInttraBookingValidator nonInttraBookingValidator) {
         this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger,
-            Executors.newSingleThreadExecutor(), migrationLogic, nonInttraBookingValidator);
+            Executors.newSingleThreadExecutor(), migrationLogic, config, nonInttraBookingValidator);
     }
 
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
-                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic, 
+                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic,
+								BookingConfig config,
 								NonInttraBookingValidator nonInttraBookingValidator) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
@@ -116,6 +118,7 @@ public class BookingProcessorTask {
         this.eventLogger = eventLogger;
         this.executor = executorService;
         this.migrationLogic = migrationLogic;
+        this.bookingConfig = config;
         this.nonInttraBookingValidator = nonInttraBookingValidator;
     }
 
@@ -124,7 +127,7 @@ public class BookingProcessorTask {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
-    boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
+	boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
 
 		long inttraRefAsNumber;
 		try {
@@ -191,7 +194,7 @@ public class BookingProcessorTask {
     		case RAC:
     			return executeRAC(metaData, tokens, annotations, contextCode, isStructuralError, responseString, errors);
     		case CPD:
-    			return executeCPD(metaData, tokens, annotations, contextCode, isStructuralError, responseString, errors);
+    			return executeCPD(metaData, message, tokens, annotations, contextCode, isStructuralError, responseString, errors);
     		default:
     			throw new InternalException(("Unrecognized context code: " + responseString));
     		}
@@ -307,13 +310,22 @@ public class BookingProcessorTask {
 
     }
 
-    private BookingResult executeCPD(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
+    private BookingResult executeCPD(MetaData metaData, Message message, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
     	carrierRequest.setChannel(Channel.EDI);
     	
 		if (carrierRequest.getInttraReference() == null) {
-			// check here if the CPD message is a NIB (non-inttra booking) and if it should be processed 
-			if (nonInttraBookingValidator.shouldProcessNonInttraBooking(carrierRequest)) {
+			// check here if a NIB message is to be processed and if the CPD message is a NIB (non-inttra booking)  
+			if (shouldProcessNonInttraBooking(carrierRequest)) {
+				// place holder to separate inttra and non-inttra processing. 
+				// Set the metadata projection attribute for NIB to true 
+				metaData.getProjections().put(MetaData.Projection.IS_NON_INTTRA_BOOKING, String.valueOf(Boolean.TRUE));
+				// serialize and set Message body
+				String metaDataToJson = Json.toJsonString(metaData);
+				message.setBody(metaDataToJson);
+				if (identityIsInttra()) {
+					// TODO redirect to NIB SQS to separate NIB and INTTRA booking processing - separate story
+				}
 				log.info("Proceed to process non-inttra booking for Carrier");
 			} else {
 				// NIB is not enabled or the given carrier is not enabled for cloud processing
@@ -368,6 +380,19 @@ public class BookingProcessorTask {
     	}
 
     }
+	
+	boolean shouldProcessNonInttraBooking(ConfirmPendingMessage carrierRequest) {
+		return nonInttraBookingValidator.shouldProcessNonInttraBooking(carrierRequest);			
+	}
+	
+	private boolean identityIsInttra() { 
+		if (bookingConfig != null) {
+			return ("INTTRA".equals(bookingConfig.getBookingAppIdentity()));
+		} else {
+			log.info("Please configure a valid identity. Accepted values are 'INTTRA' and 'NON_INTTRA' ");
+			return false;
+		}    	
+	}
     
     @Timed
     public void execute(List<Message> messages, Consumer<Message> successCallback) {
@@ -479,5 +504,11 @@ public class BookingProcessorTask {
 		private String code;
 		private String message;
 	}
+	
+	// For FlowTest mocking
+	public void setNonInttraBookingValidator(NonInttraBookingValidator nonInttraBookingValidator) {
+		this.nonInttraBookingValidator = nonInttraBookingValidator;
+	}
+	
 }
 

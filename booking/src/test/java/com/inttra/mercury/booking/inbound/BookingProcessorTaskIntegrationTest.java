@@ -60,7 +60,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService,
-                mock(EventLogger.class), migrationLogic, nonInttraBookingValidator);
+                mock(EventLogger.class), migrationLogic, bookingConfig, nonInttraBookingValidator);
 
             //Given
             Map<String, String> projections = new HashMap<>();
@@ -93,7 +93,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             when(migrationLogic.isRACMigrated(any())).thenReturn(true);
             outboundService = getInstance(DummyOutboundService.class);
             
-            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class), migrationLogic, nonInttraBookingValidator);
+            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class), migrationLogic, bookingConfig, nonInttraBookingValidator);
 
             ValidationPlan<ConfirmPendingMessage> plan = spy(ValidationPlan.class);
             
@@ -134,7 +134,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             outboundService = getInstance(DummyOutboundService.class);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator,
-                outboundService, mock(EventLogger.class), migrationLogic, nonInttraBookingValidator);
+                outboundService, mock(EventLogger.class), migrationLogic, bookingConfig, nonInttraBookingValidator);
             
             //Given
             Map<String, String> projections = new HashMap<>();
@@ -172,7 +172,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             outboundService = getInstance(DummyOutboundService.class);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator,
-                outboundService, mock(EventLogger.class), migrationLogic, nonInttraBookingValidator);
+                outboundService, mock(EventLogger.class), migrationLogic, bookingConfig, nonInttraBookingValidator);
 
             //Given
             Map<String, String> projections = new HashMap<>();

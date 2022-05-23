@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Slf4j
-@Singleton
 /**
  * This component encapsulates the necessary checks to enable NIB (non-inttra booking) processing in cloud 
  * These checks or safe guards include 

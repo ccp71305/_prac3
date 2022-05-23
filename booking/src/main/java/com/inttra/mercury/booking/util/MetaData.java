@@ -108,6 +108,7 @@ public class MetaData implements WorkflowAware {
         public static final String SUBSCRIPTION_ID = "subscriptionId";
         public static final String ORIGINAL_IB_WORKSPACE_FILE = "originalInboundWorkspaceFile";
         public static final String ORIGINAL_FILENAME = "originalFileName";
+        public static final String IS_NON_INTTRA_BOOKING = "isNonInttraBooking";
     }
     
 }
