@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.common.processor.sqs;
 
 import com.amazonaws.AbortedException;
-import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -18,7 +17,8 @@ import java.util.function.Consumer;
 
 @Slf4j
 public class SqsMessageHandler {
-    public static final String SKIP_DELETE = "SKIP_DELETE";
+    public static final String DO_NOT_DELETE_KEY = "DO_NOT_DELETE";
+    public static final String DO_NO_SEND_TO_DLQ_KEY = "DO_NO_SEND_TO_DLQ_KEY";
     protected final SQSClient sqsClient;
     protected final SQSConfig sqsConfig;
     protected final BoundedThreadPool threadPool;
@@ -118,18 +118,25 @@ public class SqsMessageHandler {
         };
     }
 
+    public void setDoNotDelete(Message sqsMessage) {
+        Map<String, String> attributes = Objects.requireNonNullElse(sqsMessage.getAttributes(),
+                new HashMap<>());
+        attributes.put(DO_NOT_DELETE_KEY, Boolean.TRUE.toString());
+        sqsMessage.setAttributes(attributes);
+    }
+
+    public void setDoNoSendToDlqKey(Message sqsMessage) {
+        Map<String, String> attributes = Objects.requireNonNullElse(sqsMessage.getAttributes(),
+                new HashMap<>());
+        attributes.put(DO_NO_SEND_TO_DLQ_KEY, Boolean.TRUE.toString());
+        sqsMessage.setAttributes(attributes);
+    }
+
     protected void taskExceptionHandler(Message sqsMessage, Exception exception) {
         try {
-            // If the exception can be retried, then do not move to DLQ
-            if (exception instanceof ProvisionedThroughputExceededException ||
-                    (exception.getCause() != null &&
-                            exception.getCause() instanceof ProvisionedThroughputExceededException)) {
-                log.warn("SQS Message Id: {} will be retried. Moving back to SQS {}",
-                        sqsMessage.getMessageId(), sqsConfig.getUrl());
-                Map<String, String> attributes = Objects.requireNonNullElse(sqsMessage.getAttributes(),
-                        new HashMap<>());
-                attributes.put(SKIP_DELETE, Boolean.TRUE.toString());
-                sqsMessage.setAttributes(attributes);
+            if (sqsMessage.getAttributes() != null &&
+                    Boolean.parseBoolean(sqsMessage.getAttributes().get(DO_NO_SEND_TO_DLQ_KEY))) {
+                log.debug("Skipping DLQ for SQS Message: {}", sqsMessage.getMessageId());
             } else {
                 log.error("Moving SQS Message: {} to DLQ {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl());
                 sqsClient.sendMessage(sqsConfig.getDlqUrl(), sqsMessage.getBody());
@@ -142,7 +149,7 @@ public class SqsMessageHandler {
     protected void taskFinallyHandler(Message sqsMessage) {
         try {
             if (sqsMessage.getAttributes() != null &&
-                    Boolean.parseBoolean(sqsMessage.getAttributes().get(SKIP_DELETE))) {
+                    Boolean.parseBoolean(sqsMessage.getAttributes().get(DO_NOT_DELETE_KEY))) {
                 log.debug("Skipping delete for SQS Message: {}", sqsMessage.getMessageId());
             } else {
                 // if successful (no exceptions thrown) delete message from SQS

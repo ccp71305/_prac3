@@ -28,6 +28,7 @@ import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
 import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.WebApplicationException;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
@@ -106,18 +107,32 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             containerEvent = containerEventService.validateAndPersist(containerEventSubmission, metaData);
 
             logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, null), true, null);
-        } catch (ProvisionedThroughputExceededException provisionedThroughputExceededException) {
-            if (metaData != null) {
-                log.warn("RootWorkflowId {}, WorkflowId: {} - Provisioning error", metaData.getRootWorkflowId(),
-                        metaData.getWorkflowId());
-            }
-            throw provisionedThroughputExceededException;
+
         } catch (Exception e) {
-            log.error("Failed inbound EDI processing", e);
-            try {
-                logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, containerEventSubmission), false, e);
-            } catch (Exception logExp) {
-                log.error("Could not write event ", logExp);
+            String message = (metaData != null)
+                    ? String.format("RootWorkflowId %s, WorkflowId: %s", metaData.getRootWorkflowId(),
+                    metaData.getWorkflowId())
+                    : "Unknown workflow";
+
+            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
+            // If validation error, then don't copy to DLQ, delete SQS message
+            // Any other error, then  copy to DLQ, delete SQS message
+            if (e instanceof ProvisionedThroughputExceededException ) {
+                log.warn("{} - Provisioning error", message);
+                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+                sqsMessageHandler.setDoNotDelete(sqsMessage);
+            } else {
+                if (e instanceof WebApplicationException) {
+                    sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+                    log.warn("{} - Failed business validations",message);
+                } else {
+                    log.error("{} - Failed inbound EDI processing", message, e);
+                }
+                try {
+                    logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, containerEventSubmission), false, e);
+                } catch (Exception logExp) {
+                    log.error("Could not write event ", logExp);
+                }
             }
             throw new ProcessingException(e);
         }

@@ -123,28 +123,32 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             } else {
                 log.debug("Ignoring Container Event Id: {}", containerEventId);
             }
-        } catch (ProvisionedThroughputExceededException provisionedThroughputExceededException) {
-            if (containerEvent != null) {
-                log.warn("Container Event Id {} - Provisioning error", containerEvent.getHashKey());
-            }
-            throw provisionedThroughputExceededException;
         } catch (Exception e) {
             String ceId =  (containerEvent != null)
                     ? "Container Event Id: " + containerEvent.getHashKey()
                     : "Did not resolve Container Event Id";
-            log.error("{} - Failed Matching Processor", ceId, e);
-            try {
-                if (metaData == null) {
-                    metaData = createMetaData(containerEvent, false);
+
+            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
+            // If validation error, then don't copy to DLQ, delete SQS message
+            // Any other error, then  copy to DLQ, delete SQS message
+            if (e instanceof ProvisionedThroughputExceededException ) {
+                log.warn("{} - Provisioning error", ceId);
+                sqsMessageHandler.setDoNotDelete(sqsMessage);
+            } else {
+                log.error("{} - Failed Matching Processor", ceId, e);
+                try {
+                    if (metaData == null) {
+                        metaData = createMetaData(containerEvent, false);
+                    }
+                    if (tokens == null) {
+                        tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+                    }
+                    eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,false, tokens, e);
+                } catch (Exception logExp) {
+                    log.error("{} - Could not write event ", ceId, logExp);
                 }
-                if (tokens == null) {
-                    tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
-                }
-                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,false, tokens, e);
-            } catch (Exception logExp) {
-                log.error("{} - Could not write event ", ceId, logExp);
+                throw new ProcessingException(e);
             }
-            throw new ProcessingException(e);
         }
     }
 

@@ -12,8 +12,12 @@ import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.WebApplicationException;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -190,7 +194,7 @@ public class SqsMessageHandlerTest {
     }
 
     @Test
-    public void testProcessingErrorWithProvisionedThroughputExceededExceptionFailure() throws Exception {
+    public void testProvisionedThroughputExceededException() throws Exception {
         // Read one message, second in queue
         ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
         localThreadPoolConfig.setThreads(1);
@@ -207,8 +211,13 @@ public class SqsMessageHandlerTest {
                 // Mimic processing something
                 Thread.sleep(25);
                 // Mock error condition
-                throw new ProvisionedThroughputExceededException("mocked error");
+                throw new ProvisionedThroughputExceededException("provisioning error");
             } catch (Exception e) {
+                Map<String, String> attributes = Objects.requireNonNullElse(msg.getAttributes(),
+                        new HashMap<>());
+                attributes.put(SqsMessageHandler.DO_NOT_DELETE_KEY, Boolean.TRUE.toString());
+                attributes.put(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY, Boolean.TRUE.toString());
+                msg.setAttributes(attributes);
                 throw new ProcessingException(e);
             }
         };
@@ -238,7 +247,7 @@ public class SqsMessageHandlerTest {
     }
 
     @Test
-    public void testProvisionedThroughputExceededExceptionFailure() throws Exception {
+    public void testWebApplicationError() throws Exception {
         // Read one message, second in queue
         ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
         localThreadPoolConfig.setThreads(1);
@@ -250,15 +259,20 @@ public class SqsMessageHandlerTest {
             result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
         }};
 
+
         Consumer<Message> task = (msg) -> {
             try {
                 // Mimic processing something
                 Thread.sleep(25);
+                // Mock error condition
+                throw new WebApplicationException("business validation error");
             } catch (Exception e) {
+                Map<String, String> attributes = Objects.requireNonNullElse(msg.getAttributes(),
+                        new HashMap<>());
+                attributes.put(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY, Boolean.TRUE.toString());
+                msg.setAttributes(attributes);
                 throw new ProcessingException(e);
             }
-            // Mock error condition
-            throw new ProvisionedThroughputExceededException("mocked error");
         };
 
         SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
@@ -280,7 +294,7 @@ public class SqsMessageHandlerTest {
         }
         new Verifications() {{
             sqsClient.sendMessage(anyString, anyString); times = 0;
-            sqsClient.deleteMessage(anyString, anyString); times = 0;
+            sqsClient.deleteMessage(anyString, anyString);
         }};
 
     }
