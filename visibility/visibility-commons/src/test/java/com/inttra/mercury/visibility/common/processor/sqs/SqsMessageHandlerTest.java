@@ -1,17 +1,24 @@
 package com.inttra.mercury.visibility.common.processor.sqs;
 
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.WebApplicationException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -184,6 +191,117 @@ public class SqsMessageHandlerTest {
         }
         System.out.println("result = " + counter.get());
         assertEquals(1, sqsCounter.get());
+
+    }
+
+    @Test
+    public void testProvisionedThroughputExceededException() throws Exception {
+        // Read one message, second in queue
+        ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
+        localThreadPoolConfig.setThreads(1);
+        localThreadPoolConfig.setMaximumTasks(2);
+
+        AtomicInteger sqsCounter = new AtomicInteger(0);
+        new Expectations() {{
+            sqsClient.receiveMessage(anyString, anyInt, anyInt);
+            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
+        }};
+
+        Consumer<Message> task = (msg) -> {
+            try {
+                // Mimic processing something
+                Thread.sleep(100);
+                // Mock error condition
+                throw new ProvisionedThroughputExceededException("provisioning error");
+            } catch (Exception e) {
+                Map<String, String> attributes = Objects.requireNonNullElse(msg.getAttributes(),
+                        new HashMap<>());
+                attributes.put(SqsMessageHandler.DO_NOT_DELETE_KEY, Boolean.TRUE.toString());
+                attributes.put(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY, Boolean.TRUE.toString());
+                msg.setAttributes(attributes);
+                throw new ProcessingException(e);
+            }
+        };
+
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                localThreadPoolConfig,
+                task);
+
+        Thread t = createHandlerThread(sqsMessageHandler);
+        t.start();
+        try {
+            Thread.sleep(250);
+        } catch(Exception e) {
+            //do nothing
+        }
+        sqsMessageHandler.stop();
+        if (t.isAlive()) {
+            t.interrupt();
+        }
+        new Verifications() {{
+            sqsClient.sendMessage(anyString, anyString); times = 0;
+            sqsClient.deleteMessage(anyString, anyString); times = 0;
+        }};
+
+    }
+
+    @Test
+    public void testWebApplicationError() throws Exception {
+        // Read one message, second in queue
+        ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
+        localThreadPoolConfig.setThreads(1);
+        localThreadPoolConfig.setMaximumTasks(2);
+
+        AtomicInteger sqsCounter = new AtomicInteger(0);
+        new Expectations() {{
+            sqsClient.receiveMessage(anyString, anyInt, anyInt);
+            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
+        }};
+
+
+        Consumer<Message> task = (msg) -> {
+            try {
+                // Mimic processing something
+                Thread.sleep(15);
+                System.out.println("Mocked and error - " + LocalDateTime.now());
+                // Mock error condition
+                throw new WebApplicationException("business validation error");
+            } catch (Exception e) {
+                Map<String, String> attributes = Objects.requireNonNullElse(msg.getAttributes(),
+                        new HashMap<>());
+                attributes.put(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY, Boolean.TRUE.toString());
+                msg.setAttributes(attributes);
+                System.out.println("Set SQS attributes - " + LocalDateTime.now());
+                throw new ProcessingException(e);
+            }
+        };
+
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                task);
+
+        Thread t = createHandlerThread(sqsMessageHandler);
+        System.out.println("Starting thread - " + LocalDateTime.now());
+        t.start();
+        try {
+            Thread.sleep(50);
+        } catch(Exception e) {
+            //do nothing
+        }
+        sqsMessageHandler.stop();
+        System.out.println("Stopping thread - " + LocalDateTime.now());
+        if (t.isAlive()) {
+            t.interrupt();
+        }
+        System.out.println("Verifications - " + LocalDateTime.now());
+        new Verifications() {{
+            sqsClient.sendMessage(anyString, anyString); times = 0;
+            sqsClient.deleteMessage(anyString, anyString);
+        }};
 
     }
 

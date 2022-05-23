@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.matcher.processor;
 
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
@@ -126,19 +127,28 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             String ceId =  (containerEvent != null)
                     ? "Container Event Id: " + containerEvent.getHashKey()
                     : "Did not resolve Container Event Id";
-            log.error("{} - Failed Matching Processor", ceId, e);
-            try {
-                if (metaData == null) {
-                    metaData = createMetaData(containerEvent, false);
+
+            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
+            // If validation error, then don't copy to DLQ, delete SQS message
+            // Any other error, then  copy to DLQ, delete SQS message
+            if (e instanceof ProvisionedThroughputExceededException ) {
+                log.warn("{} - Provisioning error", ceId);
+                sqsMessageHandler.setDoNotDelete(sqsMessage);
+            } else {
+                log.error("{} - Failed Matching Processor", ceId, e);
+                try {
+                    if (metaData == null) {
+                        metaData = createMetaData(containerEvent, false);
+                    }
+                    if (tokens == null) {
+                        tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+                    }
+                    eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,false, tokens, e);
+                } catch (Exception logExp) {
+                    log.error("{} - Could not write event ", ceId, logExp);
                 }
-                if (tokens == null) {
-                    tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
-                }
-                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,false, tokens, e);
-            } catch (Exception logExp) {
-                log.error("{} - Could not write event ", ceId, logExp);
+                throw new ProcessingException(e);
             }
-            throw new ProcessingException(e);
         }
     }
 

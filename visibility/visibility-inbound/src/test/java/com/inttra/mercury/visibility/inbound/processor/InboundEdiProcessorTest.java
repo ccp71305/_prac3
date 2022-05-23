@@ -19,6 +19,7 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.A
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.inbound.config.InboundProcessorConfig;
 import com.inttra.mercury.visibility.inbound.processor.customTransformer.InboundTransformer;
@@ -35,6 +36,7 @@ import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.WebApplicationException;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -42,6 +44,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import static org.junit.Assert.assertTrue;
 
 public class InboundEdiProcessorTest {
 
@@ -258,6 +262,51 @@ public class InboundEdiProcessorTest {
         }};
 
         inboundEdiProcessor.process(sqsMessage);
+    }
+
+    @Test
+    public void validationError() throws Exception {
+        MetaData metaData = getDefaultMetaData();
+        Message sqsMessage = getSqsMessage(metaData);
+        List<Subscription> subscriptions = createSubscriptions();
+
+        EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
+        String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
+        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
+        containerEventSubmission.setCarrierScac("SCAC");
+        containerEventSubmission.setReferences(Collections.emptySet());
+        containerEventSubmission.setEventLocation(Location.builder().identifierValue("USNYC").build());
+        containerEventSubmission.setEventTypeCode("A");
+        containerEventSubmission.setEventDateTime(Date.builder().dateValue("20200101").build());
+        ContainerEvent containerEvent = new ContainerEvent();
+        containerEvent.setHashKey("hash-key-id");
+        containerEvent.setContainerEventSubmission(containerEventSubmission);
+        new Expectations() {{
+            s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
+            result = ediContainerEventJson;
+
+            subscriptionService.getSubscriptionsByEdiId("104");
+            result = subscriptions;
+
+            inboundTransformerFactory.getTransformer("transformer");
+            result = commentUpdate;
+
+            factory.getMapper((DataSourceType) any);
+            result = edifactMapper;
+
+            edifactMapper.map((EdiContainerEvent) any);
+            result = containerEventSubmission;
+
+            containerEventService.validateAndPersist((ContainerEventSubmission) any, metaData);
+            result = new WebApplicationException("business failure");
+        }};
+
+        try {
+            inboundEdiProcessor.process(sqsMessage);
+        } catch (Exception e) {
+            assertTrue(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY));
+        }
+
     }
 
     private Message getSqsMessage(MetaData metaData) {

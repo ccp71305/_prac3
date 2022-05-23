@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.inbound.processor;
 
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
@@ -8,7 +9,6 @@ import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
-import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.Customization;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
@@ -28,8 +28,8 @@ import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
 import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.WebApplicationException;
 import java.io.IOException;
-import java.time.Clock;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -49,8 +49,6 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     private final InboundProcessorConfig config;
     private final InboundTransformerFactory inboundTransformerFactory;
     private final SubscriptionService subscriptionService;
-    private final Clock clock = Clock.systemUTC();
-    private final RandomGenerator randomGenerator = new RandomGenerator();
 
     @Inject
     public InboundEdiProcessor(SQSClient sqsClient,
@@ -62,7 +60,8 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
                                InboundTransformerFactory inboundTransformerFactory,
                                SubscriptionService subscriptionService) {
         this.config = config;
-        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
+        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(),
+                this::process);
         this.s3WorkspaceService = s3WorkspaceService;
         this.ediMapperFactory = ediMapperFactory;
         this.containerEventService = containerEventService;
@@ -108,12 +107,32 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             containerEvent = containerEventService.validateAndPersist(containerEventSubmission, metaData);
 
             logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, null), true, null);
+
         } catch (Exception e) {
-            log.error("Failed inbound EDI processing", e);
-            try {
-                logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, containerEventSubmission), false, e);
-            } catch (Exception logExp) {
-                log.error("Could not write event ", logExp);
+            String message = (metaData != null)
+                    ? String.format("RootWorkflowId %s, WorkflowId: %s", metaData.getRootWorkflowId(),
+                    metaData.getWorkflowId())
+                    : "Unknown workflow";
+
+            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
+            // If validation error, then don't copy to DLQ, delete SQS message
+            // Any other error, then  copy to DLQ, delete SQS message
+            if (e instanceof ProvisionedThroughputExceededException ) {
+                log.warn("{} - Provisioning error", message);
+                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+                sqsMessageHandler.setDoNotDelete(sqsMessage);
+            } else {
+                if (e instanceof WebApplicationException) {
+                    sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+                    log.warn("{} - Failed business validations",message);
+                } else {
+                    log.error("{} - Failed inbound EDI processing", message, e);
+                }
+                try {
+                    logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, containerEventSubmission), false, e);
+                } catch (Exception logExp) {
+                    log.error("Could not write event ", logExp);
+                }
             }
             throw new ProcessingException(e);
         }
