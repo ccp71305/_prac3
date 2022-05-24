@@ -47,7 +47,7 @@ public abstract class VisibilityApplicationInjector extends AbstractModule {
     protected AmazonS3 bindS3() {
         RetryPolicy retryPolicy = new RetryPolicy(
                 new AwsRetryCondition(),
-                new PredefinedBackoffStrategies.ExponentialBackoffStrategy(500, 5000),
+                new PredefinedBackoffStrategies.FullJitterBackoffStrategy(500, 5000),
                 3,
                 false);
 
@@ -55,7 +55,7 @@ public abstract class VisibilityApplicationInjector extends AbstractModule {
                 .withMaxErrorRetry(3)
                 .withRetryPolicy(retryPolicy)
                 .withConnectionTimeout(1000)
-                .withClientExecutionTimeout(10000)
+                //.withClientExecutionTimeout(10000)
                 .withSocketTimeout(5000) //read timeout
                 .withMaxConnections(50);
 

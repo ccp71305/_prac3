@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Date;
 
 @Slf4j
@@ -110,12 +109,14 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
             }
         } catch (Exception e) {
             if (outboundThreshold != null) {
-                log.error("Failed to process SQS message {}, Outbound IPF: {}", sqsMessage, outboundThreshold.getIntegrationProfileFormatId(), e);
+                log.error("Failed to process SQS message {}, Outbound IPF: {}", sqsMessage.getBody(),
+                        outboundThreshold.getIntegrationProfileFormatId(), e);
             } else {
-                log.error("Failed to process SQS message {}", sqsMessage, e);
+                log.error("Failed to process SQS message {}", sqsMessage.getBody(), e);
             }
             throw new ProcessingException(e);
         } finally {
+            log.debug("Processing finally. Locked status: {}, results: {}", locked, results);
             try {
                 if (locked) {
                     if (results != null) {
