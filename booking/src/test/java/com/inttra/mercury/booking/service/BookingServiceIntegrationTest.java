@@ -1355,9 +1355,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         confirm.setChannel(Channel.EDI);
 
         BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
-        //Assert.assertFalse(result.getBooking().getLatestCarrierBookingDetail().getEnrichedAttributes().isBookingWithMigratedParties());
+        Assert.assertFalse(result.getBooking().getLatestCarrierBookingDetail().getEnrichedAttributes().isBookingWithMigratedParties());
         Assert.assertNotNull(result);
-        Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
+        Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED); // check for NIB booking with no migrated parties is removed
 
         confirm.setParties(Arrays.asList(TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.name()).build(),
                 TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.name()).build()));

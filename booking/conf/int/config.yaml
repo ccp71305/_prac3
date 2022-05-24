@@ -21,6 +21,10 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+    "com.inttra.mercury.booking.inbound":
+      level: DEBUG
+    "com.inttra.mercury.booking.service":
+      level: DEBUG
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
@@ -155,6 +159,7 @@ appianWayConfig:
   s3WorkSpaceLocation: inttra-int-workspace
   transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_inbound
   inQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_bk_inbound
+#  inQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_bk_inbound_arijit
   distributorQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_file_delivery
   snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
   waitTimeSeconds: 20
@@ -167,6 +172,7 @@ emailSenderConfig:
     - appianway@inttra.com
 
 nonInttraEnabled: ${awsps:/inttra/int/booking/config/noninttra}
+bookingAppIdentity: INTTRA
 useSequenceId: ${awsps:/inttra/int/booking/config/useSequence}
 
 customizationConfig:

@@ -153,6 +153,7 @@ emailSenderConfig:
   sourceEmail: no-reply@booking-test.inttra.com
 
 nonInttraEnabled: ${awsps:/inttra2/cvt/booking/config/noninttra}
+bookingAppIdentity: INTTRA
 useSequenceId: ${awsps:/inttra2/cvt/booking/config/useSequence}
 
 customizationConfig:

@@ -423,11 +423,10 @@ public class BookingService {
         else if(context.getBooking() != null || (context.getBooking() == null && hasMigratedParties(context))) {
             return doConfirm(actor, contract, metaData, context);
         }
-        else {
-            log.info("Ignoring action CONFIRM. This is a non-inttra transaction with all non-migrated parties");
-            return new BookingResult(); //ignore
-        }
-        
+        else {            
+                log.info("This is a non-inttra transaction with all non-migrated parties");
+                return doConfirm(actor, contract, metaData, context);
+            }
     }
     
     BookingResult doConfirm(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
@@ -471,8 +470,8 @@ public class BookingService {
         	return doPending(actor, contract, metaData, context);
         }
         else {
-            log.info("Ignoring action PENDING. This is a non-inttra transaction with all non-migrated parties");
-            return new BookingResult(); //ignore
+            log.info("This is a non-inttra transaction with all non-migrated parties");
+            return doPending(actor, contract, metaData, context);
         }
         
     }
@@ -521,8 +520,8 @@ public class BookingService {
         	return doDecline(actor, declineReplaceMessage, metaData, context);
         }
         else {
-            log.info("Ignoring action PENDING. This is a non-inttra transaction with all non-migrated parties");
-            return new BookingResult(); //ignore
+            log.info("This is a non-inttra transaction with all non-migrated parties");
+            return doDecline(actor, declineReplaceMessage, metaData, context);
         }
     }
     

@@ -4,7 +4,10 @@ import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.model.ModuleType;
+import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
@@ -15,6 +18,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
@@ -38,6 +42,7 @@ import org.testng.annotations.Test;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -69,6 +74,9 @@ public class BookingProcessorTaskTest {
     private MigrationLogic migrationLogic;
     private BookingConfig bookingConfig;
     private EventLogger eventLogger;
+    private NonInttraBookingValidator nonInttraBookingValidator;
+    private OptionalValidationsService optionalValidationService;
+    private static final String STAND_ALONE_BOOKING_MIGRATED = "standAloneBookingMigrated";
 
     @BeforeClass
     public void setup() {
@@ -81,9 +89,11 @@ public class BookingProcessorTaskTest {
         eventLogger = mock(EventLogger.class);
         when(migrationLogic.isRACMigrated(any())).thenReturn(true);
         when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
+        optionalValidationService = mock(OptionalValidationsService.class);
+        nonInttraBookingValidator = new NonInttraBookingValidator(bookingConfig, optionalValidationService, partyLocator);
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService,
-                partyLocator,outboundService, eventLogger, migrationLogic, bookingConfig);
+                partyLocator,outboundService, eventLogger, migrationLogic, bookingConfig, nonInttraBookingValidator);
     }
 
     @BeforeMethod
@@ -566,11 +576,75 @@ public class BookingProcessorTaskTest {
     public void testShouldProcessNoInttraRef() {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
+    
+        TransactionParty carrier = TransactionParty.builder()
+            .partyINTTRACompanyId("888999")
+            .partyName1("Test Carrier")
+            .partyRole(PartyRole.Carrier.toString())
+            .build();
+        
+        confirm.setParties(Arrays.asList(carrier));
+    
+        when(partyLocator.resolveCarrier(carrier)).thenReturn(carrier);
+    
+        when(optionalValidationService.getOptionalValidations("888999"))
+            .thenReturn(Arrays.asList(OptionalValidation.builder()
+                .moduleType(ModuleType.Booking)
+                .ruleName(STAND_ALONE_BOOKING_MIGRATED)
+                .build()));
 
     	ParameterStoreLookup parameterStoreLookup = mock(ParameterStoreLookup.class);
-    	Assert.assertTrue(processor.shouldProcess(confirm));
-
+    	Assert.assertTrue(processor.shouldProcessNonInttraBooking(confirm));
     	Mockito.verifyNoMoreInteractions(bookingService);
+    }
+    
+    @Test(enabled = true)
+    public void testShouldNotProcessNIB() {
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        
+        TransactionParty carrier = TransactionParty.builder()
+            .partyINTTRACompanyId("888999")
+            .partyName1("Test Carrier")
+            .partyRole(PartyRole.Carrier.toString())
+            .build();
+        
+        confirm.setParties(Arrays.asList(carrier));
+        
+        when(partyLocator.resolveCarrier(carrier)).thenReturn(carrier);
+        // Carrier not enabled 
+        when(optionalValidationService.getOptionalValidations("888999"))
+            .thenReturn(Collections.emptyList());
+        
+        ParameterStoreLookup parameterStoreLookup = mock(ParameterStoreLookup.class);
+        Assert.assertFalse(processor.shouldProcessNonInttraBooking(confirm));
+        Mockito.verifyNoMoreInteractions(bookingService);
+    }
+    
+    @Test(expectedExceptions = RuntimeException.class,
+        expectedExceptionsMessageRegExp = "Carrier party could not be resolved.")
+    public void testShouldNotProcessNIB_carrier_not_resolved() throws RuntimeException{
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        
+        TransactionParty carrier = TransactionParty.builder()
+            .partyINTTRACompanyId("888999")
+            .partyName1("Test Carrier")
+            .partyRole(PartyRole.Carrier.toString())
+            .build();
+        
+        confirm.setParties(Arrays.asList(carrier));
+        
+        when(optionalValidationService.getOptionalValidations("888999"))
+            .thenReturn(Arrays.asList(OptionalValidation.builder()
+                .moduleType(ModuleType.Booking)
+                .ruleName(STAND_ALONE_BOOKING_MIGRATED)
+                .build()));
+    
+        // fail carrier resolution
+        when(partyLocator.resolveCarrier(carrier)).thenReturn(null);
+        
+        processor.shouldProcessNonInttraBooking(confirm);
     }
 
     @Test
