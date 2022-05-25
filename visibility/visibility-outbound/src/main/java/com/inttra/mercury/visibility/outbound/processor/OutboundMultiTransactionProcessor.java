@@ -94,11 +94,12 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
                             outboundThreshold.getTransactionsPerFile(),
                             lastCreationDate);
                 } else {
-                    if (minutesSinceLastProcessed > MAX_MINUTES_BETWEEN_EXECUTIONS) {
+                    double maxInterval = (outboundThreshold.getTimeLimitInMinutes() + MAX_MINUTES_BETWEEN_EXECUTIONS);
+                    if (minutesSinceLastProcessed > maxInterval) {
                         String errorMsg = String.format("IPF ID: %s was last processed on %s, exceeding maximum processing time of %s",
                                 outboundThreshold.getIntegrationProfileFormatId(),
                                 new Date(outboundThreshold.getLastExecutionDatetime()),
-                                MAX_MINUTES_BETWEEN_EXECUTIONS);
+                                maxInterval);
                         throw new ProcessingException(errorMsg);
                     } else {
                         log.warn("IPF ID {} is already locked. Could be an issue", outboundThreshold.getIntegrationProfileFormatId());
