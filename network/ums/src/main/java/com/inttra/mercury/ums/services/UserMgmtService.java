@@ -55,6 +55,7 @@ import static com.inttra.mercury.ums.services.options.OptionsBuilder.CONST_ALL_E
 public class UserMgmtService {
 
     private final String IDP_PROVIDER_E2OPEN = "E2OPEN";
+    private final List<String> E2OPEN_IDP_PROVIDER_NAMES = Arrays.asList("E2OPEN", "BHP", "MAERSK", "NEONAV_MAERSK");
     private final List<String> ADMIN_ROLE_LIST = Arrays.asList("NETWORK_ADMIN", "COMPANY_USER_ADMIN");
     private final String ALL_ENTITIES = "ALL_ENTITIES";
     private UserClient userClient;
@@ -347,7 +348,7 @@ public class UserMgmtService {
     }
 
     private boolean createdByUMS(User user) {
-        return IDP_PROVIDER_E2OPEN.equalsIgnoreCase(user.getIdpProvider());
+        return E2OPEN_IDP_PROVIDER_NAMES.stream().anyMatch(idpProviderName -> idpProviderName.equalsIgnoreCase(user.getIdpProvider()));
     }
 
     /**

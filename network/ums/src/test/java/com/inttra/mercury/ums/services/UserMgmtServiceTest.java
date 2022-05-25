@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.user.UserProvisioningRequest;
+import com.inttra.mercury.ums.model.user.UserSelections;
 import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.services.client.UserClient;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
@@ -16,6 +17,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import javax.ws.rs.NotFoundException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -40,11 +42,12 @@ public class UserMgmtServiceTest {
     private UserMgmtService userMgmtService;
     private NetworkParticipantService networkParticipantService = mock(NetworkParticipantService.class);
     private UserService mercuryUserService = mock(UserService.class);
+    private List<User> managedTestUsers;
 
     @Before
     public void setUp() throws Exception {
         when(userClient.getInttraUser(Mockito.anyString(), Mockito.eq(testUserLogin))).thenReturn(User.builder().loginName(testUserLogin).userId(1000).companyId(1000).build());
-        List<User> managedTestUsers = ResourceHelper.getJsonResource(userResourcePath, new TypeReference<List<User>>(){});
+        managedTestUsers = ResourceHelper.getJsonResource(userResourcePath, new TypeReference<List<User>>(){});
         when(userClient.getAllUsersForCompanyId(Mockito.anyString(), Mockito.eq(testInttraCompanyId))).thenReturn(managedTestUsers);
         when(networkParticipantService.getAllActiveGLVParticipants()).thenReturn(Arrays.asList(GLVParticipantModule.builder().inttraCompanyId( String.valueOf(testInttraCompanyId)).build()));
         userMgmtService = new UserMgmtService(userClient, workflowService, optionsService, networkParticipantService, mercuryUserService);
@@ -93,5 +96,27 @@ public class UserMgmtServiceTest {
         userMgmtService.addUser(inttraPrincipal, token, testUserLogin, null, false, "ofacFailedUser001", userProvisioningRequest);
         verify(mercuryUserService, times(1)).createSSOUser(eq(inttraPrincipal),any(User.class), eq(token));
         verifyNoMoreInteractions(mercuryUserService);
+    }
+
+    @Test
+    public void getUserSelections() {
+        String token = UUID.randomUUID().toString();
+        String userId = "2@2.co";
+        User user = managedTestUsers.stream().filter(usr -> userId.equalsIgnoreCase(usr.getLoginName())).findFirst().orElse(null);
+        when(userClient.getInttraUser(eq(token), eq(userId))).thenReturn(user);
+        UserSelections userSelections = userMgmtService.getUserSelections(token, null, null, UUID.randomUUID().toString(),userId);
+        Assert.assertNotNull(userSelections);
+        Assert.assertNotNull(userSelections.getSelections());
+        Assert.assertEquals (1,userSelections.getSelections().size());
+        Assert.assertEquals ("E2open-to-INTTRA-user-workflow",userSelections.getSelections().get(0).getWorkflowId());
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void getUserSelectionsEx() {
+        String token = UUID.randomUUID().toString();
+        String userId = "qacloud2+Admin_1000@inttra.com";
+        User user = managedTestUsers.stream().filter(usr -> userId.equalsIgnoreCase(usr.getLoginName())).findFirst().orElse(null);
+        when(userClient.getInttraUser(eq(token), eq(userId))).thenReturn(user);
+        userMgmtService.getUserSelections(token, null, null, UUID.randomUUID().toString(),userId);
     }
 }

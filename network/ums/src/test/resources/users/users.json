@@ -73,7 +73,8 @@
     "loginFailure": 0,
     "userStatus": "STAGED",
     "createdDateUtc": "2018-08-08 20:06:46",
-    "lastModifiedDateUtc": "2018-08-08 20:06:46"
+    "lastModifiedDateUtc": "2018-08-08 20:06:46",
+    "idpProvider": "INTTRA"
   },
   {
     "networkParticipantId": 119,
@@ -104,6 +105,7 @@
     "createdDateUtc": "2018-09-06 14:10:05",
     "lastModifiedBy": "100292",
     "lastModifiedDateUtc": "2019-06-07 21:07:45",
-    "userType": "New"
+    "userType": "New",
+    "idpProvider": "INTTRA"
   }
 ]
