@@ -1,7 +1,6 @@
 package com.inttra.mercury.users.providers.ptui.services;
 
 import com.google.common.base.Strings;
-import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.Token;
@@ -106,10 +105,9 @@ public class PTUIUserMgmtService {
                                 .build())
                 .build();
         log.info(ptuiRequest.toString());
-        Gson gson = new Gson();
 
         Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_CREATE_USER_SERVICE_URL).request();
-        Entity requestEntity = Entity.entity(gson.toJson(ptuiRequest), APPLICATION_JSON_CHARSET_UTF_8);
+        Entity requestEntity = Entity.entity(JsonSupport.toJson(ptuiRequest), APPLICATION_JSON_CHARSET_UTF_8);
         Response response = invocationBuilder.cookie("TOKEN", accessToken).accept(APPLICATION_JSON_CHARSET_UTF_8).put(requestEntity);
 
         if (!(response.getStatus() == 200)) {
