@@ -120,6 +120,8 @@ public class SIService {
 
     public SIDraftResponse updateSIID(String siDraftID,String siID){ return  siDraftDao.updateSIID(siDraftID,siID);}
 
+    public SIDraftResponse updateDraftID(String siDraftID,String draftId){ return  siDraftDao.updatedraftID(siDraftID,draftId);}
+
     private void resolveCarrierScac(SIDraft siDraft){
         Optional<Party> carrierParty = siDraft.getParties().stream()
                 .filter(Objects::nonNull)

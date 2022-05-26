@@ -34,4 +34,7 @@ public class DynamoDBSIDraft implements DynamoHashKey<String> {
     @DynamoDBAttribute(attributeName = "siID")
     private String siID;
 
+    @DynamoDBAttribute(attributeName = "draftID")
+    private String draftID;
+
 }

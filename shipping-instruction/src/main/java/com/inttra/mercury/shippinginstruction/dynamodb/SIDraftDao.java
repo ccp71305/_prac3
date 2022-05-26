@@ -71,12 +71,27 @@ public class SIDraftDao extends DynamoDBCrudRepository<DynamoDBSIDraft, DynamoHa
         }
     }
 
+    public <T> SIDraftResponse updatedraftID(String siDraftID, String draftID) {
+        LocalDateTime startDateTime = LocalDateTime.now();
+        try {
+            DynamoDBSIDraft siDraftRecord = this.findById(siDraftID).orElse(null);
+            if(siDraftRecord != null) {
+                siDraftRecord.setDraftID(draftID);
+            }
+            return mapResponse(save(siDraftRecord, DynamoDBMapperConfig.SaveBehavior.UPDATE));
+        } finally {
+            LocalDateTime endDateTime = LocalDateTime.now();
+            log.debug("SIDraft draftID update took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+        }
+    }
+
     private SIDraftResponse mapResponse(DynamoDBSIDraft siDraftRecord){
         SIDraftResponse response = new SIDraftResponse();
         if(siDraftRecord != null) {
             response.setSiDraft((SIDraft) siDraftRecord.getSiDraft());
             response.setSiDraftID(siDraftRecord.getHashKey());
             response.setSiID(siDraftRecord.getSiID());
+            response.setDraftID(siDraftRecord.getDraftID());
         }
         return response;
     }
