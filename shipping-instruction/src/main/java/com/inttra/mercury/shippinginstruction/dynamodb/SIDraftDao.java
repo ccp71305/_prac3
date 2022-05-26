@@ -71,7 +71,7 @@ public class SIDraftDao extends DynamoDBCrudRepository<DynamoDBSIDraft, DynamoHa
         }
     }
 
-    public <T> SIDraftResponse updatedraftID(String siDraftID, String draftID) {
+    public <T> SIDraftResponse updateDraftID(String siDraftID, String draftID) {
         LocalDateTime startDateTime = LocalDateTime.now();
         try {
             DynamoDBSIDraft siDraftRecord = this.findById(siDraftID).orElse(null);
