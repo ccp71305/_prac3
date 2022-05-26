@@ -20,6 +20,12 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
             <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.searchbox</groupId>
+                    <artifactId>jest</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -35,7 +41,7 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-dynamodb</artifactId>
-            <version>1.11.86</version>
+            <version>${aws.java.sdk.version}</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -45,6 +51,10 @@
                 <exclusion>
                     <groupId>com.amazonaws</groupId>
                     <artifactId>aws-java-sdk-dynamodb</artifactId>
+                </exclusion>
+                <exclusion>
+                        <groupId>com.inttra.mercury</groupId>
+                        <artifactId>commons</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
