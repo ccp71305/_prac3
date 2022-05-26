@@ -657,8 +657,14 @@ public class OutboundServiceImpl implements OutboundService {
 
     private void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
         if (copyOfContract instanceof ConfirmPendingMessage) {
+            log.info("Removing House Bill of Lading Number from outbound for the Confirm message");
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
             confirmPendingMessage.getReferences().removeIf(ref ->ref.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber);
+        }
+        if(copyOfContract instanceof BookingRequestContract) {
+            log.info("Removing Requested Number of Sea Waybills from outbound for the Request/Amend message");
+            BookingRequestContract requestContract = (BookingRequestContract) copyOfContract;
+            requestContract.setNumberOfSeaWayBills(null);
         }
     }
 

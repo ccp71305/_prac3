@@ -90,6 +90,8 @@ public class ValidationPlanFactory {
 	private DimensionValidations dimensionValidations;
 
 	private MoveTypeValidations moveTypeValidations;
+	
+	private RequestAmendDocumentValidations requestAmendDocumentValidations;
 
 	@Inject
 	public ValidationPlanFactory(
@@ -115,7 +117,8 @@ public class ValidationPlanFactory {
 			com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations,
 			LocationValidations requestAmendLocationValidations,
 			DimensionValidations dimensionValidations,
-			MoveTypeValidations moveTypeValidations) {
+			MoveTypeValidations moveTypeValidations, 
+			RequestAmendDocumentValidations requestAmendDocumentValidations) {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
@@ -140,6 +143,7 @@ public class ValidationPlanFactory {
 		this.requestAmendLocationValidations = requestAmendLocationValidations;
 		this.dimensionValidations = dimensionValidations;
 		this.moveTypeValidations = moveTypeValidations;
+		this.requestAmendDocumentValidations = requestAmendDocumentValidations;
 	}
 
 	public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -203,6 +207,7 @@ public class ValidationPlanFactory {
 		addOVRules(context, rules);
 		rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
 		rules.add(requestAmendCargoValidations::executeCargoValidations);
+		rules.add(requestAmendDocumentValidations::validateNumberOfSeaWayBills);
 
 		return new ValidationPlan(rules);
 	}
