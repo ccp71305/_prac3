@@ -16,4 +16,5 @@ public class SIDraftResponse {
     private String siDraftID;
     private String siID;
     private SIDraft siDraft;
+    private String draftID;
 }
