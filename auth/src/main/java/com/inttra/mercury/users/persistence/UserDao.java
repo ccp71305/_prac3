@@ -118,6 +118,11 @@ public class UserDao {
         return getUserByIdForUpsert(user.getUserId());
     }
 
+    public User updateIdpProvider(User user) {
+        mapper.updateIdpProvider(user);
+        return getUserByIdForUpsert(user.getUserId());
+    }
+
     public void deleteUser (int userId) {
         mapper.deleteRoles(userId);
         mapper.deleteUserCompanies(userId);
