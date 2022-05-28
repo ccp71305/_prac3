@@ -189,6 +189,7 @@ public class BookingRequestContract implements Contract {
     private String spotRateId;
     
     @JsonProperty
+    @Size(max = 35, message = ERROR_999990)
     private BigInteger numberOfSeaWayBills;
 
     public void setCargoLines(List<CargoLine> cargoLines) {
