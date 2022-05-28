@@ -25,6 +25,8 @@ logging:
       level: DEBUG
     "com.inttra.mercury.booking.service":
       level: DEBUG
+    "com.inttra.mercury.booking.outbound.services.OutboundServiceImpl":
+      level: DEBUG      
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"

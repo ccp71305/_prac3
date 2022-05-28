@@ -18,9 +18,8 @@ public class RequestAmendDocumentValidations {
     
     private ValidationHelper validationHelper;
     private static final String ERROR_303030 = "303030";
-    private static final MessageSupport messages = new MessageSupport("RequestAmendDocumentValidation.properties");
+    private static final MessageSupport messages = new MessageSupport("RequestAmendDocumentValidations");
 
-    
     public List<ValidationError> validateNumberOfSeaWayBills(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
         BigInteger numSWB = bookingRequestContract.getNumberOfSeaWayBills();
