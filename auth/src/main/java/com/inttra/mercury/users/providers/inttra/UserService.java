@@ -280,7 +280,6 @@ public class UserService {
         validateUserBeforeUpdate(user, existingUser);
         user.setUserId(existingUser.getUserId());
         user.setLegacyUserId(existingUser.getLegacyUserId());
-        user.setIdpProvider(existingUser.getIdpProvider());
         if(existingUser.isLegacyUser()) {
             return ptuiUserService.updateUser(user);
         } else {
