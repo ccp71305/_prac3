@@ -77,6 +77,7 @@ public class UserResource {
     public static final String NETWORK_ADMIN = "NETWORK_ADMIN";
     public static final String COMPANY_USER_ADMIN = "COMPANY_USER_ADMIN";
     public static final String SUPER_ADMIN_ROLE = "SUPER_ADMIN";
+    public static final String USER_MGMT_ADMIN_ROLE = "USER_MGMT_ADMIN";
 
     private final UserDao persistenceLayer;
     private final UserService userService;
@@ -201,11 +202,30 @@ public class UserResource {
             allowed = true;
         }
 
+        boolean updateIdpProvider = false;
+        // IDP provider updates are only allowed for users with USER_MGMT_ADMIN role.
+        if(allowed &&
+                !Strings.isNullOrEmpty(user.getIdpProvider())
+                && !Strings.nullToEmpty(requestedUser.getIdpProvider()).equalsIgnoreCase(user.getIdpProvider())) {
+            // IDP provider has changed , so need update
+
+            // Allowed only when user has USER_ADMIN_ROLE  (INTTRA COMPANY)
+            if(!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(USER_MGMT_ADMIN_ROLE))) {
+                throw new WebApplicationException("User not authorized to change the IDPProvider",  Response.Status.FORBIDDEN);
+            }
+             updateIdpProvider = true;
+        }
+
         if (!allowed) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
 
         User updatedUser = userService.updateUser(user, requestedUser);
+        if(updateIdpProvider) {
+            user.setUserId(updatedUser.getUserId());
+            updatedUser = userService.updateIdpProvider(user);
+        }
+
     
         if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
             if (USER_STATUS_STAGED.equals(updatedUser.getUserStatus())) {

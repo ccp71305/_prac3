@@ -288,6 +288,10 @@ public class UserService {
         }
     }
 
+    public User updateIdpProvider(User user) {
+        return userDao.updateIdpProvider(user);
+    }
+
     public User getUserByLogin(String loginName) throws WebApplicationException {
         if (Strings.isNullOrEmpty(loginName)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);

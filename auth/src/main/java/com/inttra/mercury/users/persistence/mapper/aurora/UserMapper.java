@@ -114,4 +114,7 @@ public interface UserMapper {
 
     @Update("Update Network.User set userStatus='DELETED', lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy} where userId = #{userId}")
     void softDeleteUser(User user);
+
+    @Update("Update Network.User set idpProvider=#{idpProvider}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy} where userId = #{userId}")
+    void updateIdpProvider(User user);
 }
