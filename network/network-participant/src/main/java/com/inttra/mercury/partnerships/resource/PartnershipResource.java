@@ -13,6 +13,8 @@ import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -101,10 +103,12 @@ public class PartnershipResource {
     @POST
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void addParticipantPartnerships(@Context SecurityContext securityContext, List<Partnership> partnerships) {
+    public List<PartnershipView> addParticipantPartnerships(@Context SecurityContext securityContext, @NotNull @NotEmpty List<Partnership> partnerships) {
         try {
             final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
-            partnershipDao.addParticipantPartnerships(principal, partnerships);
+            partnerships.forEach(this::validatePartnerShip);
+            List<Partnership> partnershipAdded = partnershipDao.addParticipantPartnerships(principal, partnerships);
+            return partnershipAdded.stream().map(this::getPartnershipView).collect(Collectors.toList());
         } catch (PersistenceException pe) {
             throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
         }
@@ -131,6 +135,24 @@ public class PartnershipResource {
                 .lastModifiedDate(partnership.getLastModifiedDateUtc())
                 .lastModifiedBy(partnership.getLastModifiedBy())
                 .build();
+    }
+
+    private void validatePartnerShip(Partnership partnership) {
+        if(partnership == null) {
+            throw new IllegalArgumentException("Partnership cannot be null");
+        }
+
+        if(partnership.getSourceNetworkParticipantId() == null
+                || partnership.getSourceNetworkParticipantId() <= 0
+                || networkParticipantService.getNetworkParticipantById(partnership.getSourceNetworkParticipantId()).isEmpty()) {
+            throw new IllegalArgumentException("Invalid sourceNetwork participantId: " + partnership.getSourceNetworkParticipantId());
+        }
+
+        if(partnership.getTargetNetworkParticipantId() == null
+                || partnership.getTargetNetworkParticipantId() <= 0
+                || networkParticipantService.getNetworkParticipantById(partnership.getTargetNetworkParticipantId()).isEmpty()) {
+            throw new IllegalArgumentException("Invalid Target participantId: " + partnership.getSourceNetworkParticipantId());
+        }
     }
 
 }
