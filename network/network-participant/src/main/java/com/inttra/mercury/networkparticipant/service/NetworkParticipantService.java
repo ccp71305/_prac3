@@ -3,6 +3,7 @@ package com.inttra.mercury.networkparticipant.service;
 import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
@@ -10,6 +11,7 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
@@ -17,7 +19,9 @@ import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.util.JsonSupport;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
@@ -294,5 +298,31 @@ public class NetworkParticipantService {
 
     public List<Entitlement> getAllEntitlements() {
         return entitlementsDao.getAllEntitlements();
+    }
+
+
+    public NetworkParticipantAttribute addParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {
+        NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
+        copyObj.addAudit(inttraPrincipal, true);
+        return networkParticipantDao.addParticipantAttribute(copyObj);
+    }
+
+    public NetworkParticipantAttribute updateParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {
+        NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
+        if(networkParticipantDao.getParticipantAttributeById(copyObj.getId()) == null) {
+            throw new NotFoundException("No Participant Attribute found of Id " + copyObj.getId());
+        }
+        return networkParticipantDao.updateParticipantAttribute(copyObj);
+    }
+
+    public void deleteParticipantAttribute(int participantAttributeId) {
+        if(networkParticipantDao.getParticipantAttributeById(participantAttributeId) == null) {
+            throw new NotFoundException("No Participant Attribute found of Id " + participantAttributeId);
+        }
+        networkParticipantDao.deleteParticipantAttribute(participantAttributeId);
+    }
+
+    public List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(int networkParticipantId) {
+        return networkParticipantDao.getParticipantAttributesByNetworkParticipantId(networkParticipantId);
     }
 }

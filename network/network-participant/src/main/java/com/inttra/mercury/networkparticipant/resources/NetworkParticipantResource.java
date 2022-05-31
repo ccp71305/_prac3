@@ -12,6 +12,7 @@ import com.inttra.mercury.networkparticipant.model.IdentifierType;
 import com.inttra.mercury.networkparticipant.model.MigratedStatus;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
@@ -349,4 +350,36 @@ public class NetworkParticipantResource {
     public Reward getRewards(@PathParam("inttraCompanyId") String inttraCompanyId) {
         return networkParticipantService.getReward(inttraCompanyId);
     }
+
+    @GET
+    @Timed
+    @Path("/attributes/{networkParticipantId}")
+    public List<NetworkParticipantAttribute> getParticipantAttributeByCompany(@PathParam("networkParticipantId") int networkParticipantId) {
+        return networkParticipantService.getParticipantAttributesByNetworkParticipantId(networkParticipantId);
+    }
+
+    @POST
+    @Timed
+    @Path("/attributes")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public NetworkParticipantAttribute addOrUpdateParticipantAttribute(@Context SecurityContext securityContext, @Valid @NotNull NetworkParticipantAttribute participantAttribute) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if(participantAttribute.getId() <= 0) {
+            return networkParticipantService.addParticipantAttribute(inttraPrincipal, participantAttribute);
+        }
+        else {
+            return networkParticipantService.updateParticipantAttribute(inttraPrincipal, participantAttribute);
+        }
+    }
+
+    @DELETE
+    @Timed
+    @Path("/attributes/{participantAttributeId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void deleteParticipantAttribute(@Context SecurityContext securityContext, @PathParam("participantAttributeId") int participantAttributeId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        log.info(String.format("Delete participant attribute invoked : Id - %s by : %s ", participantAttributeId, inttraPrincipal.getName()));
+        networkParticipantService.deleteParticipantAttribute(participantAttributeId);
+    }
+
 }

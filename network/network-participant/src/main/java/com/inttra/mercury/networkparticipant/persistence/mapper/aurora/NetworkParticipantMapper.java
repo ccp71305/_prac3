@@ -250,4 +250,27 @@ public interface NetworkParticipantMapper {
             "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
             "WHERE Id = #{id}"})
     int updateGlobalId(NetworkParticipant networkParticipant);
+
+
+    @Insert("INSERT INTO Network.ParticipantAttributes (id, networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy) " +
+            " VALUES(null, #{npAttr.networkParticipantId, jdbcType=NUMERIC} , #{npAttr.name, jdbcType=VARCHAR}, #{npAttr.value, jdbcType=VARCHAR}, " +
+            " #{npAttr.active, jdbcType=BIT}, CURRENT_TIMESTAMP, #{npAttr.createdBy, jdbcType=VARCHAR}, CURRENT_TIMESTAMP, #{npAttr.lastModifiedBy, jdbcType=VARCHAR})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int addParticipantAttribute(@Param("npAttr") NetworkParticipantAttribute networkParticipantAttribute);
+
+    @Update("UPDATE Network.ParticipantAttributes SET networkParticipantId = #{npAttr.networkParticipantId, jdbcType=NUMERIC}," +
+            "  name = #{npAttr.name, jdbcType=VARCHAR}, value = #{npAttr.value, jdbcType=VARCHAR}, active = #{npAttr.active, jdbcType=BIT}, " +
+            "  lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{npAttr.lastModifiedBy, jdbcType=VARCHAR} WHERE id = #{npAttr.id, jdbcType=NUMERIC} ")
+    void updateParticipantAttribute(@Param("npAttr") NetworkParticipantAttribute networkParticipantAttribute);
+
+    @Delete("DELETE FROM Network.ParticipantAttributes WHERE id = #{participantAttributeId, jdbcType=NUMERIC} ")
+    void deleteParticipantAttribute(@Param("participantAttributeId") int participantAttributeId);
+
+    @Select("SELECT id, networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ParticipantAttributes where id = #{participantAttributeId, jdbcType=NUMERIC} ")
+    NetworkParticipantAttribute getParticipantAttributeById(@Param("participantAttributeId") int participantAttributeId);
+
+    @Select("SELECT id, networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ParticipantAttributes where networkParticipantId = #{npId, jdbcType=NUMERIC} ")
+    List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(@Param("npId") int networkParticipantId);
 }
