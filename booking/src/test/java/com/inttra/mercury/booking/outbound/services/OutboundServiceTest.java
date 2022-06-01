@@ -93,6 +93,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.math.BigInteger;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -119,6 +120,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.*;
+import static org.assertj.core.api.Assertions.*;
 
 public class OutboundServiceTest {
 
@@ -1622,6 +1624,95 @@ public class OutboundServiceTest {
 
     }
 
+    @Test
+    public void testRequestedSeaWayBillInEDI() {
+        ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
+    
+        Subscription ediSubscription = Subscription.builder()
+            .conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEDIAction("1234")))
+            .activeFlag(true)
+            .conditionOperator(ConditionOperator.AND)
+            .inttraCompanyId(Integer.valueOf(carrierID))
+            .build();
+    
+        Subscription emailSubscription = Subscription.builder()
+            .conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testUser@e2open.com")))
+            .activeFlag(true)
+            .conditionOperator(ConditionOperator.AND)
+            .inttraCompanyId(Integer.valueOf(carrierID))
+            .build();
+        
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        String wayBillNumber = "5";
+        request.setNumberOfSeaWayBills(wayBillNumber);
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.EDI);
+        
+        Booking booking = new Booking(CollectionSupport.list(detail0));
+        
+        MetaData metaData = mock(MetaData.class);
+        Event event = mock(Event.class);
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(eq(metaData), any())).thenReturn(event);
+    
+        subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
+        HashMap<String, Object> conditionValueMap = new HashMap<>();
+        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
+        when(blacklistEmailService.validate(any(Set.class))).thenReturn(Arrays.asList("testUser@e2open.com"));
+    
+        EnrichmentService enrichmentService1 = mock(EnrichmentService.class);
+        
+        OutboundServiceImpl outboundService = 
+            new OutboundServiceImpl(enrichmentService1, subscriptionProvider, transformerService, networkParticipantService, 
+                integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter);
+        
+        // Process the EDI subscription without the Preference being set 
+        outboundService.processSubscriptions(Arrays.asList(ediSubscription), booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
+        verify(enrichmentService1, times(1)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+            any(Integer.class), anyBoolean());
+        
+        // Preference is not set so numberOfSeaWayBill will be set to null 
+        Contract contract = contractArgumentCaptor.getValue();
+        BookingRequestContract requestContract = (BookingRequestContract) contract;
+        assertThat(requestContract.getNumberOfSeaWayBills()).isNull(); 
+        
+        // Now set the preference and processSubscription again 
+        Map<String, String> preferenceMap = new HashMap<>();
+        preferenceMap.put("BK_Include_SWB_HBL_In_EDI", "true");
+        ediSubscription.setPreferences(preferenceMap);
+        outboundService.processSubscriptions(Arrays.asList(ediSubscription),
+            booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
+        verify(enrichmentService1, times(2)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+            any(Integer.class), anyBoolean());
+    
+        // When the preference is set, the numberOfSeaWayBill will be set 
+        contract = contractArgumentCaptor.getValue();
+        requestContract = (BookingRequestContract) contract;
+        assertThat(requestContract.getNumberOfSeaWayBills()).isNotNull();
+        assertThat(requestContract.getNumberOfSeaWayBills()).isEqualTo(wayBillNumber);
+        
+        // process emailSubscription 
+        outboundService.processSubscriptions(Arrays.asList(emailSubscription),
+            booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
+        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+            any(Integer.class), anyBoolean());
+    
+        contract = contractArgumentCaptor.getValue();
+        requestContract = (BookingRequestContract) contract;
+        assertThat(requestContract.getNumberOfSeaWayBills()).isNotNull();
+        assertThat(requestContract.getNumberOfSeaWayBills()).isEqualTo(wayBillNumber);
+    }
+    
     private Condition getContextCondition(String contextCodeValue) {
         return Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ)
                 .valueType(ValueType.CONTEXT_CODE).values(Arrays.asList(contextCodeValue)).build();

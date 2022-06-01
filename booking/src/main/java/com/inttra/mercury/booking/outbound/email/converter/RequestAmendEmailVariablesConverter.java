@@ -61,6 +61,9 @@ public class RequestAmendEmailVariablesConverter {
 
         vars.put("isChargePresent", isChargePresent(vars));
         vars.put("diff", diff);
+        if(contract.getNumberOfSeaWayBills() != null){
+            vars.put("NumberOfSeaWayBills", contract.getNumberOfSeaWayBills());
+        }
         return vars;
     }
     

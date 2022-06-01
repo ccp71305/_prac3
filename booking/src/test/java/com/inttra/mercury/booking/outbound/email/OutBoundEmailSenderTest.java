@@ -43,6 +43,7 @@ import org.testng.Assert;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
+import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -393,6 +394,39 @@ public class OutBoundEmailSenderTest {
         Assert.assertFalse(actualText.contains("housebillnumber123"));
     }
 
+    @Test
+    public void testEmailForRequestedNumberOfSeaWayBill() {
+        ArgumentCaptor<EmailContent> emailContent = ArgumentCaptor.forClass(EmailContent.class);
+        Channel channel = Channel.EDI;
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        request.setNumberOfSeaWayBills("9223372036854775807"); 
+        
+        outboundEmailSender.sendSuccessEmail(request, null, null, Collections.singletonList("testuser@e2open.com"),
+            channel, null, 2, Collections.emptyList(), false, null, false);
+        verify(rawEmailSender, times(1)).sendEmail(emailContent.capture(), any());
+        
+        String actualHtml = emailContent.getValue().getContentHtml();
+        assertThat(actualHtml.contains("REQUESTED NUMBER OF SEA WAY BILLS")).isTrue();
+        assertThat(actualHtml.contains(String.valueOf(Long.MAX_VALUE))).isTrue();
+        
+        String actualText = emailContent.getValue().getContentText();
+        assertThat(actualText.contains("Requested Number of Sea Waybills: "+Long.MAX_VALUE)).isTrue();
+        
+        // reset the numberOfSeaWayBill attribute in request message
+        request.setNumberOfSeaWayBills(null);
+    
+        outboundEmailSender.sendSuccessEmail(request, null, null, Collections.singletonList("testuser@e2open.com"),
+            channel, null, 2, Collections.emptyList(), false, null, false);
+        verify(rawEmailSender, times(2)).sendEmail(emailContent.capture(), any());
+    
+        actualHtml = emailContent.getValue().getContentHtml();
+        assertThat(actualHtml.contains("REQUESTED NUMBER OF SEA WAY BILLS")).isTrue(); // only label no value 
+        assertThat(actualHtml.contains(String.valueOf(Long.MAX_VALUE))).isFalse();
+    
+        actualText = emailContent.getValue().getContentText();
+        assertThat(actualText.contains("Requested Number of Sea Waybills: "+Long.MAX_VALUE)).isFalse();
+    }
+    
     @Test
     public void testSplitConfirmEmail() throws Exception {
         // expected
