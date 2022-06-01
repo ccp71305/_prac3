@@ -20,6 +20,7 @@ import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.JsonSupport;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 
+@Slf4j
 public class NetworkParticipantService {
     public static final String STATUS_ACTIVE = "Active";
     public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
@@ -312,14 +314,17 @@ public class NetworkParticipantService {
         if(networkParticipantDao.getParticipantAttributeById(copyObj.getId()) == null) {
             throw new NotFoundException("No Participant Attribute found of Id " + copyObj.getId());
         }
+        copyObj.addAudit(inttraPrincipal, false);
         return networkParticipantDao.updateParticipantAttribute(copyObj);
     }
 
-    public void deleteParticipantAttribute(int participantAttributeId) {
+    public void deleteParticipantAttribute(InttraPrincipal inttraPrincipal, int participantAttributeId) {
         if(networkParticipantDao.getParticipantAttributeById(participantAttributeId) == null) {
             throw new NotFoundException("No Participant Attribute found of Id " + participantAttributeId);
         }
         networkParticipantDao.deleteParticipantAttribute(participantAttributeId);
+        log.info(String.format("Delete participant attribute invoked : Id - %s by : %s ", participantAttributeId, inttraPrincipal.calcFullName()));
+
     }
 
     public List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(int networkParticipantId) {

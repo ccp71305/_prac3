@@ -50,10 +50,9 @@ public class NetworkParticipantAttribute {
     public void addAudit(InttraPrincipal inttraPrincipal, boolean create) {
         if(create) {
             this.createdDate = Date.from(Instant.now());
-            this.createdBy = inttraPrincipal.getName();
+            this.createdBy = inttraPrincipal.calcFullName();
         }
-
         this.lastModifiedDate = Date.from(Instant.now());
-        this.lastModifiedBy = inttraPrincipal.getName();
+        this.lastModifiedBy = inttraPrincipal.calcFullName();
     }
 }

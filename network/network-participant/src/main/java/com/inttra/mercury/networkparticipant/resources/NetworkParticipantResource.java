@@ -378,8 +378,7 @@ public class NetworkParticipantResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void deleteParticipantAttribute(@Context SecurityContext securityContext, @PathParam("participantAttributeId") int participantAttributeId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        log.info(String.format("Delete participant attribute invoked : Id - %s by : %s ", participantAttributeId, inttraPrincipal.getName()));
-        networkParticipantService.deleteParticipantAttribute(participantAttributeId);
+        networkParticipantService.deleteParticipantAttribute(inttraPrincipal, participantAttributeId);
     }
 
 }
