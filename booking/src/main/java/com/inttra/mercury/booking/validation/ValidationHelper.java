@@ -30,6 +30,10 @@ public class ValidationHelper {
 
     // REGEX -> One or more numerical values only. EG:XXXXXXX
     static final String REGEX_POS_NUMBER = "^\\d+$";
+    
+    // REGEX -> non-zero positive whole numbers
+    static final String REGEX_POS_NUMBER_EXCLUDING_ZERO = "^[1-9]\\d*$";
+
 
     @Inject
     public ValidationHelper(DateValidations dateValidations) {
@@ -55,6 +59,10 @@ public class ValidationHelper {
     public boolean checkForPositiveWholeNumber(String numberValue) {
         // Note: Check for null or empty value in the source.
         return numberValue.matches(REGEX_POS_NUMBER);
+    }
+    
+    public boolean checkForPositiveWholeNumberExcludingZero(String numberValue) {        
+        return numberValue.matches(REGEX_POS_NUMBER_EXCLUDING_ZERO);
     }
 
     public boolean checkForThreeDecimalPoint(String numberValue) {

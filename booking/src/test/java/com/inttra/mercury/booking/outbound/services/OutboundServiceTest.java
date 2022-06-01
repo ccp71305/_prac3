@@ -1645,7 +1645,8 @@ public class OutboundServiceTest {
             .build();
         
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        request.setNumberOfSeaWayBills(BigInteger.valueOf(Long.MAX_VALUE));
+        String wayBillNumber = "5";
+        request.setNumberOfSeaWayBills(wayBillNumber);
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
         BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new Date());
         detail0.setState(BookingState.REQUEST);
@@ -1698,7 +1699,7 @@ public class OutboundServiceTest {
         contract = contractArgumentCaptor.getValue();
         requestContract = (BookingRequestContract) contract;
         assertThat(requestContract.getNumberOfSeaWayBills()).isNotNull();
-        assertThat(requestContract.getNumberOfSeaWayBills()).isEqualByComparingTo(BigInteger.valueOf(Long.MAX_VALUE));
+        assertThat(requestContract.getNumberOfSeaWayBills()).isEqualTo(wayBillNumber);
         
         // process emailSubscription 
         outboundService.processSubscriptions(Arrays.asList(emailSubscription),
@@ -1709,7 +1710,7 @@ public class OutboundServiceTest {
         contract = contractArgumentCaptor.getValue();
         requestContract = (BookingRequestContract) contract;
         assertThat(requestContract.getNumberOfSeaWayBills()).isNotNull();
-        assertThat(requestContract.getNumberOfSeaWayBills()).isEqualByComparingTo(BigInteger.valueOf(Long.MAX_VALUE));
+        assertThat(requestContract.getNumberOfSeaWayBills()).isEqualTo(wayBillNumber);
     }
     
     private Condition getContextCondition(String contextCodeValue) {
