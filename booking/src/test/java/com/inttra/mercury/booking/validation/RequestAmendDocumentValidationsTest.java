@@ -15,23 +15,25 @@ public class RequestAmendDocumentValidationsTest {
     private final String ERROR_KEY = "303030";
     private BookingRequestContract bookingRequestContract;
     private RequestAmendDocumentValidations requestAmendDocumentValidations;
+    private ValidationHelper validationHelper;
     
     @Before
     public void setUp() {
         bookingRequestContract = new BookingRequestContract();
-        requestAmendDocumentValidations = new RequestAmendDocumentValidations();
+        validationHelper = new ValidationHelper();
+        requestAmendDocumentValidations = new RequestAmendDocumentValidations(validationHelper);
     }
     
     @Test
     public void validNumberOfSeaWayBills() {
-        bookingRequestContract.setNumberOfSeaWayBills(BigInteger.valueOf(4)); // only positive whole number is valid
+        bookingRequestContract.setNumberOfSeaWayBills("4"); // only positive whole number is valid
         List<ValidationError> errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
         assertThat(errors).isEmpty();
     }
     
     @Test
     public void negativeNumberOfSeaWayBills() {
-        bookingRequestContract.setNumberOfSeaWayBills(BigInteger.valueOf(-4)); // only positive whole number > 0 is valid
+        bookingRequestContract.setNumberOfSeaWayBills("-4"); // only positive whole number > 0 is valid
         List<ValidationError> errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
         assertThat(errors).isNotEmpty();
         assertValidationErrors(errors);
@@ -39,10 +41,51 @@ public class RequestAmendDocumentValidationsTest {
     
     @Test
     public void zeroNumberOfSeaWayBills() {
-        bookingRequestContract.setNumberOfSeaWayBills(BigInteger.valueOf(0)); // only positive whole number > 0 is valid
+        bookingRequestContract.setNumberOfSeaWayBills("0"); // only positive whole number > 0 is valid
         List<ValidationError> errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
         assertThat(errors).isNotEmpty();
         assertValidationErrors(errors);
+    }
+    
+    @Test
+    public void decimalNumberOfSeaWayBills() {
+        bookingRequestContract.setNumberOfSeaWayBills("1.1"); // only positive whole number > 0 is valid
+        List<ValidationError> errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
+        assertThat(errors).isNotEmpty();
+        assertValidationErrors(errors);
+    }
+    
+    @Test
+    public void lenGreaterThan35NumberOfSeaWayBills() {
+        bookingRequestContract.setNumberOfSeaWayBills("12222222222222222222222222222222222"); // only positive whole number > 0 is valid
+        List<ValidationError> errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
+        assertThat(errors).isNotEmpty();
+        assertValidationErrors(errors);
+    }
+    
+    @Test
+    public void invalidNumberOfSeaWayBills() {
+        bookingRequestContract.setNumberOfSeaWayBills("abc"); // only positive whole number > 0 is valid
+        List<ValidationError> errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
+        assertThat(errors).isNotEmpty();
+        assertValidationErrors(errors);
+    
+        bookingRequestContract.setNumberOfSeaWayBills("1bc"); // only positive whole number > 0 is valid
+        errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
+        assertThat(errors).isNotEmpty();
+        assertValidationErrors(errors);
+    }
+    
+    @Test
+    public void nullOrEmptySeaWayBills() {
+        bookingRequestContract.setNumberOfSeaWayBills(""); // empty or null is OK 
+        List<ValidationError> errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
+        assertThat(errors).isEmpty();
+    
+        bookingRequestContract.setNumberOfSeaWayBills(null); // empty or null is OK 
+        errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
+        assertThat(errors).isEmpty();
+        
     }
     
     private void assertValidationErrors(List<ValidationError> errors) {

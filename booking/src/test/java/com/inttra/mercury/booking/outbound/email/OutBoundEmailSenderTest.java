@@ -399,7 +399,7 @@ public class OutBoundEmailSenderTest {
         ArgumentCaptor<EmailContent> emailContent = ArgumentCaptor.forClass(EmailContent.class);
         Channel channel = Channel.EDI;
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        request.setNumberOfSeaWayBills(BigInteger.valueOf(Long.MAX_VALUE)); //9223372036854775807
+        request.setNumberOfSeaWayBills("9223372036854775807"); 
         
         outboundEmailSender.sendSuccessEmail(request, null, null, Collections.singletonList("testuser@e2open.com"),
             channel, null, 2, Collections.emptyList(), false, null, false);
