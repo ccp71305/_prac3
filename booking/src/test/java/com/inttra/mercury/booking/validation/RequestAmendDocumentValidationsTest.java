@@ -7,12 +7,14 @@ import org.junit.Test;
 
 import java.math.BigInteger;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class RequestAmendDocumentValidationsTest {
     
-    private final String ERROR_KEY = "303030";
     private BookingRequestContract bookingRequestContract;
     private RequestAmendDocumentValidations requestAmendDocumentValidations;
     private ValidationHelper validationHelper;
@@ -57,10 +59,13 @@ public class RequestAmendDocumentValidationsTest {
     
     @Test
     public void lenGreaterThan35NumberOfSeaWayBills() {
-        bookingRequestContract.setNumberOfSeaWayBills("12222222222222222222222222222222222"); // only positive whole number > 0 is valid
+        bookingRequestContract.setNumberOfSeaWayBills("122222222222222222222222222222222222"); // max length 35
+        ValidationContext context = mock(ValidationContext.class);
+        when(context.getLocale()).thenCallRealMethod();
         List<ValidationError> errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
-        assertThat(errors).isNotEmpty();
-        assertValidationErrors(errors);
+        assertValidationErrorsForErrorMessage(errors, bookingRequestContract, context, 
+            RequestAmendDocumentValidations.ERROR_999990,
+            "Requested Number of Sea Waybills Length cannot exceed 35 characters");
     }
     
     @Test
@@ -93,6 +98,22 @@ public class RequestAmendDocumentValidationsTest {
         assertThat(errors.stream().
             filter(o-> o !=null && o.getValidationType() != null)
             .allMatch(o-> o.getValidationType().equalsIgnoreCase(ValidationType.ERROR.getValidationType())));
-        assertThat(errors.get(0).getKey()).isEqualTo(ERROR_KEY);
+        assertThat(errors.get(0).getKey()).isEqualTo(RequestAmendDocumentValidations.ERROR_303030);
+    }
+    
+    private void assertValidationErrorsForErrorMessage(List<ValidationError> errors, 
+                                                       BookingRequestContract contract,
+                                                       ValidationContext context,
+                                                       String errorKey, 
+                                                       String expectedErrorMessage) {
+        assertThat(errors).isNotEmpty();
+        errors = errors.stream()
+            .filter(o-> o !=null && o.getValidationType() != null && o.getKey() != null)
+            .filter(o-> o.getKey().equalsIgnoreCase(errorKey))
+            .collect(Collectors.toList());
+        assertThat(errors).isNotEmpty();
+        errors.forEach(e -> e.calcMessage(contract, context));
+        assertThat(errors.size()).isEqualTo(1);
+        assertThat(errors.get(0)).toString().contains(expectedErrorMessage);
     }
 }
