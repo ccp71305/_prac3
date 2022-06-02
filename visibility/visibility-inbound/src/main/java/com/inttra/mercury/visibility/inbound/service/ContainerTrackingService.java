@@ -159,7 +159,10 @@ public class ContainerTrackingService {
                                 : e.getBillOfLading();
                         boolean show = lastReference.equalsIgnoreCase(eventReference);
                         if (!show) {
-                            logger.info("Container {} on {} at {} with status {} and Reference {} is filtered out", e.getEquipmentId(), e.getStatusDate().getDateValue(), e.getStatusLocation().getUnLocode(), e.getStatusCode(), eventReference);
+                            String eventLocationCode = (e.getStatusLocationCode() == null)
+                                    ? ""
+                                    : e.getStatusLocationCode();
+                            logger.info("Container {} on {} at {} with status {} and Reference {} is filtered out", e.getEquipmentId(), e.getStatusDate().getDateValue(), eventLocationCode, e.getStatusCode(), eventReference);
                         }
                         return show;
                     })
