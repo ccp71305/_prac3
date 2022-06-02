@@ -124,6 +124,7 @@ public class ValidationService {
             // Booker & Carrier Validation with Booker as Owner
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
             enrichBookerCountry(bookerParty);
+            enrichPartyContactInfoFromContract(bookerParty, contract);
 
             partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
             /*
@@ -195,6 +196,21 @@ public class ValidationService {
         }
     }
 
+    private void enrichPartyContactInfoFromContract(TransactionParty party, Contract contract) {
+        if (contract instanceof BookingRequestContract) {
+            BookingRequestContract requestContract  = (BookingRequestContract) contract;
+            TransactionParty transactionParty = requestContract.getParty(party.calcPartyRole());
+            if (null != transactionParty && null != transactionParty.getContacts()) {
+                party.setContacts(transactionParty.getContacts());
+            }
+        } else if (contract instanceof  ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage  = (ConfirmPendingMessage) contract;
+            TransactionParty transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole()).get();
+            if (null != transactionParty && null != transactionParty.getContacts()) {
+                party.setContacts(transactionParty.getContacts());
+            }
+        }
+    }
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {
         Set<TransactionParty> resolvedParties = contract.getParties()
                 .stream()
