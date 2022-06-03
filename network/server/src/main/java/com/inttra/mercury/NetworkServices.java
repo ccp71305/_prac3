@@ -320,6 +320,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new TxTrackingModule(c, e))
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
+                .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
                 .exceptionMappers(getExceptionMappers())
                 .build();
 
