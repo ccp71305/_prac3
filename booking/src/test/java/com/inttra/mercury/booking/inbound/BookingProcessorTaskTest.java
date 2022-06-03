@@ -32,6 +32,7 @@ import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.util.CollectionSupport;
+import io.searchbox.client.JestClient;
 import lombok.extern.slf4j.Slf4j;
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -76,6 +77,7 @@ public class BookingProcessorTaskTest {
     private EventLogger eventLogger;
     private NonInttraBookingValidator nonInttraBookingValidator;
     private OptionalValidationsService optionalValidationService;
+    private JestClient jestClient;
     private static final String STAND_ALONE_BOOKING_MIGRATED = "standAloneBookingMigrated";
 
     @BeforeClass
@@ -87,10 +89,11 @@ public class BookingProcessorTaskTest {
         migrationLogic = mock(MigrationLogic.class);
         bookingConfig = mock(BookingConfig.class);
         eventLogger = mock(EventLogger.class);
+        jestClient = mock(JestClient.class);
         when(migrationLogic.isRACMigrated(any())).thenReturn(true);
         when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
         optionalValidationService = mock(OptionalValidationsService.class);
-        nonInttraBookingValidator = new NonInttraBookingValidator(bookingConfig, optionalValidationService, partyLocator);
+        nonInttraBookingValidator = new NonInttraBookingValidator(bookingConfig, optionalValidationService, partyLocator, jestClient);
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService,
                 partyLocator,outboundService, eventLogger, migrationLogic, bookingConfig, nonInttraBookingValidator);
@@ -572,7 +575,7 @@ public class BookingProcessorTaskTest {
     	Assert.assertFalse(processor.shouldProcess(confirm));
     }
 
-    @Test(enabled = true)
+    @Test
     public void testShouldProcessNoInttraRef() {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
@@ -592,8 +595,8 @@ public class BookingProcessorTaskTest {
                 .moduleType(ModuleType.Booking)
                 .ruleName(STAND_ALONE_BOOKING_MIGRATED)
                 .build()));
-
-    	ParameterStoreLookup parameterStoreLookup = mock(ParameterStoreLookup.class);
+        
+        when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
     	Assert.assertTrue(processor.shouldProcessNonInttraBooking(confirm));
     	Mockito.verifyNoMoreInteractions(bookingService);
     }
