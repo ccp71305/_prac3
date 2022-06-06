@@ -93,13 +93,10 @@ public enum ModuleType {
             case "WEBBL":
             case "TRACK":
             case "BL":
+            case "EIPP_LINK":
                 return Network; // There is no corresponding Mercury Model for these types, hence defaulted to Networks.
             default:
-                try {
-                    return valueOf(legacyCode);
-                } catch (IllegalArgumentException iae) {
-                    throw new IllegalArgumentException("No Module found for legacy code:" + legacyCode);
-                }
+                return Network; // Map unknown to Networks.
         }
     }
 }
