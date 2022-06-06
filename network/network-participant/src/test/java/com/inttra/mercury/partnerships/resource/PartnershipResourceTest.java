@@ -14,20 +14,21 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class PartnershipResourceTest {
 
     private static PartnershipResource instance;
-    private static SecurityContext securityContext = null;
+    private static SecurityContext networkAdminContext = null;
+    private static SecurityContext companyUserAdminContext = null;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -40,37 +41,76 @@ public class PartnershipResourceTest {
     @BeforeClass
     public static void before() {
         instance = databaseRule.getInstance(PartnershipResource.class);
-        securityContext = mock(SecurityContext.class);
+        networkAdminContext = mock(SecurityContext.class);
+        companyUserAdminContext = mock(SecurityContext.class);
+
+        when(networkAdminContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(119).companyId(1000).build());
+        when(companyUserAdminContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(120).companyId(800000).build());
     }
 
     @Test
     public void getPartnerships() {
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(119).build());
-        assertEquals(190, instance.getPartnerships(securityContext).get(0).getId());
+        assertTrue(instance.getPartnerships(networkAdminContext).stream().anyMatch(np -> np.getId() == 120));
     }
 
     @Test
     public void getPartnerShipViews() {
-        List<PartnershipView> partnershipViewList = instance.getPartnershipViews(119);
+        List<PartnershipView> partnershipViewList = instance.getPartnershipViews(networkAdminContext, 119);
         Assert.assertNotNull(partnershipViewList);
-        Assert.assertEquals(1, partnershipViewList.size());
+        Assert.assertEquals(2, partnershipViewList.size());
         Assert.assertNotNull(partnershipViewList.get(0).getNetworkParticipant());
         Assert.assertEquals(190, partnershipViewList.get(0).getNetworkParticipant().getId());
     }
 
     @Test
     public void addPartnerships() {
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(120).build());
-        instance.addParticipantPartnerships(securityContext, Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
-        assertEquals(119, instance.getPartnerships(securityContext).get(0).getId());
+        instance.addParticipantPartnerships(networkAdminContext, Arrays.asList(Partnership.builder().sourceNetworkParticipantId(119).targetNetworkParticipantId(120).build()));
+        assertTrue(instance.getPartnerships(networkAdminContext).stream().anyMatch(np -> np.getId() == 120));
 
+        // Allowed for Network Admin
+        instance.addParticipantPartnerships(networkAdminContext, Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
+
+        // Allowed for Company User Admin
+        instance.addParticipantPartnerships(companyUserAdminContext, Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
+
+        // Not Allowed for Company User Admin
         try {
-            instance.addParticipantPartnerships(securityContext, Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
-            Assert.assertTrue(true);
-        }catch (WebApplicationException pe) {
-            pe.printStackTrace();
-            Assert.assertTrue(false );
+            instance.addParticipantPartnerships(companyUserAdminContext, Arrays.asList(Partnership.builder().sourceNetworkParticipantId(119).targetNetworkParticipantId(120).build()));
+            Assert.fail();
         }
+        catch (ForbiddenException x) {
+            Assert.assertTrue(true);
+        }
+    }
+
+    @Test
+    public void getPartnership() {
+        instance.getPartnershipViews(networkAdminContext, 119);
+
+        instance.getPartnershipViews(companyUserAdminContext, 120);
+
+        // Not Allowed for Company User Admin
+        try {
+            instance.getPartnershipViews(companyUserAdminContext, 119);
+            Assert.fail();
+        }
+        catch (ForbiddenException x) {
+            Assert.assertTrue(true);
+        }
+
+    }
+
+    @Test
+    public void deletePartnership() {
+        try {
+            instance.deleteParticipantPartnership(companyUserAdminContext, Partnership.builder().sourceNetworkParticipantId(119).targetNetworkParticipantId(190).build());
+        }
+        catch (ForbiddenException x) {
+            Assert.assertTrue(true);
+        }
+
+        instance.deleteParticipantPartnership(companyUserAdminContext, Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(190).build());
+        instance.deleteParticipantPartnership(networkAdminContext, Partnership.builder().sourceNetworkParticipantId(119).targetNetworkParticipantId(190).build());
 
     }
 }
