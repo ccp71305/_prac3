@@ -118,6 +118,7 @@ public class ValidationService {
             */
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
+            enrichPartyContactInfoFromContract(carrierParty, contract);
             resolvedParties.add(carrierParty);
             ownerResolvedParty = carrierParty;
         } else {
@@ -222,6 +223,11 @@ public class ValidationService {
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());
 
+        resolvedParties.stream().forEach(item -> {
+            if (!Booker.getDescription().equalsIgnoreCase(item.getPartyRole())) {
+                enrichPartyContactInfoFromContract(item, contract);
+            }
+        });
 
         //Get HaulageParty
         contract.calcEquipment().stream().filter(Objects::nonNull)
