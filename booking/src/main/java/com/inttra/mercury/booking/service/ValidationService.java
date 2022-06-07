@@ -206,9 +206,9 @@ public class ValidationService {
             }
         } else if (contract instanceof  ConfirmPendingMessage) {
             ConfirmPendingMessage confirmPendingMessage  = (ConfirmPendingMessage) contract;
-            TransactionParty transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole()).get();
-            if (null != transactionParty && null != transactionParty.getContacts()) {
-                party.setContacts(transactionParty.getContacts());
+            Optional<TransactionParty> transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole());
+            if (transactionParty.isPresent() && null != transactionParty.get().getContacts()) {
+                party.setContacts(transactionParty.get().getContacts());
             }
         }
     }

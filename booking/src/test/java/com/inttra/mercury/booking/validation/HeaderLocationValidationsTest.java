@@ -36,7 +36,7 @@ public class HeaderLocationValidationsTest {
         bookingServiceTest = new BookingServiceTest();
     }
 
-    //@Test
+    @Test
     public void comparePlaceOfReceiptPlaceOfDelivery() throws Exception {
         String identifierValue = "802441";
         Location brTransactionLocation = new Location();
@@ -60,7 +60,7 @@ public class HeaderLocationValidationsTest {
         Assert.assertEquals(errors.size(), 1);
     }
 
-   //@Test
+    @Test
     public void checkLocationTypeCount() throws Exception {
         Location brTransactionLocation1 = new Location();
         List<Location> brTransactionLocations = new ArrayList<>();
@@ -94,7 +94,7 @@ public class HeaderLocationValidationsTest {
 
     }
 
-    //@Test
+    @Test
     public void checkEmptyPlaceOfReceipt() throws Exception {
         Location brTransactionLocation = new Location();
         brTransactionLocation.setLocationType(LocationType.PlaceOfDelivery);
@@ -114,7 +114,7 @@ public class HeaderLocationValidationsTest {
         System.out.println(errors.iterator().next().getMessage());
     }
 
-    //@Test
+    @Test
     public void checkEmptyPlaceOfDelivery() throws Exception {
         Location brTransactionLocation = new Location();
         brTransactionLocation.setLocationType(LocationType.PlaceOfDelivery);
@@ -135,7 +135,7 @@ public class HeaderLocationValidationsTest {
         System.out.println(errors.get(0).getMessage());
     }
 
-    //@Test
+    @Test
     public void invalidUNLOC() throws Exception {
         String locationIdentifier = "111111";
         Location brTransactionLocation = new Location();
@@ -165,7 +165,7 @@ public class HeaderLocationValidationsTest {
     }
 
 
-    //@Test
+    @Test
     public void invalidAlias() throws Exception {
         String locationIdentifier = "111111";
         Location brTransactionLocation = new Location();
@@ -194,7 +194,7 @@ public class HeaderLocationValidationsTest {
         Assert.assertEquals(errors.size(), 0);
     }
 
-    //@Test
+    @Test
     public void invalidCountry() throws Exception {
         String locationIdentifier = "111111";
         Location brTransactionLocation = new Location();
@@ -228,7 +228,7 @@ public class HeaderLocationValidationsTest {
         Assert.assertEquals(errors2.size(), 0);
     }
     
-    //@Test
+    @Test
     public void invalidHeaderLocationsTest() throws Exception{
         bookingRequestContract.setTransactionLocations(buildAndGetLocations(LocationTypeCategory.LEG));
 
@@ -249,7 +249,7 @@ public class HeaderLocationValidationsTest {
         assertThat(errors.get(1)).toString().contains("Invalid LocationType '" +two.name() +"'");
     }
     
-   // @Test
+    @Test
     public void validHeaderLocationsTest() throws Exception{
         bookingRequestContract.setTransactionLocations(buildAndGetLocations(LocationTypeCategory.HEADER));
         bookingRequestContract.setBookingState(BookingState.REQUEST);
