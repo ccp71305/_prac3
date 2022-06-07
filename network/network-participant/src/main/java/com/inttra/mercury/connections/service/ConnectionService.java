@@ -116,8 +116,11 @@ public class ConnectionService {
                     break;
 
                 case USER_ACTION_APPROVED:
-                case USER_ACTION_PENDING_ADD_INFO:
                     connectionMercuryService.approveCustomerConnection(participantConnections);
+                    break;
+
+                case USER_ACTION_PENDING_ADD_INFO:
+                    // Do nothing as mercury does not have request yet.
                     break;
 
                 default:
