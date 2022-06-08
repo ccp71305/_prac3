@@ -43,6 +43,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -827,6 +828,7 @@ public class BookingService {
             // Aggregate all coded parties from previous versions 
             final Set<BookingState> multiVersionStates = CollectionSupport.set(
                 BookingState.REQUEST, BookingState.AMEND, BookingState.CONFIRM, BookingState.PENDING, BookingState.DECLINE);
+            
             List<TransactionParty> prevVersionParties = booking.getDetails().stream()
                 .filter(detail -> multiVersionStates.contains(detail.getState()) && detail.getState().isActive())
                 .map(detail -> detail.getEnrichedAttributes())
@@ -839,6 +841,7 @@ public class BookingService {
             // now add these coded parties in MultiVersionAttributes
             prevVersionParties.stream().forEach(party ->
                 newMultiVersionAttributes.addCodedParty(PartyRole.valueOf(party.getPartyRole()), party));
+            
             // add any new coded parties in the current transaction context 
             context.getResolvedParties().entrySet().forEach(entry ->
                 newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue()));
@@ -1013,5 +1016,11 @@ public class BookingService {
             return 0;
         }
         return annotation.max();
+    }
+    
+    @Data
+    static class BookingStateTransactionParty {
+        BookingState state;
+        List<TransactionParty> transactionParties;
     }
 }

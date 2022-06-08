@@ -126,11 +126,11 @@ public class ValidationServiceTest {
         BookingLocator bookingLocator = mock(BookingLocator.class);
         ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
         TransactionParty bookerParty =
-                TransactionParty.builder().partyRole(PartyRole.Booker.getDescription()).partyINTTRACompanyId(contract.getBookerId()).build();
+                TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId(contract.getBookerId()).build();
         TransactionParty carrierParty =
-                TransactionParty.builder().partyRole(PartyRole.Carrier.getDescription()).partyINTTRACompanyId(contract.getCarrierId()).build();
+                TransactionParty.builder().partyRole(PartyRole.Carrier.name()).partyINTTRACompanyId(contract.getCarrierId()).build();
         TransactionParty shipper =
-                TransactionParty.builder().partyRole(PartyRole.Shipper.getDescription()).partyINTTRACompanyId(contract.getShipperId()).build();
+                TransactionParty.builder().partyRole(PartyRole.Shipper.name()).partyINTTRACompanyId(contract.getShipperId()).build();
         PackageType packageType = PackageType.builder().description("Aerosol").edifactCode("AE").build();
 
 
@@ -161,11 +161,11 @@ public class ValidationServiceTest {
         BookingLocator bookingLocator = mock(BookingLocator.class);
         ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
         TransactionParty bookerParty =
-                TransactionParty.builder().partyRole(PartyRole.Booker.getDescription()).partyINTTRACompanyId(contract.getBookerId()).build();
+                TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId(contract.getBookerId()).build();
         TransactionParty carrierParty =
-                TransactionParty.builder().partyRole(PartyRole.Carrier.getDescription()).partyINTTRACompanyId(contract.getCarrierId()).build();
+                TransactionParty.builder().partyRole(PartyRole.Carrier.name()).partyINTTRACompanyId(contract.getCarrierId()).build();
         TransactionParty shipper =
-                TransactionParty.builder().partyRole(PartyRole.Shipper.getDescription()).partyINTTRACompanyId(contract.getShipperId()).build();
+                TransactionParty.builder().partyRole(PartyRole.Shipper.name()).partyINTTRACompanyId(contract.getShipperId()).build();
         PackageType packageType = PackageType.builder().description("Aerosol").edifactCode("AE").build();
 
 

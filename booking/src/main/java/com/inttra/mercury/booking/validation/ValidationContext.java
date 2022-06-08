@@ -6,8 +6,8 @@ import com.inttra.mercury.booking.carrierrule.model.Condition;
 import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
 import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
-import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
+import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -29,7 +29,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -79,20 +78,25 @@ public class ValidationContext {
 	private Set<PackageType> packageTypeSet = new HashSet<>();
 
 	private NetworkParticipantService networkParticipantService;
-
+	
+	@Getter
+	private BookingState bookingState;
+	
 	public ValidationContext(final InttraPrincipal actor, final Booking booking,
-        final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
-        final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet, final NetworkParticipantService networkParticipantService) {
-        this.actor = actor;
-        this.booking = booking;
-        this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
-                .stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
-        this.transactionLocationAddInfoList = transactionLocationAddInfoList;
-        this.channel = channel;
-        this.packageTypeSet = packageTypeSet;
-        this.containerTypeSet = containerTypeSet;
-        this.networkParticipantService = networkParticipantService;
-    }
+							 final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
+							 final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet, final NetworkParticipantService networkParticipantService,
+							 final BookingState state) {
+		this.actor = actor;
+		this.booking = booking;
+		this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
+			.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+		this.transactionLocationAddInfoList = transactionLocationAddInfoList;
+		this.channel = channel;
+		this.packageTypeSet = packageTypeSet;
+		this.containerTypeSet = containerTypeSet;
+		this.networkParticipantService = networkParticipantService;
+		this.bookingState = state;
+	}
 
     public Party getCarrier() {
 

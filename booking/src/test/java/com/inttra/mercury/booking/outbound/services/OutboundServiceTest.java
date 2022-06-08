@@ -416,7 +416,7 @@ public class OutboundServiceTest {
         MessageSupport messages = new MessageSupport("MessageSupportTest");
         messages.newELContext("input", newBooking.getLatestCustomerContract());
         InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
-        ValidationContext validationContext = new ValidationContext(actor, null, null, null, Channel.WEB, null, null, null);
+        ValidationContext validationContext = new ValidationContext(actor, null, null, null, Channel.WEB, null, null, null, bookingDetail.getState());
         List<ValidationError> errors = new ArrayList<>();
         ValidationError error = ValidationError.builder(messages, "testResolveMessage").validationType(ValidationType.WARNING.getValidationType()).build();
         ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").validationType(ValidationType.WARNING.getValidationType()).build();

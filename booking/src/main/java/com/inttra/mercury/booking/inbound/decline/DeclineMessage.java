@@ -101,6 +101,7 @@ public class DeclineMessage implements Contract {
 
     @DynamoDBIgnore
     @JsonIgnore
+    @Override
     public BookingState getBookingStateValue() {
         if (bookingState != null) {
             return bookingState;
