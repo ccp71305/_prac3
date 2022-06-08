@@ -262,6 +262,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @DynamoDBIgnore
     @JsonIgnore
+    @Override
     public BookingState getBookingStateValue() {
         return bookingState;
     }

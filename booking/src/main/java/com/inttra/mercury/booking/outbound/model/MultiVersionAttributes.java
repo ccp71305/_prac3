@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.outbound.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.AllArgsConstructor;
@@ -29,22 +31,35 @@ import java.util.stream.Stream;
 public class MultiVersionAttributes {
     private Map<String, List<TransactionParty>> partyMap = new HashMap<>();
     
-    public boolean hasCodedParties(){
+    public boolean hasCodedParties() {
         return !partyMap.isEmpty();
     }
     
-    public void addCodedParty(PartyRole role, TransactionParty party){        
-        if(partyMap.containsKey(role.toString())){
-            if(!checkForPartyCompany(role.toString(), party))
-                partyMap.get(role.toString()).add(party);          
-        }else{
+    public void addCodedParty(PartyRole role, TransactionParty party) {        
+        if (partyMap.containsKey(role.toString())){
+            if (!checkForPartyCompany(role.toString(), party)) {
+                // new TransactionParty for the same role. 
+                // e.g. a different Shipper or Forwarder could be added in subsequent customer versions
+                partyMap.get(role.toString()).add(party);  
+            } else {
+                // the same party exists in the map. 
+                // Override the Party in the map only if the latest party has push notification address 
+                if (!party.getPushNotificationEmailAddresses().isEmpty()) {
+                   TransactionParty targetParty = partyMap.get(role.toString()).stream()
+                       .filter(p-> p.getPartyINTTRACompanyId().equalsIgnoreCase(party.getPartyINTTRACompanyId()))
+                       .findFirst().orElse(null);
+                   if (targetParty != null) partyMap.get(role.toString()).remove(targetParty);
+                   partyMap.get(role.toString()).add(party);
+                }                
+            }
+        } else{
             List<TransactionParty> partyToAdd = new ArrayList<>(); 
             partyToAdd.add(party);
             partyMap.put(role.toString(), partyToAdd);
         }
     }
     
-    private boolean checkForPartyCompany(String role, TransactionParty aParty){
+    private boolean checkForPartyCompany(String role, TransactionParty aParty) {
         List<TransactionParty> partiesForRole = partyMap.get(role);
         boolean contains = partiesForRole.stream()
             .anyMatch(party-> party.getPartyINTTRACompanyId().equalsIgnoreCase(aParty.getPartyINTTRACompanyId()));
@@ -53,7 +68,7 @@ public class MultiVersionAttributes {
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getAllParties(){
+    public Stream<TransactionParty> getAllParties() {
         List<TransactionParty> allParties = partyMap.values()
             .stream()
             .filter(Objects::nonNull)
@@ -65,7 +80,7 @@ public class MultiVersionAttributes {
     }
     
     @DynamoDBIgnore
-    public Stream<String> getAllPartyCompanyIds(){
+    public Stream<String> getAllPartyCompanyIds() {
         List<String> allParties = partyMap.values()
             .stream()
             .filter(Objects::nonNull)
@@ -78,57 +93,62 @@ public class MultiVersionAttributes {
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getBooker(){
+    public Stream<TransactionParty> getBooker() {
         return partyMap.getOrDefault(PartyRole.Booker.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getShipper(){
+    public Stream<TransactionParty> getParty(PartyRole partyRole) {
+        return partyMap.getOrDefault(partyRole.toString(), Collections.EMPTY_LIST).stream();
+    }
+    
+    @DynamoDBIgnore
+    public Stream<TransactionParty> getShipper() {
         return partyMap.getOrDefault(PartyRole.Shipper.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getForwarder(){
+    public Stream<TransactionParty> getForwarder() {
         return partyMap.getOrDefault(PartyRole.Forwarder.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getCarrier(){
+    public Stream<TransactionParty> getCarrier() {
         return partyMap.getOrDefault(PartyRole.Carrier.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getConsignee(){
+    public Stream<TransactionParty> getConsignee() {
         return partyMap.getOrDefault(PartyRole.Consignee.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getContractParty(){
+    public Stream<TransactionParty> getContractParty() {
         return partyMap.getOrDefault(PartyRole.ContractParty.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getFreightPayer(){
+    public Stream<TransactionParty> getFreightPayer() {
         return partyMap.getOrDefault(PartyRole.FreightPayer.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getMessageRecipient(){
+    public Stream<TransactionParty> getMessageRecipient() {
         return partyMap.getOrDefault(PartyRole.MessageRecipient.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getMainNotifyParty(){
+    public Stream<TransactionParty> getMainNotifyParty() {
         return partyMap.getOrDefault(PartyRole.MainNotifyParty.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getFirstAdditionalNotifyParty(){
+    public Stream<TransactionParty> getFirstAdditionalNotifyParty() {
         return partyMap.getOrDefault(PartyRole.FirstAdditionalNotifyParty.toString(), Collections.EMPTY_LIST).stream();
     }
     
     @DynamoDBIgnore
-    public Stream<TransactionParty> getSecondAdditionalNotifyParty(){
+    public Stream<TransactionParty> getSecondAdditionalNotifyParty() {
         return partyMap.getOrDefault(PartyRole.SecondAdditionalNotifyParty.toString(), Collections.EMPTY_LIST).stream();
     }
 }
