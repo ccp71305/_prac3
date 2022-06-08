@@ -1017,10 +1017,4 @@ public class BookingService {
         }
         return annotation.max();
     }
-    
-    @Data
-    static class BookingStateTransactionParty {
-        BookingState state;
-        List<TransactionParty> transactionParties;
-    }
 }
