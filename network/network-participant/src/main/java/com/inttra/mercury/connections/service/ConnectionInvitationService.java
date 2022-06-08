@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.service;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
@@ -18,7 +19,6 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.util.Collections;
@@ -42,52 +42,76 @@ public class ConnectionInvitationService {
 
     @Transactional
     public Optional<Connection> connect(ParticipantConnection participantConnection) {
-        Optional<NetworkParticipant> sourceNetworkParticipant;
-        if (participantConnection.getSourceINTTRACompanyId() != null) {
-            sourceNetworkParticipant = networkParticipantService.findNetworkParticipant(participantConnection.getSourceINTTRACompanyId());
-        } else {
-            sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getSourceNetworkParticipantId());
-        }
-        
-        if (sourceNetworkParticipant.isPresent()) {
-            final NetworkParticipant client = sourceNetworkParticipant.get();
-            final int sourceNetworkparticipantId = client.getId();
-            final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
+        Optional<NetworkParticipant> sourceNetworkParticipant = getNetworkParticipant(participantConnection.getSourceNetworkParticipantId(),
+                participantConnection.getSourceINTTRACompanyId());
+        Optional<NetworkParticipant> targetNetworkParticipant = getNetworkParticipant(participantConnection.getTargetNetworkParticipantId(),
+                participantConnection.getTargetINTTRACompanyId());
 
-            Optional<NetworkParticipant> invitedParticipantOpt = Optional.empty();
-            if (participantConnection.getTargetINTTRACompanyId() != null) {
-                invitedParticipantOpt = networkParticipantService.findNetworkParticipant(participantConnection.getTargetINTTRACompanyId());
+        final NetworkParticipant client = sourceNetworkParticipant.orElseThrow(() -> new ParticipantNotFoundException(participantConnection.getSourceINTTRACompanyId() != null
+                ? participantConnection.getSourceINTTRACompanyId() : participantConnection.getSourceNetworkParticipantId()));
+        final NetworkParticipant invitedParticipant = targetNetworkParticipant.orElseThrow(() ->  new ParticipantNotFoundException(participantConnection.getTargetINTTRACompanyId() != null
+                ? participantConnection.getTargetINTTRACompanyId() : participantConnection.getTargetNetworkParticipantId()));
+
+        final int sourceNetworkparticipantId = client.getId();
+        final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
+
+        validateConnection(client.getId(), invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule());
+
+        saveConnectionDetails(clientParentId, sourceNetworkparticipantId, invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule());
+
+        Optional<Alias> newAlias = Optional.empty();
+        if (!Strings.isNullOrEmpty(participantConnection.getAlias())) {
+            newAlias = createAlias(participantConnection.getAlias(), participantConnection.getType(), client.getId(), invitedParticipant.getId());
+        }
+
+        String alias = newAlias.map(Alias::getAlias).orElse(null);
+        return Optional.of(new Connection(client, alias, invitedParticipant, null));
+    }
+
+    private  Optional<Alias> createAlias(String aliasValue, ConnectionType connectionType, int sourceNpId, int targetNpId) {
+         /*
+                When Connection Type is CARRIER, SourceNp is Customer & TargetNp is Carrier
+                This connection was initiated by Carrier and the Alias provided is owned by the Carrier
+
+                // Todo: Review Customer Connections flow.
+          */
+
+        try {
+
+            Integer ownerId = 0;
+            Integer refId = 0;
+
+            if(ConnectionType.CARRIER.equals(connectionType)) {
+                ownerId = targetNpId;
+                refId = sourceNpId;
             } else {
-                invitedParticipantOpt = networkParticipantService.getNetworkParticipantById(participantConnection.getTargetNetworkParticipantId());
-            }
-            
-            NetworkParticipant invitedParticipant = invitedParticipantOpt.orElseThrow(() ->
-                            new ParticipantNotFoundException(participantConnection.getTargetINTTRACompanyId() != null
-                                    ? participantConnection.getTargetINTTRACompanyId() : participantConnection.getTargetINTTRACompanyId())
-                    
-            );
-            
-            validateConnection(client.getId(), invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule());
-            
-            saveConnectionDetails(clientParentId, sourceNetworkparticipantId, invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule());
 
-            Optional<Alias> newAlias = Optional.empty();
-            if (StringUtils.isNotBlank(participantConnection.getAlias())) {
-                try {
-                    validateAlias(participantConnection, clientParentId);
-                    final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipant.getId(), participantConnection.getAlias(), true, true, false);
-                    newAlias = aliasService.create(alias);
-                } catch (InputValidationException ive) {
-                    log.info(participantConnection.getAlias() + " Already Exists");
-                }
+                // Default
+                ownerId = sourceNpId;
+                refId = targetNpId;
             }
 
-            String alias = newAlias.map(Alias::getAlias).orElse(null);
-            return Optional.of(new Connection(client, alias, invitedParticipant, null));
-        } else {
-            throw new ParticipantNotFoundException(participantConnection.getSourceINTTRACompanyId() != null 
-                    ? participantConnection.getSourceINTTRACompanyId() : participantConnection.getSourceNetworkParticipantId());
+            if(ownerId <= 0 || refId <= 0) {
+                throw new IllegalArgumentException("OwnerId Or RefId cannot be zero");
+            }
+
+            validateAlias(aliasValue, ownerId);
+            final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, ownerId, refId, aliasValue, true, true, false);
+            return aliasService.create(alias);
+        } catch (InputValidationException ive) {
+            log.info(aliasValue + " Already Exists");
         }
+
+        return Optional.empty();
+    }
+
+    private Optional<NetworkParticipant> getNetworkParticipant(Integer networkParticipantId, Integer inttraCompanyId) {
+        if(networkParticipantId != null && networkParticipantId > 0) {
+            return networkParticipantService.getNetworkParticipantById(networkParticipantId);
+        } else if(inttraCompanyId != null && inttraCompanyId > 0) {
+            return Optional.ofNullable(networkParticipantService.getNetworkParticipant(inttraCompanyId.toString()));
+        }
+        return Optional.empty();
     }
 
     @Transactional
@@ -146,8 +170,8 @@ public class ConnectionInvitationService {
     }
 
     //Todo: Need review.
-    private void validateAlias(ParticipantConnection participantConnection, int clientParentId) {
-        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, clientParentId, participantConnection.getAlias());
+    private void validateAlias(String alias, int ownerId) {
+        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
         if (aliases != null && !aliases.isEmpty()) {
             throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));
         }

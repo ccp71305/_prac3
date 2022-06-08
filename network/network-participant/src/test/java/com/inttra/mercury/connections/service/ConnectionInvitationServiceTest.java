@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.service;
 
+import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
@@ -18,12 +19,15 @@ import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.stubbing.Answer;
 
 import java.util.Arrays;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
@@ -71,6 +75,16 @@ public class ConnectionInvitationServiceTest {
         connectionDetails.setType(ConnectionType.CARRIER);
         connectionDetails.setActive(true);
 
+        Answer participantAliasCreationAnswer = new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                Alias alias = (Alias) invocation.getArgument(0);
+                return Optional.ofNullable(alias);
+            }
+        };
+
+        given(aliasService.create(any(Alias.class))).willAnswer(participantAliasCreationAnswer);
+
         try {
             Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
             Assert.assertTrue(false);
@@ -98,6 +112,8 @@ public class ConnectionInvitationServiceTest {
         verify(connectionsDao).insert(detailsCaptor.capture());
         ConnectionDetails savedDetails = detailsCaptor.getValue();
 
+        verify(aliasService, times(1)).create(any(Alias.class));
+
         assertThat(savedDetails.getSourceNetworkParticipantId()).isEqualTo(loggedInClient.getId());
         int globalParentId = NetworkParticipantService.getGlobalParentId(loggedInClient);
         assertThat(savedDetails.getGlobalNetworkParticipantId()).isEqualTo(globalParentId);
@@ -108,6 +124,7 @@ public class ConnectionInvitationServiceTest {
         assertThat(connection).isPresent();
         assertThat(connection.get().getManagingParticipant().getId()).isEqualTo(loggedInClient.getId());
         assertThat(connection.get().getParticipant().getId()).isEqualTo(carrierParticipant.getId());
+        assertThat(connection.get().getAlias().equals(participantConnection.getAlias()));
 
         //Connection Already Exists scenario
 
