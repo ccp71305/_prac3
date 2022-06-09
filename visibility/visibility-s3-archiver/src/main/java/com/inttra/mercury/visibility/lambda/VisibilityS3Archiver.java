@@ -8,6 +8,7 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.s3.AmazonS3;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
@@ -86,7 +87,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                     return true;
                 }
 
-                String containerEventJson = mapper.writeValueAsString(containerEvent);
+                String containerEventJson = Json.toJsonString(containerEvent);
                 String key = createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
                 writeToS3(s3ArchiveBucket, key, containerEventJson);
             }
