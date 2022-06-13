@@ -205,17 +205,19 @@ public class CarrierService {
         return portPairDao.getCarrierPortPairById(id);
     }
 
-    public void addPortPair(PortPair portPair, String userId) {
+    public Optional<PortPair> addPortPair(PortPair portPair, String userId) {
         portPairDao.addPortPair(portPair, userId);
+        return portPairDao.getCarrierPortPairById(portPair.getId());
     }
 
     public void deletePortPair(Integer id) {
         portPairDao.deletePortPair(id);
     }
 
-    public void updatePortPair(PortPair portPair, boolean supportedByCarrier, String id) {
+    public Optional<PortPair> updatePortPair(PortPair portPair, boolean supportedByCarrier, String id) {
         portPair.setLastModifiedBy(id);
         portPair.setSupportedByCarrier(supportedByCarrier);
         portPairDao.updatePortPair(portPair);
+        return portPairDao.getCarrierPortPairById(portPair.getId());
     }
 }

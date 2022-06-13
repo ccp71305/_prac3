@@ -41,17 +41,17 @@ public class PortPairDao {
         return Optional.empty();
     }
 
-    public void addPortPair(PortPair portPair, String userId) {
+    public int addPortPair(PortPair portPair, String userId) {
         portPair.setCreatedBy(userId);
         portPair.setLastModifiedBy(userId);
-        portPairMapper.insertPortPair(portPair);
+        return portPairMapper.insertPortPair(portPair);
     }
 
-    public void updatePortPair(PortPair portPair) {
-        portPairMapper.updatePortPair(portPair);
+    public int updatePortPair(PortPair portPair) {
+        return portPairMapper.updatePortPair(portPair);
     }
 
-    public void deletePortPair(Integer id) {
-        portPairMapper.delete(id);
+    public int deletePortPair(Integer id) {
+        return portPairMapper.delete(id);
     }
 }

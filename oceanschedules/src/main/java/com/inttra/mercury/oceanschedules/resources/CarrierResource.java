@@ -5,7 +5,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +20,7 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -33,6 +33,11 @@ import java.util.Optional;
 public class CarrierResource {
 
     public static final String NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID = "No Port pairs found for the given id";
+    public static final String ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS = "Error occurred while updating the port pairs";
+    public static final String ERROR_OCCURRED_WHILE_DELETING_THE_PORT_PAIRS = "Error occurred while deleting the port pairs by its id";
+    public static final String ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS = "Error occurred while creating the port pairs";
+    public static final String ERROR_OCCURRED_WHILE_FETCHING_THE_PORT_PAIRS = "Error occurred while fetching the port pairs";
+
     private final CarrierService carrierService;
 
     @Inject
@@ -62,10 +67,10 @@ public class CarrierResource {
                                        @QueryParam("supportedByCarrier") Boolean supportedByCarrier) {
         try {
             if (Strings.isNullOrEmpty(scac) && Strings.isNullOrEmpty(loadPortUnCode) && Strings.isNullOrEmpty(destinationPortUnCode)
-                && (null == supportedByCarrier)) {
+                && (supportedByCarrier == null)) {
                 return carrierService.getAllCarrierPortPairs();
             } else {
-                if (null == supportedByCarrier) {
+                if (supportedByCarrier == null) {
                     supportedByCarrier = true; // By default supportedByCarrier is true
                 }
                 PortPair portPair = PortPair.builder().scac(scac).loadPortUnCode(loadPortUnCode).destinationPortUnCode(destinationPortUnCode)
@@ -73,9 +78,8 @@ public class CarrierResource {
                 return carrierService.getPortPairs(portPair);
             }
         } catch (Exception e) {
-            log.error("Error occurred while fetching the port pairs for the given search params", e);
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
+            log.error(ERROR_OCCURRED_WHILE_FETCHING_THE_PORT_PAIRS, e);
+            throw new WebApplicationException(ERROR_OCCURRED_WHILE_FETCHING_THE_PORT_PAIRS, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -91,7 +95,7 @@ public class CarrierResource {
             return portPair.get();
         } else {
             log.error(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
-            throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
+            throw new WebApplicationException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID, Response.Status.BAD_REQUEST);
         }
     }
 
@@ -101,16 +105,19 @@ public class CarrierResource {
     @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addPortPair(@Context SecurityContext securityContext,
+    public PortPair addPortPair(@Context SecurityContext securityContext,
                                           @NotNull PortPair portPair) {
         try {
             InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-            carrierService.addPortPair(portPair, user.getId());
-            return Response.status(Response.Status.CREATED).build();
+            Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
+            if (portPairCreated.isPresent()) {
+                return portPairCreated.get();
+            } else {
+                throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.INTERNAL_SERVER_ERROR);
+            }
         } catch (Exception e) {
-            log.error("Error occurred while creating the port pairs", e);
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
+            log.error(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, e);
+            throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, e.getCause());
         }
     }
 
@@ -120,26 +127,28 @@ public class CarrierResource {
     @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updatePortPair(@Context SecurityContext securityContext,
+    public PortPair updatePortPair(@Context SecurityContext securityContext,
                                              @PathParam("id") Integer id,
                                              @PathParam("supportedByCarrier") boolean supportedByCarrier) {
         try {
             InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
             Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
             if (portPair.isPresent()) {
-               carrierService.updatePortPair(portPair.get(), supportedByCarrier, user.getId());
-               return Response.status(Response.Status.ACCEPTED).build();
+                Optional<PortPair> portPairUpdated = carrierService.updatePortPair(portPair.get(), supportedByCarrier, user.getId());
+                if (portPairUpdated.isPresent()) {
+                    return portPairUpdated.get();
+                } else {
+                    throw new WebApplicationException(ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS, Response.Status.INTERNAL_SERVER_ERROR);
+                }
             } else {
                 throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
             }
         } catch (NotFoundException e) {
             log.error(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
+            throw new WebApplicationException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID, Response.Status.BAD_REQUEST);
         } catch (Exception e) {
-            log.error("Error occurred while updating the port pairs", e);
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_UPDATE_EXCEPTION);
+            log.error(ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS, e);
+            throw new WebApplicationException(ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS, e.getCause());
         }
     }
 
@@ -159,12 +168,10 @@ public class CarrierResource {
             }
         } catch (NotFoundException e) {
             log.error(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
+            throw new WebApplicationException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID, Response.Status.BAD_REQUEST);
         } catch (Exception e) {
-            log.error("Error occurred while deleting the port pairs by its id", e);
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_DELETE_EXCEPTION);
+            log.error(ERROR_OCCURRED_WHILE_DELETING_THE_PORT_PAIRS, e);
+            throw new WebApplicationException(ERROR_OCCURRED_WHILE_DELETING_THE_PORT_PAIRS, e.getCause());
         }
     }
 }

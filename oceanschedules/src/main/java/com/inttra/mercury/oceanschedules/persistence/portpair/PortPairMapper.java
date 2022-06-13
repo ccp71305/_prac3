@@ -59,17 +59,17 @@ public interface PortPairMapper {
             "`supportedByCarrier`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
             "VALUES (#{id}, #{scac}, #{loadPortUnCode}, #{destinationPortUnCode}, #{supportedByCarrier}, " +
             "CURRENT_TIMESTAMP, #{createdBy}, CURRENT_TIMESTAMP, #{lastModifiedBy}) ")
-    @Options(useGeneratedKeys = true)
-    void insertPortPair(PortPair portPair);
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertPortPair(PortPair portPair);
 
 
     @Update("UPDATE `OceanSchedules`.`CarrierPortPair` SET `supportedByCarrier` = #{supportedByCarrier}, " +
             "`lastModifiedBy` = #{lastModifiedBy}, `lastModifiedDate` = CURRENT_TIMESTAMP " +
             "WHERE `id` = #{id}")
-    void updatePortPair(PortPair portPair);
+    int updatePortPair(PortPair portPair);
 
 
     @Delete("DELETE FROM `OceanSchedules`.`CarrierPortPair` " +
             "WHERE id = #{id}")
-    void delete(@Param("id") Integer id);
+    int delete(@Param("id") Integer id);
 }
