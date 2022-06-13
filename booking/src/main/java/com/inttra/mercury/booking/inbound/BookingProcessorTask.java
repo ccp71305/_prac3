@@ -315,22 +315,35 @@ public class BookingProcessorTask {
     	carrierRequest.setChannel(Channel.EDI);
     	
 		if (carrierRequest.getInttraReference() == null) {
-			// check here if a NIB message is to be processed and if the CPD message is a NIB (non-inttra booking)  
+			// this could be a true NIB or a split reconfirm of an INTTRA booking 
+			// do the check for split reconfirm of an INTTRA booking  
+			boolean inttraSplitReconfirm = nonInttraBookingValidator.checkforCarrierIdAndCarrierReference(carrierRequest);
+			log.info("OCBN check result to verify if message was an INTTRA split reconfirm was "+inttraSplitReconfirm);
+			// check here if a NIB message is to be processed   
 			if (shouldProcessNonInttraBooking(carrierRequest)) {
-				// place holder to separate inttra and non-inttra processing. 
-				// Set the metadata projection attribute for NIB to true 
-				metaData.getProjections().put(MetaData.Projection.IS_NON_INTTRA_BOOKING, String.valueOf(Boolean.TRUE));
-				// serialize and set Message body
-				String metaDataToJson = Json.toJsonString(metaData);
-				message.setBody(metaDataToJson);
-				if (identityIsInttra()) {
-					// TODO redirect to NIB SQS to separate NIB and INTTRA booking processing - separate story
+				// NIB booking is enabled and Carrier is also enabled. 
+				// However, it is a true NIB only when the message is not an INTTRA split re-confirm 
+				if(!inttraSplitReconfirm) {
+					// place holder to separate inttra and non-inttra processing. 
+					// Set the metadata projection attribute for NIB to true 
+					metaData.getProjections().put(MetaData.Projection.IS_NON_INTTRA_BOOKING, String.valueOf(Boolean.TRUE));
+					log.info("Proceed to process non-inttra booking for Carrier");
+					// serialize and set Message body
+					String metaDataToJson = Json.toJsonString(metaData);
+					message.setBody(metaDataToJson);
+					if (identityIsInttra()) {
+						// TODO redirect to NIB SQS to separate NIB and INTTRA booking processing - separate story
+					}
 				}
-				log.info("Proceed to process non-inttra booking for Carrier");
 			} else {
-				// NIB is not enabled or the given carrier is not enabled for cloud processing
-				tokens.put(EventGenerator.TOKEN_IGNORED, "true");
-				return new BookingResult();
+				// NIB flag is not enabled or the given carrier is not enabled for cloud processing
+				// we should only IGNORE and bypass processing if true NIB 
+				// An INTTRA split reconfirm should proceed 
+				if(!inttraSplitReconfirm) {
+					log.info("NIB confirm message is ignored for processing as NIB processing flag is false and/or Carrier is not enabled for NIB processing in cloud");
+					tokens.put(EventGenerator.TOKEN_IGNORED, "true");
+					return new BookingResult();
+				}
 			}
 		} else {
 			// keep existing check for InttraRef 
@@ -383,6 +396,10 @@ public class BookingProcessorTask {
 	
 	boolean shouldProcessNonInttraBooking(ConfirmPendingMessage carrierRequest) {
 		return nonInttraBookingValidator.shouldProcessNonInttraBooking(carrierRequest);			
+	}
+	
+	boolean isConfirmMessageAnInttraSplitReconfirm(ConfirmPendingMessage carrierRequest) {
+    	return nonInttraBookingValidator.checkforCarrierIdAndCarrierReference(carrierRequest);
 	}
 	
 	private boolean identityIsInttra() { 
