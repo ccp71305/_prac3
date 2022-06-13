@@ -1,0 +1,75 @@
+package com.inttra.mercury.oceanschedules.persistence.portpair;
+
+import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
+import org.apache.ibatis.annotations.Update;
+
+import java.util.List;
+
+public interface PortPairMapper {
+
+    @Select("SELECT `id`, `scac`, `loadPortUnCode`, `destinationPortUnCode`, `supportedByCarrier`, " +
+            "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
+            "FROM `OceanSchedules`.`CarrierPortPair` ")
+    @Results(value = {
+            @Result(column = "id", property = "id"),
+            @Result(column = "scac", property = "scac"),
+            @Result(column = "loadPortUnCode", property = "loadPortUnCode"),
+            @Result(column = "destinationPortUnCode", property = "destinationPortUnCode"),
+            @Result(column = "supportedByCarrier", property = "supportedByCarrier"),
+            @Result(column = "createdDate", property = "createdDate"),
+            @Result(column = "createdBy", property = "createdBy"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+    })
+    List<PortPair> selectAll();
+
+
+    @SelectProvider(type = PortPairSQLBuilder.class, method = "buildPortPairSearchQuery")
+    @Results(value = {
+            @Result(column = "id", property = "id"),
+            @Result(column = "scac", property = "scac"),
+            @Result(column = "loadPortUnCode", property = "loadPortUnCode"),
+            @Result(column = "destinationPortUnCode", property = "destinationPortUnCode"),
+            @Result(column = "supportedByCarrier", property = "supportedByCarrier"),
+            @Result(column = "createdDate", property = "createdDate"),
+            @Result(column = "createdBy", property = "createdBy"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+    })
+    List<PortPair> select(PortPair portPair);
+
+
+    @Select("SELECT `id`, `scac`, `loadPortUnCode`, `destinationPortUnCode`, `supportedByCarrier`, " +
+            "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
+            "FROM `OceanSchedules`.`CarrierPortPair` " +
+            "WHERE id = #{id} ")
+    PortPair selectById(@Param("id") Integer id);
+
+
+    @Insert("INSERT INTO `OceanSchedules`.`CarrierPortPair` (`id`, `scac`, `loadPortUnCode`, `destinationPortUnCode`, " +
+            "`supportedByCarrier`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+            "VALUES (#{id}, #{scac}, #{loadPortUnCode}, #{destinationPortUnCode}, #{supportedByCarrier}, " +
+            "CURRENT_TIMESTAMP, #{createdBy}, CURRENT_TIMESTAMP, #{lastModifiedBy}) ")
+    @Options(useGeneratedKeys = true)
+    void insertPortPair(PortPair portPair);
+
+
+    @Update("UPDATE `OceanSchedules`.`CarrierPortPair` SET `supportedByCarrier` = #{supportedByCarrier}, " +
+            "`lastModifiedBy` = #{lastModifiedBy}, `lastModifiedDate` = CURRENT_TIMESTAMP " +
+            "WHERE `id` = #{id}")
+    void updatePortPair(PortPair portPair);
+
+
+    @Delete("DELETE FROM `OceanSchedules`.`CarrierPortPair` " +
+            "WHERE id = #{id}")
+    void delete(@Param("id") Integer id);
+}

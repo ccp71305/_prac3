@@ -12,6 +12,7 @@ import com.inttra.mercury.oceanschedules.controller.ServiceExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptionMapper;
 import com.inttra.mercury.oceanschedules.module.OceanschedulesModule;
 import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.ScheduleCutoffOffsetMapper;
+import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairMapper;
 import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.userData.UserDataMapper;
 import com.inttra.mercury.oceanschedules.resources.CarrierResource;
@@ -55,7 +56,8 @@ public class OceanSchedulesApplication {
                 DatabaseHealthCheckMapper.class,
                 UserDataMapper.class,
                 ScheduleVesselDetailsMapper.class,
-                ScheduleCutoffOffsetMapper.class
+                ScheduleCutoffOffsetMapper.class,
+                PortPairMapper.class
         ));
 
         List<ExceptionMapper> exceptionMappers = Lists.newArrayList(new RequestExceptionMapper(),
