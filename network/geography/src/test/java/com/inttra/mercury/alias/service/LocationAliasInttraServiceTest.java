@@ -272,17 +272,6 @@ public class LocationAliasInttraServiceTest {
     }
 
 
-    @Test(expected = WebApplicationException.class)
-    public void shouldPropagateAliasNotFoundExceptionWhileDeleteAlias() {
-        LocationAlias oldAlias = new LocationAlias(OwnerEntityType.PARTICIPANT, OWNER_ENTITY_ID,
-                                                   LOCATION_ID, "ExistingAlias", true, true,
-                                                   true, "ExistingAlias description");
-
-        when(aliasRepository.getAlias(any(), any(), any())).thenReturn(null);
-
-        locationAliasInttraService.delete(oldAlias, USER_ID);
-    }
-
     @Test
     public void shouldDeleteAliasSuccessfully() {
 
