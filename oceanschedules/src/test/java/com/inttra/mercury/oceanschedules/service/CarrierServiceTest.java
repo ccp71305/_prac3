@@ -5,6 +5,9 @@ import com.inttra.mercury.TestHelper;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairDao;
+import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairMapper;
+import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
@@ -23,6 +26,7 @@ import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,7 +38,9 @@ import java.util.stream.Stream;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 
 @Slf4j
 @RunWith(JMockit.class)
@@ -55,13 +61,16 @@ public class CarrierServiceTest {
     @Mocked
     private S3ObjectSummary s3ObjectSummary;
 
+    private PortPairMapper portPairMapper;
+
     private OceanSchedulesConfig oceanSchedulesConfig;
     private int objectCount = 20;
 
     @Before
     public void setUp() throws IOException {
         oceanSchedulesConfig = testHelper.createConfig();
-        carrierService = new CarrierService(networkParticipantClient, s3Service, oceanSchedulesConfig, jestClient);
+        portPairMapper = mock(PortPairMapper.class);
+        carrierService = new CarrierService(networkParticipantClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper));
     }
 
     /**
@@ -76,7 +85,7 @@ public class CarrierServiceTest {
             networkParticipantClient.getOsCarrierData(); result = allOsCarriers;
         }};
 
-        carrierService = new CarrierService(networkParticipantClient, s3Service, oceanSchedulesConfig, jestClient);
+        carrierService = new CarrierService(networkParticipantClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper));
         List<CarrierData> osCarriers = carrierService.getCarriers();
         // 4 out of 5 carriers are OS carreirs
         assertEquals(4, osCarriers.size());
@@ -351,5 +360,64 @@ public class CarrierServiceTest {
                 })
                 .collect(Collectors.toList());
 
+    }
+
+    @Test
+    public void testGetAllCarrierPortPairs() {
+        List<PortPair> portPairs = carrierService.getAllCarrierPortPairs();
+        assertNotNull(portPairs);
+    }
+
+    @Test
+    public void testGetPortPairs() {
+        PortPair portPair = PortPair.builder().scac("MSCU").supportedByCarrier(true).loadPortUnCode("NLRTM").destinationPortUnCode("AUMEL").build();
+        List<PortPair> portPairs = carrierService.getPortPairs(portPair);
+        assertNotNull(portPairs);
+    }
+
+    @Test
+    public void testEmptyPortPair() {
+        PortPair portPair = new PortPair();
+        List<PortPair> portPairs = carrierService.getPortPairs(portPair);
+        assertEquals(Collections.emptyList(), portPairs);
+    }
+
+    @Test
+    public void testWrongScacPortPair() {
+        PortPair portPair = PortPair.builder().scac("ABCD").build();
+        List<PortPair> portPairs = carrierService.getPortPairs(portPair);
+        assertEquals(Collections.emptyList(), portPairs);
+    }
+
+    @Test
+    public void testGetCarrierPortPairById() {
+        Integer id = 100;
+        Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
+        assertNotNull(portPair);
+    }
+
+    @Test
+    public void testGetCarrierPortPairByWithZeroAsId() {
+        Integer id = 0;
+        Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
+        assertEquals(Optional.empty(), portPair);
+    }
+
+    @Test
+    public void testAddPortPair() {
+        PortPair portPair = PortPair.builder().scac("MSCU").supportedByCarrier(true).loadPortUnCode("NLRTM").destinationPortUnCode("AUMEL").build();
+        String userId = "1000";
+        carrierService.addPortPair(portPair, userId);
+        assertEquals("1000", portPair.getCreatedBy());
+        assertEquals("1000", portPair.getLastModifiedBy());
+    }
+
+    @Test
+    public void testUpdatePortPair() {
+        PortPair portPair = PortPair.builder().scac("MSCU").supportedByCarrier(true).loadPortUnCode("NLRTM").destinationPortUnCode("AUMEL").build();
+        String userId = "1000";
+        carrierService.updatePortPair(portPair, false, userId);
+        assertEquals("1000", portPair.getLastModifiedBy());
+        assertEquals(false, portPair.isSupportedByCarrier());
     }
 }

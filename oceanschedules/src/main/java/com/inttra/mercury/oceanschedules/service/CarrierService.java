@@ -9,6 +9,8 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.Netw
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairDao;
+import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -20,6 +22,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -40,16 +43,19 @@ public class CarrierService {
     private final S3Service s3Service;
     private final OceanSchedulesConfig oceanSchedulesConfig;
     private final JestClient jestClient;
+    private PortPairDao portPairDao;
 
     @Inject
     public CarrierService(NetworkParticipantClient networkParticipantClient,
                           S3Service s3Service,
                           OceanSchedulesConfig oceanSchedulesConfig,
-                          JestClient jestClient) {
+                          JestClient jestClient,
+                          PortPairDao portPairDao) {
         this.networkParticipantClient = networkParticipantClient;
         this.s3Service = s3Service;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
         this.jestClient = jestClient;
+        this.portPairDao = portPairDao;
     }
 
 
@@ -185,5 +191,33 @@ public class CarrierService {
             log.error("Purge error ", e);
         }
         return result;
+    }
+
+    public List<PortPair> getAllCarrierPortPairs() {
+        return portPairDao.getAllCarrierPortPairs();
+    }
+
+    public List<PortPair> getPortPairs(PortPair portPair) {
+        return portPairDao.getPortPairs(portPair);
+    }
+
+    public Optional<PortPair> getCarrierPortPairById(Integer id) {
+        return portPairDao.getCarrierPortPairById(id);
+    }
+
+    public Optional<PortPair> addPortPair(PortPair portPair, String userId) {
+        portPairDao.addPortPair(portPair, userId);
+        return portPairDao.getCarrierPortPairById(portPair.getId());
+    }
+
+    public void deletePortPair(Integer id) {
+        portPairDao.deletePortPair(id);
+    }
+
+    public Optional<PortPair> updatePortPair(PortPair portPair, boolean supportedByCarrier, String userId) {
+        portPair.setLastModifiedBy(userId);
+        portPair.setSupportedByCarrier(supportedByCarrier);
+        portPairDao.updatePortPair(portPair);
+        return portPairDao.getCarrierPortPairById(portPair.getId());
     }
 }
