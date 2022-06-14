@@ -112,7 +112,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
 
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
-                processOutbound(containerEvent, subscriptions, metaData, tokens, sqsMessage.getBody());
+                processOutbound(containerEvent, subscriptions, metaData, tokens);
 
                 // If not matched, then send to pending SQS to be retried
                 if (!foundMatchedTransactions) {

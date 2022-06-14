@@ -197,13 +197,6 @@ public class PendingSqsProcessorTest {
             result = ipfSubscriptionMap;
             containerEventOutboundDao.createContainerEventOutbound(anyString, (Subscription)any, anyString, (GISOutboundDetails)any);
             result = containerEventOutbound;
-            containerEventOutboundDao.save(containerEventOutbound);
-            result = containerEventOutbound;
-            containerEventOutboundDao.createContainerEventOutbound(anyString,
-                    (Subscription) any,
-                    anyString,
-                    (GISOutboundDetails) any);
-            result = containerEventOutbound;
             sqsClient.sendMessage(anyString, anyString);
             result = null;
             eventLogHandler.logEvent((MetaData)any, anyString, anyString, true, (Map<String,String>)any, null);
