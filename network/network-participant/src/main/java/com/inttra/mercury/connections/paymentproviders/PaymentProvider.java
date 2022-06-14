@@ -6,7 +6,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.format.DateTimeFormatter;
+import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Objects;
 
@@ -15,7 +15,7 @@ public abstract class PaymentProvider {
 
     private static final String KEY_NAME_REG_PAYMENT_PROVIDER = "REGISTER_PAYMENT_PROVIDER";
     private static final String DEFAULT_DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss.SS";
-    public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN);
+    public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat(DEFAULT_DATE_TIME_PATTERN);
 
     private NetworkParticipantService networkParticipantService;
 

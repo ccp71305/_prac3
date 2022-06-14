@@ -23,9 +23,7 @@ public class NetworkParticipantModule extends AbstractModule {
      */
     @Override
     protected void configure() {
-
         Multibinder<PaymentProvider> paymentProviderMultibinder = Multibinder.newSetBinder(binder(), PaymentProvider.class);
         paymentProviderMultibinder.addBinding().to(PaycargoPaymentProvider.class);
-
     }
 }

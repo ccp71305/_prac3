@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.paymentproviders.paycargo;
 
+import com.google.common.base.Charsets;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
@@ -15,19 +16,25 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
+import java.net.URLEncoder;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class PaycargoPaymentProvider extends PaymentProvider {
 
     private static final String PAYMENT_PROVIDER_NAME = "PAYCARGO";
-    private static final String SERVICE_NAME = "paycargo";
+    private static final String SERVICE_NAME = "paycargo-signup";
 
     private ServiceDefinition serviceDefinition;
     private ExternalServiceClient serviceClient;
@@ -42,19 +49,28 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         this.geographyService = geographyService;
         this.serviceClient = serviceClient;
         this.serviceDefinition = serviceDefinition;
+
+        if(serviceDefinition.getRetryCount() != null && serviceDefinition.getRetryCount() > 0) {
+            this.serviceClient.setRetryCount(serviceDefinition.getRetryCount());
+        }
     }
 
     @Override
     public void register(NetworkParticipant networkParticipant) {
 
             Instant start = Instant.now();
-            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - StateTime - %s", networkParticipant.getInttraCompanyId(), DATE_FORMATTER.format(start)));
+            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - StateTime - %s", networkParticipant.getInttraCompanyId(), DATE_FORMAT.format(Date.from(start))));
         try {
-            MultivaluedMap<String, String> parameters = getUserSignUpParameters(networkParticipant);
-            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - Parameters - %s", networkParticipant.getInttraCompanyId(), JsonSupport.toJson(parameters)));
+            String payloadStr = getUserSignUpParameters(networkParticipant);
+            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - Payload - %s", networkParticipant.getInttraCompanyId(), payloadStr));
+
+            Entity payload = Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
+
             MultivaluedMap<String, Object> headers =  getUserSignupHeaders();
             log.info(String.format("PayCargo User Signup for inttraCompanyId %s - Headers - %s", networkParticipant.getInttraCompanyId(), JsonSupport.toJson(headers)));
-            Response response = serviceClient.post(serviceDefinition.getUri(), null, parameters, headers, Response.class);
+
+
+            Response response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
             log.info(String.format("PayCargo User Signup for inttraCompanyId %s - ResponseCode - %s - Response - %s", networkParticipant.getInttraCompanyId()
                     , response.getStatus(), response.readEntity(String.class)));
         }
@@ -62,9 +78,9 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             log.error(String.format("PayCargo User Signup for inttraCompanyId %s - Errored: ", networkParticipant.getInttraCompanyId()), ex);
         }
             Instant end = Instant.now();
-            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - EndTime - %s & TimeTaken - %s",
+            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - EndTime - %s & TimeTaken - %s (ms)",
                     networkParticipant.getInttraCompanyId(),
-                    DATE_FORMATTER.format(end),
+                    DATE_FORMAT.format(Date.from(end)),
                     Duration.between(start, end).toMillis()));
     }
 
@@ -73,13 +89,13 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         return PAYMENT_PROVIDER_NAME;
     }
 
-    private MultivaluedMap<String, String> getUserSignUpParameters(NetworkParticipant networkParticipant) {
-        MultivaluedMap<String, String> parameters = new MultivaluedHashMap<>();
+    private String getUserSignUpParameters(NetworkParticipant networkParticipant) {
+        Map<String, String> parameters = new HashMap<>();
 
         // DEFAULT
-        addToMap(parameters, PaycargoConstants.KEY_REGISTER, PaycargoConstants.VALUE_REGISTER);
-        addToMap(parameters, PaycargoConstants.KEY_THIRD_PARTY_NAME, PaycargoConstants.VALUE_THIRD_PARTY_NAME);
-        addToMap(parameters, PaycargoConstants.KEY_EXTERNAL_ID, networkParticipant.getInttraCompanyId().toString());
+        parameters.put(PaycargoConstants.KEY_REGISTER, PaycargoConstants.VALUE_REGISTER);
+        parameters.put(PaycargoConstants.KEY_THIRD_PARTY_NAME, PaycargoConstants.VALUE_THIRD_PARTY_NAME);
+        parameters.put(PaycargoConstants.KEY_EXTERNAL_ID, networkParticipant.getInttraCompanyId().toString());
 
         Address npAddress = networkParticipant.getAddress().stream()
                 .filter(Objects::nonNull)
@@ -87,38 +103,35 @@ public class PaycargoPaymentProvider extends PaymentProvider {
 
         String name = !Strings.isNullOrEmpty(networkParticipant.getName()) ? networkParticipant.getName() :
                 String.format("%s %s", Strings.nullToEmpty(networkParticipant.getName1()), Strings.nullToEmpty(networkParticipant.getName2()));
-        addToMap(parameters, PaycargoConstants.KEY_NAME, name);
+        parameters.put(PaycargoConstants.KEY_NAME, name);
 
         String networkFunction = networkParticipant.getNetworkFunction().stream().map(nFunction -> nFunction.getFunctionCode().name())
-                .filter(Objects::nonNull).findFirst().orElse(null);
-        addToMap(parameters, PaycargoConstants.KEY_REGISTER_AS, networkFunction);
+                .filter(Objects::nonNull).findFirst().orElse("Shipper");
+        parameters.put(PaycargoConstants.KEY_REGISTER_AS, networkFunction);
 
 
         // Address
         if(npAddress != null) {
-            addToMap(parameters, PaycargoConstants.KEY_ADDRESS, npAddress.getStreet1());
-            addToMap(parameters, PaycargoConstants.KEY_CITY, npAddress.getCity());
-            addToMap(parameters, PaycargoConstants.KEY_ZIP, npAddress.getPostalCode());
+            parameters.put(PaycargoConstants.KEY_ADDRESS, npAddress.getStreet1());
+            parameters.put(PaycargoConstants.KEY_CITY, npAddress.getCity());
+            parameters.put(PaycargoConstants.KEY_ZIP, npAddress.getPostalCode());
 
-            Country country = null;
             if(!Strings.isNullOrEmpty(npAddress.getCountry())) {
-                country = geographyService.getCountry(Country.builder().standardName(npAddress.getCountry()).build());
+                Country country = geographyService.getCountry(Country.builder().standardName(npAddress.getCountry()).build());
+                if(country != null) {
+                    parameters.put(PaycargoConstants.KEY_COUNTRY, country.getISOAlpha2Code());
+                }
             }
 
-            if(country != null) {
-                addToMap(parameters, PaycargoConstants.KEY_COUNTRY, country.getISOAlpha2Code());
-            }
-
-            Subdivision subdivision = null;
             if(!Strings.isNullOrEmpty(npAddress.getSubdivision())) {
-                subdivision = geographyService.getSubdivision(Subdivision.builder().standardName(npAddress.getSubdivision()).build());
-            }
-
-            if(subdivision != null) {
-                addToMap(parameters, PaycargoConstants.KEY_STATE, subdivision.getISOAlpha2Code());
+                Subdivision subdivision = geographyService.getSubdivision(Subdivision.builder().standardName(npAddress.getSubdivision()).build());
+                if(subdivision != null) {
+                    parameters.put(PaycargoConstants.KEY_STATE, subdivision.getISOAlpha2Code());
+                }
             }
         }
-        return parameters;
+        return parameters.entrySet().stream().map(entry -> String.format("%s=%s", entry.getKey(), URLEncoder.encode(entry.getValue(), Charsets.UTF_8)))
+                .collect(Collectors.joining("&"));
     }
 
     private MultivaluedMap<String, Object> getUserSignupHeaders() {
