@@ -173,7 +173,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
                 // Get Subscriptions for Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
-                processOutbound(containerEvent, subscriptions, metaData, tokens, containerEventPending.toString());
+                processOutbound(containerEvent, subscriptions, metaData, tokens);
 
                 // remove pending transaction
                 containerEventPendingDao.delete(containerEventPending);
