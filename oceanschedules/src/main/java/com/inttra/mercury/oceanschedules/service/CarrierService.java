@@ -214,8 +214,8 @@ public class CarrierService {
         portPairDao.deletePortPair(id);
     }
 
-    public Optional<PortPair> updatePortPair(PortPair portPair, boolean supportedByCarrier, String id) {
-        portPair.setLastModifiedBy(id);
+    public Optional<PortPair> updatePortPair(PortPair portPair, boolean supportedByCarrier, String userId) {
+        portPair.setLastModifiedBy(userId);
         portPair.setSupportedByCarrier(supportedByCarrier);
         portPairDao.updatePortPair(portPair);
         return portPairDao.getCarrierPortPairById(portPair.getId());

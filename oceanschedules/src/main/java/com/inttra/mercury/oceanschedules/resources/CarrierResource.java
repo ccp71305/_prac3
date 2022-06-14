@@ -34,9 +34,7 @@ public class CarrierResource {
 
     public static final String NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID = "No Port pairs found for the given id";
     public static final String ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS = "Error occurred while updating the port pairs";
-    public static final String ERROR_OCCURRED_WHILE_DELETING_THE_PORT_PAIRS = "Error occurred while deleting the port pairs by its id";
     public static final String ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS = "Error occurred while creating the port pairs";
-    public static final String ERROR_OCCURRED_WHILE_FETCHING_THE_PORT_PAIRS = "Error occurred while fetching the port pairs";
 
     private final CarrierService carrierService;
 
@@ -65,21 +63,16 @@ public class CarrierResource {
                                        @QueryParam("loadPortUnCode") String loadPortUnCode,
                                        @QueryParam("destinationPortUnCode") String destinationPortUnCode,
                                        @QueryParam("supportedByCarrier") Boolean supportedByCarrier) {
-        try {
-            if (Strings.isNullOrEmpty(scac) && Strings.isNullOrEmpty(loadPortUnCode) && Strings.isNullOrEmpty(destinationPortUnCode)
+        if (Strings.isNullOrEmpty(scac) && Strings.isNullOrEmpty(loadPortUnCode) && Strings.isNullOrEmpty(destinationPortUnCode)
                 && (supportedByCarrier == null)) {
-                return carrierService.getAllCarrierPortPairs();
-            } else {
-                if (supportedByCarrier == null) {
-                    supportedByCarrier = true; // By default supportedByCarrier is true
-                }
-                PortPair portPair = PortPair.builder().scac(scac).loadPortUnCode(loadPortUnCode).destinationPortUnCode(destinationPortUnCode)
-                        .supportedByCarrier(supportedByCarrier).build();
-                return carrierService.getPortPairs(portPair);
+            return carrierService.getAllCarrierPortPairs();
+        } else {
+            if (supportedByCarrier == null) {
+                supportedByCarrier = true; // By default supportedByCarrier is true
             }
-        } catch (Exception e) {
-            log.error(ERROR_OCCURRED_WHILE_FETCHING_THE_PORT_PAIRS, e);
-            throw new WebApplicationException(ERROR_OCCURRED_WHILE_FETCHING_THE_PORT_PAIRS, Response.Status.INTERNAL_SERVER_ERROR);
+            PortPair portPair = PortPair.builder().scac(scac).loadPortUnCode(loadPortUnCode).destinationPortUnCode(destinationPortUnCode)
+                    .supportedByCarrier(supportedByCarrier).build();
+            return carrierService.getPortPairs(portPair);
         }
     }
 
@@ -107,17 +100,12 @@ public class CarrierResource {
     @Produces(MediaType.APPLICATION_JSON)
     public PortPair addPortPair(@Context SecurityContext securityContext,
                                           @NotNull PortPair portPair) {
-        try {
-            InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-            Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
-            if (portPairCreated.isPresent()) {
-                return portPairCreated.get();
-            } else {
-                throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.INTERNAL_SERVER_ERROR);
-            }
-        } catch (Exception e) {
-            log.error(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, e);
-            throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, e.getCause());
+        InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
+        Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
+        if (portPairCreated.isPresent()) {
+            return portPairCreated.get();
+        } else {
+            throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);
         }
     }
 
@@ -130,25 +118,17 @@ public class CarrierResource {
     public PortPair updatePortPair(@Context SecurityContext securityContext,
                                              @PathParam("id") Integer id,
                                              @PathParam("supportedByCarrier") boolean supportedByCarrier) {
-        try {
-            InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-            Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
-            if (portPair.isPresent()) {
-                Optional<PortPair> portPairUpdated = carrierService.updatePortPair(portPair.get(), supportedByCarrier, user.getId());
-                if (portPairUpdated.isPresent()) {
-                    return portPairUpdated.get();
-                } else {
-                    throw new WebApplicationException(ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS, Response.Status.INTERNAL_SERVER_ERROR);
-                }
+        InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
+        Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
+        if (portPair.isPresent()) {
+            Optional<PortPair> portPairUpdated = carrierService.updatePortPair(portPair.get(), supportedByCarrier, user.getId());
+            if (portPairUpdated.isPresent()) {
+                return portPairUpdated.get();
             } else {
-                throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
+                throw new WebApplicationException(ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);
             }
-        } catch (NotFoundException e) {
-            log.error(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
-            throw new WebApplicationException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID, Response.Status.BAD_REQUEST);
-        } catch (Exception e) {
-            log.error(ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS, e);
-            throw new WebApplicationException(ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS, e.getCause());
+        } else {
+            throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
         }
     }
 
@@ -158,20 +138,12 @@ public class CarrierResource {
     @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
     @Timed
     public Response deletePortPair(@PathParam("id") Integer id) {
-        try {
-            Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
-            if (portPair.isPresent()) {
-                carrierService.deletePortPair(id);
-                return Response.status(Response.Status.NO_CONTENT).build();
-            } else {
-                throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
-            }
-        } catch (NotFoundException e) {
-            log.error(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
-            throw new WebApplicationException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID, Response.Status.BAD_REQUEST);
-        } catch (Exception e) {
-            log.error(ERROR_OCCURRED_WHILE_DELETING_THE_PORT_PAIRS, e);
-            throw new WebApplicationException(ERROR_OCCURRED_WHILE_DELETING_THE_PORT_PAIRS, e.getCause());
+        Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
+        if (portPair.isPresent()) {
+            carrierService.deletePortPair(id);
+            return Response.status(Response.Status.NO_CONTENT).build();
+        } else {
+            throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
         }
     }
 }
