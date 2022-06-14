@@ -129,10 +129,10 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                     : "Did not resolve Container Event Id";
 
             // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
-            // If validation error, then don't copy to DLQ, delete SQS message
             // Any other error, then  copy to DLQ, delete SQS message
             if (e instanceof ProvisionedThroughputExceededException ) {
                 log.warn("{} - Provisioning error", ceId);
+                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
                 log.error("{} - Failed Matching Processor", ceId, e);
