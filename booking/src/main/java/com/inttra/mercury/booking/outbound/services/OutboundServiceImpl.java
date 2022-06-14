@@ -16,9 +16,19 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
-import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
@@ -63,8 +73,19 @@ import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.text.Normalizer;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.PriorityQueue;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
 import java.util.regex.Pattern;
@@ -632,7 +653,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private void supplementRequestedDate(Booking booking, Contract copyOfContract) {
-        if (copyOfContract instanceof  ConfirmPendingMessage) {
+        if (copyOfContract instanceof ConfirmPendingMessage) {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
             BookingDetail firstCustomerVersion = booking.getEarliestCustomerBookingDetail();
             if (null != firstCustomerVersion && null != firstCustomerVersion.getPayload()) {
