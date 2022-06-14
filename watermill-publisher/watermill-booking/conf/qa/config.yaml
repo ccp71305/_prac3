@@ -49,7 +49,7 @@ listenerThreads: 1
 watermillServiceConfig:
   userIdKey: /inttra2/qa/appianway/watermill-grpc/se/username
   passwordKey: /inttra2/qa/appianway/watermill-grpc/se/password
-  tenant: INTTRA
+  tenant: INTTRA_QA
   host: watermill.staging.e2open.com
   port: 443
 

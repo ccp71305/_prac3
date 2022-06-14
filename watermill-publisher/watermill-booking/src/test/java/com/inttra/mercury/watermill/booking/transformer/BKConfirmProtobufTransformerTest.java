@@ -5,6 +5,9 @@ import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
 import com.e2open.watermill.proto.logistics.BookingParties;
 import com.e2open.watermill.proto.logistics.BookingState;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.watermill.booking.model.BookingStateModel;
 import com.inttra.mercury.watermill.commons.support.Json;
 import org.junit.Assert;
 import org.junit.Before;
@@ -35,6 +38,22 @@ public class BKConfirmProtobufTransformerTest {
     public void shouldMatchBookingState() {
         BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm);
         Assert.assertEquals(BookingState.BOOKING_STATE_CONFIRM, transaction.getUpserts(0).getTransaction().getBookingState());
+    }
+
+    @Test
+    public void shouldMatchBookingStateConfirm() throws Exception {
+        BookingStateModel bookingStateModel = Json.fromJsonString(helper.getFileContents("confirm.json"), BookingStateModel.class);
+        Assert.assertEquals(true, bookingStateModel.getBookingStateValue().isCarrierStatus());
+    }
+
+    @Test
+    public void shouldMatchBookingStateRequest() throws Exception {
+        BookingRequestContract bookingRequestContract=null;
+        BookingStateModel bookingStateModel = Json.fromJsonString(helper.getFileContents("request.json"), BookingStateModel.class);
+        if(bookingStateModel.getBookingStateValue().equals(com.inttra.mercury.booking.model.BookingState.REQUEST)){
+             bookingRequestContract = Json.fromJsonString(helper.getFileContents("request.json"), BookingRequestContract.class);
+        }
+        Assert.assertEquals(false, bookingRequestContract.getBookingState().isCarrierStatus());
     }
 
     @Test

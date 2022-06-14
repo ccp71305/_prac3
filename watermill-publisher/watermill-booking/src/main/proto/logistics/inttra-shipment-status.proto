@@ -1,0 +1,271 @@
+syntax = "proto3";
+package watermill.logistics;
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_package = "com.e2open.watermill.proto.logistics";
+option java_multiple_files = true;
+
+import "audit.proto";
+import "logistics/inttra-common.proto";
+
+message ShipmentStatusChangeEvent {
+  string start_time = 1;
+  string end_time = 2;
+  int64 number_of_batches = 3;
+  int64 batch_sequence_id = 4;
+  repeated ShipmentStatus upserts = 5;
+  // repeated Deletes deletes = 6; // Left here to not-reuse Deletes idx 6
+  string message_id = 100;
+  repeated string reference_message_id = 101;
+  watermill.AuditDetails audit_details = 200;
+
+  bool DisableMicroBatching = 10;
+}
+
+message ShipmentStatus {
+  // TODO If the status is immutable then this version is always a constant
+  string version = 2;
+  // Payload Time Stamp - GMT
+  // /ns2:ExportSEPartInt/Header/DateTimeStamp
+  string created_date = 3;
+  // Unique Response payload ID
+  //TODO should this be ns2:ExportSEPartInt/Header/PayloadId OR /ExportSEPartInt/Transactions/Transaction/Content/Properties/MatchedCoreTransactions/Transaction[Type='Booking']/Identifiers
+  string primary_key = 100000;
+
+  ShipmentStatusTransaction transaction = 4;
+  // list of toDUNS (00130000006j636-TDH for ITV as an example)
+  repeated string tenants = 10;
+  bytes transaction_as_xml = 11;
+}
+
+message ShipmentStatusTransaction {
+
+  Properties properties = 1;
+  TransactionDetails details = 2;
+
+  message Properties {
+    string booking_id = 1;
+    string shipping_instruction_id = 2;
+    BookingParties bk_parties_with_access = 3; // Properties/PartiesWithAccess/PartyIdentifier <@Role/Value> for Booking
+    repeated string non_bk_parties_with_access = 4;
+
+    Transport transport = 5;
+
+    message BookingParties {
+      string booker = 1;
+      string carrier = 2;
+      string shipper = 3;
+      string consignee = 4;
+      string message_recipient = 5;
+      string main_notify_party = 6;
+      string freight_payer = 7;
+      string booking_office = 8;
+      string contract_party = 9;
+      string first_additional_notify_party = 10;
+      string forwarder = 11;
+      string second_additional_notify_party = 12;
+    }
+  }
+
+  message TransactionDetails {
+    EventDetails event_details = 1;
+    EquipmentDetails equipment_details = 2;
+    IndicatorType full_indicator = 3;
+  }
+}
+
+message Transport {
+  TransportCarriage carriage = 1;
+  // key: TransactionLocationType
+  map<int32, LocationDetails> locations = 2;
+
+  message LocationDetails {
+    TransactionLocationType location_type = 1;
+    bool final_destination = 2;
+    ShortLocation location = 3;
+    // key: TransactionLocationDateType
+    map<int32, LocationDate> location_dates = 4;
+
+    message LocationDate {
+      TransactionLocationDateType type = 1 ;
+      DateFormat format = 2;
+      string value = 3;
+    }
+  }
+
+}
+
+message TransportCarriage {
+  TransportStage transport_stage = 1;
+  string carrier_SCAC = 2;
+  TransportMode mode = 3;
+  Vessel vessel = 4;
+  string conveyance_number = 5;
+
+  message Vessel {
+    string name = 1;
+    string lloyds_code = 2;
+    CountryCodeType country_code_type = 3;
+    string country_code = 4;
+  }
+}
+
+enum TransportStage {
+  // Default
+  TRANS_LOC_STAGE_UNSPECIFIED = 0;
+  TRANS_LOC_STAGE_MAIN_CARRIAGE = 1;
+}
+
+// Core Transaction Country Code Types
+enum CountryCodeType {
+  // Default
+  COUNTRY_CODE_TYPE_UNSPECIFIED = 0;
+  // ISO Country Codes
+  COUNTRY_CODE_TYPE_ISO = 1;
+}
+
+message ShortLocation {
+  LocationIdType id_type = 1;
+  string id = 2;
+  string city = 3;
+  string country = 4;
+  string location_system_literal = 5;
+}
+
+enum TransactionLocationDateType {
+  // Default
+  TRANSACTION_LOCATION_DATE_TYPE_UNSPECIFIED = 0;
+  TRANSACTION_LOCATION_DATE_TYPE_ESTIMATED_ARRIVAL_DATE = 1;
+  TRANSACTION_LOCATION_DATE_TYPE_ACTUAL_ARRIVAL_DATE = 2;
+  TRANSACTION_LOCATION_DATE_TYPE_ESTIMATED_DEPARTUREL_DATE = 3;
+  TRANSACTION_LOCATION_DATE_TYPE_ACTUAL_DEPARTURE_DATE = 4;
+}
+
+enum DateFormat {
+  // Default
+  DATE_FORMAT_UNSPECIFIED = 0;
+  DATE_FORMAT_CCYYMMDDHHMMSS = 1;
+  DATE_FORMAT_CCYYMMDDHHMM = 2;
+  DATE_FORMAT_CCYYMMDD = 3;
+}
+
+message EventDetails {
+  string event_code = 1; // Content/Details/EventDetails/EventType/EventCode
+  string event_code_type = 2; // Content/Details/EventDetails/EventType/EventCode/@Type
+  string description = 3; // Content/Details/EventDetails/EventType/Description
+  EventCategory event_category = 4;
+  EventSource event_source = 5;
+  ReportingEntity reporting_entity = 6;
+  EventLocation event_location = 7;
+  // Key: EventDateType
+  map<int32, EventDate> event_dates = 8;
+  // Key: EventReferenceType
+  map<int32, EventReference> event_references = 9;
+}
+
+// Status Event Category Values
+enum EventCategory {
+  // Default
+  EVENT_CATEGORY_UNSPECIFIED = 0;
+  // Event pertains to Container Movement
+  EVENT_CATEGORY_CONTAINER_STATUS_EVENT = 1;
+  // Event pertains to activity in the Shipment / Transaction Life Cycle
+  EVENT_CATEGORY_TRANSACTION_LIFE_CYCLE_EVENT = 2;
+  // Event reflects an Alert
+  EVENT_CATEGORY_ALERT = 3;
+}
+
+// Status Event Source Values
+enum EventSource {
+  // Default
+  EVENT_SOURCE_UNSPECIFIED = 0;
+  // Event pertains to Container Movement
+  EVENT_SOURCE_PROVIDED_BY_CARRIER = 1;
+  // Event pertains to activity in the Shipment / Transaction Life Cycle
+  EVENT_SOURCE_DERIVED_BY_INTTRA = 2;
+}
+
+message ReportingEntity {
+  string id = 1; // Content/Details/EventDetails/ReportingEntityIdentifier
+  // SimpleContent value of element
+  string id_type = 2;
+  string name = 3; // Content/Details/EventDetails/ReportingEntity
+}
+
+message EventLocation {
+  EventLocationType location_type = 1; // Content/Details/EventDetails/EventLocation/LocationType
+  string location_id = 2; // Content/Details/EventDetails/EventLocation/LocationIdentifier
+  LocationIdType location_id_type = 3;
+  string location_name = 4;
+  string location_system_literal = 5;
+}
+
+// Locations Supported with the Status Event Transport Plan.
+enum EventLocationType {
+  // Default
+  EVENT_LOCATION_TYPE_UNSPECIFIED = 0;
+  EVENT_LOCATION_TYPE_CONTAINER_EVENT_LOCATION = 1;
+}
+
+// Core Transaction Country Code Types
+enum LocationIdType {
+  // Default
+  LOCATION_ID_TYPE_UNSPECIFIED = 0;
+  // ISO Country Codes
+  LOCATION_ID_TYPE_UNLOC = 1;
+}
+
+message EventDate {
+  EventDateType type = 1;
+  DateFormat format = 2;
+  // SimpleContent value of element
+  string value = 3;
+}
+
+// Locations Supported with the Status Event Transport Plan.
+enum EventDateType {
+  // Default
+  EVENT_DATE_TYPE_UNSPECIFIED = 0;
+  EVENT_DATE_TYPE_EVENT_DATE = 1;
+  EVENT_DATE_TYPE_MESSAGE_DATE = 2;
+}
+
+message EventReference {
+  EventReferenceType type = 1;
+  // SimpleContent value of element
+  string value = 2;
+}
+
+enum EventReferenceType {
+  // Default
+  EVENT_REFERENCE_TYPE_UNSPECIFIED = 0;
+  EVENT_REFERENCE_TYPE_BOOKING_NUMBER = 1;
+  EVENT_REFERENCE_TYPE_BILL_OF_LADING_NUMBER = 2;
+  EVENT_REFERENCE_TYPE_FREIGHT_FORWARDER_REF_NUMBER = 3;
+  EVENT_REFERENCE_TYPE_SHIPMENT_ID = 4;
+}
+
+message EquipmentDetails {
+  string id = 1; // Content/Details/EquipmentIdentifier
+  EquipmentSizeCodeType size_code_type = 2; // Content/Details/EquipmentSizeType/Code/@Type
+  string size_code = 3; // Content/Details/EquipmentSizeType/Code
+  string size_description = 4;
+}
+
+// Container Type Code Type
+enum EquipmentSizeCodeType {
+  // Default
+  EQUIPMENT_TYPE_UNSPECIFIED = 0;
+  // ISO Container Type Codes
+  EQUIPMENT_TYPE_ISO = 1;
+}
+
+// Core Transaction Indicator Type Values
+enum IndicatorType {
+  // Default
+  INDICATOR_TYPE_UNSPECIFIED = 0;
+  // Indicator Is Active (Checked or True)
+  INDICATOR_TYPE_TRUE = 1;
+  // Indicator Is Inactive (Not Checked or False)
+  INDICATOR_TYPE_FALSE = 2;
+}

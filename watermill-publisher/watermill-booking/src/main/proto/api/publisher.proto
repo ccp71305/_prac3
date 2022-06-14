@@ -6,6 +6,8 @@ option java_package = "com.e2open.watermill.proto.api";
 option java_multiple_files = true;
 
 import "logistics/inttra-booking-confirmation.proto";
+import "logistics/inttra-booking.proto";
+
 
 message PublisherAck {
   string correlation_id = 1;
@@ -40,5 +42,10 @@ service Publisher {
   // inttra
   rpc PublishBookingConfirmation(stream watermill.logistics.BookingConfirmationChangeEvent) returns (stream PublisherAck);
   rpc PublishBookingConfirmationMicroBatch(stream watermill.logistics.BookingConfirmationChangeEvent) returns (stream PublisherAck);
+
+  // Added for Generic BK publish
+  rpc PublishBooking(stream watermill.logistics.BookingChangeEvent) returns (stream PublisherAck);
+  rpc PublishBookingMicroBatch(stream watermill.logistics.BookingChangeEvent) returns (stream PublisherAck);
+
 
 }
