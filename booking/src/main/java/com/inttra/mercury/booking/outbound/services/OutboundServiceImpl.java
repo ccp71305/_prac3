@@ -635,7 +635,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (copyOfContract instanceof  ConfirmPendingMessage) {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
             BookingDetail firstCustomerVersion = booking.getEarliestCustomerBookingDetail();
-            if (null != firstCustomerVersion && null != firstCustomerVersion.getPayload() && BookingState.REQUEST == firstCustomerVersion.getState()) {
+            if (null != firstCustomerVersion && null != firstCustomerVersion.getPayload()) {
                 BookingRequestContract requestContract = (BookingRequestContract) firstCustomerVersion.getPayload();
                 if (null != requestContract) {
                     confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
