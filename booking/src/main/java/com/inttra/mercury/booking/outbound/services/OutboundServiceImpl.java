@@ -248,6 +248,8 @@ public class OutboundServiceImpl implements OutboundService {
                 .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
                 .distinct().collect(Collectors.toList());
 
+        addMessageRecipientPushNotificationsEmails(booking, pushNotificationEmailAddresses);
+
         // filter blacklisted email
         pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
 
@@ -333,6 +335,30 @@ public class OutboundServiceImpl implements OutboundService {
             log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
         }
         eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
+    }
+
+    private List<String> addMessageRecipientPushNotificationsEmails(Booking booking,
+                                                                    final List<String> pushNotificationEmailAddresses) {
+        BookingDetail earliestCustomerBookingDetail = booking.getEarliestCustomerBookingDetail();
+        if (null != earliestCustomerBookingDetail) {
+            Contract contract= earliestCustomerBookingDetail.getPayload();
+            if (null != contract) {
+                BookingRequestContract  requestContract = (BookingRequestContract) contract;
+                Optional<TransactionParty> messageRecipient = requestContract.getSinglePartyOfType(PartyRole.MessageRecipient);
+                if ( messageRecipient.isPresent()) {
+                    messageRecipient.get().getNotificationContacts().forEach(contact -> {
+                        if (null != contact.getEmails() && !contact.getEmails().isEmpty()){
+                            contact.getEmails().forEach(email -> {
+                                if (null!=email && email.trim().length() > 0) {
+                                    pushNotificationEmailAddresses.add(email);
+                                }
+                            });
+                        }
+                    });
+                }
+            }
+        }
+        return pushNotificationEmailAddresses;
     }
 
     /*

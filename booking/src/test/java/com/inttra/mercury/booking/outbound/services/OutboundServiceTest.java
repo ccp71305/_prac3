@@ -476,6 +476,90 @@ public class OutboundServiceTest {
     }
 
     @Test
+    public void testProcessBookingOutboundEmails() {
+        bookingRequestContract
+                .getTransactionParties()
+                .add(OutboundSupport.getTransactionPartyWithContact(bookerID, PartyRole.MessageRecipient));
+        List<String> subErrorEmailList = carrierSubscriptionList.stream().map(Subscription::getEmailActions)
+                .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
+        List<String> emailList = subErrorEmailList;
+        bookingRequestContract.getParty(PartyRole.MessageRecipient).getContacts().forEach(contact -> emailList.addAll(contact.getEmails()));
+        when(blacklistEmailService.validate(Mockito.anyCollection())).thenReturn(emailList);
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter);
+        Booking newBooking = new Booking(bookingDetail);
+        MetaData metaData = mock(MetaData.class);
+
+        MessageSupport messages = new MessageSupport("MessageSupportTest");
+        messages.newELContext("input", newBooking.getLatestCustomerContract());
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+        ValidationContext validationContext = new ValidationContext(actor, null, null, null, Channel.WEB, null, null, null, bookingDetail.getState());
+        List<ValidationError> errors = new ArrayList<>();
+        ValidationError error = ValidationError.builder(messages, "testResolveMessage").validationType(ValidationType.WARNING.getValidationType()).build();
+        ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").validationType(ValidationType.WARNING.getValidationType()).build();
+        error.calcMessage(newBooking.getLatestCustomerContract(), validationContext);
+        error1.calcMessage(newBooking.getLatestCustomerContract(), validationContext);
+        errors.add(error);
+        errors.add(error1);
+        validationContext.addAllValidationError(errors);
+
+        when(customizationHandler.applyCompanySpecificEDICustomizations(any(),any(),any(), any())).thenReturn(true);
+        outboundService.process(newBooking, metaData, validationContext.getValidationErrors());
+
+        int numberOfRuns = 2 + carrierSubscriptionList.size();
+
+        ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
+
+        verify(eventLogger, times(4)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(4)).logCloseRunEvent(any(), any(), anyBoolean(), tokens.capture());
+
+        List<Map<String, String>> tokensList = tokens.getAllValues();
+
+        assertNotNull(tokensList);
+        assertEquals(tokensList.size(), 4);
+
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER), bookingDetail.getInttraReferenceNumber());
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKING_ID), bookingDetail.getBookingId());
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
+        assertEquals(tokensList.get(2).get(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS),
+                StringUtils.join(emailList.stream().collect(Collectors.toList()), ","));
+        assertEquals(tokensList.get(3).get(EventGenerator.TOKEN_NOTIFYME_EMAILS),
+                StringUtils.join(emailList.stream().collect(Collectors.toList()), ","));
+        tokensList.get(0).get(EventGenerator.TOKEN_WARNINGS).
+                equalsIgnoreCase("{\"testQuotedCharacter\":[\"The input with carrierId 888999 has a 'obscure' validation failure!\"],\"testResolveMessage\":[\"The input with carrierId 888999, inttraReference  and state REQUEST is being tested\"]}");
+        carrierSubscriptionList.forEach(
+                s -> {
+                    ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
+
+                    List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
+                    verify(transformerService).sendToTransformer(contractArgumentCaptor.capture(),
+                            any(), any(), any(), any(),  any(), anyBoolean(), any());
+
+                    Contract contract = contractArgumentCaptor.getValue();
+
+                    Assert.assertNotNull(contract);
+                    Assert.assertNotNull(contract.getTransactionParties());
+                    Assert.assertEquals(3, contract.getTransactionParties().size());
+                    Assert.assertNotNull(
+                            contract.getTransactionParties().get(0).getPartyResolvedAlias());
+                    Assert.assertNotNull(
+                            contract.getTransactionParties().get(1).getPartyResolvedAlias());
+
+                    Assert.assertNotNull(contract.getTransactionLocations());
+                    Assert.assertEquals(1, contract.getTransactionLocations().size());
+                    Assert.assertNotNull(
+                            contract.getTransactionLocations().get(0).getLocationResolvedAlias());
+                }
+        );
+    }
+
+    @Test
     public void testEmailSubscriptionForGroupingAndPriority() {
 
         Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
