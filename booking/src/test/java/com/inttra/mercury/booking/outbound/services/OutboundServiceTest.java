@@ -479,11 +479,16 @@ public class OutboundServiceTest {
     public void testProcessBookingOutboundEmails() {
         bookingRequestContract
                 .getTransactionParties()
-                .add(OutboundSupport.getTransactionPartyWithContact(bookerID, PartyRole.MessageRecipient));
+                .add(OutboundSupport.getUnCodedTransactionPartyWithContact(PartyRole.MessageRecipient));
+        bookingRequestContract
+                .getTransactionParties()
+                .add(OutboundSupport.getUnCodedTransactionPartyWithContact(PartyRole.MainNotifyParty));
         List<String> subErrorEmailList = carrierSubscriptionList.stream().map(Subscription::getEmailActions)
                 .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
         List<String> emailList = subErrorEmailList;
-        bookingRequestContract.getParty(PartyRole.MessageRecipient).getContacts().forEach(contact -> emailList.addAll(contact.getEmails()));
+        bookingRequestContract.getParties().stream().forEach(party -> {
+            party.getContacts().forEach(contact -> emailList.addAll(contact.getEmails()));
+        });
         when(blacklistEmailService.validate(Mockito.anyCollection())).thenReturn(emailList);
 
         EventLogger eventLogger = mock(EventLogger.class);

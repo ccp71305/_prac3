@@ -32,10 +32,9 @@ public class OutboundSupport {
         return party;
     }
 
-    public static TransactionParty getTransactionPartyWithContact(String partyID, PartyRole role) {
+    public static TransactionParty getUnCodedTransactionPartyWithContact(PartyRole role) {
         TransactionParty party = new TransactionParty();
         party.setPartyRole(role.toString());
-        party.setPartyINTTRACompanyId(partyID);
         party.setPartyName1(TestSupport.genRandomString("PARTY_NAME_"));
         party.setContacts(Arrays.asList(Contact.builder().contactType(ContactType.NotificationContact).emails(Arrays.asList(role +
                 "_email@e2open" +

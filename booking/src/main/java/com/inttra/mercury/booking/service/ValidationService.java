@@ -168,6 +168,7 @@ public class ValidationService {
 
         resolvedParties.addAll(this.collectParties(contract, ownerResolvedParty, booking));
 
+
         if(Strings.isNullOrEmpty(bookerPartyId)) {
             bookerPartyId = resolvedParties.stream()
                     .filter(p -> p.calcPartyRole() == Booker)
