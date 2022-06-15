@@ -78,6 +78,10 @@ public class ConfirmPendingMessage implements Contract {
     private Date vgmDueDate;
 
     @JsonProperty
+    @Valid
+    private Date requestedDate;
+
+    @JsonProperty
     private String inttraReference;
     
     @JsonProperty
