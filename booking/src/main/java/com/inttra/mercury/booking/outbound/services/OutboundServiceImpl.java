@@ -616,6 +616,8 @@ public class OutboundServiceImpl implements OutboundService {
                         List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
                         if (!detail.isNonInttraBooking()) {
                             customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
+                            // Added for support of Requested date in confirm messages to PI, this field is mapped
+                            // only in the PI BC maps, https://jira.dev.e2open.com/jira/browse/ION-37
                             supplementRequestedDate(booking, copyOfContract);
                         }
                         if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
