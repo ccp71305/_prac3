@@ -138,8 +138,8 @@ public class CarrierResource {
     @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
     @Timed
     public Response deletePortPair(@PathParam("id") Integer id) {
-        Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
-        if (portPair.isPresent()) {
+        PortPair portPair = getCarrierPortPairById(id);
+        if (portPair != null) {
             carrierService.deletePortPair(id);
             return Response.status(Response.Status.NO_CONTENT).build();
         } else {
