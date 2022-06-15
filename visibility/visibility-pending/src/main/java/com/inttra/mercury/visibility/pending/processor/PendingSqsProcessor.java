@@ -127,6 +127,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                     containerEventPendingDao.getPendingTransactionsByDate(pendingFilter.getProcessDate(),
                             pendingFilter.getPrefix());
             LocalDateTime endQuery = LocalDateTime.now();
+            log.info("{} records found for pending filter : {}", pendingContainerEventList.size(), pendingFilter);
 
             Collection<Map<ContainerEventPending, ContainerEvent>> pendingListOfMap = collectAndGroup(pendingContainerEventList);
             pendingListOfMap.parallelStream().forEach(pendingMap -> {
