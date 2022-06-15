@@ -1,8 +1,8 @@
 package com.inttra.mercury.visibility.pending.processor;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
@@ -22,6 +22,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDa
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.model.PendingFilter;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.processor.IntegrationSubscriptionService;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
@@ -107,12 +108,12 @@ public class PendingSqsProcessorTest {
                 eventLogHandler,
                 containerEventPendingDao);
 
-        sqsMessage = createMessage("2021-01-01");
+        sqsMessage = createMessage(LocalDate.of(2021, 1, 1), "aa");
     }
 
     @Test(expected = ProcessingException.class)
     public void invalidMessage(@Capturing Logger logger) {
-        Message message = createMessage("[]");
+        Message message = createMessage(null, null);
         pendingSqsProcessor.process(message);
     }
 
@@ -124,7 +125,7 @@ public class PendingSqsProcessorTest {
         }};
         pendingSqsProcessor.process(sqsMessage);
         new Verifications() {{
-            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString); times = 256;
+            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString); times = 1;
             logger.info("Find matches for {}-{} - {}", any, anyString, anyInt); times = 0;
         }};
     }
@@ -136,7 +137,7 @@ public class PendingSqsProcessorTest {
 
         new Expectations() {{
             containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
-            returns(pendingList, Collections.emptyList());
+            result = pendingList;
             containerEventDao.getSingleById(anyString);
             result = containerEvent;
             transactionSearchService.bulkMatchTransactions((List<ContainerEvent>)any);
@@ -184,11 +185,9 @@ public class PendingSqsProcessorTest {
                 .build();
         new Expectations() {{
             containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
-            returns(pendingList, Collections.emptyList());
+            result = pendingList;
             containerEventDao.getSingleById(anyString);
             result = containerEvent;
-            transactionSearchService.bulkMatchTransactions((List<ContainerEvent>)any);
-            result = null;
             containerEventDao.save((ContainerEvent)any);
             result = containerEvent;
             integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
@@ -199,8 +198,6 @@ public class PendingSqsProcessorTest {
             result = containerEventOutbound;
             sqsClient.sendMessage(anyString, anyString);
             result = null;
-            eventLogHandler.logEvent((MetaData)any, anyString, anyString, true, (Map<String,String>)any, null);
-            result = null;
         }};
         pendingSqsProcessor.process(sqsMessage);
         new Verifications() {{
@@ -209,9 +206,10 @@ public class PendingSqsProcessorTest {
 
     }
 
-    private Message createMessage(String body) {
+    private Message createMessage(LocalDate date, String prefix) {
+        PendingFilter pendingFilter = new PendingFilter(date, prefix);
         Message message = new Message();
-        message.setBody(body);
+        message.setBody(Json.toJsonString(pendingFilter));
         message.setReceiptHandle("handle");
         message.setMessageId("sqsMsgId");
         return message;

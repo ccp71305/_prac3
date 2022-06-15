@@ -34,7 +34,7 @@ public class VisibilityPendingStartTest {
         }};
         visibilityPendingStart.handleRequest(new ScheduledEvent());
         new Verifications() {{
-            sqsClient.sendMessage(anyString, anyString); times = 10;
+            sqsClient.sendMessage(anyString, anyString); times = 2560;
         }};
 
     }

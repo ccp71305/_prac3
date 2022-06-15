@@ -140,10 +140,10 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
                     : "Could not resolve Container Outbound Event Id from SQS Body: " + sqsMessage.getBody();
 
             // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
-            // If validation error, then don't copy to DLQ, delete SQS message
             // Any other error, then  copy to DLQ, delete SQS message
             if (e instanceof ProvisionedThroughputExceededException) {
                 log.warn("{} - Provisioning error", ceId);
+                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
                 log.error("{} - Failed Outbound Processor", ceId, e);
