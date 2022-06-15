@@ -550,7 +550,7 @@ public class OutboundServiceTest {
 
                     Assert.assertNotNull(contract);
                     Assert.assertNotNull(contract.getTransactionParties());
-                    Assert.assertEquals(3, contract.getTransactionParties().size());
+                    Assert.assertEquals(4, contract.getTransactionParties().size());
                     Assert.assertNotNull(
                             contract.getTransactionParties().get(0).getPartyResolvedAlias());
                     Assert.assertNotNull(
