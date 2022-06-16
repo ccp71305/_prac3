@@ -20,6 +20,7 @@ import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -170,6 +171,7 @@ public class ConnectionsResource {
                     .build());
         }
         catch (DuplicateRequestException dupEx) {
+            log.error(String.format("Error during bulk Approval -  Request %s ", JsonSupport.toJson(bulkConnectionRequest)), dupEx);
             CarrierSettingsResponse response = CarrierSettingsResponse.builder()
                     .duplicateAliases(connectionService.getDuplicateConnectionsFromRequest(bulkConnectionRequest).stream()
                             .map(conn -> PTUIConnection.builder()
@@ -183,6 +185,7 @@ public class ConnectionsResource {
             return getServiceResponse(response);
         }
         catch (Exception ex) {
+            log.error(String.format("Error during bulk Approval -  Request %s ", JsonSupport.toJson(bulkConnectionRequest)), ex);
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(FAILED_RESPONSE_MESSAGE)
                     .errorList(Arrays.asList(ex.getMessage()))
@@ -206,6 +209,7 @@ public class ConnectionsResource {
                     .build());
         }
         catch (Exception ex) {
+            log.error(String.format("Error during bulk decline -  Request %s ", JsonSupport.toJson(bulkConnectionRequest)), ex);
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(FAILED_RESPONSE_MESSAGE)
                     .errorList(Arrays.asList(ex.getMessage()))
@@ -229,6 +233,7 @@ public class ConnectionsResource {
                     .build());
         }
         catch (Exception ex) {
+            log.error(String.format("Error during manage connection -  Request %s ", JsonSupport.toJson(connectionRequest)), ex);
             return getServiceResponse(CustomerConnectionManageResponse.builder()
                     .errorMessage(ex.getMessage())
                     .operationStatus(FAILED_RESPONSE_MESSAGE)
