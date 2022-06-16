@@ -26,21 +26,23 @@ public interface ConnectionsMapper {
                                    @Param("namePattern") final String namePattern,
                                    final boolean onlyGlobalCustomers);
 
-    @Insert({"INSERT INTO Connections",
+    @Insert({"INSERT INTO Network.Connections",
             "(sourceNetworkParticipantId, targetNetworkParticipantId, globalNetworkParticipantId, module,",
                 "type, active, lastModifiedDate, lastModifiedBy)",
-            "VALUES (#{sourceNetworkParticipantId}, #{targetNetworkParticipantId}, #{globalNetworkParticipantId}, #{module},",
-                "#{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{active}, NOW(), #{lastModifiedBy})"})
-    void insert(ConnectionDetails connectionDetails);
+            "VALUES ( #{con.sourceNetworkParticipantId, jdbcType=NUMERIC}, #{con.targetNetworkParticipantId, jdbcType=NUMERIC}, " +
+                    " #{con.globalNetworkParticipantId, jdbcType=NUMERIC}, #{con.module, jdbcType=VARCHAR},",
+                    " #{con.type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{con.active, jdbcType=NUMERIC}, " +
+                    " CURRENT_TIMESTAMP, #{con.lastModifiedBy, jdbcType=VARCHAR})"})
+    void insert(@Param("con") ConnectionDetails connectionDetails);
 
 
-    @Delete({"DELETE from Connections where sourceNetworkParticipantId = #{sourceNetworkParticipantId} and targetNetworkParticipantId = #{targetNetworkParticipantId} " +
+    @Delete({"DELETE from Network.Connections where sourceNetworkParticipantId = #{sourceNetworkParticipantId} and targetNetworkParticipantId = #{targetNetworkParticipantId} " +
             "and module = #{module} and type = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}"})
     void delete(ConnectionDetails connectionDetails);
 
     @Select("SELECT COUNT(1) FROM Network.Connections WHERE module = #{module} and type = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}" +
-            " and sourceNetworkParticipantId = (Select id from Network.NetworkParticipant where inttraCompanyId = #{sourceInttraCompanyId})" +
-            " and targetNetworkParticipantId = (Select id from Network.NetworkParticipant where inttraCompanyId = #{targetInttraCompanyId})")
+            " and sourceNetworkParticipantId = #{sourceNetworkParticipantId}" +
+            " and targetNetworkParticipantId = #{targetNetworkParticipantId}")
     int getConnectionsCount(@Param("module") String module, @Param("type") ConnectionType connectionType,
-                            @Param("sourceInttraCompanyId") String sourceInttraCompanyId, @Param("targetInttraCompanyId") String targetInttraCompanyId);
+                            @Param("sourceNetworkParticipantId") int sourceNetworkParticipantId, @Param("targetNetworkParticipantId") int targetNetworkParticipantId);
 }

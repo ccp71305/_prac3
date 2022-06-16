@@ -15,6 +15,7 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -55,6 +56,7 @@ public class ConnectionInttraService {
     }
 
 
+    @Transactional
     public void bulkApproveConnections(BulkConnectionRequest bulkConnectionRequest) {
         Boolean isDefaultSharedAlias = !Strings.isNullOrEmpty(bulkConnectionRequest.getNewAlias());
         String sharedAlias = isDefaultSharedAlias ? bulkConnectionRequest.getNewAlias(): bulkConnectionRequest.getExistingAlias();
@@ -95,12 +97,14 @@ public class ConnectionInttraService {
         }
     }
 
+    @Transactional
     public void bulkDeclineConnections(BulkConnectionRequest bulkConnectionRequest) {
         if(bulkConnectionRequest.getConnections() != null && !bulkConnectionRequest.getConnections().isEmpty()) {
             declinedPartnerMapping(bulkConnectionRequest);
         }
     }
 
+    @Transactional
     public void manageCustomerConnectionRequest(ConnectionRequest connectionRequest) {
 
         prepConnectionRequest(connectionRequest);

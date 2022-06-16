@@ -44,8 +44,8 @@ public class ConnectionsDao {
         connectionsMapper.delete(connectionDetails);
     }
 
-    public boolean foundConnectionInDB(String module, ConnectionType connectionType, String sourceInttraCompanyId, String targetInttraCompanyId) {
-        return connectionsMapper.getConnectionsCount(module, connectionType, sourceInttraCompanyId, targetInttraCompanyId) > 0;
+    public boolean foundConnectionInDB(String module, ConnectionType connectionType, int sourceNetworkParticipantId, int targetNetworkParticipantId) {
+        return connectionsMapper.getConnectionsCount(module, connectionType, sourceNetworkParticipantId, targetNetworkParticipantId) > 0;
     }
 }
 

@@ -45,6 +45,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
+
 @Singleton
 @Path("/connections")
 @Produces(MediaType.APPLICATION_JSON)
@@ -126,9 +132,10 @@ public class ConnectionsResource {
     @Timed
     @Path("/link")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Optional<Connection> connect(@NotNull @Valid ParticipantConnection participantConnection) {
+    public Optional<Connection> connect(@Context SecurityContext securityContext, @NotNull @Valid ParticipantConnection participantConnection) {
+        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
-            return connectionInvitationService.connect(participantConnection);
+            return connectionInvitationService.connect(principal, participantConnection);
         } catch (ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -149,7 +156,11 @@ public class ConnectionsResource {
 
     @POST
     @Path("/bulkapprove")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public ServiceResponse bulkApproveConnections(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
@@ -181,7 +192,11 @@ public class ConnectionsResource {
 
     @POST
     @Path("/bulkdecline")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public ServiceResponse bulkDeclineConnections(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
@@ -200,8 +215,12 @@ public class ConnectionsResource {
 
     @POST
     @Path("/manage")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public ServiceResponse manageConnetion(@Context SecurityContext context, @NotNull @Valid ConnectionRequest connectionRequest) {
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    public ServiceResponse manageConnection(@Context SecurityContext context, @NotNull @Valid ConnectionRequest connectionRequest) {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
             connectionService.manageCustomerConnection(principal, connectionRequest);

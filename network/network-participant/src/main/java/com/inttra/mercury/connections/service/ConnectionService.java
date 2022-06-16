@@ -16,12 +16,16 @@ import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.util.CollectionSupport;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -34,14 +38,14 @@ import static com.inttra.mercury.connections.service.ConnectionInttraService.DEF
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_APPROVED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_DECLINED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_PENDING_ADD_INFO;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID;
+import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
 public class ConnectionService {
-
-    public static final Integer INTTRA_COMPANY_ID = 1000;
-    public static final String NETWORK_ADMIN = "NETWORK_ADMIN";
-    public static final String COMPANY_USER_ADMIN = "COMPANY_USER_ADMIN";
-    public static final String CARRIER_VO_FUNCTION = "Carrier_VO";
-    public static final String CARRIER_NVO_FUNCTION = "Carrier_NVO";
 
     private final ConnectionMercuryService connectionMercuryService;
     private final ConnectionInttraService connectionInttraService;
@@ -66,7 +70,7 @@ public class ConnectionService {
         if(!getDuplicateConnectionsFromRequest(bulkConnectionRequest).isEmpty()) {
             throw new DuplicateRequestException("Duplicate Requests Or Already existing request found.");
         }
-        connectionMercuryService.approveCustomerConnection(participantConnections);
+        connectionMercuryService.approveCustomerConnection(loggedInUser, participantConnections);
         connectionInttraService.bulkApproveConnections(bulkConnectionRequest);
     }
 
@@ -84,7 +88,7 @@ public class ConnectionService {
         List<ParticipantConnection> participantConnections = getParticipantConnections(connectionRequest);
         validateUserForConnectionRequest(loggedInUser, participantConnections);
         validateConnectionRequest(connectionRequest);
-        manageMercuryConnections(connectionRequest, participantConnections);
+        manageMercuryConnections(loggedInUser, connectionRequest, participantConnections);
         connectionInttraService.manageCustomerConnectionRequest(connectionRequest);
 
     }
@@ -108,7 +112,7 @@ public class ConnectionService {
                 .build();
     }
 
-    private void manageMercuryConnections(ConnectionRequest connectionRequest, List<ParticipantConnection> participantConnections) {
+    private void manageMercuryConnections(InttraPrincipal loggedInUser, ConnectionRequest connectionRequest, List<ParticipantConnection> participantConnections) {
         if(!USER_ACTION_APPROVED.equalsIgnoreCase(connectionRequest.getCurrentMappingStatus())) {
             switch (connectionRequest.getApprovalAction()) {
                 case USER_ACTION_DECLINED:
@@ -116,7 +120,7 @@ public class ConnectionService {
                     break;
 
                 case USER_ACTION_APPROVED:
-                    connectionMercuryService.approveCustomerConnection(participantConnections);
+                    connectionMercuryService.approveCustomerConnection(loggedInUser, participantConnections);
                     break;
 
                 case USER_ACTION_PENDING_ADD_INFO:
@@ -163,25 +167,53 @@ public class ConnectionService {
     }
 
 
-
+    /**
+     * Validate if logged-in user is authorized to perform action on mapping
+     * 1. User has to Network Admin Or
+     * 2. Carrier Function && Carrier Allowed Roles && request either belongs to current or child carrier company
+     * @param loggedInUser
+     * @param participantConnections
+     */
     private void validateUserForConnectionRequest(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
-        if(INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId()) && loggedInUser.getRoles().contains(NETWORK_ADMIN)) {
+        if(INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId()) && loggedInUser.getAllRoles().contains(NETWORK_ADMIN_ROLE)) {
             return;
-        } else if(loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
-            List<NetworkFunction> companyFunctions = networkParticipantService.getNetworkParticipant(loggedInUser.getCompanyId().toString()).getNetworkFunction();
-            if(companyFunctions != null && companyFunctions.size() > 0
-                    && (companyFunctions.stream()
-                            .anyMatch(function -> NetworkFunctionCodeType.Carrier_VO.equals(function.getFunctionCode()) ||
-                                                  NetworkFunctionCodeType.Carrier_NVO.equals(function.getFunctionCode())) )) {
-                for (ParticipantConnection participantConnection : participantConnections) {
-                    if (!participantConnection.getTargetINTTRACompanyId().equals(loggedInUser.getCompanyId())) {
-                        throw new WebApplicationException("Logged in user is not authorized for this request.", Response.Status.FORBIDDEN);
-                    }
-                }
-                return;
+        } else {
+            // Validate roles
+            if(!hasCarrierAllowedRole(loggedInUser)) {
+                throw new WebApplicationException("Logged in user is not authorized for this request. - Missing role", Response.Status.FORBIDDEN);
             }
+
+            NetworkParticipant networkParticipant = networkParticipantService.getNetworkParticipant(loggedInUser.getCompanyId().toString());
+
+            // Validate Carrier Function
+            List<NetworkFunctionCodeType> companyFunctionCodeTypes = (networkParticipant != null && networkParticipant.getNetworkFunction() != null) ?
+                    networkParticipant.getNetworkFunction().stream().map(NetworkFunction::getFunctionCode).collect(Collectors.toList()) : Collections.emptyList();
+            if(!Arrays.asList(NetworkFunctionCodeType.Carrier_VO,
+                    NetworkFunctionCodeType.Carrier_NVO).stream()
+                    .anyMatch(allowedFunctionType -> CollectionSupport.collectionHas(companyFunctionCodeTypes, allowedFunctionType))) {
+                throw new WebApplicationException("Logged in user is not authorized for this request. - Missing Company Function", Response.Status.FORBIDDEN);
+            }
+
+            List<Integer> loggedInUserCompanyList = new ArrayList<>();
+            loggedInUserCompanyList.add(loggedInUser.getCompanyId()); // add the primary company
+            loggedInUserCompanyList.addAll(networkParticipantService.getAllChildren(loggedInUser.getCompanyId())
+                    .stream().map(ParticipantHierarchy::getChildInttraCompanyId).collect(Collectors.toList())); // Add child companies
+
+            for (ParticipantConnection participantConnection : participantConnections) {
+                if(!CollectionSupport.collectionHas(loggedInUserCompanyList, participantConnection.getTargetINTTRACompanyId())) {
+                    throw new WebApplicationException("Logged in user is not authorized for this request - Parent missing", Response.Status.FORBIDDEN);
+                }
+            }
+
+            return;
         }
-        throw new WebApplicationException("Logged in user should be either Inttra Admin or Company User Admin", Response.Status.FORBIDDEN);
+    }
+
+    private boolean hasCarrierAllowedRole(InttraPrincipal loggedInUser) {
+        return Arrays.asList(COMPANY_USER_ADMIN_ROLE, CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+                CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE, CARRIER_SUPER_USER_LEGACY_ROLE)
+                .stream()
+                .anyMatch(allowedRole -> CollectionSupport.collectionHas(loggedInUser.getAllRoles(), allowedRole));
     }
 
 

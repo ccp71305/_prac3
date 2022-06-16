@@ -1,6 +1,7 @@
 package com.inttra.mercury.connections.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -21,10 +22,12 @@ public class ConnectionMercuryService {
     }
 
 
-    public void approveCustomerConnection(List<ParticipantConnection> participantConnections) {
-        participantConnections.forEach(participantConnection -> {
-            connectionInvitationService.connect(participantConnection);
-        });
+    public void approveCustomerConnection(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
+        for (ParticipantConnection participantConnection : participantConnections) {
+            if(!connectionSearchService.foundConnection(participantConnection)) {
+                connectionInvitationService.addConnection(loggedInUser,participantConnection);
+            }
+        }
     }
 
     public void deleteCustomerConnection(List<ParticipantConnection> participantConnections) {
