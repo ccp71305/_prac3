@@ -137,6 +137,7 @@ public class CarrierResource {
     @Path("/port-pair/{id}")
     @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
     @Timed
+    @Produces(MediaType.APPLICATION_JSON)
     public Response deletePortPair(@PathParam("id") Integer id) {
         PortPair portPair = getCarrierPortPairById(id);
         if (portPair != null) {
