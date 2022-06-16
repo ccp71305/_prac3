@@ -4,4 +4,10 @@ public class CommonConstants {
     public static final String COMPANY_USER_ADMIN_ROLE = "COMPANY_USER_ADMIN";
     public static final String INTTRA_COMPANY_ID = "1000";
     public static final String NETWORK_ADMIN_ROLE = "NETWORK_ADMIN";
+
+
+    // LEGACY_ROLES
+    public static final String CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE = "3034";
+    public static final String CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE= "3006";
+    public static final String CARRIER_SUPER_USER_LEGACY_ROLE = "3007";
 }
