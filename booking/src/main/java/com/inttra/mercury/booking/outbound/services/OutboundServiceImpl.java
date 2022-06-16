@@ -338,8 +338,10 @@ public class OutboundServiceImpl implements OutboundService {
 
         EmailResultCollector<EmailSendResult> sendResults;
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
+        List<String> distinctFilteredRecipients = filteredRecipients.stream().distinct().collect(Collectors.toList());
         sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
-                latestCarrierContract, filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
+                latestCarrierContract, distinctFilteredRecipients, channel,
+                detail.getOriginalInttraReferenceNumber(),
                 booking.getDetails().size(), errors);
 
         final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
