@@ -6,9 +6,15 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.partnerships.model.Partnership;
 import com.inttra.mercury.partnerships.model.PartnershipView;
+import com.inttra.mercury.partnerships.persistence.PartnershipDao;
+import com.inttra.mercury.partnerships.persistence.mapper.PartnershipInttraMapper;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
+import com.inttra.mercury.partnerships.service.PartnershipInttraService;
+import com.inttra.mercury.partnerships.service.PartnershipMercuryService;
+import com.inttra.mercury.partnerships.service.PartnershipService;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -33,19 +39,25 @@ public class PartnershipResourceTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantEntitlementsMapper.class,
-                    GLVParticipantMapper.class, PartnershipMapper.class),
+                          GLVParticipantMapper.class, PartnershipMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );
 
     @BeforeClass
     public static void before() {
-        instance = databaseRule.getInstance(PartnershipResource.class);
+        PartnershipDao partnershipDao = databaseRule.getInstance(PartnershipDao.class);
+        NetworkParticipantService networkParticipantService = databaseRule.getInstance(NetworkParticipantService.class);
+        PartnershipMercuryService partnershipMercuryService = databaseRule.getInstance(PartnershipMercuryService.class);
+        PartnershipInttraService partnershipInttraService = mock(PartnershipInttraService.class);
+        PartnershipService partnershipService = new PartnershipService(partnershipMercuryService, partnershipInttraService);
+
+        instance = new PartnershipResource(partnershipDao, networkParticipantService, partnershipService);
         networkAdminContext = mock(SecurityContext.class);
         companyUserAdminContext = mock(SecurityContext.class);
 
-        when(networkAdminContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(119).companyId(1000).build());
-        when(companyUserAdminContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(120).companyId(800000).build());
+        when(networkAdminContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(119).companyId(1000).legacyUserId(802287).build());
+        when(companyUserAdminContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(120).companyId(800000).legacyUserId(802287).build());
     }
 
     @Test
