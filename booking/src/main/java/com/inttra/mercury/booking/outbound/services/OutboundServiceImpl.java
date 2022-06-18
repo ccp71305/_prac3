@@ -269,7 +269,6 @@ public class OutboundServiceImpl implements OutboundService {
                 .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
                 .distinct().collect(Collectors.toList());
 
-        addPushNotificationsEmailsForParties(booking, pushNotificationEmailAddresses);
 
         // filter blacklisted email
         pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);

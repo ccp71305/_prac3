@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -31,10 +33,12 @@ import java.util.stream.Stream;
 public class MultiVersionAttributes {
     private Map<String, List<TransactionParty>> partyMap = new HashMap<>();
     
+    @DynamoDBIgnore
     public boolean hasCodedParties() {
-        return !partyMap.isEmpty();
+        return !partyMap.isEmpty() && checkForCodedParty();
     }
     
+    @DynamoDBIgnore
     public void addCodedParty(PartyRole role, TransactionParty party) {        
         if (partyMap.containsKey(role.toString())){
             if (!checkForPartyCompany(role.toString(), party)) {
@@ -53,16 +57,52 @@ public class MultiVersionAttributes {
                 }                
             }
         } else{
-            List<TransactionParty> partyToAdd = new ArrayList<>(); 
+            List<TransactionParty> partyToAdd = new ArrayList<>();
             partyToAdd.add(party);
             partyMap.put(role.toString(), partyToAdd);
         }
     }
     
+    @DynamoDBIgnore
+    public void addNonCodedParty(PartyRole role, TransactionParty party) {
+        if (partyMap.containsKey(role.toString())) {
+            partyMap.get(role.toString()).add(party);
+        } else{
+            List<TransactionParty> partyToAdd = new ArrayList<>();
+            partyToAdd.add(party);
+            partyMap.put(role.toString(), partyToAdd);
+        }        
+    }
+    
+    @DynamoDBIgnore
+    private boolean checkForCodedParty() {
+        Optional<TransactionParty> codedParty = partyMap.values()
+            .stream()
+            .filter(Objects::nonNull)
+            .flatMap(coll -> coll.stream())
+            .filter(Objects::nonNull)
+            .filter(party -> party.getPartyINTTRACompanyId() != null)
+            .findFirst();
+        return codedParty.isPresent();            
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public long numberOfCodedParties() {
+        return partyMap.values()
+            .stream()
+            .filter(Objects::nonNull)
+            .flatMap(coll -> coll.stream())
+            .filter(Objects::nonNull)
+            .filter(party -> party.getPartyINTTRACompanyId() != null)
+            .count();
+    }
+    
     private boolean checkForPartyCompany(String role, TransactionParty aParty) {
         List<TransactionParty> partiesForRole = partyMap.get(role);
         boolean contains = partiesForRole.stream()
-            .anyMatch(party-> party.getPartyINTTRACompanyId().equalsIgnoreCase(aParty.getPartyINTTRACompanyId()));
+            .filter(Objects::nonNull)
+            .anyMatch(party-> aParty.getPartyINTTRACompanyId().equalsIgnoreCase(party.getPartyINTTRACompanyId()));
         
         return contains;
     }

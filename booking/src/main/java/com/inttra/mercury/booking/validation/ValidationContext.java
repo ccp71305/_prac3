@@ -56,6 +56,9 @@ public class ValidationContext {
 
 	@Getter
 	private Map<PartyRole, TransactionParty> resolvedParties = new HashMap<>();
+	
+	@Getter
+	private Map<PartyRole, TransactionParty> nonCodedParties = new HashMap<>();
 
 	@Getter
 	private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
@@ -79,23 +82,23 @@ public class ValidationContext {
 
 	private NetworkParticipantService networkParticipantService;
 	
-	@Getter
-	private BookingState bookingState;
 	
 	public ValidationContext(final InttraPrincipal actor, final Booking booking,
-							 final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
-							 final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet, final NetworkParticipantService networkParticipantService,
-							 final BookingState state) {
+							 final Set<TransactionParty> resolvedParties,
+							 final Set<TransactionParty> nonCodedParties,
+							 final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
+							 final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet, final NetworkParticipantService networkParticipantService) {
 		this.actor = actor;
 		this.booking = booking;
 		this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
+			.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+		this.nonCodedParties = Optional.ofNullable(nonCodedParties).orElse(Collections.emptySet())
 			.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
 		this.transactionLocationAddInfoList = transactionLocationAddInfoList;
 		this.channel = channel;
 		this.packageTypeSet = packageTypeSet;
 		this.containerTypeSet = containerTypeSet;
 		this.networkParticipantService = networkParticipantService;
-		this.bookingState = state;
 	}
 
     public Party getCarrier() {

@@ -549,7 +549,7 @@ public final class TestSupport {
         return TransactionParty.builder()
             .partyINTTRACompanyId(String.format("%06d", TestSupport.genRandomInt(800000, 899999)))
             .partyRole(role.toString())
-            .partyName1(TestSupport.genRandomString(String.format("PARTY-%s-", role), 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED))
+            .partyName1(TestSupport.genRandomString(String.format("PARTY-%s-", role), 5, TestSupport.ALPHABET))
             .build();
     }
 
