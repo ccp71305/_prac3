@@ -176,7 +176,7 @@ public class ConnectionInvitationService {
 
     //Todo: Need review.
     private void validateAlias(String alias, int ownerId) {
-        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
+        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias, true);
         if (aliases != null && !aliases.isEmpty()) {
             throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));
         }

@@ -21,7 +21,19 @@ public class ParticipantAliasRepository {
     }
 
     public List<Alias> find(OwnerEntityType ownerType, int ownerId, String alias) {
+      return find(ownerType,ownerId, alias, false);
+    }
+    public List<Alias> find(OwnerEntityType ownerType, int ownerId, String alias, boolean findInPrimary) {
+        return findInPrimary ? findInPrimary(ownerType, ownerId, alias) : findInReadOnly(ownerType, ownerId, alias);
+    }
+
+    private List<Alias> findInReadOnly(OwnerEntityType ownerType, int ownerId, String alias) {
         List<Alias> aliasList =  readOnlyMapper.findByAliasName(ownerType, ownerId, alias);
+        return aliasList == null ? Collections.emptyList() : aliasList;
+    }
+
+    private List<Alias> findInPrimary(OwnerEntityType ownerType, int ownerId, String alias) {
+        List<Alias> aliasList =  mapper.findByAliasName(ownerType, ownerId, alias);
         return aliasList == null ? Collections.emptyList() : aliasList;
     }
 
