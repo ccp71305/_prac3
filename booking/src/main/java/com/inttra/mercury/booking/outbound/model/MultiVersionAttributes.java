@@ -4,8 +4,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.AllArgsConstructor;
@@ -14,7 +12,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -39,27 +36,30 @@ public class MultiVersionAttributes {
     }
     
     @DynamoDBIgnore
-    public void addCodedParty(PartyRole role, TransactionParty party) {        
-        if (partyMap.containsKey(role.toString())){
-            if (!checkForPartyCompany(role.toString(), party)) {
-                // new TransactionParty for the same role. 
-                // e.g. a different Shipper or Forwarder could be added in subsequent customer versions
-                partyMap.get(role.toString()).add(party);  
+    public void addCodedParty(PartyRole role, TransactionParty party) {
+        if (null != party) {
+            if (partyMap.containsKey(role.toString())) {
+                if (!checkForPartyCompany(role.toString(), party)) {
+                    // new TransactionParty for the same role.
+                    // e.g. a different Shipper or Forwarder could be added in subsequent customer versions
+                    partyMap.get(role.toString()).add(party);
+                } else {
+                    // the same party exists in the map.
+                    // Override the Party in the map only if the latest party has push notification address
+                    if (!party.getPushNotificationEmailAddresses().isEmpty()) {
+                        TransactionParty targetParty = partyMap.get(role.toString()).stream()
+                                .filter(p -> null != p.getPartyINTTRACompanyId() && p.getPartyINTTRACompanyId().equalsIgnoreCase(party.getPartyINTTRACompanyId()))
+                                .findFirst().orElse(null);
+                        if (targetParty != null)
+                            partyMap.get(role.toString()).remove(targetParty);
+                        partyMap.get(role.toString()).add(party);
+                    }
+                }
             } else {
-                // the same party exists in the map. 
-                // Override the Party in the map only if the latest party has push notification address 
-                if (!party.getPushNotificationEmailAddresses().isEmpty()) {
-                   TransactionParty targetParty = partyMap.get(role.toString()).stream()
-                       .filter(p-> p.getPartyINTTRACompanyId().equalsIgnoreCase(party.getPartyINTTRACompanyId()))
-                       .findFirst().orElse(null);
-                   if (targetParty != null) partyMap.get(role.toString()).remove(targetParty);
-                   partyMap.get(role.toString()).add(party);
-                }                
+                List<TransactionParty> partyToAdd = new ArrayList<>();
+                partyToAdd.add(party);
+                partyMap.put(role.toString(), partyToAdd);
             }
-        } else{
-            List<TransactionParty> partyToAdd = new ArrayList<>();
-            partyToAdd.add(party);
-            partyMap.put(role.toString(), partyToAdd);
         }
     }
     
