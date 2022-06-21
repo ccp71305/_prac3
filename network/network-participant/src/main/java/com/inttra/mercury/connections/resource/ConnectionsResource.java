@@ -68,6 +68,9 @@ public class ConnectionsResource {
     private static final String FAILED_RESPONSE_MESSAGE = "Failed";
     private static final String DUPLICATE_RESPONSE_MESSAGE = "Duplicate";
 
+    private static final String CONNECTION_MAPPING_SUCCESS_FORMAT = "Connection Mapping succeeded via - %s with request %s";
+    private static final String CONNECTION_MAPPING_ERRORED_FORMAT = "Connection Mapping Errored via - %s with request %s and exception: %s";
+
     @Inject
     public ConnectionsResource(final ConnectionSearchService connectionSearchService,
                                ConnectionInvitationService connectionInvitationService,
@@ -166,12 +169,13 @@ public class ConnectionsResource {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
             connectionService.bulkApproveConnections(principal, bulkConnectionRequest);
+            log.info(String.format(CONNECTION_MAPPING_SUCCESS_FORMAT, "BULK-APPROVAL", JsonSupport.toJson(bulkConnectionRequest)));
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(SUCCESS_RESPONSE_MESSAGE)
                     .build());
         }
         catch (DuplicateRequestException dupEx) {
-            log.error(String.format("Error during bulk Approval -  Request %s ", JsonSupport.toJson(bulkConnectionRequest)), dupEx);
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "BULK-APPROVAL", JsonSupport.toJson(bulkConnectionRequest), dupEx));
             CarrierSettingsResponse response = CarrierSettingsResponse.builder()
                     .duplicateAliases(connectionService.getDuplicateConnectionsFromRequest(bulkConnectionRequest).stream()
                             .map(conn -> PTUIConnection.builder()
@@ -185,7 +189,7 @@ public class ConnectionsResource {
             return getServiceResponse(response);
         }
         catch (Exception ex) {
-            log.error(String.format("Error during bulk Approval -  Request %s ", JsonSupport.toJson(bulkConnectionRequest)), ex);
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "BULK-APPROVAL", JsonSupport.toJson(bulkConnectionRequest), ex));
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(FAILED_RESPONSE_MESSAGE)
                     .errorList(Arrays.asList(ex.getMessage()))
@@ -204,12 +208,13 @@ public class ConnectionsResource {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
             connectionService.bulkDeclineConnections(principal, bulkConnectionRequest);
+            log.info(String.format(CONNECTION_MAPPING_SUCCESS_FORMAT, "BULK-DECLINE", JsonSupport.toJson(bulkConnectionRequest)));
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(SUCCESS_RESPONSE_MESSAGE)
                     .build());
         }
         catch (Exception ex) {
-            log.error(String.format("Error during bulk decline -  Request %s ", JsonSupport.toJson(bulkConnectionRequest)), ex);
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "BULK-DECLINE", JsonSupport.toJson(bulkConnectionRequest), ex));
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(FAILED_RESPONSE_MESSAGE)
                     .errorList(Arrays.asList(ex.getMessage()))
@@ -228,12 +233,13 @@ public class ConnectionsResource {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
             connectionService.manageCustomerConnection(principal, connectionRequest);
+            log.info(String.format(CONNECTION_MAPPING_SUCCESS_FORMAT, "MANAGE-CONNECTION", JsonSupport.toJson(connectionRequest)));
             return getServiceResponse(CustomerConnectionManageResponse.builder()
                     .operationStatus(SUCCESS_RESPONSE_MESSAGE)
                     .build());
         }
         catch (Exception ex) {
-            log.error(String.format("Error during manage connection -  Request %s ", JsonSupport.toJson(connectionRequest)), ex);
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "ANAGE-CONNECTION", JsonSupport.toJson(connectionRequest), ex));
             return getServiceResponse(CustomerConnectionManageResponse.builder()
                     .errorMessage(ex.getMessage())
                     .operationStatus(FAILED_RESPONSE_MESSAGE)
