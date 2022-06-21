@@ -13,8 +13,11 @@ import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.GET;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
@@ -29,6 +32,10 @@ import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID;
+import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
 @Singleton
 @Path("/partnerships")
@@ -77,7 +84,10 @@ public class PartnershipResource {
     @GET
     @Timed
     @Path("/list/{sourceParticipantId}")
-    public List<PartnershipView> getPartnershipViews(@PathParam("sourceParticipantId") Integer sourceParticipantId) {
+    @RolesAllowed( {NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public List<PartnershipView> getPartnershipViews(@Context SecurityContext securityContext,  @PathParam("sourceParticipantId") Integer sourceParticipantId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        validateLoggedInPrincipal(loggedInUser, sourceParticipantId);
         List<Partnership> partnerships = partnershipDao.getPartnershipDetails(sourceParticipantId);
         if (partnerships == null || partnerships.isEmpty()) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
@@ -100,11 +110,13 @@ public class PartnershipResource {
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void addParticipantPartnerships(@Context SecurityContext securityContext, List<Partnership> partnerships) {
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public List<PartnershipView> addParticipantPartnerships(@Context SecurityContext securityContext, @NotNull @NotEmpty List<Partnership> partnerships) {
         try {
             final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
-            partnershipDao.addParticipantPartnerships(principal, partnerships);
+            partnerships.forEach(partnership -> validatePartnerShip(principal, partnership));
+            List<Partnership> partnershipAdded = partnershipDao.addParticipantPartnerships(principal, partnerships);
+            return partnershipAdded.stream().map(this::getPartnershipView).collect(Collectors.toList());
         } catch (PersistenceException pe) {
             throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
         }
@@ -112,13 +124,16 @@ public class PartnershipResource {
 
     @DELETE
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void deleteParticipantPartnership(Partnership partnership) {
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public void deleteParticipantPartnership(@Context SecurityContext securityContext, Partnership partnership) {
+        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+        validatePartnerShip(principal, partnership);
         if (partnership == null ||
                 partnership.getSourceNetworkParticipantId() == null || partnership.getSourceNetworkParticipantId().equals(0) ||
                 partnership.getTargetNetworkParticipantId() == null || partnership.getTargetNetworkParticipantId().equals(0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+        validatePartnerShip(principal, partnership);
         partnershipDao.deleteParticipantPartnerships(partnership);
     }
 
@@ -133,4 +148,37 @@ public class PartnershipResource {
                 .build();
     }
 
+    private void validatePartnerShip(InttraPrincipal loggedInUser, Partnership partnership) {
+        if(partnership == null) {
+            throw new IllegalArgumentException("Partnership cannot be null");
+        }
+
+        NetworkParticipant sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(partnership.getSourceNetworkParticipantId()).orElse(null);
+        if(partnership.getSourceNetworkParticipantId() == null
+                || partnership.getSourceNetworkParticipantId() <= 0
+                || sourceNetworkParticipant == null) {
+            throw new IllegalArgumentException("Invalid sourceNetwork participantId: " + partnership.getSourceNetworkParticipantId());
+        }
+        validateLoggedInPrincipal(loggedInUser, sourceNetworkParticipant);
+
+        if(partnership.getTargetNetworkParticipantId() == null
+                || partnership.getTargetNetworkParticipantId() <= 0
+                || networkParticipantService.getNetworkParticipantById(partnership.getTargetNetworkParticipantId()).isEmpty()) {
+            throw new IllegalArgumentException("Invalid Target participantId: " + partnership.getSourceNetworkParticipantId());
+        }
+    }
+
+    private void validateLoggedInPrincipal(InttraPrincipal loggedInUser, Integer sourceParticipantId) {
+        NetworkParticipant np = networkParticipantService.getNetworkParticipantById(sourceParticipantId).orElse(null);
+        if(np == null) {
+            throw new IllegalArgumentException("Invalid sourceParticipantId");
+        }
+       validateLoggedInPrincipal(loggedInUser, np);
+    }
+
+    private void validateLoggedInPrincipal(InttraPrincipal loggedInUser, NetworkParticipant sourceNetworkParticipant) {
+        if(!(INTTRA_COMPANY_ID.equalsIgnoreCase(loggedInUser.getCompanyId().toString()) || loggedInUser.getCompanyId().equals(sourceNetworkParticipant.getInttraCompanyId()))) {
+            throw new ForbiddenException("User not allowed");
+        }
+    }
 }

@@ -205,6 +205,17 @@ public class TransactionParty implements Party {
         return Collections.emptyList();
     }
 
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<Contact> getNotificationContacts() {
+        if (contacts != null) {
+            return this.contacts.stream()
+                .filter(c -> c.getContactType() == ContactType.NotificationContact)
+                .collect(Collectors.toList());
+        }
+        return Collections.emptyList();        
+    }
+    
     protected boolean canEqual(Object other) {
         return other instanceof TransactionParty;
     }

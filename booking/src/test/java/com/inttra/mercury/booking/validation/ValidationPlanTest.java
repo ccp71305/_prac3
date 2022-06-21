@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import java.util.Collections;
 import java.util.List;
 
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
@@ -53,7 +54,7 @@ public class ValidationPlanTest {
         NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
 
         ValidationContext vc =
-            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
+            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB, Collections.emptySet(), Collections.emptySet(), networkParticipantService, null);
 
         plan.execute(input, vc);
     }
@@ -78,7 +79,7 @@ public class ValidationPlanTest {
         NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
 
         ValidationContext vc =
-            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
+            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB, Collections.emptySet(), Collections.emptySet(), networkParticipantService, null);
 
         plan.execute(input, vc);
         List<ValidationError> errors = vc.getValidationErrors();

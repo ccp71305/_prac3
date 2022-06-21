@@ -43,6 +43,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -423,11 +424,10 @@ public class BookingService {
         else if(context.getBooking() != null || (context.getBooking() == null && hasMigratedParties(context))) {
             return doConfirm(actor, contract, metaData, context);
         }
-        else {
-            log.info("Ignoring action CONFIRM. This is a non-inttra transaction with all non-migrated parties");
-            return new BookingResult(); //ignore
-        }
-        
+        else {            
+                log.info("This is a non-inttra transaction with all non-migrated parties");
+                return doConfirm(actor, contract, metaData, context);
+            }
     }
     
     BookingResult doConfirm(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
@@ -471,8 +471,8 @@ public class BookingService {
         	return doPending(actor, contract, metaData, context);
         }
         else {
-            log.info("Ignoring action PENDING. This is a non-inttra transaction with all non-migrated parties");
-            return new BookingResult(); //ignore
+            log.info("This is a non-inttra transaction with all non-migrated parties");
+            return doPending(actor, contract, metaData, context);
         }
         
     }
@@ -521,8 +521,8 @@ public class BookingService {
         	return doDecline(actor, declineReplaceMessage, metaData, context);
         }
         else {
-            log.info("Ignoring action PENDING. This is a non-inttra transaction with all non-migrated parties");
-            return new BookingResult(); //ignore
+            log.info("This is a non-inttra transaction with all non-migrated parties");
+            return doDecline(actor, declineReplaceMessage, metaData, context);
         }
     }
     
@@ -828,6 +828,7 @@ public class BookingService {
             // Aggregate all coded parties from previous versions 
             final Set<BookingState> multiVersionStates = CollectionSupport.set(
                 BookingState.REQUEST, BookingState.AMEND, BookingState.CONFIRM, BookingState.PENDING, BookingState.DECLINE);
+            
             List<TransactionParty> prevVersionParties = booking.getDetails().stream()
                 .filter(detail -> multiVersionStates.contains(detail.getState()) && detail.getState().isActive())
                 .map(detail -> detail.getEnrichedAttributes())
@@ -840,6 +841,7 @@ public class BookingService {
             // now add these coded parties in MultiVersionAttributes
             prevVersionParties.stream().forEach(party ->
                 newMultiVersionAttributes.addCodedParty(PartyRole.valueOf(party.getPartyRole()), party));
+            
             // add any new coded parties in the current transaction context 
             context.getResolvedParties().entrySet().forEach(entry ->
                 newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue()));

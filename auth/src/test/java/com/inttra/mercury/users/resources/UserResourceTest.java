@@ -282,6 +282,16 @@ public class UserResourceTest {
         user.setLoginName("joecoder@dev.org");
         expectedUserResult = userResource.updateUser(securityContext, user, user.getUserId());
 
+        user.setIdpProvider("E2OPEN"); // New IDP Provider
+        try {
+            userResource.updateUser(securityContext, user, user.getUserId());
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(403 == wae.getResponse().getStatus());
+        }
+
+        securityContext = getSecurityContext(123,1000, new HashSet<>(Arrays.asList("NETWORK_ADMIN", "USER_MGMT_ADMIN")));
+        expectedUserResult = userResource.updateUser(securityContext, user, user.getUserId());
 
     }
 

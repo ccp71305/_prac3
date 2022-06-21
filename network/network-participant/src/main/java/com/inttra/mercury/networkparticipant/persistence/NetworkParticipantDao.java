@@ -7,6 +7,7 @@ import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
@@ -237,5 +238,25 @@ public class NetworkParticipantDao {
         mapper.updateGlobalId(networkParticipant);
     }
 
+    public NetworkParticipantAttribute getParticipantAttributeById(int participantAttributeId) {
+        return mapper.getParticipantAttributeById(participantAttributeId);
+    }
 
+    public List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(int networkParticipantId) {
+        return mapper.getParticipantAttributesByNetworkParticipantId(networkParticipantId);
+    }
+
+    public void deleteParticipantAttribute(int participantAttributeId) {
+        mapper.deleteParticipantAttribute(participantAttributeId);
+    }
+
+    public NetworkParticipantAttribute updateParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        mapper.updateParticipantAttribute(networkParticipantAttribute);
+        return mapper.getParticipantAttributeById(networkParticipantAttribute.getId());
+    }
+
+    public NetworkParticipantAttribute addParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        mapper.addParticipantAttribute(networkParticipantAttribute);
+        return mapper.getParticipantAttributeById(networkParticipantAttribute.getId());
+    }
 }

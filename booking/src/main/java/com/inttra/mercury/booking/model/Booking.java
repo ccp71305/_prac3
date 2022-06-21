@@ -743,6 +743,7 @@ public class Booking {
 			BookingDetail lastVersion = details.get(details.size() - 1);
 			MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
 			if (multiVersionAttributes.hasCodedParties()) {
+				log.info("Number of coded parties across all booking versions = "+multiVersionAttributes.getPartyMap().values().size());
 				return multiVersionAttributes.getAllParties().collect(Collectors.toList());
 			} else {
 				log.error("Coded Parties not found in MultiversionAttributes for Booking Detail having booking id =" + lastVersion.getBookingId()

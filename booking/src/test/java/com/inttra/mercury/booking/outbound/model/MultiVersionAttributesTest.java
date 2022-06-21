@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.model;
 
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import org.junit.After;

@@ -51,6 +51,9 @@ public class BookingConfig extends ApplicationConfiguration {
 
     @NotNull
     private String nonInttraEnabled;
+    
+    @NotNull
+    private String bookingAppIdentity;
 
     @NotNull
     private String useSequenceId;

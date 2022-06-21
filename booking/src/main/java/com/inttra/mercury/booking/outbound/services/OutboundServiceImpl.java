@@ -16,9 +16,19 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
-import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
@@ -63,8 +73,19 @@ import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.text.Normalizer;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.PriorityQueue;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
 import java.util.regex.Pattern;
@@ -500,132 +521,150 @@ public class OutboundServiceImpl implements OutboundService {
     List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event,
                                       BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes, boolean enrichContract, List<ValidationError> errors) {
         log.debug("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
-
-        List<Subscription> resultSubscriptionList = new ArrayList<>();
-
-        // Get values from Booking.
-        Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking, detail);
-
-        Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
-
-        // fetch non-grouped subscriptions.
-        List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
-        List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
-        log.info("Subscriptions count after condition evaluation (Non-Grouped ){} ", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size());
-        resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
-
-        // fetch Grouped Subscriptions.
-        Map<String, List<Subscription>> subscriptionsGroupedByGroupName = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
-                .collect(groupingBy(Subscription::getGroupName));
-
-        // evaluated grouped subscriptions.
-        List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
-        log.info("Subscriptions count after condition evaluation (Grouped ){} ", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size());
-        resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
-
+    
         List<Action> actionsPerformed = new ArrayList<Action>();
-
-
-        if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
-            SupplementationUtil.supplementOutboundContract(inputContract, booking);
-            partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
-
-            for (Subscription subscription : resultSubscriptionList) {
-                Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
-                Map<String, String> subscriptionTokens = new HashMap<>();
-                subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
-
-                Contract copyOfContract;
-                if (subscription.isRemoveAccentCharacters()) {
-                    copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(inputContract)), inputContract.getClass());
-                } else {
-                    copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
-                }
-
-                if (subscription.isRemoveNewLineCharacters()) {
-                    removeNewLineFromAddressAndComments(copyOfContract);
-                }
-
-                if (!subscription.includeSeawayBillAndHouseBillOfLadingInEDI() && subscription.getEDIActions().size() > 0) {
-                    removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
-                }
-
-                if (enrichContract) {
-                    Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
-                    copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
-                } else {
-                    // Partner Intergrator needs Company Ids
-                    if (enrichedAttributes.getTransactionPartyList() != null && !enrichedAttributes.getTransactionPartyList().isEmpty()) {
-                        for (TransactionParty party : enrichedAttributes.getTransactionPartyList()) {
-                            copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
-                                y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
-                            });
-                            if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
-                                for (Equipment equipment : copyOfContract.calcEquipment()) {
-                                    if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
-                                        equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
-                                            y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
-                                        });
+        
+        if(subscriptionList != null && !subscriptionList.isEmpty()) {
+            List<Subscription> resultSubscriptionList = new ArrayList<>();
+    
+            // Get values from Booking.
+            Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking, detail);
+    
+            Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
+    
+            // fetch non-grouped subscriptions.
+            List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
+            List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
+            log.info("Subscriptions count after condition evaluation (Non-Grouped ){} ", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size());
+            resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
+    
+            // fetch Grouped Subscriptions.
+            Map<String, List<Subscription>> subscriptionsGroupedByGroupName = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
+                .collect(groupingBy(Subscription::getGroupName));
+    
+            // evaluated grouped subscriptions.
+            List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
+            log.info("Subscriptions count after condition evaluation (Grouped ){} ", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size());
+            resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
+            
+            if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+                SupplementationUtil.supplementOutboundContract(inputContract, booking);
+                partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
+        
+                for (Subscription subscription : resultSubscriptionList) {
+                    Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
+                    Map<String, String> subscriptionTokens = new HashMap<>();
+                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
+            
+                    Contract copyOfContract;
+                    if (subscription.isRemoveAccentCharacters()) {
+                        copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(inputContract)), inputContract.getClass());
+                    } else {
+                        copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
+                    }
+            
+                    if (subscription.isRemoveNewLineCharacters()) {
+                        removeNewLineFromAddressAndComments(copyOfContract);
+                    }
+            
+                    if (!subscription.includeSeawayBillAndHouseBillOfLadingInEDI() && subscription.getEDIActions().size() > 0) {
+                        removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
+                    }
+            
+                    if (enrichContract) {
+                        Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
+                        copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                    } else {
+                        // Partner Intergrator needs Company Ids
+                        if (enrichedAttributes.getTransactionPartyList() != null && !enrichedAttributes.getTransactionPartyList().isEmpty()) {
+                            for (TransactionParty party : enrichedAttributes.getTransactionPartyList()) {
+                                copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                    y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                                });
+                                if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
+                                    for (Equipment equipment : copyOfContract.calcEquipment()) {
+                                        if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+                                            equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                                y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                                            });
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-
-                if (subscription.concatenateHeaderPartyNames()) {
-                    copyOfContract.getTransactionParties().stream().filter(Objects::nonNull).forEach(hdrParty -> {
-                        List<String> nameList = Arrays.asList(Strings.nullToEmpty(hdrParty.getPartyName1()), Strings.nullToEmpty(hdrParty.getPartyName2()));
-                        hdrParty.setPartyName1(String.join(" ", nameList.stream().filter(x -> !Strings.isNullOrEmpty(x)).collect(Collectors.toList())));
-                        hdrParty.setPartyName2(null);
-                    });
-                }
-
-                customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
-
-                List<Action> ediAndEdiWebHookActions = subscription.getEDIAndSQSActions();
-                List<Action> emailActions = subscription.getEmailActions();
-                List<Action> webHookActions = subscription.getWebHookActions();
-
-                //process subscription preferences
-                SubscriptionPreferenceProcessor.process(copyOfContract, subscription);
-
-                // send to transformer if EDI or EDI_WEBHOOK Actions Exists
-                if (ediAndEdiWebHookActions.size() > 0) {
-                    List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
-                    if (!detail.isNonInttraBooking()) {
-                        customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
+            
+                    if (subscription.concatenateHeaderPartyNames()) {
+                        copyOfContract.getTransactionParties().stream().filter(Objects::nonNull).forEach(hdrParty -> {
+                            List<String> nameList = Arrays.asList(Strings.nullToEmpty(hdrParty.getPartyName1()), Strings.nullToEmpty(hdrParty.getPartyName2()));
+                            hdrParty.setPartyName1(String.join(" ", nameList.stream().filter(x -> !Strings.isNullOrEmpty(x)).collect(Collectors.toList())));
+                            hdrParty.setPartyName2(null);
+                        });
                     }
-                    if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
+            
+                    customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
+            
+                    List<Action> ediAndEdiWebHookActions = subscription.getEDIAndSQSActions();
+                    List<Action> emailActions = subscription.getEmailActions();
+                    List<Action> webHookActions = subscription.getWebHookActions();
+            
+                    //process subscription preferences
+                    SubscriptionPreferenceProcessor.process(copyOfContract, subscription);
+            
+                    // send to transformer if EDI or EDI_WEBHOOK Actions Exists
+                    if (ediAndEdiWebHookActions.size() > 0) {
+                        List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
+                        if (!detail.isNonInttraBooking()) {
+                            customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
+                            // Added for support of Requested date in confirm messages to PI, this field is mapped
+                            // only in the PI BC maps, https://jira.dev.e2open.com/jira/browse/ION-37
+                            supplementRequestedDate(booking, copyOfContract);
+                        }
+                        if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
                             subscription.getCustomizations(), customerReferences)) {
-                        subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
+                            subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
                                 metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
-                        actionsPerformed.addAll(ediAndEdiWebHookActions);
+                            actionsPerformed.addAll(ediAndEdiWebHookActions);
+                        }
                     }
-                }
-
-                // send to web hook if web hook action exists
-                log.debug("Checking for Webhooks");
-                if (webHookActions.size() > 0) {
-                    log.info("Webhooks found " + webHookActions.size());
-                    processWebHooks(copyOfContract, webHookActions);
-                    actionsPerformed.addAll(webHookActions);
-                }
-
-                //Send INTTRA Accepted APERAK to submitter if subscription exists
-                if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
-                    actionsPerformed.addAll(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
-                }
-
-                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
+            
+                    // send to web hook if web hook action exists
+                    log.debug("Checking for Webhooks");
+                    if (webHookActions.size() > 0) {
+                        log.info("Webhooks found " + webHookActions.size());
+                        processWebHooks(copyOfContract, webHookActions);
+                        actionsPerformed.addAll(webHookActions);
+                    }
+            
+                    //Send INTTRA Accepted APERAK to submitter if subscription exists
+                    if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
+                        actionsPerformed.addAll(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
+                    }
+            
+                    actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
                         subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
+            
+                    eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
+                }
+            }
+    
+            actionsPerformed.removeIf(a -> a.getActionType() == null);
+            return actionsPerformed;
+        }
+        return actionsPerformed;
+    }
 
-                eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
+    private void supplementRequestedDate(Booking booking, Contract copyOfContract) {
+        if (copyOfContract instanceof ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
+            BookingDetail firstCustomerVersion = booking.getEarliestCustomerBookingDetail();
+            if (null != firstCustomerVersion && null != firstCustomerVersion.getPayload()) {
+                BookingRequestContract requestContract = (BookingRequestContract) firstCustomerVersion.getPayload();
+                if (null != requestContract) {
+                    confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
+                }
             }
         }
-
-        actionsPerformed.removeIf(a -> a.getActionType() == null);
-        return actionsPerformed;
     }
 
     private void removeNewLineFromAddressAndComments(Contract copyOfContract) {
@@ -657,8 +696,14 @@ public class OutboundServiceImpl implements OutboundService {
 
     private void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
         if (copyOfContract instanceof ConfirmPendingMessage) {
+            log.info("Removing House Bill of Lading Number from outbound for the Confirm message");
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
             confirmPendingMessage.getReferences().removeIf(ref ->ref.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber);
+        }
+        if(copyOfContract instanceof BookingRequestContract) {
+            log.info("Removing Requested Number of Sea Waybills from outbound for the Request/Amend message");
+            BookingRequestContract requestContract = (BookingRequestContract) copyOfContract;
+            requestContract.setNumberOfSeaWayBills(null);
         }
     }
 

@@ -241,7 +241,7 @@ public class LocationAliasInttraService {
             aliasRepository.updateAlias(existingAlias);
 
         } else {
-            throw new WebApplicationException(ALIAS_NOT_FOUND, Response.Status.NOT_FOUND);
+            log.info(ALIAS_NOT_FOUND);
         }
     }
 }

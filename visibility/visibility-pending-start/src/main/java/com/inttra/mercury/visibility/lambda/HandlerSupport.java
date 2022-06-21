@@ -7,10 +7,21 @@ import com.amazonaws.retry.PredefinedBackoffStrategies;
 import com.amazonaws.retry.RetryPolicy;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 
+import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class HandlerSupport {
+    public static final List<String> PREFIX = List.of(
+            "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+            "a", "b", "c", "d", "e", "f"
+    );
+    public static final List<String> PREFIX_LIST =
+            PREFIX.stream()
+                    .flatMap(firstChar -> PREFIX.stream().map(secondChar -> ContainerEvent.PRIMARY_KEY_PREFIX + firstChar + secondChar))
+                    .collect(Collectors.toList());
     public static final int AWS_CLIENT_MAX_RETRY = 3;
     public static final String PENDING_SQS_URL = "pendingSqsUrl";
 

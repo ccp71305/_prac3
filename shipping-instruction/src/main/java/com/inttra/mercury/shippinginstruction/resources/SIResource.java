@@ -3,6 +3,7 @@ package com.inttra.mercury.shippinginstruction.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
+import com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest;
 import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.service.SIInttraService;
@@ -93,9 +94,26 @@ public class SIResource {
     public Response updateSIID(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("siDraftID") String siDraftID, SIDraft siDraft) {
         SIDraftResponse response = siService.getSIDraftByID(siDraftID);
         if (response == null || response.getSiDraftID() != siDraftID) {
-            if(siDraft != null && siDraft.getSiId() != null && !siDraft.getSiId().isEmpty()) {
+            if (siDraft != null && siDraft.getSiId() != null && !siDraft.getSiId().isEmpty()) {
                 return Response.ok(siService.updateSIID(siDraftID, siDraft.getSiId())).build();
-            }else{
+            } else {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+        } else {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    @PUT
+    @Path("/draft/")
+    public Response updateSIID(@Context SecurityContext sc, SIUpdateRequest siUpdateRequest) {
+        SIDraftResponse response = siService.getSIDraftByID(siUpdateRequest.getDraftID());
+        if (response == null || response.getSiDraftID() != siUpdateRequest.getSiDraftID()) {
+            if (siUpdateRequest.getSiDraft() != null && siUpdateRequest.getSiDraft().getSiId() != null && !siUpdateRequest.getSiDraft().getSiId().isEmpty()) {
+                return Response.ok(siService.updateSIID(siUpdateRequest.getSiDraftID(), siUpdateRequest.getSiDraft().getSiId())).build();
+            }else if (siUpdateRequest.getDraftID() != null && !siUpdateRequest.getDraftID().isEmpty()) {
+                return Response.ok(siService.updateDraftID(siUpdateRequest.getSiDraftID(), siUpdateRequest.getDraftID())).build();
+            } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
         } else {

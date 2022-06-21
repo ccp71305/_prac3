@@ -1,16 +1,20 @@
 package com.inttra.mercury.networkparticipant.service;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -20,6 +24,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -29,9 +34,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.only;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -51,6 +60,15 @@ public class NetworkParticipantServiceTest {
 
     @Captor
     private ArgumentCaptor<Integer> npCaptor;
+
+    private static SecurityContext securityContext;
+
+    @BeforeClass
+    public static void before() {
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(12345).firstName("LoggedInUser").build());
+    }
+
 
     @Test
     public void shouldSearchByInttraCompanyId() throws ClientNotFoundException {
@@ -136,4 +154,72 @@ public class NetworkParticipantServiceTest {
         Assert.assertNotNull(entitlementList);
         Assert.assertEquals(5, entitlementList.size());
     }
+
+    @Test
+    public void getParticipantAttributeByNetworkParticipantId() {
+        NetworkParticipantAttribute participantAttribute = NetworkParticipantAttribute.builder()
+                .networkParticipantId(200)
+                .active(true)
+                .name("AttributeName")
+                .value("AttributeValue")
+                .build();
+
+        when(networkParticipantDao.getParticipantAttributesByNetworkParticipantId(eq(200))).thenReturn(Arrays.asList(participantAttribute));
+
+        List<NetworkParticipantAttribute> participantAttributeList = networkParticipantService.getParticipantAttributesByNetworkParticipantId(200);
+        Assert.assertNotNull(participantAttributeList);
+        Assert.assertEquals(1, participantAttributeList.size());
+        verify(networkParticipantDao, times(1)).getParticipantAttributesByNetworkParticipantId(eq(200));
+        verifyNoMoreInteractions(networkParticipantDao);
+    }
+
+    @Test
+    public void addParticipantAttribute() {
+        NetworkParticipantAttribute participantAttribute = NetworkParticipantAttribute.builder()
+                .networkParticipantId(200)
+                .active(true)
+                .name("AttributeName")
+                .value("AttributeValue")
+                .build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        networkParticipantService.addParticipantAttribute(inttraPrincipal, participantAttribute);
+        verify(networkParticipantDao, times(1)).addParticipantAttribute(any(NetworkParticipantAttribute.class));
+        verifyNoMoreInteractions(networkParticipantDao);
+    }
+
+    @Test
+    public void updateParticipantAttribute() {
+        NetworkParticipantAttribute participantAttribute = NetworkParticipantAttribute.builder()
+                .id(100)
+                .networkParticipantId(200)
+                .active(true)
+                .name("AttributeName")
+                .value("AttributeValue")
+                .build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.getParticipantAttributeById(100)).thenReturn(participantAttribute);
+        networkParticipantService.updateParticipantAttribute(inttraPrincipal, participantAttribute);
+        verify(networkParticipantDao, times(1)).getParticipantAttributeById(eq(100));
+        verify(networkParticipantDao, times(1)).updateParticipantAttribute(any(NetworkParticipantAttribute.class));
+        verifyNoMoreInteractions(networkParticipantDao);
+    }
+
+    @Test
+    public void deleteParticipantAttribute() {
+        NetworkParticipantAttribute participantAttribute = NetworkParticipantAttribute.builder()
+                .id(100)
+                .networkParticipantId(200)
+                .active(true)
+                .name("AttributeName")
+                .value("AttributeValue")
+                .build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.getParticipantAttributeById(100)).thenReturn(participantAttribute);
+        networkParticipantService.deleteParticipantAttribute(inttraPrincipal, 100);
+        verify(networkParticipantDao, times(1)).getParticipantAttributeById(eq(100));
+        verify(networkParticipantDao, times(1)).deleteParticipantAttribute(eq(100));
+        verifyNoMoreInteractions(networkParticipantDao);
+    }
+
+
 }

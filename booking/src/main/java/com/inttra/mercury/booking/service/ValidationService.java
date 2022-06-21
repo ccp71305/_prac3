@@ -118,6 +118,7 @@ public class ValidationService {
             */
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
+            enrichPartyContactInfoFromContract(carrierParty, contract);
             resolvedParties.add(carrierParty);
             ownerResolvedParty = carrierParty;
         } else {
@@ -126,6 +127,8 @@ public class ValidationService {
             enrichBookerCountry(bookerParty);
 
             partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
+            
+            enrichPartyContactInfoFromContract(bookerParty, contract); // calling enrich after verifyBooker in partyValidations
             /*
             Carrier resolution sequence
             1. if InttraId is present, validate inttra company id
@@ -136,6 +139,7 @@ public class ValidationService {
             */
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier(), bookerParty.getPartyId());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
+            
             resolvedParties.add(bookerParty);
             resolvedParties.add(carrierParty);
             ownerResolvedParty = bookerParty;
@@ -177,7 +181,7 @@ public class ValidationService {
         final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
 
         return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos)
-                , contract.getChannel(), packageTypeSet, containerTypeSet, networkParticipantService);
+                , contract.getChannel(), packageTypeSet, containerTypeSet, networkParticipantService, state);
     }
 
     private void enrichBookerCountry(TransactionParty bookerParty) {
@@ -195,6 +199,22 @@ public class ValidationService {
         }
     }
 
+    private void enrichPartyContactInfoFromContract(TransactionParty party, Contract contract) {
+        if (contract instanceof BookingRequestContract) {
+            BookingRequestContract requestContract  = (BookingRequestContract) contract;
+            TransactionParty transactionParty = requestContract.getParty(party.calcPartyRole());
+            if (null != transactionParty && null != transactionParty.getContacts()) {
+                party.setContacts(transactionParty.getContacts());
+            }
+        } else if (contract instanceof  ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage  = (ConfirmPendingMessage) contract;
+            // TODO Ques : @Sumesh any reason we used getSinglePartyOfType(), could we use the same semantics contract.getParty(party.caclPartyRole) ? 
+            Optional<TransactionParty> transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole());
+            if (transactionParty.isPresent() && null != transactionParty.get().getContacts()) {
+                party.setContacts(transactionParty.get().getContacts());
+            }
+        }
+    }
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {
         Set<TransactionParty> resolvedParties = contract.getParties()
                 .stream()
@@ -206,6 +226,11 @@ public class ValidationService {
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());
 
+        resolvedParties.stream().forEach(item -> {
+            if (!Booker.name().equalsIgnoreCase(item.getPartyRole())) {
+                enrichPartyContactInfoFromContract(item, contract);
+            }
+        });
 
         //Get HaulageParty
         contract.calcEquipment().stream().filter(Objects::nonNull)
@@ -350,7 +375,9 @@ public class ValidationService {
 
     	final List<LocationAdditionalInfo> locationAdditionalInfos = locationEnrichment.enrichTransactionLocation(request, bookerId, carrierId, bookerId);
 
-    	ValidationContext context = new ValidationContext(actor, null, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
+    	// forces me to add null for the booking state. the context here being used to validate the OV from the API call 
+        // TODO if this API from CustomerBookingResource /ov/{carrierId} not being used then deprecate / remove this method
+    	ValidationContext context = new ValidationContext(actor, null, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet(), networkParticipantService, null);
 
     	return validationPlanFactory.calcCarrierRules(context).stream().map(x -> x.getRuleName()).collect(Collectors.toList());
     }

@@ -112,7 +112,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
 
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
-                processOutbound(containerEvent, subscriptions, metaData, tokens, sqsMessage.getBody());
+                processOutbound(containerEvent, subscriptions, metaData, tokens);
 
                 // If not matched, then send to pending SQS to be retried
                 if (!foundMatchedTransactions) {
@@ -129,10 +129,10 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                     : "Did not resolve Container Event Id";
 
             // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
-            // If validation error, then don't copy to DLQ, delete SQS message
             // Any other error, then  copy to DLQ, delete SQS message
             if (e instanceof ProvisionedThroughputExceededException ) {
                 log.warn("{} - Provisioning error", ceId);
+                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
                 log.error("{} - Failed Matching Processor", ceId, e);

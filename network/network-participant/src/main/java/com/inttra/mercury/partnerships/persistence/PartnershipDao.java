@@ -6,6 +6,7 @@ import com.inttra.mercury.partnerships.model.Partnership;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -27,14 +28,17 @@ public class PartnershipDao {
     }
 
     @Transactional
-    public void addParticipantPartnerships(InttraPrincipal loggedInUser, List<Partnership> partnerships) {
+    public List<Partnership> addParticipantPartnerships(InttraPrincipal loggedInUser, List<Partnership> partnerships) {
+        List<Partnership> results = new ArrayList<>();
         partnerships.forEach(partnership -> {
             if (partnershipMapper.checkPartnershipExists(partnership) == 0) {
                 partnership.setLastModifiedDateUtc(new Date());
                 partnership.setLastModifiedBy(loggedInUser.getId());
                 partnershipMapper.addParticipantPartnership(partnership);
+                results.add(partnership);
             }
         });
+        return results;
     }
 
     public void deleteParticipantPartnerships(Partnership partnership) {

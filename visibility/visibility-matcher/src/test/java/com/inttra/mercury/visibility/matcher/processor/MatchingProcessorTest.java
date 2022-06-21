@@ -27,6 +27,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDa
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
+import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
@@ -38,6 +39,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
 
+import javax.ws.rs.WebApplicationException;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.HashMap;
@@ -190,10 +192,11 @@ public class MatchingProcessorTest {
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            containerEventOutboundDao.save(anyString
-                    , (Subscription) any
+            containerEventOutboundDao.createContainerEventOutbound(
+                    anyString
+                    , (Subscription)any
                     , anyString
-                    , (GISOutboundDetails) any); times = 0;
+                    , (GISOutboundDetails)any); times = 0;
         }};
     }
 
@@ -245,12 +248,10 @@ public class MatchingProcessorTest {
                     anyString,
                     (GISOutboundDetails) any);
             result = containerEventOutbound;
-            containerEventOutboundDao.save((ContainerEventOutbound)any);
-            result = containerEventOutbound;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            containerEventOutboundThresholdDao.incrementTransactionCount(anyInt, anyInt, anyInt); times = 1;
+            sqsClient.sendMessage(anyString, anyString);
         }};
     }
 
@@ -301,12 +302,167 @@ public class MatchingProcessorTest {
                     anyString,
                     (GISOutboundDetails) any);
             result = containerEventOutbound;
-            containerEventOutboundDao.save((ContainerEventOutbound)any);
-            result = containerEventOutbound;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
             sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString);
+        }};
+    }
+
+    @Test(expected = ProcessingException.class)
+    public void createOutboundRuntimeException(@Capturing Logger logger) throws Exception {
+        ContainerEvent containerEvent = createContainerEvent("1");
+        Subscription subscription = Subscription.builder()
+                .activeFlag(true)
+                .actions(List.of(
+                        Action.builder()
+                                .actionType(ActionType.EDI)
+                                .refId("1")
+                                .build()
+                ))
+                .hashKey("sub-1")
+                .build();
+        Set<Subscription> subscriptions = Sets.newHashSet(subscription);
+        IntegrationProfileFormatAttribute batchSizeAttribute = new IntegrationProfileFormatAttribute();
+        batchSizeAttribute.setCode(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
+        batchSizeAttribute.setValue("1");
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        ipf.setIntegrationProfileId(1);
+        ipf.setIntegrationProfileFormatAttributes(List.of(batchSizeAttribute));
+        Map<IntegrationProfileFormat, Subscription> ipfSubscriptionMap = Map.of(
+                ipf, subscription
+        );
+        Message message = createMessage(SNS_MESSAGE_BODY);
+        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
+                .inboundContainerEventId("1")
+                .integrationProfileFormatId("1")
+                .sequenceNumber("1620073435")
+                .build();
+        new Expectations() {{
+            containerEventDao.getSingleById(anyString);;
+            result = containerEvent;
+            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
+            result = true;
+            containerEventDao.save((ContainerEvent)any);
+            result = containerEvent;
+            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
+            result = new HashSet<>();
+            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
+            result = subscriptions;
+            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
+            result = ipfSubscriptionMap;
+            formatService.getFormat(anyString);;
+            result = new RuntimeException("mocked error");
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString); times = 0;
+            logger.error("{} - Failed Matching Processor", anyString, (RuntimeException)any);
+        }};
+    }
+
+    @Test(expected = ProcessingException.class)
+    public void createOutboundWeApplicationException(@Capturing Logger logger) throws Exception {
+        ContainerEvent containerEvent = createContainerEvent("1");
+        Subscription subscription = Subscription.builder()
+                .activeFlag(true)
+                .actions(List.of(
+                        Action.builder()
+                                .actionType(ActionType.EDI)
+                                .refId("1")
+                                .build()
+                ))
+                .hashKey("sub-1")
+                .build();
+        Set<Subscription> subscriptions = Sets.newHashSet(subscription);
+        IntegrationProfileFormatAttribute batchSizeAttribute = new IntegrationProfileFormatAttribute();
+        batchSizeAttribute.setCode(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
+        batchSizeAttribute.setValue("1");
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        ipf.setIntegrationProfileId(1);
+        ipf.setIntegrationProfileFormatAttributes(List.of(batchSizeAttribute));
+        Map<IntegrationProfileFormat, Subscription> ipfSubscriptionMap = Map.of(
+                ipf, subscription
+        );
+        Message message = createMessage(SNS_MESSAGE_BODY);
+        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
+                .inboundContainerEventId("1")
+                .integrationProfileFormatId("1")
+                .sequenceNumber("1620073435")
+                .build();
+        new Expectations() {{
+            containerEventDao.getSingleById(anyString);;
+            result = containerEvent;
+            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
+            result = true;
+            containerEventDao.save((ContainerEvent)any);
+            result = containerEvent;
+            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
+            result = new HashSet<>();
+            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
+            result = subscriptions;
+            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
+            result = ipfSubscriptionMap;
+            formatService.getFormat(anyString);;
+            result = new WebApplicationException("mocked error");
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString); times = 0;
+            logger.error("{} - Failed Matching Processor", anyString, (WebApplicationException)any);
+        }};
+    }
+
+
+    @Test(expected = ProcessingException.class)
+    public void createOutboundUnknownException(@Capturing Logger logger) throws Exception {
+        ContainerEvent containerEvent = createContainerEvent("1");
+        Subscription subscription = Subscription.builder()
+                .activeFlag(true)
+                .actions(List.of(
+                        Action.builder()
+                                .actionType(ActionType.EDI)
+                                .refId("1")
+                                .build()
+                ))
+                .hashKey("sub-1")
+                .build();
+        Set<Subscription> subscriptions = Sets.newHashSet(subscription);
+        IntegrationProfileFormatAttribute batchSizeAttribute = new IntegrationProfileFormatAttribute();
+        batchSizeAttribute.setCode(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
+        batchSizeAttribute.setValue("1");
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        ipf.setIntegrationProfileId(1);
+        ipf.setIntegrationProfileFormatAttributes(List.of(batchSizeAttribute));
+        Map<IntegrationProfileFormat, Subscription> ipfSubscriptionMap = Map.of(
+                ipf, subscription
+        );
+        Message message = createMessage(SNS_MESSAGE_BODY);
+        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
+                .inboundContainerEventId("1")
+                .integrationProfileFormatId("1")
+                .sequenceNumber("1620073435")
+                .build();
+        new Expectations() {{
+            containerEventDao.getSingleById(anyString);;
+            result = containerEvent;
+            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
+            result = true;
+            containerEventDao.save((ContainerEvent)any);
+            result = containerEvent;
+            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
+            result = new HashSet<>();
+            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
+            result = subscriptions;
+            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
+            result = ipfSubscriptionMap;
+            formatService.getFormat(anyString);;
+            result = new Exception("mocked error");
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString); times = 0;
+            logger.error("{} - Failed Matching Processor", anyString, (Exception)any);
         }};
     }
 

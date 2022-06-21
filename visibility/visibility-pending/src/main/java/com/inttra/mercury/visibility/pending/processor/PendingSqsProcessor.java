@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.pending.processor;
 
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
@@ -18,6 +19,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.model.PendingFilter;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.processor.AbstractMatcher;
 import com.inttra.mercury.visibility.matcher.processor.IntegrationSubscriptionService;
@@ -26,7 +28,6 @@ import com.inttra.mercury.visibility.pending.config.PendingProcessorConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -114,43 +115,50 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
-        LocalDateTime startTIme = LocalDateTime.now();
-        LocalDate createDate;
+        PendingFilter pendingFilter = null;
         try {
-            createDate = LocalDate.parse(sqsMessage.getBody());
-            if (createDate == null) {
-                throw new IllegalArgumentException("Could not get Container Event Pending Create Date from SQS Body " + sqsMessage.getBody());
+            pendingFilter = Json.fromJsonString(sqsMessage.getBody(), PendingFilter.class);
+            if (pendingFilter.getProcessDate() == null || pendingFilter.getPrefix() == null) {
+                throw new IllegalArgumentException("Could not get Pending Filter from SQS Body " + sqsMessage.getBody());
             }
-            // get data from Pending DDB in small batches
-            // ID is 'ce:' + UUID, so loop through each hex value
-            PREFIX_LIST.parallelStream().forEach(prefix -> processPending(createDate, prefix));
-        } catch (Exception e) {
-            log.error("Failed Pending Loader Processor for Create Date {}", sqsMessage.getBody(), e);
-            throw new ProcessingException(e);
-        }
-        log.debug("Create Date: {}, Overall Duration (s): {}", createDate, (Duration.between(startTIme, LocalDateTime.now()).toMillis()/1000.0));
-    }
 
-    private void processPending(LocalDate createDate, String prefix) {
-        LocalDateTime startTIme = LocalDateTime.now();
-        List<ContainerEventPending> pendingContainerEventList = containerEventPendingDao.getPendingTransactionsByDate(createDate, prefix);
-        LocalDateTime endQuery = LocalDateTime.now();
-        Collection<Map<ContainerEventPending, ContainerEvent>> pendingListOfMap = collectAndGroup(pendingContainerEventList);
-        pendingListOfMap.parallelStream().forEach(pendingMap -> {
-            try {
-                transactionSearchService.bulkMatchTransactions(new ArrayList<>(pendingMap.values()));
-                pendingMap.forEach(this::updatePending);
-            } catch(Exception e) {
-                log.error("Failed to match", e);
+            LocalDateTime startTIme = LocalDateTime.now();
+            List<ContainerEventPending> pendingContainerEventList =
+                    containerEventPendingDao.getPendingTransactionsByDate(pendingFilter.getProcessDate(),
+                            pendingFilter.getPrefix());
+            LocalDateTime endQuery = LocalDateTime.now();
+            log.info("{} records found for pending filter : {}", pendingContainerEventList.size(), pendingFilter);
+
+            Collection<Map<ContainerEventPending, ContainerEvent>> pendingListOfMap = collectAndGroup(pendingContainerEventList);
+            pendingListOfMap.parallelStream().forEach(pendingMap -> {
+                try {
+                    transactionSearchService.bulkMatchTransactions(new ArrayList<>(pendingMap.values()));
+                    pendingMap.forEach(this::updatePending);
+                } catch(Exception e) {
+                    log.error("Failed to match", e);
+                }
+            });
+            if (pendingContainerEventList != null && pendingContainerEventList.size() > 0) {
+                log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}\n\n",
+                        pendingFilter.getProcessDate(),
+                        pendingFilter.getPrefix(),
+                        pendingContainerEventList.size(),
+                        (Duration.between(startTIme, LocalDateTime.now()).toMillis() / 1000.0),
+                        (Duration.between(startTIme, endQuery).toMillis() / 1000.0));
             }
-        });
-        if (pendingContainerEventList != null && pendingContainerEventList.size() > 0) {
-            log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}\n\n",
-                    createDate,
-                    prefix,
-                    pendingContainerEventList.size(),
-                    (Duration.between(startTIme, LocalDateTime.now()).toMillis() / 1000.0),
-                    (Duration.between(startTIme, endQuery).toMillis() / 1000.0));
+
+        } catch (Exception e) {
+            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
+            // Any other error, then  copy to DLQ, delete SQS message
+            if (e instanceof ProvisionedThroughputExceededException) {
+                log.warn("Provisioning error while processing pending filter {}", pendingFilter);
+                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+                sqsMessageHandler.setDoNotDelete(sqsMessage);
+            } else {
+                log.error("Failed processing pending filter: {} with sqs message body {}",
+                        pendingFilter, sqsMessage.getBody(), e);
+            }
+            throw new ProcessingException(e);
         }
     }
 
@@ -173,7 +181,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
                 // Get Subscriptions for Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
-                processOutbound(containerEvent, subscriptions, metaData, tokens, containerEventPending.toString());
+                processOutbound(containerEvent, subscriptions, metaData, tokens);
 
                 // remove pending transaction
                 containerEventPendingDao.delete(containerEventPending);

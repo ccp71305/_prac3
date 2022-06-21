@@ -25,6 +25,8 @@ import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
+import com.inttra.mercury.booking.inbound.NonInttraBookingValidator;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -81,6 +83,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+
+import static org.mockito.ArgumentMatchers.any;
 
 public abstract class FlowStep<E extends Contract> {
 
@@ -186,6 +190,9 @@ public abstract class FlowStep<E extends Contract> {
 			Message sqsMessage = Mockito.mock(Message.class);
 			Mockito.when(sqsMessage.getBody()).thenReturn(JsonSupport.toJson(metaData));
 			Consumer<Message> successCallback = Mockito.mock(Consumer.class);
+			NonInttraBookingValidator nonInttraBookingValidator = Mockito.mock(NonInttraBookingValidator.class);
+			bookingProcessorTask.setNonInttraBookingValidator(nonInttraBookingValidator);
+			Mockito.when(nonInttraBookingValidator.shouldProcessNonInttraBooking(any(ConfirmPendingMessage.class))).thenReturn(true);
 			bookingResult = bookingProcessorTask.execute(sqsMessage, successCallback, loadMessageResult.getParseErrors());
 			Mockito.verify(successCallback).accept(sqsMessage);
 		}

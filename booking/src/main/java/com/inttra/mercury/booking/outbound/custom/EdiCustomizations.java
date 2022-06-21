@@ -334,19 +334,25 @@ public class EdiCustomizations {
                 .collect(Collectors.toList());
     }
 
-    private Optional<Leg> getFirstMaritimeLeg(List<Leg> transportLegs) {
+    private Optional<Leg> getFirstMaritimeOrInLandWaterLeg(List<Leg> transportLegs) {
         return transportLegs.stream()
-                .filter(l -> TransportModeType.MaritimeTransport.equals(l.getMode())).findFirst();
+                .filter(l -> TransportModeType.MaritimeTransport == l.getMode() ||
+                        TransportModeType.InlandWaterTransport == l.getMode() ||
+                        TransportModeType.InLandWaterTransport == l.getMode()).findFirst();
     }
 
-    private Optional<Leg> getLastMaritimeLeg(List<Leg> transportLegs) {
+    private Optional<Leg> getLastMaritimeOrInLandWaterLeg(List<Leg> transportLegs) {
         return transportLegs.stream()
-                .filter(l -> TransportModeType.MaritimeTransport.equals(l.getMode())).reduce((first, second) -> second);
+                .filter(l -> TransportModeType.MaritimeTransport == l.getMode() ||
+                        TransportModeType.InlandWaterTransport == l.getMode() ||
+                        TransportModeType.InLandWaterTransport == l.getMode()).reduce((first, second) -> second);
     }
 
-    private int getMaritimeLegsCount(List<Leg> transportLegs) {
+    private int getMaritimeOrInLandWaterLegsCount(List<Leg> transportLegs) {
         return (int) transportLegs.stream()
-                .filter(l -> TransportModeType.MaritimeTransport.equals(l.getMode())).count();
+                .filter(l -> TransportModeType.MaritimeTransport == l.getMode() ||
+                        TransportModeType.InlandWaterTransport == l.getMode() ||
+                        TransportModeType.InLandWaterTransport == l.getMode()).count();
     }
 
     //Diageo Customization for IFTMBC OUT for EDI DIAGEOSAS
@@ -410,27 +416,27 @@ public class EdiCustomizations {
     }
 
     public boolean performTransportCustomizations(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
-        mergeMaritimeLegsToSingleMainCarriage(contract);
+        mergeMaritimeAndInLandWaterLegsToSingleMainCarriage(contract);
         return true;
     }
 
-    private void mergeMaritimeLegsToSingleMainCarriage(Contract contract) {
+    private void mergeMaritimeAndInLandWaterLegsToSingleMainCarriage(Contract contract) {
         if (contract.getBookingStateValue().isCarrierStatus()) {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
             List<Leg> transportLegs = confirmPendingMessage.getTransportLegs();
             log.info("Bayer transport before customization : "+JsonSupport.toJson(transportLegs));
-            Optional<Leg> firstMaritimeLeg = getFirstMaritimeLeg(transportLegs);
-            Optional<Leg> lastMaritimeLeg = getLastMaritimeLeg(transportLegs);
-            int maritimeLegCount = getMaritimeLegsCount(transportLegs);
+            Optional<Leg> firstMaritimeOrInLandWaterLeg = getFirstMaritimeOrInLandWaterLeg(transportLegs);
+            Optional<Leg> lastMaritimeOrInLandWaterLeg = getLastMaritimeOrInLandWaterLeg(transportLegs);
+            int maritimeOrInLandWaterLegCount = getMaritimeOrInLandWaterLegsCount(transportLegs);
             confirmPendingMessage.setTransportLegs(new ArrayList<>());
             Leg mainCarriage = null;
-            if (firstMaritimeLeg.isPresent()) {
-                mainCarriage = firstMaritimeLeg.get();
+            if (firstMaritimeOrInLandWaterLeg.isPresent()) {
+                mainCarriage = firstMaritimeOrInLandWaterLeg.get();
                 mainCarriage.setStage(TransportStageType.MainCarriage);
             }
 
-            if(maritimeLegCount > 1 && lastMaritimeLeg.isPresent()) {
-                Leg lastOceanLeg = lastMaritimeLeg.get();
+            if(maritimeOrInLandWaterLegCount > 1 && lastMaritimeOrInLandWaterLeg.isPresent()) {
+                Leg lastOceanLeg = lastMaritimeOrInLandWaterLeg.get();
                 mainCarriage.setEndLocation(lastOceanLeg.getEndLocation());
             }
 

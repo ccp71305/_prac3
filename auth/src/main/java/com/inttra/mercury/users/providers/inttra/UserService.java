@@ -280,12 +280,15 @@ public class UserService {
         validateUserBeforeUpdate(user, existingUser);
         user.setUserId(existingUser.getUserId());
         user.setLegacyUserId(existingUser.getLegacyUserId());
-        user.setIdpProvider(existingUser.getIdpProvider());
         if(existingUser.isLegacyUser()) {
             return ptuiUserService.updateUser(user);
         } else {
             return userDao.updateUser(user);
         }
+    }
+
+    public User updateIdpProvider(User user) {
+        return userDao.updateIdpProvider(user);
     }
 
     public User getUserByLogin(String loginName) throws WebApplicationException {

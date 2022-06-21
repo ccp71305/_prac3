@@ -26,10 +26,11 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public abstract class AbstractMatcher {
@@ -75,42 +76,27 @@ public abstract class AbstractMatcher {
 
     /**
      * Find unique list of integration profiles formats from given set of subscriptions
-     * For each IPF, save outbound transactions to outbound container event
+     * For each distinct IPF, send outbound transactions to outbound SQS
      * @param containerEvent - Inbound container event
      * @param subscriptions - List of subscriptions
      * @param metaData - Details about the inbound container event transactions - used for Transaction Tracking
      * @param inboundTokens - Additional details about the process or transactions - used for Transaction Tracking
-     * @param eventLoggerContent - Inbound message which initiate the process - used for Transaction Tracking
      */
     protected void processOutbound(ContainerEvent containerEvent,
                                    Set<Subscription> subscriptions,
                                    MetaData metaData,
-                                   Map<String, String> inboundTokens,
-                                   String eventLoggerContent) {
-        integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions)
-                .forEach( (integrationProfileFormat, subscription) -> {
-                    ContainerEventOutbound containerEventOutbound = null;
-                    try {
-                        containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
-                        LocalDateTime beforeSave = LocalDateTime.now(Clock.systemUTC());
-                        containerEventOutbound = containerEventOutboundDao.save(containerEventOutbound);
-                        long delayInMills = ChronoUnit.MILLIS.between(beforeSave, LocalDateTime.now(Clock.systemUTC()));
-                        if (delayInMills/1000.0 > 30.0) {
-                            log.warn("Took {} seconds to save Container Event Outbound to DDB - {}", (delayInMills/1000.0), containerEventOutbound);
-                        }
-                        if (integrationProfileFormat.getTransactionsPerFile() > 1) {
-                            sendToOutboundTable(containerEventOutbound, integrationProfileFormat);
-                        } else {
-                            sendToOutboundSqs(containerEventOutbound);
-                        }
-                    } catch (Exception e) {
-                        String ceOutId = (containerEventOutbound != null)
-                                ? "CE Outbound: " + containerEventOutbound.getHashKey() + "," + containerEventOutbound.getSortKey()
-                                : "CE Outbound: not created";
-                        log.error("CE Inbound: {} -> {} -> failed", containerEvent.getHashKey(), ceOutId, e);
-                        eventLogHandler.logEvent(metaData, eventLoggerContent, getMetadataComponentName(), false, inboundTokens, e);
-                    }
-                });
+                                   Map<String, String> inboundTokens) {
+        // Create outbound transactions without saving to outbound table.
+        List<ContainerEventOutbound> outboundTransactions =
+                integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions)
+                        .entrySet()
+                        .stream()
+                        .map(entry -> createContainerEventOutbound(entry.getKey(), entry.getValue(), containerEvent))
+                        .collect(Collectors.toList());
+
+        // Send outbound transactions to SQS
+        outboundTransactions.forEach(containerEventOutbound -> sendToOutboundSqs(containerEventOutbound, metaData,
+                inboundTokens));
     }
 
     protected ContainerEventOutbound createContainerEventOutbound(IntegrationProfileFormat integrationProfileFormat,
@@ -140,15 +126,31 @@ public abstract class AbstractMatcher {
                 .build();
     }
 
-    protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound) {
+    protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound, MetaData metaData, Map<String,
+            String> inboundTokens) {
+        Map<String,String> projections = new HashMap<>(metaData.getProjections());
+        projections.putAll(inboundTokens);
+        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
+        MetaData outboundMetaData = new MetaData.Builder(
+                metaData.getWorkflowId(),
+                metaData.getParentWorkflowId(),
+                metaData.getRootWorkflowId(),
+                null,
+                null,
+                getMetadataComponentName(),
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(projections)
+                .build();
         log.info("CE Inbound {} -> CE Outbound -> {},{} sent to SQS {}",
                 containerEventOutbound.getInboundContainerEventId(),
                 containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),
                 outboundSQS.getUrl());
-        this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(containerEventOutbound));
+        this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(outboundMetaData));
     }
 
+    @Deprecated
     protected void sendToOutboundTable(ContainerEventOutbound containerEventOutbound,
                                            IntegrationProfileFormat integrationProfileFormat) {
         boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());

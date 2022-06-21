@@ -52,7 +52,6 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -94,20 +93,24 @@ public class BookingProcessorTask {
     private MigrationLogic migrationLogic;
     private EventLogger eventLogger;
     final ExecutorService executor;
-    private BookingConfig config;
+	private BookingConfig bookingConfig;
+    private NonInttraBookingValidator nonInttraBookingValidator; 
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService,
-                                EventLogger eventLogger, MigrationLogic migrationLogic, BookingConfig config) {
+                                EventLogger eventLogger, MigrationLogic migrationLogic, BookingConfig config, 
+								NonInttraBookingValidator nonInttraBookingValidator) {
         this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger,
-            Executors.newSingleThreadExecutor(), migrationLogic, config);
+            Executors.newSingleThreadExecutor(), migrationLogic, config, nonInttraBookingValidator);
     }
 
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
-                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic, BookingConfig config) {
+                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic,
+								BookingConfig config,
+								NonInttraBookingValidator nonInttraBookingValidator) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
@@ -115,7 +118,8 @@ public class BookingProcessorTask {
         this.eventLogger = eventLogger;
         this.executor = executorService;
         this.migrationLogic = migrationLogic;
-        this.config = config;
+        this.bookingConfig = config;
+        this.nonInttraBookingValidator = nonInttraBookingValidator;
     }
 
     @Timed
@@ -123,11 +127,7 @@ public class BookingProcessorTask {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
-    boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
-
-    	if (carrierRequest.getInttraReference() == null) {
-            return isNonInttraProcessingEnabled();
-        }
+	boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
 
 		long inttraRefAsNumber;
 		try {
@@ -142,16 +142,6 @@ public class BookingProcessorTask {
         }
 
         return true;
-    }
-
-    private boolean isNonInttraProcessingEnabled() {
-        if (config != null) {
-
-            return Boolean.valueOf(config.getNonInttraEnabled());
-        } else {
-            log.info("Please configure a valid choice for non-Inttra processing.");
-            return false;
-        }
     }
     
     @Timed
@@ -204,7 +194,7 @@ public class BookingProcessorTask {
     		case RAC:
     			return executeRAC(metaData, tokens, annotations, contextCode, isStructuralError, responseString, errors);
     		case CPD:
-    			return executeCPD(metaData, tokens, annotations, contextCode, isStructuralError, responseString, errors);
+    			return executeCPD(metaData, message, tokens, annotations, contextCode, isStructuralError, responseString, errors);
     		default:
     			throw new InternalException(("Unrecognized context code: " + responseString));
     		}
@@ -320,16 +310,50 @@ public class BookingProcessorTask {
 
     }
 
-    private BookingResult executeCPD(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
+    private BookingResult executeCPD(MetaData metaData, Message message, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
     	carrierRequest.setChannel(Channel.EDI);
-
-    	if (!shouldProcess(carrierRequest)) {
-    		tokens.put(EventGenerator.TOKEN_IGNORED, "true");
-    		return new BookingResult();
-    	}
-
-    	log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
+    	
+		if (carrierRequest.getInttraReference() == null) {
+			// this could be a true NIB or a split reconfirm of an INTTRA booking 
+			// do the check for split reconfirm of an INTTRA booking  
+			boolean inttraSplitReconfirm = nonInttraBookingValidator.checkforCarrierIdAndCarrierReference(carrierRequest);
+			log.info("OCBN check result to verify if message was an INTTRA split reconfirm was "+inttraSplitReconfirm);
+			// check here if a NIB message is to be processed   
+			if (shouldProcessNonInttraBooking(carrierRequest)) {
+				// NIB booking is enabled and Carrier is also enabled. 
+				// However, it is a true NIB only when the message is not an INTTRA split re-confirm 
+				if(!inttraSplitReconfirm) {
+					// place holder to separate inttra and non-inttra processing. 
+					// Set the metadata projection attribute for NIB to true 
+					metaData.getProjections().put(MetaData.Projection.IS_NON_INTTRA_BOOKING, String.valueOf(Boolean.TRUE));
+					log.info("Proceed to process non-inttra booking for Carrier");
+					// serialize and set Message body
+					String metaDataToJson = Json.toJsonString(metaData);
+					message.setBody(metaDataToJson);
+					if (identityIsInttra()) {
+						// TODO redirect to NIB SQS to separate NIB and INTTRA booking processing - separate story
+					}
+				}
+			} else {
+				// NIB flag is not enabled or the given carrier is not enabled for cloud processing
+				// we should only IGNORE and bypass processing if true NIB 
+				// An INTTRA split reconfirm should proceed 
+				if(!inttraSplitReconfirm) {
+					log.info("NIB confirm message is ignored for processing as NIB processing flag is false and/or Carrier is not enabled for NIB processing in cloud");
+					tokens.put(EventGenerator.TOKEN_IGNORED, "true");
+					return new BookingResult();
+				}
+			}
+		} else {
+			// keep existing check for InttraRef 
+			if (!shouldProcess(carrierRequest)) {
+				tokens.put(EventGenerator.TOKEN_IGNORED, "true");
+				return new BookingResult();
+			}
+		}
+	
+		log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
     	//throw error if State is missing
     	if(carrierRequest.getBookingState() == null) {
     		throw new InternalException("Booking State is Invalid/Missing " + responseString);
@@ -369,6 +393,23 @@ public class BookingProcessorTask {
     	}
 
     }
+	
+	boolean shouldProcessNonInttraBooking(ConfirmPendingMessage carrierRequest) {
+		return nonInttraBookingValidator.shouldProcessNonInttraBooking(carrierRequest);			
+	}
+	
+	boolean isConfirmMessageAnInttraSplitReconfirm(ConfirmPendingMessage carrierRequest) {
+    	return nonInttraBookingValidator.checkforCarrierIdAndCarrierReference(carrierRequest);
+	}
+	
+	private boolean identityIsInttra() { 
+		if (bookingConfig != null) {
+			return ("INTTRA".equals(bookingConfig.getBookingAppIdentity()));
+		} else {
+			log.info("Please configure a valid identity. Accepted values are 'INTTRA' and 'NON_INTTRA' ");
+			return false;
+		}    	
+	}
     
     @Timed
     public void execute(List<Message> messages, Consumer<Message> successCallback) {
@@ -480,5 +521,11 @@ public class BookingProcessorTask {
 		private String code;
 		private String message;
 	}
+	
+	// For FlowTest mocking
+	public void setNonInttraBookingValidator(NonInttraBookingValidator nonInttraBookingValidator) {
+		this.nonInttraBookingValidator = nonInttraBookingValidator;
+	}
+	
 }
 

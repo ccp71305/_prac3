@@ -187,6 +187,9 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     private String spotRateId;
+    
+    @JsonProperty
+    private String numberOfSeaWayBills;
 
     public void setCargoLines(List<CargoLine> cargoLines) {
         if (cargoLines != null) {

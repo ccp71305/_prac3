@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Date;
 
 @Slf4j
@@ -95,11 +94,12 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
                             outboundThreshold.getTransactionsPerFile(),
                             lastCreationDate);
                 } else {
-                    if (minutesSinceLastProcessed > MAX_MINUTES_BETWEEN_EXECUTIONS) {
+                    double maxInterval = (outboundThreshold.getTimeLimitInMinutes() + MAX_MINUTES_BETWEEN_EXECUTIONS);
+                    if (minutesSinceLastProcessed > maxInterval) {
                         String errorMsg = String.format("IPF ID: %s was last processed on %s, exceeding maximum processing time of %s",
                                 outboundThreshold.getIntegrationProfileFormatId(),
                                 new Date(outboundThreshold.getLastExecutionDatetime()),
-                                MAX_MINUTES_BETWEEN_EXECUTIONS);
+                                maxInterval);
                         throw new ProcessingException(errorMsg);
                     } else {
                         log.warn("IPF ID {} is already locked. Could be an issue", outboundThreshold.getIntegrationProfileFormatId());
@@ -110,12 +110,14 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
             }
         } catch (Exception e) {
             if (outboundThreshold != null) {
-                log.error("Failed to process SQS message {}, Outbound IPF: {}", sqsMessage, outboundThreshold.getIntegrationProfileFormatId(), e);
+                log.error("Failed to process SQS message {}, Outbound IPF: {}", sqsMessage.getBody(),
+                        outboundThreshold.getIntegrationProfileFormatId(), e);
             } else {
-                log.error("Failed to process SQS message {}", sqsMessage, e);
+                log.error("Failed to process SQS message {}", sqsMessage.getBody(), e);
             }
             throw new ProcessingException(e);
         } finally {
+            log.debug("Processing finally. Locked status: {}, results: {}", locked, results);
             try {
                 if (locked) {
                     if (results != null) {

@@ -23,4 +23,5 @@ public class FlowStepConfig {
 	private List<ExpectedEmailOutput> expectedEmailOutputs;
 	private List<ExpectedEdiOutput> expectedEdiOutputs;
 	private boolean inttraReferenceNumberDefaulted = true;
+	private boolean shouldProcessNonInttraBooking = true;
 }

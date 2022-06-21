@@ -168,6 +168,9 @@ public class BookingServiceTest {
 
     @Mock
     private com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations;
+    
+    @Mock
+    private RequestAmendDocumentValidations requestAmendDocumentValidations;
 
     private ValidationPlanFactory validationPlanFactory;
 
@@ -224,7 +227,7 @@ public class BookingServiceTest {
                 confirmPendingReferenceValidations, requestAmendReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
                 equipmentValidations, cargoValidations,confirmPendingHeaderValidations,declineHeaderValidations,
                 requestAmendEquipmentValidations, requestAmendCargoValidations, requestAmendLocationValidations,
-                dimensionValidations, moveTypeValidations);
+                dimensionValidations, moveTypeValidations, requestAmendDocumentValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, referenceDataService, networkParticipantService));
         idGenerator = new IdGenerator(taskIdGenerator, inttraRefConfig, null);

@@ -249,6 +249,7 @@ public class SqsMessageHandlerTest {
 
     @Test
     public void testWebApplicationError() throws Exception {
+        System.out.println("testWebApplicationError start");
         // Read one message, second in queue
         ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
         localThreadPoolConfig.setThreads(1);
@@ -287,8 +288,9 @@ public class SqsMessageHandlerTest {
         Thread t = createHandlerThread(sqsMessageHandler);
         System.out.println("Starting thread - " + LocalDateTime.now());
         t.start();
+
         try {
-            Thread.sleep(50);
+            Thread.sleep(150);
         } catch(Exception e) {
             //do nothing
         }
