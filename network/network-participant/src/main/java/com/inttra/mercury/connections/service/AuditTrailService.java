@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.connections.model.AuditTrail;
 import com.inttra.mercury.connections.model.AuditTrailValues;
@@ -76,6 +77,8 @@ public class AuditTrailService {
         BigDecimal companyId = new BigDecimal(companyIdStr);
         BigDecimal partnerCompanyId = new BigDecimal(partnerCompanyIdStr);
         BigDecimal businessPartnerId = dao.getBusinessPartnerId(companyId, partnerCompanyId);
+        String fieldValueStr = Strings.nullToEmpty(fieldValue);
+        fieldValueStr = fieldValueStr.length() > 450 ? fieldValue.substring(0, 450) : fieldValueStr;
         if(businessPartnerId != null && businessPartnerId.compareTo(BigDecimal.ZERO) > 0) {
 
             BigDecimal auditTrailId = dao.getAuditTrailNextSequenceNumber();
@@ -97,7 +100,7 @@ public class AuditTrailService {
                     .tableName(tableName)
                     .tableColumnName(colName)
                     .fieldName(fieldName)
-                    .fieldValue(fieldValue)
+                    .fieldValue(fieldValueStr)
                     .build();
             dao.addAuditTrailValues(auditTrailValues);
 

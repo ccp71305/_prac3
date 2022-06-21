@@ -1,6 +1,6 @@
 package com.inttra.mercury.connections.model;
 
-import io.dropwizard.util.Strings;
+import com.google.common.base.Strings;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

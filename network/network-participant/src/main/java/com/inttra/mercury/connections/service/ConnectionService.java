@@ -42,7 +42,7 @@ import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_L
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
-import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID;
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
 public class ConnectionService {
@@ -175,7 +175,7 @@ public class ConnectionService {
      * @param participantConnections
      */
     private void validateUserForConnectionRequest(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
-        if(INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId()) && loggedInUser.getAllRoles().contains(NETWORK_ADMIN_ROLE)) {
+        if(INTTRA_COMPANY_ID_INTEGER.equals(loggedInUser.getCompanyId()) && loggedInUser.getAllRoles().contains(NETWORK_ADMIN_ROLE)) {
             return;
         } else {
             // Validate roles

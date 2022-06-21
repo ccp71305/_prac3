@@ -152,7 +152,6 @@ public class NetworkServices {
                 UIConfigurationMapper.class,
                 LocationAliasReadOnlyMapper.class,
                 ParticipantAliasReadOnlyMapper.class,
-                ConnectionsMapper.class,
                 CarrierServiceMapper.class,
                 CountryToContinentMapper.class,
                 ContainerTypeMapper.class,
@@ -179,6 +178,7 @@ public class NetworkServices {
                 LegacyUserReadOnlyMapper.class,
                 RewardsMapper.class,
                 UserMapper.class,
+                ConnectionsMapper.class,
                 IntegrationProfileFormatMapper.class);
 
         // Add mapper classes to XlogDB
