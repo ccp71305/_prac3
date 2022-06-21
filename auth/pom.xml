@@ -31,6 +31,10 @@
                     <groupId>org.mariadb.jdbc</groupId>
                     <artifactId>mariadb-java-client</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>io.searchbox</groupId>
+                    <artifactId>jest</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
@@ -49,8 +53,8 @@
             <version>1.0</version>
             <exclusions>
                 <exclusion>
-                    <groupId>org.mariadb.jdbc</groupId>
-                    <artifactId>mariadb-java-client</artifactId>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>commons</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -60,8 +64,8 @@
             <version>1.0</version>
             <exclusions>
                 <exclusion>
-                    <groupId>org.mariadb.jdbc</groupId>
-                    <artifactId>mariadb-java-client</artifactId>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>commons</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -114,8 +118,8 @@
             <scope>test</scope>
             <exclusions>
                 <exclusion>
-                    <groupId>org.mariadb.jdbc</groupId>
-                    <artifactId>mariadb-java-client</artifactId>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>commons</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -246,8 +250,8 @@
             <version>1.0</version>
             <exclusions>
                 <exclusion>
-                    <groupId>org.mariadb.jdbc</groupId>
-                    <artifactId>mariadb-java-client</artifactId>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>commons</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
