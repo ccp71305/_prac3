@@ -29,7 +29,7 @@ public class ParticipantAliasInttraService {
     public static final String ALIAS_EXISTS_MSG = "Participant Alias already exists for the given company id, owner id and the alias name";
     public static final String ALIAS_NOT_FOUND = "Participant Alias not found for the given id";
     public static final String ENTITY_ID_NOT_EXIST = "Entity id not available for given alias";
-    private final String ES_ALIAS_PREFIX = "Z16087";
+    private final String ES_ALIAS_PREFIX = "Z16087 ";
     private static final String PARTICIPANT_ES_ALIAS_TYPE = "COMPANY";
 
     private final NetworkParticipantDao networkparticipantDao;
