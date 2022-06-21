@@ -239,7 +239,7 @@ public class ConnectionsResource {
                     .build());
         }
         catch (Exception ex) {
-            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "ANAGE-CONNECTION", JsonSupport.toJson(connectionRequest), ex));
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "MANAGE-CONNECTION", JsonSupport.toJson(connectionRequest), ex));
             return getServiceResponse(CustomerConnectionManageResponse.builder()
                     .errorMessage(ex.getMessage())
                     .operationStatus(FAILED_RESPONSE_MESSAGE)
