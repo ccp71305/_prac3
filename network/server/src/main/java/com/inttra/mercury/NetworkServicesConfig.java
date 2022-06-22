@@ -24,7 +24,15 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     @Valid
     @NotNull
+    @Getter
+    @Setter
     private DataSourceFactory database;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory readOnlyDatabase;
 
     @Valid
     @NotNull
