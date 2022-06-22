@@ -552,6 +552,14 @@ public final class TestSupport {
             .partyName1(TestSupport.genRandomString(String.format("PARTY-%s-", role), 5, TestSupport.ALPHABET))
             .build();
     }
+    
+    public static TransactionParty getNonCodedTransactionParty(PartyRole role){
+        return TransactionParty.builder()
+            .partyINTTRACompanyId(null)
+            .partyRole(role.toString())
+            .partyName1(TestSupport.genRandomString(String.format("PARTY-%s-", role), 5, TestSupport.ALPHABET))
+            .build();
+    }
 
     public static Equipment getTestEquipment(){
         EquipmentSizeCode equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeType(EquipmentSizeCodeType.ISO.toString())

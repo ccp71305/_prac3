@@ -39,14 +39,14 @@ public class MultiVersionAttributes {
     public void addCodedParty(PartyRole role, TransactionParty party) {
         if (null != party) {
             if (partyMap.containsKey(role.toString())) {
-                if (!checkForPartyCompany(role.toString(), party)) {
+                if (party.getPartyINTTRACompanyId() != null && !checkForPartyCompany(role.toString(), party)) {
                     // new TransactionParty for the same role.
                     // e.g. a different Shipper or Forwarder could be added in subsequent customer versions
                     partyMap.get(role.toString()).add(party);
                 } else {
                     // the same party exists in the map.
                     // Override the Party in the map only if the latest party has push notification address
-                    if (!party.getPushNotificationEmailAddresses().isEmpty()) {
+                    if (party.getPartyINTTRACompanyId() != null && !party.getPushNotificationEmailAddresses().isEmpty()) {
                         TransactionParty targetParty = partyMap.get(role.toString()).stream()
                                 .filter(p -> null != p.getPartyINTTRACompanyId() && p.getPartyINTTRACompanyId().equalsIgnoreCase(party.getPartyINTTRACompanyId()))
                                 .findFirst().orElse(null);
@@ -65,17 +65,27 @@ public class MultiVersionAttributes {
     
     @DynamoDBIgnore
     public void addNonCodedParty(PartyRole role, TransactionParty party) {
-        if (partyMap.containsKey(role.toString())) {
-            partyMap.get(role.toString()).add(party);
-        } else{
-            List<TransactionParty> partyToAdd = new ArrayList<>();
-            partyToAdd.add(party);
-            partyMap.put(role.toString(), partyToAdd);
-        }        
+        if(party != null) {
+            if (partyMap.containsKey(role.toString())) {
+                // Override the Party in the map only if the latest party has push notification address
+                if (!party.getPushNotificationEmailAddresses().isEmpty()) {
+                    TransactionParty targetParty = partyMap.get(role.toString()).stream()
+                        .filter(p -> null == p.getPartyINTTRACompanyId())
+                        .findFirst().orElse(null);
+                    if (targetParty != null)
+                        partyMap.get(role.toString()).remove(targetParty);
+                    partyMap.get(role.toString()).add(party);
+                }
+            } else {
+                List<TransactionParty> partyToAdd = new ArrayList<>();
+                partyToAdd.add(party);
+                partyMap.put(role.toString(), partyToAdd);
+            }
+        }
     }
     
     @DynamoDBIgnore
-    private boolean checkForCodedParty() {
+    public boolean checkForCodedParty() {
         Optional<TransactionParty> codedParty = partyMap.values()
             .stream()
             .filter(Objects::nonNull)
@@ -96,6 +106,32 @@ public class MultiVersionAttributes {
             .filter(Objects::nonNull)
             .filter(party -> party.getPartyINTTRACompanyId() != null)
             .count();
+    }
+    
+    @DynamoDBIgnore
+    @JsonIgnore
+    public long numberOfNonCodedParties() {
+        return partyMap.values()
+            .stream()
+            .filter(Objects::nonNull)
+            .flatMap(coll -> coll.stream())
+            .filter(Objects::nonNull)
+            .filter(party -> party.getPartyINTTRACompanyId() == null)
+            .count();
+    }
+    
+    @DynamoDBIgnore
+    @JsonIgnore
+    public long sizeForPartyRole(PartyRole role) {
+        if(partyMap.containsKey(role.toString())) {
+            return partyMap.values().stream()
+                .filter(Objects::nonNull)
+                .flatMap(coll -> coll.stream())
+                .filter(Objects::nonNull)
+                .filter(p -> role.toString().equalsIgnoreCase(p.getPartyRole()))
+                .count();
+        }
+        return 0;
     }
     
     private boolean checkForPartyCompany(String role, TransactionParty aParty) {
