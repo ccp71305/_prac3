@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -206,6 +207,7 @@ public class ValidationService {
             BookingRequestContract requestContract  = (BookingRequestContract) contract;
             TransactionParty transactionParty = requestContract.getParty(party.calcPartyRole());
             if (null != transactionParty && null != transactionParty.getContacts()) {
+                fixEmptyStringsInContactArrays(transactionParty.getContacts());
                 party.setContacts(transactionParty.getContacts());
             }
         } else if (contract instanceof  ConfirmPendingMessage) {
@@ -213,13 +215,32 @@ public class ValidationService {
             
             Optional<TransactionParty> transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole());
             if (transactionParty.isPresent() && null != transactionParty.get().getContacts()) {
+                fixEmptyStringsInContactArrays(transactionParty.get().getContacts());
                 party.setContacts(transactionParty.get().getContacts());
             }
         }
     }
     
+    private void fixEmptyStringsInContactArrays(List<Contact> contacts) {
+        if(contacts != null && !contacts.isEmpty()) {
+            contacts.stream()
+                .forEach(contact -> {
+                    if(contact.getPhones() != null && !contact.getPhones().isEmpty() && contact.getPhones().size() == 1 && contact.getPhones().get(0).equalsIgnoreCase("")) {
+                        contact.setPhones(Collections.emptyList());
+                    }
+                    if(contact.getFaxes() != null && !contact.getFaxes().isEmpty() && contact.getFaxes().size() == 1 && contact.getFaxes().get(0).equalsIgnoreCase("")) {
+                        contact.setFaxes(Collections.emptyList());
+                    }
+                    if(contact.getEmails() != null && !contact.getEmails().isEmpty() && contact.getEmails().size() == 1 && contact.getEmails().get(0).equalsIgnoreCase("")) {
+                        contact.setEmails(Collections.emptyList());
+                    }
+                });
+        }
+    }
+    
     private Set<TransactionParty> collectNonCodedParties(Contract contract, Set<TransactionParty> resolvedParties) {
         if(contract != null) {
+            fixNonCodedPartyContacts(contract, resolvedParties);
             Set<TransactionParty> nonCodedParties = contract.getTransactionParties()
                 .stream()
                 .filter(p -> p != null
@@ -237,6 +258,20 @@ public class ValidationService {
         }else {
             return Collections.emptySet();
         }
+    }
+    
+    private void fixNonCodedPartyContacts(Contract contract, Set<TransactionParty> resolvedParties) {
+        Set<TransactionParty> nonCodedParties = contract.getTransactionParties()
+            .stream()
+            .filter(p -> p != null
+                && p.calcPartyRole() != null
+                && p.getPartyId() == null
+                && resolvedParties != null && !resolvedParties.isEmpty()
+                && !resolvedParties.contains(p)).collect(Collectors.toSet());
+        
+        nonCodedParties.stream().forEach(party -> {
+            fixEmptyStringsInContactArrays(party.getContacts());
+        });
     }
     
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {
