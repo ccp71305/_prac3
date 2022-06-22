@@ -32,6 +32,10 @@ public class ParticipantAliasMercuryService {
         return aliasRepository.find(ownerType, ownerId, alias);
     }
 
+    public List<Alias> getAlias(OwnerEntityType ownerType, int ownerId, String alias, boolean findInPrimary) {
+        return aliasRepository.find(ownerType, ownerId, alias, findInPrimary);
+    }
+
     public Optional<Alias> getAliasBetweenParticipants(int ownerId, int refId) {
         return getAlias(OwnerEntityType.PARTICIPANT, ownerId, refId);
     }

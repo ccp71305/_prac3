@@ -28,6 +28,8 @@ import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
+import com.inttra.mercury.connections.service.ConnectionInttraService;
+import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
@@ -150,7 +152,6 @@ public class NetworkServices {
                 UIConfigurationMapper.class,
                 LocationAliasReadOnlyMapper.class,
                 ParticipantAliasReadOnlyMapper.class,
-                ConnectionsMapper.class,
                 CarrierServiceMapper.class,
                 CountryToContinentMapper.class,
                 ContainerTypeMapper.class,
@@ -177,6 +178,7 @@ public class NetworkServices {
                 LegacyUserReadOnlyMapper.class,
                 RewardsMapper.class,
                 UserMapper.class,
+                ConnectionsMapper.class,
                 IntegrationProfileFormatMapper.class);
 
         // Add mapper classes to XlogDB
@@ -250,11 +252,13 @@ public class NetworkServices {
                                                                         ParticipantAliasService.class,
                                                                         LocationAliasService.class,
                                                                         ParticipantAliasMercuryService.class,
-                                                                        LocationAliasMercuryService.class);
+                                                                        LocationAliasMercuryService.class,
+                                                                        ConnectionService.class);
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
-                UserService.class, InttraUserService.class, ParticipantAliasInttraService.class, LocationAliasInttraService.class);
+                UserService.class, InttraUserService.class, ParticipantAliasInttraService.class, LocationAliasInttraService.class,
+                ConnectionInttraService.class);
 
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);

@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
+import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
@@ -154,8 +155,24 @@ public class ConnectionSearchService {
     }
 
     public boolean foundConnection(ParticipantConnection participantConnection) {
+
+        NetworkParticipant sourceNetworkParticipant = getNetworkParticipant(participantConnection.getSourceNetworkParticipantId(),
+                participantConnection.getSourceINTTRACompanyId());
+        NetworkParticipant targetNetworkParticipant = getNetworkParticipant(participantConnection.getTargetNetworkParticipantId(),
+                participantConnection.getTargetINTTRACompanyId());
+
         return connectionsDao.foundConnectionInDB(participantConnection.getModule().name(), participantConnection.getType(),
-                participantConnection.getSourceINTTRACompanyId().toString(),
-                participantConnection.getTargetINTTRACompanyId().toString());
+                sourceNetworkParticipant.getId(), targetNetworkParticipant.getId());
+    }
+
+    private NetworkParticipant getNetworkParticipant(Integer networkParticipantId, Integer inttraCompanyId) {
+        Optional<NetworkParticipant> networkParticipant = Optional.empty();
+        if(networkParticipantId != null && networkParticipantId > 0) {
+            networkParticipant = networkParticipantService.getNetworkParticipantById(networkParticipantId);
+        } else if(inttraCompanyId != null && inttraCompanyId > 0) {
+            networkParticipant =  Optional.ofNullable(networkParticipantService.getNetworkParticipant(inttraCompanyId.toString()));
+        }
+        return networkParticipant.orElseThrow(() -> new ParticipantNotFoundException(inttraCompanyId != null
+                ? inttraCompanyId : networkParticipantId));
     }
 }

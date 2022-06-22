@@ -2,6 +2,7 @@ package com.inttra.mercury.connections.service;
 
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
@@ -44,6 +45,8 @@ public class ConnectionInvitationServiceTest {
     private NetworkParticipantService networkParticipantService;
     @InjectMocks
     private ConnectionInvitationService connectionInvitationService;
+    @Mock
+    private InttraPrincipal inttraPrincipal;
 
     @Test
     public void shouldSaveAndConnectParticipant() {
@@ -86,7 +89,7 @@ public class ConnectionInvitationServiceTest {
         given(aliasService.create(any(Alias.class))).willAnswer(participantAliasCreationAnswer);
 
         try {
-            Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
+            Optional<Connection> connection = connectionInvitationService.connect(inttraPrincipal, participantConnection);
             Assert.assertTrue(false);
         } catch (ParticipantNotFoundException e) {
             Assert.assertTrue(true);
@@ -95,7 +98,7 @@ public class ConnectionInvitationServiceTest {
         participantConnection.setSourceNetworkParticipantId(2);
 
         try {
-            Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
+            Optional<Connection> connection = connectionInvitationService.connect(inttraPrincipal, participantConnection);
             Assert.assertTrue(false);
         } catch (ParticipantNotFoundException e) {
             Assert.assertTrue(true);
@@ -105,7 +108,7 @@ public class ConnectionInvitationServiceTest {
 
 
         // when
-        Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
+        Optional<Connection> connection = connectionInvitationService.connect(inttraPrincipal, participantConnection);
 
         // then
         ArgumentCaptor<ConnectionDetails> detailsCaptor = ArgumentCaptor.forClass(ConnectionDetails.class);
@@ -134,7 +137,7 @@ public class ConnectionInvitationServiceTest {
                 .willReturn(Arrays.asList(connectionDetails));
         try {
             //When
-            connectionInvitationService.connect(participantConnection);
+            connectionInvitationService.connect(inttraPrincipal, participantConnection);
             Assert.assertTrue(false);
             //Then
         } catch (InputValidationException ive) {

@@ -1,6 +1,7 @@
 package com.inttra.mercury.alias.persistence;
 
 import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
@@ -9,6 +10,8 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+
+import java.util.List;
 
 public interface ParticipantAliasMapper {
 
@@ -25,6 +28,16 @@ public interface ParticipantAliasMapper {
             @Result(column = "defaultCompany", property = "defaultCompany", javaType = Boolean.class),
 
     })
+
+    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompany, 0) defaultCompany " +
+            "FROM " + TABLE_NAME +
+            " WHERE " +
+            "ownerType = #{ownerType} AND " +
+            "ownerId = #{ownerId} AND " +
+            "active = true AND " +
+            "alias = #{alias}"})
+    List<Alias> findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
+
     @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, ",
             "active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompany, 0) defaultCompany",
             "FROM " + TABLE_NAME + " WHERE id = #{id}"})
