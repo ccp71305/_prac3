@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
@@ -41,7 +42,11 @@ public class ConnectionInvitationService {
     }
 
     @Transactional
-    public Optional<Connection> connect(ParticipantConnection participantConnection) {
+    public Optional<Connection> connect(InttraPrincipal loggedInUser, ParticipantConnection participantConnection) {
+        return addConnection(loggedInUser, participantConnection);
+    }
+
+    public Optional<Connection> addConnection(InttraPrincipal loggedInUser, ParticipantConnection participantConnection) {
         Optional<NetworkParticipant> sourceNetworkParticipant = getNetworkParticipant(participantConnection.getSourceNetworkParticipantId(),
                 participantConnection.getSourceINTTRACompanyId());
         Optional<NetworkParticipant> targetNetworkParticipant = getNetworkParticipant(participantConnection.getTargetNetworkParticipantId(),
@@ -57,7 +62,7 @@ public class ConnectionInvitationService {
 
         validateConnection(client.getId(), invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule());
 
-        saveConnectionDetails(clientParentId, sourceNetworkparticipantId, invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule());
+        saveConnectionDetails(clientParentId, sourceNetworkparticipantId, invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule(), loggedInUser.getId());
 
         Optional<Alias> newAlias = Optional.empty();
         if (!Strings.isNullOrEmpty(participantConnection.getAlias())) {
@@ -171,7 +176,7 @@ public class ConnectionInvitationService {
 
     //Todo: Need review.
     private void validateAlias(String alias, int ownerId) {
-        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
+        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias, true);
         if (aliases != null && !aliases.isEmpty()) {
             throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));
         }
@@ -197,7 +202,7 @@ public class ConnectionInvitationService {
         return managingParticipant;
     }
 
-    private void saveConnectionDetails(Integer globalParentId, int sourceParticipantId, int invitedParticipantId, ConnectionType type, ModuleType moduleType) {
+    private void saveConnectionDetails(Integer globalParentId, int sourceParticipantId, int invitedParticipantId, ConnectionType type, ModuleType moduleType, String lastModifiedBy) {
         ConnectionDetails connectionDetails = new ConnectionDetails();
         connectionDetails.setSourceNetworkParticipantId(sourceParticipantId);
         connectionDetails.setGlobalNetworkParticipantId(globalParentId);
@@ -205,6 +210,7 @@ public class ConnectionInvitationService {
         connectionDetails.setActive(true);
         connectionDetails.setType(type);
         connectionDetails.setModule(moduleType.toString());
+        connectionDetails.setLastModifiedBy(lastModifiedBy);
 
         connectionsDao.insert(connectionDetails);
     }

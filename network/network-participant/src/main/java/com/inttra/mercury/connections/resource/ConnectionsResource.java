@@ -20,6 +20,7 @@ import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -45,6 +46,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
+
 @Singleton
 @Path("/connections")
 @Produces(MediaType.APPLICATION_JSON)
@@ -60,6 +67,9 @@ public class ConnectionsResource {
     private static final String SUCCESS_RESPONSE_MESSAGE = "Success";
     private static final String FAILED_RESPONSE_MESSAGE = "Failed";
     private static final String DUPLICATE_RESPONSE_MESSAGE = "Duplicate";
+
+    private static final String CONNECTION_MAPPING_SUCCESS_FORMAT = "Connection Mapping succeeded via - %s with request %s";
+    private static final String CONNECTION_MAPPING_ERRORED_FORMAT = "Connection Mapping Errored via - %s with request %s and exception: %s";
 
     @Inject
     public ConnectionsResource(final ConnectionSearchService connectionSearchService,
@@ -126,9 +136,10 @@ public class ConnectionsResource {
     @Timed
     @Path("/link")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Optional<Connection> connect(@NotNull @Valid ParticipantConnection participantConnection) {
+    public Optional<Connection> connect(@Context SecurityContext securityContext, @NotNull @Valid ParticipantConnection participantConnection) {
+        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
-            return connectionInvitationService.connect(participantConnection);
+            return connectionInvitationService.connect(principal, participantConnection);
         } catch (ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -149,16 +160,22 @@ public class ConnectionsResource {
 
     @POST
     @Path("/bulkapprove")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public ServiceResponse bulkApproveConnections(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
             connectionService.bulkApproveConnections(principal, bulkConnectionRequest);
+            log.info(String.format(CONNECTION_MAPPING_SUCCESS_FORMAT, "BULK-APPROVAL", JsonSupport.toJson(bulkConnectionRequest)));
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(SUCCESS_RESPONSE_MESSAGE)
                     .build());
         }
         catch (DuplicateRequestException dupEx) {
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "BULK-APPROVAL", JsonSupport.toJson(bulkConnectionRequest), dupEx));
             CarrierSettingsResponse response = CarrierSettingsResponse.builder()
                     .duplicateAliases(connectionService.getDuplicateConnectionsFromRequest(bulkConnectionRequest).stream()
                             .map(conn -> PTUIConnection.builder()
@@ -172,6 +189,7 @@ public class ConnectionsResource {
             return getServiceResponse(response);
         }
         catch (Exception ex) {
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "BULK-APPROVAL", JsonSupport.toJson(bulkConnectionRequest), ex));
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(FAILED_RESPONSE_MESSAGE)
                     .errorList(Arrays.asList(ex.getMessage()))
@@ -181,16 +199,22 @@ public class ConnectionsResource {
 
     @POST
     @Path("/bulkdecline")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public ServiceResponse bulkDeclineConnections(@Context SecurityContext context, @NotNull @Valid BulkConnectionRequest bulkConnectionRequest) {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
             connectionService.bulkDeclineConnections(principal, bulkConnectionRequest);
+            log.info(String.format(CONNECTION_MAPPING_SUCCESS_FORMAT, "BULK-DECLINE", JsonSupport.toJson(bulkConnectionRequest)));
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(SUCCESS_RESPONSE_MESSAGE)
                     .build());
         }
         catch (Exception ex) {
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "BULK-DECLINE", JsonSupport.toJson(bulkConnectionRequest), ex));
             return getServiceResponse(CarrierSettingsResponse.builder()
                     .operationSuccessFlag(FAILED_RESPONSE_MESSAGE)
                     .errorList(Arrays.asList(ex.getMessage()))
@@ -200,16 +224,22 @@ public class ConnectionsResource {
 
     @POST
     @Path("/manage")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public ServiceResponse manageConnetion(@Context SecurityContext context, @NotNull @Valid ConnectionRequest connectionRequest) {
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    public ServiceResponse manageConnection(@Context SecurityContext context, @NotNull @Valid ConnectionRequest connectionRequest) {
         try {
             final InttraPrincipal principal = (InttraPrincipal) context.getUserPrincipal();
             connectionService.manageCustomerConnection(principal, connectionRequest);
+            log.info(String.format(CONNECTION_MAPPING_SUCCESS_FORMAT, "MANAGE-CONNECTION", JsonSupport.toJson(connectionRequest)));
             return getServiceResponse(CustomerConnectionManageResponse.builder()
                     .operationStatus(SUCCESS_RESPONSE_MESSAGE)
                     .build());
         }
         catch (Exception ex) {
+            log.error(String.format(CONNECTION_MAPPING_ERRORED_FORMAT, "MANAGE-CONNECTION", JsonSupport.toJson(connectionRequest), ex));
             return getServiceResponse(CustomerConnectionManageResponse.builder()
                     .errorMessage(ex.getMessage())
                     .operationStatus(FAILED_RESPONSE_MESSAGE)

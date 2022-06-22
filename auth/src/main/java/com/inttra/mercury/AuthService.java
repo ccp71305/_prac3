@@ -12,7 +12,6 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
-import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
@@ -45,7 +44,6 @@ import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
 public class AuthService {
@@ -56,22 +54,22 @@ public class AuthService {
      * @throws Exception if something goes wrong.
      */
     public static void main(final String[] args) throws Exception {
-        List<Class<?>> myBatisMapperClassesWithLoadBalancing = new ArrayList<>(Arrays.asList(
-                DatabaseHealthCheckMapper.class,
+        List<Class<?>> myBatisMapperClassesForReadOnlyConnection = new ArrayList<>(Arrays.asList(
                 ClientMapperReadOnly.class,
                 UserMapperReadOnly.class,
                 EntitlementsMapper.class,
                 RolesMapper.class,
                 PTUIUserMapperReadOnly.class,
-                LegalAgreementMapper.class,
-                UserProfilePreferencesMapper.class,
                 UrlDetailMapperReadOnly.class));
 
-        List<Class<?>> myBatisMapperClassesWithNoLoadBalancing = Arrays.asList(
+        List<Class<?>> myBatisMapperClassesForPrimaryConnection = Arrays.asList(
                 ClientMapper.class,
                 UserMapper.class,
                 PTUIUserMapper.class,
-                UrlDetailMapper.class
+                UrlDetailMapper.class,
+                DatabaseHealthCheckMapper.class,
+                LegalAgreementMapper.class,
+                UserProfilePreferencesMapper.class
         );
 
         List<Class<?>> classesWithTransactionalAnnotations = Arrays.asList(
@@ -97,7 +95,10 @@ public class AuthService {
                 OAuthMetadataResource.class,
                 OAuthResource.class));
 
-        Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
+
+        //Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
+        // Interceptor is no longer used, when mariadb driver is replaced with AWS recommended driver.
+
 
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraUserMapper.class);
 
@@ -106,19 +107,18 @@ public class AuthService {
                 .resources(resourceList)
                 .command(new DynamoTableCommand())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                                           .name("mysql-auth-with-lb")
+                                           .name("mysql-aurora-auth-readonly")
                                            .jdbcHelper(JdbcHelper.MySQL)
-                                           .dataSourceFactory(c.getDataSourceFactory())
+                                           .dataSourceFactory(c.getReadOnlyDatabase())
                                            .environment(e)
-                                           .mybatisMapperClasses(myBatisMapperClassesWithLoadBalancing)
-                                           .interceptors(myBatisInterceptorCollection)
+                                           .mybatisMapperClasses(myBatisMapperClassesForReadOnlyConnection)
                                            .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("mysql-auth-wo-lb")
+                        .name("mysql-aurora-auth-primary")
                         .jdbcHelper(JdbcHelper.MySQL)
-                        .dataSourceFactory(c.getDataSourceFactory())
+                        .dataSourceFactory(c.getDatabase())
                         .environment(e)
-                        .mybatisMapperClasses(myBatisMapperClassesWithNoLoadBalancing)
+                        .mybatisMapperClasses(myBatisMapperClassesForPrimaryConnection)
                         .transactionalServiceClasses(classesWithTransactionalAnnotations)
                         .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()

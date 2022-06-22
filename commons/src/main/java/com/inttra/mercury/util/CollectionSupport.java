@@ -114,4 +114,15 @@ public class CollectionSupport {
 	public static <T> List<T> flatten(final List<List<T>> ts) {
 		return Optional.ofNullable(ts).orElse(Collections.emptyList()).stream().flatMap(List::stream).collect(Collectors.toList());
 	}
+
+	public static <T> boolean collectionHas(final Collection<T> collection, T item) {
+		if(collection != null && item != null) {
+			return collection.stream().anyMatch(entry -> matchItem(entry, item));
+		}
+		return false;
+	}
+
+	private static <T> boolean matchItem(T itemA, T itemB) {
+		return (itemB instanceof String) ? itemB.toString().equalsIgnoreCase(itemA.toString()) : itemB.equals(itemA);
+	}
 }
