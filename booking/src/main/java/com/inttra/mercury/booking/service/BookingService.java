@@ -830,7 +830,8 @@ public class BookingService {
         
         if (multiVersionAttributes != null && multiVersionAttributes.hasCodedParties()) {
             // Previous version has MultiVersionAttributes already set. 
-            // Add the new additions only from parties already resolved
+            // Add the new additions only, override if Push NT present
+            log.info("Previous version have MVA set. Booking id ="+lastVersion.getBookingId() + ", Sequence nos ="+lastVersion.getSequenceNumber());
             newMultiVersionAttributes.setPartyMap(new HashMap<String,List<TransactionParty>>(multiVersionAttributes.getPartyMap()));
 
             context.getResolvedParties().entrySet().forEach(entry -> 
@@ -840,6 +841,7 @@ public class BookingService {
                 newMultiVersionAttributes.addNonCodedParty(entry.getKey(), entry.getValue()));
 
         } else {
+            log.info("Previous version does not have MVA set. Booking id ="+lastVersion.getBookingId() + ", Sequence nos ="+lastVersion.getSequenceNumber());
             // Previous version does not have MultiVersionAttributes set in EnrichedAttributes. 
             // Aggregate all coded parties from previous versions 
             final Set<BookingState> multiVersionStates = CollectionSupport.set(

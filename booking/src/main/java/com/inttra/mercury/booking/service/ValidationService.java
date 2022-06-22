@@ -141,6 +141,7 @@ public class ValidationService {
             */
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier(), bookerParty.getPartyId());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
+            enrichPartyContactInfoFromContract(carrierParty, contract); // to update contacts for carrier party during Req Amend
             
             resolvedParties.add(bookerParty);
             resolvedParties.add(carrierParty);
@@ -214,13 +215,21 @@ public class ValidationService {
             ConfirmPendingMessage confirmPendingMessage  = (ConfirmPendingMessage) contract;
             
             Optional<TransactionParty> transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole());
-            if (transactionParty.isPresent() && null != transactionParty.get().getContacts()) {
+            if (transactionParty.isPresent() ) { // update the carrier all the time 
                 fixEmptyStringsInContactArrays(transactionParty.get().getContacts());
                 party.setContacts(transactionParty.get().getContacts());
             }
         }
     }
     
+    /**
+     * For API requests, some customer sending empty strings in these arrays. 
+     * Due to AWS SDK bug (current version 1.11.325) this converts to a null value.
+     * Contacts now updated in transaction parties in Enriched Attribute
+     * Latter is a root level object in DDB BookingDetail and this results in a AWS DDB exception
+     * Customer was advised to not send empty string for such arrays. but they were sending API requests like this from start.
+     * Can be removed once we upgrade AWS SDK 
+     */
     private void fixEmptyStringsInContactArrays(List<Contact> contacts) {
         if(contacts != null && !contacts.isEmpty()) {
             contacts.stream()
