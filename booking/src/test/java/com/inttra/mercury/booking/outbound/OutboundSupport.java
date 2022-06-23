@@ -2,9 +2,11 @@ package com.inttra.mercury.booking.outbound;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -27,6 +29,16 @@ public class OutboundSupport {
         party.setPartyINTTRACompanyId(partyID);
         party.setPartyName1(TestSupport.genRandomString("PARTY_NAME_"));
 
+        return party;
+    }
+
+    public static TransactionParty getUnCodedTransactionPartyWithContact(PartyRole role) {
+        TransactionParty party = new TransactionParty();
+        party.setPartyRole(role.toString());
+        party.setPartyName1(TestSupport.genRandomString("PARTY_NAME_"));
+        party.setContacts(Arrays.asList(Contact.builder().contactType(ContactType.NotificationContact).emails(Arrays.asList(role +
+                "_email@e2open" +
+                ".com")).build()));
         return party;
     }
 

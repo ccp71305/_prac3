@@ -43,7 +43,6 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -791,45 +790,64 @@ public class BookingService {
         enrichedAttributes.setPackageTypeList(context.getPackageTypeSet().stream().collect(Collectors.toList()));
         enrichedAttributes.setContainerTypeList(context.getContainerTypeSet().stream().collect(Collectors.toList()));
         enrichedAttributes.setBookingWithMigratedParties(hasMigratedParties(context));
-        enrichedAttributes.setMultiVersionAttributes(enrichCodedPartyAttribute(context));
+        enrichedAttributes.setMultiVersionAttributes(enrichResolvedAndCodedPartyAttribute(context));
         return enrichedAttributes;
     }
     
-    private MultiVersionAttributes getResolvedParties(ValidationContext context){
+    private MultiVersionAttributes getResolvedAndNonCodedParties(ValidationContext context) {
+
         MultiVersionAttributes multiVersionAttributes = new MultiVersionAttributes();
+
         context.getResolvedParties().entrySet().forEach(entry -> {
             multiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue());
         });
+
+        context.getNonCodedParties().entrySet().forEach(entry -> {
+            multiVersionAttributes.addNonCodedParty(entry.getKey(), entry.getValue());
+        });
+
         return multiVersionAttributes;
     }
     
-    private MultiVersionAttributes enrichCodedPartyAttribute(ValidationContext context){        
-        if(context.getBooking() != null){
-            return checkAndComputeCodedParties(context);            
-        }else{
-            // BookingState.REQUEST or SA booking first confirm            
-            return getResolvedParties(context);            
+    private MultiVersionAttributes enrichResolvedAndCodedPartyAttribute(ValidationContext context) {
+
+        if(context.getBooking() != null) {
+            return checkAndComputeResolvedAndNonCodedParties(context);            
+        } else {
+            // BookingState.REQUEST or SA booking first confirm
+            return getResolvedAndNonCodedParties(context);
         }
     }
     
-    private MultiVersionAttributes checkAndComputeCodedParties(ValidationContext context){
+    private MultiVersionAttributes checkAndComputeResolvedAndNonCodedParties(ValidationContext context) {
+
         final MultiVersionAttributes newMultiVersionAttributes = new MultiVersionAttributes();
+
         Booking booking = context.getBooking();
         BookingDetail lastVersion = booking.getDetails().get(booking.getDetails().size() -1 );
+
         MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
-        if(multiVersionAttributes != null && multiVersionAttributes.hasCodedParties()){
+        
+        if (multiVersionAttributes != null && multiVersionAttributes.hasCodedParties()) {
             // Previous version has MultiVersionAttributes already set. 
-            // Add the new additions only from parties already resolved
-            newMultiVersionAttributes.setPartyMap(new HashMap<String,List<TransactionParty>>(multiVersionAttributes.getPartyMap()));            
+            // Add the new additions only, override if Push NT present
+            log.info("Previous version have MVA set. Booking id ="+lastVersion.getBookingId() + ", Sequence nos ="+lastVersion.getSequenceNumber());
+            newMultiVersionAttributes.setPartyMap(new HashMap<String,List<TransactionParty>>(multiVersionAttributes.getPartyMap()));
+
             context.getResolvedParties().entrySet().forEach(entry -> 
                 newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue()));
-        }else {
+            
+            context.getNonCodedParties().entrySet().forEach(entry ->
+                newMultiVersionAttributes.addNonCodedParty(entry.getKey(), entry.getValue()));
+
+        } else {
+            log.info("Previous version does not have MVA set. Booking id ="+lastVersion.getBookingId() + ", Sequence nos ="+lastVersion.getSequenceNumber());
             // Previous version does not have MultiVersionAttributes set in EnrichedAttributes. 
             // Aggregate all coded parties from previous versions 
             final Set<BookingState> multiVersionStates = CollectionSupport.set(
                 BookingState.REQUEST, BookingState.AMEND, BookingState.CONFIRM, BookingState.PENDING, BookingState.DECLINE);
             
-            List<TransactionParty> prevVersionParties = booking.getDetails().stream()
+            List<TransactionParty> prevVersionCodedParties = booking.getDetails().stream()
                 .filter(detail -> multiVersionStates.contains(detail.getState()) && detail.getState().isActive())
                 .map(detail -> detail.getEnrichedAttributes())
                 .filter(Objects::nonNull)
@@ -839,12 +857,40 @@ public class BookingService {
                 .collect(Collectors.toList());
     
             // now add these coded parties in MultiVersionAttributes
-            prevVersionParties.stream().forEach(party ->
+            prevVersionCodedParties.stream().forEach(party ->
                 newMultiVersionAttributes.addCodedParty(PartyRole.valueOf(party.getPartyRole()), party));
+            
+            List<TransactionParty> prevVersionNonCodedParties = new ArrayList<>();
+            booking.getDetails().stream()
+                .forEach(detail -> {
+                    Contract contract = detail.getPayload();
+                    EnrichedAttributes attributes = detail.getEnrichedAttributes();
+                    if (contract != null && attributes != null) {
+                        contract.getTransactionParties().stream()
+                            .forEach(p -> {
+                                TransactionParty transactionParty = attributes.getResolvedParty(p.calcPartyRole());
+                                if (transactionParty == null && p.getPartyRole() != null) {
+                                    // non-coded party in previous version 
+                                    transactionParty = TransactionParty.builder().partyRole(p.getPartyRole()).build();
+                                    transactionParty.setContacts(p.getContacts());
+                                    prevVersionNonCodedParties.add(transactionParty);
+                                }
+                            }                            
+                        );
+                    }
+                });
+            
+            // now add these non-coded parties from prev versions in MultiVersionAttributes
+            prevVersionNonCodedParties.stream().forEach(party ->
+                newMultiVersionAttributes.addNonCodedParty(PartyRole.valueOf(party.getPartyRole()), party));
             
             // add any new coded parties in the current transaction context 
             context.getResolvedParties().entrySet().forEach(entry ->
                 newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue()));
+            
+            // add any non-coded parties in the current transaction context 
+            context.getNonCodedParties().entrySet().forEach(entry -> 
+                newMultiVersionAttributes.addNonCodedParty(entry.getKey(), entry.getValue()));
         }
         return newMultiVersionAttributes;
     }

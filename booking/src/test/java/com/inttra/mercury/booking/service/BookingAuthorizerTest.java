@@ -203,8 +203,8 @@ public class BookingAuthorizerTest {
         doReturn(CollectionSupport.set(shipper, forwarder, booker)).when(booking).calcValidRequestParties();
 
         ValidationContext context =
-            new ValidationContext(actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker)
-                , CollectionSupport.set(tranLocation1), Channel.WEB, Collections.emptySet(), Collections.emptySet(), service, action);
+            new ValidationContext(actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker), Collections.emptySet(),
+                CollectionSupport.set(tranLocation1), Channel.WEB, Collections.emptySet(), Collections.emptySet(), service);
 
         Contract input = Mockito.mock(Contract.class);
         when(input.getBookingStateValue()).thenReturn(action);

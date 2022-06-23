@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -69,7 +70,7 @@ public class ValidationService {
   private final BookingAuthorizer bookingAuthorizer;
   private final ValidationPlanFactory validationPlanFactory;
   private final PartyValidations partyValidations;
-  private static final String INTTRA_ALIAS_OWNER = "1000";
+  public static final String INTTRA_ALIAS_OWNER = "1000";
   private final ReferenceDataService referenceDataService;
   private final NetworkParticipantService networkParticipantService;
 
@@ -107,6 +108,7 @@ public class ValidationService {
         TransactionParty ownerResolvedParty;
         Booking booking;
         Set<TransactionParty> resolvedParties = new HashSet<>();
+        Set<TransactionParty> nonCodedParties = new HashSet<>();
 
         if (state.isCarrierStatus()) {
             /*
@@ -139,6 +141,7 @@ public class ValidationService {
             */
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier(), bookerParty.getPartyId());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
+            enrichPartyContactInfoFromContract(carrierParty, contract); // to update contacts for carrier party during Req Amend
             
             resolvedParties.add(bookerParty);
             resolvedParties.add(carrierParty);
@@ -167,6 +170,7 @@ public class ValidationService {
         }
 
         resolvedParties.addAll(this.collectParties(contract, ownerResolvedParty, booking));
+        nonCodedParties.addAll(this.collectNonCodedParties(contract, resolvedParties));
 
         if(Strings.isNullOrEmpty(bookerPartyId)) {
             bookerPartyId = resolvedParties.stream()
@@ -180,8 +184,8 @@ public class ValidationService {
         final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
         final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
 
-        return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos)
-                , contract.getChannel(), packageTypeSet, containerTypeSet, networkParticipantService, state);
+        return new ValidationContext(actor, booking, resolvedParties, nonCodedParties, new HashSet<>(locationAdditionalInfos)
+                , contract.getChannel(), packageTypeSet, containerTypeSet, networkParticipantService);
     }
 
     private void enrichBookerCountry(TransactionParty bookerParty) {
@@ -204,17 +208,81 @@ public class ValidationService {
             BookingRequestContract requestContract  = (BookingRequestContract) contract;
             TransactionParty transactionParty = requestContract.getParty(party.calcPartyRole());
             if (null != transactionParty && null != transactionParty.getContacts()) {
+                fixEmptyStringsInContactArrays(transactionParty.getContacts());
                 party.setContacts(transactionParty.getContacts());
             }
         } else if (contract instanceof  ConfirmPendingMessage) {
             ConfirmPendingMessage confirmPendingMessage  = (ConfirmPendingMessage) contract;
-            // TODO Ques : @Sumesh any reason we used getSinglePartyOfType(), could we use the same semantics contract.getParty(party.caclPartyRole) ? 
+            
             Optional<TransactionParty> transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole());
-            if (transactionParty.isPresent() && null != transactionParty.get().getContacts()) {
+            if (transactionParty.isPresent() ) { // update the carrier all the time 
+                fixEmptyStringsInContactArrays(transactionParty.get().getContacts());
                 party.setContacts(transactionParty.get().getContacts());
             }
         }
     }
+    
+    /**
+     * For API requests, some customer sending empty strings in these arrays. 
+     * Due to AWS SDK bug (current version 1.11.325) this converts to a null value.
+     * Contacts now updated in transaction parties in Enriched Attribute
+     * Latter is a root level object in DDB BookingDetail and this results in a AWS DDB exception
+     * Customer was advised to not send empty string for such arrays. but they were sending API requests like this from start.
+     * Can be removed once we upgrade AWS SDK 
+     */
+    private void fixEmptyStringsInContactArrays(List<Contact> contacts) {
+        if(contacts != null && !contacts.isEmpty()) {
+            contacts.stream()
+                .forEach(contact -> {
+                    if(contact.getPhones() != null && !contact.getPhones().isEmpty() && contact.getPhones().size() == 1 && contact.getPhones().get(0).equalsIgnoreCase("")) {
+                        contact.setPhones(Collections.emptyList());
+                    }
+                    if(contact.getFaxes() != null && !contact.getFaxes().isEmpty() && contact.getFaxes().size() == 1 && contact.getFaxes().get(0).equalsIgnoreCase("")) {
+                        contact.setFaxes(Collections.emptyList());
+                    }
+                    if(contact.getEmails() != null && !contact.getEmails().isEmpty() && contact.getEmails().size() == 1 && contact.getEmails().get(0).equalsIgnoreCase("")) {
+                        contact.setEmails(Collections.emptyList());
+                    }
+                });
+        }
+    }
+    
+    private Set<TransactionParty> collectNonCodedParties(Contract contract, Set<TransactionParty> resolvedParties) {
+        if(contract != null) {
+            fixNonCodedPartyContacts(contract, resolvedParties);
+            Set<TransactionParty> nonCodedParties = contract.getTransactionParties()
+                .stream()
+                .filter(p -> p != null
+                    && p.calcPartyRole() != null
+                    && p.getPartyId() == null
+                    && resolvedParties != null && !resolvedParties.isEmpty()
+                    && !resolvedParties.contains(p))
+                .map(p -> TransactionParty.builder()
+                    .partyName1(p.getPartyName1())
+                    .partyRole(p.getPartyRole())
+                    .contacts(p.getContacts())
+                    .build())
+                .collect(Collectors.toSet());
+            return nonCodedParties;
+        }else {
+            return Collections.emptySet();
+        }
+    }
+    
+    private void fixNonCodedPartyContacts(Contract contract, Set<TransactionParty> resolvedParties) {
+        Set<TransactionParty> nonCodedParties = contract.getTransactionParties()
+            .stream()
+            .filter(p -> p != null
+                && p.calcPartyRole() != null
+                && p.getPartyId() == null
+                && resolvedParties != null && !resolvedParties.isEmpty()
+                && !resolvedParties.contains(p)).collect(Collectors.toSet());
+        
+        nonCodedParties.stream().forEach(party -> {
+            fixEmptyStringsInContactArrays(party.getContacts());
+        });
+    }
+    
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {
         Set<TransactionParty> resolvedParties = contract.getParties()
                 .stream()
@@ -377,7 +445,7 @@ public class ValidationService {
 
     	// forces me to add null for the booking state. the context here being used to validate the OV from the API call 
         // TODO if this API from CustomerBookingResource /ov/{carrierId} not being used then deprecate / remove this method
-    	ValidationContext context = new ValidationContext(actor, null, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet(), networkParticipantService, null);
+    	ValidationContext context = new ValidationContext(actor, null, resolvedParties, null, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
 
     	return validationPlanFactory.calcCarrierRules(context).stream().map(x -> x.getRuleName()).collect(Collectors.toList());
     }

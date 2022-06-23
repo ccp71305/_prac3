@@ -2,8 +2,9 @@ package com.inttra.mercury.booking.outbound.model;
 
 
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import org.junit.After;
 import org.junit.Test;
@@ -11,6 +12,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -61,6 +63,337 @@ public class MultiVersionAttributesTest {
         
         // Below will assert false and empty since the requested party was not added and also is not a header party
         assertThat(multiVersionAttributes.getAllParties()).filteredOn(party-> party.getPartyRole().equals(PartyRole.EmptyPickUp.toString())).isEmpty();
+    }
+    
+    @Test
+    public void testAddCodedParty_withNullParty() {
+        // negative test 
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        assertThat(mva.hasCodedParties()).isFalse();
+        
+        mva.addCodedParty(PartyRole.MessageRecipient, null);
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(0);
+    }
+    
+    @Test
+    public void testAddCodedParty() {
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty msgRecipientCoded = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        mva.addCodedParty(PartyRole.MessageRecipient, msgRecipientCoded);
+        
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);        
+    }
+    
+    @Test
+    public void testAddCodedParty_NegativeTest() {
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty msgRecipientCoded = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);        
+        mva.addCodedParty(PartyRole.MessageRecipient, msgRecipientCoded);
+        
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    
+        // negative test should not break .. set the company id to null
+        TransactionParty msgRecipientCoded_2 = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        msgRecipientCoded_2.setPartyINTTRACompanyId(null);
+        assertThat(msgRecipientCoded_2.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addCodedParty(PartyRole.MessageRecipient, msgRecipientCoded_2);
+    
+        // no effect on MVA
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1); // this should remain same
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    }
+    
+    @Test
+    public void testAddCodedParty_SameRole_DiffCompanyId() {
+        // In different versions, a party can be added in a same role but with differfent company id
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty shipperCodedParty = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        mva.addCodedParty(PartyRole.Shipper, shipperCodedParty);
+    
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    
+        TransactionParty shipperCodedParty_2 = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        mva.addCodedParty(PartyRole.Shipper, shipperCodedParty_2);
+        
+        assertThat(mva.hasCodedParties()).isTrue();        
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(2); // shipper role now has two different companies
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);        
+    }
+    
+    @Test
+    public void testAddCodedParty_SameRole_SameCompany_WithoutPushNTEmails() {
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty shipperCodedParty = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        assertThat(shipperCodedParty.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addCodedParty(PartyRole.Shipper, shipperCodedParty);
+    
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    
+        TransactionParty shipperCodedPartyWithoutPushNT = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact);
+        // set company id to be same 
+        shipperCodedPartyWithoutPushNT.setPartyINTTRACompanyId(shipperCodedParty.getPartyINTTRACompanyId());
+    
+        assertThat(shipperCodedPartyWithoutPushNT.getPushNotificationEmailAddresses()).isNotNull().isEmpty();
+        mva.addCodedParty(PartyRole.Shipper, shipperCodedPartyWithoutPushNT);
+        
+        assertThat(mva.hasCodedParties()).isTrue();
+        // role and company id same, but latest version do not have push NT emails, so not over-ridden
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(1); 
+        assertThat(mva.getShipper().collect(Collectors.toList()).get(0).getPushNotificationEmailAddresses()).containsExactlyInAnyOrderElementsOf(shipperCodedParty.getPushNotificationEmailAddresses());
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    }
+    
+    @Test
+    public void testAddCodedParty_SameRole_SameCompany_WithPushNTEmails() {
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty shipperCodedParty = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact, ContactType.NotificationContact);
+    
+        assertThat(shipperCodedParty.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addCodedParty(PartyRole.Shipper, shipperCodedParty);
+    
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    
+        TransactionParty shipperCodedPartyWithPushNT = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        // set company id to be same 
+        shipperCodedPartyWithPushNT.setPartyINTTRACompanyId(shipperCodedParty.getPartyINTTRACompanyId());
+        // set the push NT email to something else so we can assert 
+        shipperCodedPartyWithPushNT.getNotificationContacts().get(0).setEmails(Arrays.asList("testPushNT@e2open.com"));
+    
+        assertThat(shipperCodedPartyWithPushNT.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addCodedParty(PartyRole.Shipper, shipperCodedPartyWithPushNT);
+    
+        assertThat(mva.hasCodedParties()).isTrue();
+        // role and company id same, but latest version does have push NT emails, so it is over-ridden
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(1);
+        assertThat(mva.getShipper().collect(Collectors.toList()).get(0).getPushNotificationEmailAddresses()).doesNotContainAnyElementsOf(shipperCodedParty.getPushNotificationEmailAddresses());
+        assertThat(mva.getShipper().collect(Collectors.toList()).get(0).getPushNotificationEmailAddresses()).containsExactly("testPushNT@e2open.com");
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    }
+    
+    @Test
+    public void addNullCodedParty_To_MVA_WithNonCodedParty_InSameRole() {
+        // Negative test  
+        // MVA has { MessageRecipient = [{Party 1, company id = some value ..}, {Party 2, company id = null ..}]
+        
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        
+        TransactionParty msgRecipientNonCoded = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        TransactionParty msgRecipientCoded = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCoded); // add party with null company first 
+        mva.addCodedParty(PartyRole.MessageRecipient, msgRecipientCoded);
+        
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
+        
+        // attempt to add a null coded party will have no effect 
+        mva.addCodedParty(PartyRole.MessageRecipient, null);
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
+    }
+    
+    @Test
+    public void addSameCodedParty_InSameRole_To_MVA_Having_NonCodedParty_InSameRole() {
+        // Negative test (null check was added post QA finding) 
+        // MVA has { MessageRecipient = [{Party 1, company id = some value ..}, {Party 2, company id = null ..}]
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        
+        TransactionParty msgRecipientNonCoded = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        TransactionParty msgRecipientCoded = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCoded); // add party with null company first 
+        mva.addCodedParty(PartyRole.MessageRecipient, msgRecipientCoded);
+        
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
+        
+        // Add the same coded party with non-null push NT email. 
+        // (a new booking version can add/update new push NT for same party with same role)
+        TransactionParty msgRecipientCoded2 = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        // set the company id to the id of the prev instance 
+        msgRecipientCoded2.setPartyINTTRACompanyId(msgRecipientCoded.getPartyINTTRACompanyId());
+        
+        // no effect and no NPE. NPE was check added post QA testing 
+        // for coded parties, the entry in MVA is updated, if latest version has push NT emails 
+        mva.addCodedParty(PartyRole.MessageRecipient, msgRecipientCoded2);
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
+    }
+    
+    @Test
+    public void testAddNonCodedParty_withNullParty() {
+        // negative test 
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        assertThat(mva.hasCodedParties()).isFalse();
+        
+        mva.addNonCodedParty(PartyRole.MessageRecipient, null);
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(0);
+    }    
+    
+    @Test
+    public void testAddNonCodedParty() {
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty msgRecipentNonCoded = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipentNonCoded);
+        
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    }
+    
+    @Test
+    public void testAddNonCodedParty_DiffRole() {
+         
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty msgRecipientNonCodedParty = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCodedParty);
+        
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+        
+        TransactionParty mainNotifyParty = buildSingleNonCodedPartywithContact(PartyRole.MainNotifyParty,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        mva.addNonCodedParty(PartyRole.MainNotifyParty, mainNotifyParty);
+        
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.MainNotifyParty)).isEqualTo(1);        
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0); 
+    }
+    
+    @Test
+    public void testAddNonCodedParty_SameRole_WithoutPushNTEmails() {
+        
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty msgRecipientNonCodedParty = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        assertThat(msgRecipientNonCodedParty.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCodedParty);
+        
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+        
+        TransactionParty msgRecipientNonCodedParty_2 = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact);
+    
+        assertThat(msgRecipientNonCodedParty_2.getPushNotificationEmailAddresses()).isNotNull().isEmpty();
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCodedParty_2);
+    
+        // role same, but latest version do not have push NT emails, so not over-ridden
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.getMessageRecipient().collect(Collectors.toList()).get(0).getPushNotificationEmailAddresses())
+            .containsExactlyInAnyOrderElementsOf(msgRecipientNonCodedParty.getPushNotificationEmailAddresses());
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    }
+    
+    @Test
+    public void testAddNonCodedParty_SameRole_WithPushNTEmails() {
+        
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        TransactionParty msgRecipientNonCodedParty = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        assertThat(msgRecipientNonCodedParty.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCodedParty);
+        
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+        
+        TransactionParty msgRecipientNonCodedParty_2 = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);    
+        // set the push NT email to something else so we can assert 
+        msgRecipientNonCodedParty_2.getNotificationContacts().get(0).setEmails(Arrays.asList("testPushNT@e2open.com"));
+        
+        assertThat(msgRecipientNonCodedParty_2.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCodedParty_2);
+        
+        // role same, but latest version does have push NT emails, so it is over-ridden
+        assertThat(mva.hasCodedParties()).isFalse();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(1);
+        assertThat(mva.getMessageRecipient().collect(Collectors.toList()).get(0).getPushNotificationEmailAddresses()).doesNotContainAnyElementsOf(msgRecipientNonCodedParty.getPushNotificationEmailAddresses());
+        assertThat(mva.getMessageRecipient().collect(Collectors.toList()).get(0).getPushNotificationEmailAddresses()).containsExactly("testPushNT@e2open.com");
+        assertThat(mva.sizeForPartyRole(PartyRole.Booker)).isEqualTo(0);
+    }
+
+
+    @Test
+    public void addNullNonCodedParty_To_MVA_WithNonCodedParty_InSameRole() {
+        // Negative test 
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        
+        TransactionParty msgRecipientNonCoded = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        TransactionParty msgRecipientCoded = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCoded); // add party with null company first 
+        mva.addCodedParty(PartyRole.MessageRecipient, msgRecipientCoded);
+        
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
+        
+        // attempt to add a null non-coded party will have no effect. No NPE
+        mva.addNonCodedParty(PartyRole.MessageRecipient, null);
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
+    }
+    
+    @Test
+    public void addNonCodedParty_InSameRole_To_MVA_Having_NonCodedParty_InSameRole() {
+        // Negative test (null check was added post QA finding) 
+        // MVA has { MessageRecipient = [{Party 1, company id = some value ..}, {Party 2, company id = null ..}]
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        
+        TransactionParty msgRecipientNonCoded = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        TransactionParty msgRecipientCoded = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCoded); // add party with null company first 
+        mva.addCodedParty(PartyRole.MessageRecipient, msgRecipientCoded);
+        
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
+        
+        // add a non-coded party now with same role and non-null push NT email 
+        TransactionParty msgRecipientNonCoded2 = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        // for non-coded parties, the entry is updated if latest version has push NT emails  
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientNonCoded2);
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
     }
     
     @Test
@@ -265,6 +598,44 @@ public class MultiVersionAttributesTest {
         
         assertThat(allHeaderParties.size()).isEqualTo(headerPartyRoles.size());
         return allHeaderParties;
+    }
+    
+    private TransactionParty buildSinglePartywithContact(PartyRole role, ContactType... contactTypes) {
+        TransactionParty party = TestSupport.getTransactionParty(role);
+        assertThat(party.getPartyRole()).isEqualTo(role.toString());
+        assertThat(party.getPartyINTTRACompanyId()).isNotNull();
+        for (ContactType type : contactTypes) {
+            party.addContact(buildContactWithPhoneFax(String.join("_", role.name(), type.name()), type));
+        }
+        return party;
+    }
+    
+    private TransactionParty buildSingleNonCodedPartywithContact(PartyRole role, ContactType... contactTypes) {
+        TransactionParty party = TestSupport.getNonCodedTransactionParty(role);
+        assertThat(party.getPartyRole()).isEqualTo(role.toString());
+        assertThat(party.getPartyINTTRACompanyId()).isNull();
+        for (ContactType type : contactTypes) {
+            party.addContact(buildContactWithPhoneFax(String.join("_", role.name(), type.name()), type));
+        }
+        return party;
+    }
+    
+    private Contact buildContactWithPhoneFax(String name, ContactType type) {
+        return Contact.builder()
+            .contactType(type)
+            .emails(Arrays.asList(name+"@e2open.com"))
+            .phones(Arrays.asList("111-222-3333"))
+            .faxes(Arrays.asList("444-555-6666"))
+            .build();
+    }
+    
+    private Contact buildContactWithEmptyStrings(String name, ContactType type) {
+        return Contact.builder()
+            .contactType(type)
+            .emails(Arrays.asList(""))
+            .phones(Arrays.asList(""))
+            .faxes(Arrays.asList(""))
+            .build();
     }
     
     

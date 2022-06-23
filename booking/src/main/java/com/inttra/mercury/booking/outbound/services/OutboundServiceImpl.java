@@ -269,6 +269,7 @@ public class OutboundServiceImpl implements OutboundService {
                 .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
                 .distinct().collect(Collectors.toList());
 
+
         // filter blacklisted email
         pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
 
@@ -336,8 +337,10 @@ public class OutboundServiceImpl implements OutboundService {
 
         EmailResultCollector<EmailSendResult> sendResults;
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
+        List<String> distinctFilteredRecipients = filteredRecipients.stream().distinct().collect(Collectors.toList());
         sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
-                latestCarrierContract, filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
+                latestCarrierContract, distinctFilteredRecipients, channel,
+                detail.getOriginalInttraReferenceNumber(),
                 booking.getDetails().size(), errors);
 
         final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
@@ -354,6 +357,32 @@ public class OutboundServiceImpl implements OutboundService {
             log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
         }
         eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
+    }
+
+    private List<String> addPushNotificationsEmailsForParties(Booking booking,
+                                                              final List<String> pushNotificationEmailAddresses) {
+        BookingDetail earliestCustomerBookingDetail = booking.getEarliestCustomerBookingDetail();
+        if (null != earliestCustomerBookingDetail) {
+            Contract contract = earliestCustomerBookingDetail.getPayload();
+            if (null != contract) {
+                BookingRequestContract requestContract = (BookingRequestContract) contract;
+                requestContract.getParties().stream().forEach(party -> {
+                    if (null != party) {
+                        party.getNotificationContacts().forEach(contact -> {
+                            if (null != contact.getEmails() && !contact.getEmails().isEmpty()) {
+                                contact.getEmails().forEach(email -> {
+                                    if (null != email && email.trim().length() > 0) {
+                                        pushNotificationEmailAddresses.add(email);
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+
+            }
+        }
+        return pushNotificationEmailAddresses;
     }
 
     /*

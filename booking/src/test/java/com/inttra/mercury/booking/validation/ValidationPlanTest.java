@@ -54,7 +54,7 @@ public class ValidationPlanTest {
         NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
 
         ValidationContext vc =
-            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB, Collections.emptySet(), Collections.emptySet(), networkParticipantService, null);
+            new ValidationContext(actor, booking, Collections.emptySet(), Collections.emptySet(), Collections.emptySet(), Channel.WEB, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
 
         plan.execute(input, vc);
     }
@@ -79,7 +79,7 @@ public class ValidationPlanTest {
         NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
 
         ValidationContext vc =
-            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB, Collections.emptySet(), Collections.emptySet(), networkParticipantService, null);
+            new ValidationContext(actor, booking, Collections.emptySet(), Collections.emptySet(), Collections.emptySet(), Channel.WEB, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
 
         plan.execute(input, vc);
         List<ValidationError> errors = vc.getValidationErrors();

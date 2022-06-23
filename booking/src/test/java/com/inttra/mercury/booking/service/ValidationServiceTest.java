@@ -13,8 +13,11 @@ import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
@@ -42,19 +45,23 @@ import org.testng.annotations.Test;
 
 import java.io.IOException;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.inttra.mercury.booking.service.ValidationService.INTTRA_ALIAS_OWNER;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ValidationServiceTest {
-
 
     @Test
     public void testCalcCarrierRules() {
@@ -180,5 +187,86 @@ public class ValidationServiceTest {
 
         TransactionParty actualCarrierParty = resolvedParties.get(PartyRole.Carrier);
         Assert.assertEquals(actualCarrierParty.getContacts(), contract.getSinglePartyOfType(PartyRole.Carrier).get().getContacts());
+    }
+    
+    @Test
+    public void testNonCodedPartiesAndContacts() {
+        
+        TransactionParty booker = buildSinglePartywithContact(PartyRole.Booker, 
+            ContactType.InformationContact, ContactType.NotificationContact);
+        String bookerCompanyId = booker.getPartyINTTRACompanyId();
+    
+        TransactionParty carrier = buildSinglePartywithContact(PartyRole.Carrier,
+            ContactType.InformationContact, ContactType.NotificationContact);
+    
+        TransactionParty forwarder = buildSinglePartywithContact(PartyRole.Forwarder,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        // Create a MR as non-coded party 
+        TransactionParty messageRecipient = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        messageRecipient.setPartyINTTRACompanyId(null); // non-coded 
+        
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        request.setParties(Arrays.asList(booker, carrier, forwarder, messageRecipient));
+    
+        PartyLocator partyLocator = mock(PartyLocator.class);
+        PartyValidations partyValidations = mock(PartyValidations.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
+        BookingLocator bookingLocator = mock(BookingLocator.class);
+        ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
+        
+        // stubbing
+        when(partyLocator.resolveParty(request.getBooker(), INTTRA_ALIAS_OWNER)).thenCallRealMethod();
+        when(partyLocator.resolveInttraCompanyId(PartyRole.Booker, bookerCompanyId )).thenReturn(booker);
+        doNothing().when(partyValidations).verifyBooker(booker, booker, BookingState.REQUEST);
+        
+        when(partyLocator.resolveCarrier(request.getCarrier(), booker.getPartyId())).thenCallRealMethod();
+        when(partyLocator.resolveParty(request.getCarrier(), bookerCompanyId )).thenReturn(carrier);
+        
+        when(partyLocator.resolveParty(any(Party.class), any(String.class), any())).thenCallRealMethod();
+        when(partyLocator.resolveParty(request.getParty(PartyRole.Forwarder), bookerCompanyId, null)).thenReturn(forwarder);
+        
+    
+        ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
+        ValidationContext context = validationService.buildValidationContext(null, request);
+        
+        assertThat(context).isNotNull();
+        assertThat(context.getResolvedParties()).isNotNull().isNotEmpty();
+        assertThat(context.getResolvedParties()).hasSize(3); // booker, carrier, forwarder 
+        assertThat(context.getResolvedParties().get(PartyRole.Booker)).isNotNull().isEqualTo(booker);
+        assertThat(context.getResolvedParties().get(PartyRole.Carrier)).isNotNull().isEqualTo(carrier);
+        assertThat(context.getResolvedParties().get(PartyRole.Forwarder)).isNotNull().isEqualTo(forwarder);
+        assertThat(context.getNonCodedParties()).isNotNull().isNotEmpty();
+        assertThat(context.getNonCodedParties()).hasSize(1);
+        assertThat(context.getNonCodedParties().get(PartyRole.MessageRecipient)).isNotNull().isEqualTo(messageRecipient);
+    }
+    
+    private TransactionParty buildSinglePartywithContact(PartyRole role, ContactType... contactTypes) {
+        TransactionParty party = TestSupport.getTransactionParty(role);
+        assertThat(party.getPartyRole()).isEqualTo(role.toString());
+        for (ContactType type : contactTypes) {
+            party.addContact(buildContactWithPhoneFax(String.join("_", role.name(), type.name()), type));
+        }
+        return party;
+    }
+    
+    private Contact buildContactWithPhoneFax(String name, ContactType type) {
+        return Contact.builder()            
+            .contactType(type)
+            .emails(Arrays.asList(name+"@e2open.com"))
+            .phones(Arrays.asList("111-222-3333"))
+            .faxes(Arrays.asList("444-555-6666"))
+            .build();
+    }
+    
+    private Contact buildContactWithEmptyStrings(String name, ContactType type) {
+        return Contact.builder()
+            .contactType(type)
+            .emails(Arrays.asList(""))
+            .phones(Arrays.asList(""))
+            .faxes(Arrays.asList(""))
+            .build();
     }
 }
