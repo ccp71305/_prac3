@@ -22,7 +22,9 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -1583,5 +1585,57 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingResult result2 = bookingService.cancel(apiSubmitter, cancel, null);
         
         verifyCancelled(bookingService, booker, request, cancel, result2, Channel.API);
+    }
+    
+    @Test(groups = {"integration"})
+    public void testEmptyStringInContactArrays() throws Exception {
+        User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+    
+        BookingService bookingService = newBookingService();
+        request.setChannel(Channel.API);
+        // set contact arrays to Empty Strings 
+        updateContacts(request);
+        addNonCodedPartyContact(request);
+        BookingResult result = bookingService.request(booker, request, null);
+        verifyRequested(bookingService, booker, request, result, Channel.API);
+    }
+    
+    private void updateContacts(BookingRequestContract contract) {
+        contract.getTransactionParties().stream()
+            .forEach(elem -> {
+                List<Contact> contacts = elem.getContacts();
+                if(contacts != null && !contacts.isEmpty()) {
+                    contacts.forEach(contact -> {
+                        contact.setPhones(Arrays.asList(""));
+                        contact.setFaxes(Arrays.asList(""));
+                        // at least one of contact phone, email or fax needs to be present for IC 
+                        // at least one of contact email needs to be present for NC
+                    });
+                }
+            });
+    }
+    
+    private void addNonCodedPartyContact(BookingRequestContract contract) {
+        Contact icContact = Contact.builder()
+            .contactType(ContactType.InformationContact)
+            .name("Non-Coded InformationContact")
+            .emails(Arrays.asList("ICEmail@e2open.com"))
+            .faxes(Arrays.asList(""))
+            .phones(Arrays.asList(""))
+            .build();
+        Contact ncContact = Contact.builder()
+            .contactType(ContactType.NotificationContact)
+            .name("Non-Coded NotificationContact")
+            .emails(Arrays.asList("NCEmail@e2open.com"))
+            .faxes(Arrays.asList(""))
+            .phones(Arrays.asList(""))
+            .build();
+        TransactionParty nonCodedParty = TransactionParty.builder()
+            .partyRole(PartyRole.MessageRecipient.toString())
+            .partyName1("Non-Coded party")
+            .contacts(Arrays.asList(icContact, ncContact))
+            .build();               
+         contract.addTransactionParty(nonCodedParty);   
     }
 }

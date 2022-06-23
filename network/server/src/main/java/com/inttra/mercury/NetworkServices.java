@@ -28,10 +28,11 @@ import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
+import com.inttra.mercury.connections.service.ConnectionInttraService;
+import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
-import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
@@ -118,7 +119,6 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -136,28 +136,18 @@ public class NetworkServices {
      * @throws Exception if something goes wrong.
      */
     public static void main(final String[] args) throws Exception {
-        List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+        List<Class<?>> myBatisMappersForReadOnlyConnection = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,
-                IntegrationProfileMapper.class,
                 IntegrationProfileFormatReadOnlyMapper.class,
-                CountryMapper.class,
-                SubdivisionMapper.class,
-                LocationMapper.class,
                 CustomLocationMapperReadOnly.class,
                 PartnerCustomLocationMapperReadOnly.class,
-                GeographyMapper.class,
-                FormatMapper.class,
-                UIConfigurationMapper.class,
                 LocationAliasReadOnlyMapper.class,
                 ParticipantAliasReadOnlyMapper.class,
-                ConnectionsMapper.class,
                 CarrierServiceMapper.class,
                 CountryToContinentMapper.class,
                 ContainerTypeMapper.class,
                 PackageTypeMapper.class,
-                PartnershipMapper.class,
                 HSCodeMapper.class,
-                GLVParticipantMapper.class,
                 UserReadOnlyMapper.class,
                 GlobalCompanyReadOnlyMapper.class,
                 com.inttra.mercury.user.persistence.mercury.UserReadOnlyMapper.class,
@@ -166,8 +156,18 @@ public class NetworkServices {
                 OptionalValidationDefinitionMapper.class,
                 ModuleReadOnlyMapper.class));
 
-        List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
+        List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
+                GLVParticipantMapper.class,
+                ConnectionsMapper.class,
+                PartnershipMapper.class,
+                GeographyMapper.class,
+                FormatMapper.class,
+                UIConfigurationMapper.class,
+                CountryMapper.class,
+                SubdivisionMapper.class,
+                LocationMapper.class,
                 CustomLocationMapper.class,
+                IntegrationProfileMapper.class,
                 PartnerCustomLocationMapper.class,
                 LocationAliasMapper.class,
                 GlobalCompanyMapper.class,
@@ -177,6 +177,7 @@ public class NetworkServices {
                 LegacyUserReadOnlyMapper.class,
                 RewardsMapper.class,
                 UserMapper.class,
+                ConnectionsMapper.class,
                 IntegrationProfileFormatMapper.class);
 
         // Add mapper classes to XlogDB
@@ -241,7 +242,8 @@ public class NetworkServices {
                 new LocationMasterDataUpload()));
 
 
-        Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
+        //Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
+        // Interception is no longer used (Moving away from MariaDB drivers)
 
         List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(CompanyService.class,
                                                                         MercuryCompanyService.class,
@@ -250,11 +252,13 @@ public class NetworkServices {
                                                                         ParticipantAliasService.class,
                                                                         LocationAliasService.class,
                                                                         ParticipantAliasMercuryService.class,
-                                                                        LocationAliasMercuryService.class);
+                                                                        LocationAliasMercuryService.class,
+                                                                        ConnectionService.class);
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
-                UserService.class, InttraUserService.class, ParticipantAliasInttraService.class, LocationAliasInttraService.class);
+                UserService.class, InttraUserService.class, ParticipantAliasInttraService.class, LocationAliasInttraService.class,
+                ConnectionInttraService.class);
 
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
@@ -266,22 +270,21 @@ public class NetworkServices {
                 .tasks(taskList)
                 .moduleGenerator((c, e) -> new LocalCacheModule(c.getCustomLocationCacheConfig(),e))
                 .moduleGenerator(JestModule::generator)
-                // With loadbalancing
+                // With ReadOnly Connection
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("mySql-network")
+                        .name("mySql-aurora-network-readonly")
                         .jdbcHelper(JdbcHelper.MySQL)
-                        .dataSourceFactory(c.getDataSourceFactory())
+                        .dataSourceFactory(c.getReadOnlyDatabase())
                         .environment(e)
-                        .mybatisMapperClasses(myBatisMapperClasses)
-                        .interceptors(myBatisInterceptorCollection)
+                        .mybatisMapperClasses(myBatisMappersForReadOnlyConnection)
                         .build())
-                // Without loadbalancing
+                // With Primary Connection
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("mySql-network-wo-lb")
+                        .name("mySql-aurora-network-primary")
                         .jdbcHelper(JdbcHelper.MySQL)
-                        .dataSourceFactory(c.getDataSourceFactory())
+                        .dataSourceFactory(c.getDatabase())
                         .environment(e)
-                        .mybatisMapperClasses(myBatisMappersWithOutLoadBalancing)
+                        .mybatisMapperClasses(myBatisMappersForPrimaryConnection)
                         .transactionalServiceClasses(transactionalServicesForMercuryDB)
                         .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
