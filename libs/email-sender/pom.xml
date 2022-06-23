@@ -23,7 +23,6 @@
         <dependency>
             <groupId>com.github.jknack</groupId>
             <artifactId>handlebars</artifactId>
-            <version>4.2.1</version>
             <version>${jknack.handlebars.version}</version>
         </dependency>
         <dependency>
