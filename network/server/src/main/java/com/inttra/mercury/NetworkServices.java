@@ -90,8 +90,12 @@ import com.inttra.mercury.optionalvalidations.persistance.mapper.OptionalValidat
 import com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
+import com.inttra.mercury.partnerships.persistence.mapper.PartnershipInttraMapper;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
+import com.inttra.mercury.partnerships.service.PartnershipInttraService;
+import com.inttra.mercury.partnerships.service.PartnershipMercuryService;
+import com.inttra.mercury.partnerships.service.PartnershipService;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
@@ -194,7 +198,8 @@ public class NetworkServices {
                 IntegrationProfileFormatInttraMapper.class,
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
                 com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class,
-                AuditTrailInttraMapper.class);
+                AuditTrailInttraMapper.class,
+                PartnershipInttraMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -253,11 +258,14 @@ public class NetworkServices {
                                                                         LocationAliasService.class,
                                                                         ParticipantAliasMercuryService.class,
                                                                         LocationAliasMercuryService.class,
+                                                                        PartnershipService.class,
                                                                         ConnectionService.class);
+
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
                 UserService.class, InttraUserService.class, ParticipantAliasInttraService.class, LocationAliasInttraService.class,
+                PartnershipInttraService.class,
                 ConnectionInttraService.class);
 
         List<String> emailTemplatesList = new ArrayList<>();

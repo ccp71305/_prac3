@@ -8,6 +8,8 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.partnerships.model.Partnership;
 import com.inttra.mercury.partnerships.model.PartnershipView;
 import com.inttra.mercury.partnerships.persistence.PartnershipDao;
+import com.inttra.mercury.partnerships.service.PartnershipInttraService;
+import com.inttra.mercury.partnerships.service.PartnershipService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
@@ -47,10 +49,14 @@ public class PartnershipResource {
     private final PartnershipDao partnershipDao;
     private final NetworkParticipantService networkParticipantService;
 
+    private final PartnershipService partnershipService;
+
     @Inject
-    public PartnershipResource(PartnershipDao partnershipDao, NetworkParticipantService networkParticipantService) {
+    public PartnershipResource(PartnershipDao partnershipDao, NetworkParticipantService networkParticipantService,
+                               PartnershipService partnershipService) {
         this.partnershipDao = partnershipDao;
         this.networkParticipantService = networkParticipantService;
+        this.partnershipService = partnershipService;
     }
 
     @GET
@@ -115,7 +121,7 @@ public class PartnershipResource {
         try {
             final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
             partnerships.forEach(partnership -> validatePartnerShip(principal, partnership));
-            List<Partnership> partnershipAdded = partnershipDao.addParticipantPartnerships(principal, partnerships);
+            List<Partnership> partnershipAdded = partnershipService.addParticipantPartnerships(principal, partnerships);
             return partnershipAdded.stream().map(this::getPartnershipView).collect(Collectors.toList());
         } catch (PersistenceException pe) {
             throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
@@ -134,7 +140,7 @@ public class PartnershipResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         validatePartnerShip(principal, partnership);
-        partnershipDao.deleteParticipantPartnerships(partnership);
+        partnershipService.deleteParticipantPartnerships(principal, partnership);
     }
 
 
