@@ -27,11 +27,7 @@ import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Slf4j
 public class VisibilityInboundApplication {
@@ -47,7 +43,6 @@ public class VisibilityInboundApplication {
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,
                 ContainerEventOutboundThresholdMapper.class));
-        Collection myBatisInterceptorCollection = List.of(AuroraDBLoadBalancingInterceptor.class);
 
         InttraServer<VisibilityInboundApplicationConfig> server = InttraServer.<VisibilityInboundApplicationConfig>builder()
                 .moduleGenerator(VisibilityInboundApplicationInjector::generator)
@@ -64,7 +59,6 @@ public class VisibilityInboundApplication {
                         .dataSourceFactory(c.getDataSourceFactory())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMapperClasses)
-                        .interceptors(myBatisInterceptorCollection)
                         .build())
                 .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .command(new CreateTables())
