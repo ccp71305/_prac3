@@ -33,7 +33,7 @@ import java.util.*;
 public class VisibilityInboundApplication {
 
 	public static void main(final String[] args) throws Exception {
-	    log.info("Starting visibility application ...");
+	    log.info("This is new version ----> Starting visibility application ...");
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(VisibilityResource.class);
         resourceList.add(ContainerTrackingResource.class);
