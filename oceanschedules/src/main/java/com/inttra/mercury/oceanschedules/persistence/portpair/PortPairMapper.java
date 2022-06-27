@@ -6,7 +6,6 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
@@ -45,7 +44,8 @@ public interface PortPairMapper {
             @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
-    List<PortPair> select(PortPair portPair);
+    List<PortPair> select(@Param("scac") String scac, @Param("loadPortUnCode") String loadPortUnCode,
+                          @Param("destinationPortUnCode") String destinationPortUnCode, @Param("supportedByCarrier") Boolean supportedByCarrier);
 
 
     @Select("SELECT `id`, `scac`, `loadPortUnCode`, `destinationPortUnCode`, `supportedByCarrier`, " +
