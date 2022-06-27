@@ -370,22 +370,19 @@ public class CarrierServiceTest {
 
     @Test
     public void testGetPortPairs() {
-        PortPair portPair = PortPair.builder().scac("MSCU").supportedByCarrier(true).loadPortUnCode("NLRTM").destinationPortUnCode("AUMEL").build();
-        List<PortPair> portPairs = carrierService.getPortPairs(portPair);
+        List<PortPair> portPairs = carrierService.getPortPairs("MSCU", "NLRTM", "AUMEL", true);
         assertNotNull(portPairs);
     }
 
     @Test
-    public void testEmptyPortPair() {
-        PortPair portPair = new PortPair();
-        List<PortPair> portPairs = carrierService.getPortPairs(portPair);
+    public void testNullPortPair() {
+        List<PortPair> portPairs = carrierService.getPortPairs(null, null, null, null);
         assertEquals(Collections.emptyList(), portPairs);
     }
 
     @Test
     public void testWrongScacPortPair() {
-        PortPair portPair = PortPair.builder().scac("ABCD").build();
-        List<PortPair> portPairs = carrierService.getPortPairs(portPair);
+        List<PortPair> portPairs = carrierService.getPortPairs("ABCD", null, null, null);
         assertEquals(Collections.emptyList(), portPairs);
     }
 

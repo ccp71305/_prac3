@@ -25,8 +25,8 @@ public class PortPairDao {
         return Collections.emptyList();
     }
 
-    public List<PortPair> getPortPairs(PortPair portPair) {
-        List<PortPair> portPairList = portPairMapper.select(portPair);
+    public List<PortPair> getPortPairs(String scac, String loadPortUnCode, String destinationPortUnCode, Boolean supportedByCarrier) {
+        List<PortPair> portPairList = portPairMapper.select(scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier);
         if (portPairList != null) {
             return portPairList;
         }

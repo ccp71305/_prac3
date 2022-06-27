@@ -197,8 +197,8 @@ public class CarrierService {
         return portPairDao.getAllCarrierPortPairs();
     }
 
-    public List<PortPair> getPortPairs(PortPair portPair) {
-        return portPairDao.getPortPairs(portPair);
+    public List<PortPair> getPortPairs(String scac, String loadPortUnCode, String destinationPortUnCode, Boolean supportedByCarrier) {
+        return portPairDao.getPortPairs(scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier);
     }
 
     public Optional<PortPair> getCarrierPortPairById(Integer id) {

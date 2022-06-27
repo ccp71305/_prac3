@@ -1,30 +1,33 @@
 package com.inttra.mercury.oceanschedules.persistence.portpair;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
 public class PortPairSQLBuilder {
 
-    public String buildPortPairSearchQuery(PortPair portPair) {
+    public String buildPortPairSearchQuery(@Param("scac") String scac,
+                                           @Param("loadPortUnCode") String loadPortUnCode,
+                                           @Param("destinationPortUnCode") String destinationPortUnCode,
+                                           @Param("supportedByCarrier") Boolean supportedByCarrier) {
         return new SQL() {{
             SELECT("id, scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier, " +
                     "createdDate, createdBy, lastModifiedDate, lastModifiedBy ")
                 .FROM("OceanSchedules.CarrierPortPair pp");
 
-              if (!Strings.isNullOrEmpty(portPair.getScac())) {
+              if (!Strings.isNullOrEmpty(scac)) {
                   WHERE("pp.scac = #{scac}");
               }
 
-              if (!Strings.isNullOrEmpty(portPair.getLoadPortUnCode())) {
+              if (!Strings.isNullOrEmpty(loadPortUnCode)) {
                   WHERE("pp.loadPortUnCode = #{loadPortUnCode}");
               }
 
-              if (!Strings.isNullOrEmpty(portPair.getDestinationPortUnCode())) {
+              if (!Strings.isNullOrEmpty(destinationPortUnCode)) {
                   WHERE("pp.destinationPortUnCode = #{destinationPortUnCode}");
               }
 
-              if (!Strings.isNullOrEmpty(String.valueOf(portPair.isSupportedByCarrier()))) {
+              if (supportedByCarrier != null) {
                   WHERE("pp.supportedByCarrier = #{supportedByCarrier}");
               }
           }}.toString();

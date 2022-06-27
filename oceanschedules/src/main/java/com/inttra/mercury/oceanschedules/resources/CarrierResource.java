@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
@@ -25,6 +26,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +37,8 @@ public class CarrierResource {
     public static final String NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID = "No Port pairs found for the given id";
     public static final String ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS = "Error occurred while updating the port pairs";
     public static final String ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS = "Error occurred while creating the port pairs";
+    public static final String DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION = "Duplicate entry for scac, loadPortUnCode and destinationPortUnCode combination";
+
 
     private final CarrierService carrierService;
 
@@ -67,12 +71,7 @@ public class CarrierResource {
                 && (supportedByCarrier == null)) {
             return carrierService.getAllCarrierPortPairs();
         } else {
-            if (supportedByCarrier == null) {
-                supportedByCarrier = true; // By default supportedByCarrier is true
-            }
-            PortPair portPair = PortPair.builder().scac(scac).loadPortUnCode(loadPortUnCode).destinationPortUnCode(destinationPortUnCode)
-                    .supportedByCarrier(supportedByCarrier).build();
-            return carrierService.getPortPairs(portPair);
+            return carrierService.getPortPairs(scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier);
         }
     }
 
@@ -100,12 +99,17 @@ public class CarrierResource {
     @Produces(MediaType.APPLICATION_JSON)
     public PortPair addPortPair(@Context SecurityContext securityContext,
                                           @NotNull PortPair portPair) {
-        InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-        Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
-        if (portPairCreated.isPresent()) {
-            return portPairCreated.get();
-        } else {
-            throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);
+        try {
+            InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
+            Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
+            return portPairCreated.orElseThrow(() -> {
+                throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
+        } catch (PersistenceException e) {
+            if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
+                throw new WebApplicationException(DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION, Response.Status.BAD_REQUEST);
+            } else {
+                throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.INTERNAL_SERVER_ERROR);
+            }
         }
     }
 
