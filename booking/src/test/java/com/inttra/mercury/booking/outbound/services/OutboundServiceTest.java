@@ -1486,7 +1486,8 @@ public class OutboundServiceTest {
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
                 booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
 
-        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Integer.class), anyBoolean());
+        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+                any(Subscription.class), any(Integer.class), anyBoolean());
 
         Contract contract = contractArgumentCaptor.getValue();
         assertNotNull(contract);
@@ -1605,7 +1606,8 @@ public class OutboundServiceTest {
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
                 booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
 
-        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Integer.class), anyBoolean());
+        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+                any(Subscription.class), any(Integer.class), anyBoolean());
 
         Contract contract = contractArgumentCaptor.getValue();
         assertNotNull(contract);
@@ -1683,7 +1685,7 @@ public class OutboundServiceTest {
         outboundService.processSubscriptions(Arrays.asList(subscriptionEDI),
                 booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
         verify(enrichmentService1, times(1)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
-               any(Integer.class), anyBoolean());
+                any(Subscription.class), any(Integer.class), anyBoolean());
 
         Contract contract = contractArgumentCaptor.getValue();
         ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
@@ -1691,7 +1693,7 @@ public class OutboundServiceTest {
 
          outboundService.processSubscriptions(Arrays.asList(subscriptionEMAIL),
                 booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
-        verify(enrichmentService1, times(2)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+        verify(enrichmentService1, times(2)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
                 any(Integer.class), anyBoolean());
 
         contract = contractArgumentCaptor.getValue();
@@ -1703,7 +1705,7 @@ public class OutboundServiceTest {
         subscriptionEDI.setPreferences(preferenceMap);
         outboundService.processSubscriptions(Arrays.asList(subscriptionEDI),
                 booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
-        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
                 any(Integer.class), anyBoolean());
 
         // When there is  preference  send House Bill Number to transformer
@@ -1767,7 +1769,7 @@ public class OutboundServiceTest {
         
         // Process the EDI subscription without the Preference being set 
         outboundService.processSubscriptions(Arrays.asList(ediSubscription), booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
-        verify(enrichmentService1, times(1)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+        verify(enrichmentService1, times(1)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
             any(Integer.class), anyBoolean());
         
         // Preference is not set so numberOfSeaWayBill will be set to null 
@@ -1781,7 +1783,7 @@ public class OutboundServiceTest {
         ediSubscription.setPreferences(preferenceMap);
         outboundService.processSubscriptions(Arrays.asList(ediSubscription),
             booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
-        verify(enrichmentService1, times(2)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+        verify(enrichmentService1, times(2)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
             any(Integer.class), anyBoolean());
     
         // When the preference is set, the numberOfSeaWayBill will be set 
@@ -1793,7 +1795,7 @@ public class OutboundServiceTest {
         // process emailSubscription 
         outboundService.processSubscriptions(Arrays.asList(emailSubscription),
             booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
-        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
+        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
             any(Integer.class), anyBoolean());
     
         contract = contractArgumentCaptor.getValue();

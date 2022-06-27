@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
@@ -19,48 +20,48 @@ import java.util.Optional;
 
 @Slf4j
 public class EquipmentEnrichment {
-    private ReferenceDataService referenceDataService;
     private static final List<BookingState> excludedStateList =
-        Arrays.asList(BookingState.CANCEL, BookingState.DECLINE);
+            Arrays.asList(BookingState.CANCEL, BookingState.DECLINE);
+    private final ReferenceDataService referenceDataService;
 
     @Inject
     public EquipmentEnrichment(ReferenceDataService referenceDataService) {
         this.referenceDataService = referenceDataService;
     }
 
-    public void enrichEquipments(Contract contract, boolean convertContainerCodes) {
-    	if (!excludedStateList.contains(contract.getBookingStateValue())) {
-    		contract.calcEquipment().forEach(equipment ->
-    		enrichEquipment(equipment, convertContainerCodes, contract.getBookingStateValue()));
-    	}
+    public void enrichEquipments(Contract contract, boolean convertContainerCodes, Subscription subscription) {
+        if (!excludedStateList.contains(contract.getBookingStateValue())) {
+            contract.calcEquipment().forEach(equipment ->
+                    enrichEquipment(equipment, convertContainerCodes, contract.getBookingStateValue(), subscription));
+        }
     }
 
-    private void enrichEquipment(Equipment equipment, boolean convertContainerCodes, BookingState bookingState) {
+    private void enrichEquipment(Equipment equipment, boolean convertContainerCodes, BookingState bookingState,
+                                 Subscription subscription) {
         // Convert ISO Container type to ISO Group code.
         if (convertContainerCodes) {
             convertContainerCode(equipment);
         }
-        dropShipFromAndShipToBasedOnHaulageArrangement(equipment, bookingState);
+        dropShipFromAndShipToBasedOnHaulageArrangement(equipment, bookingState, subscription);
     }
 
     private void convertContainerCode(Equipment equipment) {
         if (equipment.getEquipmentSizeCode() != null
-            && EquipmentSizeCodeType.ISO.equals(equipment.getEquipmentSizeCode().getSizeCodeType())
-            && !Strings.isNullOrEmpty(equipment.getEquipmentSizeCode().getSizeCodeValue())) {
+                && EquipmentSizeCodeType.ISO.equals(equipment.getEquipmentSizeCode().getSizeCodeType())
+                && !Strings.isNullOrEmpty(equipment.getEquipmentSizeCode().getSizeCodeValue())) {
             Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(
                     equipment.getEquipmentSizeCode().getSizeCodeValue());
-            containerType.ifPresent(contnerType -> {
-                    equipment.getEquipmentSizeCode().setSizeCodeValue(contnerType.getGroupCode());
-                });
+            containerType.ifPresent(contnerType -> equipment.getEquipmentSizeCode().setSizeCodeValue(contnerType.getGroupCode()));
         }
     }
 
-    void dropShipFromAndShipToBasedOnHaulageArrangement(Equipment equipment, BookingState bookingState) {
-        if(!bookingState.isCarrierStatus()) {
+    void dropShipFromAndShipToBasedOnHaulageArrangement(Equipment equipment, BookingState bookingState,
+                                                        Subscription subscription) {
+        if (!bookingState.isCarrierStatus() && null != subscription && subscription.getEDIActions().size() > 0 && subscription.dropShipFromShipToForMerchantHaulage()) {
             EquipmentHaulage haulage = equipment.getHaulage();
             if (haulage != null
                     && haulage.getPoints() != null
-                    && haulage.getPoints().size() > 0) {
+                    && !haulage.getPoints().isEmpty()) {
                 HaulageArrangementType haulageArrangementType = haulage.getArrangementType();
                 if (HaulageArrangementType.MerchantCarrier.equals(haulageArrangementType)
                         || HaulageArrangementType.MerchantMerchant.equals(haulageArrangementType)) {

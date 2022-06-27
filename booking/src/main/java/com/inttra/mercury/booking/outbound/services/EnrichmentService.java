@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -32,18 +33,19 @@ public class EnrichmentService {
     }
 
 
-    public Contract enrich(Contract contract, EnrichedAttributes enrichedAttributes,
+    public Contract enrich(Contract contract, EnrichedAttributes enrichedAttributes, Subscription subscription,
                            Integer networkParticipantId, boolean convertContainerCodes) {
-        return enrich(contract, enrichedAttributes, networkParticipantId, convertContainerCodes, true, true);
+        return enrich(contract, enrichedAttributes, subscription, networkParticipantId, convertContainerCodes, true,
+                true);
     }
 
 
-    public Contract enrich(Contract contract, EnrichedAttributes enrichedAttributes,
+    public Contract enrich(Contract contract, EnrichedAttributes enrichedAttributes, Subscription subscription,
                            Integer networkParticipantId, boolean convertContainerCodes,
                            boolean resolvePartyAlias, boolean resolveLocationAlias) {
         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(contract), contract.getClass());
         // enrichment for party
-        this.contractEnrichment(copyOfContract, enrichedAttributes, networkParticipantId,
+        this.contractEnrichment(copyOfContract, enrichedAttributes, subscription, networkParticipantId,
             convertContainerCodes, resolvePartyAlias, resolveLocationAlias);
 
         log.debug("enrichment completed for participantId : {} ", networkParticipantId);
@@ -53,6 +55,7 @@ public class EnrichmentService {
 
     public void contractEnrichment(Contract contract,
                                    EnrichedAttributes enrichedAttributes,
+                                   Subscription subscription,
                                    Integer ownerNetworkParticipantId,
                                    boolean convertContainerCodes,
                                    boolean resolvePartyAlias,
@@ -77,7 +80,7 @@ public class EnrichmentService {
         packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI);
 
         // Equipment Enrichment
-        equipmentEnrichment.enrichEquipments(contract, convertContainerCodes);
+        equipmentEnrichment.enrichEquipments(contract, convertContainerCodes, subscription);
     }
 
 }
