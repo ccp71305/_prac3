@@ -4,8 +4,11 @@ import com.google.common.base.Charsets;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.ExternalServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.connections.model.PaymentRegistrationRequest;
 import com.inttra.mercury.connections.paymentproviders.PaymentProvider;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Subdivision;
@@ -13,6 +16,7 @@ import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.user.service.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
@@ -44,8 +48,9 @@ public class PaycargoPaymentProvider extends PaymentProvider {
     public PaycargoPaymentProvider(NetworkParticipantService networkParticipantService,
                                    @Named(SERVICE_NAME) ServiceDefinition serviceDefinition,
                                    GeographyService geographyService,
-                                   ExternalServiceClient serviceClient) {
-        super(networkParticipantService);
+                                   ExternalServiceClient serviceClient,
+                                   UserService userService) {
+        super(networkParticipantService, userService);
         this.geographyService = geographyService;
         this.serviceClient = serviceClient;
         this.serviceDefinition = serviceDefinition;
@@ -56,30 +61,27 @@ public class PaycargoPaymentProvider extends PaymentProvider {
     }
 
     @Override
-    public void register(NetworkParticipant networkParticipant) {
+    public void register(InttraPrincipal loggedInUser, PaymentRegistrationRequest request) {
 
             Instant start = Instant.now();
-            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - StateTime - %s", networkParticipant.getInttraCompanyId(), DATE_FORMAT.format(Date.from(start))));
+            log.info(String.format("PayCargo User Signup for request %s - StateTime - %s", JsonSupport.toJson(request), DATE_FORMAT.format(Date.from(start))));
         try {
-            String payloadStr = getUserSignUpParameters(networkParticipant);
-            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - Payload - %s", networkParticipant.getInttraCompanyId(), payloadStr));
 
+            NetworkParticipant nParticipant = getNetworkParticipant(request.getParticipantIdentifier());
+            User companyUser = getUser(loggedInUser, request.getUserId());
+            String payloadStr = getSignUpParameters(nParticipant, companyUser);
             Entity payload = Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
-
             MultivaluedMap<String, Object> headers =  getUserSignupHeaders();
-            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - Headers - %s", networkParticipant.getInttraCompanyId(), JsonSupport.toJson(headers)));
-
-
             Response response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
-            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - ResponseCode - %s - Response - %s", networkParticipant.getInttraCompanyId()
+            log.info(String.format("PayCargo User Signup for request %s - ResponseCode - %s - Response - %s", JsonSupport.toJson(request)
                     , response.getStatus(), response.readEntity(String.class)));
         }
         catch (Exception ex) {
-            log.error(String.format("PayCargo User Signup for inttraCompanyId %s - Errored: ", networkParticipant.getInttraCompanyId()), ex);
+            log.error(String.format("PayCargo User Signup for request %s - Errored: ", JsonSupport.toJson(request), ex));
         }
             Instant end = Instant.now();
-            log.info(String.format("PayCargo User Signup for inttraCompanyId %s - EndTime - %s & TimeTaken - %s (ms)",
-                    networkParticipant.getInttraCompanyId(),
+            log.info(String.format("PayCargo User Signup for request %s - EndTime - %s & TimeTaken - %s (ms)",
+                    JsonSupport.toJson(request),
                     DATE_FORMAT.format(Date.from(end)),
                     Duration.between(start, end).toMillis()));
     }
@@ -89,7 +91,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         return PAYMENT_PROVIDER_NAME;
     }
 
-    private String getUserSignUpParameters(NetworkParticipant networkParticipant) {
+    private String getSignUpParameters(NetworkParticipant networkParticipant, User user) {
         Map<String, String> parameters = new HashMap<>();
 
         // DEFAULT
