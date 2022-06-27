@@ -19,6 +19,7 @@ import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTM
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVENEWLINECHARACTERS;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -158,6 +159,20 @@ public class Subscription {
                     preferences.get(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING.getCode());
             if (includeSeawayBillAndHouseBillOfLading != null) {
                 result = Boolean.valueOf(includeSeawayBillAndHouseBillOfLading);
+            }
+        } catch (Exception ex){
+            result = false;
+        }
+        return result;
+    }
+
+    public boolean dropShipFromShipToForMerchantHaulage() {
+        boolean result = false;
+        try {
+            String dropShipFromShipTo =
+                    preferences.get(DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE.getCode());
+            if (dropShipFromShipTo != null) {
+                result = Boolean.valueOf(dropShipFromShipTo);
             }
         } catch (Exception ex){
             result = false;

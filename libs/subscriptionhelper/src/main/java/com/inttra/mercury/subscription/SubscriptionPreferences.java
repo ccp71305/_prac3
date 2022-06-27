@@ -10,7 +10,8 @@ public enum SubscriptionPreferences {
     REMOVEACCENTCHARACTERS("BK_RemoveAccentCharacters"),
     SENDVASDETAILS("BK_SendVASDetails"),
     REMOVENEWLINECHARACTERS("BK_RemoveNewLinesFromAddressAndComments"),
-    INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING("BK_Include_SWB_HBL_In_EDI");
+    INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING("BK_Include_SWB_HBL_In_EDI"),
+    DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE("BK_DropShipFromShipToForMerchantHaulage");
 
     String code;
 

@@ -8,17 +8,25 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.subscription.SubscriptionPreferences;
+import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionType;
+import com.inttra.mercury.subscription.model.Subscription;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class EquipmentEnrichmentTest {
+
+    private final ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
     private EquipmentEnrichment equipmentEnrichment;
-    private ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 
     @Before
     public void setUp() throws Exception {
@@ -59,44 +67,105 @@ public class EquipmentEnrichmentTest {
     @Test
     public void dropShipFromForHaulageArrangementMerchantCarrier() {
         Equipment equipment = buildEquipment(HaulageArrangementType.MerchantCarrier);
+        Subscription subscription = getSubscription("true");
 
-        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST);
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST, subscription);
         Assert.assertNotNull(equipment.getHaulage());
         Assert.assertNotNull(equipment.getHaulage().getPoints());
-        Assert.assertEquals(equipment.getHaulage().getPoints().size(), 1);
+        Assert.assertEquals(1, equipment.getHaulage().getPoints().size());
         Assert.assertNotNull(equipment.getHaulage().getPoints().get(0).getHaulageParty());
-        Assert.assertEquals(equipment.getHaulage().getPoints().get(0).getHaulageParty().calcPartyRole(), PartyRole.ShipTo);
+        Assert.assertEquals(PartyRole.ShipTo, equipment.getHaulage().getPoints().get(0).getHaulageParty().calcPartyRole());
+
+        equipment = buildEquipment(HaulageArrangementType.MerchantCarrier);
+        subscription = getSubscription("false");
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST, subscription);
+        Assert.assertNotNull(equipment.getHaulage());
+        Assert.assertNotNull(equipment.getHaulage().getPoints());
+        Assert.assertEquals(2, equipment.getHaulage().getPoints().size());
+        Assert.assertNotNull(equipment.getHaulage().getPoints().get(0).getHaulageParty());
+        Assert.assertNotNull(equipment.getHaulage().getPoints().get(1).getHaulageParty());
+        Assert.assertEquals(PartyRole.ShipFrom,
+                equipment.getHaulage().getPoints().get(0).getHaulageParty().calcPartyRole());
+        Assert.assertEquals(PartyRole.ShipTo,
+                equipment.getHaulage().getPoints().get(1).getHaulageParty().calcPartyRole());
+    }
+
+    private Subscription getSubscription(String dropMerchantHaulage) {
+        Action action = Action.builder().actionType(ActionType.EDI).build();
+        Map<String, String> preferences = new HashMap<>();
+        preferences.put(SubscriptionPreferences.DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE.getCode(),
+                dropMerchantHaulage);
+        return Subscription.builder().actions(Collections.singletonList(action)).preferences(preferences).build();
     }
 
     @Test
     public void dropShipFromForHaulageArrangementCarrierMerchant() {
         Equipment equipment = buildEquipment(HaulageArrangementType.CarrierMerchant);
+        Subscription subscription = getSubscription("true");
 
-        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST);
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST, subscription);
         Assert.assertNotNull(equipment.getHaulage());
         Assert.assertNotNull(equipment.getHaulage().getPoints());
-        Assert.assertEquals(equipment.getHaulage().getPoints().size(), 1);
+        Assert.assertEquals(1, equipment.getHaulage().getPoints().size());
         Assert.assertNotNull(equipment.getHaulage().getPoints().get(0).getHaulageParty());
-        Assert.assertEquals(equipment.getHaulage().getPoints().get(0).getHaulageParty().calcPartyRole(), PartyRole.ShipFrom);
+        Assert.assertEquals(PartyRole.ShipFrom, equipment.getHaulage().getPoints().get(0).getHaulageParty().calcPartyRole());
+
+        equipment = buildEquipment(HaulageArrangementType.CarrierMerchant);
+        subscription = getSubscription("false");
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST, subscription);
+        Assert.assertNotNull(equipment.getHaulage());
+        Assert.assertNotNull(equipment.getHaulage().getPoints());
+        Assert.assertEquals(2, equipment.getHaulage().getPoints().size());
+        Assert.assertNotNull(equipment.getHaulage().getPoints().get(0).getHaulageParty());
+        Assert.assertNotNull(equipment.getHaulage().getPoints().get(1).getHaulageParty());
+        Assert.assertEquals(PartyRole.ShipFrom, equipment.getHaulage().getPoints().get(0).getHaulageParty().calcPartyRole());
+        Assert.assertEquals(PartyRole.ShipTo,
+                equipment.getHaulage().getPoints().get(1).getHaulageParty().calcPartyRole());
     }
 
     @Test
     public void dropShipFromForHaulageArrangementMerchantMerchant() {
         Equipment equipment = buildEquipment(HaulageArrangementType.MerchantMerchant);
+        Subscription subscription = getSubscription("true");
 
-        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST);
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST, subscription);
         Assert.assertNotNull(equipment.getHaulage());
         Assert.assertNotNull(equipment.getHaulage().getPoints());
-        Assert.assertEquals( 0, equipment.getHaulage().getPoints().size());
+        Assert.assertEquals(0, equipment.getHaulage().getPoints().size());
+
+        equipment = buildEquipment(HaulageArrangementType.CarrierMerchant);
+        subscription = getSubscription("false");
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST, subscription);
+        Assert.assertNotNull(equipment.getHaulage());
+        Assert.assertNotNull(equipment.getHaulage().getPoints());
+        Assert.assertEquals(2, equipment.getHaulage().getPoints().size());
+        Assert.assertNotNull(equipment.getHaulage().getPoints().get(0).getHaulageParty());
+        Assert.assertNotNull(equipment.getHaulage().getPoints().get(1).getHaulageParty());
+        Assert.assertEquals(PartyRole.ShipFrom, equipment.getHaulage().getPoints().get(0).getHaulageParty().calcPartyRole());
+        Assert.assertEquals(PartyRole.ShipTo,
+                equipment.getHaulage().getPoints().get(1).getHaulageParty().calcPartyRole());
     }
 
     @Test
     public void dropShipFromForHaulageArrangementCarrierCarrier() {
         Equipment equipment = buildEquipment(HaulageArrangementType.CarrierCarrier);
+        Subscription subscription = getSubscription("true");
 
-        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST);
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST, subscription);
         Assert.assertNotNull(equipment.getHaulage());
         Assert.assertNotNull(equipment.getHaulage().getPoints());
         Assert.assertEquals(2, equipment.getHaulage().getPoints().size());
+
+        equipment = buildEquipment(HaulageArrangementType.CarrierMerchant);
+        subscription = getSubscription("false");
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST, subscription);
+        Assert.assertNotNull(equipment.getHaulage());
+        Assert.assertNotNull(equipment.getHaulage().getPoints());
+        Assert.assertEquals(2, equipment.getHaulage().getPoints().size());
+        Assert.assertNotNull(equipment.getHaulage().getPoints().get(0).getHaulageParty());
+        Assert.assertNotNull(equipment.getHaulage().getPoints().get(1).getHaulageParty());
+        Assert.assertEquals(PartyRole.ShipFrom, equipment.getHaulage().getPoints().get(0).getHaulageParty().calcPartyRole());
+        Assert.assertEquals(PartyRole.ShipTo,
+                equipment.getHaulage().getPoints().get(1).getHaulageParty().calcPartyRole());
     }
 }

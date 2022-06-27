@@ -138,7 +138,8 @@ public class EnrichmentServiceTest {
 
       EnrichmentService enrichmentService = new EnrichmentService(locationEnrichment,
           partyEnrichment, packageEnrichment, equipmentEnrichment);
-      enrichmentService.contractEnrichment(contract, enrichedAttributes,Integer.valueOf(carrierID),true, true, true);
+      enrichmentService.contractEnrichment(contract, enrichedAttributes, null, Integer.valueOf(carrierID),true, true,
+              true);
 
       PackageDetails enrichedPackageDetails = contract.calcPackageDetails().get(0);
       Assert.assertNotNull(contract);
