@@ -27,7 +27,7 @@ public class PortPairSQLBuilder {
                   WHERE("pp.destinationPortUnCode = #{destinationPortUnCode}");
               }
 
-              if (!Strings.isNullOrEmpty(String.valueOf(supportedByCarrier))) {
+              if (supportedByCarrier != null) {
                   WHERE("pp.supportedByCarrier = #{supportedByCarrier}");
               }
           }}.toString();

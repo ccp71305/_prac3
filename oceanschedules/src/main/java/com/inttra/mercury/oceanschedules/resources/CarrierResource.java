@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
@@ -101,12 +102,9 @@ public class CarrierResource {
         try {
             InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
             Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
-            if (portPairCreated.isPresent()) {
-                return portPairCreated.get();
-            } else {
-                throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);
-            }
-        } catch (Exception e) {
+            return portPairCreated.orElseThrow(() -> {
+                throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
+        } catch (PersistenceException e) {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
                 throw new WebApplicationException(DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION, Response.Status.BAD_REQUEST);
             } else {
