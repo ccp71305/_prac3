@@ -29,9 +29,10 @@ database:
     autoReconnect: true
     charSet: UTF-8
     characterEncoding: UTF-8
+
   # Connection pool Settings
-  initialSize: 5
-  minSize: 5
+  initialSize: 2
+  minSize: 2
   maxSize: 35
 
 dynamoDbConfig:

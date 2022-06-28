@@ -447,7 +447,7 @@ public class ContainerEventValidatorTest {
         networkParticipant.setId(1);
 
         new Expectations() {{
-            participantService.getByScacCode(anyString);
+            participantService.resolveInttraOwnedAlias(anyString);
             result = Optional.of(networkParticipant);
 
             geographyResolutionService.getGeographyByAliasAndOwner(anyString, anyInt);
@@ -471,7 +471,7 @@ public class ContainerEventValidatorTest {
         networkParticipant.setId(1);
 
         new Expectations() {{
-            participantService.getByScacCode(anyString);
+            participantService.resolveInttraOwnedAlias(anyString);
             result = Optional.of(networkParticipant);
 
             geographyResolutionService.getGeographyByAliasAndOwner(anyString, anyInt);
@@ -733,6 +733,38 @@ public class ContainerEventValidatorTest {
         assertEquals(DateFormat.CCYYMMDDHHMM, containerEvent.getContainerEventSubmission().getEventDateTime().getDateFormat());
     }
 
+    @Test
+    public void networkServiceRuntimeError() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        new Expectations() {{
+            participantService.resolveInttraOwnedAlias(anyString);
+            result = new RuntimeException("Mocked error");
+        }};
+
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (RuntimeException e) {
+            assertEquals("Mocked error", e.getMessage());
+        }
+    }
+
+    @Test
+    public void networkServiceWebApplicationException() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        new Expectations() {{
+            participantService.resolveInttraOwnedAlias(anyString);
+            result = new WebApplicationException("Mocked error");
+        }};
+
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (RuntimeException e) {
+            assertEquals("Failed to process Network Participant Request", e.getMessage());
+        }
+    }
+
     private ContainerEventSubmission createValidContainerEventSubmission() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
@@ -773,7 +805,7 @@ public class ContainerEventValidatorTest {
     private void createExpectations(Boolean validScac, Boolean validLocation, Boolean validContainerType, Boolean validEventType) {
         new Expectations() {{
             if (validScac != null) {
-                participantService.getByScacCode(anyString);
+                participantService.resolveInttraOwnedAlias(anyString);
                 result = (validScac) ? Optional.of(NETWORK_PARTICIPANT) : Optional.empty();
             }
 
