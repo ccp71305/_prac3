@@ -745,7 +745,22 @@ public class Booking {
 			
 			if (multiVersionAttributes.hasCodedParties()) {
 				log.info("Number of coded parties across all booking versions = "+multiVersionAttributes.numberOfCodedParties());
+				log.info("Number of non-coded parties across all booking versions = "+multiVersionAttributes.numberOfNonCodedParties());
 				return multiVersionAttributes.getAllParties().collect(Collectors.toList());
+			} else {
+				log.error("Coded Parties not found in MultiversionAttributes for Booking Detail having booking id =" + lastVersion.getBookingId()
+					+ ", sequence number =" + lastVersion.getSequenceNumber() + ", InttraReference number =" + lastVersion.getInttraReferenceNumber());
+			}
+		}
+		return Collections.emptyList();
+	}
+	
+	public List<TransactionParty> calcAllCustomerStatusHeaderParties() {
+		if( !details.isEmpty()) {
+			BookingDetail lastVersion = details.get(details.size() - 1);
+			MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
+			if (multiVersionAttributes.hasCodedParties()) {
+				return multiVersionAttributes.getAllCustomerStatusParties().collect(Collectors.toList());
 			} else {
 				log.error("Coded Parties not found in MultiversionAttributes for Booking Detail having booking id =" + lastVersion.getBookingId()
 					+ ", sequence number =" + lastVersion.getSequenceNumber() + ", InttraReference number =" + lastVersion.getInttraReferenceNumber());

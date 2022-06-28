@@ -397,6 +397,124 @@ public class MultiVersionAttributesTest {
     }
     
     @Test
+    public void test_addCodedPartiesWithoutOverride_withPushNT() {
+        
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+        
+        // Shipper 1 with Push NT (consider we are mocking request version)
+        TransactionParty shipperFromRequestVersion = buildSinglePartywithContact(PartyRole.Shipper, ContactType.InformationContact, ContactType.NotificationContact);
+        assertThat(shipperFromRequestVersion.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addCodedParty(PartyRole.Shipper, shipperFromRequestVersion);
+    
+        // Shipper 2, also with Push NT (consider we are mocking carrier version, we do not need to override this push NT) 
+        TransactionParty shipperFromCarrierVersion = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        // set company id to be same 
+        shipperFromCarrierVersion.setPartyINTTRACompanyId(shipperFromRequestVersion.getPartyINTTRACompanyId());
+        // set the push NT email to something else so we can assert 
+        shipperFromCarrierVersion.getNotificationContacts().get(0).setEmails(Arrays.asList("testPushNT@e2open.com"));
+        
+        // add to MVA 
+        mva.addCodedPartyWithoutOverride(PartyRole.Shipper, shipperFromCarrierVersion);
+    
+        assertThat(mva.hasCodedParties()).isTrue();
+        // role and company id same, but carrier version also had push NT emails
+        // Expectation is to NOT override but add to MVA 
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(2);
+        
+        // match push NT from Request version 
+        assertThat(mva.getShipper().collect(Collectors.toList()).get(0).getPushNotificationEmailAddresses()).containsExactlyInAnyOrderElementsOf(shipperFromRequestVersion.getPushNotificationEmailAddresses());
+        
+        // match push NT from Carrier version 
+        assertThat(mva.getShipper().collect(Collectors.toList()).get(1).getPushNotificationEmailAddresses()).containsExactlyInAnyOrderElementsOf(shipperFromCarrierVersion.getPushNotificationEmailAddresses());
+    }
+    
+    @Test
+    public void test_addCodedPartiesWithoutOverride_withoutPushNT() {
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+    
+        // Shipper 1 with Push NT (consider we are mocking request version)
+        TransactionParty shipperFromRequestVersion = buildSinglePartywithContact(PartyRole.Shipper, ContactType.InformationContact, ContactType.NotificationContact);
+        assertThat(shipperFromRequestVersion.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addCodedParty(PartyRole.Shipper, shipperFromRequestVersion);
+    
+        // Shipper 2, WITHOUT Push NT  (consider we are mocking carrier version) 
+        TransactionParty shipperFromCarrierVersion = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact);
+        // set company id to be same 
+        shipperFromCarrierVersion.setPartyINTTRACompanyId(shipperFromRequestVersion.getPartyINTTRACompanyId());
+            
+        // add to MVA - this will not add since there is NO Push NT in carrier version 
+        mva.addCodedPartyWithoutOverride(PartyRole.Shipper, shipperFromCarrierVersion);
+    
+        assertThat(mva.hasCodedParties()).isTrue();
+        // role and company id same, but carrier version do NOT have Push NT
+        // Expectation is MVA will only contain the Request Version party 
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(1);
+    
+        // match push NT from Request version 
+        assertThat(mva.getShipper().collect(Collectors.toList()).get(0).getPushNotificationEmailAddresses()).containsExactlyInAnyOrderElementsOf(shipperFromRequestVersion.getPushNotificationEmailAddresses());
+    }
+    
+    @Test
+    public void testGetAllParties_CustomerStatuses() {
+        // if the MVA party map, for a given role, contains a List of TransactionParty with size > 1,
+        // with the same non-null Inttra Company id or null Inttra Company id, then the first entry 
+        // will always be the customer status version (request/amend). 
+        // Any subsequent entry if present will have been entered during carrier status version (confirm/pending)
+    
+        MultiVersionAttributes mva = new MultiVersionAttributes();
+    
+        // Shipper 1 with Push NT (consider we are mocking request version)
+        TransactionParty shipperFromRequestVersion = buildSinglePartywithContact(PartyRole.Shipper, ContactType.InformationContact, ContactType.NotificationContact);
+        assertThat(shipperFromRequestVersion.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addCodedParty(PartyRole.Shipper, shipperFromRequestVersion);
+        
+        // MessageRecipient 1 (non-coded) with Push NT (.. request version) 
+        TransactionParty msgRecipientRequestVersion = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient, ContactType.InformationContact, ContactType.NotificationContact);
+        assertThat(msgRecipientRequestVersion.getPushNotificationEmailAddresses()).isNotNull().isNotEmpty();
+        mva.addNonCodedParty(PartyRole.MessageRecipient, msgRecipientRequestVersion);
+    
+        // Shipper 2, also with Push NT (consider we are mocking carrier version, we do not need to override this push NT) 
+        TransactionParty shipperFromCarrierVersion = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        // set company id to be same 
+        shipperFromCarrierVersion.setPartyINTTRACompanyId(shipperFromRequestVersion.getPartyINTTRACompanyId());
+        // set the push NT email to something else so we can assert 
+        shipperFromCarrierVersion.getNotificationContacts().get(0).setEmails(Arrays.asList("testShipperPushNTFromCarrier@e2open.com"));
+    
+        // add to MVA 
+        mva.addCodedPartyWithoutOverride(PartyRole.Shipper, shipperFromCarrierVersion);
+    
+        // MessageRecipient 2 (non-coded) with Push NT (.. carrier version) 
+        TransactionParty msgRecipientCarrierVersion = buildSingleNonCodedPartywithContact(PartyRole.MessageRecipient, ContactType.InformationContact, ContactType.NotificationContact);
+        // set the push NT email to something else so we can assert 
+        msgRecipientCarrierVersion.getNotificationContacts().get(0).setEmails(Arrays.asList("testMRPushNTFromCarrier@e2open.com"));
+        
+        // add to MVA
+        mva.addNonCodedPartyWithoutOverride(PartyRole.MessageRecipient, msgRecipientCarrierVersion);
+        
+        assertThat(mva.hasCodedParties()).isTrue();
+        assertThat(mva.sizeForPartyRole(PartyRole.Shipper)).isEqualTo(2);
+        assertThat(mva.sizeForPartyRole(PartyRole.MessageRecipient)).isEqualTo(2);
+        
+        List<TransactionParty> customerStatusParties = mva.getAllCustomerStatusParties().collect(Collectors.toList());
+        assertThat(customerStatusParties.size()).isEqualTo(2);
+        assertThat(customerStatusParties)
+            .filteredOn(party -> party.getPartyRole().equalsIgnoreCase(PartyRole.Shipper.name())).isNotNull();
+        
+        TransactionParty custStatusShipperActual = customerStatusParties.stream()
+            .filter(party -> party.getPartyRole().equalsIgnoreCase(PartyRole.Shipper.name()))
+            .collect(Collectors.toList()).get(0);
+        assertThat(custStatusShipperActual).isSameAs(shipperFromRequestVersion);
+        
+        TransactionParty custStatusMsgRecipientActual = customerStatusParties.stream()
+            .filter(party -> party.getPartyRole().equalsIgnoreCase(PartyRole.MessageRecipient.name()))
+            .collect(Collectors.toList()).get(0);
+        assertThat(custStatusMsgRecipientActual).isSameAs(msgRecipientRequestVersion);        
+    }
+    
+    @Test
     public void testGetBooker() {
         MultiVersionAttributes multiVersionAttributes = buildCodedParties(PartyRole.Booker);        
         assertTransactionPartyFound(multiVersionAttributes::getBooker, PartyRole.Booker);

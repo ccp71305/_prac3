@@ -264,11 +264,20 @@ public class OutboundServiceImpl implements OutboundService {
         Map<String, String> notificationTokens = new HashMap<>();
         Contract latestCustomerContract = null;
 
-        List<String> pushNotificationEmailAddresses = transactionPartyList.stream()
+        List<String> pushNotificationEmailAddresses; 
+        if (detail.getState().isCarrierStatus()) {
+            pushNotificationEmailAddresses = transactionPartyList.stream()
                 .map(TransactionParty::getPushNotificationEmailAddresses)
                 .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
                 .distinct().collect(Collectors.toList());
-
+        } else {
+            pushNotificationEmailAddresses = booking.calcAllCustomerStatusHeaderParties().stream()
+                .map(TransactionParty::getPushNotificationEmailAddresses)
+                .flatMap(List::stream)
+                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
+                .distinct()
+                .collect(Collectors.toList());
+        }
 
         // filter blacklisted email
         pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
