@@ -79,14 +79,14 @@ dynamoDbTableCreationCommandConfig:
     globalSecondaryIndexes:
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: DEBUG
+      level: INFO
     "org.apache.http":
-      level: DEBUG
+      level: INFO
     "org.coursera.metrics.datadog.transport":
-      level: DEBUG
+      level: INFO
     "com.inttra.mercury.visibility":
       level: DEBUG
   appenders:
