@@ -65,10 +65,6 @@
                     <groupId>com.google.guava</groupId>
                     <artifactId>guava</artifactId>
                 </exclusion>
-                <exclusion>
-                    <groupId>org.mariadb.jdbc</groupId>
-                    <artifactId>mariadb-java-client</artifactId>
-                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
@@ -95,11 +91,6 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>subscriptionhelper</artifactId>
             <version>1.0</version>
-        </dependency>
-        <dependency>
-            <groupId>software.aws.rds</groupId>
-            <artifactId>aws-mysql-jdbc</artifactId>
-            <version>1.0.0</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
