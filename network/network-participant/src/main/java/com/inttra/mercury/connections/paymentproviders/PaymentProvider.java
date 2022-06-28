@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -37,8 +39,10 @@ public abstract class PaymentProvider {
         NetworkParticipant nParticipant = getNetworkParticipant(request.getParticipantIdentifier());
         if(!isRegisteredAtPaymentProvider(nParticipant.getId(), providerName)) {
             try{
-                register(request);
-                log.info(String.format("Registered %s for payment at %s", nParticipant.getInttraCompanyId(), providerName));
+                if(register(request)) {
+                    log.info(String.format("Registered %s for payment at %s", nParticipant.getInttraCompanyId(), providerName));
+                    addPaymentProviderAttribute(nParticipant.getId(), providerName);
+                }
             }
             catch (Exception ex) {
                 log.error("Error while registering for payment at : " + providerName, ex);
@@ -49,7 +53,7 @@ public abstract class PaymentProvider {
         }
     }
 
-    protected abstract void register(PaymentRegistrationRequest request);
+    protected abstract boolean register(PaymentRegistrationRequest request);
 
     public abstract String getProviderName();
 
@@ -59,6 +63,20 @@ public abstract class PaymentProvider {
                 .filter(NetworkParticipantAttribute::isActive)
                 .filter(attribute -> KEY_NAME_REG_PAYMENT_PROVIDER.equalsIgnoreCase(attribute.getName()))
                 .anyMatch(attribute -> paymentProviderName.equalsIgnoreCase(attribute.getValue()));
+    }
+
+    private void addPaymentProviderAttribute(int networkParticipantId, String paymentProviderName) {
+        NetworkParticipantAttribute attribute = NetworkParticipantAttribute.builder()
+                .networkParticipantId(networkParticipantId)
+                .name(KEY_NAME_REG_PAYMENT_PROVIDER)
+                .value(paymentProviderName)
+                .active(true)
+                .createdDate(Date.from(Instant.now()))
+                .createdBy("Admin")
+                .lastModifiedBy("Admin")
+                .lastModifiedDate(Date.from(Instant.now()))
+                .build();
+        networkParticipantService.addParticipantAttribute(attribute);
     }
 
     private List<NetworkParticipantAttribute> getParticipantAttributes(int networkParticipantId) {

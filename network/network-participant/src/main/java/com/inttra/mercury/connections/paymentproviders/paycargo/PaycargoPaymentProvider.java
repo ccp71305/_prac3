@@ -9,6 +9,7 @@ import com.inttra.mercury.client.ExternalServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.connections.model.PaymentRegistrationRequest;
 import com.inttra.mercury.connections.paymentproviders.PaymentProvider;
+import com.inttra.mercury.connections.paymentproviders.paycargo.model.PaycargoUserSignUpResponse;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.services.GeographyService;
@@ -17,8 +18,10 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.user.service.UserService;
 import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.validator.JSRValidator;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -60,10 +63,11 @@ public class PaycargoPaymentProvider extends PaymentProvider {
     }
 
     @Override
-    public void register(PaymentRegistrationRequest request) {
+    public boolean register(PaymentRegistrationRequest request) {
 
-            Instant start = Instant.now();
-            log.info(String.format("PayCargo User Signup for request %s - StateTime - %s", JsonSupport.toJson(request), DATE_FORMAT.format(Date.from(start))));
+        Instant start = Instant.now();
+        boolean isRegistered = false;
+        log.info(String.format("PayCargo User Signup for request %s - StateTime - %s", JsonSupport.toJson(request), DATE_FORMAT.format(Date.from(start))));
         try {
 
             NetworkParticipant nParticipant = getNetworkParticipant(request.getParticipantIdentifier());
@@ -72,17 +76,30 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             Entity payload = Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
             MultivaluedMap<String, Object> headers =  getUserSignupHeaders();
             Response response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
-            log.info(String.format("PayCargo User Signup for request %s - ResponseCode - %s - Response - %s", JsonSupport.toJson(request)
-                    , response.getStatus(), response.readEntity(String.class)));
+            if(Response.Status.OK.getStatusCode() != response.getStatus()) {
+                String error = String.format("Error: During Paycargo user signup invocation. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
+                throw new ProcessingException(error);
+            } else {
+                PaycargoUserSignUpResponse userSignUpResponse = response.readEntity(PaycargoUserSignUpResponse.class);
+                JSRValidator.validateAndThrow(PaycargoUserSignUpResponse.class, userSignUpResponse);
+                if(!userSignUpResponse.getResult().getCode().equals(Response.Status.OK.getStatusCode())) {
+                    String error = String.format("Error: Error response received during Paycargo user signup invocation. ResponseCode %s , Message : %s", userSignUpResponse.getResult().getCode(), userSignUpResponse.getResult().getMsg());
+                    throw new ProcessingException(error);
+                }
+                isRegistered = true;
+                log.info(String.format("Paycargo Request: %s and Response: %s", JsonSupport.toJson(request), JsonSupport.toJson(userSignUpResponse)));
+            }
         }
         catch (Exception ex) {
             log.error(String.format("PayCargo User Signup for request %s - Errored: ", JsonSupport.toJson(request), ex));
+            isRegistered = false;
         }
-            Instant end = Instant.now();
-            log.info(String.format("PayCargo User Signup for request %s - EndTime - %s & TimeTaken - %s (ms)",
+        Instant end = Instant.now();
+        log.info(String.format("PayCargo User Signup for request %s - EndTime - %s & TimeTaken - %s (ms)",
                     JsonSupport.toJson(request),
                     DATE_FORMAT.format(Date.from(end)),
                     Duration.between(start, end).toMillis()));
+        return isRegistered;
     }
 
     @Override
