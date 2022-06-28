@@ -37,7 +37,7 @@ public class CustomerConnectionsResource {
 
     @POST
     @Timed
-    @Path("/registerforpayment")
+    @Path("/paymentregistration")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public void registerForPayments(@Context SecurityContext securityContext, @NotNull @Valid PaymentRegistrationRequest paymentRegistrationRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();

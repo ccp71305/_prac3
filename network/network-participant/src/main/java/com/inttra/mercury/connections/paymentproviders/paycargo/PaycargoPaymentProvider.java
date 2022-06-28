@@ -4,7 +4,6 @@ import com.google.common.base.Charsets;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.ExternalServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -61,14 +60,14 @@ public class PaycargoPaymentProvider extends PaymentProvider {
     }
 
     @Override
-    public void register(InttraPrincipal loggedInUser, PaymentRegistrationRequest request) {
+    public void register(PaymentRegistrationRequest request) {
 
             Instant start = Instant.now();
             log.info(String.format("PayCargo User Signup for request %s - StateTime - %s", JsonSupport.toJson(request), DATE_FORMAT.format(Date.from(start))));
         try {
 
             NetworkParticipant nParticipant = getNetworkParticipant(request.getParticipantIdentifier());
-            User companyUser = getUser(loggedInUser, request.getUserId());
+            User companyUser = getUser(request.getUserId());
             String payloadStr = getSignUpParameters(nParticipant, companyUser);
             Entity payload = Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
             MultivaluedMap<String, Object> headers =  getUserSignupHeaders();
@@ -95,9 +94,15 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         Map<String, String> parameters = new HashMap<>();
 
         // DEFAULT
-        parameters.put(PaycargoConstants.KEY_REGISTER, PaycargoConstants.VALUE_REGISTER);
         parameters.put(PaycargoConstants.KEY_THIRD_PARTY_NAME, PaycargoConstants.VALUE_THIRD_PARTY_NAME);
         parameters.put(PaycargoConstants.KEY_EXTERNAL_ID, networkParticipant.getInttraCompanyId().toString());
+        parameters.put(PaycargoConstants.KEY_BRANCH_CODE, PaycargoConstants.VALUE_BRANCH_CODE);
+        parameters.put(PaycargoConstants.KEY_REGION, PaycargoConstants.VALUE_REGION_US);
+        parameters.put(PaycargoConstants.KEY_CURRENCY, PaycargoConstants.VALUE_CURRENCY_USD);
+        parameters.put(PaycargoConstants.KEY_ACCOUNT, PaycargoConstants.VALUE_ACCOUNT);
+        parameters.put(PaycargoConstants.KEY_ACCOUNT_NUMBER, PaycargoConstants.VALUE_ACCOUNT_NUMBER);
+        parameters.put(PaycargoConstants.KEY_ROUTING_NUMBER, PaycargoConstants.VALUE_ROUTING_NUMBER);
+        parameters.put(PaycargoConstants.KEY_EIN, PaycargoConstants.VALUE_EIN);
 
         Address npAddress = networkParticipant.getAddress().stream()
                 .filter(Objects::nonNull)
@@ -106,15 +111,14 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         String name = !Strings.isNullOrEmpty(networkParticipant.getName()) ? networkParticipant.getName() :
                 String.format("%s %s", Strings.nullToEmpty(networkParticipant.getName1()), Strings.nullToEmpty(networkParticipant.getName2()));
         parameters.put(PaycargoConstants.KEY_NAME, name);
-
-        String networkFunction = networkParticipant.getNetworkFunction().stream().map(nFunction -> nFunction.getFunctionCode().name())
-                .filter(Objects::nonNull).findFirst().orElse("Shipper");
-        parameters.put(PaycargoConstants.KEY_REGISTER_AS, networkFunction);
+        parameters.put(PaycargoConstants.KEY_REGISTER_AS, PaycargoConstants.VALUE_REGISTER_AS_SHIPPER);
 
 
         // Address
         if(npAddress != null) {
-            parameters.put(PaycargoConstants.KEY_ADDRESS, npAddress.getStreet1());
+            String streetAdd = String.format("%s %s", Strings.nullToEmpty(npAddress.getStreet1()), Strings.nullToEmpty(npAddress.getStreet2()));
+            streetAdd = streetAdd.length() > 50 ? streetAdd.substring(0, 50) : streetAdd;
+            parameters.put(PaycargoConstants.KEY_ADDRESS, streetAdd);
             parameters.put(PaycargoConstants.KEY_CITY, npAddress.getCity());
             parameters.put(PaycargoConstants.KEY_ZIP, npAddress.getPostalCode());
 
@@ -132,6 +136,15 @@ public class PaycargoPaymentProvider extends PaymentProvider {
                 }
             }
         }
+
+        if(user != null) {
+            parameters.put(PaycargoConstants.KEY_FIRST_NAME, user.getFirstName());
+            parameters.put(PaycargoConstants.KEY_LAST_NAME, user.getSurName());
+            parameters.put(PaycargoConstants.KEY_PHONE, Strings.isNullOrEmpty(user.getPrimaryPhone()) ? PaycargoConstants.VALUE_PHONE_DEFAULT : user.getPrimaryPhone());
+            parameters.put(PaycargoConstants.KEY_USER_EMAIL, user.getEmailAddress());
+            parameters.put(PaycargoConstants.KEY_LOGIN, user.getLoginName());
+        }
+
         return parameters.entrySet().stream().map(entry -> String.format("%s=%s", entry.getKey(), URLEncoder.encode(entry.getValue(), Charsets.UTF_8)))
                 .collect(Collectors.joining("&"));
     }

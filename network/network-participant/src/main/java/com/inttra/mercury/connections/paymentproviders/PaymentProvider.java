@@ -1,7 +1,6 @@
 package com.inttra.mercury.connections.paymentproviders;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.model.PaymentRegistrationRequest;
 import com.inttra.mercury.model.ParticipantIdentifier;
@@ -33,7 +32,7 @@ public abstract class PaymentProvider {
         this.userService = userService;
     }
 
-    public void registerForPayment(InttraPrincipal inttraPrincipal, PaymentRegistrationRequest request) {
+    public void registerForPayment(PaymentRegistrationRequest request) {
         String providerName = getProviderName();
         NetworkParticipant nParticipant = getNetworkParticipant(request.getParticipantIdentifier());
         if(!isRegisteredAtPaymentProvider(nParticipant.getId(), providerName)) {
@@ -68,12 +67,12 @@ public abstract class PaymentProvider {
 
     protected NetworkParticipant getNetworkParticipant(ParticipantIdentifier participantIdentifier) {
         return networkParticipantService.getNetworkParticipant(participantIdentifier)
-                .orElseThrow(() -> new NotFoundException("Participant not found for the identifider: "
+                .orElseThrow(() -> new NotFoundException("Participant not found for the identifier: "
                         + JsonSupport.toJson(participantIdentifier)));
     }
 
-    protected User getUser(InttraPrincipal loggedInUser, Integer userId) {
-        User user = userService.getUser(loggedInUser, userId);
+    protected User getUser(Integer userId) {
+        User user = userService.getUserInternal(userId);
         if(user == null) {
             throw new NotFoundException("No user found for userId: " + userId);
         }
