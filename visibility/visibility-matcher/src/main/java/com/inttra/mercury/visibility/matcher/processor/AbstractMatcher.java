@@ -126,8 +126,8 @@ public abstract class AbstractMatcher {
                 .build();
     }
 
-    protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound, MetaData metaData, Map<String,
-            String> inboundTokens) {
+    protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound, MetaData metaData,
+                                     Map<String, String> inboundTokens) {
         Map<String,String> projections = new HashMap<>(metaData.getProjections());
         projections.putAll(inboundTokens);
         projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
