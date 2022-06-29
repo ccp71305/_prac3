@@ -1,7 +1,6 @@
 package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
@@ -13,7 +12,7 @@ import org.mybatis.guice.transactional.Transactional;
 import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 
 @Slf4j
 public class CompanyService {
@@ -70,5 +69,23 @@ public class CompanyService {
             log.error("Error during company status update.", ex);
             throw ex;
         }
+    }
+
+    @Transactional
+    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal) {
+
+        if (networkParticipant != null && networkParticipant.getId() > 0) {
+            NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
+
+            if (np != null) {
+                np.setLastModifiedDateUtc(new Date());
+                np.setLastModifiedBy(inttraPrincipal.getId());
+
+                NetworkParticipant updatedNetworkParticipant = mercuryCompanyService.updateCompanyName(np);
+                inttraCompanyService.updateCompanyName(networkParticipant, inttraPrincipal);
+                return updatedNetworkParticipant;
+            }
+        }
+        throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
 }

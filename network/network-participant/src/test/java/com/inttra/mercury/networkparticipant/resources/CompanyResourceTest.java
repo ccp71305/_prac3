@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.resources;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
@@ -47,6 +48,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
 
 /**
  * Test for Company Resource
@@ -104,6 +106,20 @@ public class CompanyResourceTest {
         NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
         instance.updateCompanyStatus(securityContext,007,"Active");
+    }
+
+    @Test
+    public void updateCompanyName() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample").build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant);
+
+        verify(networkParticipantDao, times(1)).updateNetworkParticipantCompanyName(networkParticipant);
+        verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
+        verify(inttraCompanyDao, times(1)).updateCompanyName(networkParticipant.getInttraCompanyId(),
+                                                             inttraPrincipal.getLegacyId(), networkParticipant.getName());
     }
 
 }

@@ -4,7 +4,6 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
@@ -16,6 +15,7 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -68,5 +68,15 @@ public class CompanyResource {
             throw new WebApplicationException(String.format("Error while updating Company Status for NetworkParticipant Id : %s ," +
                     " Error: %s", networkParticipantId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
         }
+    }
+
+    @PUT
+    @Timed
+    @Path("/companyname")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public NetworkParticipant updateCompanyName(@Context SecurityContext context,
+                                                @Valid @NotNull NetworkParticipant networkParticipant) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return companyService.updateCompanyName(networkParticipant, inttraPrincipal);
     }
 }

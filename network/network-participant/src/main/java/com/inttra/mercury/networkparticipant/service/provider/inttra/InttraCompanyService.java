@@ -170,4 +170,11 @@ public class InttraCompanyService {
         inttraCompanyDao.updateCompanyStatus(inttraCompanyId, inttraPrincipal.getLegacyId(), companyStatus);
     }
 
+    @Transactional
+    public void updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal) {
+
+        inttraCompanyDao.updateCompanyName(networkParticipant.getInttraCompanyId(),
+                                           inttraPrincipal.getLegacyId(),
+                                           networkParticipant.getName());
+    }
 }

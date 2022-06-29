@@ -259,4 +259,10 @@ public class NetworkParticipantDao {
         mapper.addParticipantAttribute(networkParticipantAttribute);
         return mapper.getParticipantAttributeById(networkParticipantAttribute.getId());
     }
+
+
+    public NetworkParticipant updateNetworkParticipantCompanyName(NetworkParticipant networkParticipant) {
+        mapper.updateCompanyName(networkParticipant);
+        return getNetworkParticipantById(networkParticipant.getId());
+    }
 }

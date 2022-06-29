@@ -70,4 +70,9 @@ public interface InttraCompanyMapper {
           "status_date = SYSDATE, LAST_MODIFIED_BY = #{lastModifiedBy, jdbcType=NUMERIC}",
           "WHERE company_id = #{inttraCompanyId}"})
   int updateCompanySatus(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId,@Param("status")String status);
+
+  @Update({"UPDATE INTTRA.ES_COMPANY SET COMPANY_NAME = #{companyName, jdbcType=VARCHAR},",
+          "STATUS_DATE = SYSDATE, LAST_MODIFIED_BY = #{lastModifiedBy, jdbcType=NUMERIC}",
+          "WHERE company_id = #{inttraCompanyId}"})
+  int updateCompanyName(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId,@Param("companyName")String companyName);
 }
