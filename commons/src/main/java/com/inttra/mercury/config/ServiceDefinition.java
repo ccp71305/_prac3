@@ -1,9 +1,9 @@
 package com.inttra.mercury.config;
 
-import javax.validation.constraints.NotNull;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.NotNull;
 
 @Data
 @NoArgsConstructor
@@ -17,6 +17,8 @@ public class ServiceDefinition {
     private String clientId;
     
     private String clientSecret;
+
+    private Integer retryCount;
 
     public ServiceDefinition(String name, String uri) {
     	this.name = name;
