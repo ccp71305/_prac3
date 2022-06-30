@@ -16,7 +16,7 @@ CREATE TABLE `CountryRegionMapping` (
 
 -- Adding region for Paycargo
 INSERT INTO Network.CountryRegionMapping (countryId, regionId, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
-VALUES((SELECT Id FROM country WHERE standardName = 'UNITED STATES'), (SELECT Id FROM Region WHERE name = 'US' and provider = 'PAYCARGO'), CURRENT_TIMESTAMP, 'Admin', CURRENT_TIMESTAMP, 'Admin');
+VALUES((SELECT Id FROM Network.Country WHERE standardName = 'UNITED STATES'), (SELECT Id FROM Network.Region WHERE name = 'US' and provider = 'PAYCARGO'), CURRENT_TIMESTAMP, 'Admin', CURRENT_TIMESTAMP, 'Admin');
 
 
 
