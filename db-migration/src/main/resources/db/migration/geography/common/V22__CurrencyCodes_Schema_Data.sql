@@ -14,7 +14,7 @@ CREATE TABLE `CurrencyCodes` (
                                  `lastModifiedBy` varchar(35) DEFAULT NULL,
                                  PRIMARY KEY (`Id`),
                                  KEY `alphaCode` (`alphaCode`),
-                                 CONSTRAINT `CURRENCY_CODE_IFBK_COUNTRYID` FOREIGN KEY (`countryId`) REFERENCES `COUNTRY` (`Id`)
+                                 CONSTRAINT `CURRENCY_CODE_IFBK_COUNTRYID` FOREIGN KEY (`countryId`) REFERENCES `Country` (`Id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 
