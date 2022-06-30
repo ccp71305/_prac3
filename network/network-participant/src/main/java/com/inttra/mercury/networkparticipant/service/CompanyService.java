@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
@@ -14,6 +15,7 @@ import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 
 @Slf4j
 public class CompanyService {
@@ -70,5 +72,21 @@ public class CompanyService {
             log.error("Error during company status update.", ex);
             throw ex;
         }
+    }
+
+    @Transactional
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal) {
+
+        if (address != null && networkParticipantId != null) {
+            address.setLastModifiedDateUtc(new Date());
+            address.setLastModifiedBy(inttraPrincipal.getId());
+
+            Address updatedAddress = mercuryCompanyService.updateCompanyAddress(address, networkParticipantId);
+            NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+
+            inttraCompanyService.updateCompanyAddress(address, np.getInttraCompanyId());
+            return updatedAddress;
+        }
+        throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
 }

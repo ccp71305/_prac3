@@ -1,6 +1,7 @@
 package com.inttra.mercury.networkparticipant.persistence.inttra;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.networkparticipant.model.InttraAddress;
 import com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESApproveProcess;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccess;
@@ -15,6 +16,7 @@ public class InttraCompanyDao {
 
     private static final String SEQUENCE_NAME_ES_REQ_ACCESS_CONTACT_INFO_SEQ = "ES_REQ_ACCESS_CONTACT_INFO_SEQ";
     private static final String SEQUENCE_NAME_ES_REQ_FOR_ACCESS_SEQ = "ES_REQ_FOR_ACCESS_SEQ";
+    private static final String SEQUENCE_NAME_ES_GEOGRAPHY_AREA_SEQ = "ES_GEOGRAPHY_AREA_SEQ";
 
     @Inject
     public InttraCompanyDao(InttraCompanyMapper mapper) {
@@ -55,5 +57,46 @@ public class InttraCompanyDao {
 
     public void updateCompanyStatus(Integer inttraCompanyId, Integer userId, String status) {
         mapper.updateCompanySatus(inttraCompanyId, userId, status);
+    }
+
+    public Long getInttraAddressId(Integer inttraCompanyId) {
+        return mapper.getCompanyAddressId(inttraCompanyId);
+    }
+
+    public int updateCompanyAddress(InttraAddress inttraAddress) {
+        return mapper.updateCompanyAddress(inttraAddress);
+    }
+
+    public Integer getExistingGeoArea(InttraAddress inttraAddress) {
+        return mapper.getExistingGeoArea(inttraAddress);
+    }
+
+    public void updateGeographyArea(InttraAddress inttraAddress) {
+        mapper.updateGeographyArea(inttraAddress);
+    }
+
+    public Long getNextSequenceNumberForGeographyArea(){
+        return mapper.getNextSequenceNumber(SEQUENCE_NAME_ES_GEOGRAPHY_AREA_SEQ);
+    }
+
+    public boolean createGeographyArea(InttraAddress inttraAddress, Long id) {
+        return mapper.createGeographyArea(inttraAddress, id) == 1 ? true : false;
+    }
+
+    public String getExistingPostalCode(InttraAddress inttraAddress) {
+        return mapper.getExistingPostalCode(inttraAddress);
+    }
+
+    public boolean isGeoAreaAndPostalCodeComboExist(InttraAddress inttraAddress) {
+        Integer result = mapper.isGeoAreaAndPostalCodeComboExist(inttraAddress);
+        return (result != null && result > 0) ? true : false;
+    }
+
+    public boolean createPostalCode(InttraAddress inttraAddress) {
+        return mapper.createPostalCode(inttraAddress) == 1 ? true : false;
+    }
+
+    public void createPostalCodeAndGeographyAreaIdCombo(InttraAddress inttraAddress) {
+        mapper.createPostalCodeAndGeographyAreaIdCombo(inttraAddress);
     }
 }

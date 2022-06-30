@@ -204,4 +204,11 @@ public class MercuryCompanyService {
         return networkParticipantDao.upsertNetworkParticipant(networkParticipant);
     }
 
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId) {
+        return networkParticipantDao.updateCompanyAddress(address, networkParticipantId);
+    }
+
+    public NetworkParticipant getNetworkParticipantById(Integer networkParticipantId) {
+        return networkParticipantDao.getNetworkParticipantById(networkParticipantId);
+    }
 }

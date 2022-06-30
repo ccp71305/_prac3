@@ -3,8 +3,8 @@ package com.inttra.mercury.networkparticipant.service.provider.inttra;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.InttraAddress;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
@@ -17,10 +17,6 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
-import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -170,4 +166,66 @@ public class InttraCompanyService {
         inttraCompanyDao.updateCompanyStatus(inttraCompanyId, inttraPrincipal.getLegacyId(), companyStatus);
     }
 
+    public void updateCompanyAddress(Address address, Integer inttraCompanyId) {
+
+        InttraAddress inttraAddress = convertAddressToInttraAddress(address, inttraCompanyId);
+
+        if (isMandatoryFieldsPresent(inttraAddress)) {
+            boolean createCombo = false;
+
+            Integer geoAreaId = inttraCompanyDao.getExistingGeoArea(inttraAddress);
+
+            if (geoAreaId != null && geoAreaId != 0) {
+                inttraAddress.setGeoArea(geoAreaId);
+                inttraCompanyDao.updateGeographyArea(inttraAddress);
+            } else {
+                Long newGeoAreaId = inttraCompanyDao.getNextSequenceNumberForGeographyArea();
+                createCombo = inttraCompanyDao.createGeographyArea(inttraAddress, newGeoAreaId);
+                inttraAddress.setGeoArea(newGeoAreaId.intValue());
+            }
+
+            String postalCode = inttraCompanyDao.getExistingPostalCode(inttraAddress);
+            if (postalCode != null && !postalCode.isEmpty()) {
+                if (!createCombo && !isGeoAreaAndPostalCodeComboExist(inttraAddress)) {
+                    createCombo = true;
+                }
+            } else {
+                createCombo = inttraCompanyDao.createPostalCode(inttraAddress);
+            }
+
+            if (createCombo) {
+                inttraCompanyDao.createPostalCodeAndGeographyAreaIdCombo(inttraAddress);
+            }
+
+            inttraCompanyDao.updateCompanyAddress(inttraAddress);
+
+        }
+    }
+
+    private boolean isGeoAreaAndPostalCodeComboExist(InttraAddress inttraaddress) {
+        return inttraCompanyDao.isGeoAreaAndPostalCodeComboExist(inttraaddress);
+    }
+
+    private boolean isMandatoryFieldsPresent(InttraAddress inttraaddress) {
+        return (!inttraaddress.getAddressLine1().isEmpty()
+                && !inttraaddress.getCountry().isEmpty()
+                && !inttraaddress.getCity().isEmpty()
+                && !inttraaddress.getPostalCode().isEmpty()) ? true : false;
+    }
+
+    public InttraAddress convertAddressToInttraAddress(Address address, Integer inttraCompanyId) {
+        return InttraAddress.builder()
+                .addressId(getInttraAddressId(inttraCompanyId))
+                .addressLine1(address.getStreet1() != null ? address.getStreet1() : "")
+                .addressLine2(address.getStreet2() != null ? address.getStreet2() : "")
+                .country(address.getCountry() != null ? address.getCountry() : "")
+                .state(address.getSubdivision() != null ? address.getSubdivision() : "")
+                .city(address.getCity()  != null ? address.getCity() : "")
+                .postalCode(address.getPostalCode() != null ? address.getPostalCode() : "")
+                .build();
+    }
+
+    private Long getInttraAddressId(Integer inttraCompanyId) {
+        return inttraCompanyDao.getInttraAddressId(inttraCompanyId);
+    }
 }

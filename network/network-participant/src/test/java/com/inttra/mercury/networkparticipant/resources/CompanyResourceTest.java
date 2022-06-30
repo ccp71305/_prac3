@@ -5,11 +5,7 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.Contact;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
-import com.inttra.mercury.networkparticipant.model.ParticipantModule;
+import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -44,9 +40,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * Test for Company Resource
@@ -106,4 +100,44 @@ public class CompanyResourceTest {
         instance.updateCompanyStatus(securityContext,007,"Active");
     }
 
+    @Test
+    public void updateCompanyAddress() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(119).inttraCompanyId(1000).build();
+        Address address = Address.builder()
+                .id(8200)
+                .type(Address.AddressType.Primary)
+                .street1("1 Upper Pond Rd")
+                .city("Parsippany")
+                .subdivision("New Jersey")
+                .country("USA")
+                .postalCode("NJ 070543")
+                .geoLocationId("USPPY")
+                .build();
+        InttraAddress inttraAddress = inttraCompanyService.convertAddressToInttraAddress(address, networkParticipant.getInttraCompanyId());
+        inttraAddress.setGeoArea(12345999);
+        when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
+        when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
+        when(inttraCompanyDao.getNextSequenceNumberForGeographyArea()).thenReturn(Long.valueOf(12345999));
+        instance.updateCompanyAddress(securityContext, address, 119);
+
+        verify(networkParticipantDao, times(1)).updateCompanyAddress(address, networkParticipant.getId());
+        verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
+        verify(inttraCompanyDao, times(2)).getInttraAddressId(networkParticipant.getInttraCompanyId());
+        verify(inttraCompanyDao, times(1)).getExistingGeoArea(inttraAddress);
+        verify(inttraCompanyDao, times(1)).getNextSequenceNumberForGeographyArea();
+        verify(inttraCompanyDao, times(1)).createGeographyArea(inttraAddress, Long.valueOf(12345999));
+        verify(inttraCompanyDao, times(1)).getExistingPostalCode(inttraAddress);
+        verify(inttraCompanyDao, times(1)).createPostalCode(inttraAddress);
+        verify(inttraCompanyDao, times(1)).updateCompanyAddress(inttraAddress);
+    }
+
+
+    @Test(expected = WebApplicationException.class)
+    public void updateCompanyAddressWithException() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(119).inttraCompanyId(1000).build();
+        Address address = null;
+        when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
+        when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
+        instance.updateCompanyAddress(securityContext, address, 119);
+    }
 }
