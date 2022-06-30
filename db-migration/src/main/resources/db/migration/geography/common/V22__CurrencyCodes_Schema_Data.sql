@@ -18,7 +18,7 @@ CREATE TABLE `CurrencyCodes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 
-INSERT INTO Network.CurrenyCodes (provider,countryId,name,alphaCode,numericCode,createdBy,lastModifiedBy) VALUES
+INSERT INTO Network.CurrencyCodes (provider,countryId,name,alphaCode,numericCode,createdBy,lastModifiedBy) VALUES
 ('INTTRA',1846,'Afghani','AFN',971,'Admin','Admin'),
 ('INTTRA',1858,'Euro','EUR',978,'Admin','Admin'),
 ('INTTRA',1849,'Lek','ALL',8,'Admin','Admin'),
