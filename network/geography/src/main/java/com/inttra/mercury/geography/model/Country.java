@@ -12,6 +12,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -96,5 +97,17 @@ public class Country implements Searchable {
 
         resultString = BRACES_CHARS.matcher(resultString).replaceAll("");
         return resultString.toUpperCase();
+    }
+
+    @JsonIgnore
+    public String getISOAlpha2Code() {
+        if(identifiers != null) {
+            return identifiers.stream().filter(Objects::nonNull)
+                    .filter(identifier -> CountryIdentifierType.ISOAlpha2.equals(identifier.getType()))
+                    .map(identifier -> identifier.getValue())
+                    .findFirst()
+                    .orElse(null);
+        }
+        return null;
     }
 }
