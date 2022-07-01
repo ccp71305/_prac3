@@ -204,12 +204,7 @@ public class OutboundServiceImpl implements OutboundService {
         Channel channel = booking.getChannel();
 
         // get subscriptions
-        List<TransactionParty> allHeaderParties = booking.calcAllHeaderPartiesFromEnrichedAttributes();
-        List<TransactionParty> transactionPartyList = allHeaderParties.stream()
-                // XXX provisional step to suppress duplicate output for non-INTTRA bookings
-                // that are also being processed by the legacy system
-                .filter(party -> PartyRole.Carrier.name().equals(party.getPartyRole()) || (!detail.isNonInttraBooking() || migrationLogic.isParticipantMigrated(party, channel)))
-                .collect(Collectors.toList());
+        List<TransactionParty> transactionPartyList = booking.calcAllHeaderPartiesFromEnrichedAttributes();
 
         // Override Carrier from calcCarrier for Brand swap
         for (int i = 0; i < transactionPartyList.size(); i++) {

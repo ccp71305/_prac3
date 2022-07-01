@@ -111,7 +111,9 @@ public class MultiVersionAttributes {
             log.error("Exception caught when recording push notification details for role ="+role.toString() 
                 + ", party name ="+party.getPartyName() 
                 + ", excp msg =" +ex.getMessage());
+            throw ex;
         }
+        
     }
     
     private void updatePushNotificationRecord(PartyRole role, NotificationCollector newVersion, boolean isCodedParty) {
