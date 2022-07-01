@@ -26,6 +26,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -259,10 +260,10 @@ public class CountryDaoTest {
     @Test
     public void getRegion() {
         // 2075 --> countryId for United States
-        List<Region> regionList = persistenceLayer.getRegions(2075);
-        assertFalse(regionList.isEmpty());
-        assertTrue(regionList.stream().anyMatch(region -> "US".equalsIgnoreCase(region.getName())));
-        assertTrue(regionList.stream().anyMatch(region -> "INTTRA".equalsIgnoreCase(region.getProvider())));
+        Region region = persistenceLayer.getRegion(2075, "INTTRA");
+        assertNotNull(region);
+        assertTrue("US".equalsIgnoreCase(region.getName()));
+        assertTrue("INTTRA".equalsIgnoreCase(region.getProvider()));
 
     }
 }

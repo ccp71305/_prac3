@@ -102,9 +102,6 @@ public class GeographyService {
         if(Strings.isNullOrEmpty(providerName)) {
             throw new IllegalArgumentException("ProviderName cannot be empty");
         }
-        List<Region> regionList = countryDao.getRegions(countryId);
-        Optional<Region> providerRegion = regionList.stream().filter(region -> providerName.equalsIgnoreCase(region.getProvider())).findFirst();
-        return providerRegion.isPresent() ? providerRegion :
-                regionList.stream().filter(region -> DEFAULT_PROVIDER_INTTRA.equalsIgnoreCase(region.getProvider())).findFirst();
+        return Optional.ofNullable(countryDao.getRegion(countryId, providerName));
     }
 }

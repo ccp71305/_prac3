@@ -53,7 +53,8 @@ public class GeographyServiceTest {
 
         Region r1 = Region.builder().id(1).countryId(2075).name("US").provider("INTTRA").build();
         Region r2 = Region.builder().id(1).countryId(2075).name("US").provider("PROVIDER1").build();
-        when(countryDao.getRegions(eq(2075))).thenReturn(Arrays.asList(r1, r2));
+        when(countryDao.getRegion(eq(2075), eq("INTTRA"))).thenReturn(r1);
+        when(countryDao.getRegion(eq(2075), eq("PROVIDER1"))).thenReturn(r2);
 
     }
 
@@ -93,7 +94,7 @@ public class GeographyServiceTest {
         assertTrue(region.isPresent());
         assertEquals("INTTRA", region.get().getProvider());
         assertEquals("US", region.get().getName());
-        verify(countryDao, times(1)).getRegions(eq(2075));
+        verify(countryDao, times(1)).getRegion(eq(2075), eq("INTTRA"));
         verifyNoMoreInteractions(countryDao, geographyDao, subdivisionDao);
     }
 
@@ -103,17 +104,15 @@ public class GeographyServiceTest {
         assertTrue(region.isPresent());
         assertEquals("PROVIDER1", region.get().getProvider());
         assertEquals("US", region.get().getName());
-        verify(countryDao, times(1)).getRegions(eq(2075));
+        verify(countryDao, times(1)).getRegion(eq(2075), eq("PROVIDER1"));
         verifyNoMoreInteractions(countryDao, geographyDao, subdivisionDao);
     }
 
     @Test
     public void getRegionForCountryForMissingProvider() {
         Optional<Region> region = geographyService.getRegionForCountry(2075, "PROVIDER2");
-        assertTrue(region.isPresent());
-        assertEquals("INTTRA", region.get().getProvider());
-        assertEquals("US", region.get().getName());
-        verify(countryDao, times(1)).getRegions(eq(2075));
+        assertTrue(region.isEmpty());
+        verify(countryDao, times(1)).getRegion(eq(2075), eq("PROVIDER2"));
         verifyNoMoreInteractions(countryDao, geographyDao, subdivisionDao);
     }
 }

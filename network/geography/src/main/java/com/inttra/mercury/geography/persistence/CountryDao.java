@@ -118,8 +118,8 @@ public class CountryDao {
         return mapperReadOnly.getCurrencyCodesForCountry(countryId);
     }
 
-    public List<Region> getRegions(int countryId) {
-        return mapperReadOnly.getRegions(countryId);
+    public Region getRegion(int countryId, String provider) {
+        return mapperReadOnly.getRegion(countryId, provider);
     }
 
 }
