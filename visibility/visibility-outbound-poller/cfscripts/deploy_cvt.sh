@@ -14,6 +14,6 @@ LambdaSubnet3=subnet-db70a6f7 \
 LambdaSubnet4=subnet-0a6a36006e3fb8da4 \
 DbUser=mercuryservices/db/user \
 DbPassword=mercuryservices/db/password \
-DbUrl=jdbc:mysql:aurora://cv-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent \
+DbUrl=jdbc:mysql:aws://cv-network-db-cluster.cluster-ro-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent \
 InttraLogLevel=INFO \
 --no-fail-on-empty-changeset
