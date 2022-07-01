@@ -1,16 +1,23 @@
 package com.inttra.mercury.geography.services;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import lombok.extern.slf4j.Slf4j;
+
 import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class GeographyService {
+
+    private static final String DEFAULT_PROVIDER_INTTRA = "INTTRA";
 
     private GeographyDao geographyDao;
     private SubdivisionDao subdivisionDao;
@@ -37,5 +44,35 @@ public class GeographyService {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    /**
+     * Get Currency Code with INTTRA as default provider
+     * @param countryId
+     * @return
+     */
+    public Optional<CurrencyCode> getCurrencyCodeForCountry(int countryId) {
+        return getCurrencyCodeForCountry(countryId, DEFAULT_PROVIDER_INTTRA);
+    }
+
+    /**
+     * Get Currency code for a specified Provider.
+     * If no currency is associated with the provider, default currency code (if present) will be returned.
+     * @param countryId
+     * @param providerName
+     * @return
+     */
+    public Optional<CurrencyCode> getCurrencyCodeForCountry(int countryId, String providerName) {
+       return getCurrencyCode(countryId, providerName);
+    }
+
+    private Optional<CurrencyCode> getCurrencyCode(int countryId, String providerName) {
+        if(Strings.isNullOrEmpty(providerName)) {
+            throw new IllegalArgumentException("ProviderName cannot be empty");
+        }
+        List<CurrencyCode> currencyCodeList = countryDao.getCurrencyCodesForCountry(countryId);
+        Optional<CurrencyCode> providerCurrencyCode = currencyCodeList.stream().filter(cc -> providerName.equalsIgnoreCase(cc.getProvider())).findFirst();
+        return providerCurrencyCode.isPresent() ? providerCurrencyCode :
+                currencyCodeList.stream().filter(cc -> DEFAULT_PROVIDER_INTTRA.equalsIgnoreCase(cc.getProvider())).findFirst();
     }
 }
