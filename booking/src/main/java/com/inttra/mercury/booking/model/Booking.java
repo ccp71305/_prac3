@@ -26,6 +26,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
+import com.inttra.mercury.booking.outbound.model.NotificationCollector;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -755,15 +756,13 @@ public class Booking {
 		return Collections.emptyList();
 	}
 	
-	public List<TransactionParty> calcAllCustomerStatusHeaderParties() {
-		if( !details.isEmpty()) {
-			BookingDetail lastVersion = details.get(details.size() - 1);
-			MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
-			if (multiVersionAttributes.hasCodedParties()) {
-				return multiVersionAttributes.getAllCustomerStatusParties().collect(Collectors.toList());
-			} else {
-				log.error("Coded Parties not found in MultiversionAttributes for Booking Detail having booking id =" + lastVersion.getBookingId()
-					+ ", sequence number =" + lastVersion.getSequenceNumber() + ", InttraReference number =" + lastVersion.getInttraReferenceNumber());
+	public List<NotificationCollector> calcAllPushNotificationsFromEnrichedAttributes() {
+		if (!details.isEmpty()) {
+			BookingDetail lastVersion = details.get(details.size() -1);
+			MultiVersionAttributes mva = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
+			if (mva.hasPushNotificationDetails()) {
+				log.info("Number of push notifications across all booking versions =" +mva.numOfPushNotificationRecords());
+				return mva.getAllPushNotifications().collect(Collectors.toList());
 			}
 		}
 		return Collections.emptyList();
