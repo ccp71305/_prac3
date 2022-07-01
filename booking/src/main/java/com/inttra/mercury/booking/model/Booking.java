@@ -745,12 +745,16 @@ public class Booking {
 			MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
 			
 			if (multiVersionAttributes.hasCodedParties()) {
-				log.info("Number of coded parties across all booking versions = "+multiVersionAttributes.numberOfCodedParties());
-				log.info("Number of non-coded parties across all booking versions = "+multiVersionAttributes.numberOfNonCodedParties());
+				log.info("Number of coded parties is {} across all booking versions for booking id = {}, sequence number = {} and InttraReference number = {}"
+					,multiVersionAttributes.numberOfCodedParties(), lastVersion.getBookingId(), lastVersion.getSequenceNumber(), lastVersion.getInttraReferenceNumber());
+				
+				log.info("Number of non-coded parties is {} across all booking versions for booking id = {}, sequence number = {} and InttraReference number = {}"
+					,multiVersionAttributes.numberOfNonCodedParties(), lastVersion.getBookingId(), lastVersion.getSequenceNumber(), lastVersion.getInttraReferenceNumber());
+				
 				return multiVersionAttributes.getAllParties().collect(Collectors.toList());
-			} else {
-				log.error("Coded Parties not found in MultiversionAttributes for Booking Detail having booking id =" + lastVersion.getBookingId()
-					+ ", sequence number =" + lastVersion.getSequenceNumber() + ", InttraReference number =" + lastVersion.getInttraReferenceNumber());
+			} else { 
+				log.error("Coded Parties not found in MultiversionAttributes for Booking Detail having booking id = {} ,sequence number = {}, InttraReference number = {}", 
+					lastVersion.getBookingId(), lastVersion.getSequenceNumber(), lastVersion.getInttraReferenceNumber());
 			}
 		}
 		return Collections.emptyList();
@@ -761,7 +765,8 @@ public class Booking {
 			BookingDetail lastVersion = details.get(details.size() -1);
 			MultiVersionAttributes mva = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
 			if (mva.hasPushNotificationDetails()) {
-				log.info("Number of push notifications across all booking versions =" +mva.numOfPushNotificationRecords());
+				log.info("Number of push notifications found is {} across all booking versions for booking id = {}, sequence number = {} and InttraReference number = {}"
+					,mva.numOfPushNotificationRecords(), lastVersion.getBookingId(), lastVersion.getSequenceNumber(), lastVersion.getInttraReferenceNumber());
 				return mva.getAllPushNotifications().collect(Collectors.toList());
 			}
 		}

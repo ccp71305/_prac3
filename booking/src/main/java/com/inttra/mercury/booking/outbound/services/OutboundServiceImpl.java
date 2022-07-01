@@ -285,6 +285,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         // filter blacklisted email
         pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
+        log.info("Push notification email addresses processed are {}", pushNotificationEmailAddresses);
 
         // Add to filtered list.
         filteredRecipients.addAll(pushNotificationEmailAddresses);
