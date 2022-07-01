@@ -11,12 +11,9 @@ import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersResult;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
-import org.mariadb.jdbc.MariaDbPoolDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.function.Function;
 
 
@@ -79,19 +76,6 @@ public class HandlerSupport {
         return AmazonSQSClientBuilder.standard()
                 .withClientConfiguration(s3_read_put_copy)
                 .build();
-    }
-
-    public static MariaDbPoolDataSource newDbPool(String dbUrl, String user, String password) {
-        LocalDateTime now = LocalDateTime.now();
-        int minPoolSize = 1;
-        int maxPoolSize = 15;
-        boolean registerJmxPool = false;
-        boolean staticGlobal = true;
-        String connectUrl = String.format("%s?user=%s&password=%s&maxPoolSize=%d&minPoolSize=%d&staticGlobal=%s&registerJmxPool=%s", dbUrl, user, password, maxPoolSize, minPoolSize, staticGlobal, registerJmxPool);
-        log.debug("Connection String = {}", connectUrl);
-        MariaDbPoolDataSource pool = new MariaDbPoolDataSource(connectUrl);
-        log.debug("DB Pool duration = {} ms", Duration.between(now, LocalDateTime.now()).toMillis());
-        return pool;
     }
 
     public static <T> T getenv(String key, Function<String, T> convert) {

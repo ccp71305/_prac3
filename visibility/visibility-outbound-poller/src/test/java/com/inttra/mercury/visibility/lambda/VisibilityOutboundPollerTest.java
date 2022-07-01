@@ -1,29 +1,30 @@
 package com.inttra.mercury.visibility.lambda;
 
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
-import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageResult;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
-import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
 import org.junit.Test;
-import org.mariadb.jdbc.MariaDbPoolDataSource;
-import org.slf4j.Logger;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
 public class VisibilityOutboundPollerTest  {
+    private final String SQS_URL = "sqsUrl";
+    private final String DB_URL = "dbUrl";
+    private final String DB_USER_PATH = "pathToDbUser";
+    private final String DB_PWD_PATH = "pathToDbPwd";
+    private final String LOG_LEVEL = "DEBUG";
+
     @Mocked
     private AmazonSQS amazonSQS;
 
     @Mocked
-    private MariaDbPoolDataSource poolDataSource;
+    private DriverManager driverManager;
 
     @Mocked
     private Connection connection;
@@ -36,15 +37,16 @@ public class VisibilityOutboundPollerTest  {
 
     @Test
     public void validRun() throws Exception {
-        String sqsUrl = "sqsUrl";
         VisibilityOutboundPoller poller = new VisibilityOutboundPoller(
                 amazonSQS,
-                poolDataSource,
-                sqsUrl,
-                "DEBUG"
+                SQS_URL,
+                DB_URL,
+                DB_USER_PATH,
+                DB_PWD_PATH,
+                LOG_LEVEL
         );
         new Expectations() {{
-            poolDataSource.getConnection();
+            DriverManager.getConnection(anyString, anyString, anyString);
             result = connection;
 
             connection.createStatement();
