@@ -819,51 +819,59 @@ public class BookingService {
 
         Booking booking = context.getBooking();
         BookingDetail lastVersion = booking.getDetails().get(booking.getDetails().size() -1 );
-
-        MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
         
-        if (multiVersionAttributes != null && multiVersionAttributes.hasCodedParties()) {
-            
-            log.info("Previous version have MVA set. Booking id ="+lastVersion.getBookingId() 
-                + ", Sequence nos of last version ="+lastVersion.getSequenceNumber()
-                + ", current version Booking state ="+contract.getBookingStateValue()
-            );
-            
-            newMultiVersionAttributes.setPartyMap(new HashMap<String,List<TransactionParty>>(multiVersionAttributes.getPartyMap()));
-            newMultiVersionAttributes.setNotificationMap(new HashMap<String, List<NotificationCollector>>(multiVersionAttributes.getNotificationMap()));
-
-            // add the new entries from context  
-            addNewEntriesToMVA(context, contract, newMultiVersionAttributes);
+        try {
+            MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
     
-        } else {
-            
-            log.info("Previous version does not have MVA set. Booking id ="+lastVersion.getBookingId() 
-                + ", Sequence nos ="+lastVersion.getSequenceNumber()
-                + ", current version Booking state ="+contract.getBookingStateValue()
-            );
-            // Aggregate all CODED parties from previous versions            
-            addPrevVersionCodedPartiesToMVA(booking, newMultiVersionAttributes);
-    
-            // Aggregate all NON-CODED parties from previous versions            
-            addPrevVersionNonCodedPartiesToMVA(booking, newMultiVersionAttributes);
-            
-            // add the new entries from context 
-            addNewEntriesToMVA(context, contract, newMultiVersionAttributes);            
+            if (multiVersionAttributes != null && multiVersionAttributes.hasCodedParties()) {
+        
+                log.info("Previous version have MVA set. Booking id {}, Sequence number of last version {}, current version booking state {}",
+                    lastVersion.getBookingId(), lastVersion.getSequenceNumber(), contract.getBookingStateValue());
+        
+                newMultiVersionAttributes.setPartyMap(new HashMap<String, List<TransactionParty>>(multiVersionAttributes.getPartyMap()));
+                newMultiVersionAttributes.setNotificationMap(new HashMap<String, List<NotificationCollector>>(multiVersionAttributes.getNotificationMap()));
+        
+                // add the new entries from context  
+                addNewEntriesToMVA(context, contract, newMultiVersionAttributes);
+        
+            } else {
+        
+                log.info("Previous version does not have MVA set. Booking id {}, Sequence number of last version {}, current version booking state {}",
+                    lastVersion.getBookingId(), lastVersion.getSequenceNumber(), contract.getBookingStateValue());
+                
+                // Aggregate all CODED parties from previous versions            
+                addPrevVersionCodedPartiesToMVA(booking, newMultiVersionAttributes);
+        
+                // Aggregate all NON-CODED parties from previous versions            
+                addPrevVersionNonCodedPartiesToMVA(booking, newMultiVersionAttributes);
+        
+                // add the new entries from context 
+                addNewEntriesToMVA(context, contract, newMultiVersionAttributes);
+            }
+        }catch (Exception ex) {
+            log.error("Exception when processing MVA in Booking Service for booking state {}. Prev version details are : booking id {}, sequence number {}, Inttra Reference {}, exception msg {}",
+                contract.getBookingStateValue(), lastVersion.getBookingId(), lastVersion.getSequenceNumber(), lastVersion.getInttraReferenceNumber(), ex.getMessage());
+            throw ex;
         }
         return newMultiVersionAttributes;
     }
     
-    private void addNewEntriesToMVA(ValidationContext context, Contract contract, MultiVersionAttributes newMultiVersionAttributes) {
+    private void addNewEntriesToMVA(ValidationContext context, Contract contract, MultiVersionAttributes newMultiVersionAttributes) {    
+        try {
+            context.getResolvedParties().entrySet().forEach(entry -> {
+                newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue());
+                newMultiVersionAttributes.recordPushNotificationDetails(entry.getKey(), entry.getValue(), contract.getBookingStateValue());
+            });
     
-        context.getResolvedParties().entrySet().forEach(entry -> {
-            newMultiVersionAttributes.addCodedParty(entry.getKey(), entry.getValue());
-            newMultiVersionAttributes.recordPushNotificationDetails(entry.getKey(), entry.getValue(), contract.getBookingStateValue());
-        });
-    
-        context.getNonCodedParties().entrySet().forEach(entry -> {
-            newMultiVersionAttributes.addNonCodedParty(entry.getKey(), entry.getValue());
-            newMultiVersionAttributes.recordPushNotificationDetails(entry.getKey(), entry.getValue(), contract.getBookingStateValue());
-        });
+            context.getNonCodedParties().entrySet().forEach(entry -> {
+                newMultiVersionAttributes.addNonCodedParty(entry.getKey(), entry.getValue());
+                newMultiVersionAttributes.recordPushNotificationDetails(entry.getKey(), entry.getValue(), contract.getBookingStateValue());
+            });
+        }catch (Exception ex) {
+            log.error("Exception when adding new entries to MVA in Booking Service for booking state {}, exception message {}",
+                contract.getBookingStateValue(), ex.getMessage());
+            throw ex;
+        }
     }
     
     private void addPrevVersionCodedPartiesToMVA(Booking booking, MultiVersionAttributes multiVersionAttributes) {

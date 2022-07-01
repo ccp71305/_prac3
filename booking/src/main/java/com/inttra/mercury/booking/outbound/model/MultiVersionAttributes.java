@@ -47,29 +47,35 @@ public class MultiVersionAttributes {
     
     @DynamoDBIgnore
     public void addCodedParty(PartyRole role, TransactionParty party) {
-        if (null != role && null != party ) {
-            if (partyMap.containsKey(role.toString())) {
-                if (party.getPartyINTTRACompanyId() != null && !checkForPartyCompany(role.toString(), party)) {
-                    // new TransactionParty for the same role.
-                    // e.g. a different Shipper or Forwarder could be added in subsequent customer versions
-                    partyMap.get(role.toString()).add(party);
-                } else {
-                    // the same party exists in the map.
-                    // Override the Party in the map only if the latest party has push notification address
-                    if (party.getPartyINTTRACompanyId() != null && !party.getPushNotificationEmailAddresses().isEmpty()) {
-                        TransactionParty targetParty = partyMap.get(role.toString()).stream()
+        try {
+            if (null != role && null != party) {
+                if (partyMap.containsKey(role.toString())) {
+                    if (party.getPartyINTTRACompanyId() != null && !checkForPartyCompany(role.toString(), party)) {
+                        // new TransactionParty for the same role.
+                        // e.g. a different Shipper or Forwarder could be added in subsequent customer versions
+                        partyMap.get(role.toString()).add(party);
+                    } else {
+                        // the same party exists in the map.
+                        // Override the Party in the map only if the latest party has push notification address
+                        if (party.getPartyINTTRACompanyId() != null && !party.getPushNotificationEmailAddresses().isEmpty()) {
+                            TransactionParty targetParty = partyMap.get(role.toString()).stream()
                                 .filter(p -> null != p.getPartyINTTRACompanyId() && p.getPartyINTTRACompanyId().equalsIgnoreCase(party.getPartyINTTRACompanyId()))
                                 .findFirst().orElse(null);
-                        if (targetParty != null)
-                            partyMap.get(role.toString()).remove(targetParty);
-                        partyMap.get(role.toString()).add(party);
+                            if (targetParty != null)
+                                partyMap.get(role.toString()).remove(targetParty);
+                            partyMap.get(role.toString()).add(party);
+                        }
                     }
+                } else {
+                    List<TransactionParty> partyToAdd = new ArrayList<>();
+                    partyToAdd.add(party);
+                    partyMap.put(role.toString(), partyToAdd);
                 }
-            } else {
-                List<TransactionParty> partyToAdd = new ArrayList<>();
-                partyToAdd.add(party);
-                partyMap.put(role.toString(), partyToAdd);
             }
+        }catch (Exception ex) {
+            log.error("Exception when adding coded party to MVA for role {}, party name {}, party company id {}, exception message is {}",
+                role, party.getPartyName(), party.getPartyINTTRACompanyId(), ex.getMessage());
+            throw ex;
         }
     }
     
@@ -108,9 +114,9 @@ public class MultiVersionAttributes {
             }
             
         }catch (Exception ex) {
-            log.error("Exception caught when recording push notification details for role ="+role.toString() 
-                + ", party name ="+party.getPartyName() 
-                + ", excp msg =" +ex.getMessage());
+            log.error("Exception when recording push notification details for role {}, party name {}, exception message is {}",
+                role, party.getPartyName(), ex.getMessage());
+            throw ex;
         }
     }
     
@@ -129,24 +135,30 @@ public class MultiVersionAttributes {
     
     @DynamoDBIgnore
     public void addNonCodedParty(PartyRole role, TransactionParty party) {
-        if(null != role && null != party) {
-            
-            if (partyMap.containsKey(role.toString())) {
-                // Override the Party in the map only if the latest party has push notification address
-                if (!party.getPushNotificationEmailAddresses().isEmpty()) {
-                    TransactionParty targetParty = partyMap.get(role.toString()).stream()
-                        .filter(p -> null == p.getPartyINTTRACompanyId())
-                        .findFirst().orElse(null);
-                    if (targetParty != null)
-                        partyMap.get(role.toString()).remove(targetParty);
-                    partyMap.get(role.toString()).add(party);
+        try {
+            if (null != role && null != party) {
+        
+                if (partyMap.containsKey(role.toString())) {
+                    // Override the Party in the map only if the latest party has push notification address
+                    if (!party.getPushNotificationEmailAddresses().isEmpty()) {
+                        TransactionParty targetParty = partyMap.get(role.toString()).stream()
+                            .filter(p -> null == p.getPartyINTTRACompanyId())
+                            .findFirst().orElse(null);
+                        if (targetParty != null)
+                            partyMap.get(role.toString()).remove(targetParty);
+                        partyMap.get(role.toString()).add(party);
+                    }
+                } else {
+                    List<TransactionParty> partyToAdd = new ArrayList<>();
+                    partyToAdd.add(party);
+                    partyMap.put(role.toString(), partyToAdd);
                 }
-            } else {
-                List<TransactionParty> partyToAdd = new ArrayList<>();
-                partyToAdd.add(party);
-                partyMap.put(role.toString(), partyToAdd);
+        
             }
-            
+        }catch (Exception ex) {
+            log.error("Exception when adding non-coded parties to MVA for role {}, party name {}, exception message is {}",
+                role, party.getPartyName(), ex.getMessage());
+            throw ex;
         }
     }
     
@@ -216,6 +228,7 @@ public class MultiVersionAttributes {
     }
     
     @DynamoDBIgnore
+    @JsonIgnore
     public Stream<TransactionParty> getAllParties() {
         List<TransactionParty> allParties = partyMap.values()
             .stream()
@@ -241,6 +254,7 @@ public class MultiVersionAttributes {
     }
     
     @DynamoDBIgnore
+    @JsonIgnore
     public Stream<NotificationCollector> getAllPushNotifications() {
         return notificationMap.values()
             .stream()
