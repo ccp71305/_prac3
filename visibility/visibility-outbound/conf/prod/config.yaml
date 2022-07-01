@@ -15,13 +15,34 @@ server:
 # Database settings.
 database:
   # the name of the JDBC driver, mysql in our case
-  driverClass: org.mariadb.jdbc.Driver
+  driverClass: software.aws.rds.jdbc.mysql.Driver
   # the username
   user: ${awsps:/inttra2/prod/mercuryservices/db/user}
   # the password
   password: ${awsps:/inttra2/prod/mercuryservices/db/password}
   # the JDBC URL; the database is called Network
-  url: jdbc:mysql:aurora://pr-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent
+  url: jdbc:mysql:aws://pr-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent
+  properties:
+    trustServerCertificate: true
+    useSSL: true
+    requireSSL: true
+    autoReconnect: true
+    charSet: UTF-8
+    characterEncoding: UTF-8
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+
+readOnlyDatabase:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: software.aws.rds.jdbc.mysql.Driver
+  # the username
+  user: ${awsps:/inttra2/prod/mercuryservices/db/user}
+  # the password
+  password: ${awsps:/inttra2/prod/mercuryservices/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aws://pr-network-db-cluster.cluster-ro-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent
   properties:
     trustServerCertificate: true
     useSSL: true

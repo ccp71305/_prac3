@@ -6,12 +6,12 @@ import com.google.inject.TypeLiteral;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.database.MyCustomBatisModule;
-import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.messaging.config.SNSModule;
 import com.inttra.mercury.messaging.config.SQSModule;
 import com.inttra.mercury.visibility.common.persistence.mapper.ContainerEventOutboundThresholdMapper;
+import com.inttra.mercury.visibility.common.persistence.mapper.ContainerEventOutboundThresholdReadOnlyMapper;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessorManagedHandler;
 import com.inttra.mercury.visibility.outbound.config.VisibilityOutboundApplicationConfig;
@@ -23,7 +23,6 @@ import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -35,7 +34,9 @@ public class VisibilityOutboundApplication {
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,
                 ContainerEventOutboundThresholdMapper.class));
-        Collection myBatisInterceptorCollection = List.of(AuroraDBLoadBalancingInterceptor.class);
+
+        List<Class<?>> myBatisMapperReadOnlyClasses = new ArrayList<>(Arrays.asList(
+                ContainerEventOutboundThresholdReadOnlyMapper.class));
 
         InttraServer<VisibilityOutboundApplicationConfig> server = InttraServer.<VisibilityOutboundApplicationConfig>builder()
                 .moduleGenerator(VisibilityOutboundApplicationInjector::generator)
@@ -50,7 +51,13 @@ public class VisibilityOutboundApplication {
                         .dataSourceFactory(c.getDataSourceFactory())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMapperClasses)
-                        .interceptors(myBatisInterceptorCollection)
+                        .build())
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("mysql-containerEvent-readonly")
+                        .jdbcHelper(JdbcHelper.MySQL)
+                        .dataSourceFactory(c.getReadOnlyDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(myBatisMapperReadOnlyClasses)
                         .build())
                 .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .postSetupHook(VisibilityOutboundApplication::startListeners)
