@@ -219,14 +219,6 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
 
-        // XXX provisional step to suppress duplicate output for non-INTTRA bookings
-        // that are also processed by the legacy system; if only one party is left after
-        // filtering and that party is also the carrier, then don't generate any output
-        // as it will be handled by legacy
-        if (detail.isNonInttraBooking() && transactionPartyList.size() == 1 && PartyRole.Carrier.name().equals(transactionPartyList.get(0).getPartyRole())) {
-            transactionPartyList.clear();
-        }
-
         Set<Integer> inttraCompanyIdList = transactionPartyList.stream()
                 .filter(party -> StringUtils.isNumeric(party.getPartyId()))
                 .map(party -> Integer.valueOf(party.getPartyId()))
@@ -264,11 +256,37 @@ public class OutboundServiceImpl implements OutboundService {
         Map<String, String> notificationTokens = new HashMap<>();
         Contract latestCustomerContract = null;
 
-        List<String> pushNotificationEmailAddresses = transactionPartyList.stream()
-                .map(TransactionParty::getPushNotificationEmailAddresses)
-                .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
-                .distinct().collect(Collectors.toList());
-
+        List<String> pushNotificationEmailAddresses; 
+        if (detail.getState().isCarrierStatus()) {
+            // get the aggregated push NT emails for all customer versions from MVA 
+            pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(nc -> !nc.isCarrierStatus())
+                .map(nc -> nc.getPushNTEmails())
+                .flatMap(coll -> coll.stream())
+                .distinct()
+                .collect(Collectors.toList());
+            
+            // add all the carrier Push NT from latest carrier version payload     
+            pushNotificationEmailAddresses.addAll(
+                detail.getPayload().getTransactionParties()
+                    .stream()
+                    .map(party -> party.getPushNotificationEmailAddresses())
+                    .flatMap(coll -> coll.stream())
+                    .distinct()
+                    .collect(Collectors.toList()));
+        } else {
+            // booking state is customer version Request/Amend so get aggregated list of push NT emails from MVA
+            pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(nc -> !nc.isCarrierStatus())
+                .map(nc -> nc.getPushNTEmails())
+                .flatMap(coll -> coll.stream())
+                .distinct()
+                .collect(Collectors.toList());
+        }
 
         // filter blacklisted email
         pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
