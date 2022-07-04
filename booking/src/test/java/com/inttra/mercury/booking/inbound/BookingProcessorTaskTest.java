@@ -18,6 +18,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
@@ -28,6 +29,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.config.ParameterStoreLookup;
@@ -58,6 +60,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.fail;
 
@@ -598,7 +601,7 @@ public class BookingProcessorTaskTest {
         
         when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
     	Assert.assertTrue(processor.shouldProcessNonInttraBooking(confirm));
-    	Mockito.verifyNoMoreInteractions(bookingService);
+    	verifyNoMoreInteractions(bookingService);
     }
     
     @Test(enabled = true)
@@ -621,7 +624,7 @@ public class BookingProcessorTaskTest {
         
         ParameterStoreLookup parameterStoreLookup = mock(ParameterStoreLookup.class);
         Assert.assertFalse(processor.shouldProcessNonInttraBooking(confirm));
-        Mockito.verifyNoMoreInteractions(bookingService);
+        verifyNoMoreInteractions(bookingService);
     }
     
     @Test(expectedExceptions = RuntimeException.class,
@@ -648,6 +651,56 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveCarrier(carrier)).thenReturn(null);
         
         processor.shouldProcessNonInttraBooking(confirm);
+    }
+    
+    @Test
+    public void testShouldNotProcessNIB_With_BookingResponseType_Pending() throws Exception{
+    
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+    
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+    
+        ConfirmPendingMessage carrierContract = new ConfirmPendingMessage();
+        carrierContract.setInttraReference(null); // NIB
+        carrierContract.setChannel(Channel.EDI);
+        carrierContract.setBookingResponseType(BookingResponseType.Pending);        
+        carrierContract.setBookingState(BookingState.PENDING);
+    
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+    
+        log.info(Json.toJsonString(carrierContract));
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(carrierContract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        
+        when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
+        List<OptionalValidation> ovList = Arrays.asList(OptionalValidation.builder().ruleName(STAND_ALONE_BOOKING_MIGRATED).build());
+        when(optionalValidationService.getOptionalValidations("12345")).thenReturn(ovList);
+    
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+        
+        StateTransitionException expected = new StateTransitionException(BookingProcessorTask.ERROR_213002,
+            BookingProcessorTask.messages.resolveMessage(BookingProcessorTask.ERROR_213002, MessageSupport.newELContext("toState", BookingResponseType.Pending)),
+            carrierContract, null);    
+        //Then
+        try {
+    
+            f.get();    
+            // verify that the OB.processBusinessErrors is called with the expected Expection messages.
+            verify(outboundService).processBusinessErrors(eq(carrierContract), eq(null), eq(BookingProcessorTask.codedToResponse(expected)), eq(metaData));
+            verifyNoMoreInteractions(bookingService); // service is not called
+            verify(successCallback).accept(eq(message));
+        }catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }  
     }
 
     @Test

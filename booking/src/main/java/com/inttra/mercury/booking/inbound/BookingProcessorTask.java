@@ -38,6 +38,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -49,6 +50,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
@@ -94,7 +96,9 @@ public class BookingProcessorTask {
     private EventLogger eventLogger;
     final ExecutorService executor;
 	private BookingConfig bookingConfig;
-    private NonInttraBookingValidator nonInttraBookingValidator; 
+    private NonInttraBookingValidator nonInttraBookingValidator;
+	public static final String ERROR_213002 = "213002";
+	public static final MessageSupport messages = new MessageSupport("BookingState");
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
@@ -326,6 +330,14 @@ public class BookingProcessorTask {
 				if(!inttraSplitReconfirm) {
 					// place holder to separate inttra and non-inttra processing. 
 					// Set the metadata projection attribute for NIB to true 
+					
+					// NIB bookings will not be processed if Response Type code (4343) = "AJ" (Pending)
+					if (carrierRequest.getBookingResponseType() == BookingResponseType.Pending) {
+						throw new StateTransitionException(ERROR_213002,
+							messages.resolveMessage(ERROR_213002, MessageSupport.newELContext("toState", BookingResponseType.Pending)),
+							carrierRequest, null);
+					}
+					
 					metaData.getProjections().put(MetaData.Projection.IS_NON_INTTRA_BOOKING, String.valueOf(Boolean.TRUE));
 					log.info("Proceed to process non-inttra booking for Carrier");
 					// serialize and set Message body
