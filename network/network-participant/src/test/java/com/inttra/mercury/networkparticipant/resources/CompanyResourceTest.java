@@ -110,10 +110,11 @@ public class CompanyResourceTest {
 
     @Test
     public void updateCompanyName() {
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample").build();
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").build();
+        NetworkParticipant oldNetworkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample").build();
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
-        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
         instance.updateCompanyName(securityContext, networkParticipant);
 
         verify(networkParticipantDao, times(1)).updateNetworkParticipantCompanyName(networkParticipant);
@@ -122,4 +123,42 @@ public class CompanyResourceTest {
                                                              inttraPrincipal.getLegacyId(), networkParticipant.getName());
     }
 
+    @Test(expected = WebApplicationException.class)
+    public void updateCompanyNameNotFound() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(null);
+        instance.updateCompanyName(securityContext, networkParticipant);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void companyNameIsDuplicate() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void companyNameIsVeryLong() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345)
+                .name("Sample New01234567890123456789012345678901234567890123456789012345678901234567890123456789").build();
+        NetworkParticipant oldNetworkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample").build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void companyNameIsAlreadyExist() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("MSC").build();
+        NetworkParticipant oldNetworkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("MSC").build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant);
+    }
 }

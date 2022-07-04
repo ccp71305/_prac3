@@ -208,4 +208,8 @@ public class MercuryCompanyService {
     public NetworkParticipant getNetworkParticipantById(Integer networkParticipantId) {
         return networkParticipantDao.getNetworkParticipantById(networkParticipantId);
     }
+
+    public boolean isNetworkParticipantExist(String name) {
+        return networkParticipantDao.isNetworkParticipantExist(name);
+    }
 }

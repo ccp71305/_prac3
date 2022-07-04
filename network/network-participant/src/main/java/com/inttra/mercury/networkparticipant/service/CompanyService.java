@@ -17,6 +17,11 @@ import java.util.Date;
 @Slf4j
 public class CompanyService {
 
+    private static String COMPANY_NAME_EXISTS_MSG = "Company is already exist for given name.";
+    private static String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
+    private static String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
+    private static String COMPANY_NAME_LENGTH_NOT_VALID_MSG = "Updated company name length is more than 80 character. Please give another name for Company.";
+
     private InttraCompanyService inttraCompanyService;
     private MercuryCompanyService mercuryCompanyService;
     public static final String STATUS_ACTIVE = "Active";
@@ -75,17 +80,31 @@ public class CompanyService {
     public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal) {
 
         if (networkParticipant != null && networkParticipant.getId() > 0) {
-            NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
+            validateCompanyName(networkParticipant);
 
-            if (np != null) {
-                np.setLastModifiedDateUtc(new Date());
-                np.setLastModifiedBy(inttraPrincipal.getId());
+            networkParticipant.setLastModifiedDateUtc(new Date());
+            networkParticipant.setLastModifiedBy(inttraPrincipal.getId());
 
-                NetworkParticipant updatedNetworkParticipant = mercuryCompanyService.updateCompanyName(np);
-                inttraCompanyService.updateCompanyName(networkParticipant, inttraPrincipal);
-                return updatedNetworkParticipant;
-            }
+            NetworkParticipant updatedNetworkParticipant = mercuryCompanyService.updateCompanyName(networkParticipant);
+            inttraCompanyService.updateCompanyName(networkParticipant, inttraPrincipal);
+            return updatedNetworkParticipant;
         }
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
+    }
+
+    private void validateCompanyName(NetworkParticipant networkParticipant) {
+        NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
+        if (np == null) {
+            throw new WebApplicationException(COMPANY_NOT_FOUND_MSG, Response.Status.BAD_REQUEST);
+        } else if (np.getName().equalsIgnoreCase(networkParticipant.getName())){
+            throw new WebApplicationException(COMPANY_NAME_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
+        } else if (networkParticipant.getName().length() > 80) {
+            throw new WebApplicationException(COMPANY_NAME_LENGTH_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
+        }else {
+            boolean isExist = mercuryCompanyService.isNetworkParticipantExist(networkParticipant.getName());
+            if (isExist) {
+                throw new WebApplicationException(COMPANY_NAME_EXISTS_MSG, Response.Status.BAD_REQUEST);
+            }
+        }
     }
 }
