@@ -56,6 +56,7 @@ public class CustomerConnectionServiceTest {
         customerConnectionService.registerForPayments(logggedInUser, paymentRegistrationRequest);
         verify(networkParticipantService, times(1)).getNetworkParticipant(eq(participantIdentifier));
         verify(paymentProvider, times(1)).registerForPayment(eq(paymentRegistrationRequest));
+        verify(paymentProvider, times(2)).getProviderName();
         verifyNoMoreInteractions(networkParticipantService, paymentProvider);
     }
 }

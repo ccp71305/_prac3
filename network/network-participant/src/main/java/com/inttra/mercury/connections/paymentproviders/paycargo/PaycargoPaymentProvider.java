@@ -68,7 +68,6 @@ public class PaycargoPaymentProvider extends PaymentProvider {
 
         Instant start = Instant.now();
         boolean isRegistered = false;
-        Response response = null;
         log.info(String.format("PayCargo User Signup for request %s - StateTime - %s", JsonSupport.toJson(request), DATE_FORMAT.format(Date.from(start))));
         try {
 
@@ -77,7 +76,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             String payloadStr = getSignUpParameters(nParticipant, companyUser);
             Entity payload = Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
             MultivaluedMap<String, Object> headers =  getUserSignupHeaders();
-            response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
+            Response response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
             if (Response.Status.OK.getStatusCode() != response.getStatus()) {
                 String error = String.format("Error: During Paycargo user signup invocation. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
                 throw new ProcessingException(error);
