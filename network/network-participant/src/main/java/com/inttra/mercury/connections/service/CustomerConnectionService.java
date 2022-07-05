@@ -48,11 +48,9 @@ public class CustomerConnectionService {
     }
 
     private void validateLoggedInUser(InttraPrincipal loggedInUser, PaymentRegistrationRequest request) {
-
         NetworkParticipant networkParticipant = networkParticipantService.getNetworkParticipant(request.getParticipantIdentifier())
                 .orElseThrow(() -> new NotFoundException("Participant not found for the identifier: "
                         + JsonSupport.toJson(request.getParticipantIdentifier())));
-
         Map<String, String> rolesCompanyIdMap = new HashMap<>();
         rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
         rolesCompanyIdMap.put(COMPANY_USER_ADMIN_ROLE, networkParticipant.getInttraCompanyId().toString());

@@ -30,6 +30,7 @@ import javax.ws.rs.core.Response;
 import java.net.URLEncoder;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -67,6 +68,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
 
         Instant start = Instant.now();
         boolean isRegistered = false;
+        Response response = null;
         log.info(String.format("PayCargo User Signup for request %s - StateTime - %s", JsonSupport.toJson(request), DATE_FORMAT.format(Date.from(start))));
         try {
 
@@ -75,13 +77,13 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             String payloadStr = getSignUpParameters(nParticipant, companyUser);
             Entity payload = Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
             MultivaluedMap<String, Object> headers =  getUserSignupHeaders();
-            Response response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
+            response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
             if(Response.Status.OK.getStatusCode() != response.getStatus()) {
                 String error = String.format("Error: During Paycargo user signup invocation. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
                 throw new ProcessingException(error);
             } else {
                 PaycargoUserSignUpResponse userSignUpResponse = response.readEntity(PaycargoUserSignUpResponse.class);
-                JSRValidator.validateAndThrow(PaycargoUserSignUpResponse.class, userSignUpResponse);
+                JSRValidator.validateAndThrow(userSignUpResponse);
                 if(!userSignUpResponse.getResult().getCode().equals(Response.Status.OK.getStatusCode())) {
                     String error = String.format("Error: Error response received during Paycargo user signup invocation. ResponseCode %s , Message : %s", userSignUpResponse.getResult().getCode(), userSignUpResponse.getResult().getMsg());
                     throw new ProcessingException(error);
@@ -91,7 +93,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             }
         }
         catch (Exception ex) {
-            log.error(String.format("PayCargo User Signup for request %s - Errored: ", JsonSupport.toJson(request), ex));
+            log.error(String.format("PayCargo User Signup for request %s - Errored.", JsonSupport.toJson(request)), ex);
             isRegistered = false;
         }
         Instant end = Instant.now();
@@ -120,16 +122,11 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         parameters.put(PaycargoConstants.KEY_ACCOUNT_NUMBER, PaycargoConstants.VALUE_ACCOUNT_NUMBER);
         parameters.put(PaycargoConstants.KEY_ROUTING_NUMBER, PaycargoConstants.VALUE_ROUTING_NUMBER);
         parameters.put(PaycargoConstants.KEY_EIN, PaycargoConstants.VALUE_EIN);
+        parameters.put(PaycargoConstants.KEY_REGISTER_AS, PaycargoConstants.VALUE_REGISTER_AS_SHIPPER);
 
         Address npAddress = networkParticipant.getAddress().stream()
                 .filter(Objects::nonNull)
                 .findFirst().orElse(null);
-
-        String name = !Strings.isNullOrEmpty(networkParticipant.getName()) ? networkParticipant.getName() :
-                String.format("%s %s", Strings.nullToEmpty(networkParticipant.getName1()), Strings.nullToEmpty(networkParticipant.getName2()));
-        parameters.put(PaycargoConstants.KEY_NAME, name);
-        parameters.put(PaycargoConstants.KEY_REGISTER_AS, PaycargoConstants.VALUE_REGISTER_AS_SHIPPER);
-
 
         // Address
         if(npAddress != null) {
@@ -155,6 +152,9 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         }
 
         if(user != null) {
+            String name = Arrays.asList(user.getFirstName(), user.getMiddleName(), user.getSurName()).stream()
+                    .filter(namePart -> !Strings.isNullOrEmpty(namePart)).collect(Collectors.joining(" "));
+            parameters.put(PaycargoConstants.KEY_NAME, name);
             parameters.put(PaycargoConstants.KEY_FIRST_NAME, user.getFirstName());
             parameters.put(PaycargoConstants.KEY_LAST_NAME, user.getSurName());
             parameters.put(PaycargoConstants.KEY_PHONE, Strings.isNullOrEmpty(user.getPrimaryPhone()) ? PaycargoConstants.VALUE_PHONE_DEFAULT : user.getPrimaryPhone());
