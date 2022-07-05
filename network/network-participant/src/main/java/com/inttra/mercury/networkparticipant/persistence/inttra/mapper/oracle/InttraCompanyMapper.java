@@ -73,11 +73,11 @@ public interface InttraCompanyMapper {
           "WHERE company_id = #{inttraCompanyId}"})
   int updateCompanySatus(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId,@Param("status")String status);
 
-  @Select("SELECT MIN(ea.ADDRESS_ID) " +
+  @Select("SELECT ea.ADDRESS_ID " +
           " FROM INTTRA.ES_COMPANY ec " +
           " JOIN INTTRA.ES_SHIPPING_ADDRESS esa ON esa.COMPANY_ID = ec.COMPANY_ID " +
           " JOIN INTTRA.ES_ADDRESS ea ON esa.ADDRESS_ID = ea.ADDRESS_ID " +
-          " WHERE ec.COMPANY_ID = #{inttraCompanyId}")
+          " WHERE ec.COMPANY_ID = #{inttraCompanyId} AND ROWNUM = 1")
   Long getCompanyAddressId(@Param("inttraCompanyId")Integer inttraCompanyId);
 
   @Update("UPDATE INTTRA.ES_ADDRESS" +

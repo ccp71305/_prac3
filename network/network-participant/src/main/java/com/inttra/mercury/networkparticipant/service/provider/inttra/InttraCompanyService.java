@@ -168,14 +168,14 @@ public class InttraCompanyService {
 
     public void updateCompanyAddress(Address address, Integer inttraCompanyId) {
 
-        InttraAddress inttraAddress = convertAddressToInttraAddress(address, inttraCompanyId);
+        InttraAddress inttraAddress = convertMercuryAddressToInttraAddress(address, inttraCompanyId);
 
         if (isMandatoryFieldsPresent(inttraAddress)) {
             boolean createCombo = false;
 
             Integer geoAreaId = inttraCompanyDao.getExistingGeoArea(inttraAddress);
 
-            if (geoAreaId != null && geoAreaId != 0) {
+            if (geoAreaId != null && geoAreaId > 0) {
                 inttraAddress.setGeoArea(geoAreaId);
                 inttraCompanyDao.updateGeographyArea(inttraAddress);
             } else {
@@ -185,7 +185,7 @@ public class InttraCompanyService {
             }
 
             String postalCode = inttraCompanyDao.getExistingPostalCode(inttraAddress);
-            if (postalCode != null && !postalCode.isEmpty()) {
+            if (!Strings.isNullOrEmpty(postalCode)) {
                 if (!createCombo && !isGeoAreaAndPostalCodeComboExist(inttraAddress)) {
                     createCombo = true;
                 }
@@ -213,7 +213,7 @@ public class InttraCompanyService {
                 && !inttraaddress.getPostalCode().isEmpty()) ? true : false;
     }
 
-    public InttraAddress convertAddressToInttraAddress(Address address, Integer inttraCompanyId) {
+    public InttraAddress convertMercuryAddressToInttraAddress(Address address, Integer inttraCompanyId) {
         return InttraAddress.builder()
                 .addressId(getInttraAddressId(inttraCompanyId))
                 .addressLine1(address.getStreet1() != null ? address.getStreet1() : "")

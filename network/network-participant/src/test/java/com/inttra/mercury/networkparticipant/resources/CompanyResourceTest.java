@@ -1,46 +1,37 @@
 package com.inttra.mercury.networkparticipant.resources;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
-import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.*;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.Contact;
+import com.inttra.mercury.networkparticipant.model.InttraAddress;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.inttra.InttraCompanyDao;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
-import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
-import org.junit.AfterClass;
-import org.junit.Assert;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.mockito.Mock;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
-import java.sql.Date;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
 
 /**
  * Test for Company Resource
@@ -102,7 +93,6 @@ public class CompanyResourceTest {
 
     @Test
     public void updateCompanyAddress() {
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(119).inttraCompanyId(1000).build();
         Address address = Address.builder()
                 .id(8200)
                 .type(Address.AddressType.Primary)
@@ -113,7 +103,11 @@ public class CompanyResourceTest {
                 .postalCode("NJ 070543")
                 .geoLocationId("USPPY")
                 .build();
-        InttraAddress inttraAddress = inttraCompanyService.convertAddressToInttraAddress(address, networkParticipant.getInttraCompanyId());
+        List<Address> addressList = new ArrayList<>();
+        addressList.add(address);
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(119).inttraCompanyId(1000)
+                .address(addressList).build();
+        InttraAddress inttraAddress = inttraCompanyService.convertMercuryAddressToInttraAddress(address, networkParticipant.getInttraCompanyId());
         inttraAddress.setGeoArea(12345999);
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
         when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
