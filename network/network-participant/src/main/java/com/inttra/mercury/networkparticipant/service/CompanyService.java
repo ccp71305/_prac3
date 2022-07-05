@@ -1,29 +1,37 @@
 package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 public class CompanyService {
 
-    private static String COMPANY_NAME_EXISTS_MSG = "Company is already exist for given name.";
-    private static String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
-    private static String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
-    private static String COMPANY_NAME_LENGTH_NOT_VALID_MSG = "Updated company name length is more than 80 character. Please give another name for Company.";
+    private static final String COMPANY_NAME_EXISTS_MSG = "Company is already exist for given name.";
+    private static final String COMPANY_IS_CARRIER_MSG = "Carrier company name can not update.";
+    private static final String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
+    private static final String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
+    private static final String COMPANY_NAME_LENGTH_NOT_VALID_MSG = "Updated company name length is more than 80 character. Please give another name for Company.";
 
-    private InttraCompanyService inttraCompanyService;
-    private MercuryCompanyService mercuryCompanyService;
+    private final InttraCompanyService inttraCompanyService;
+    private final MercuryCompanyService mercuryCompanyService;
     public static final String STATUS_ACTIVE = "Active";
     public static final String STATUS_INACTIVE = "Inactive";
 
@@ -59,7 +67,7 @@ public class CompanyService {
     }
 
     @Transactional
-    public NetworkParticipant updateCompanyStatus(Integer networkparticipantid, InttraPrincipal inttraPrincipal, String status) {
+    public NetworkParticipant updateCompanyStatus(Integer networkParticipantId, InttraPrincipal inttraPrincipal, String status) {
         try {
             if (status == null || status.isEmpty()) {
                 throw new WebApplicationException("Status is required.", Response.Status.BAD_REQUEST);
@@ -67,7 +75,7 @@ public class CompanyService {
             if (!(status.equalsIgnoreCase(STATUS_ACTIVE) || status.equalsIgnoreCase(STATUS_INACTIVE))) {
                 throw new WebApplicationException(String.format("Invalid value for Status: %s", status), Response.Status.BAD_REQUEST);
             }
-            NetworkParticipant networkParticipant = mercuryCompanyService.updateCompanyStatus(networkparticipantid, inttraPrincipal, status);
+            NetworkParticipant networkParticipant = mercuryCompanyService.updateCompanyStatus(networkParticipantId, inttraPrincipal, status);
             inttraCompanyService.updateCompanyStatus(networkParticipant.getInttraCompanyId(), inttraPrincipal, status);
             return networkParticipant;
         } catch (Exception ex) {
@@ -96,15 +104,26 @@ public class CompanyService {
         NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
         if (np == null) {
             throw new WebApplicationException(COMPANY_NOT_FOUND_MSG, Response.Status.BAD_REQUEST);
+        } else if (isCarrierCompany(np)) {
+            throw new WebApplicationException(COMPANY_IS_CARRIER_MSG, Response.Status.BAD_REQUEST);
         } else if (np.getName().equalsIgnoreCase(networkParticipant.getName())){
             throw new WebApplicationException(COMPANY_NAME_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
         } else if (networkParticipant.getName().length() > 80) {
             throw new WebApplicationException(COMPANY_NAME_LENGTH_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
-        }else {
+        } else {
             boolean isExist = mercuryCompanyService.isNetworkParticipantExist(networkParticipant.getName());
             if (isExist) {
                 throw new WebApplicationException(COMPANY_NAME_EXISTS_MSG, Response.Status.BAD_REQUEST);
             }
         }
+    }
+
+    private boolean isCarrierCompany(NetworkParticipant np) {
+        List<NetworkFunctionCodeType> companyFunctionCodeTypes = (np.getNetworkFunction() != null) ?
+                np.getNetworkFunction().stream().map(NetworkFunction::getFunctionCode).collect(Collectors.toList()) :
+                Collections.emptyList();
+        return Stream.of(NetworkFunctionCodeType.Carrier_VO, NetworkFunctionCodeType.Carrier_NVO)
+                .anyMatch(allowedFunctionType -> CollectionSupport.collectionHas(companyFunctionCodeTypes,
+                                                                                 allowedFunctionType));
     }
 }
