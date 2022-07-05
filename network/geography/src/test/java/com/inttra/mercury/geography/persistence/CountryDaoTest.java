@@ -7,6 +7,7 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Region;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.model.Aka;
@@ -25,6 +26,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -253,5 +255,15 @@ public class CountryDaoTest {
         List<CurrencyCode> currencyCodeList = persistenceLayer.getCurrencyCodesForCountry(2075);
         assertFalse(currencyCodeList.isEmpty());
         assertTrue(currencyCodeList.stream().anyMatch(cc -> "USD".equalsIgnoreCase(cc.getAlphaCode())));
+    }
+
+    @Test
+    public void getRegion() {
+        // 2075 --> countryId for United States
+        Region region = persistenceLayer.getRegion(2075, "INTTRA");
+        assertNotNull(region);
+        assertTrue("US".equalsIgnoreCase(region.getName()));
+        assertTrue("INTTRA".equalsIgnoreCase(region.getProvider()));
+
     }
 }

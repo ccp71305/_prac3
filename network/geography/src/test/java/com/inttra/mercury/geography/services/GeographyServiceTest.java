@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.services;
 
 import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.Region;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -48,6 +49,13 @@ public class GeographyServiceTest {
                 .alphaCode("USD")
                 .build();
         when(countryDao.getCurrencyCodesForCountry(eq(2075))).thenReturn(Arrays.asList(cc01, cc02));
+
+
+        Region r1 = Region.builder().id(1).countryId(2075).name("US").provider("INTTRA").build();
+        Region r2 = Region.builder().id(1).countryId(2075).name("US").provider("PROVIDER1").build();
+        when(countryDao.getRegion(eq(2075), eq("INTTRA"))).thenReturn(r1);
+        when(countryDao.getRegion(eq(2075), eq("PROVIDER1"))).thenReturn(r2);
+
     }
 
     @Test
@@ -77,6 +85,34 @@ public class GeographyServiceTest {
         assertEquals("INTTRA", currencyCode.get().getProvider());
         assertEquals("USD", currencyCode.get().getAlphaCode());
         verify(countryDao, times(1)).getCurrencyCodesForCountry(eq(2075));
+        verifyNoMoreInteractions(countryDao, geographyDao, subdivisionDao);
+    }
+
+    @Test
+    public void getRegionForCountryWithDefaultProvider() {
+        Optional<Region> region = geographyService.getRegionForCountry(2075);
+        assertTrue(region.isPresent());
+        assertEquals("INTTRA", region.get().getProvider());
+        assertEquals("US", region.get().getName());
+        verify(countryDao, times(1)).getRegion(eq(2075), eq("INTTRA"));
+        verifyNoMoreInteractions(countryDao, geographyDao, subdivisionDao);
+    }
+
+    @Test
+    public void getRegionForCountryForProvider() {
+        Optional<Region> region = geographyService.getRegionForCountry(2075, "PROVIDER1");
+        assertTrue(region.isPresent());
+        assertEquals("PROVIDER1", region.get().getProvider());
+        assertEquals("US", region.get().getName());
+        verify(countryDao, times(1)).getRegion(eq(2075), eq("PROVIDER1"));
+        verifyNoMoreInteractions(countryDao, geographyDao, subdivisionDao);
+    }
+
+    @Test
+    public void getRegionForCountryForMissingProvider() {
+        Optional<Region> region = geographyService.getRegionForCountry(2075, "PROVIDER2");
+        assertTrue(region.isEmpty());
+        verify(countryDao, times(1)).getRegion(eq(2075), eq("PROVIDER2"));
         verifyNoMoreInteractions(countryDao, geographyDao, subdivisionDao);
     }
 }

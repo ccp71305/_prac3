@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.Region;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
@@ -74,5 +75,33 @@ public class GeographyService {
         Optional<CurrencyCode> providerCurrencyCode = currencyCodeList.stream().filter(cc -> providerName.equalsIgnoreCase(cc.getProvider())).findFirst();
         return providerCurrencyCode.isPresent() ? providerCurrencyCode :
                 currencyCodeList.stream().filter(cc -> DEFAULT_PROVIDER_INTTRA.equalsIgnoreCase(cc.getProvider())).findFirst();
+    }
+
+
+    /**
+     * Get Region with INTTRA as default provider
+     * @param countryId
+     * @return
+     */
+    public Optional<Region> getRegionForCountry(int countryId) {
+        return getRegion(countryId, DEFAULT_PROVIDER_INTTRA);
+    }
+
+    /**
+     * Get Region for a specified Provider.
+     * If no region is associated with the provider, default region (if present) will be returned.
+     * @param countryId
+     * @param providerName
+     * @return
+     */
+    public Optional<Region> getRegionForCountry(int countryId, String providerName) {
+        return getRegion(countryId, providerName);
+    }
+
+    private Optional<Region> getRegion(int countryId, String providerName) {
+        if(Strings.isNullOrEmpty(providerName)) {
+            throw new IllegalArgumentException("ProviderName cannot be empty");
+        }
+        return Optional.ofNullable(countryDao.getRegion(countryId, providerName));
     }
 }

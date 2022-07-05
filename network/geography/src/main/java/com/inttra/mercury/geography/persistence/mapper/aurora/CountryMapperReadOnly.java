@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.Region;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
@@ -14,4 +15,10 @@ public interface CountryMapperReadOnly {
     @Select("SELECT Id AS id, provider, countryId, name, alphaCode, numericCode FROM Network.CurrencyCodes" +
             " WHERE countryId =  #{countryId}")
     List<CurrencyCode> getCurrencyCodesForCountry(@Param("countryId") int countryId);
+
+    @Select("SELECT r.Id AS id, r.name, r.provider, c.id AS countryId FROM Network.Region r " +
+            " INNER JOIN Network.CountryRegionMapping crm ON r.id = crm.regionId " +
+            " INNER JOIN Network.Country c ON crm.countryId = c.id WHERE c.id = #{countryId, jdbcType=NUMERIC}" +
+            " AND r.provider = #{provider, jdbcType=VARCHAR} LIMIT 1 ")
+    Region getRegion(@Param("countryId") int countryId, @Param("provider") String provider);
 }
