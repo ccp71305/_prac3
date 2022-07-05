@@ -35,7 +35,7 @@ public class CustomerConnectionService {
     public void registerForPayments(InttraPrincipal loggedInUser, PaymentRegistrationRequest request) {
         validateLoggedInUser(loggedInUser, request);
         Collection<PaymentProvider> paymentProviders = paymentProviderFactoryService.getAllPaymentProviders();
-        if(paymentProviders != null && !paymentProviders.isEmpty()) {
+        if (paymentProviders != null && !paymentProviders.isEmpty()) {
             for (PaymentProvider paymentProvider: paymentProviders) {
                 log.info(String.format("Payment Registration for request: %s with ProviderName: %s - Started", JsonSupport.toJson(request), paymentProvider.getProviderName()));
                 paymentProvider.registerForPayment(request); // Todo: Make the registration calls Async

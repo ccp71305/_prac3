@@ -37,9 +37,9 @@ public abstract class PaymentProvider {
     public void registerForPayment(PaymentRegistrationRequest request) {
         String providerName = getProviderName();
         NetworkParticipant nParticipant = getNetworkParticipant(request.getParticipantIdentifier());
-        if(!isRegisteredAtPaymentProvider(nParticipant.getId(), providerName)) {
+        if (!isRegisteredAtPaymentProvider(nParticipant.getId(), providerName)) {
             try{
-                if(register(request)) {
+                if (register(request)) {
                     log.info(String.format("Registered %s for payment at %s", nParticipant.getInttraCompanyId(), providerName));
                     addPaymentProviderAttribute(nParticipant.getId(), providerName);
                 }

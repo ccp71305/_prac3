@@ -58,7 +58,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         this.serviceClient = serviceClient;
         this.serviceDefinition = serviceDefinition;
 
-        if(serviceDefinition.getRetryCount() != null && serviceDefinition.getRetryCount() > 0) {
+        if (serviceDefinition.getRetryCount() != null && serviceDefinition.getRetryCount() > 0) {
             this.serviceClient.setRetryCount(serviceDefinition.getRetryCount());
         }
     }
@@ -78,13 +78,13 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             Entity payload = Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
             MultivaluedMap<String, Object> headers =  getUserSignupHeaders();
             response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
-            if(Response.Status.OK.getStatusCode() != response.getStatus()) {
+            if (Response.Status.OK.getStatusCode() != response.getStatus()) {
                 String error = String.format("Error: During Paycargo user signup invocation. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
                 throw new ProcessingException(error);
             } else {
                 PaycargoUserSignUpResponse userSignUpResponse = response.readEntity(PaycargoUserSignUpResponse.class);
                 JSRValidator.validateAndThrow(userSignUpResponse);
-                if(!userSignUpResponse.getResult().getCode().equals(Response.Status.OK.getStatusCode())) {
+                if (!userSignUpResponse.getResult().getCode().equals(Response.Status.OK.getStatusCode())) {
                     String error = String.format("Error: Error response received during Paycargo user signup invocation. ResponseCode %s , Message : %s", userSignUpResponse.getResult().getCode(), userSignUpResponse.getResult().getMsg());
                     throw new ProcessingException(error);
                 }
@@ -129,21 +129,21 @@ public class PaycargoPaymentProvider extends PaymentProvider {
                 .findFirst().orElse(null);
 
         // Address
-        if(npAddress != null) {
+        if (npAddress != null) {
             String streetAdd = String.format("%s %s", Strings.nullToEmpty(npAddress.getStreet1()), Strings.nullToEmpty(npAddress.getStreet2()));
             streetAdd = streetAdd.length() > 50 ? streetAdd.substring(0, 50) : streetAdd;
             parameters.put(PaycargoConstants.KEY_ADDRESS, streetAdd);
             parameters.put(PaycargoConstants.KEY_CITY, npAddress.getCity());
             parameters.put(PaycargoConstants.KEY_ZIP, npAddress.getPostalCode());
 
-            if(!Strings.isNullOrEmpty(npAddress.getCountry())) {
+            if (!Strings.isNullOrEmpty(npAddress.getCountry())) {
                 Country country = geographyService.getCountry(Country.builder().standardName(npAddress.getCountry()).build());
                 if(country != null) {
                     parameters.put(PaycargoConstants.KEY_COUNTRY, country.getISOAlpha2Code());
                 }
             }
 
-            if(!Strings.isNullOrEmpty(npAddress.getSubdivision())) {
+            if (!Strings.isNullOrEmpty(npAddress.getSubdivision())) {
                 Subdivision subdivision = geographyService.getSubdivision(Subdivision.builder().standardName(npAddress.getSubdivision()).build());
                 if(subdivision != null) {
                     parameters.put(PaycargoConstants.KEY_STATE, subdivision.getISOAlpha2Code());
@@ -151,7 +151,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             }
         }
 
-        if(user != null) {
+        if (user != null) {
             String name = Arrays.asList(user.getFirstName(), user.getMiddleName(), user.getSurName()).stream()
                     .filter(namePart -> !Strings.isNullOrEmpty(namePart)).collect(Collectors.joining(" "));
             parameters.put(PaycargoConstants.KEY_NAME, name);
