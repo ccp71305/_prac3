@@ -45,10 +45,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.*;
 
 /**
  * Test for Company Resource
@@ -121,6 +118,8 @@ public class CompanyResourceTest {
         verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
         verify(inttraCompanyDao, times(1)).updateCompanyName(networkParticipant.getInttraCompanyId(),
                                                              inttraPrincipal.getLegacyId(), networkParticipant.getName());
+        verify(networkParticipantDao, times(1)).isNetworkParticipantExist(eq(networkParticipant.getName()));
+        verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
     }
 
     @Test(expected = WebApplicationException.class)
