@@ -33,14 +33,11 @@ public class CompanyService {
     private static final String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
     private static final String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
     private static final String COMPANY_NAME_LENGTH_NOT_VALID_MSG = "Updated company name length is more than 80 character. Please give another name for Company.";
+    private static final String ADDRESS_NOT_PART_OF_COMPANY_MSG =  "Address is not matched with company address. Please check.";
 
     private final InttraCompanyService inttraCompanyService;
     private final MercuryCompanyService mercuryCompanyService;
-    private static String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
-    private static String ADDRESS_NOT_PART_OF_COMPANY_MSG =  "Address is not matched with company address. Please check.";
 
-    private InttraCompanyService inttraCompanyService;
-    private MercuryCompanyService mercuryCompanyService;
     public static final String STATUS_ACTIVE = "Active";
     public static final String STATUS_INACTIVE = "Inactive";
 
