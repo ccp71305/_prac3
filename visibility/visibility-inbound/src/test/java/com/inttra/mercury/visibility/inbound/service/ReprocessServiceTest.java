@@ -1,32 +1,29 @@
 package com.inttra.mercury.visibility.inbound.service;
 
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
-import com.inttra.mercury.visibility.common.networkservices.blacklistemail.BlacklistEmailService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.inbound.config.InboundProcessorConfig;
-import com.inttra.mercury.visibility.inbound.email.EmailSender;
-import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
 import mockit.Expectations;
 import mockit.Mocked;
-import org.junit.Assert;
+import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,11 +37,7 @@ public class ReprocessServiceTest {
     @Mocked
     private ContainerEventOutboundDao containerEventOutboundDao;
     @Mocked
-    private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
-    @Mocked
     private SQSClient sqsClient;
-    @Mocked
-    private IntegrationProfileFormatService integrationProfileFormatService;
 
     private InboundProcessorConfig inboundProcessorConfig;
 
@@ -60,9 +53,7 @@ public class ReprocessServiceTest {
         reprocessService = new ReprocessService(
                 containerEventService,
                 containerEventOutboundDao,
-                containerEventOutboundThresholdDao,
                 sqsClient,
-                integrationProfileFormatService,
                 inboundProcessorConfig);
     }
 
@@ -150,18 +141,42 @@ public class ReprocessServiceTest {
     @Test
     public void reprocessOutboundValidInput() {
         Integer ipfId = 1;
-        String sortKey = "sort";
+        String sortKey = "date_ce:id";
         ContainerEventOutbound containerEventOutbound = new ContainerEventOutbound();
         containerEventOutbound.setSortKey(sortKey);
         containerEventOutbound.setHashKey(ipfId.toString());
+
+        MetaData inboundMetaData = new MetaData.Builder(
+                "workId",
+                "parentId",
+                "rootId",
+                null,
+                null,
+                "visibility-outbound",
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(new HashMap<>())
+                .build();
+        List<ContainerEvent> containerEvents = List.of(
+                ContainerEvent
+                        .builder()
+                        .hashKey("ce:id")
+                        .metaData(inboundMetaData)
+                        .containerEventSubmission(new ContainerEventSubmission())
+                        .build());
         new Expectations() {{
             containerEventOutboundDao.findOne((DynamoHashAndSortKey<String, String>) any);
             result = Optional.of(containerEventOutbound);
 
-            integrationProfileFormatService.getIntegrationProfileFormat(anyString);
-            result = new IntegrationProfileFormat();
+            containerEventService.getById(anyString);
+            result = containerEvents;
         }};
         List<String> result = reprocessService.reprocessOutbound(ipfId, sortKey);
         assertEquals(1, result.size());
         assertTrue(result.get(0).contains(ipfId.toString()));
+
+        new Verifications() {{
+            sqsClient.sendMessage(anyString, Json.toJsonString(anyString)); times = 1;
+        }};
+
     }}

@@ -192,4 +192,12 @@ public class User extends InttraPrincipal {
         }
         return allRoles;
     }
+    
+    @JsonIgnore
+    public Integer getLegacyId() {
+        if (legacyUserId != null && (!legacyUserId.equals(0))) {
+            return this.legacyUserId;
+        }
+        return null;
+    }
 }

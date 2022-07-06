@@ -5,10 +5,12 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Region;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -18,10 +20,13 @@ import org.junit.experimental.categories.Category;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -35,7 +40,7 @@ public class CountryDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(CountryMapper.class),
+            Arrays.asList(CountryMapper.class, CountryMapperReadOnly.class),
             Collections.emptyList(),
             ServiceName.GEOGRAPHY
     );
@@ -244,4 +249,21 @@ public class CountryDaoTest {
         assertEquals(1, persistenceLayer.deleteCountry(countryNew.getId()));
     }
 
+    @Test
+    public void getCurrencyCode() {
+        // 2075 --> countryId for United States
+        List<CurrencyCode> currencyCodeList = persistenceLayer.getCurrencyCodesForCountry(2075);
+        assertFalse(currencyCodeList.isEmpty());
+        assertTrue(currencyCodeList.stream().anyMatch(cc -> "USD".equalsIgnoreCase(cc.getAlphaCode())));
+    }
+
+    @Test
+    public void getRegion() {
+        // 2075 --> countryId for United States
+        Region region = persistenceLayer.getRegion(2075, "INTTRA");
+        assertNotNull(region);
+        assertTrue("US".equalsIgnoreCase(region.getName()));
+        assertTrue("INTTRA".equalsIgnoreCase(region.getProvider()));
+
+    }
 }

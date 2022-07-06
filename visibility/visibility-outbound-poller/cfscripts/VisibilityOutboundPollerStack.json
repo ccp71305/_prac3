@@ -108,7 +108,7 @@
     "DbUrl": {
       "Description": "URL to Aurora DB",
       "Type": "String",
-      "Default": "jdbc:mysql:aurora://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/ContainerEvent"
+      "Default": "jdbc:mysql:aws://int-network-db-cluster.cluster-ro-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/ContainerEvent"
     },
     "InttraLogLevel": {
       "Description": "Log level for this environment",
@@ -222,7 +222,7 @@
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${VisibilityOutboundPollerLambdaRole}"
         },
         "Timeout": 300,
-        "MemorySize": 256,
+        "MemorySize": 512,
         "Environment": {
           "Variables": {
             "outboundIpfSqs": {

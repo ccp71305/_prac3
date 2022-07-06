@@ -42,6 +42,7 @@ import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.exception.model.ExceptionResponse;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -94,7 +95,6 @@ import com.inttra.mercury.partnerships.persistence.mapper.PartnershipInttraMappe
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.partnerships.service.PartnershipInttraService;
-import com.inttra.mercury.partnerships.service.PartnershipMercuryService;
 import com.inttra.mercury.partnerships.service.PartnershipService;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
@@ -158,7 +158,8 @@ public class NetworkServices {
                 StatusEventCodeMapper.class,
                 RewardsReadOnlyMapper.class,
                 OptionalValidationDefinitionMapper.class,
-                ModuleReadOnlyMapper.class));
+                ModuleReadOnlyMapper.class,
+                CountryMapperReadOnly.class));
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
                 GLVParticipantMapper.class,

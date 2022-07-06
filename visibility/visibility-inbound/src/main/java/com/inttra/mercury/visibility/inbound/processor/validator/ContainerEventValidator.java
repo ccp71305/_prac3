@@ -112,8 +112,18 @@ public class ContainerEventValidator {
         if (isEmpty(carrierScac)) {
             throw new WebApplicationException("Carrier must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-        return participantService.resolveInttraOwnedAlias(carrierScac)
-                .or(() -> participantService.getByScacCode(carrierScac))
+
+        // When service throws WebApplicationException then treat as RuntimeException
+        // i.e. Content may be valid but unable to tell at this time.
+        // Retry is expected.
+        Optional<NetworkParticipant> networkParticipant;
+        try {
+            networkParticipant = participantService.resolveInttraOwnedAlias(carrierScac);
+        } catch (WebApplicationException webApplicationException) {
+            throw new RuntimeException("Failed to process Network Participant Request", webApplicationException);
+        }
+        // If empty, then message is invalid.
+        return networkParticipant
                 .orElseThrow(() -> new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
     }
 
@@ -135,12 +145,20 @@ public class ContainerEventValidator {
             );
         }
 
-        Optional<ContainerType>  containerType = containerTypeService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
-        if (containerType.isEmpty()) {
-            log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
-            return null;
+        // When service throws WebApplicationException then treat as RuntimeException
+        // i.e. Content may be valid but unable to tell at this time.
+        // Retry is expected.
+
+        Optional<ContainerType>  containerType;
+        try {
+            containerType = containerTypeService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
+        } catch (WebApplicationException webApplicationException) {
+            throw new RuntimeException("Failed to process Container Type Request", webApplicationException);
         }
-        return containerType.get();
+        return containerType.orElseGet(() -> {
+                log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
+                return null;
+        });
     }
 
     private Map<LocationType, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
@@ -209,27 +227,32 @@ public class ContainerEventValidator {
         LocationIdentifierType locationIdentifierType = location.getIdentifierType();
         String locationIdentifierValue = location.getIdentifierValue();
         Optional<Geography> geography;
-        switch (locationIdentifierType) {
-            case UNLOC:
-                geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
-                break;
-            case Alias:
-                geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
-                break;
-            case UnlocOrAlias:
-                geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
-                if (geography.isEmpty()) {
+
+        // When service throws WebApplicationException then treat as RuntimeException
+        // i.e. Content may be valid but unable to tell at this time.
+        // Retry is expected.
+        try {
+            switch (locationIdentifierType) {
+                case UNLOC:
                     geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
-                }
-                break;
-            default:
-                geography = Optional.empty();
-                break;
+                    break;
+                case Alias:
+                    geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
+                    break;
+                case UnlocOrAlias:
+                    geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
+                    if (geography.isEmpty()) {
+                        geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
+                    }
+                    break;
+                default:
+                    geography = Optional.empty();
+                    break;
+            }
+        } catch (WebApplicationException webApplicationException) {
+            throw new RuntimeException("Failed to process Geography Request", webApplicationException);
         }
-        if (geography.isEmpty()) {
-            throw new WebApplicationException(String.format("%s - identifier %s with identifier type %s cannot be found", locationType, locationIdentifierValue, locationIdentifierType), HttpStatus.SC_NOT_FOUND);
-        }
-        return geography.get();
+        return geography.orElseThrow(() -> new WebApplicationException(String.format("%s - identifier %s with identifier type %s cannot be found", locationType, locationIdentifierValue, locationIdentifierType), HttpStatus.SC_NOT_FOUND));
     }
 
     private void validateEventDate(Date date) {

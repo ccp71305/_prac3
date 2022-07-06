@@ -3,6 +3,8 @@ package com.inttra.mercury.networkparticipant.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
@@ -20,6 +22,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 
 @Slf4j
 public class CompanyService {
@@ -32,6 +36,11 @@ public class CompanyService {
 
     private final InttraCompanyService inttraCompanyService;
     private final MercuryCompanyService mercuryCompanyService;
+    private static String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
+    private static String ADDRESS_NOT_PART_OF_COMPANY_MSG =  "Address is not matched with company address. Please check.";
+
+    private InttraCompanyService inttraCompanyService;
+    private MercuryCompanyService mercuryCompanyService;
     public static final String STATUS_ACTIVE = "Active";
     public static final String STATUS_INACTIVE = "Inactive";
 
@@ -100,6 +109,24 @@ public class CompanyService {
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
 
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal) {
+
+        if (address != null && networkParticipantId != null) {
+            NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+
+            validateCompanyAddress(address, np);
+
+            address.setLastModifiedDateUtc(new Date());
+            address.setLastModifiedBy(inttraPrincipal.getId());
+
+            Address updatedAddress = mercuryCompanyService.updateCompanyAddress(address, networkParticipantId);
+
+            inttraCompanyService.updateCompanyAddress(address, np.getInttraCompanyId());
+            return updatedAddress;
+        }
+        throw new WebApplicationException(Response.Status.BAD_REQUEST);
+    }
+
     private void validateCompanyName(NetworkParticipant networkParticipant) {
         NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
         if (np == null) {
@@ -126,4 +153,25 @@ public class CompanyService {
                 .anyMatch(allowedFunctionType -> CollectionSupport.collectionHas(companyFunctionCodeTypes,
                                                                                  allowedFunctionType));
     }
+
+    private void validateCompanyAddress(Address address, NetworkParticipant np) {
+
+        if (np == null) {
+            throw new WebApplicationException(COMPANY_NOT_FOUND_MSG, Response.Status.BAD_REQUEST);
+        } else if (!isAddressPartOfCompany(address, np)) {
+            throw new WebApplicationException(ADDRESS_NOT_PART_OF_COMPANY_MSG, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private boolean isAddressPartOfCompany(Address address, NetworkParticipant np) {
+        if (np.getAddress().size() > 0){
+            for (Address a: np.getAddress()) {
+                if (a.getId() == address.getId()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
 }

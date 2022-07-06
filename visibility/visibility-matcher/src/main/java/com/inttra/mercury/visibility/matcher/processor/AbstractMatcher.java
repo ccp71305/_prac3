@@ -41,7 +41,6 @@ public abstract class AbstractMatcher {
     protected final RandomGenerator randomGenerator;
     protected final ContainerEventDao containerEventDao;
     protected final ContainerEventOutboundDao containerEventOutboundDao;
-    protected final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
     protected final FormatService formatService;
     protected final SQSConfig outboundSQS;
     protected final EventLogHandler eventLogHandler;
@@ -54,7 +53,6 @@ public abstract class AbstractMatcher {
                            RandomGenerator randomGenerator,
                            ContainerEventDao containerEventDao,
                            ContainerEventOutboundDao containerEventOutboundDao,
-                           ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                            FormatService formatService,
                            SQSConfig outboundSQS,
                            EventLogHandler eventLogHandler,
@@ -65,7 +63,6 @@ public abstract class AbstractMatcher {
         this.randomGenerator = randomGenerator;
         this.containerEventDao = containerEventDao;
         this.containerEventOutboundDao = containerEventOutboundDao;
-        this.containerEventOutboundThresholdDao = containerEventOutboundThresholdDao;
         this.formatService = formatService;
         this.outboundSQS = outboundSQS;
         this.eventLogHandler = eventLogHandler;
@@ -126,8 +123,8 @@ public abstract class AbstractMatcher {
                 .build();
     }
 
-    protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound, MetaData metaData, Map<String,
-            String> inboundTokens) {
+    protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound, MetaData metaData,
+                                     Map<String, String> inboundTokens) {
         Map<String,String> projections = new HashMap<>(metaData.getProjections());
         projections.putAll(inboundTokens);
         projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
@@ -148,17 +145,6 @@ public abstract class AbstractMatcher {
                 containerEventOutbound.getSortKey(),
                 outboundSQS.getUrl());
         this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(outboundMetaData));
-    }
-
-    @Deprecated
-    protected void sendToOutboundTable(ContainerEventOutbound containerEventOutbound,
-                                           IntegrationProfileFormat integrationProfileFormat) {
-        boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
-        log.info("CE Inbound {} -> CE Outbound Table -> {},{}, with increment status: {}",
-                containerEventOutbound.getInboundContainerEventId(),
-                containerEventOutbound.getHashKey(),
-                containerEventOutbound.getSortKey(),
-                incrementResult);
     }
 
     protected MetaData createMetaData(ContainerEvent containerEvent, boolean exitStatus) {

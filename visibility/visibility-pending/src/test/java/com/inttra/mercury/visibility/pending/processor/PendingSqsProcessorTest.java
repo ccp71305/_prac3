@@ -59,8 +59,6 @@ public class PendingSqsProcessorTest {
     @Mocked
     private SqsMessageHandler sqsMessageHandler;
     @Mocked
-    private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
-    @Mocked
     private FormatService formatService;
     @Mocked
     private ContainerEventPendingDao containerEventPendingDao;
@@ -103,7 +101,6 @@ public class PendingSqsProcessorTest {
                 randomGenerator,
                 containerEventDao,
                 containerEventOutboundDao,
-                containerEventOutboundThresholdDao,
                 formatService,
                 eventLogHandler,
                 containerEventPendingDao);

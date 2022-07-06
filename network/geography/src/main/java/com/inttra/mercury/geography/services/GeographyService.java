@@ -1,0 +1,107 @@
+package com.inttra.mercury.geography.services;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.Region;
+import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.GeographyDao;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+public class GeographyService {
+
+    private static final String DEFAULT_PROVIDER_INTTRA = "INTTRA";
+
+    private GeographyDao geographyDao;
+    private SubdivisionDao subdivisionDao;
+    private CountryDao countryDao;
+
+    @Inject
+    public GeographyService(GeographyDao geographyDao, SubdivisionDao subdivisionDao, CountryDao countryDao) {
+        this.geographyDao = geographyDao;
+        this.subdivisionDao = subdivisionDao;
+        this.countryDao = countryDao;
+    }
+
+    public Subdivision getSubdivision(Subdivision subdivision) {
+        try {
+            return subdivisionDao.getSubdivision(subdivision).stream().findFirst().orElse(null);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    public Country getCountry(Country country) {
+        try {
+            return countryDao.getCountry(country).stream().findFirst().orElse(null);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Get Currency Code with INTTRA as default provider
+     * @param countryId
+     * @return
+     */
+    public Optional<CurrencyCode> getCurrencyCodeForCountry(int countryId) {
+        return getCurrencyCodeForCountry(countryId, DEFAULT_PROVIDER_INTTRA);
+    }
+
+    /**
+     * Get Currency code for a specified Provider.
+     * If no currency is associated with the provider, default currency code (if present) will be returned.
+     * @param countryId
+     * @param providerName
+     * @return
+     */
+    public Optional<CurrencyCode> getCurrencyCodeForCountry(int countryId, String providerName) {
+       return getCurrencyCode(countryId, providerName);
+    }
+
+    private Optional<CurrencyCode> getCurrencyCode(int countryId, String providerName) {
+        if(Strings.isNullOrEmpty(providerName)) {
+            throw new IllegalArgumentException("ProviderName cannot be empty");
+        }
+        List<CurrencyCode> currencyCodeList = countryDao.getCurrencyCodesForCountry(countryId);
+        Optional<CurrencyCode> providerCurrencyCode = currencyCodeList.stream().filter(cc -> providerName.equalsIgnoreCase(cc.getProvider())).findFirst();
+        return providerCurrencyCode.isPresent() ? providerCurrencyCode :
+                currencyCodeList.stream().filter(cc -> DEFAULT_PROVIDER_INTTRA.equalsIgnoreCase(cc.getProvider())).findFirst();
+    }
+
+
+    /**
+     * Get Region with INTTRA as default provider
+     * @param countryId
+     * @return
+     */
+    public Optional<Region> getRegionForCountry(int countryId) {
+        return getRegion(countryId, DEFAULT_PROVIDER_INTTRA);
+    }
+
+    /**
+     * Get Region for a specified Provider.
+     * If no region is associated with the provider, default region (if present) will be returned.
+     * @param countryId
+     * @param providerName
+     * @return
+     */
+    public Optional<Region> getRegionForCountry(int countryId, String providerName) {
+        return getRegion(countryId, providerName);
+    }
+
+    private Optional<Region> getRegion(int countryId, String providerName) {
+        if(Strings.isNullOrEmpty(providerName)) {
+            throw new IllegalArgumentException("ProviderName cannot be empty");
+        }
+        return Optional.ofNullable(countryDao.getRegion(countryId, providerName));
+    }
+}

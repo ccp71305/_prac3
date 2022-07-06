@@ -4,6 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
@@ -24,6 +26,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 
 @Singleton
 @Path("/company")
@@ -78,5 +81,17 @@ public class CompanyResource {
                                                 @Valid @NotNull NetworkParticipant networkParticipant) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return companyService.updateCompanyName(networkParticipant, inttraPrincipal);
+    }
+
+    @PUT
+    @Timed
+    @Path("/companyaddress/{networkparticipantid}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Address updateCompanyAddress(@Context SecurityContext context,
+                                        @Valid @NotNull Address address,
+                                        @NotNull @PathParam("networkparticipantid") Integer networkParticipantId) {
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return companyService.updateCompanyAddress(address, networkParticipantId, inttraPrincipal);
     }
 }

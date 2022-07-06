@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -75,6 +76,23 @@ public class NetworkParticipantService {
             return emptyList();
         }
         return networkParticipantDao.getNetworkParticipants(networkParticipantIds);
+    }
+
+    public Optional<NetworkParticipant> getNetworkParticipant(ParticipantIdentifier identifier) {
+        if(identifier != null) {
+            identifier.validate();
+            switch (identifier.getType()) {
+                case NetworkParticipantId:
+                    return Optional.ofNullable(networkParticipantDao.getNetworkParticipantById(identifier.getNetworkParticipantId()));
+
+                case INTTRACompanyId:
+                    return Optional.ofNullable(networkParticipantDao.getNetworkParticipantByInttraCompanyId(identifier.getInttraCompanyId()));
+
+                default:
+                    break;
+            }
+        }
+        return Optional.empty();
     }
 
     public NetworkParticipant getNetworkParticipant(String inttraCompanyId) {
@@ -307,6 +325,10 @@ public class NetworkParticipantService {
         NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
         copyObj.addAudit(inttraPrincipal, true);
         return networkParticipantDao.addParticipantAttribute(copyObj);
+    }
+
+    public NetworkParticipantAttribute addParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        return networkParticipantDao.addParticipantAttribute(networkParticipantAttribute);
     }
 
     public NetworkParticipantAttribute updateParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {

@@ -182,6 +182,13 @@ public interface NetworkParticipantMapper {
           "WHERE Id = #{id}")
     int updateAddress(Address address);
 
+    @Update("UPDATE Address SET " +
+            "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, postalCode = #{postalCode}, " +
+            "city = #{city}, subdivision = #{subdivision}, country = #{country}, " +
+            "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
+            "WHERE Id = #{id}")
+    int updateCompanyAddress(Address address);
+
     @Update("UPDATE ParticipantContact SET Id = #{id}, NetworkParticipantId = #{networkParticipantId}, firstName = #{firstName}, " +
             "surname = #{surname}, emailAddress = #{emailAddress}, primaryPhone = #{primaryPhone}, mobilePhone = #{mobilePhone}, " +
             "fax = #{fax}, position = #{position}, department = #{department}, preferredLanguage = #{preferredLanguage}, " +

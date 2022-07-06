@@ -323,6 +323,10 @@ public class UserService {
         }
     }
 
+    public User getUserInternal(int userId) {
+        return mercuryUserService.getUserById(userId);
+    }
+
     public User getUser(InttraPrincipal loggedInUser, int userId) {
         if (loggedInUser.getId().equals(String.valueOf(userId))) {
             return mercuryUserService.getUserById(userId);

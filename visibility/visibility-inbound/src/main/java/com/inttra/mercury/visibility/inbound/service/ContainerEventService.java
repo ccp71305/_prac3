@@ -13,6 +13,7 @@ import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventV
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import javax.ws.rs.WebApplicationException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -54,10 +55,18 @@ public class ContainerEventService {
     }
 
     public ContainerEventResponse createContainerEvent(ContainerEventSubmission containerEventSubmission) {
-        MetaData metaData = createMetadata();
-        ContainerEvent containerEvent = validateAndPersist(containerEventSubmission, metaData);
-        eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
-        return new ContainerEventResponse(containerEvent.getHashKey());
+        try {
+            MetaData metaData = createMetadata();
+            ContainerEvent containerEvent = validateAndPersist(containerEventSubmission, metaData);
+            eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
+            return new ContainerEventResponse(containerEvent.getHashKey());
+        } catch (WebApplicationException wae) {
+            log.warn("Failed to process inbound message due to {}", wae.getMessage());
+            throw wae;
+        } catch (Exception e) {
+            log.error("Critical error occurred", e);
+            throw e;
+        }
     }
 
     private MetaData createMetadata() {

@@ -14,6 +14,6 @@ LambdaSubnet3=subnet-20198b0c \
 LambdaSubnet4=subnet-fe1d9fb6 \
 DbUser=mercuryservices/db/user \
 DbPassword=mercuryservices/db/password \
-DbUrl=jdbc:mysql:aurora://pr-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent \
+DbUrl=jdbc:mysql:aws://pr-network-db-cluster.cluster-ro-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent \
 InttraLogLevel=INFO \
 --no-fail-on-empty-changeset

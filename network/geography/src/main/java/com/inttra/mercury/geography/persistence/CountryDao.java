@@ -3,10 +3,12 @@ package com.inttra.mercury.geography.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Region;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
@@ -20,6 +22,9 @@ public class CountryDao {
 
     @Inject
     private CountryMapper mapper;
+
+    @Inject
+    private CountryMapperReadOnly mapperReadOnly;
 
     /**
      * {@inheritDoc}
@@ -109,5 +114,12 @@ public class CountryDao {
         return mapper.deleteAll();
     }
 
+    public List<CurrencyCode> getCurrencyCodesForCountry(int countryId) {
+        return mapperReadOnly.getCurrencyCodesForCountry(countryId);
+    }
+
+    public Region getRegion(int countryId, String provider) {
+        return mapperReadOnly.getRegion(countryId, provider);
+    }
 
 }
