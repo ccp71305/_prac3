@@ -2,7 +2,6 @@ package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -18,11 +17,9 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.slf4j.Slf4j;
-import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -204,11 +201,19 @@ public class MercuryCompanyService {
         return networkParticipantDao.upsertNetworkParticipant(networkParticipant);
     }
 
+    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant) {
+        return networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant);
+    }
+
     public Address updateCompanyAddress(Address address, Integer networkParticipantId) {
         return networkParticipantDao.updateCompanyAddress(address, networkParticipantId);
     }
 
     public NetworkParticipant getNetworkParticipantById(Integer networkParticipantId) {
         return networkParticipantDao.getNetworkParticipantById(networkParticipantId);
+    }
+
+    public boolean isNetworkParticipantExist(String name) {
+        return networkParticipantDao.isNetworkParticipantExist(name);
     }
 }

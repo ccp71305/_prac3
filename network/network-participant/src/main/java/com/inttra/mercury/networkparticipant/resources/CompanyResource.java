@@ -73,6 +73,15 @@ public class CompanyResource {
         }
     }
 
+    @PUT
+    @Timed
+    @Path("/companyname")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public NetworkParticipant updateCompanyName(@Context SecurityContext context,
+                                                @Valid @NotNull NetworkParticipant networkParticipant) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return companyService.updateCompanyName(networkParticipant, inttraPrincipal);
+    }
 
     @PUT
     @Timed

@@ -59,6 +59,10 @@ public class InttraCompanyDao {
         mapper.updateCompanySatus(inttraCompanyId, userId, status);
     }
 
+    public void updateCompanyName(Integer inttraCompanyId, Integer userId, String companyName) {
+        mapper.updateCompanyName(inttraCompanyId, userId, companyName);
+    }
+
     public Long getInttraAddressId(Integer inttraCompanyId) {
         return mapper.getCompanyAddressId(inttraCompanyId);
     }

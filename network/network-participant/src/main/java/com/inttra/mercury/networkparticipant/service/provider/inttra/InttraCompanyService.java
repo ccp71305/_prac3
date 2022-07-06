@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.InttraAddress;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
@@ -164,6 +165,14 @@ public class InttraCompanyService {
     public void updateCompanyStatus(Integer inttraCompanyId, InttraPrincipal inttraPrincipal, String status) {
         String companyStatus = status.equalsIgnoreCase(STATUS_ACTIVE) ? STATUS_APR : STATUS_DEN;
         inttraCompanyDao.updateCompanyStatus(inttraCompanyId, inttraPrincipal.getLegacyId(), companyStatus);
+    }
+
+    @Transactional
+    public void updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal) {
+
+        inttraCompanyDao.updateCompanyName(networkParticipant.getInttraCompanyId(),
+                                           inttraPrincipal.getLegacyId(),
+                                           networkParticipant.getName());
     }
 
     public void updateCompanyAddress(Address address, Integer inttraCompanyId) {

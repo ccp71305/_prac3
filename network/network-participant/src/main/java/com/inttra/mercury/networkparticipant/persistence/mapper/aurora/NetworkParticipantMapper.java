@@ -169,6 +169,12 @@ public interface NetworkParticipantMapper {
           "WHERE Id = #{id}"})
     int update(NetworkParticipant networkParticipant);
 
+    @Update({"UPDATE NetworkParticipant SET ",
+            "name = #{name}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
+            "WHERE Id = #{id}"})
+    int updateCompanyName(NetworkParticipant networkParticipant);
+
+
     @Update("UPDATE Address SET Id = #{id}, NetworkParticipantId = #{networkParticipantId}, type = #{type}, " +
           "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, postalCode = #{postalCode}, " +
           "city = #{city}, subdivision = #{subdivision}, country = #{country}, latitude = #{latitude}, longitude = #{longitude}, " +
@@ -280,4 +286,8 @@ public interface NetworkParticipantMapper {
     @Select("SELECT id, networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
             " FROM Network.ParticipantAttributes where networkParticipantId = #{npId, jdbcType=NUMERIC} and active = 1")
     List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(@Param("npId") int networkParticipantId);
+
+
+    @Select("SELECT COUNT(1) FROM NetworkParticipant WHERE name = #{name} ")
+    int isNetworkParticipantExist(@Param("name") String name);
 }
