@@ -35,7 +35,6 @@ public class BookingDetailReport extends Report {
     List<BookingSummary> bookingSummaries = new ArrayList<>();
 
     private final String TEMPLATE_LOCATION = "templates/excel/bk_detail/bookingdetailreport.xlsx";
-    private InputStream bookingTemplateFileStream;
 
     @Inject
     public BookingDetailReport(ReportRequestService reportRequestService,
@@ -43,7 +42,7 @@ public class BookingDetailReport extends Report {
                                @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize) {
         super(reportRequestService, revisionBatchSize);
         this.bookingDetailDao = bookingDetailDao;
-        bookingTemplateFileStream = ResourceHelper.getResource(TEMPLATE_LOCATION);
+
     }
 
     @Override
@@ -66,6 +65,7 @@ public class BookingDetailReport extends Report {
     protected void postExecute() {
         try {
             log.info(String.format("Booking Summary count - %s; Booking Details count - %s", bookingSummaries.size(), bookingDetails.size()));
+            InputStream bookingTemplateFileStream = ResourceHelper.getResource(TEMPLATE_LOCATION);
             ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()), bookingTemplateFileStream);
             ReportFile reportFile = ReportFile.builder()
                     .dataStream(inputStream)
@@ -104,6 +104,17 @@ public class BookingDetailReport extends Report {
                 .rowsOffSet(1)
                 .results(Arrays.asList(this.getDisplayParameterList().toArray()))
                 .build();
+    }
+
+    @Override
+    public void close() throws Exception {
+        log.debug("Invoking close to release all the used resources");
+        this.locationCodes = null;
+        this.bookingDetails = null;
+        this.bookingSummaries = null;
+        if(this.getReportOutput() != null) {
+            this.getReportOutput().close();
+        }
     }
 
     private BookingSummary mapDetailToSummary(BookingDetail bookingDetail) {

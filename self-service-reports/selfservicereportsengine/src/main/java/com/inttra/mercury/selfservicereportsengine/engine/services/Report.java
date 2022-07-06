@@ -22,7 +22,7 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
 
 @Slf4j
-public abstract class Report {
+public abstract class Report implements AutoCloseable {
 
     protected ReportRequestService reportRequestService;
 
@@ -141,4 +141,10 @@ public abstract class Report {
                 .results(Arrays.asList(this.getDisplayParameterList().toArray()))
                 .build();
     }
+
+    /**
+     * Close all the objects generated/populated to store report related details
+     * @throws Exception
+     */
+    public abstract void close() throws Exception;
 }

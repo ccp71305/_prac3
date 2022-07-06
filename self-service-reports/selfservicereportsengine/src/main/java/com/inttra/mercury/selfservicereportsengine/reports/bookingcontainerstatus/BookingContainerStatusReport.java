@@ -35,7 +35,6 @@ public class BookingContainerStatusReport extends Report {
     List<BookingContainerStatusDetail> detailList = new ArrayList<>();
     BookingContainerStatusDao bookingContainerStatusDao;
     final String TEMPLATE_PATH = "templates/excel/bk_container_status/bookingcontainerstatusreport.xlsx";
-    InputStream outputTemplate;
 
     @Inject
     public BookingContainerStatusReport(ReportRequestService reportRequestService,
@@ -66,7 +65,7 @@ public class BookingContainerStatusReport extends Report {
     @Override
     protected void postExecute() {
         try {
-            outputTemplate = ResourceHelper.getResource(TEMPLATE_PATH);
+            InputStream outputTemplate = ResourceHelper.getResource(TEMPLATE_PATH);
             log.info(String.format("RequestId: %s - Booking Container Summary count - %s; Booking Container Details count - %s", this.getRequestId(), summaryList.size(), detailList.size()));
             ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailSheet()), outputTemplate);
             ReportFile reportFile = ReportFile.builder()
@@ -78,6 +77,17 @@ public class BookingContainerStatusReport extends Report {
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);
+        }
+    }
+
+    @Override
+    public void close() throws Exception {
+        log.debug("Invoking close to release all the used resources");
+        this.additionalParameters = null;
+        this.detailList = null;
+        this.summaryList = null;
+        if(this.getReportOutput() != null) {
+            this.getReportOutput().close();
         }
     }
 

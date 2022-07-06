@@ -1,10 +1,10 @@
 package com.inttra.mercury.selfservicereportsengine.engine.model;
 
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FilenameUtils;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +13,7 @@ import java.util.zip.ZipOutputStream;
 
 @Slf4j
 @NoArgsConstructor
-public class ReportOutput {
+public class ReportOutput implements AutoCloseable{
 
     @Getter
     private List<ReportFile> reportFileList;
@@ -78,6 +78,15 @@ public class ReportOutput {
         }
         catch (Exception ex) {
             throw new RuntimeException("Error while zipping the results" , ex);
+        }
+    }
+
+
+    @Override
+    public void close() throws Exception {
+        // Clear the results array after being used.
+        if(this.reportFileList != null) {
+            this.reportFileList = null;
         }
     }
 }
