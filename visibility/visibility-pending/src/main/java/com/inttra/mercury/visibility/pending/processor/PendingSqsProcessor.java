@@ -41,23 +41,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class PendingSqsProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
-    public static final List<String> PREFIX = List.of(
-            "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-            "a", "b", "c", "d", "e", "f"
-    );
-    public static final List<String> PREFIX_LIST =
-            PREFIX.stream()
-                    .flatMap(firstChar -> PREFIX.stream().map(secondChar -> ContainerEvent.PRIMARY_KEY_PREFIX + firstChar + secondChar))
-                    .collect(Collectors.toList());
-
     public static final String COMPONENT = "visibility-pending";
-    private static final int VISIBILITY_TIMEOUT_IN_HOURS = 12;
-    // Maximum number of weeks to retry matching
-    private static final int MAX_WEEKS = 1;
-    // Number of hours in MAX_WEEKS
-    private static final double HOURS_IN_MAX_WEEKS = MAX_WEEKS * 7 * 24.0;
-    // With a 12-hour visibility timeout: 2 times per day * 7 days per week * # weeks
-    private static final double MAX_READ_ATTEMPTS = HOURS_IN_MAX_WEEKS / VISIBILITY_TIMEOUT_IN_HOURS;
     private final PendingProcessorConfig config;
     private final SqsMessageHandler sqsMessageHandler;
 
@@ -69,7 +53,6 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                                RandomGenerator randomGenerator,
                                ContainerEventDao containerEventDao,
                                ContainerEventOutboundDao containerEventOutboundDao,
-                               ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                                FormatService formatService,
                                EventLogHandler eventLogHandler,
                                ContainerEventPendingDao containerEventPendingDao) {
@@ -79,7 +62,6 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 randomGenerator,
                 containerEventDao,
                 containerEventOutboundDao,
-                containerEventOutboundThresholdDao,
                 formatService,
                 config.getOutboundSqsConfig(),
                 eventLogHandler,

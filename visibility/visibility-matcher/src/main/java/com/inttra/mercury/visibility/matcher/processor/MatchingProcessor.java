@@ -47,7 +47,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                              RandomGenerator randomGenerator,
                              ContainerEventDao containerEventDao,
                              ContainerEventOutboundDao containerEventOutboundDao,
-                             ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                              FormatService formatService,
                              EventLogHandler eventLogHandler,
                              ContainerEventPendingDao containerEventPendingDao) {
@@ -57,7 +56,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 randomGenerator,
                 containerEventDao,
                 containerEventOutboundDao,
-                containerEventOutboundThresholdDao,
                 formatService,
                 config.getOutboundSqsConfig(),
                 eventLogHandler,
