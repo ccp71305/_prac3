@@ -30,6 +30,7 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.service.ConnectionInttraService;
 import com.inttra.mercury.connections.service.ConnectionService;
+import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
@@ -240,7 +241,8 @@ public class NetworkServices {
                 CompanyResource.class,
                 StatusEventCodeResource.class,
                 RewardsResource.class,
-                ModuleResource.class));
+                ModuleResource.class,
+                CustomerConnectionsResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -320,6 +322,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new TxTrackingModule(c, e))
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
+                .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
                 .exceptionMappers(getExceptionMappers())
                 .build();
 

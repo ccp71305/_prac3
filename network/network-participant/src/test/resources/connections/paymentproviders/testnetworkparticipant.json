@@ -1,0 +1,70 @@
+{
+  "id": 200,
+  "globalId": "100028",
+  "name": "TestShipper",
+  "name1": "TestShipper",
+  "registered": true,
+  "headquarter": true,
+  "address": [
+    {
+      "id": 893,
+      "type": "Primary",
+      "street1": "10000 Broadway",
+      "postalCode": "07302",
+      "city": "SINGAPORE",
+      "subdivision": "NEW YORK",
+      "country": "UNITED STATES",
+      "lastModifiedDateUtc": "2022-06-30 15:08:25",
+      "lastModifiedBy": "100608"
+    }
+  ],
+  "identifier": [
+    {
+      "type": "inttraCompanyId",
+        "value": "10001",
+      "effectiveFromUtc": "2018-06-15 00:00:00",
+      "lastModifiedDateUtc": "2017-08-22 00:00:00",
+      "lastModifiedBy": "956576"
+    }
+  ],
+  "networkFunction": [
+    {
+      "functionCode": "Shipper",
+      "lastModifiedDateUtc": "2021-07-21 16:43:41",
+      "lastModifiedBy": "956576"
+    }
+  ],
+  "contact": {
+    "id": 1067,
+    "firstName": "Test",
+    "surname": "Shipper",
+    "emailAddress": "TechnologyQATeam@inttra.com",
+    "primaryPhone": "111-111-1111",
+    "mobilePhone": "788",
+    "lastModifiedDateUtc": "2021-07-21 16:43:42",
+    "lastModifiedBy": "956576"
+  },
+  "moduleStatus": [
+    {
+      "id": 11,
+      "module": "ShippingInstruction",
+      "migrated": 7,
+      "migratedDate": "2019-06-15 00:00:00",
+      "lastModifiedDateUtc": "2020-05-08 11:30:11"
+    },
+    {
+      "id": 64,
+      "module": "ShippingInstruction",
+      "migrated": 7,
+      "migratedDate": "2021-07-21 16:43:42",
+      "lastModifiedDateUtc": "2021-07-21 16:43:41",
+      "lastModifiedBy": "956576"
+    }
+  ],
+  "status": "Active",
+  "createdDateUtc": "2017-08-22 00:00:00",
+  "createdBy": "Admin",
+  "lastModifiedDateUtc": "2022-07-04 16:06:19",
+  "lastModifiedBy": "100608",
+  "inttraCompanyId": 10001
+}

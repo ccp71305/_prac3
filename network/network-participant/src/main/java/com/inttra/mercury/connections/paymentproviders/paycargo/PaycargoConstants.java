@@ -8,7 +8,6 @@ public class PaycargoConstants {
     public static final String KEY_NAME = "name";
     public static final String VALUE_BRANCH_CODE = "inttra";
     public static final String KEY_BRANCH_CODE = "brandCode";
-
     public static final String KEY_REGISTER_AS = "registerAs";
     public static final String VALUE_REGISTER_AS_SHIPPER = "Shipper";
     public static final String KEY_STATE = "state";
@@ -22,12 +21,10 @@ public class PaycargoConstants {
     public static final String VALUE_CURRENCY_USD = "USD";
     public static final String KEY_ACCOUNT = "Account";
     public static final String VALUE_ACCOUNT = "";
-
     public static final String KEY_ACCOUNT_NUMBER = "d_account_number";
     public static final String KEY_ROUTING_NUMBER = "d_routing_number";
     public static final String VALUE_ACCOUNT_NUMBER = "";
     public static final String VALUE_ROUTING_NUMBER = "";
-
     public static final String KEY_FIRST_NAME = "first_name";
     public static final String KEY_LAST_NAME = "last_name";
     public static final String KEY_USER_EMAIL = "user_email";
@@ -36,8 +33,5 @@ public class PaycargoConstants {
     public static final String VALUE_EIN = "000000000";
     public static final String KEY_PHONE = "phone";
     public static final String VALUE_PHONE_DEFAULT = "111-111-1111";
-
-
-
     public static final String KEY_HEADER_CONTENT_TYPE = "Content-Type";
 }

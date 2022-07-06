@@ -12,12 +12,12 @@ public class JSRValidator {
     private static final ValidatorFactory jsrValidatorFactory =
             Validation.buildDefaultValidatorFactory();
 
-    public static final <T> Set<ConstraintViolation<T>> validate(Class<T> tClass, T obj) {
-       return jsrValidatorFactory.getValidator().validate(obj, tClass);
+    public static final <T> Set<ConstraintViolation<T>> validate(T obj) {
+       return jsrValidatorFactory.getValidator().validate(obj);
     }
 
-    public static <T> void validateAndThrow(Class<T> tClass, T obj) {
-        Set<ConstraintViolation<T>> validationErrors = validate(tClass, obj);
+    public static <T> void validateAndThrow(T obj) {
+        Set<ConstraintViolation<T>> validationErrors = validate(obj);
         if(validationErrors != null && !validationErrors.isEmpty()) {
             String errorText = validationErrors.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(System.lineSeparator()));
             throw new ValidationException(errorText);
