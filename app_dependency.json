@@ -184,9 +184,8 @@
     "oceanschedules-process/outbound", 
     "oceanschedules-process/loader", 
     "oceanschedules-process/staging", 
-    "oceanschedules-process/reporter", 
-    "oceanschedules-process/osInitialLoad"
-  ], 
+    "oceanschedules-process/reporter"
+  ],
   "partner-integrator/pi-commons": [
     "partner-integrator/pi-booking-processor", 
     "partner-integrator/pi-statusevents-in-processor", 
@@ -202,10 +201,18 @@
   ],
   "visibility/visibility-commons": [
     "visibility/visibility-inbound",
+    "visibility/visibility-error-email",
     "visibility/visibility-matcher",
     "visibility/visibility-outbound",
-    "visibility/visibility-pending",
+    "visibility/visibility-outbound-poller",
+    "visibility/visibility-pending-start",
     "visibility/visibility-s3-archiver"
+  ],
+  "visibility/visibility-inbound": [
+    "visibility/visibility-itv-gps-processor"
+  ],
+  "visibility/visibility-matcher": [
+    "visibility/visibility-pending"
   ],
   "watermill-publisher/watermill-commons": [
     "watermill-publisher/watermill-booking"
