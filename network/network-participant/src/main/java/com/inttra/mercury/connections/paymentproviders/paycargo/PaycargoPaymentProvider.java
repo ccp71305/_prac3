@@ -11,6 +11,8 @@ import com.inttra.mercury.connections.model.PaymentRegistrationRequest;
 import com.inttra.mercury.connections.paymentproviders.PaymentProvider;
 import com.inttra.mercury.connections.paymentproviders.paycargo.model.PaycargoUserSignUpResponse;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.Region;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Address;
@@ -35,6 +37,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -65,7 +68,6 @@ public class PaycargoPaymentProvider extends PaymentProvider {
 
     @Override
     public boolean register(PaymentRegistrationRequest request) {
-
         Instant start = Instant.now();
         boolean isRegistered = false;
         log.info(String.format("PayCargo User Signup for request %s - StateTime - %s", JsonSupport.toJson(request), DATE_FORMAT.format(Date.from(start))));
@@ -73,22 +75,17 @@ public class PaycargoPaymentProvider extends PaymentProvider {
 
             NetworkParticipant nParticipant = getNetworkParticipant(request.getParticipantIdentifier());
             User companyUser = getUser(request.getUserId());
-            String payloadStr = getSignUpParameters(nParticipant, companyUser);
-            Entity payload = Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
-            MultivaluedMap<String, Object> headers =  getUserSignupHeaders();
-            Response response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
-            if (Response.Status.OK.getStatusCode() != response.getStatus()) {
-                String error = String.format("Error: During Paycargo user signup invocation. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
-                throw new ProcessingException(error);
-            } else {
-                PaycargoUserSignUpResponse userSignUpResponse = response.readEntity(PaycargoUserSignUpResponse.class);
-                JSRValidator.validateAndThrow(userSignUpResponse);
-                if (!userSignUpResponse.getResult().getCode().equals(Response.Status.OK.getStatusCode())) {
-                    String error = String.format("Error: Error response received during Paycargo user signup invocation. ResponseCode %s , Message : %s", userSignUpResponse.getResult().getCode(), userSignUpResponse.getResult().getMsg());
-                    throw new ProcessingException(error);
-                }
-                isRegistered = true;
-                log.info(String.format("Paycargo Request: %s and Response: %s", JsonSupport.toJson(request), JsonSupport.toJson(userSignUpResponse)));
+            Map<String, String> signUpParameters = getSignUpParameters(nParticipant, companyUser);
+
+            // Region/Country mapping is used to roll-out paycargo integration by region
+            if (signUpParameters != null && signUpParameters.containsKey(PaycargoConstants.KEY_REGION)) {
+
+                // Service invocation
+                isRegistered = paycargoSignUpService(signUpParameters, getUserSignupHeaders());
+
+            }
+            else {
+                log.info(String.format("Paycargo registration skipped as region-country mapping is not configured. Request: %s", JsonSupport.toJson(request)));
             }
         }
         catch (Exception ex) {
@@ -103,20 +100,55 @@ public class PaycargoPaymentProvider extends PaymentProvider {
         return isRegistered;
     }
 
+    private boolean paycargoSignUpService(Map<String, String> signUpParameters, MultivaluedMap<String, Object> headers) {
+        String inttraCompanyId = signUpParameters.getOrDefault(PaycargoConstants.KEY_EXTERNAL_ID, "");
+        try {
+            Entity payload = getPayloadEntity(signUpParameters);
+            Response response = serviceClient.post(serviceDefinition.getUri(), payload, null, headers, Response.class);
+
+            // Response Handling
+            if (Response.Status.OK.getStatusCode() != response.getStatus()) {
+                String error = String.format("Error: During Paycargo user signup invocation. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
+                throw new ProcessingException(error);
+            } else {
+                PaycargoUserSignUpResponse userSignUpResponse = response.readEntity(PaycargoUserSignUpResponse.class);
+                JSRValidator.validateAndThrow(userSignUpResponse);
+                if (!userSignUpResponse.getResult().getCode().equals(Response.Status.OK.getStatusCode())) {
+                    String error = String.format("Error: Error response received during Paycargo user signup invocation. ResponseCode %s , Message : %s", userSignUpResponse.getResult().getCode(), userSignUpResponse.getResult().getMsg());
+                    throw new ProcessingException(error);
+                }
+                log.info(String.format("Paycargo Request: companyId %s and Response: %s", inttraCompanyId, JsonSupport.toJson(userSignUpResponse)));
+                return true;
+            }
+        }
+        catch (Exception ex) {
+            log.error(String.format("Error during paycargo user sign up invocation for companyId: %s", inttraCompanyId), ex);
+        }
+        return false;
+    }
+
+    private Entity getPayloadEntity(Map<String, String> signUpParameters) {
+        if (signUpParameters == null && signUpParameters.isEmpty()) {
+            throw new IllegalArgumentException("SignUp parameters cannot be empty");
+        }
+        String payloadStr = signUpParameters.entrySet().stream().map(entry ->
+                String.format("%s=%s", entry.getKey(), URLEncoder.encode(Strings.nullToEmpty(entry.getValue()), Charsets.UTF_8)))
+                .collect(Collectors.joining("&"));
+        return Entity.entity(payloadStr, MediaType.APPLICATION_FORM_URLENCODED_TYPE);
+    }
+
     @Override
     public String getProviderName() {
         return PAYMENT_PROVIDER_NAME;
     }
 
-    private String getSignUpParameters(NetworkParticipant networkParticipant, User user) {
+    private Map<String, String> getSignUpParameters(NetworkParticipant networkParticipant, User user) {
         Map<String, String> parameters = new HashMap<>();
 
         // DEFAULT
         parameters.put(PaycargoConstants.KEY_THIRD_PARTY_NAME, PaycargoConstants.VALUE_THIRD_PARTY_NAME);
         parameters.put(PaycargoConstants.KEY_EXTERNAL_ID, networkParticipant.getInttraCompanyId().toString());
         parameters.put(PaycargoConstants.KEY_BRANCH_CODE, PaycargoConstants.VALUE_BRANCH_CODE);
-        parameters.put(PaycargoConstants.KEY_REGION, PaycargoConstants.VALUE_REGION_US);
-        parameters.put(PaycargoConstants.KEY_CURRENCY, PaycargoConstants.VALUE_CURRENCY_USD);
         parameters.put(PaycargoConstants.KEY_ACCOUNT, PaycargoConstants.VALUE_ACCOUNT);
         parameters.put(PaycargoConstants.KEY_ACCOUNT_NUMBER, PaycargoConstants.VALUE_ACCOUNT_NUMBER);
         parameters.put(PaycargoConstants.KEY_ROUTING_NUMBER, PaycargoConstants.VALUE_ROUTING_NUMBER);
@@ -139,6 +171,16 @@ public class PaycargoPaymentProvider extends PaymentProvider {
                 Country country = geographyService.getCountry(Country.builder().standardName(npAddress.getCountry()).build());
                 if(country != null) {
                     parameters.put(PaycargoConstants.KEY_COUNTRY, country.getISOAlpha2Code());
+
+                    Optional<CurrencyCode> currencyCode = geographyService.getCurrencyCodeForCountry(country.getId(), PAYMENT_PROVIDER_NAME);
+                    if(currencyCode.isPresent()) {
+                        parameters.put(PaycargoConstants.KEY_CURRENCY, currencyCode.get().getAlphaCode());
+                    }
+
+                    Optional<Region> region = geographyService.getRegionForCountry(country.getId(), PAYMENT_PROVIDER_NAME);
+                    if(region.isPresent()) {
+                        parameters.put(PaycargoConstants.KEY_REGION, region.get().getName());
+                    }
                 }
             }
 
@@ -161,8 +203,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             parameters.put(PaycargoConstants.KEY_LOGIN, user.getLoginName());
         }
 
-        return parameters.entrySet().stream().map(entry -> String.format("%s=%s", entry.getKey(), URLEncoder.encode(entry.getValue(), Charsets.UTF_8)))
-                .collect(Collectors.joining("&"));
+        return parameters;
     }
 
     private MultivaluedMap<String, Object> getUserSignupHeaders() {
