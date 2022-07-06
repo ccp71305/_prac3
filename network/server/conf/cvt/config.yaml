@@ -185,6 +185,9 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/subscription
   - name: visibility-container-event
     uri: https://api-test.inttra.com/visibility/event
+  - name: paycargo-signup
+    uri: https://apitest.paycargo.com/signup
+    retryCount: 1
 
 subscriptionConfig:
   saltKey: /inttra2/cvt/subscriptions/salt
