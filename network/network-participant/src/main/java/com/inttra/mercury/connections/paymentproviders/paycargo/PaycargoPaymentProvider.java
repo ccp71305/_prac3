@@ -78,7 +78,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
             Map<String, String> signUpParameters = getSignUpParameters(nParticipant, companyUser);
 
             // Region/Country mapping is used to roll-out paycargo integration by region
-            if(signUpParameters != null && signUpParameters.containsKey(PaycargoConstants.KEY_REGION)) {
+            if (signUpParameters != null && signUpParameters.containsKey(PaycargoConstants.KEY_REGION)) {
 
                 // Service invocation
                 isRegistered = paycargoSignUpService(signUpParameters, getUserSignupHeaders());
@@ -128,7 +128,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
     }
 
     private Entity getPayloadEntity(Map<String, String> signUpParameters) {
-        if(signUpParameters == null && signUpParameters.isEmpty()) {
+        if (signUpParameters == null && signUpParameters.isEmpty()) {
             throw new IllegalArgumentException("SignUp parameters cannot be empty");
         }
         String payloadStr = signUpParameters.entrySet().stream().map(entry ->
