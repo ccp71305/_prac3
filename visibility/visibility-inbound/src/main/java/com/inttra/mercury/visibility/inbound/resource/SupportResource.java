@@ -55,7 +55,7 @@ public class SupportResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/report/email/{customerType}/{customerCode}")
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_USER"})
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public Map<String, String> emailCarrierErrorReport(@Context SecurityContext sc,
                                                        @PathParam("customerType") CustomerType customerType,
                                                        @PathParam("customerCode") String customerCode,
@@ -85,7 +85,7 @@ public class SupportResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/reprocess/inbound/{inboundContainerEventId}")
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public List<String> reprocessInboundContainerEvent(@Context SecurityContext sc,
                                                        @PathParam("inboundContainerEventId") String inboundContainerEventId) {
         return reprocessService.reprocessInbound(inboundContainerEventId);
@@ -100,7 +100,7 @@ public class SupportResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/reprocess/outbound/{ipfId}/{sortKey}")
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public List<String> reprocessOutboundContainerEvent(@Context SecurityContext sc,
                                                         @PathParam("ipfId") Integer ipfId,
                                                         @PathParam("sortKey") String sortKey) {
