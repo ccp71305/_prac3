@@ -119,7 +119,7 @@ public class CompanyResourceTest {
         verify(inttraCompanyDao, times(1)).updateCompanyName(networkParticipant.getInttraCompanyId(),
                                                              inttraPrincipal.getLegacyId(), networkParticipant.getName());
         verify(networkParticipantDao, times(1)).isNetworkParticipantExist(eq(networkParticipant.getName()));
-        verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
+        // verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
     }
 
     @Test(expected = WebApplicationException.class)
