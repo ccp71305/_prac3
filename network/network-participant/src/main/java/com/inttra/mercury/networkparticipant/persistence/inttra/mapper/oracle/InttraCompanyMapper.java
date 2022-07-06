@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle;
 
+import com.inttra.mercury.networkparticipant.model.InttraAddress;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESApproveProcess;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccess;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccessAddress;
@@ -11,6 +12,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.mapping.StatementType;
+
 
 public interface InttraCompanyMapper {
 
@@ -70,4 +72,70 @@ public interface InttraCompanyMapper {
           "status_date = SYSDATE, LAST_MODIFIED_BY = #{lastModifiedBy, jdbcType=NUMERIC}",
           "WHERE company_id = #{inttraCompanyId}"})
   int updateCompanySatus(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId,@Param("status")String status);
+
+  @Select("SELECT ea.ADDRESS_ID " +
+          " FROM INTTRA.ES_COMPANY ec " +
+          " JOIN INTTRA.ES_SHIPPING_ADDRESS esa ON esa.COMPANY_ID = ec.COMPANY_ID " +
+          " JOIN INTTRA.ES_ADDRESS ea ON esa.ADDRESS_ID = ea.ADDRESS_ID " +
+          " WHERE ec.COMPANY_ID = #{inttraCompanyId} AND ROWNUM = 1")
+  Long getCompanyAddressId(@Param("inttraCompanyId")Integer inttraCompanyId);
+
+  @Update("UPDATE INTTRA.ES_ADDRESS" +
+          " SET ADDRESS_1  = #{ia.addressLine1, jdbcType=VARCHAR}," +
+          " ADDRESS_2 = #{ia.addressLine2, jdbcType=VARCHAR}," +
+          " POSTAL_CODE_ID  = #{ia.postalCode, jdbcType=VARCHAR}, " +
+          " GEOGRAPHY_AREA_ID  = #{ia.geoArea, jdbcType=VARCHAR}" +
+          " WHERE ADDRESS_ID  = #{ia.addressId}  ")
+  int updateCompanyAddress(@Param("ia")InttraAddress inttraAddress);
+
+  @Select("SELECT GEOGRAPHY_AREA_ID" +
+          " FROM INTTRA.ES_GEOGRAPHY_AREA" +
+          " WHERE area_type_name = 'CITY'" +
+          " AND ROWNUM = 1" +
+          " AND UPPER (CITY_NAME) = #{ia.city}" +
+          " AND UPPER (STATE_NAME) = #{ia.state}" +
+          " AND UPPER (COUNTRY_NAME) = #{ia.country}")
+  Integer getExistingGeoArea(@Param("ia")InttraAddress inttraAddress);
+
+  @Update("UPDATE INTTRA.ES_GEOGRAPHY_AREA" +
+          " SET CITY_NAME = #{ia.city, jdbcType=VARCHAR}," +
+          " STATE_NAME = #{ia.state, jdbcType=VARCHAR}, " +
+          " COUNTRY_NAME = #{ia.country, jdbcType=VARCHAR}" +
+          " WHERE GEOGRAPHY_AREA_ID  = #{ia.geoArea}  ")
+  void updateGeographyArea(@Param("ia")InttraAddress inttraAddress);
+
+  @Insert("INSERT INTO INTTRA.ES_GEOGRAPHY_AREA " +
+          " (GEOGRAPHY_AREA_ID, AREA_TYPE_NAME, APPROVED_FLAG, ACTIVE_FLAG, " +
+          " CITY_NAME, CITY_TIME_ZONE, CITY_DST_TIME_ZONE, STATE_NAME, " +
+          " COUNTRY_NAME, EXCLUDE_FLAG)" +
+          " VALUES " +
+          " (#{id, jdbcType=NUMERIC}, 'CITY', 'N', 'N'," +
+          " #{ia.city, jdbcType=VARCHAR}, 'GMT', 'GMT', #{ia.state, jdbcType=VARCHAR}," +
+          " #{ia.country, jdbcType=VARCHAR},'N')")
+  int createGeographyArea(@Param("ia")InttraAddress inttraAddress, @Param("id")Long id);
+
+
+  @Select("SELECT POSTAL_CODE_ID " +
+          " FROM INTTRA.ES_POSTAL_CODE " +
+          " WHERE POSTAL_CODE_ID = #{ia.postalCode}")
+  String getExistingPostalCode(@Param("ia")InttraAddress inttraAddress);
+
+
+  @Select("SELECT 1 as count " +
+          " FROM INTTRA.ES_GEOGRAPHY_AREA_POSTAL_CODE" +
+          " WHERE POSTAL_CODE_ID  = #{ia.postalCode}" +
+          " AND GEOGRAPHY_AREA_ID  = #{ia.geoArea}")
+  Integer isGeoAreaAndPostalCodeComboExist(@Param("ia")InttraAddress inttraAddress);
+
+  @Insert("INSERT INTO INTTRA.ES_POSTAL_CODE " +
+          " (POSTAL_CODE_ID, APPROVED_FLAG) " +
+          " VALUES " +
+          " (#{ia.postalCode, jdbcType=VARCHAR}, 0)")
+  int createPostalCode(@Param("ia")InttraAddress inttraAddress);
+
+
+  @Insert("INSERT INTO INTTRA.ES_GEOGRAPHY_AREA_POSTAL_CODE " +
+          "(POSTAL_CODE_ID, GEOGRAPHY_AREA_ID) " +
+          "VALUES (#{ia.postalCode, jdbcType=VARCHAR}, #{ia.geoArea, jdbcType=NUMERIC})")
+  void createPostalCodeAndGeographyAreaIdCombo(@Param("ia")InttraAddress inttraAddress);
 }

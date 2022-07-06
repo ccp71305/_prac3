@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
@@ -16,6 +17,7 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -24,6 +26,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 
 @Singleton
 @Path("/company")
@@ -68,5 +71,18 @@ public class CompanyResource {
             throw new WebApplicationException(String.format("Error while updating Company Status for NetworkParticipant Id : %s ," +
                     " Error: %s", networkParticipantId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
         }
+    }
+
+
+    @PUT
+    @Timed
+    @Path("/companyaddress/{networkparticipantid}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Address updateCompanyAddress(@Context SecurityContext context,
+                                        @Valid @NotNull Address address,
+                                        @NotNull @PathParam("networkparticipantid") Integer networkParticipantId) {
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return companyService.updateCompanyAddress(address, networkParticipantId, inttraPrincipal);
     }
 }

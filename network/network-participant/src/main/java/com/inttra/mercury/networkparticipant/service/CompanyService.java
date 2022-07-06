@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
@@ -14,9 +15,13 @@ import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 
 @Slf4j
 public class CompanyService {
+
+    private static String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
+    private static String ADDRESS_NOT_PART_OF_COMPANY_MSG =  "Address is not matched with company address. Please check.";
 
     private InttraCompanyService inttraCompanyService;
     private MercuryCompanyService mercuryCompanyService;
@@ -71,4 +76,44 @@ public class CompanyService {
             throw ex;
         }
     }
+
+    @Transactional
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal) {
+
+        if (address != null && networkParticipantId != null) {
+            NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+
+            validateCompanyAddress(address, np);
+
+            address.setLastModifiedDateUtc(new Date());
+            address.setLastModifiedBy(inttraPrincipal.getId());
+
+            Address updatedAddress = mercuryCompanyService.updateCompanyAddress(address, networkParticipantId);
+
+            inttraCompanyService.updateCompanyAddress(address, np.getInttraCompanyId());
+            return updatedAddress;
+        }
+        throw new WebApplicationException(Response.Status.BAD_REQUEST);
+    }
+
+    private void validateCompanyAddress(Address address, NetworkParticipant np) {
+
+        if (np == null) {
+            throw new WebApplicationException(COMPANY_NOT_FOUND_MSG, Response.Status.BAD_REQUEST);
+        } else if (!isAddressPartOfCompany(address, np)) {
+            throw new WebApplicationException(ADDRESS_NOT_PART_OF_COMPANY_MSG, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private boolean isAddressPartOfCompany(Address address, NetworkParticipant np) {
+        if (np.getAddress().size() > 0){
+            for (Address a: np.getAddress()) {
+                if (a.getId() == address.getId()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
 }
