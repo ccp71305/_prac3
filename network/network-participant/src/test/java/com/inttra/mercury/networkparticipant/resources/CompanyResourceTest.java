@@ -120,7 +120,7 @@ public class CompanyResourceTest {
         verify(inttraCompanyDao, times(1)).getExistingPostalCode(inttraAddress);
         verify(inttraCompanyDao, times(1)).createPostalCode(inttraAddress);
         verify(inttraCompanyDao, times(1)).updateCompanyAddress(inttraAddress);
-        verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
+        // verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
     }
 
 
