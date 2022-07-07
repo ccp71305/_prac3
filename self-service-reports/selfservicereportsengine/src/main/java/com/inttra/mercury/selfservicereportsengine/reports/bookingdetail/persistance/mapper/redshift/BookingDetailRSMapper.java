@@ -3,6 +3,7 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persis
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
@@ -16,6 +17,7 @@ public interface BookingDetailRSMapper {
     List<String> getBookingFilteredIdList(RequestParameters requestParameters, List<LocationCode> locationCodeList);
 
     @SelectProvider(type = BookingDetailRSSqlBuilder.class, method = "buildQueryToGetBookingDetails")
+    @Options(fetchSize = 10)
     @Results(id = " bookingDetails", value = {
             @Result(property = "bookingId", column = "original_booking_id"),
             @Result(property = "version_id", column = "last_source_version_id"),
