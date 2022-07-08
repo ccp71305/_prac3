@@ -62,7 +62,7 @@ public class BookingDetailReport extends Report {
     @Override
     protected void postExecute() {
         try {
-            log.info(String.format("Booking Summary count - %s; Booking Details count - %s", bookingSummaries.size(), bookingDetails.size()));
+            log.info(String.format("RequestId: %s Booking Summary count - %s; Booking Details count - %s", this.getRequestId(), bookingSummaries.size(), bookingDetails.size()));
             List<ResultSheet> resultSheets = Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet());
             byte[] reportData = ExcelWriter.write(resultSheets, ResourceHelper.getResourceAsByteArray(TEMPLATE_LOCATION));
             ReportFile reportFile = ReportFile.builder()

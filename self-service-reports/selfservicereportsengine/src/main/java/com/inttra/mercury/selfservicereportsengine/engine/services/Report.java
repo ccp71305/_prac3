@@ -10,6 +10,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -20,6 +22,7 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ERROR_TEXT_MAX_LENGTH;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT_WITH_TIME;
 
 @Slf4j
 public abstract class Report implements AutoCloseable {
@@ -60,7 +63,8 @@ public abstract class Report implements AutoCloseable {
         this.requestId = reportRequest.getRequestId();
         this.reportRequest = reportRequest;
         this.displayParameterList = new ArrayList<>();
-
+        Instant reportProcessingStart = Instant.now();
+        Instant tempInstance = null;
         try {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Started"));
             this.startDateTime = new Date();
@@ -71,7 +75,6 @@ public abstract class Report implements AutoCloseable {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Status updated to BEGIN_PROCESSING"));
 
             this.requestParameters = this.reportRequestService.getRequestParameters(this.requestId);
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Parameters fetched."));
 
             // build display params
             if(this.requestParameters.getRequestParameterList() != null) {
@@ -84,27 +87,26 @@ public abstract class Report implements AutoCloseable {
 
             // Set OutputType
             this.reportOutput.setZippedOutput(this.requestParameters.getBool(Parameter.ZIP_OUTPUT));
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Set OutputType - " + this.reportOutput.getOutputType()));
 
+            tempInstance = Instant.now();
             preExecute();
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Pre-Execute' completed"));
+            log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "'Pre-Execute' completed", Duration.between(tempInstance, Instant.now()).toMillis()));
 
+            tempInstance = Instant.now();
             execute();
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Execute' Completed."));
+            log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "'Execute' Completed.", Duration.between(tempInstance, Instant.now()).toMillis()));
+
             this.endDateTime = new Date();;
             displayParameterList.add(DisplayParameter.builder().name("Report End time").value(DEFAULT_DATE_FORMATTER.format(endDateTime)).build());
 
+            tempInstance = Instant.now();
             postExecute();
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "'Post-Execute' Completed."));
+            log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "'Post-Execute' Completed.", Duration.between(tempInstance, Instant.now()).toMillis()));
 
             persistOutput();
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Results Persisted."));
-
             this.reportRequestService.updateStatusToEndProcessing(this.requestId);
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Report Status updated to - Completed."));
-
             this.reportRequestService.sendReportGeneratedNotification(this.requestId);
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Notification sent."));
+            log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "Completed & Notification sent.", Duration.between(reportProcessingStart, Instant.now()).toMillis()));
 
         }
         catch (Exception ex) {
