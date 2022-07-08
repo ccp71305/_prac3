@@ -34,7 +34,7 @@ public class ReportOutput implements AutoCloseable{
     }
 
     public byte[] getOutput() {
-        return zippedOutput ? createZip() : this.reportFileList.get(0).getDataStream().readAllBytes();
+        return zippedOutput ? createZip() : this.reportFileList.get(0).getData();
     }
     private String getFileNameExtension() {
         if(reportFileList != null) {
@@ -60,17 +60,13 @@ public class ReportOutput implements AutoCloseable{
         try {
 
             for (ReportFile reportFile : this.reportFileList) {
-                zipOutputStream.putNextEntry(new ZipEntry(reportFile.getName()));
-
-                byte[] buffer = new byte[1024];
-                int len;
-                while ((len = reportFile.getDataStream().read(buffer)) > 0) {
-                    zipOutputStream.write(buffer, 0, len);
+                if(reportFile.getData() != null && reportFile.getData().length > 0) {
+                    zipOutputStream.putNextEntry(new ZipEntry(reportFile.getName()));
+                    zipOutputStream.write(reportFile.getData(), 0, reportFile.getData().length);
+                    zipOutputStream.closeEntry();
                 }
-                zipOutputStream.closeEntry();
             }
             zipOutputStream.finish();
-
             byte[] zippedByteArray = byteArrayOutputStream.toByteArray();
             zipOutputStream.close();
             byteArrayOutputStream.close();
@@ -86,7 +82,11 @@ public class ReportOutput implements AutoCloseable{
     public void close() throws Exception {
         // Clear the results array after being used.
         if(this.reportFileList != null) {
-            this.reportFileList = null;
+            for (ReportFile reportFile : this.reportFileList) {
+                if(reportFile != null) {
+                    reportFile.dispose();
+                }
+            }
         }
     }
 }

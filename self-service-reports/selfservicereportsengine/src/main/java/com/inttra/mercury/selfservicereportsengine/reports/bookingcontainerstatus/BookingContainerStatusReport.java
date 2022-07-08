@@ -65,11 +65,10 @@ public class BookingContainerStatusReport extends Report {
     @Override
     protected void postExecute() {
         try {
-            InputStream outputTemplate = ResourceHelper.getResource(TEMPLATE_PATH);
             log.info(String.format("RequestId: %s - Booking Container Summary count - %s; Booking Container Details count - %s", this.getRequestId(), summaryList.size(), detailList.size()));
-            ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailSheet()), outputTemplate);
+            byte[] reportData = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailSheet()), ResourceHelper.getResourceAsByteArray(TEMPLATE_PATH));
             ReportFile reportFile = ReportFile.builder()
-                    .dataStream(inputStream)
+                    .data(reportData)
                     .name("BookingContainerStatusReport")
                     .fileExtension("xlsx")
                     .build();

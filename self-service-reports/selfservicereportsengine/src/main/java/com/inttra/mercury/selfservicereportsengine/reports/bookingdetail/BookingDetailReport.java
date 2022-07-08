@@ -16,8 +16,6 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persist
 import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -65,10 +63,10 @@ public class BookingDetailReport extends Report {
     protected void postExecute() {
         try {
             log.info(String.format("Booking Summary count - %s; Booking Details count - %s", bookingSummaries.size(), bookingDetails.size()));
-            InputStream bookingTemplateFileStream = ResourceHelper.getResource(TEMPLATE_LOCATION);
-            ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()), bookingTemplateFileStream);
+            List<ResultSheet> resultSheets = Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet());
+            byte[] reportData = ExcelWriter.write(resultSheets, ResourceHelper.getResourceAsByteArray(TEMPLATE_LOCATION));
             ReportFile reportFile = ReportFile.builder()
-                    .dataStream(inputStream)
+                    .data(reportData)
                     .name("BookingDetailsReport")
                     .fileExtension("xlsx")
                     .build();

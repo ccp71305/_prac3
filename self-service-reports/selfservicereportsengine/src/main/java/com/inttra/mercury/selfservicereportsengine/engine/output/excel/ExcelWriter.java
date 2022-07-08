@@ -6,13 +6,10 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.yaml.snakeyaml.introspector.PropertyUtils;
 
 import java.beans.PropertyDescriptor;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.List;
 
@@ -21,21 +18,22 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 @Slf4j
 public class ExcelWriter {
 
-    public static ByteArrayInputStream write(List<ResultSheet> resultSheets, InputStream excelTemplateAsStream) throws IOException {
-        if(excelTemplateAsStream == null) {
+    public static byte[] write(List<ResultSheet> resultSheets, byte[] excelTemplate) {
+        if(excelTemplate == null || excelTemplate.length == 0) {
             throw new IllegalArgumentException("Excel Template cannot be empty");
         }
 
-        Workbook workbook = new XSSFWorkbook(excelTemplateAsStream);
-        resultSheets.stream().forEach(resultSheet -> writeToSheet(workbook, resultSheet));
-        return getInputStream(workbook);
-    }
-
-    private static ByteArrayInputStream getInputStream(Workbook workbook) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        workbook.write(byteArrayOutputStream);
-        workbook.close();
-        return new ByteArrayInputStream(byteArrayOutputStream.toByteArray());
+        try(ByteArrayInputStream templateStream = new ByteArrayInputStream(excelTemplate)) {
+            Workbook workbook = new XSSFWorkbook(templateStream);
+            resultSheets.stream().forEach(resultSheet -> writeToSheet(workbook, resultSheet));
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            workbook.write(byteArrayOutputStream);
+            workbook.close();
+            return byteArrayOutputStream.toByteArray();
+        }
+        catch (Exception ex) {
+            throw new RuntimeException("Error while generating excel workbook", ex);
+        }
     }
 
     private static void writeToSheet(Workbook workbook, ResultSheet resultSheet) {
