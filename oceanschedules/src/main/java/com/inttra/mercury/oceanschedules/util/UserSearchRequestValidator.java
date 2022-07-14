@@ -161,6 +161,7 @@ public class UserSearchRequestValidator {
         try {
             LocalDate.parse(searchDateValue, SCHEDULE_REQUEST_DATE_FORMATTER);
         } catch (Exception e) {
+            log.warn("Failure parsing search date - {}", e.getMessage());
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
         }
     }
@@ -223,7 +224,7 @@ public class UserSearchRequestValidator {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGIN);
 
-        };
+        }
 
         if (invalidateUnLocationCode(queryParams,
                 DESTINATION_PORT,
@@ -232,7 +233,7 @@ public class UserSearchRequestValidator {
                 INCLUDE_NEARBY_DESTINATION_PORTS)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_DESTINATION);
-        };
+        }
     }
 
     /**
@@ -244,7 +245,6 @@ public class UserSearchRequestValidator {
      * - Add nearby ports if selected
      *      Nearby ports is a group of location codes.
      *      When one location of that group is selected, then all locations in that group are added
-     *      TODO: Include "alternate" locations for each of the locations in the group?
      * @param queryParams Map containing verified user request parameters
      * @param requestedPortKey Query param key for location type of port (origin or destination)
      * @param enrichedGeographyKey Query param key for geography type of port (origin or destination)

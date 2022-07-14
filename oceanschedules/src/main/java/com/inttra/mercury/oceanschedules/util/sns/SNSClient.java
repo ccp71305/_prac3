@@ -6,6 +6,7 @@ import com.amazonaws.services.sns.model.PublishRequest;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.exception.ProcessException;
 import com.inttra.mercury.oceanschedules.util.AWSUtil;
 import lombok.extern.slf4j.Slf4j;
 
@@ -40,12 +41,12 @@ public class SNSClient implements MessageSender {
                 return;
             } catch (SdkClientException e) {
                 if (!AWSUtil.isRetryable(e)) {
-                    throw new RuntimeException(String.format("Unable to send message %s to SNS topic %s", content, target), e);
+                    throw new ProcessException(String.format("Unable to send message %s to SNS topic %s", content, target), e);
                 } else {
                     log.error("Unable to send message {} to SNS topic {}, attempt #{}", content, target, retryCount, e);
                 }
             }
         }
-        throw new RuntimeException("S3 Listing objects - Reached maximum number of retires");
+        throw new ProcessException("S3 Listing objects - Reached maximum number of retires");
     }
 }

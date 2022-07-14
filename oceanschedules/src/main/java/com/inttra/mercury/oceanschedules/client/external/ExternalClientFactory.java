@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
 import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
 import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
 import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
+import com.inttra.mercury.oceanschedules.exception.ProcessException;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DEF_KEY;
@@ -47,7 +48,7 @@ public class ExternalClientFactory {
             case ELASTICSEARCH_DEF_KEY:
                 return null;
             default:
-                throw new RuntimeException(String.format("Unknown client %s", clientName));
+                throw new ProcessException(String.format("Unknown client %s", clientName));
         }
     }
 

@@ -27,7 +27,7 @@ public class OceanschedulesModule  extends AbstractModule {
         try {
             AuthUtil.setClientIdAndClientSecret(configuration.getMercuryServiceDefinitions(), "auth");
         } catch (Exception e) {
-            throw new RuntimeException("Could not substitute auth clientID/clientSecret from AWS", e);
+            throw new IllegalArgumentException("Could not substitute auth clientID/clientSecret from AWS", e);
         }
 
         bind(OceanSchedulesConfig.class).toInstance(configuration);
