@@ -13,13 +13,16 @@
     <version>1.0</version>
     <packaging>jar</packaging>
 
+
     <!-- default build profile for Ocean Schedules is dw-2-jdk11 -->
+
     <properties>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
         <jmockit.version>1.34</jmockit.version>
     </properties>
+
 
     <dependencies>
         <dependency>
@@ -98,9 +101,9 @@
             <version>6.8.13</version>
             <exclusions>
                 <exclusion>
-                    <groupId>org.apache.logging.log4j</groupId>
-                    <artifactId>log4j-api</artifactId>
-                </exclusion>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-api</artifactId>
+            </exclusion>
             </exclusions>
         </dependency>
         <dependency>

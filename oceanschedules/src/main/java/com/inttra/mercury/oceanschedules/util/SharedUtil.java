@@ -67,7 +67,6 @@ public class SharedUtil {
         try {
             return Integer.valueOf(intValue);
         } catch (Exception e) {
-            log.warn("{} is not an Integer", intValue);
             return null;
         }
     }

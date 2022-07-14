@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.client.networkservices;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import com.inttra.mercury.oceanschedules.exception.ProcessException;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.ExecutionException;
@@ -25,7 +24,7 @@ public class ServiceCache<K, V> {
             return cache.get(key);
         } catch (ExecutionException e) {
             log.warn("Cannot get value.", e);
-            throw new ProcessException("Cannot get value.", e);
+            throw new RuntimeException("Cannot get value.", e);
         }
     }
 

@@ -2,13 +2,13 @@ package com.inttra.mercury.oceanschedules.util.s3;
 
 import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.DeleteObjectsRequest;
 import com.amazonaws.services.s3.model.DeleteObjectsResult;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.exception.ProcessException;
 import com.inttra.mercury.oceanschedules.util.AWSUtil;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
 public class S3Service {
     private static final int OBJECT_LIMIT = 2000000;
     public static final String S3_PATH_DELIMITER = "/";
-    private static final int S3_OBJECT_LIST_LIMIT = 100000;
-    private static final int RETRY_LIMIT = 3;
+    private static final int s3ObjectListLimit = 100000;
+    private static final int retryLimit = 3;
 
     private final AmazonS3 s3Client;
 
@@ -43,7 +43,7 @@ public class S3Service {
         folder = addPrefixDelimiter(folder);
         Set<String> paths = new HashSet<>();
         int retries = 0;
-        while (retries++ < RETRY_LIMIT) {
+        while (retries++ < retryLimit) {
             try {
                 ListObjectsRequest listObjectRequest = new ListObjectsRequest()
                         .withBucketName(bucket)
@@ -51,23 +51,23 @@ public class S3Service {
                         .withDelimiter(S3_PATH_DELIMITER);
                 ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
                 paths.addAll(objectListing.getCommonPrefixes());
-                while (objectListing.isTruncated() && paths.size() < S3_OBJECT_LIST_LIMIT) {
+                while (objectListing.isTruncated() && paths.size() < s3ObjectListLimit) {
                     objectListing = s3Client.listNextBatchOfObjects(objectListing);
                     paths.addAll(objectListing.getCommonPrefixes());
                 }
-                if (paths.size() >= S3_OBJECT_LIST_LIMIT) {
+                if (paths.size() >= s3ObjectListLimit) {
                     throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d for %s/%s", paths.size(), bucket, folder));
                 }
                 return new ArrayList<>(paths);
             } catch (SdkClientException e) {
                 if (!AWSUtil.isRetryable(e)) {
-                    throw new ProcessException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
+                    throw new RuntimeException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
                 } else {
                     log.error("Unable to list objects from S3 Attempt #{}", retries, e);
                 }
             }
         }
-        throw new ProcessException("S3 Listing objects failure - Reached maximum number of retires");
+        throw new RuntimeException("S3 Listing objects failure - Reached maximum number of retires");
     }
 
     private String addPrefixDelimiter(String prefix) {
@@ -81,7 +81,7 @@ public class S3Service {
         sourceFolder = addPrefixDelimiter(sourceFolder);
         int retries = 0;
         int deletedObjects;
-        while (retries++ < RETRY_LIMIT) {
+        while (retries++ < retryLimit) {
             try {
                 ListObjectsRequest listObjectRequest = new ListObjectsRequest()
                         .withBucketName(sourceBucket)
@@ -95,18 +95,18 @@ public class S3Service {
                 return deletedObjects;
             } catch (SdkClientException e) {
                 if (!AWSUtil.isRetryable(e)) {
-                    throw new ProcessException(String.format("Unable to list objects for delete in path: %s/%s", sourceBucket, sourceFolder), e);
+                    throw new RuntimeException(String.format("Unable to list objects for delete in path: %s/%s", sourceBucket, sourceFolder), e);
                 } else {
                     log.error("Unable to list objects for delete in path: {}/{}, attempt #{}", sourceBucket, sourceFolder, retries, e);
                 }
             }
         }
-        throw new ProcessException("S3 Listing objects for delete failure - Reached maximum number of retires");
+        throw new RuntimeException("S3 Listing objects for delete failure - Reached maximum number of retires");
     }
 
     private int deleteObjectListing(String bucket, ObjectListing objectListing) {
         int retries = 0;
-        while (retries++ < RETRY_LIMIT) {
+        while (retries++ < retryLimit) {
             try {
                 List<DeleteObjectsRequest.KeyVersion> keys =
                         objectListing.getObjectSummaries()
@@ -124,13 +124,13 @@ public class S3Service {
                 return successfulDeletes;
             } catch (SdkClientException e) {
                 if (!AWSUtil.isRetryable(e)) {
-                    throw new ProcessException(String.format("Unable to delete %d objects from bucket %s", objectListing.getObjectSummaries().size(), bucket), e);
+                    throw new RuntimeException(String.format("Unable to delete %d objects from bucket %s", objectListing.getObjectSummaries().size(), bucket), e);
                 } else {
                     log.error("Unable to delete objects from bucket {}, attempt #{}", bucket, retries, e);
                 }
             }
         }
-        throw new ProcessException("S3 Delete objects failure - Reached maximum number of retires");
+        throw new RuntimeException("S3 Delete objects failure - Reached maximum number of retires");
     }
 
     /**
@@ -158,7 +158,7 @@ public class S3Service {
                 throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", summaries.size()));
             }
         } catch (SdkClientException ex) {
-            throw new ProcessException(ex);
+            throw new RuntimeException(ex);
         }
         return new ArrayList<>(summaries);
     }
@@ -178,7 +178,7 @@ public class S3Service {
                     targetBucket,
                     targetFileName);
         } catch (SdkClientException ex) {
-            throw new ProcessException(ex);
+            throw new RuntimeException(ex);
         }
     }
 
