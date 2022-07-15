@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ERROR_TEXT_MAX_LENGTH;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAMETERS_SHEET_INITIAL_OFFSET;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAMETER_SHEET_NAME;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT_WITH_TIME;
@@ -67,12 +69,14 @@ public abstract class Report implements AutoCloseable {
         Instant tempInstance = null;
         try {
             log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Started"));
+            // Validate dependencies
+            validateReportDependencies();
+
             this.startDateTime = new Date();
             displayParameterList.add(DisplayParameter.builder().name("ReportID").value(String.valueOf(this.requestId)).build());
             displayParameterList.add(DisplayParameter.builder().name("Report Start time").value(DEFAULT_DATE_FORMATTER.format(startDateTime)).build());
 
             this.reportRequestService.updateStatusToBeginProcessing(this.requestId);
-            log.info(String.format(REQUEST_LOG_FORMAT, this.requestId, "Status updated to BEGIN_PROCESSING"));
 
             this.requestParameters = this.reportRequestService.getRequestParameters(this.requestId);
 
@@ -123,6 +127,8 @@ public abstract class Report implements AutoCloseable {
         }
     }
 
+    protected abstract void validateReportDependencies();
+
     protected abstract void preExecute();
 
     protected abstract void execute();
@@ -138,9 +144,10 @@ public abstract class Report implements AutoCloseable {
 
     protected ResultSheet getParameterSheet() {
         return ResultSheet.builder()
-                .name("Parameters")
-                .rowsOffSet(1)
+                .name(PARAMETER_SHEET_NAME)
+                .rowsOffSet(PARAMETERS_SHEET_INITIAL_OFFSET)
                 .results(Arrays.asList(this.getDisplayParameterList().toArray()))
+                .headerClass(DisplayParameter.class)
                 .build();
     }
 
