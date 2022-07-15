@@ -272,21 +272,37 @@ public class AuthResource {
                 UserProfilePreference userProfilePreference = userProfilePreferencesService.getUserProfilePreference(user.getUserId());
                 User userDetails = new User();
                 userDetails.setUserId(user.getUserId());
+                userDetails.setLegacyUserId(user.getLegacyUserId());
+                userDetails.setLegacyId(user.getLegacyId());
+                userDetails.setLoginName(user.getLoginName());
+                userDetails.setUserStatus(user.getUserStatus());
+                userDetails.setLegacyUser(user.isLegacyUser());
+                userDetails.setLegacyAdmin(user.isLegacyAdmin());
+
                 if (userProfilePreference.isUserInfoPreference()) {
                     userDetails.setFirstName(user.getFirstName());
                     userDetails.setMiddleName(user.getMiddleName());
                     userDetails.setSurName(user.getSurName());
-                    user.setPrimaryPhone(user.getPrimaryPhone());
-                    user.setMobilePhone(user.getMobilePhone());
-                    user.setEmailAddress(user.getEmailAddress());
+                    userDetails.setPrimaryPhone(user.getPrimaryPhone());
+                    userDetails.setMobilePhone(user.getMobilePhone());
+                    userDetails.setEmailAddress(user.getEmailAddress());
+                    userDetails.setSecondaryEmailAddress(user.getSecondaryEmailAddress());
+                    userDetails.setPreferredLanguage(user.getPreferredLanguage());
+
                 }
                 if (userProfilePreference.isCompanyInfoPreference()) {
                     userDetails.setCompanyName(user.getCompanyName());
                     userDetails.setCompanyId(user.getCompanyId());
                     userDetails.setAddress(user.getAddress());
+                    userDetails.setTaxId(user.getTaxId());
+                    userDetails.setVatId(user.getVatId());
+                    userDetails.setPosition(user.getPosition());
+                    userDetails.setDepartment(user.getDepartment());
                 }
                 if (userProfilePreference.isInttraEntitlementPreference()) {
                     userDetails.setEntitlements(user.getEntitlements());
+                    userDetails.setRoles(user.getRoles());
+                    userDetails.setLegacyRoles(user.getLegacyRoles());
                 }
                 return userDetails;
             }

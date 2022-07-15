@@ -1,13 +1,13 @@
 package com.inttra.mercury.sso.common.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.sso.common.model.UrlDetail;
 import com.inttra.mercury.sso.common.services.SSOService;
 import com.inttra.mercury.sso.common.services.UrlMappingMaintenanceService;
-import io.dropwizard.util.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
