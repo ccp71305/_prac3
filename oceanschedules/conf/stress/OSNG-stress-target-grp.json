@@ -1,7 +1,0 @@
-[
-  {
-    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/INTTRA2-TG-ST-OSNG/16199efb32b4de5b",
-    "containerName": "OSNG-stress-Container",
-    "containerPort": 8080
-  }
-]
