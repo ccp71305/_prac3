@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
@@ -16,7 +17,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
-import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.List;
 
@@ -35,12 +35,14 @@ public class BookingDetailReportRSTest {
     private BookingDetailDao bookingDetailDao;
     private ReportRequestService reportRequestService;
     private BookingDetailReport bookingDetailReport;
+    private ExcelWriter excelWriter;
 
     @Before
     public void setUp() throws Exception {
         bookingDetailDao = mock(BookingDetailRSDao.class);
         reportRequestService = mock(ReportRequestService.class);
-        bookingDetailReport = new BookingDetailReport(reportRequestService, bookingDetailDao, 50);
+        this.excelWriter = mock(ExcelWriter.class);
+        bookingDetailReport = new BookingDetailReport(reportRequestService, bookingDetailDao, 50, excelWriter);
     }
 
     @Test
@@ -80,19 +82,20 @@ public class BookingDetailReportRSTest {
         when(bookingDetailDao.getLocationCode(anyList())).thenReturn(locationCodeList);
 
 
+
         // Execute - load booking details
-        List<BigInteger> testBookingRevisionIds = Arrays.asList(BigInteger.valueOf(20000012), BigInteger.valueOf(12220291), BigInteger.valueOf(29199918));
+        List<String> testBookingRevisionIds = Arrays.asList("20000012",  "12220291", "29199918");
+        when(bookingDetailDao.getBookingFilteredIdList(any(RequestParameters.class), anyList())).thenReturn(testBookingRevisionIds);
 
 
         List<BookingDetail> testBookingDetails = JsonSupport.fromJsonArrayString(ResourceHelper.getResourceAsString("samples/bookingdetails.json"), new TypeReference<List<BookingDetail>>() {});
         doAnswer(invocation -> {
             Assert.assertNotNull(invocation.getArguments());
-            Assert.assertTrue(invocation.getArguments().length > 0);
-            Assert.assertTrue(invocation.getArgument(0) instanceof RequestParameters);
-            Assert.assertTrue(invocation.getArgument(1) instanceof List);
-            Assert.assertEquals(50, (int) invocation.getArgument(2));
+            Assert.assertTrue(invocation.getArguments().length == 1);
+            Assert.assertTrue(invocation.getArgument(0) instanceof List);
+            Assert.assertEquals(testBookingRevisionIds, ((List<String>) invocation.getArgument(0)));
             return testBookingDetails;
-        }).when(bookingDetailDao).getBookingDetails(any(RequestParameters.class), anyList(), eq(50));
+        }).when(bookingDetailDao).getBookingDetails(anyList());
 
         // PostExecute -- Nothing to mock/test
 
@@ -114,11 +117,14 @@ public class BookingDetailReportRSTest {
             return null;
         }).when(reportRequestService).updateStatusToEndProcessing(eq(requestId));
 
+        when(excelWriter.write(anyList())).thenReturn(new byte[]{});
+
         bookingDetailReport.createReport(request);
         verify(reportRequestService, times(1)).updateStatusToBeginProcessing(eq(requestId));
         verify(reportRequestService, times(1)).getRequestParameters(eq(requestId));
         verify(bookingDetailDao, times(1)).getLocationCode(anyList());
-        verify(bookingDetailDao, times(1)).getBookingDetails(any(RequestParameters.class), anyList(), eq(50));
+        verify(bookingDetailDao, times(1)).getBookingFilteredIdList(any(RequestParameters.class), anyList());
+        verify(bookingDetailDao, times(1)).getBookingDetails(anyList());
         verify(reportRequestService, times(1)).persistReportResults(eq(requestId), eq("XLSX"), any());
         verify(reportRequestService, times(1)).updateStatusToEndProcessing(eq(requestId));
         verify(reportRequestService, times(1)).sendReportGeneratedNotification(eq(requestId));
