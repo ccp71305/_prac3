@@ -25,28 +25,37 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
 @Slf4j
 public class BookingContainerStatusReport extends Report {
 
-    AdditionalParameters additionalParameters;
-    List<BookingContainerStatusSummary> summaryList = new ArrayList<>();
-    List<BookingContainerStatusDetail> detailList = new ArrayList<>();
-    BookingContainerStatusDao bookingContainerStatusDao;
-    final String TEMPLATE_PATH = "templates/excel/bk_container_status/bookingcontainerstatusreport.xlsx";
+    private AdditionalParameters additionalParameters;
+    private List<BookingContainerStatusSummary> summaryList = new ArrayList<>();
+    private List<BookingContainerStatusDetail> detailList = new ArrayList<>();
+    private BookingContainerStatusDao bookingContainerStatusDao;
+    private ExcelWriter excelWriter;
+
+    private static final String SHEET_NAME_BOOKING_CONT_SUMMARY = "Container Events - Summary";
+    private static final String SHEET_NAME_BOOKING_CONT_DETAIL = "Container Events - Detail";
+    private static final String REPORT_FILE_NAME = "BookingContainerStatusReport";
+
+
 
     @Inject
     public BookingContainerStatusReport(ReportRequestService reportRequestService,
                                         BookingContainerStatusDao bookingContainerStatusDao,
-                                        @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize) {
+                                        @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
+                                        ExcelWriter excelWriter) {
         super(reportRequestService, revisionBatchSize);
         this.bookingContainerStatusDao = bookingContainerStatusDao;
+        this.excelWriter = excelWriter;
     }
 
     @Override
     protected Report getNewInstance() {
-        return new BookingContainerStatusReport(this.reportRequestService, this.bookingContainerStatusDao, this.revisionBatchSize);
+        return new BookingContainerStatusReport(this.reportRequestService, this.bookingContainerStatusDao, this.revisionBatchSize, excelWriter);
     }
 
     @Override
@@ -66,11 +75,11 @@ public class BookingContainerStatusReport extends Report {
     protected void postExecute() {
         try {
             log.info(String.format("RequestId: %s - Booking Container Summary count - %s; Booking Container Details count - %s", this.getRequestId(), summaryList.size(), detailList.size()));
-            byte[] reportData = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailSheet()), ResourceHelper.getResourceAsByteArray(TEMPLATE_PATH));
+            byte[] reportData = excelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailSheet()));
             ReportFile reportFile = ReportFile.builder()
                     .data(reportData)
-                    .name("BookingContainerStatusReport")
-                    .fileExtension("xlsx")
+                    .name(REPORT_FILE_NAME)
+                    .fileExtension(EXT_XLSX)
                     .build();
             this.getReportOutput().addReportFile(reportFile);
         }
@@ -103,18 +112,27 @@ public class BookingContainerStatusReport extends Report {
 
     private ResultSheet getSummarySheet() {
         return ResultSheet.builder()
-                .name("Container Events - Summary")
+                .name(SHEET_NAME_BOOKING_CONT_SUMMARY)
                 .rowsOffSet(1)
                 .results(Arrays.asList(summaryList.toArray()))
+                .headerClass(BookingContainerStatusSummary.class)
                 .build();
     }
 
     private ResultSheet getDetailSheet() {
         return ResultSheet.builder()
-                .name("Container Events - Detail")
+                .name(SHEET_NAME_BOOKING_CONT_DETAIL)
                 .rowsOffSet(1)
                 .results(Arrays.asList(detailList.toArray()))
+                .headerClass(BookingContainerStatusDetail.class)
                 .build();
+    }
+
+    @Override
+    protected void validateReportDependencies() {
+        if(this.bookingContainerStatusDao == null) {
+            throw new IllegalStateException(BookingContainerStatusDao.class.getName() + " Object is not loaded. ");
+        }
     }
 
 }
