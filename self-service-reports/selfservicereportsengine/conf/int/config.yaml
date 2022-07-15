@@ -11,7 +11,7 @@ server:
       port: 8081
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -141,7 +141,7 @@ redshiftDatabase:
 # Processor Thread Configuration
 processorConfiguration:
   # polling interval for new requests in Seconds.
-  reportRequestPollingIntervalInSeconds: 30
+  reportRequestPollingIntervalInSeconds: 10
   # processing Queue size.
   processingQueueSize: 5
   # Minimum number of threads
