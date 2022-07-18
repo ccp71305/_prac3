@@ -50,6 +50,30 @@
       "Description": "Security Group for the Lambda",
       "Type": "String"
     },
+    "LambdaSubnet1": {
+      "Description": "Subnet 1 for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet2": {
+      "Description": "Subnet 2 for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet3": {
+      "Description": "Subnet 3 for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet4": {
+      "Description": "Subnet 4 for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet5": {
+      "Description": "Subnet 4 for the Lambda",
+      "Type": "String"
+    },
+    "LambdaSubnet6": {
+      "Description": "Subnet 4 for the Lambda",
+      "Type": "String"
+    },
     "DbUser": {
       "Description": "SSM Path to DB user",
       "Type": "String",
@@ -84,7 +108,7 @@
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRoleName}"
         },
         "Timeout": 300,
-        "MemorySize": 256,
+        "MemorySize": 512,
         "Environment": {
           "Variables": {
             "portPairCollectorSqsUrl": {
@@ -113,7 +137,15 @@
         "VpcConfig": {
           "SecurityGroupIds": [{
             "Ref": "LambdaSecurityGroup1"
-          }]
+          }],
+          "SubnetIds": [
+            {"Ref": "LambdaSubnet1"},
+            {"Ref": "LambdaSubnet2"},
+            {"Ref": "LambdaSubnet3"},
+            {"Ref": "LambdaSubnet4"},
+            {"Ref": "LambdaSubnet5"},
+            {"Ref": "LambdaSubnet6"}
+          ]
         }
       }
     },

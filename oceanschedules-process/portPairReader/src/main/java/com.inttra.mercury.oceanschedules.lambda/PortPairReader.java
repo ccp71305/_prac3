@@ -5,6 +5,7 @@ import ch.qos.logback.classic.LoggerContext;
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,6 +59,8 @@ public class PortPairReader {
 
         ch.qos.logback.classic.Logger logger = loggerContext.getLogger("com.inttra.mercury");
         logger.setLevel(Level.toLevel(inttraLogLevel));
+        objectMapper.registerModule(new JavaTimeModule());
+
         this.sqsClient = sqsClient;
         this.sqsOSCollectorUrl = sqsOSCollectorUrl;
         this.dbUrl = dbUrl;
