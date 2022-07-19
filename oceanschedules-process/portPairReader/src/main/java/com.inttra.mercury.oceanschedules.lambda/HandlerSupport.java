@@ -65,7 +65,7 @@ public class HandlerSupport {
                 3,
                 false);
 
-        ClientConfiguration s3_read_put_copy = new ClientConfiguration()
+        ClientConfiguration sqsConfiguration = new ClientConfiguration()
                 .withMaxErrorRetry(3)
                 .withRetryPolicy(retryPolicy)
                 .withConnectionTimeout(1000)
@@ -74,7 +74,7 @@ public class HandlerSupport {
                 .withMaxConnections(50);
 
         return AmazonSQSClientBuilder.standard()
-                .withClientConfiguration(s3_read_put_copy)
+                .withClientConfiguration(sqsConfiguration)
                 .build();
     }
 

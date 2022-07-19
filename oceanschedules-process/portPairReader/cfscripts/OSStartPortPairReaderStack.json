@@ -28,7 +28,7 @@
       "Default": "port-pair-reader"
     },
     "PortPairCollectorSqs": {
-      "Description": "Name of SQS for port pair generator",
+      "Description": "Name of SQS for port pair collector",
       "Type": "String",
       "Default": "sqs_os_collector"
     },
@@ -67,11 +67,11 @@
       "Type": "String"
     },
     "LambdaSubnet5": {
-      "Description": "Subnet 4 for the Lambda",
+      "Description": "Subnet 5 for the Lambda",
       "Type": "String"
     },
     "LambdaSubnet6": {
-      "Description": "Subnet 4 for the Lambda",
+      "Description": "Subnet 6 for the Lambda",
       "Type": "String"
     },
     "DbUser": {

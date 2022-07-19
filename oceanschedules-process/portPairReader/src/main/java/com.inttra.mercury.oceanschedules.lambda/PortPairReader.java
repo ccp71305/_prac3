@@ -17,12 +17,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class PortPairReader {
     private static final String FAILOVER_CODE = "08S02";
@@ -31,8 +28,7 @@ public class PortPairReader {
     private static final String SQL_QUERY =
             String.join("\n",
                     "SELECT id, scac, loadPortUnCode, destinationPortUnCode, ",
-                    "supportedByCarrier, createdDate, createdBy, lastModifiedDate, lastModifiedBy ",
-                    "FROM OceanSchedules.CarrierPortPair");
+                    "FROM OceanSchedules.CarrierPortPair WHERE supportedByCarrier = 1 ");
 
     public static final String COMPONENT = "oceanschedules-port-pair-reader";
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -78,15 +74,7 @@ public class PortPairReader {
         log.info("Start port pair reader");
         LocalDateTime now = LocalDateTime.now();
         try {
-            List<MetaData> metaDataList = getPortPairsFromDB();
-            metaDataList.parallelStream().forEach(metaData -> {
-                try {
-                    sqsClient.sendMessage(sqsOSCollectorUrl, objectMapper.writeValueAsString(metaData));
-                    log.info("Sent Port Pair MetaData Workflow ID {} to {}", metaData.getWorkflowId(), sqsOSCollectorUrl);
-                } catch (Exception e) {
-                    log.error("Did not send record {} to SQS {}", metaData, sqsOSCollectorUrl, e);
-                }
-            });
+           getPortPairsFromDB();
         } catch (Exception e) {
             log.error("Failed to send ANY records to SQS {}", sqsOSCollectorUrl, e);
         }
@@ -94,48 +82,42 @@ public class PortPairReader {
     }
 
 
-    private List<MetaData> getPortPairsFromDB() {
+    private void getPortPairsFromDB() {
         LocalDateTime now = LocalDateTime.now();
-        AtomicInteger counter = new AtomicInteger();
-        List<MetaData> values = new ArrayList<>();
         Map<String, String> portPairMap = new HashMap<>();
 
         try (Connection conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword)) {
             setInitialSessionState(conn);
+            String rootWorkflowId = UUID.randomUUID().toString();
             try (ResultSet rs = executeQuery(conn)) {
                 while (rs.next()) {
                     int portPairId = rs.getInt("id");
-                    boolean supportedByCarrier = rs.getBoolean("supportedByCarrier");
-                    if (supportedByCarrier) {
-                        String msgId = UUID.randomUUID().toString();
-                        int sequence = counter.incrementAndGet();
+                    String msgId = UUID.randomUUID().toString();
 
-                        portPairMap.put("id", String.valueOf(portPairId));
-                        portPairMap.put("scac", rs.getString("scac"));
-                        portPairMap.put("loadPortUnCode", rs.getString("loadPortUnCode"));
-                        portPairMap.put("destinationPortUnCode", rs.getString("destinationPortUnCode"));
-                        portPairMap.put("supportedByCarrier", "true");
-                        portPairMap.put("createdDate", rs.getTimestamp("createdDate").toLocalDateTime().toString());
-                        portPairMap.put("createdBy", rs.getString("createdBy"));
-                        portPairMap.put("lastModifiedDate", rs.getTimestamp("lastModifiedDate").toLocalDateTime().toString());
-                        portPairMap.put("lastModifiedBy", rs.getString("lastModifiedBy"));
+                    portPairMap.put("id", String.valueOf(portPairId));
+                    portPairMap.put("scac", rs.getString("scac"));
+                    portPairMap.put("loadPortUnCode", rs.getString("loadPortUnCode"));
+                    portPairMap.put("destinationPortUnCode", rs.getString("destinationPortUnCode"));
 
-                        MetaData metaData = MetaData
-                                .builder()
-                                .messageId(msgId)
-                                .workflowId(msgId)
-                                .rootWorkflowId(String.valueOf(sequence))
-                                .parentWorkflowId(String.valueOf(sequence))
-                                .bucket(null)
-                                .fileName(null)
-                                .component(COMPONENT)
-                                .timestamp(LocalDateTime.now())
-                                .exitStatus(null)
-                                .projections(portPairMap)
-                                .build();
-                        values.add(metaData);
-                    } else {
-                        log.debug("Skipping Port Pair ID {}", portPairId);
+                    MetaData metaData = MetaData
+                            .builder()
+                            .messageId(msgId)
+                            .workflowId(msgId)
+                            .rootWorkflowId(rootWorkflowId)
+                            .parentWorkflowId(rootWorkflowId)
+                            .bucket(null)
+                            .fileName(null)
+                            .component(COMPONENT)
+                            .timestamp(LocalDateTime.now())
+                            .exitStatus(null)
+                            .projections(portPairMap)
+                            .build();
+
+                    try {
+                        sqsClient.sendMessage(sqsOSCollectorUrl, objectMapper.writeValueAsString(metaData));
+                        log.info("Sent Port Pair MetaData Workflow ID {} to {}", metaData.getWorkflowId(), sqsOSCollectorUrl);
+                    } catch (Exception e) {
+                        log.error("Did not send record {} to SQS {}", metaData, sqsOSCollectorUrl, e);
                     }
                 }
             } catch (Exception e) {
@@ -145,7 +127,6 @@ public class PortPairReader {
             log.error("Failed to get new connection", e);
         }
         log.debug("Finished collecting rows in: {} ms", Duration.between(now, LocalDateTime.now()).toMillis());
-        return values;
     }
 
 
