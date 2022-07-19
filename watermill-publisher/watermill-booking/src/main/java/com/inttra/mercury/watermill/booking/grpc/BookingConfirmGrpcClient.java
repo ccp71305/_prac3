@@ -6,6 +6,7 @@ import com.e2open.watermill.proto.api.PublisherGrpc;
 import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.google.inject.Inject;
 import com.googlecode.protobuf.format.JsonFormat;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
 import com.inttra.mercury.watermill.booking.transformer.BKConfirmProtobufTransformer;
@@ -42,19 +43,20 @@ public class BookingConfirmGrpcClient {
         this.authCredentials = authCredentials;
         this.configuration = configuration;
         this.sqsClient = sqsClient;
-        createObservers(authCredentials, sqsClient, configuration);
         this.blockingStub = blockingStub;
         this.jsonFormat = new JsonFormat();
         this.eventLogHandler = eventLogHandler;
+        createObservers(authCredentials, sqsClient, configuration);
+
     }
 
     public void invoke(BookingConfirmationChangeEvent bkConfirmationChangeEvent,
                        MetaData metaData,
-                       String sqsReceiptHandle) {
+                       String sqsReceiptHandle, ConfirmPendingMessage confirm) {
         responseObserver.addMessageKeys(bkConfirmationChangeEvent.getMessageId(),
                 new MessageKeys(bkConfirmationChangeEvent.getMessageId(),
                         sqsReceiptHandle,
-                        System.currentTimeMillis(), metaData));
+                        System.currentTimeMillis(), metaData,confirm.getInttraReference(),confirm.getBookingState().name(),"BookingConfirmationChangeEvent"));
         log.info("Sending message " + bkConfirmationChangeEvent.getMessageId());
         log.info("Message :" + jsonFormat.printToString(bkConfirmationChangeEvent).replace("\n", "").replace("\r", ""));
         try {

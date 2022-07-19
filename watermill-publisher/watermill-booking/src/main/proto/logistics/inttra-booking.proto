@@ -1,0 +1,128 @@
+syntax = "proto3";
+package watermill.logistics;
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_package = "com.e2open.watermill.proto.logistics";
+option java_multiple_files = true;
+
+import "audit.proto";
+import "generic.proto";
+import "google/protobuf/timestamp.proto";
+import "logistics/inttra-booking-common.proto";
+import "logistics/inttra-common.proto";
+
+message BookingChangeEvent {
+  string start_time = 1;
+  string end_time = 2;
+  int64 number_of_batches = 3;
+  int64 batch_sequence_id = 4;
+  repeated Booking upserts = 5;
+  string message_id = 100;
+  repeated string reference_message_id = 101;
+  watermill.AuditDetails audit_details = 200;
+}
+
+message Booking {
+  //guid
+  string version = 2;
+  google.protobuf.Timestamp created_date = 3;
+  //Booking INTTRA Reference Number
+  string primary_key = 100000;
+  BookingTransaction transaction = 4;
+}
+
+message BookingTransaction {
+  BookingState booking_state = 2;
+  string inttra_reference_number = 3;
+  string carrier_reference_number = 4;
+  BookingResponseType booking_response_type = 5;
+
+  //Carrier Response date
+  LocalDateTime message_date = 6;
+  LocalDateTime creation_date = 7;
+  //Container VGM cut-off date
+  LocalDateTime vgm_due_date = 8;
+  //Date by which SI for the booking should be received by the carrier
+  LocalDateTime si_due_date = 9;
+
+  //The primary carrier contact for this booking transaction.
+  Contact transaction_contact = 10;
+
+  //Comments
+  //General information
+  repeated string general_comments = 11;
+  //Summary Commodity Description
+  repeated string carrier_commodity_summary = 12;
+  //Dangerous goods additional information
+  repeated string carrier_Hazardous_summary = 13;
+  //Vessel Rate of Exchange Information
+  repeated string vessel_rate_of_exchange = 14;
+  repeated string carrier_terms_and_conditions = 15;
+  repeated string carrier_reason_for_change = 16;
+
+  BookingParties parties_with_access = 32;
+  //Key : HeaderPartyType
+  map<int32, Party> parties = 17;
+  //Transport details
+  repeated Carriage carriage = 18;
+  repeated Location transaction_locations = 19;
+
+  MoveType move_type = 20;
+  ServiceType service_type = 21;
+  repeated Reference references = 22;
+  repeated CargoLine cargo = 23;
+  repeated Equipment equipments = 24;
+  repeated AcknowledgedCharge acknowledged_charges = 25;
+
+  repeated PendingReasonType pending_reason = 26;
+  string pending_description = 27;
+  bool split_indicator = 28;
+  Split split_details = 29;
+  ManifestFiler compliance_details = 30;
+  Channel channel = 31;
+
+  message Party {
+    PartyType party_type = 1;
+    PartyDetails party = 2;
+  }
+
+  message Reference {
+    BKReferenceType reference_type = 1;
+    string reference_value = 2;
+    LocalDateTime issue_date = 4;
+    LocalDateTime expiry_date = 5;
+  }
+
+  message AcknowledgedCharge {
+    ChargeType charge_type = 1;
+    string charge_note = 2;
+  }
+
+  message Split {
+    repeated SplitReason split_reason = 1;
+    string split_specifics = 2;
+    string split_description = 3;
+    string parent_inttra_reference = 4;
+  }
+
+  message SplitReason {
+    SplitReasonType split_reason_type = 1;
+    string split_reason_value = 2;
+  }
+
+  message ManifestFiler {
+    ManifestFilerType filer = 1;
+    string filer_id = 2;
+  }
+
+  message Location {
+    TransactionLocationType location_type = 1;
+    LocationDetails location = 2;
+    repeated LocationDate location_dates = 3;
+
+    message LocationDate {
+      LocalDateTime date = 1;
+      LocationDateType date_type = 2;
+    }
+  }
+}

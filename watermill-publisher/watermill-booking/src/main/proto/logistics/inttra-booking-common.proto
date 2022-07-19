@@ -1,0 +1,739 @@
+syntax = "proto3";
+package watermill.logistics;
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_package = "com.e2open.watermill.proto.logistics";
+option java_multiple_files = true;
+
+import "logistics/inttra-common.proto";
+import "generic.proto";
+
+message LocationDetails {
+  string identifier_value = 1;
+  LocationIdentifierType identifier_type = 2;
+  string city = 3;
+  string sub_division = 4;
+  Country country = 5;
+  string location_system_literal = 6;
+}
+
+message Carriage {
+  string sequence_number = 1;
+  TransportStageType transport_stage = 2;
+  string carrier_scac = 3;
+  TransportMode mode = 4;
+  TransportMeansType means = 5;
+  string vessel_name = 7;
+  string lloyds_code = 8;
+  Country vessel_flag_country = 9;
+  string service_name = 10;
+  string conveyance_number = 11;
+  CarriageLocation start_location = 12;
+  CarriageLocation end_location = 13;
+
+  message CarriageLocation {
+    CarriageLocationType locationType = 1;
+    LocationDetails location = 2;
+    repeated CarriageDate location_date = 3;
+  }
+  message CarriageDate {
+    LocalDateTime date = 1;
+    CarriageDateType date_type = 2;
+  }
+}
+
+message CargoLine {
+  int32 line_number = 1;
+  OuterPackage outer_package = 2;
+
+  message OuterPackage {
+    PackageDetails package_details = 1;
+    repeated InnerPackage inner_package = 2;
+
+    message InnerPackage {
+      PackageDetails package_details = 1;
+      repeated InnerInnerPackage inner_inner_package = 2;
+
+      message InnerInnerPackage {
+        PackageDetails package_details = 1;
+      }
+    }
+  }
+}
+
+message PackageDetails {
+  int32 package_count = 1;
+  string package_type_code = 2;
+  string package_type_description = 3;
+  string goods_description = 4;
+  repeated GoodsClassification goods_classification = 5;
+  Weight goods_gross_weight = 6;
+  Volume goods_gross_volume = 7;
+  repeated GoodsReference goods_references = 8;
+  OutOfGaugeDetails out_of_gauge_details = 9;
+  repeated DangerousGoods dangerous_goods = 10;
+
+  message GoodsReference {
+    GoodsReferenceType reference_type = 1;
+    string reference_value = 2;
+    LocalDateTime issue_date = 4;
+    LocalDateTime expiry_date = 5;
+  }
+
+  message GoodsClassification {
+    GoodsClassificationType goods_classification_type = 1;
+    string goods_classification_value = 2;
+  }
+}
+
+message DangerousGoods {
+  //Primary IMO code
+  string imo_class_code = 1;
+  string imo_code_2 = 2;
+  string imo_code_3 = 3;
+  string IMDG_page_number = 4;
+  string IMDG_version_number = 5;
+  string UNDG_number = 6;
+  PackageDangerType package_danger_type = 7;
+  string ems_number = 8;
+  string trem_card_number = 9;
+  string shipping_name = 10;
+  Temperature flash_point_temperature = 11;
+  bool limited_quantities_indicator = 12;
+  MarinePollutantType marine_pollutant = 13;
+  //Aggregation State
+  HazmatSubstanceType substance_type = 14;
+  bool inhalant_hazard_indicator = 15;
+  bool empty_uncleaned_receptacle_indicator = 16;
+  string technical_name = 17;
+  Weight net_weight = 18;
+  Volume net_volume = 19;
+  string placard_information = 20;
+  string hazardous_goods_comments = 21;
+  string radioactive_goods_information = 22;
+  string regulatory_information = 23;
+  string packaging_information = 24;
+  RadioactivityMeasure radioactivity = 25;
+  AcidConcentration acid_concentration = 26;
+  repeated HazardousGoodsContact contacts = 27;
+
+  message RadioactivityMeasure {
+    RadioactivityMeasureType type = 1;
+    string value = 2;
+  }
+
+  message AcidConcentration {
+    AcidConcentrationType type = 1;
+    string value = 2;
+  }
+
+  message HazardousGoodsContact {
+    string name = 1 ;
+    repeated string phones = 3;
+    repeated string faxes = 4;
+    repeated string emails = 5;
+  }
+}
+
+message PartyDetails {
+  string party_company_id = 1;
+  string party_name = 2;
+  string party_name1 = 3;
+  string party_name2 = 4;
+  string duns_number = 5;
+  string pass_through_code = 6;
+  string party_scac = 7;
+  Address address = 8;
+  repeated Contact contacts = 9;
+
+  message Address {
+    string unstructured_address01 = 1;
+    string unstructured_address02 = 2;
+    string unstructured_address03 = 3;
+    string unstructured_address04 = 4;
+    string street01 = 5;
+    string street02 = 6;
+    string city = 7;
+    string state = 8;
+    string postal_code = 9;
+    Country country = 10;
+  }
+}
+
+message Country {
+  string code_value = 1;
+  string country_name = 2;
+}
+
+message Equipment {
+  //No of Containers
+  int32 equipment_count = 1;
+  //Equipment identification number
+  string identifier = 2;
+  bool identifier_is_actual = 3;
+
+  //Equipment size and type description code
+  EquipmentSizeCode equipment_size_code = 4;
+  //CarrierSupplied or ShipperSupplied
+  string supplier_type = 5;
+
+  string service_type = 6;
+  bool full_indicator = 7;
+
+  //Total weight of commodity(s) in the container(s).
+  Weight net_weight = 8;
+  //Total volume of commodity(s) in the container(s)
+  Volume net_volume = 9;
+  repeated EquipmentReference references = 10;
+  repeated string comments = 11;
+  ReeferHandling reefer_handling = 12;
+  //Special Service handling
+  SpecialServices special_services = 13;
+  //Off-Standard dimensions
+  OutOfGaugeDetails equipment_out_of_gauge_details = 14;
+  EquipmentHaulage haulage = 15;
+
+  message EquipmentReference {
+    EquipmentReferenceType reference_type = 1;
+    string reference_value = 2;
+  }
+
+  message EquipmentSizeCode {
+    string type = 1;
+    string value = 2;
+    string description = 3;
+  }
+
+  message EquipmentHaulage {
+    string haulage_arrangement = 1;
+    repeated HaulagePoint haulage_points = 2;
+    message HaulagePoint {
+      HaulageParty haulage_party = 1;
+      repeated HaulageDate dates = 2;
+
+      message HaulageParty {
+        HaulagePartyType party_type = 1;
+        PartyDetails party = 2;
+      }
+
+      message HaulageDate {
+        LocalDateTime date = 1;
+        HaulageDateType date_type = 2;
+      }
+    }
+  }
+
+  message SpecialServices {
+    StowageValue stowage = 1;
+    //Food grade equipment requested
+    bool food_grade_equipment_requested = 2;
+    //Fumigation is required
+    bool fumigation_requested = 3;
+    //Garment On Hanger
+    bool garment_on_hangers_requested = 4;
+    //Heavy weight tested equipment requested
+    bool heavy_weight_tested_requested = 5;
+    //Equipment must be swept
+    bool swept_equipment_requested = 6;
+    //Equipment must be cleaned
+    bool clean_equipment_requested = 7;
+    //Equipment Substituted
+    bool equipment_substituted = 8;
+    bool smart_container = 9;
+  }
+}
+
+message ReeferHandling {
+  bool inactive_reefer_indicator = 1;
+  Temperature temperature = 2;
+  VentSettings vent_setting = 3;
+  AirFlow air_flow = 4;
+  bool humidification_requested = 5;
+  double humidity_percent_of_moisture_in_air = 6;
+  bool genset_requested = 7;
+  bool controlled_atmosphere_requested = 8;
+  repeated Atmosphere atmosphere_settings = 9;
+  bool super_freezer_requested = 10;
+  bool in_transit_cold_sterilization_requested = 11;
+  int32 USD_probes_count = 12;
+  int32 reefer_probes_count = 13;
+  string temperature_variance = 14;
+  string temperature_control_instructions = 15;
+  repeated ReeferParty reefer_parties = 16;
+
+  message AirFlow {
+    AirFlowType type = 1;
+    double value = 2;
+  }
+
+  message Atmosphere {
+    GasType gas_type = 1;
+    AtmosphereSettingType atmosphere_setting_type = 2;
+    string atmosphere_setting_value = 3;
+  }
+
+  message ReeferParty {
+    ReeferPartyType party_type = 1;
+    PartyDetails party = 2;
+  }
+}
+
+message Contact {
+  string name = 1 ;
+  ContactType contact_type = 2;
+  repeated string phones = 3;
+  repeated string faxes = 4;
+  repeated string emails = 5;
+}
+
+message OutOfGaugeDetails {
+  Dimension length = 1;
+  Dimension width = 2;
+  Dimension height = 3;
+  int32 no_of_transportable_units = 4;
+}
+
+message Dimension {
+  DimensionType type = 1;
+  double value = 2;
+}
+
+message Temperature {
+  TemperatureType type = 1;
+  double value = 2;
+}
+
+message Weight {
+  WeightType type = 1;
+  double value = 2;
+}
+
+message Volume {
+  VolumeType type = 1;
+  double value = 2;
+}
+
+message BookingParties {
+  string booker = 1;
+  string carrier = 2;
+  string shipper = 3;
+  string consignee = 4;
+  string message_recipient = 5;
+  string main_notify_party = 6;
+  string freight_payer = 7;
+  string booking_office = 8;
+  string contract_party = 9;
+  string forwarder = 10;
+  string first_additional_notify_party = 11;
+  string second_additional_notify_party = 12;
+}
+
+enum Channel {
+  // Default
+  CHANNEL_UNSPECIFIED = 0;
+  CHANNEL_WEB = 1;
+  CHANNEL_API = 2;
+  CHANNEL_EDI = 3;
+  CHANNEL_DESKTOP = 4;
+}
+
+enum BookingState {
+  // Default
+  BOOKING_STATE_UNSPECIFIED = 0;
+  BOOKING_STATE_REQUEST = 1;
+  BOOKING_STATE_PENDING = 2;
+  BOOKING_STATE_CONFIRM = 3;
+  BOOKING_STATE_AMEND = 4;
+  BOOKING_STATE_DECLINE = 5;
+  BOOKING_STATE_CANCEL = 6;
+  BOOKING_STATE_REPLACE = 7;
+}
+
+enum PendingReasonType {
+  // Default
+  BC_PENDING_REASON_TYPE_UNSPECIFIED = 0;
+  BC_PENDING_REASON_TYPE_EQUIPMENT_AVAILABILITY_VERIFICATION = 1;
+  BC_PENDING_REASON_TYPE_HAZARDOUS_COMMODITY_VERIFICATION = 2;
+  BC_PENDING_REASON_TYPE_CHARGE_VERIFICATION = 3;
+  BC_PENDING_REASON_TYPE_SLOTS_AVAILABILITY_VERIFICATION = 4;
+}
+
+enum BookingResponseType {
+  // Default
+  BOOKING_RESPONSE_TYPE_UNSPECIFIED = 0;
+  ACCEPTED = 1;
+  CONDITIONALLY_ACCEPTED = 2;
+  PENDING = 3;
+}
+
+enum SplitReasonType {
+  // Default
+  SPLIT_REASON_UNSPECIFIED = 0;
+  DOCUMENTATION = 1;
+  CONTAINERS_ROLLED = 2;
+  PER_CONTAINER_RELEASE = 3;
+}
+
+enum HaulageDateType {
+  // Default
+  HAULAGE_DATE_TYPE_UNSPECIFIED = 0;
+  EMPTY_POSITIONING_DATE = 1;
+  FULL_PICKUP_DATETIME = 2;
+  ESTIMATED_DOOR_DELIVERY_DATE = 3;
+  EARLIEST_DROP_OFF_DATE = 4;
+  CLOSING_DATE = 5;
+  EMPTY_PICKUP_DATE = 6;
+  STOPOFF_POSITIONING_DATE = 7;
+}
+
+enum CarriageDateType {
+  // Default
+  CARRIAGE_DATE_TYPE_UNSPECIFIED = 0;
+  CARRIAGE_DATE_TYPE_ESTIMATED_ARRIVAL_DATE = 1;
+  CARRIAGE_DATE_TYPE_ESTIMATED_DEPARTURE_DATE = 2;
+  CARRIAGE_DATE_TYPE_CLOSING_DATE = 3;
+}
+
+enum LocationDateType {
+  // Default
+  LOC_DATE_TYPE_UNSPECIFIED = 0;
+  ESTIMATED_ARRIVAL_DATE = 1;
+  AMS_FILING_DUE_DATE = 2;
+  EARLIEST_DEPARTURE_DATE = 3;
+
+}
+
+enum PartyType {
+  // Default
+  HDR_PARTY_TYPE_UNSPECIFIED = 0;
+  BOOKING_OFFICE = 1;
+  CARRIER = 2;
+  CONSIGNEE = 3;
+  CONTRACT_PARTY = 4;
+  FORWARDER = 5;
+  FREIGHT_PAYER = 6;
+  BOOKER = 7;
+  SHIPPER = 8;
+  MESSAGE_RECIPIENT = 9;
+  MAIN_NOTIFY_PARTY = 10;
+  FIRST_ADDITIONAL_NOTIFY_PARTY = 11;
+  SECOND_ADDITIONAL_NOTIFY_PARTY = 12;
+}
+
+enum HaulagePartyType {
+  // Default
+  HAULAGE_PARTY_TYPE_UNSPECIFIED = 0;
+  SHIP_FROM_DOOR = 1;
+  SHIP_TO_DOOR = 2;
+  INTERMEDIATE_STOPOFF = 3;
+  EMPTY_PICKUP = 4;
+  FULL_DROP_OFF = 5;
+}
+
+enum ReeferPartyType {
+  // Default
+  REEFER_PARTY_TYPE_UNSPECIFIED = 0;
+  REEFER_SUBCONTRACTOR = 1;
+}
+
+enum StowageValue {
+  // Default
+  STOWAGE_VALUE_UNSPECIFIED = 0;
+  STOWAGE_VALUE_ABOVE_DECK = 1;
+  STOWAGE_VALUE_BELOW_DECK = 2;
+}
+
+enum VentSettings {
+  // Default
+  VENT_SETTINGS_UNSPECIFIED = 0;
+  VENT_SETTINGS_CLOSED = 1;
+  VENT_SETTINGS_OPEN = 2;
+}
+
+enum TransportMeansType {
+  // Default
+  TRANSPORT_MEANS_TYPE_UNSPECIFIED = 0;
+  TRANSPORT_MEANS_TYPE_CONTAINER_SHIP = 1;
+  TRANSPORT_MEANS_TYPE_BULK_CARRIER = 2;
+  TRANSPORT_MEANS_TYPE_OCEAN_VESSEL = 3;
+  TRANSPORT_MEANS_TYPE_FEEDER_VESSEL = 4;
+  TRANSPORT_MEANS_TYPE_SHIP = 5;
+  TRANSPORT_MEANS_TYPE_RAIL = 6;
+  TRANSPORT_MEANS_TYPE_ROAD = 7;
+  TRANSPORT_MEANS_TYPE_RAIL_OR_ROAD = 8;
+  TRANSPORT_MEANS_TYPE_BARGE = 9;
+  TRANSPORT_MEANS_TYPE_TRUCK = 10;
+  TRANSPORT_MEANS_TYPE_OTHER = 11;
+  TRANSPORT_MEANS_TYPE_NOT_SPECIFIED = 12;
+}
+
+enum TransportStageType {
+  // Default
+  TRANSPORT_STATE_TYPE_UNSPECIFIED = 0;
+  TRANSPORT_STATE_TYPE_PRE_CARRIAGE = 1;
+  TRANSPORT_STATE_TYPE_MAIN_CARRIAGE = 2;
+  TRANSPORT_STATE_TYPE_ON_CARRIAGE = 3;
+}
+
+enum MoveType {
+  // Default
+  MOVE_TYPE_UNSPECIFIED = 0;
+  MOVE_TYPE_DOOR_TO_DOOR = 1;
+  MOVE_TYPE_DOOR_TO_PORT = 2;
+  MOVE_TYPE_PORT_TO_PORT = 3;
+  MOVE_TYPE_PORT_TO_DOOR = 4;
+}
+
+enum ServiceType {
+  // Default
+  SERVICE_TYPE_UNSPECIFIED = 0;
+  SERVICE_TYPE_FCL_FCL = 1;
+  SERVICE_TYPE_FCL_LCL = 2;
+  SERVICE_TYPE_LCL = 3;
+  SERVICE_TYPE_FCL = 4;
+}
+
+enum ManifestFilerType {
+  // Default
+  MANIFEST_FILTER_TYPE_UNSPECIFIED = 0;
+  MANIFEST_FILTER_TYPE_CARRIER = 1;
+  MANIFEST_FILTER_TYPE_NOT_CARRIER = 2;
+}
+
+enum ReferenceType {
+  // Default
+  BC_REFERENCE_TYPE_UNSPECIFIED = 0;
+  BC_REFERENCE_TYPE_FREIGHT_TARIFF_NUMBER = 1;
+  BC_REFERENCE_TYPE_CONTRACT_PARTY_REFERENCE_NUMBER = 2;
+  BC_REFERENCE_TYPE_OUTBOUND_BOOKING_AGENT_REF_NUMBER = 3;
+  BC_REFERENCE_TYPE_CARRIER_SOURCE_BOOKING_NUMBER = 4;
+  BC_REFERENCE_TYPE_VEHICLE_IDENTIFICATION_NUMBER = 5;
+  BC_REFERENCE_TYPE_CONSIGNEE_REFERENCE_NUMBER = 6;
+  BC_REFERENCE_TYPE_BILL_OF_LADING_NUMBER = 7;
+  BC_REFERENCE_TYPE_BOOKING_NUMBER = 8;
+  BC_REFERENCE_TYPE_LOCAL_BOOKING_NUMBER = 9;
+  BC_REFERENCE_TYPE_CONTRACT_NUMBER = 10;
+  BC_REFERENCE_TYPE_EXPORT_LICENSE_NUMBER = 11;
+  BC_REFERENCE_TYPE_FREIGHT_FORWARDER_REF_NUMBER = 12;
+  BC_REFERENCE_TYPE_CONTRACT_LINE_ITEM_NUMBER = 13;
+  BC_REFERENCE_TYPE_PURCHASE_ORDER_NUMBER = 14;
+  BC_REFERENCE_TYPE_SHIPPER_REFERENCE_NUMBER = 15;
+  BC_REFERENCE_TYPE_CONTAINER_RELEASE_NUMBER = 16;
+  BC_REFERENCE_TYPE_INTTRA_REFERENCE_NUMBER = 17;
+  BC_REFERENCE_TYPE_CANADIAN_CARGO_CONTROL_NUMBER = 18;
+  BC_REFERENCE_TYPE_SHIPMENT_ID = 19;
+  BC_REFERENCE_TYPE_UNIQUE_CONSIGNMENT_NUMBER = 20;
+  BC_REFERENCE_TYPE_ORDERING_CUSTOMER_SECOND_REFERENCE_NUMBER = 21;
+  BC_REFERENCE_TYPE_ORIGINATORS_REFERENCE = 22;
+  BC_REFERENCE_TYPE_INTERNAL_TRANSACTION_NUMBER = 23;
+}
+
+
+enum BKReferenceType {
+  // Default
+  REFERENCE_TYPE_UNSPECIFIED = 0;
+  REFERENCE_TYPE_FREIGHT_TARIFF_NUMBER = 1;
+  REFERENCE_TYPE_CONTRACT_PARTY_REFERENCE_NUMBER = 2;
+  REFERENCE_TYPE_OUTBOUND_BOOKING_AGENT_REF_NUMBER = 3;
+  REFERENCE_TYPE_CARRIER_SOURCE_BOOKING_NUMBER = 4;
+  REFERENCE_TYPE_VEHICLE_IDENTIFICATION_NUMBER = 5;
+  REFERENCE_TYPE_CONSIGNEE_REFERENCE_NUMBER = 6;
+  REFERENCE_TYPE_BILL_OF_LADING_NUMBER = 7;
+  REFERENCE_TYPE_BOOKING_NUMBER = 8;
+  REFERENCE_TYPE_LOCAL_BOOKING_NUMBER = 9;
+  REFERENCE_TYPE_CONTRACT_NUMBER = 10;
+  REFERENCE_TYPE_EXPORT_LICENSE_NUMBER = 11;
+  REFERENCE_TYPE_FREIGHT_FORWARDER_REF_NUMBER = 12;
+  REFERENCE_TYPE_CONTRACT_LINE_ITEM_NUMBER = 13;
+  REFERENCE_TYPE_PURCHASE_ORDER_NUMBER = 14;
+  REFERENCE_TYPE_SHIPPER_REFERENCE_NUMBER = 15;
+  REFERENCE_TYPE_CONTAINER_RELEASE_NUMBER = 16;
+  REFERENCE_TYPE_INTTRA_REFERENCE_NUMBER = 17;
+  REFERENCE_TYPE_CANADIAN_CARGO_CONTROL_NUMBER = 18;
+  REFERENCE_TYPE_SHIPMENT_ID = 19;
+  REFERENCE_TYPE_UNIQUE_CONSIGNMENT_NUMBER = 20;
+  REFERENCE_TYPE_ORDERING_CUSTOMER_SECOND_REFERENCE_NUMBER = 21;
+  REFERENCE_TYPE_ORIGINATORS_REFERENCE = 22;
+  REFERENCE_TYPE_INTERNAL_TRANSACTION_NUMBER = 23;
+  REFERENCE_TYPE_HOUSE_BILLOF_LADING_NUMBER = 24;
+  REFERENCE_TYPE_CONSIGNEE_ORDER_NUMBER = 25;
+  REFERENCE_TYPE_EXPORTERS_REFERENCE_NUMBER = 26;
+  REFERENCE_TYPE_GOVT_ASSIGNED_IDENTIFIER = 27;
+  REFERENCE_TYPE_INVOICE_NUMBER = 28;
+}
+
+enum EquipmentReferenceType {
+  // Default
+  EQUIPMENT_REFERENCE_TYPE_UNSPECIFIED = 0;
+  EQUIPMENT_REFERENCE_VEHICLE_IDENTIFICATION_NUMBER = 1;
+  EQUIPMENT_REFERENCE_PURCHASE_ORDER_NUMBER = 2;
+  EQUIPMENT_REFERENCE_UNIQUE_CONSIGNMENT_NUMBER = 3;
+  EQUIPMENT_REFERENCE_CANADIAN_CARGO_CONTROL_NUMBER = 4;
+  EQUIPMENT_REFERENCE_CUSTOMER_LOAD_REFERENCE = 5;
+  EQUIPMENT_REFERENCE_CONTAINER_RELEASE_NUMBER = 6;
+}
+
+enum AcidConcentrationType {
+  // Default
+  ACID_CONCENTRATION_TYPE_UNSPECIFIED = 0;
+  ACID_CONCENTRATION_TYPE_PIW = 1;
+}
+
+enum RadioactivityMeasureType {
+  // Default
+  RADIOACTIVITY_TYPE_UNSPECIFIED = 0;
+  RADIOACTIVITY_TYPE_MBQ = 1;
+}
+
+enum MarinePollutantType {
+  // Default
+  MARINE_POLLUTANT_TYPE_UNSPECIFIED = 0;
+  MARINE_POLLUTANT_TYPE_NOT_MARINE_POLLUTANT = 1;
+  MARINE_POLLUTANT_TYPE_MARINE_POLLUTANT = 2;
+  MARINE_POLLUTANT_TYPE_SEVERE_MARINE_POLLUTANT = 3;
+}
+
+enum HazmatSubstanceType {
+  // Default
+  HAZMAT_SUBSTANCE_TYPE_UNSPECIFIED = 0;
+  HAZMAT_SUBSTANCE_TYPE_SOLID = 1;
+  HAZMAT_SUBSTANCE_TYPE_LIQUID = 2;
+  HAZMAT_SUBSTANCE_TYPE_GAS = 3;
+}
+
+enum PackageDangerType {
+  // Default
+  DANGER_TYPE_UNSPECIFIED = 0;
+  DANGER_TYPE_GREAT_DANGER = 1;
+  DANGER_TYPE_MEDIUM_DANGER = 2;
+  DANGER_TYPE_MINOR_DANGER = 3;
+}
+
+enum GoodsReferenceType {
+  // Default
+  GOODS_REFERENCE_TYPE_UNSPECIFIED = 0;
+  GOODS_REFERENCE_TYPE_STOCK_KEEPING_UNIT = 1;
+  GOODS_REFERENCE_TYPE_VEHICLE_IDENTIFICATION_NUMBER = 2;
+  GOODS_REFERENCE_TYPE_PURCHASE_ORDER_NUMBER = 3;
+  GOODS_REFERENCE_TYPE_EXPORT_LICENSE_NUMBER = 4;
+  GOODS_REFERENCE_TYPE_CANADIAN_CARGO_CONTROL_NUMBER = 5;
+  GOODS_REFERENCE_TYPE_UNIQUE_CONSIGNMENT_NUMBER = 6;
+}
+
+enum ContactType {
+  // Default
+  CONTACT_TYPE_UNSPECIFIED = 0;
+  CONTACT_TYPE_INFORMATION_CONTACT = 1;
+  CONTACT_TYPE_ALTERNATE_CONTACT = 2;
+  CONTACT_TYPE_NOTIFICATION_CONTACT = 3;
+  CONTACT_TYPE_CONFIRMED_WITH = 4;
+  CONTACT_TYPE_EQUIPMENT_CONTACT = 5;
+  //CONTACT_TYPE_EMERGENCY_DANGEROUS_GOODS_CONTACT =6;
+}
+
+enum GoodsClassificationType {
+  // Default
+  GOODS_CLASSIFICATION_TYPE_UNSPECIFIED = 0;
+  GOODS_CLASSIFICATION_TYPE_WCO = 1;
+  GOODS_CLASSIFICATION_TYPE_SCHEDB = 2;
+}
+
+enum  PackageType {
+  // Default
+  PACKAGE_TYPE_UNSPECIFIED = 0;
+  PACKAGE_TYPE_OUTER = 1;
+  PACKAGE_TYPE_INNER = 2;
+  PACKAGE_TYPE_INNER_INNER = 3;
+  PACKAGE_TYPE_SINGLE_LINE = 4;
+}
+
+enum DimensionType {
+  // Default
+  DIMENSION_TYPE_UNSPECIFIED = 0;
+  DIMENSION_TYPE_FEET = 1;
+  DIMENSION_TYPE_METER = 2;
+  DIMENSION_TYPE_INCH = 3;
+  DIMENSION_TYPE_CENTIMETER = 4;
+}
+
+enum TemperatureType {
+  // Default
+  TEMPERATURE_TYPE_UNSPECIFIED = 0;
+  TEMPERATURE_TYPE_CEL = 1;
+  TEMPERATURE_TYPE_FAH = 2;
+}
+
+enum AtmosphereSettingType {
+  // Default
+  ATMOSPHERE_SETTING_TYPE_UNSPECIFIED = 0;
+  ATMOSPHERE_SETTING_TYPE_PERCENT = 1;
+  ATMOSPHERE_SETTING_TYPE_PERCENT_OF_MOISTURE_IN_AIR = 2;
+}
+
+enum GasType {
+  // Default
+  GAS_TYPE_UNSPECIFIED = 0;
+  GAS_TYPE_NITROGEN = 1;
+  GAS_TYPE_OXYGEN = 2;
+  GAS_TYPE_CARBON_DIOXIDE = 3;
+}
+
+enum AirFlowType {
+  // Default
+  AIR_FLOW_TYPE_UNSPECIFIED = 0;
+  AIR_FLOW_TYPE_CBM = 1;
+  AIR_FLOW_TYPE_CBF = 2;
+}
+
+enum VolumeType {
+  // Default
+  VOLUME_TYPE_UNSPECIFIED = 0;
+  VOLUME_TYPE_FTQ = 1;
+  VOLUME_TYPE_MTQ = 2;
+  VOLUME_TYPE_GAL = 3;
+  VOLUME_TYPE_LTR = 4;
+}
+
+enum WeightType {
+  // Default
+  WEIGHT_TYPE_UNSPECIFIED = 0;
+  WEIGHT_TYPE_KGM = 1;
+  WEIGHT_TYPE_LBR = 2;
+}
+
+enum ChargeType {
+  // Default
+  CHARGE_TYPE_UNSPECIFIED = 0;
+  CHARGE_TYPE_ADDITIONAL = 1;
+  CHARGE_TYPE_OCEAN_FREIGHT = 2;
+  CHARGE_TYPE_DESTINATION_HAULAGE = 3;
+  CHARGE_TYPE_DESTINATION_TERMINAL_HANDLING = 4;
+  CHARGE_TYPE_ORIGIN_HAULAGE = 5;
+  CHARGE_TYPE_ORIGIN_TERMINAL_HANDLING = 6;
+  CHARGE_TYPE_ALL_CHARGES = 7;
+}
+
+enum PaymentTermType {
+  // Default
+  PAYMENT_TERM_TYPE_UNSPECIFIED = 0;
+  PAYMENT_TERM_TYPE_PREPAID = 1;
+  PAYMENT_TERM_TYPE_COLLECT = 2;
+  PAYMENT_TERM_TYPE_PAYABLE_ELSE_WHERE = 3;
+  PAYMENT_TERM_TYPE_THIRD_PARTY_TO_PAY = 4;
+}
+
+enum CarriageLocationType {
+  // Default
+  CARRIAGE_UNSPECIFIED = 0;
+  PLACE_OF_RECEIPT = 1;
+  PLACE_OF_DELIVERY = 2;
+  PLACE_OF_LOAD = 3;
+  PLACE_OF_DISCHARGE = 4;
+}
+
+enum LocationIdentifierType {
+  // Default
+  LOCATION_IDENTIFIER_TYPE_UNSPECIFIED = 0;
+  LOCATION_IDENTIFIER_TYPE_UNLOC = 1;
+  LOCATION_IDENTIFIER_TYPE_PARTNER_ALIAS = 2;
+}
