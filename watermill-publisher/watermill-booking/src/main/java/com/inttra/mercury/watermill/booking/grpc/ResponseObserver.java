@@ -43,7 +43,7 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
                     response.getCorrelationId(), (System.currentTimeMillis() - keys.getRequestSentTime())));
             sqsClient.deleteMessage(queueName, keys.getSqsRecipientId());
             messageKeys.remove(response.getCorrelationId());
-            HashMap<String, String> tokens = MessageUtils.getPublisherTokens(keys);
+            Map<String, String> tokens = MessageUtils.getPublisherTokens(keys);
             eventLogHandler.logEvent(keys.getMetaData(), Json.toJsonString(keys.getMetaData()),
                     "watermill-publisher-booking", true,
                     tokens, null);
