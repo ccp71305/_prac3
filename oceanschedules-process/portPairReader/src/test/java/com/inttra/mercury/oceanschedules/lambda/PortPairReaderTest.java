@@ -13,7 +13,6 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class PortPairReaderTest {
@@ -22,8 +21,6 @@ public class PortPairReaderTest {
     private final String DB_USER_PATH = "pathToDbUser";
     private final String DB_PWD_PATH = "pathToDbPwd";
     private final String LOG_LEVEL = "DEBUG";
-    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    Timestamp timestamp = new Timestamp(System.currentTimeMillis());
 
     @Mocked
     private AmazonSQS amazonSQS;
@@ -50,7 +47,6 @@ public class PortPairReaderTest {
                 DB_PWD_PATH,
                 LOG_LEVEL
         );
-        LocalDateTime localDateTime = LocalDateTime.of(2022, 7, 18, 11, 22, 34);
 
         new Expectations() {{
             DriverManager.getConnection(anyString, anyString, anyString);
@@ -68,9 +64,6 @@ public class PortPairReaderTest {
             rs.getInt("id");
             result = 1;
 
-            rs.getBoolean("supportedByCarrier");
-            result = true;
-
             rs.getString("scac");
             result = "MSCU";
 
@@ -79,18 +72,6 @@ public class PortPairReaderTest {
 
             rs.getString("destinationPortUnCode");
             result = "USLAX";
-
-            rs.getTimestamp("createdDate").toLocalDateTime();
-            result = localDateTime;
-
-            rs.getString("createdBy");
-            result = "100292";
-
-            rs.getTimestamp("lastModifiedDate").toLocalDateTime();
-            result = localDateTime;
-
-            rs.getString("lastModifiedBy");
-            result = "100292";
 
             amazonSQS.sendMessage(anyString, anyString);
             result = new SendMessageResult();
