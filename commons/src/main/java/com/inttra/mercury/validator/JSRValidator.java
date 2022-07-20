@@ -23,4 +23,12 @@ public class JSRValidator {
             throw new ValidationException(errorText);
         }
     }
+
+    public static <T> void validateAndThrow(T obj, String nullObjectErrorMessage) {
+        if (obj == null) {
+            throw new RuntimeException(nullObjectErrorMessage);
+        } else {
+            validateAndThrow(obj);
+        }
+    }
 }

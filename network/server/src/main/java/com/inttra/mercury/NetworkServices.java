@@ -28,9 +28,9 @@ import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
+import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
 import com.inttra.mercury.connections.service.ConnectionInttraService;
 import com.inttra.mercury.connections.service.ConnectionService;
-import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
@@ -84,6 +84,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.resources.CompanyResource;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
@@ -160,7 +161,8 @@ public class NetworkServices {
                 RewardsReadOnlyMapper.class,
                 OptionalValidationDefinitionMapper.class,
                 ModuleReadOnlyMapper.class,
-                CountryMapperReadOnly.class));
+                CountryMapperReadOnly.class,
+                NetworkParticipantReadOnlyMapper.class));
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
                 GLVParticipantMapper.class,

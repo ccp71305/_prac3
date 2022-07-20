@@ -6,11 +6,11 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.partnerships.model.Partnership;
 import com.inttra.mercury.partnerships.model.PartnershipView;
 import com.inttra.mercury.partnerships.persistence.PartnershipDao;
-import com.inttra.mercury.partnerships.persistence.mapper.PartnershipInttraMapper;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.service.PartnershipInttraService;
 import com.inttra.mercury.partnerships.service.PartnershipMercuryService;
@@ -39,7 +39,7 @@ public class PartnershipResourceTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantEntitlementsMapper.class,
-                          GLVParticipantMapper.class, PartnershipMapper.class),
+                          GLVParticipantMapper.class, PartnershipMapper.class, NetworkParticipantReadOnlyMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );
