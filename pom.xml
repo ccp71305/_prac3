@@ -424,6 +424,7 @@
         <module>watermill-publisher</module>
         <module>tx-tracking</module>
         <module>self-service-reports/selfservicereportsengine</module>
+        <module>booking-downstream-processor</module>
     </modules>
 </project>
 
