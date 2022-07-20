@@ -81,7 +81,7 @@ public class CargoScreenEventProcessor implements Processor<Message> {
             }
         } catch (Exception e) {
             log.error("Failed to process SQS Message {}", sqsMessage, e);
-            logEvent(metaData, null, createTokens(cargoScreenResponse),true, null);
+            logEvent(metaData, null, createTokens(cargoScreenResponse),false, null);
             throw new ProcessingException(e);
         }
     }
