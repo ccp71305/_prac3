@@ -10,7 +10,6 @@ import org.junit.Test;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -40,7 +39,6 @@ public class OSMaintenanceServiceTest {
     public void setUp() throws Exception {
         Map<String, String> projections = new HashMap<>();
         projections.put("scac",SCAC);
-        LocalDateTime localDateTime = LocalDateTime.of(2022, 7, 18, 11, 22, 34);
 
         metaData = new MetaData("messageId",
                 "workflowId",
@@ -48,8 +46,6 @@ public class OSMaintenanceServiceTest {
                 "parentWorkflowId",
                 "bucket",
                 "fileName",
-                "component",
-                localDateTime,
                 "exitStatus",
                 projections
         );
