@@ -36,4 +36,15 @@ public class ProcessorConfiguration {
     @Getter
     @Setter
     private int numberOfRecordsPerBatch = 50;
+
+    @Valid
+    @Getter
+    @Setter
+    private int deleteFileAfterIntervalInSeconds = 600;
+
+
+    @Valid
+    @Getter
+    @Setter
+    private int deleteFileProcessIntervalInSeconds = 60;
 }

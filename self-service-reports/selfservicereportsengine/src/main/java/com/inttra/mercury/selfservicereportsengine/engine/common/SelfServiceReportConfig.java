@@ -4,6 +4,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.validator.constraints.NotBlank;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -33,4 +34,10 @@ public class SelfServiceReportConfig extends ApplicationConfiguration {
     @Getter
     @Setter
     private ProcessorConfiguration processorConfiguration;
+
+    @Valid
+    @Getter
+    @Setter
+    @NotBlank
+    private String tempFileStorageLocation;
 }
