@@ -37,6 +37,7 @@ public class CarrierResource {
     public static final String NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID = "No Port pairs found for the given id";
     public static final String ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS = "Error occurred while updating the port pairs";
     public static final String ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS = "Error occurred while creating the port pairs";
+    public static final String EMPTY_OR_NULL_NOT_ALLOWED = "Null or Empty value not allowed for scac, loadPortUnCode and destinationPortUnCode";
     public static final String DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION = "Duplicate entry for scac, loadPortUnCode and destinationPortUnCode combination";
 
 
@@ -101,9 +102,14 @@ public class CarrierResource {
                                           @NotNull PortPair portPair) {
         try {
             InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-            Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
-            return portPairCreated.orElseThrow(() -> {
-                throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
+            if (Strings.isNullOrEmpty(portPair.getScac()) || Strings.isNullOrEmpty(portPair.getLoadPortUnCode())
+                    || Strings.isNullOrEmpty(portPair.getDestinationPortUnCode())) {
+                throw new WebApplicationException(EMPTY_OR_NULL_NOT_ALLOWED, Response.Status.BAD_REQUEST);
+            } else {
+                Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
+                return portPairCreated.orElseThrow(() -> {
+                    throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
+            }
         } catch (PersistenceException e) {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
                 throw new WebApplicationException(DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION, Response.Status.BAD_REQUEST);
