@@ -346,10 +346,25 @@ public class NetworkParticipantService {
         }
         networkParticipantDao.deleteParticipantAttribute(participantAttributeId);
         log.info(String.format("Delete participant attribute invoked : Id - %s by : %s ", participantAttributeId, inttraPrincipal.calcFullName()));
+    }
 
+    public void deleteParticipantAttributes(List<Integer> participantAttributeIdList) {
+        networkParticipantDao.deleteParticipantAttributes(participantAttributeIdList);
     }
 
     public List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(int networkParticipantId) {
         return networkParticipantDao.getParticipantAttributesByNetworkParticipantId(networkParticipantId);
+    }
+
+    public List<NetworkParticipantAttribute> getParticipantAttributes(int networkParticipantId, String attributeName) {
+        return networkParticipantDao.getParticipantAttributes(networkParticipantId, attributeName);
+    }
+
+    public boolean doesNetworkParticipantExists(int networkParticipantId) {
+        return networkParticipantDao.doesNetworkParticipantExist(networkParticipantId);
+    }
+
+    public boolean doesNetworkParticipantExists(String inttraCompanyId) {
+        return networkParticipantDao.doesNetworkParticipantExist(inttraCompanyId);
     }
 }
