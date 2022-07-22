@@ -243,6 +243,126 @@ public class ValidationServiceTest {
         assertThat(context.getNonCodedParties().get(PartyRole.MessageRecipient)).isNotNull().isEqualTo(messageRecipient);
     }
     
+    @Test
+    public void testNonCodedPartiesWithInvalidCompanyId_Request() {    
+    
+        TransactionParty booker = buildSinglePartywithContact(PartyRole.Booker,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        String bookerCompanyId = booker.getPartyINTTRACompanyId();
+    
+        TransactionParty carrier = buildSinglePartywithContact(PartyRole.Carrier,
+            ContactType.InformationContact, ContactType.NotificationContact);
+    
+        TransactionParty forwarder = buildSinglePartywithContact(PartyRole.Forwarder,
+            ContactType.InformationContact, ContactType.NotificationContact);
+    
+        TransactionParty consignee = buildSinglePartywithContact(PartyRole.Consignee,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        // set invalid company id that will not get resolved
+        consignee.setPartyINTTRACompanyId("DEM004097");        
+    
+        // Create a MR as non-coded party 
+        TransactionParty messageRecipient = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        messageRecipient.setPartyINTTRACompanyId(null); // non-coded 
+        
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        request.setParties(Arrays.asList(booker, carrier, forwarder, consignee, messageRecipient));
+    
+        PartyLocator partyLocator = mock(PartyLocator.class);
+        PartyValidations partyValidations = mock(PartyValidations.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
+        BookingLocator bookingLocator = mock(BookingLocator.class);
+        ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
+    
+        // stubbing
+        when(partyLocator.resolveParty(request.getBooker(), INTTRA_ALIAS_OWNER)).thenCallRealMethod();
+        when(partyLocator.resolveInttraCompanyId(PartyRole.Booker, bookerCompanyId )).thenReturn(booker);
+        doNothing().when(partyValidations).verifyBooker(booker, booker, BookingState.REQUEST);
+    
+        when(partyLocator.resolveCarrier(request.getCarrier(), booker.getPartyId())).thenCallRealMethod();
+        when(partyLocator.resolveParty(request.getCarrier(), bookerCompanyId )).thenReturn(carrier);
+    
+        when(partyLocator.resolveParty(any(Party.class), any(String.class), any())).thenCallRealMethod();
+        
+        when(partyLocator.resolveParty(request.getParty(PartyRole.Forwarder), bookerCompanyId, null))
+            .thenReturn(forwarder);
+        
+        when(partyLocator.resolveParty(request.getParty(PartyRole.Consignee), bookerCompanyId, null))
+            .thenReturn(TransactionParty.builder().partyRole(PartyRole.Consignee.toString()).build());
+        
+        ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
+        ValidationContext context = validationService.buildValidationContext(null, request);
+    
+        assertThat(context).isNotNull();
+        
+        assertThat(context.getResolvedParties()).isNotNull().isNotEmpty();
+        assertThat(context.getResolvedParties()).hasSize(3); // booker, carrier, forwarder
+        assertThat(context.getResolvedParties().get(PartyRole.Booker)).isNotNull().isEqualTo(booker);
+        assertThat(context.getResolvedParties().get(PartyRole.Carrier)).isNotNull().isEqualTo(carrier);
+        assertThat(context.getResolvedParties().get(PartyRole.Forwarder)).isNotNull().isEqualTo(forwarder);
+        
+        assertThat(context.getNonCodedParties()).isNotNull().isNotEmpty();
+        assertThat(context.getNonCodedParties()).hasSize(2); // consignee with invalid company id, message recipient
+        assertThat(context.getNonCodedParties().get(PartyRole.MessageRecipient)).isNotNull().isEqualTo(messageRecipient);
+        assertThat(context.getNonCodedParties().get(PartyRole.Consignee)).isNotNull().isEqualTo(consignee);
+    }
+    
+    @Test
+    public void testNonCodedPartiesWithInvalidCompanyId_Confirm() {
+        
+        TransactionParty carrier = buildSinglePartywithContact(PartyRole.Carrier,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        TransactionParty forwarder = buildSinglePartywithContact(PartyRole.Forwarder,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        TransactionParty shipper = buildSinglePartywithContact(PartyRole.Shipper,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        
+        // set invalid company id that will not get resolved
+        forwarder.setPartyINTTRACompanyId("DEM004097");
+        shipper.setPartyINTTRACompanyId("DEM004097");
+        
+        // Create a MR as non-coded party 
+        TransactionParty messageRecipient = buildSinglePartywithContact(PartyRole.MessageRecipient,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        messageRecipient.setPartyINTTRACompanyId(null); // non-coded 
+        
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setParties(Arrays.asList(carrier, forwarder, shipper, messageRecipient));
+        
+        PartyLocator partyLocator = mock(PartyLocator.class);
+        PartyValidations partyValidations = mock(PartyValidations.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
+        BookingLocator bookingLocator = mock(BookingLocator.class);
+        ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
+        
+        // stubbing
+        when(partyLocator.resolveCarrier(confirm.getCarrier())).thenCallRealMethod();
+        when(partyLocator.resolveParty(confirm.getCarrier(), PartyLocator.INTTRA_ID)).thenReturn(carrier);
+        
+        when(partyLocator.resolveParty(any(Party.class), any(String.class), any())).thenCallRealMethod();
+        
+        ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
+        ValidationContext context = validationService.buildValidationContext(null, confirm);
+        
+        assertThat(context).isNotNull();
+        
+        assertThat(context.getResolvedParties()).isNotNull().isNotEmpty();
+        assertThat(context.getResolvedParties()).hasSize(1); // carrier
+        assertThat(context.getResolvedParties().get(PartyRole.Carrier)).isNotNull().isEqualTo(carrier);
+        
+        assertThat(context.getNonCodedParties()).isNotNull().isNotEmpty();
+        assertThat(context.getNonCodedParties()).hasSize(3); // shipper with invalid company id, forwarder with invalid company id, message recipient
+        assertThat(context.getNonCodedParties().get(PartyRole.MessageRecipient)).isNotNull().isEqualTo(messageRecipient);
+        assertThat(context.getNonCodedParties().get(PartyRole.Shipper)).isNotNull().isEqualTo(shipper);
+        assertThat(context.getNonCodedParties().get(PartyRole.Forwarder)).isNotNull().isEqualTo(forwarder);
+    }
+    
     private TransactionParty buildSinglePartywithContact(PartyRole role, ContactType... contactTypes) {
         TransactionParty party = TestSupport.getTransactionParty(role);
         assertThat(party.getPartyRole()).isEqualTo(role.toString());

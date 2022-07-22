@@ -73,6 +73,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import static com.inttra.mercury.booking.validation.PartyValidations.ERROR_215053;
 
 /**
  * Processes the message, gets the file from S3 and maps it to canonical Schedule Object POJO
@@ -316,6 +317,11 @@ public class BookingProcessorTask {
 
     private BookingResult executeCPD(MetaData metaData, Message message, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
+		// throw exception if carrier party is missing in CPD 
+		if(carrierRequest.getCarrier() == null) {
+			String errMsg = ValidationError.builder(messages,ERROR_215053).build().calcDefaultMessage();
+			throw new ResolutionException(ERROR_215053, errMsg);
+		}
     	carrierRequest.setChannel(Channel.EDI);
     	
 		if (carrierRequest.getInttraReference() == null) {

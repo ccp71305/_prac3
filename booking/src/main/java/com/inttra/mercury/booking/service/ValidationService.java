@@ -254,12 +254,13 @@ public class ValidationService {
                 .stream()
                 .filter(p -> p != null
                     && p.calcPartyRole() != null
-                    && p.getPartyId() == null
                     && resolvedParties != null && !resolvedParties.isEmpty()
-                    && !resolvedParties.contains(p))
+                    && (p.getPartyId() == null || !resolvedParties.contains(p))
+                    )
                 .map(p -> TransactionParty.builder()
                     .partyName1(p.getPartyName1())
                     .partyRole(p.getPartyRole())
+                    .partyINTTRACompanyId(p.getPartyINTTRACompanyId())
                     .contacts(p.getContacts())
                     .build())
                 .collect(Collectors.toSet());
