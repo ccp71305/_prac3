@@ -3,9 +3,7 @@ package com.inttra.mercury.selfservicereportsengine;
 import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.MapBinder;
 import com.google.inject.name.Names;
-import com.inttra.mercury.listener.Listener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
-import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.BookingContainerStatusReport;
@@ -15,13 +13,17 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persist
 import io.dropwizard.setup.Environment;
 import io.dropwizard.util.Duration;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.util.DefaultTempFileCreationStrategy;
+import org.apache.poi.util.TempFile;
 
+import java.io.File;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
+import static org.apache.poi.util.DefaultTempFileCreationStrategy.POIFILES;
 
 @Slf4j
 public class ReportEngineAppModule extends AbstractModule {
@@ -50,7 +52,6 @@ public class ReportEngineAppModule extends AbstractModule {
                 .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                 .build();
         bind(ThreadPoolExecutor.class).annotatedWith(Names.named(REPORT_PROCESSOR)).toInstance((ThreadPoolExecutor)processExecutor);
-        bind(Listener.class).to(OracleDBListener.class);
 
         // Bind ReportNames to Report class.
         MapBinder<String, Report> reportMapBinder = MapBinder.newMapBinder(binder(), String.class, Report.class);
@@ -66,5 +67,8 @@ public class ReportEngineAppModule extends AbstractModule {
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
         bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to RedShift
+
+        // Apache POI SXSSFWorkbook - Temp file settings.
+        TempFile.setTempFileCreationStrategy(new DefaultTempFileCreationStrategy(new File(config.getTempFileStorageLocation(), POIFILES)));
     }
 }
