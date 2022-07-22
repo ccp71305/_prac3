@@ -73,13 +73,13 @@ public class ConnectionRulesService {
         log.info("Existing Attributes count (Exclude country List) : " + excludedCountryForConnRulesAttListFromDB.size());
 
         // delete the existing attributeList
-        if(!excludedCountryForConnRulesAttListFromDB.isEmpty()) {
+        if (!excludedCountryForConnRulesAttListFromDB.isEmpty()) {
              nParticipantService.deleteParticipantAttributes(excludedCountryForConnRulesAttListFromDB.stream().map(NetworkParticipantAttribute::getId).collect(Collectors.toList()));
         }
 
         // add new entries
         final List<NetworkParticipantAttribute> updatedNetworkParticipantAttributeList = new ArrayList<>();
-        if(pExcludedCountries.getExcludedCountries() != null && !pExcludedCountries.getExcludedCountries().isEmpty()) {
+        if (pExcludedCountries.getExcludedCountries() != null && !pExcludedCountries.getExcludedCountries().isEmpty()) {
             pExcludedCountries.getExcludedCountries().stream()
                     .filter(Objects::nonNull)
                     .map(countryId -> {
@@ -98,7 +98,7 @@ public class ConnectionRulesService {
     }
 
     private void validateNetworkParticipant(int networkParticipantId) {
-        if(!nParticipantService.doesNetworkParticipantExists(networkParticipantId)) {
+        if (!nParticipantService.doesNetworkParticipantExists(networkParticipantId)) {
             throw new NotFoundException("Invalid NetworkParticipantId or no NetworkParticipant found for the given id " + networkParticipantId);
         }
     }
@@ -107,7 +107,7 @@ public class ConnectionRulesService {
         ParticipantExcludedCountries pExcludedCountries = ParticipantExcludedCountries.builder()
                 .networkParticipantId(networkParticipantId).build();
 
-        if(participantAttributeList != null && !participantAttributeList.isEmpty()) {
+        if (participantAttributeList != null && !participantAttributeList.isEmpty()) {
             pExcludedCountries.setExcludedCountries(participantAttributeList.stream()
                     .filter(Objects::nonNull)
                     .filter(attribute -> networkParticipantId == attribute.getNetworkParticipantId())
