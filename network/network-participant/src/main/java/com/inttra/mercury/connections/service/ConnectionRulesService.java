@@ -17,6 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.BadRequestException;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,7 +48,7 @@ public class ConnectionRulesService {
      * @return
      */
     public ParticipantExcludedCountries getParticipantExcludedCountries(int networkParticipantId)  {
-        validateNetworkParticipant(networkParticipantId);
+        validateAndGetCarrierNetworkParticipant(networkParticipantId);
         List<NetworkParticipantAttribute> excludedCountryForConnRulesAttList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
         return buildParticipantExcludedCountries(networkParticipantId, excludedCountryForConnRulesAttList);
     }
@@ -65,7 +66,8 @@ public class ConnectionRulesService {
         // Validations
         JSRValidator.validateAndThrow(pExcludedCountries, "Participant Excluded Countries cannot be null"); // request validation
         int networkParticipantId = pExcludedCountries.getNetworkParticipantId();
-        validateLoggedInUser(inttraPrincipal, networkParticipantId);
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
         validateCountryIdList(pExcludedCountries.getExcludedCountries());
 
 
@@ -97,12 +99,6 @@ public class ConnectionRulesService {
         return buildParticipantExcludedCountries(networkParticipantId, updatedNetworkParticipantAttributeList);
     }
 
-    private void validateNetworkParticipant(int networkParticipantId) {
-        if (!nParticipantService.doesNetworkParticipantExists(networkParticipantId)) {
-            throw new NotFoundException("Invalid NetworkParticipantId or no NetworkParticipant found for the given id " + networkParticipantId);
-        }
-    }
-
     private ParticipantExcludedCountries buildParticipantExcludedCountries(int networkParticipantId, List<NetworkParticipantAttribute> participantAttributeList) {
         ParticipantExcludedCountries pExcludedCountries = ParticipantExcludedCountries.builder()
                 .networkParticipantId(networkParticipantId).build();
@@ -128,12 +124,6 @@ public class ConnectionRulesService {
         return pExcludedCountries;
     }
 
-    private void validateLoggedInUser(InttraPrincipal loggedInUser, int networkParticipantId) {
-        NetworkParticipant networkParticipant = nParticipantService.getNetworkParticipantById(networkParticipantId)
-                .orElseThrow(() -> new NotFoundException("Participant not found for the id: " + networkParticipantId));
-        validateLoggedInUser(loggedInUser, networkParticipant);
-    }
-
     private void validateLoggedInUser(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
         Map<String, String> rolesCompanyIdMap = new HashMap<>();
         rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
@@ -152,5 +142,13 @@ public class ConnectionRulesService {
                 }
             }
         }
+    }
+    private NetworkParticipant validateAndGetCarrierNetworkParticipant(int networkParticipantId) {
+        NetworkParticipant networkParticipant = nParticipantService.getNetworkParticipantById(networkParticipantId)
+                .orElseThrow(() -> new NotFoundException("Participant not found for the id: " + networkParticipantId));
+        if(!networkParticipant.hasVesselOperatingCarrierRole()) {
+            throw new ForbiddenException("This feature is only available for Vessel Operating Carrier");
+        }
+        return networkParticipant;
     }
 }
