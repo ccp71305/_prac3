@@ -2,9 +2,17 @@ package com.inttra.mercury.auth.resources;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
-import com.inttra.mercury.auth.model.*;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.ContextSwitchRequest;
+import com.inttra.mercury.auth.model.ContextSwitchType;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.TokenWrapper;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
@@ -48,8 +56,11 @@ import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import com.inttra.mercury.xlog.service.XlogService;
-import org.assertj.core.util.Strings;
-import org.junit.*;
+import org.junit.AfterClass;
+import org.junit.Assert;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import javax.servlet.http.HttpServletRequest;
@@ -61,9 +72,16 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  *
@@ -322,6 +340,23 @@ public class AuthResourceTest {
         assertEquals("INTTRA", user.getCompanyName());
         assertEquals(Integer.valueOf(1000), user.getCompanyId());
 
+    }
+
+    @Test
+    public void validateUser_AuthcodeToken() {
+        User tempUser = userService.getUserById(100000);
+        Token generatedAuthCodeToken = userService.generateToken(tempUser, "authorization_code");
+        User user = authenticationResource.validateUser(generatedAuthCodeToken.getAccessToken());
+        assertNotNull(user);
+        assertEquals(Integer.valueOf(100000), user.getUserId());
+        assertEquals(Integer.valueOf(1234567), user.getLegacyUserId());
+        assertEquals("devtest@inttra.com", user.getLoginName());
+        assertTrue(Strings.isNullOrEmpty(user.getFirstName()));
+        assertTrue(Strings.isNullOrEmpty(user.getEmailAddress()));
+        assertTrue(Strings.isNullOrEmpty(user.getCompanyName()));
+        assertNull(user.getCompanyId());
+        assertNull(user.getRoles());
+        assertNull(user.getLegacyRoles());
     }
 
     @Test
