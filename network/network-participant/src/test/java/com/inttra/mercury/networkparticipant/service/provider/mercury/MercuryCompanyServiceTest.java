@@ -1,6 +1,5 @@
 package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
-import Utils.ResourceHelper;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -8,6 +7,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -49,7 +49,7 @@ public class MercuryCompanyServiceTest {
 
   @Test
   public void createNetworkParticipant() throws IOException {
-    CompanyCreationRequest ccRequest1 = ResourceHelper.getResourceAsObject("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
+    CompanyCreationRequest ccRequest1 = ResourceHelper.getJsonResource("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     when(networkParticipantDao.addNetworkParticipant(any(NetworkParticipant.class))).thenReturn(NetworkParticipant.builder().id(1001).build());
     mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest1);
@@ -61,7 +61,7 @@ public class MercuryCompanyServiceTest {
 
   @Test
   public void createNetworkParticipantNORole() throws IOException {
-    CompanyCreationRequest ccRequest1 = ResourceHelper.getResourceAsObject("networkparticipant/companycreationrequestNVORole.json", CompanyCreationRequest.class);
+    CompanyCreationRequest ccRequest1 = ResourceHelper.getJsonResource("networkparticipant/companycreationrequestNVORole.json", CompanyCreationRequest.class);
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     when(networkParticipantDao.addNetworkParticipant(any(NetworkParticipant.class))).thenReturn(NetworkParticipant.builder().id(1001).build());
     mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest1);

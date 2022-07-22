@@ -93,7 +93,6 @@ public class PartyValidations {
             }
         }
         validParties.addAll(contract.getParties().stream().filter(party -> StringUtils.isBlank(party.getPartyINTTRACompanyId()) && StringUtils.isBlank(party.getPartyAlias())).collect(Collectors.toList()));
-        contract.setParties(validParties);
         return errors;
     }
 

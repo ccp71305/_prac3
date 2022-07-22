@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.inttra.mercury</groupId>
+    <artifactId>booking-downstream-processor</artifactId>
+    <version>1.0</version>
+    <packaging>pom</packaging>
+
+    <parent>
+        <artifactId>mercury-services</artifactId>
+        <groupId>com.inttra.mercury</groupId>
+        <version>1.0</version>
+    </parent>
+    <properties>
+        <guava.version>31.1-jre</guava.version>
+        <jmockit.version>1.49</jmockit.version>
+        <commons-io.version>2.11.0</commons-io.version>
+        <es.version>6.8.13</es.version>
+        <!-- <maven.compiler.source>11</maven.compiler.source>
+         <maven.compiler.target>11</maven.compiler.target>-->
+       <!-- <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <java.version>11</java.version>
+        <dropwizard.version>2.0.21</dropwizard.version>
+        <jackson.databind.version>2.10.5.1</jackson.databind.version>
+        <jackson.annotations.version>2.10.5</jackson.annotations.version>
+        <guice.version>4.1.0</guice.version>
+        <lombok.version>1.18.6</lombok.version>
+        <mockito.version>2.27.0</mockito.version>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+        <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
+        <jknack.handlebars.version>4.0.6</jknack.handlebars.version>-->
+<!--
+        <jaxb2-maven-plugin.version>2.5.0</jaxb2-maven-plugin.version>
+        <guava-retrying.version>2.0.0</guava-retrying.version>
+        <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
+        <swagger.version>1.6.2</swagger.version>
+        <swagger.compile.version>3.1.7</swagger.compile.version>
+        <jmockit.version>1.49</jmockit.version>
+        <es.version>6.8.13</es.version>
+        <logback.version>1.2.11</logback.version>
+        <guava.version>31.1-jre</guava.version>
+        <commons-io.version>2.11.0</commons-io.version>-->
+    </properties>
+
+
+    <modules>
+        <module>booking-cargoscreen</module>
+    </modules>
+
+
+</project>

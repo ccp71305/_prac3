@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.persistence;
 
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.Identifier;
@@ -13,6 +14,7 @@ import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.mysql.cj.util.StringUtils;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
@@ -29,8 +31,13 @@ import java.util.stream.Collectors;
 @Log
 public class NetworkParticipantDao {
 
+    private static final int MAX_DELETE_BATCH_SIZE = 25;
+
     @Inject
     private NetworkParticipantMapper mapper;
+
+    @Inject
+    private NetworkParticipantReadOnlyMapper readOnlyMapper;
 
     /**
      * Getting Network Participant by ID
@@ -243,11 +250,21 @@ public class NetworkParticipantDao {
     }
 
     public List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(int networkParticipantId) {
-        return mapper.getParticipantAttributesByNetworkParticipantId(networkParticipantId);
+        return readOnlyMapper.getParticipantAttributesByNetworkParticipantId(networkParticipantId);
+    }
+
+    public List<NetworkParticipantAttribute> getParticipantAttributes(int networkParticipantId, String attributeName) {
+        return readOnlyMapper.getParticipantAttributes(networkParticipantId, attributeName);
     }
 
     public void deleteParticipantAttribute(int participantAttributeId) {
         mapper.deleteParticipantAttribute(participantAttributeId);
+    }
+
+    public void deleteParticipantAttributes(List<Integer> participantAttributeIdList) {
+        for (List<Integer> batchedList : Lists.partition(participantAttributeIdList, MAX_DELETE_BATCH_SIZE)) {
+            mapper.deleteParticipantAttributes(batchedList);
+        }
     }
 
     public NetworkParticipantAttribute updateParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
@@ -272,5 +289,13 @@ public class NetworkParticipantDao {
     public Address updateCompanyAddress(Address address, Integer networkParticipantId) {
         mapper.updateCompanyAddress(address);
         return mapper.getAddress(networkParticipantId);
+    }
+
+    public boolean doesNetworkParticipantExist(int networkParticipantId) {
+        return mapper.getNetworkParticipantCountById(networkParticipantId) > 0;
+    }
+
+    public boolean doesNetworkParticipantExist(String inttraCompanyId) {
+        return mapper.getNetworkParticipantCountByInttraCompanyId(inttraCompanyId) > 0;
     }
 }

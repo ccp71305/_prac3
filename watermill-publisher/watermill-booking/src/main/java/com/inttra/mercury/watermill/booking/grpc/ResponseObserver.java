@@ -24,7 +24,6 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
     private BookingConfirmGrpcClient bkConfirmEventGrpcClient;
     private EventLogHandler eventLogHandler;
 
-    @Inject
     public ResponseObserver(SQSClient sqsClient, WatermillBookingConfig configuration,
                             BookingConfirmGrpcClient bkConfirmEventGrpcClient,
                             EventLogHandler eventLogHandler) {
@@ -44,13 +43,16 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
                     response.getCorrelationId(), (System.currentTimeMillis() - keys.getRequestSentTime())));
             sqsClient.deleteMessage(queueName, keys.getSqsRecipientId());
             messageKeys.remove(response.getCorrelationId());
+            Map<String, String> tokens = MessageUtils.getPublisherTokens(keys);
             eventLogHandler.logEvent(keys.getMetaData(), Json.toJsonString(keys.getMetaData()),
                     "watermill-publisher-booking", true,
-                    new HashMap<>(), null);
+                    tokens, null);
         } else {
             log.error("correlationId not found -" + response.getCorrelationId());
         }
     }
+
+
 
     @Override
     public void onError(final Throwable throwable) {

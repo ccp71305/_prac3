@@ -210,8 +210,8 @@
                 <mockito.version>2.27.0</mockito.version>
                 <maven.compiler.source>11</maven.compiler.source>
                 <maven.compiler.target>11</maven.compiler.target>
-                <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
-                <jknack.handlebars.version>4.0.6</jknack.handlebars.version>
+                <aws.java.sdk.version>1.12.227</aws.java.sdk.version>
+                <jknack.handlebars.version>4.2.1</jknack.handlebars.version>
             </properties>
             <dependencies>
                 <!-- Removed from java11 but required by jersey -->
@@ -385,7 +385,6 @@
         <module>network/geography</module>
         <module>network/server</module>
         <module>oceanschedules</module>
-        <module>oceanschedules-loader</module>
         <module>network/subscriptions</module>
         <module>network/transaction-tracking</module>
         <module>network/message-register</module>
@@ -398,7 +397,7 @@
         <module>oceanschedules-process/loader</module>
         <module>oceanschedules-process/staging</module>
         <module>oceanschedules-process/reporter</module>
-        <module>oceanschedules-process/osInitialLoad</module>
+        <module>oceanschedules-process/portPairReader</module>
         <module>partner-integrator</module>
         <module>network/referencedata</module>
         <module>shipment</module>
@@ -426,6 +425,7 @@
         <module>watermill-publisher</module>
         <module>tx-tracking</module>
         <module>self-service-reports/selfservicereportsengine</module>
+        <module>booking-downstream-processor</module>
     </modules>
 </project>
 

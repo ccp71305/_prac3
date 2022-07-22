@@ -17,6 +17,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierT
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -52,7 +53,7 @@ public class GlobalCompanyServiceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(InttraGlobalCompanyMapper.class, NetworkParticipantMapper.class),
+            Arrays.asList(InttraGlobalCompanyMapper.class, NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );

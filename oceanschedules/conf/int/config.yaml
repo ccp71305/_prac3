@@ -16,13 +16,13 @@ server:
 database:
   # the name of the JDBC driver, mysql in our case
   # com.mysql.jdbc.Driver is deprecated. Changed to com.mysql.cj.jdbc.Driver
-  driverClass: com.mysql.cj.jdbc.Driver
+  driverClass: software.aws.rds.jdbc.mysql.Driver
   # the username
   user: ${awsps:/inttra/int/oceanschedules/db/user}
   # the password
   password: ${awsps:/inttra/int/oceanschedules/db/password}
   # the JDBC URL; the database is called Network
-  url: jdbc:mysql://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
+  url: jdbc:mysql:aws://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
   properties:
     verifyServerCertificate: false
     useSSL: true

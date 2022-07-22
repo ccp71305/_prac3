@@ -13,4 +13,7 @@ public class MessageKeys {
     private String sqsRecipientId;
     private long requestSentTime;
     private MetaData metaData;
+    private String inttraReferenceNumber;
+    private String bookingState;
+    private String protoName;
 }

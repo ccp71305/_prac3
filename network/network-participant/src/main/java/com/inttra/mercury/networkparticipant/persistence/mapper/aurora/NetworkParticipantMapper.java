@@ -279,15 +279,28 @@ public interface NetworkParticipantMapper {
     @Delete("DELETE FROM Network.ParticipantAttributes WHERE id = #{participantAttributeId, jdbcType=NUMERIC} ")
     void deleteParticipantAttribute(@Param("participantAttributeId") int participantAttributeId);
 
+    @Delete({"<script>",
+                "DELETE FROM Network.ParticipantAttributes WHERE id in ",
+                    "<foreach item='attId' collection='pAttributeList' open='(' separator=' ,' close=')'>",
+                        "#{attId, jdbcType=NUMERIC}",
+                    "</foreach>",
+            "</script>"
+    })
+    void deleteParticipantAttributes(@Param("pAttributeList") List<Integer> participantAttributeList);
+
     @Select("SELECT id, networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
             " FROM Network.ParticipantAttributes where id = #{participantAttributeId, jdbcType=NUMERIC} ")
     NetworkParticipantAttribute getParticipantAttributeById(@Param("participantAttributeId") int participantAttributeId);
 
-    @Select("SELECT id, networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
-            " FROM Network.ParticipantAttributes where networkParticipantId = #{npId, jdbcType=NUMERIC} and active = 1")
-    List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(@Param("npId") int networkParticipantId);
-
 
     @Select("SELECT COUNT(1) FROM NetworkParticipant WHERE name = #{name} ")
     int isNetworkParticipantExist(@Param("name") String name);
+
+    @Select("SELECT COUNT(1) FROM Network.NetworkParticipant np WHERE np.Id = #{networkParticipantId, jdbcType=NUMERIC} " +
+            " and np.status = 'Active'")
+    int getNetworkParticipantCountById(@Param("networkParticipantId") int networkParticipantId);
+
+    @Select("SELECT COUNT(1) FROM Network.NetworkParticipant np WHERE np.inttraCompanyId = #{inttraCompanyId, jdbcType=VARCHAR} " +
+            " and np.status = 'Active'")
+    int getNetworkParticipantCountByInttraCompanyId(@Param("inttraCompanyId") String inttraCompanyId);
 }

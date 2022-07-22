@@ -1,6 +1,5 @@
 package com.inttra.mercury.networkparticipant.service.provider.inttra;
 
-import Utils.ResourceHelper;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
@@ -10,6 +9,7 @@ import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESApproveP
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccess;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccessAddress;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccessContact;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -52,7 +52,7 @@ public class InttraCompanyServiceTest {
 
   @Test
   public void createInttraCompany() throws IOException {
-    CompanyCreationRequest ccRequest1 = ResourceHelper.getResourceAsObject("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
+    CompanyCreationRequest ccRequest1 = ResourceHelper.getJsonResource("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
 
     when(inttraCompanyDao.approveCompany(any(ESApproveProcess.class))).thenReturn(ESApproveProcess.builder().responseMessage("APPROVED").build());
@@ -70,7 +70,7 @@ public class InttraCompanyServiceTest {
 
   @Test(expected = RuntimeException.class)
   public void createInttraCompany_Exception() throws IOException {
-    CompanyCreationRequest ccRequest1 = ResourceHelper.getResourceAsObject("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
+    CompanyCreationRequest ccRequest1 = ResourceHelper.getJsonResource("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     when(inttraCompanyDao.approveCompany(any(ESApproveProcess.class))).thenReturn(ESApproveProcess.builder().responseMessage("FAILED").build());
     inttraCompanyService.createInttraCompany(inttraPrincipal, ccRequest1);
@@ -88,7 +88,7 @@ public class InttraCompanyServiceTest {
 
   @Test
   public void updateCompanyStatus() throws IOException {
-    CompanyCreationRequest ccRequest1 = ResourceHelper.getResourceAsObject("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
+    CompanyCreationRequest ccRequest1 = ResourceHelper.getJsonResource("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
     User user = (User) securityContext.getUserPrincipal();
     inttraCompanyService.updateCompanyStatus(8888888, user, "Active");
     verify(inttraCompanyDao, times(1)).updateCompanyStatus(8888888,user.getLegacyUserId(),"APR");
