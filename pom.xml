@@ -157,7 +157,7 @@
             </activation>
             <properties>
                 <java.version>11</java.version>
-                <dropwizard.version>2.0.21</dropwizard.version>
+                <dropwizard.version>2.1.1</dropwizard.version>
                 <jackson.databind.version>2.13.3</jackson.databind.version>
                 <jackson.annotations.version>2.13.3</jackson.annotations.version>
                 <guice.version>4.1.0</guice.version>
@@ -165,7 +165,7 @@
                 <mockito.version>2.27.0</mockito.version>
                 <maven.compiler.source>11</maven.compiler.source>
                 <maven.compiler.target>11</maven.compiler.target>
-                <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
+                <aws.java.sdk.version>1.12.267</aws.java.sdk.version>
                 <jknack.handlebars.version>4.3.0</jknack.handlebars.version>
             </properties>
             <dependencies>

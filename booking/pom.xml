@@ -26,7 +26,7 @@
         <sqlite4java.version>1.0.392</sqlite4java.version>
         <jest.version>6.3.0</jest.version>
         <vc.inreach.aws.version>0.0.22</vc.inreach.aws.version>
-        <swagger.version>1.5.15</swagger.version>
+        <swagger.version>1.6.6</swagger.version>
         <swagger.compile.version>3.1.7</swagger.compile.version>
         <surefire.excluded.groups>integration,canary</surefire.excluded.groups>
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
@@ -425,7 +425,7 @@
         <dependency>
             <groupId>org.webjars</groupId>
             <artifactId>swagger-ui</artifactId>
-            <version>3.0.19</version>
+            <version>4.11.1</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
