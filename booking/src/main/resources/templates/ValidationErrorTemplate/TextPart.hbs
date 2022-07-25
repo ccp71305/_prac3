@@ -18,10 +18,10 @@ The following error(s) occurred when processing a Booking 2.0 transaction receiv
 ERROR MESSAGES:  (LOG ID: {{ workflowId }})
 --------------------------------------------------
 
-{{~#each ValidationErrors }}
-{{~# each this }}
+{{~#each ValidationErrors as |value key|}}
+{{~# each this as |childValue childKey|}}
 
-    Error {{@key}}: {{this}}
+    Error {{key}}: {{this}}
 {{~/each~}}
 {{~/each~}}
 {{!-- Start line break --}}
@@ -31,10 +31,10 @@ ERROR MESSAGES:  (LOG ID: {{ workflowId }})
 WARNING MESSAGES:
 --------------------------------------------------
 NOTE: These warnings are being generated as the following are missing from your booking. Although your bookings will not fail due to these warnings today, we strongly recommend that you work with your IT department to provide these missing details as they will soon become mandatory.
-{{~#each ValidationWarnings }}
-    {{~# each this }}
+{{~#each ValidationWarnings as |value key| }}
+    {{~# each this as  |childValue childKey|}}
 
-    Warning {{@key}}: {{this}}
+    Warning {{key}}: {{this}}
     {{~/each~}}
 {{~/each~}}
 {{!-- Start line break --}}
