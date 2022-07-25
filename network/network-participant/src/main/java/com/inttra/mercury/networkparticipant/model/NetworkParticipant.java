@@ -1,8 +1,10 @@
 package com.inttra.mercury.networkparticipant.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -75,5 +77,10 @@ public class NetworkParticipant {
                     .orElse(null);
         }
         return null;
+    }
+
+    @JsonIgnore
+    public boolean hasVesselOperatingCarrierRole() {
+        return CollectionSupport.collectionHas(CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode), NetworkFunctionCodeType.Carrier_VO);
     }
 }
