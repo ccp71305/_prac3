@@ -21,7 +21,7 @@ public enum ModuleType {
         this.code = code;
     }
 
-    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    @JsonCreator
     public static ModuleType fromCode(@JsonProperty("moduleType") String code) {
         if (code == null) {
             throw new IllegalArgumentException("No code provided for ModuleType");
