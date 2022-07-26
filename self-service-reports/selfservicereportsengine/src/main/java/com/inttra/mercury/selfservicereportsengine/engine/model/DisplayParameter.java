@@ -12,9 +12,9 @@ import lombok.NoArgsConstructor;
 @Data
 public class DisplayParameter {
 
-    @Column(index = 0)
+    @Column(index = 0, header = "Parameter Name", columnWidth = 30)
     private String name;
 
-    @Column(index = 1)
+    @Column(index = 1, header = "Parameter Value", columnWidth = 30)
     private String value;
 }

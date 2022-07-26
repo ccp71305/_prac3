@@ -19,4 +19,5 @@ public class ResultSheet {
 
     private List<Object> results;
 
+    private Class<?> headerClass;
 }
