@@ -4,6 +4,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
@@ -38,14 +41,23 @@ public class CarrierResource {
     public static final String ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS = "Error occurred while updating the port pairs";
     public static final String ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS = "Error occurred while creating the port pairs";
     public static final String EMPTY_OR_NULL_NOT_ALLOWED = "Null or Empty value not allowed for scac, loadPortUnCode and destinationPortUnCode";
+    public static final String INVALID_SCAC_CODE_BAD_REQUEST = "Provided Scac code is invalid";
+    public static final String INVALID_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST = "Provided LoadPortUnCode or DestinationPortUnCode is invalid";
     public static final String DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION = "Duplicate entry for scac, loadPortUnCode and destinationPortUnCode combination";
 
 
     private final CarrierService carrierService;
+    private final NetworkParticipantClient networkParticipantClient;
+    private final GeographyClient geographyClient;
+
 
     @Inject
-    public CarrierResource(CarrierService carrierService) {
+    public CarrierResource(CarrierService carrierService,
+                           NetworkParticipantClient networkParticipantClient,
+                           GeographyClient geographyClient) {
         this.carrierService = carrierService;
+        this.networkParticipantClient = networkParticipantClient;
+        this.geographyClient = geographyClient;
     }
 
 
@@ -101,11 +113,22 @@ public class CarrierResource {
     public PortPair addPortPair(@Context SecurityContext securityContext,
                                           @NotNull PortPair portPair) {
         try {
+            String scac = portPair.getScac();
+            String loadPortUnCode = portPair.getLoadPortUnCode();
+            String destinationPortUnCode = portPair.getDestinationPortUnCode();
             InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-            if (Strings.isNullOrEmpty(portPair.getScac()) || Strings.isNullOrEmpty(portPair.getLoadPortUnCode())
-                    || Strings.isNullOrEmpty(portPair.getDestinationPortUnCode())) {
+
+            if (Strings.isNullOrEmpty(scac) || Strings.isNullOrEmpty(loadPortUnCode)
+                    || Strings.isNullOrEmpty(destinationPortUnCode)) {
                 throw new WebApplicationException(EMPTY_OR_NULL_NOT_ALLOWED, Response.Status.BAD_REQUEST);
             } else {
+                portPair.setLoadPortUnCode(loadPortUnCode.toUpperCase());
+                portPair.setDestinationPortUnCode(destinationPortUnCode.toUpperCase());
+
+                validateScac(scac);
+                validateUnLocCode(portPair.getLoadPortUnCode());
+                validateUnLocCode(portPair.getDestinationPortUnCode());
+
                 Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
                 return portPairCreated.orElseThrow(() -> {
                     throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
@@ -157,4 +180,22 @@ public class CarrierResource {
             throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
         }
     }
+
+
+    private void validateScac(String scac) {
+        // networkParticipantClient.getCarrierDataByScacCode() takes care of converting scac to UpperCase
+        CarrierData carrierData = networkParticipantClient.getCarrierDataByScacCode(scac);
+        if (carrierData == null) {
+            throw new WebApplicationException(INVALID_SCAC_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
+        }
+    }
+
+
+    private void validateUnLocCode(String unLocCode) {
+       Optional<Geography> geography = geographyClient.getGeoLocationDataByCode(unLocCode);
+       if (geography.isEmpty()) {
+           throw new WebApplicationException(INVALID_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
+       }
+    }
+
 }
