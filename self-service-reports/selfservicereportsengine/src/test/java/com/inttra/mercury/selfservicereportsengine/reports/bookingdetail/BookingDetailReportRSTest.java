@@ -10,6 +10,7 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.B
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
 import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
