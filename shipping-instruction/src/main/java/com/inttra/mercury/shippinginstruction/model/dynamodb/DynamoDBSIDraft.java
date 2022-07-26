@@ -22,6 +22,9 @@ public class DynamoDBSIDraft implements DynamoHashKey<String> {
     public static final String TABLE_NAME = "siDraft";
     public static final String PRIMARY_KEY_ATTRIBUTE = "id";
 
+    public static final String DRAFT_ORACLE_DRAFT_ID_INDEX = "draft_oracle_draft_id_index";
+
+
     @DynamoDBHashKey(attributeName = PRIMARY_KEY_ATTRIBUTE)
     private String hashKey;
 
@@ -35,6 +38,7 @@ public class DynamoDBSIDraft implements DynamoHashKey<String> {
     private String siID;
 
     @DynamoDBAttribute(attributeName = "draftID")
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = DRAFT_ORACLE_DRAFT_ID_INDEX)
     private String draftID;
 
 }
