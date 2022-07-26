@@ -1,9 +1,9 @@
 package com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.persistance.mapper;
 
+import com.inttra.mercury.selfservicereportsengine.engine.model.AdditionalParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.model.BookingContainerStatusDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.model.BookingContainerStatusSummary;
-import com.inttra.mercury.selfservicereportsengine.engine.model.AdditionalParameters;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
