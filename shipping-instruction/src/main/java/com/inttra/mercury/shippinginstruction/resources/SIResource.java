@@ -84,8 +84,8 @@ public class SIResource {
      * Get by oracle draft id
      */
     @GET
-    @Path("/draft/{draftID}")
-    @ApiOperation(value = "SI Draft Get")
+    @Path("/draft/draftId/{draftID}")
+    @ApiOperation(value = "SI Draft Get By Draft ID")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "ShipmentType", example = "FCL", required = true, dataType = "string", paramType = "header")})
     public Response getSIDraftByDraftId(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("draftID") String draftID) {
