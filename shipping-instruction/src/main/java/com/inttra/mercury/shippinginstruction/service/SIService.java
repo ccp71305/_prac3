@@ -118,6 +118,10 @@ public class SIService {
         return siDraftDao.getSIDraftByID(siDraftID);
     }
 
+    public SIDraftResponse getSIDraftByDraftID(String draftID) {
+        return siDraftDao.getSIDraftByID(draftID);
+    }
+
     public SIDraftResponse updateSIID(String siDraftID,String siID){ return  siDraftDao.updateSIID(siDraftID,siID);}
 
     public SIDraftResponse updateDraftID(String siDraftID,String draftId){ return  siDraftDao.updateDraftID(siDraftID,draftId);}

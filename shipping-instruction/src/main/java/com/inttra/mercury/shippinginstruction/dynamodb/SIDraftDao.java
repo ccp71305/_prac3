@@ -2,6 +2,7 @@ package com.inttra.mercury.shippinginstruction.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -54,6 +55,14 @@ public class SIDraftDao extends DynamoDBCrudRepository<DynamoDBSIDraft, DynamoHa
 
     public <T> SIDraftResponse getSIDraftByID(String siDraftID){
         return mapResponse(this.findById(siDraftID).orElse(null));
+    }
+
+    public <T> SIDraftResponse getSIDraftByDraftID(String draftID){
+        List<DynamoDBSIDraft> drafts = this.query(DynamoDBSIDraft.DRAFT_ORACLE_DRAFT_ID_INDEX, new AttributeValue().withS(draftID), null, "draftID = :hashKeyValue");
+        if (!drafts.isEmpty()) {
+            return mapResponse(drafts.get(0));
+        }
+        return mapResponse(null);
     }
 
     // Save
