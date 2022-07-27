@@ -80,19 +80,6 @@ public class SIResource {
         return Response.ok(response).build();
     }
 
-    /**
-     * Get by oracle draft id
-     */
-    @GET
-    @Path("/draft/{draftID}")
-    @ApiOperation(value = "SI Draft Get")
-    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
-            @ApiImplicitParam(name = "ShipmentType", example = "FCL", required = true, dataType = "string", paramType = "header")})
-    public Response getSIDraftByDraftId(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("draftID") String draftID) {
-        SIDraftResponse response = siService.getSIDraftByDraftID(draftID);
-        return Response.ok(response).build();
-    }
-
     @GET
     @Path("/packageType/{packageTypeCode}")
     @ApiOperation(value = "Package Type - List the Package Type ")
@@ -132,5 +119,15 @@ public class SIResource {
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
+    }
+
+    /**
+     * Get by oracle draft id
+     */
+    @GET
+    @Path("/draft/draftId/{draftID}")
+    public Response getSIDraftByDraftId(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("draftID") String draftID) {
+        SIDraftResponse response = siService.getSIDraftByDraftID(draftID);
+        return Response.ok(response).build();
     }
 }
