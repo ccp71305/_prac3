@@ -3,8 +3,9 @@ package com.inttra.mercury.selfservicereportsengine;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyCustomBatisModule;
-import com.inttra.mercury.listener.Listener;
+import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
+import com.inttra.mercury.selfservicereportsengine.engine.common.TempFilesPurgeProcessor;
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
 import com.inttra.mercury.selfservicereportsengine.engine.resources.SelfServiceEngineAdminResource;
@@ -62,8 +63,10 @@ public class ReportsEngineApplication {
 
     private static void startListener(SelfServiceReportConfig config, Environment env, Injector injector)
             throws Exception {
-        final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class), config.getProcessorConfiguration().getReportRequestPollingIntervalInSeconds());
-        env.lifecycle().manage(listenerManager);
-        listenerManager.start();
+        final ListenerManager oracleDBListener = new ListenerManager(injector.getInstance(OracleDBListener.class), config.getProcessorConfiguration().getReportRequestPollingIntervalInSeconds());
+        env.lifecycle().manage(oracleDBListener);
+
+        final ListenerManager purgeProcessor = new ListenerManager(injector.getInstance(TempFilesPurgeProcessor.class), config.getProcessorConfiguration().getDeleteFileProcessIntervalInSeconds());
+        env.lifecycle().manage(purgeProcessor);
     }
 }

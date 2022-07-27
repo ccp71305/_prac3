@@ -52,6 +52,28 @@ serviceDefinitions:
   - name: company
     uri: https://api.inttra.com/network/company
 
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - selfservicereports:prod            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
 
 # Database settings.
 inttraDatabase:
@@ -67,6 +89,7 @@ inttraDatabase:
   initialSize: 5
   minSize: 5
   maxSize: 35
+  checkConnectionOnBorrow: true # validate connections when borrowed from pool
   logValidationErrors: true
   validationQuery: select 1 from dual
 
@@ -84,6 +107,7 @@ iwhDatabase:
   initialSize: 5
   minSize: 5
   maxSize: 35
+  checkConnectionOnBorrow: true # validate connections when borrowed from pool
   logValidationErrors: true
   validationQuery: select 1 from dual
 
@@ -102,18 +126,25 @@ redshiftDatabase:
   initialSize: 5
   minSize: 5
   maxSize: 35
+  checkConnectionOnBorrow: true # validate connections when borrowed from pool
   logValidationErrors: true
   validationQuery: select 1
 
 # Processor Thread Configuration
 processorConfiguration:
   # polling interval for new requests in Seconds.
-  reportRequestPollingIntervalInSeconds: 30
+  reportRequestPollingIntervalInSeconds: 10
   # processing Queue size.
-  processingQueueSize: 15
+  processingQueueSize: 10
   # Minimum number of threads
-  numberOfThreadsMin: 10
+  numberOfThreadsMin: 1
   # Maximum number of threads
-  numberOfThreadsMax: 15
+  numberOfThreadsMax: 5
   # Number of revision per batch while fetching the data
   numberOfRecordsPerBatch: 25
+  # Delete temp files after x seconds
+  deleteFileAfterIntervalInSeconds: 600
+  # Invoke delete process after every x seconds
+  deleteFileProcessIntervalInSeconds: 60
+
+tempFileStorageLocation: /temp/ssr
