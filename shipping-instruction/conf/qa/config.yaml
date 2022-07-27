@@ -115,6 +115,12 @@ dynamoDbTableConfig:
   - tableName: siDraft
     readThroughput: 5
     writeThroughput: 5
+    globalSecondaryIndexes:
+      - indexName: draft_oracle_draft_id_index
+        hashKey: draftID
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
 
 # Database settings.
 inttraDatabase:

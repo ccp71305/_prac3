@@ -60,7 +60,10 @@ public class SIDraftDao extends DynamoDBCrudRepository<DynamoDBSIDraft, DynamoHa
     public <T> SIDraftResponse getSIDraftByDraftID(String draftID){
         List<DynamoDBSIDraft> drafts = this.query(DynamoDBSIDraft.DRAFT_ORACLE_DRAFT_ID_INDEX, new AttributeValue().withS(draftID), null, "draftID = :hashKeyValue");
         if (!drafts.isEmpty()) {
-            return mapResponse(drafts.get(0));
+            Optional<DynamoDBSIDraft> draft = this.findById(drafts.get(0).getHashKey());
+            if (draft.isPresent()) {
+                return mapResponse(draft.get());
+            }
         }
         return mapResponse(null);
     }
