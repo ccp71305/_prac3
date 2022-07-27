@@ -206,6 +206,10 @@ public class CarrierService {
     }
 
     public Optional<PortPair> addPortPair(PortPair portPair, String userId) {
+        portPair.setScac(portPair.getScac().toUpperCase());
+        portPair.setLoadPortUnCode(portPair.getLoadPortUnCode().toUpperCase());
+        portPair.setDestinationPortUnCode(portPair.getDestinationPortUnCode().toUpperCase());
+
         portPairDao.addPortPair(portPair, userId);
         return portPairDao.getCarrierPortPairById(portPair.getId());
     }

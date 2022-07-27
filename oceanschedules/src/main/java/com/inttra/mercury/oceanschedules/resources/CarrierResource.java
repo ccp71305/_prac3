@@ -113,26 +113,12 @@ public class CarrierResource {
     public PortPair addPortPair(@Context SecurityContext securityContext,
                                           @NotNull PortPair portPair) {
         try {
-            String scac = portPair.getScac();
-            String loadPortUnCode = portPair.getLoadPortUnCode();
-            String destinationPortUnCode = portPair.getDestinationPortUnCode();
             InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
+            validateInputs(portPair.getScac(), portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
 
-            if (Strings.isNullOrEmpty(scac) || Strings.isNullOrEmpty(loadPortUnCode)
-                    || Strings.isNullOrEmpty(destinationPortUnCode)) {
-                throw new WebApplicationException(EMPTY_OR_NULL_NOT_ALLOWED, Response.Status.BAD_REQUEST);
-            } else {
-                portPair.setLoadPortUnCode(loadPortUnCode.toUpperCase());
-                portPair.setDestinationPortUnCode(destinationPortUnCode.toUpperCase());
-
-                validateScac(scac);
-                validateUnLocCode(portPair.getLoadPortUnCode());
-                validateUnLocCode(portPair.getDestinationPortUnCode());
-
-                Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
-                return portPairCreated.orElseThrow(() -> {
+            Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
+            return portPairCreated.orElseThrow(() -> {
                     throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
-            }
         } catch (PersistenceException e) {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
                 throw new WebApplicationException(DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION, Response.Status.BAD_REQUEST);
@@ -182,6 +168,17 @@ public class CarrierResource {
     }
 
 
+    private void validateInputs(String scac, String loadPortUnCode, String destinationPortUnCode) {
+        if (Strings.isNullOrEmpty(scac) || Strings.isNullOrEmpty(loadPortUnCode)
+                || Strings.isNullOrEmpty(destinationPortUnCode)) {
+            throw new WebApplicationException(EMPTY_OR_NULL_NOT_ALLOWED, Response.Status.BAD_REQUEST);
+        } else {
+          validateScac(scac);
+          validateUnLocCode(loadPortUnCode);
+          validateUnLocCode(destinationPortUnCode);
+        }
+    }
+
     private void validateScac(String scac) {
         // networkParticipantClient.getCarrierDataByScacCode() takes care of converting scac to UpperCase
         CarrierData carrierData = networkParticipantClient.getCarrierDataByScacCode(scac);
@@ -192,7 +189,7 @@ public class CarrierResource {
 
 
     private void validateUnLocCode(String unLocCode) {
-       Optional<Geography> geography = geographyClient.getGeoLocationDataByCode(unLocCode);
+       Optional<Geography> geography = geographyClient.getGeoLocationDataByCode(unLocCode.toUpperCase());
        if (geography.isEmpty()) {
            throw new WebApplicationException(INVALID_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
        }
