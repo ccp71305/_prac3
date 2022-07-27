@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.service.ConnectionRulesService;
 import lombok.extern.slf4j.Slf4j;
@@ -51,5 +52,21 @@ public class ConnectionRulesResource {
     public ParticipantExcludedCountries refreshExcludedCountries(@Context SecurityContext context, @Valid @NotNull ParticipantExcludedCountries pExcludedCountries) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.refreshParticipantExcludedCountries(inttraPrincipal, pExcludedCountries);
+    }
+
+    @GET
+    @Timed
+    @Path("/customfields/{networkParticipantId}")
+    public ParticipantCustomFields getParticipantCustomFields(@PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
+        return rulesService.getParticipantCustomFields(networkParticipantId);
+    }
+
+    @POST
+    @Timed
+    @Path("/customfields/refresh")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ParticipantCustomFields refreshParticipantCustomFields(@Context SecurityContext context, @Valid @NotNull ParticipantCustomFields participantCustomFields) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.refreshParticipantCustomFields(inttraPrincipal, participantCustomFields);
     }
 }
