@@ -9,11 +9,11 @@ import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWrit
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
-import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingSummary;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
+import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.ByteArrayInputStream;

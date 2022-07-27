@@ -27,9 +27,11 @@ import com.inttra.mercury.configurationservice.resources.UIConfigurationResource
 import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
+import com.inttra.mercury.connections.resource.ConnectionRulesResource;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
 import com.inttra.mercury.connections.service.ConnectionInttraService;
+import com.inttra.mercury.connections.service.ConnectionRulesService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
@@ -244,7 +246,8 @@ public class NetworkServices {
                 StatusEventCodeResource.class,
                 RewardsResource.class,
                 ModuleResource.class,
-                CustomerConnectionsResource.class));
+                CustomerConnectionsResource.class,
+                ConnectionRulesResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -264,7 +267,8 @@ public class NetworkServices {
                                                                         ParticipantAliasMercuryService.class,
                                                                         LocationAliasMercuryService.class,
                                                                         PartnershipService.class,
-                                                                        ConnectionService.class);
+                                                                        ConnectionService.class,
+                                                                        ConnectionRulesService.class);
 
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(

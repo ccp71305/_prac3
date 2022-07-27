@@ -120,4 +120,14 @@ public class SIResource {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
     }
+
+    /**
+     * Get by oracle draft id
+     */
+    @GET
+    @Path("/draft/draftId/{draftID}")
+    public Response getSIDraftByDraftId(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("draftID") String draftID) {
+        SIDraftResponse response = siService.getSIDraftByDraftID(draftID);
+        return Response.ok(response).build();
+    }
 }

@@ -3,17 +3,17 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstat
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
+import com.inttra.mercury.selfservicereportsengine.engine.model.AdditionalParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
-import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.model.BookingContainerStatusDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.model.BookingContainerStatusSummary;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.persistance.BookingContainerStatusDao;
-import com.inttra.mercury.selfservicereportsengine.engine.model.AdditionalParameters;
+import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.ByteArrayInputStream;

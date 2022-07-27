@@ -52,7 +52,7 @@ cargoScreenProcessorConfig:
     url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_watermill_cargoscreen
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_watermill_cargoscreen_dlq
 
-eventLoggingConfig642960533737:
+eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event
   enabled: true
 

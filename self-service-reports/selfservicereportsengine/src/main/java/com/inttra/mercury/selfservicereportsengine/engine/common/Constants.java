@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 public class Constants {
 
     public static final String REQUEST_LOG_FORMAT = "RequestId: %s - %s";
+    public static final String REQUEST_LOG_FORMAT_WITH_TIME = "RequestId: %s - %s - Time %s ms";
     public static final String REQUEST_ERROR_LOG_FORMAT = "Error: RequestId: %s - %s";
 
     // Name of the reports
@@ -13,8 +14,6 @@ public class Constants {
 
     public static final String REPORT_BK_CONTAINER_STATUS = "CONT_STATUS";
     public static final String REPORT_CARRIER_BK_CONTAINER_STATUS = "CAR_CONT_STATUS";
-
-
 
 
     public static final String ORACLE_DB_DATETIME_FORMAT = "DD-MON-YYYY HH24:MI:SS";
@@ -39,4 +38,16 @@ public class Constants {
     public static final int ERROR_TEXT_MAX_LENGTH = 3000;
 
     public static final String PARMATER_PLACE_HOLDER_INTTRA_REF_NUM = "$INTTRA_REFERENCE_LIST";
+
+    public static final String PARAMETER_SHEET_NAME = "Parameters";
+    public static final int PARAMETERS_SHEET_INITIAL_OFFSET = 1;
+
+    public static final String EXCEL_HEADER_FONT_STYLE = "Calibri";
+    public static final short EXCEL_HEADER_FONT_SIZE = 11;
+
+    public static final String EXT_XLSX = "xlsx";
+
+
 }
+
+

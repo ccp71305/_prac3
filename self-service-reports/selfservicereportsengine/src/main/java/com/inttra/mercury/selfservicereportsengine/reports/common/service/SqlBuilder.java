@@ -3,8 +3,8 @@ package com.inttra.mercury.selfservicereportsengine.reports.common.service;
 import com.inttra.mercury.selfservicereportsengine.engine.model.AdditionalParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
-import com.inttra.mercury.selfservicereportsengine.engine.utils.ResourceHelper;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
+import com.inttra.mercury.util.ResourceHelper;
 import org.apache.ibatis.jdbc.SQL;
 
 import java.util.Collections;
