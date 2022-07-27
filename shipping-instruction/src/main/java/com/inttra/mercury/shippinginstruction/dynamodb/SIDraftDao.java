@@ -65,7 +65,7 @@ public class SIDraftDao extends DynamoDBCrudRepository<DynamoDBSIDraft, DynamoHa
                 return mapResponse(draft.get());
             }
         }
-        return mapResponse(null);
+        return null;
     }
 
     // Save
