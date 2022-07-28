@@ -414,9 +414,9 @@ public class CarrierServiceTest {
     public void testAddPortPair() {
         PortPair portPair = PortPair.builder().scac("MSCU").supportedByCarrier(true).loadPortUnCode("NLRTM").destinationPortUnCode("AUMEL").build();
         String userId = "1000";
+        expectedEx.expect(WebApplicationException.class);
+        expectedEx.expectMessage("Provided Scac code is invalid");
         carrierService.addPortPair(portPair, userId);
-        assertEquals("1000", portPair.getCreatedBy());
-        assertEquals("1000", portPair.getLastModifiedBy());
     }
 
     @Test
