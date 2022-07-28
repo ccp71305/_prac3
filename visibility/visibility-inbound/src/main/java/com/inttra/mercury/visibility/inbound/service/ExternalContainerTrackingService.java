@@ -11,7 +11,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.NetworkP
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
-import com.inttra.mercury.visibility.inbound.dynamodb.ContainerEventTableDao;
+import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

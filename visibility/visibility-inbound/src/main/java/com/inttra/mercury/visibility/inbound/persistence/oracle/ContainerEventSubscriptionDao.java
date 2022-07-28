@@ -1,0 +1,63 @@
+package com.inttra.mercury.visibility.inbound.persistence.oracle;
+
+import com.inttra.mercury.visibility.inbound.model.oracle.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.oracle.ServiceAttributeDefinition;
+import com.inttra.mercury.visibility.inbound.persistence.oracle.mapper.ContainerEventSubscriptionMapper;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Inject;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class ContainerEventSubscriptionDao {
+    private final ContainerEventSubscriptionMapper mapper;
+
+    @Inject
+    public ContainerEventSubscriptionDao(ContainerEventSubscriptionMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    public List<ContainerEventSubscription> getActiveSubscriptionsByInttraCompanyId(Integer inttraCompanyId) {
+        List<ContainerEventSubscription> subscriptions = mapper.getSubscriptionsByInttraCompanyId(inttraCompanyId);
+        return (subscriptions == null)
+                ? Collections.emptyList()
+                : subscriptions.parallelStream()
+                .filter(subscription -> subscription.getSubscriptionTransporterStatus() != null &&
+                        subscription.getSubscriptionTransporterStatus() == 1)
+                .collect(Collectors.toList());
+    }
+
+    public List<ContainerEventSubscription> getInactiveSubscriptionsByInttraCompanyId(Integer inttraCompanyId) {
+        List<ContainerEventSubscription> subscriptions = mapper.getSubscriptionsByInttraCompanyId(inttraCompanyId);
+        return (subscriptions == null)
+                ? Collections.emptyList()
+                : subscriptions.parallelStream()
+                .filter(subscription -> subscription.getSubscriptionTransporterStatus() == null ||
+                        subscription.getSubscriptionTransporterStatus() == 0)
+                .collect(Collectors.toList());
+    }
+
+    public List<String> getSubscriptionPreferences(Integer serviceSubscriptionId, ServiceAttributeDefinition serviceAttributeDefinition) {
+        return (ServiceAttributeDefinition.excludedCarrierList == serviceAttributeDefinition)
+                ? mapper.getSubscriptionPreferencesForExcludedCarriers(serviceSubscriptionId)
+                : mapper.getSubscriptionPreferences(serviceSubscriptionId, serviceAttributeDefinition.getServiceAttributeDefinitionId());
+    }
+
+    public Map<ServiceAttributeDefinition, List<String>> getAllSubscriptionPreferences(Integer serviceSubscriptionId) {
+        return Arrays.stream(ServiceAttributeDefinition.values())
+                .collect(Collectors.toMap(Function.identity(), attribute -> getSubscriptionPreferences(serviceSubscriptionId, attribute)));
+    }
+
+    public boolean disableSubscription(Integer subscriptionTransporterId) {
+        return mapper.updateSubscriptionStatus(subscriptionTransporterId, 0) == 1;
+    }
+
+    public boolean enableSubscription(Integer subscriptionTransporterId) {
+        return mapper.updateSubscriptionStatus(subscriptionTransporterId, 1) == 1;
+    }
+}
