@@ -169,6 +169,11 @@ public class SIService {
                         }
                     }
                 }
+                // Only accept first HS Code
+                List<String> hsCodes = cargo.getHsCode();
+                if (hsCodes != null && hsCodes.size() > 1) {
+                    cargo.setHsCode(List.of(hsCodes.get(0)));
+                }
             }
         }
         ShipmentSummary shipmentSummary = ShipmentSummary.builder().totalContainerCount(containerCount)
