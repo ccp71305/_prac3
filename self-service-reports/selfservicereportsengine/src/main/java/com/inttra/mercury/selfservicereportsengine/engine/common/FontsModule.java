@@ -10,9 +10,7 @@ import java.awt.*;
 public class FontsModule extends AbstractModule {
 
     private final String OPEN_SANS_FONT_FILE_PATH = "fonts/OpenSans-VariableFont.ttf";
-    /**
-     * Configures a {@link Binder} via the exposed methods.
-     */
+
     @Override
     protected void configure() {
        configureCustomFonts();
@@ -28,6 +26,7 @@ public class FontsModule extends AbstractModule {
             }
         }
         catch (Exception ex) {
+            log.error("Error While Registering custom fonts", ex);
             throw new RuntimeException("Error While Registering Fonts", ex);
         }
     }
