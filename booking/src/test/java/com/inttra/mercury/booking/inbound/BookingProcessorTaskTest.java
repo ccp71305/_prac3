@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -158,7 +159,7 @@ public class BookingProcessorTaskTest {
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
-        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
         contract.setBookingState(BookingState.CONFIRM);
         contract.setInttraReference("123456789123456");
         contract.setSplit(false);
@@ -198,7 +199,7 @@ public class BookingProcessorTaskTest {
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
-        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
         contract.setBookingState(BookingState.PENDING);
         contract.setInttraReference("123456789123456");
         contract.setSplit(false);
@@ -284,6 +285,7 @@ public class BookingProcessorTaskTest {
 
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
+        confirm.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
         confirm.setInttraReference("123456789123456");
         confirm.setSplit(false);
 
@@ -497,7 +499,7 @@ public class BookingProcessorTaskTest {
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
-        confirm.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        confirm.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
         confirm.setBookingState(BookingState.CONFIRM);
         confirm.setChannel(Channel.EDI);
         confirm.setInttraReference(TestSupport.genRandomLong(2000000000L).toString()); //needs to be greater than seed value or will be silently dropped
@@ -662,6 +664,7 @@ public class BookingProcessorTaskTest {
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
     
         ConfirmPendingMessage carrierContract = new ConfirmPendingMessage();
+        carrierContract.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
         carrierContract.setInttraReference(null); // NIB
         carrierContract.setChannel(Channel.EDI);
         carrierContract.setBookingResponseType(BookingResponseType.Pending);        
@@ -701,6 +704,138 @@ public class BookingProcessorTaskTest {
             e.printStackTrace();
             fail();
         }  
+    }
+    
+    @Test
+    public void testShouldNotProcessConfirm_WhenCarrierNotPresent() throws Exception {
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+        
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        
+        ConfirmPendingMessage confirmMessage = new ConfirmPendingMessage();
+        confirmMessage.setInttraReference(null); // NIB
+        confirmMessage.setChannel(Channel.EDI);
+        confirmMessage.setBookingState(BookingState.CONFIRM);
+        
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        
+        log.info(Json.toJsonString(confirmMessage));
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirmMessage));
+        when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId(null).build());
+        
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+        
+        ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_215053,
+            BookingProcessorTask.messages.resolveMessage(BookingProcessorTask.ERROR_215053, MessageSupport.newELContext()),
+            null, null);
+        //Then
+        try {
+            
+            f.get();
+            // verify that the OB.processBusinessErrors is called with the expected Expection messages.
+            verify(outboundService).processBusinessErrors(eq(null), eq(null), eq(BookingProcessorTask.codedToResponse(expected)), eq(metaData));
+            verifyNoMoreInteractions(bookingService); // service is not called
+            verify(successCallback).accept(eq(message));
+        }catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+    
+    @Test
+    public void testShouldNotProcessConfirm_WhenCarrierNotResolved() throws Exception {
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+        
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        
+        ConfirmPendingMessage confirmMessage = new ConfirmPendingMessage();
+        // carrier company id or alias is invalid 
+        confirmMessage.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("DEMO1234").build());
+        confirmMessage.setInttraReference(null); // NIB
+        confirmMessage.setChannel(Channel.EDI);
+        confirmMessage.setBookingState(BookingState.CONFIRM);
+        
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        
+        log.info(Json.toJsonString(confirmMessage));
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirmMessage));
+        when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId(null).build()); // carrier resolution did not find a party id
+        
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+        
+        ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_215053,
+            BookingProcessorTask.messages.resolveMessage(BookingProcessorTask.ERROR_215053, MessageSupport.newELContext()),
+            null, null);
+        //Then
+        try {
+            
+            f.get();
+            // verify that the OB.processBusinessErrors is called with the expected Expection messages.
+            verify(outboundService).processBusinessErrors(eq(null), eq(null), eq(BookingProcessorTask.codedToResponse(expected)), eq(metaData));
+            verifyNoMoreInteractions(bookingService); // service is not called
+            verify(successCallback).accept(eq(message));
+        }catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+    
+    @Test
+    public void testShouldNotProcessConfirm_WhenCarrierisNotCodedParty() throws Exception {
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+        
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        
+        ConfirmPendingMessage confirmMessage = new ConfirmPendingMessage();
+        confirmMessage.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).build()); // un-coded carrier party
+        confirmMessage.setInttraReference(null); // NIB
+        confirmMessage.setChannel(Channel.EDI);
+        confirmMessage.setBookingState(BookingState.CONFIRM);
+        
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        
+        log.info(Json.toJsonString(confirmMessage));
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirmMessage));
+        when(partyLocator.resolveCarrier(any())).thenReturn(null);
+        
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+        
+        ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_215053,
+            BookingProcessorTask.messages.resolveMessage(BookingProcessorTask.ERROR_215053, MessageSupport.newELContext()),
+            null, null);
+        //Then
+        try {
+            
+            f.get();
+            // verify that the OB.processBusinessErrors is called with the expected Expection messages.
+            verify(outboundService).processBusinessErrors(eq(null), eq(null), eq(BookingProcessorTask.codedToResponse(expected)), eq(metaData));
+            verifyNoMoreInteractions(bookingService); // service is not called
+            verify(successCallback).accept(eq(message));
+        }catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
     }
 
     @Test
@@ -802,7 +937,7 @@ public class BookingProcessorTaskTest {
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
-        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
         contract.setBookingState(BookingState.CONFIRM);
         contract.setInttraReference("123456789123456");
         contract.setSplit(false);
