@@ -251,6 +251,7 @@ public class ConnectionRulesService {
                     .value(String.format(CUSTOM_FIELD_VALUE_PATTERN, numberedField, customField.getDisplayName()))
                     .build();
             participantAttribute.addAudit(inttraPrincipal, true);
+            return participantAttribute;
         }
         return null;
     }
