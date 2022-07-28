@@ -5,6 +5,8 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
@@ -17,6 +19,8 @@ import io.searchbox.client.JestResult;
 import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashMap;
@@ -38,8 +42,12 @@ public class CarrierService {
     private static final String PURGE_S3_PATH_SUCCESS = "Successfully deleted %s objects";
     private static final String PURGE_S3_PATH_FAILURE = "Failed to delete objects due to %s";
     private static final String PURGE_S3_PATH_NO_FOLDERS_FOUND = "No objects found in path";
+    public static final String EMPTY_OR_NULL_NOT_ALLOWED = "Null or Empty value not allowed for scac, loadPortUnCode and destinationPortUnCode";
+    public static final String INVALID_SCAC_CODE_BAD_REQUEST = "Provided Scac code is invalid";
+    public static final String INVALID_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST = "Provided LoadPortUnCode or DestinationPortUnCode is invalid";
 
     private final NetworkParticipantClient networkParticipantClient;
+    private final GeographyClient geographyClient;
     private final S3Service s3Service;
     private final OceanSchedulesConfig oceanSchedulesConfig;
     private final JestClient jestClient;
@@ -47,11 +55,13 @@ public class CarrierService {
 
     @Inject
     public CarrierService(NetworkParticipantClient networkParticipantClient,
+                          GeographyClient geographyClient,
                           S3Service s3Service,
                           OceanSchedulesConfig oceanSchedulesConfig,
                           JestClient jestClient,
                           PortPairDao portPairDao) {
         this.networkParticipantClient = networkParticipantClient;
+        this.geographyClient = geographyClient;
         this.s3Service = s3Service;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
         this.jestClient = jestClient;
@@ -206,12 +216,41 @@ public class CarrierService {
     }
 
     public Optional<PortPair> addPortPair(PortPair portPair, String userId) {
-        portPair.setScac(portPair.getScac().toUpperCase());
-        portPair.setLoadPortUnCode(portPair.getLoadPortUnCode().toUpperCase());
-        portPair.setDestinationPortUnCode(portPair.getDestinationPortUnCode().toUpperCase());
+        if (!(Strings.isNullOrEmpty(portPair.getScac()) || Strings.isNullOrEmpty(portPair.getLoadPortUnCode())
+                || Strings.isNullOrEmpty(portPair.getDestinationPortUnCode()))) {
+            validateParams(portPair.getScac(), portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
 
-        portPairDao.addPortPair(portPair, userId);
-        return portPairDao.getCarrierPortPairById(portPair.getId());
+            portPair.setScac(portPair.getScac().toUpperCase());
+            portPair.setLoadPortUnCode(portPair.getLoadPortUnCode().toUpperCase());
+            portPair.setDestinationPortUnCode(portPair.getDestinationPortUnCode().toUpperCase());
+
+            portPairDao.addPortPair(portPair, userId);
+            return portPairDao.getCarrierPortPairById(portPair.getId());
+        } else {
+            throw new WebApplicationException(EMPTY_OR_NULL_NOT_ALLOWED, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private void validateParams(String scac, String loadPortUnCode, String destinationPortUnCode) {
+        validateScac(scac);
+        validateUnLocCode(loadPortUnCode);
+        validateUnLocCode(destinationPortUnCode);
+    }
+
+    private void validateScac(String scac) {
+        // networkParticipantClient.getCarrierDataByScacCode() takes care of converting scac to UpperCase
+        CarrierData carrierData = getCarrierByScacCode(scac);
+        if (carrierData == null || carrierData.getCarrierId() == null) {
+            throw new WebApplicationException(INVALID_SCAC_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
+        }
+    }
+
+
+    private void validateUnLocCode(String unLocCode) {
+        Optional<Geography> geography = geographyClient.getGeoLocationDataByCode(unLocCode.toUpperCase());
+        if (geography.isEmpty()) {
+            throw new WebApplicationException(INVALID_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
+        }
     }
 
     public void deletePortPair(Integer id) {
