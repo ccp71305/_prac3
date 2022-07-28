@@ -3,6 +3,7 @@ package com.inttra.mercury.selfservicereportsengine;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyCustomBatisModule;
+import com.inttra.mercury.selfservicereportsengine.engine.common.FontsModule;
 import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.common.TempFilesPurgeProcessor;
@@ -56,6 +57,7 @@ public class ReportsEngineApplication {
                         .environment(e)
                         .build())
                 .moduleGenerator((c, e) -> new ReportEngineAppModule(c, e))
+                .moduleGenerator((c, e) -> new FontsModule())
                 .postSetupHook(ReportsEngineApplication::startListener)
                 .build();
         server.run(args);

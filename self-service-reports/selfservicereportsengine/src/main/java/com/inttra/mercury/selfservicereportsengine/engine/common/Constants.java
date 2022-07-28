@@ -42,7 +42,7 @@ public class Constants {
     public static final String PARAMETER_SHEET_NAME = "Parameters";
     public static final int PARAMETERS_SHEET_INITIAL_OFFSET = 1;
 
-    public static final String EXCEL_HEADER_FONT_STYLE = "Calibri";
+    public static final String EXCEL_HEADER_FONT_STYLE = "Open Sans";
     public static final short EXCEL_HEADER_FONT_SIZE = 11;
 
     public static final String EXT_XLSX = "xlsx";
