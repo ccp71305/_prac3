@@ -43,6 +43,7 @@ public class CarrierResource {
 
     private final CarrierService carrierService;
 
+
     @Inject
     public CarrierResource(CarrierService carrierService) {
         this.carrierService = carrierService;
@@ -101,14 +102,14 @@ public class CarrierResource {
     public PortPair addPortPair(@Context SecurityContext securityContext,
                                           @NotNull PortPair portPair) {
         try {
-            InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
             if (Strings.isNullOrEmpty(portPair.getScac()) || Strings.isNullOrEmpty(portPair.getLoadPortUnCode())
                     || Strings.isNullOrEmpty(portPair.getDestinationPortUnCode())) {
                 throw new WebApplicationException(EMPTY_OR_NULL_NOT_ALLOWED, Response.Status.BAD_REQUEST);
             } else {
+                InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
                 Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
                 return portPairCreated.orElseThrow(() -> {
-                    throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
+                        throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
             }
         } catch (PersistenceException e) {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
@@ -157,4 +158,5 @@ public class CarrierResource {
             throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
         }
     }
+
 }

@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.inttra.mercury.TestHelper;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -21,9 +22,12 @@ import mockit.MockUp;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 
+import javax.ws.rs.WebApplicationException;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -53,6 +57,9 @@ public class CarrierServiceTest {
     private NetworkParticipantClient networkParticipantClient;
 
     @Mocked
+    private  GeographyClient geographyClient;
+
+    @Mocked
     private S3Service s3Service;
 
     @Mocked
@@ -66,11 +73,14 @@ public class CarrierServiceTest {
     private OceanSchedulesConfig oceanSchedulesConfig;
     private int objectCount = 20;
 
+    @Rule
+    public ExpectedException expectedEx = ExpectedException.none();
+
     @Before
     public void setUp() throws IOException {
         oceanSchedulesConfig = testHelper.createConfig();
         portPairMapper = mock(PortPairMapper.class);
-        carrierService = new CarrierService(networkParticipantClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper));
+        carrierService = new CarrierService(networkParticipantClient, geographyClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper));
     }
 
     /**
@@ -85,7 +95,7 @@ public class CarrierServiceTest {
             networkParticipantClient.getOsCarrierData(); result = allOsCarriers;
         }};
 
-        carrierService = new CarrierService(networkParticipantClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper));
+        carrierService = new CarrierService(networkParticipantClient, geographyClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper));
         List<CarrierData> osCarriers = carrierService.getCarriers();
         // 4 out of 5 carriers are OS carreirs
         assertEquals(4, osCarriers.size());
@@ -404,9 +414,27 @@ public class CarrierServiceTest {
     public void testAddPortPair() {
         PortPair portPair = PortPair.builder().scac("MSCU").supportedByCarrier(true).loadPortUnCode("NLRTM").destinationPortUnCode("AUMEL").build();
         String userId = "1000";
+        expectedEx.expect(WebApplicationException.class);
+        expectedEx.expectMessage("Provided Scac code is invalid");
         carrierService.addPortPair(portPair, userId);
-        assertEquals("1000", portPair.getCreatedBy());
-        assertEquals("1000", portPair.getLastModifiedBy());
+    }
+
+    @Test
+    public void testAddPortPairWithEmptyValues() {
+        PortPair portPair = PortPair.builder().scac("").supportedByCarrier(true).loadPortUnCode("").destinationPortUnCode("").build();
+        String userId = "1000";
+        expectedEx.expect(WebApplicationException.class);
+        expectedEx.expectMessage("Null or Empty value not allowed for scac, loadPortUnCode and destinationPortUnCode");
+        carrierService.addPortPair(portPair, userId);
+    }
+
+    @Test
+    public void testAddPortPairWithWrongScac() {
+        PortPair portPair = PortPair.builder().scac("12CA").supportedByCarrier(true).loadPortUnCode("NLRTM").destinationPortUnCode("AUMEL").build();
+        String userId = "1000";
+        expectedEx.expect(WebApplicationException.class);
+        expectedEx.expectMessage("Provided Scac code is invalid");
+        carrierService.addPortPair(portPair, userId);
     }
 
     @Test
