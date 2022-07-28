@@ -5,7 +5,8 @@ import lombok.Getter;
 public enum NetworkParticipantAttributeType {
 
     RegisteredPaymentProvider("REGISTERED_PAYMENT_PROVIDER", true),
-    ExcludedCountryForCarrierConnectionRule("CARRIER_CONNECTION_RULE_EXCLUDED_COUNTRY", true);
+    ExcludedCountryForCarrierConnectionRule("CARRIER_CONNECTION_RULE_EXCLUDED_COUNTRY", true),
+    CustomFieldForCarrierConnectionRule("CARRIER_CONNECTION_RULE_CUSTOM_FIELD", true);
 
 
     @Getter
