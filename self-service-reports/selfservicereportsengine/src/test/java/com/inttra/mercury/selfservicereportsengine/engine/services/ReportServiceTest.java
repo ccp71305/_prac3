@@ -6,14 +6,8 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
 
-import static org.junit.Assert.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -34,13 +28,14 @@ public class ReportServiceTest {
     }
 
     @Test
-    public void processReport() {
+    public void processReport() throws Exception {
         ReportRequest request = ReportRequest.builder().requestId(10001L).reportName("Booking Report").reportShortName("BK_DETAIL").build();
         when(reportProcessFactory.get(eq("BK_DETAIL"))).thenReturn(report);
         ArgumentCaptor<ReportRequest> reportRequestArgumentCaptor = ArgumentCaptor.forClass(ReportRequest.class);
         reportService.processReport(request);
         verify(reportProcessFactory, times(1)).get(eq("BK_DETAIL"));
         verify(report, times(1)).createReport(reportRequestArgumentCaptor.capture());
+        verify(report, times(1)).close();
         verifyNoMoreInteractions(reportProcessFactory, report);
 
         Assert.assertNotNull(reportRequestArgumentCaptor.getValue());

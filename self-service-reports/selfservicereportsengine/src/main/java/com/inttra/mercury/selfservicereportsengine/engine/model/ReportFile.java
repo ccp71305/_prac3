@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
 @Slf4j
@@ -30,11 +29,11 @@ public class ReportFile {
         return fileExtension.toUpperCase();
     }
 
-    private ByteArrayInputStream dataStream;
+    private byte[] data;
 
     public void dispose() throws IOException {
-        if(dataStream != null) {
-            dataStream.close();
+        if(data != null) {
+            data = null;
         }
     }
 }

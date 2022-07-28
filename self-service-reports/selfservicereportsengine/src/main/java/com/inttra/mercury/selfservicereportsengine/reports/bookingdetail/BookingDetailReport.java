@@ -1,5 +1,6 @@
 package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
@@ -16,41 +17,59 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persist
 import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
+/**
+ * Report Generator for Booking Detail
+ */
 @Slf4j
 public class BookingDetailReport extends Report {
 
     private BookingDetailDao bookingDetailDao;
+    private ExcelWriter excelWriter;
     private List<LocationCode> locationCodes;
-    List<BookingDetail> bookingDetails = new ArrayList<>();
-    List<BookingSummary> bookingSummaries = new ArrayList<>();
+    private List<BookingDetail> bookingDetailList = new ArrayList<>();
+    private List<BookingSummary> bookingSummaryList = new ArrayList<>();
 
-    private final String TEMPLATE_LOCATION = "templates/excel/bk_detail/bookingdetailreport.xlsx";
-    private InputStream bookingTemplateFileStream;
+    private static final int DETAIL_SHEET_INITIAL_OFFSET = 2;
+    private static final int SUMMARY_SHEET_INITIAL_OFFSET = 2;
+    private static final String SHEET_NAME_SUMMARY = "Summary";
+    private static final String SHEET_NAME_DETAIL = "Details";
+    private static final String REPORT_FILE_NAME = "BookingDetailsReport";
 
     @Inject
     public BookingDetailReport(ReportRequestService reportRequestService,
                                BookingDetailDao bookingDetailDao,
-                               @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize) {
+                               @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
+                               ExcelWriter excelWriter) {
         super(reportRequestService, revisionBatchSize);
         this.bookingDetailDao = bookingDetailDao;
-        bookingTemplateFileStream = ResourceHelper.getResource(TEMPLATE_LOCATION);
+        this.excelWriter = excelWriter;
     }
 
     @Override
     protected Report getNewInstance() {
-        return new BookingDetailReport(this.reportRequestService, this.bookingDetailDao, this.revisionBatchSize);
+        return new BookingDetailReport(this.reportRequestService, this.bookingDetailDao, this.revisionBatchSize, this.excelWriter);
     }
 
+    @Override
+    protected void validateReportDependencies() {
+        if (this.bookingDetailDao == null) {
+            throw new IllegalStateException(BookingDetailRSDao.class.getName() + " Object is not loaded. ");
+        }
+    }
+
+    /**
+     *  Generate pre-requisites data for Booking Detail
+     *  Location codes. (UNLOC & Country Codes
+     */
     @Override
     protected void preExecute() {
         loadLocationCodes();
@@ -58,52 +77,58 @@ public class BookingDetailReport extends Report {
 
     @Override
     protected void execute() {
-        loadBookingDetails();
+        try {
+            List<String> filteredBookingIdList = bookingDetailDao.getBookingFilteredIdList(requestParameters, locationCodes);
+            for (List<String> batchedFilterIdList : Lists.partition(filteredBookingIdList, revisionBatchSize)) {
+                bookingDetailList.addAll(bookingDetailDao.getBookingDetails(batchedFilterIdList));
+            }
+            bookingSummaryList = bookingDetailList.stream().map(this::mapDetailToSummary).collect(Collectors.toList());
+            log.info(String.format("Total bookingDetail %s, booking summary :%s ", (bookingDetailList.size()), bookingSummaryList.size()));
+        }
+        catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
     }
 
 
     @Override
     protected void postExecute() {
-        try {
-            log.info(String.format("Booking Summary count - %s; Booking Details count - %s", bookingSummaries.size(), bookingDetails.size()));
-            ByteArrayInputStream inputStream = ExcelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()), bookingTemplateFileStream);
-            ReportFile reportFile = ReportFile.builder()
-                    .dataStream(inputStream)
-                    .name("BookingDetailsReport")
-                    .fileExtension("xlsx")
-                    .build();
-            this.getReportOutput().addReportFile(reportFile);
-        }
-        catch (Exception ex) {
-            throw new RuntimeException(ex);
-        }
-
-    }
-
-    private void loadBookingDetails() {
-        // load details
-        this.bookingDetails.addAll(bookingDetailDao.getBookingDetails(requestParameters, locationCodes, this.revisionBatchSize));
-
-        // load summaries
-        this.bookingDetails.stream().forEach(bkDetail -> {
-            bookingSummaries.add(mapDetailToSummary(bkDetail));
-        });
+        // Write to Detailed & Summary Sheets
+        byte[] resultDataArr = excelWriter.write(Arrays.asList(getParameterSheet(), getDetailedSheet(), getSummarySheet()));
+        ReportFile reportFile = ReportFile.builder()
+                .data(resultDataArr)
+                .name(REPORT_FILE_NAME)
+                .fileExtension(EXT_XLSX)
+                .build();
+        this.getReportOutput().addReportFile(reportFile);
     }
 
     private ResultSheet getSummarySheet() {
         return ResultSheet.builder()
-                .name("Summary")
-                .rowsOffSet(2)
-                .results(Arrays.asList(bookingSummaries.toArray()))
+                .name(SHEET_NAME_SUMMARY)
+                .rowsOffSet(SUMMARY_SHEET_INITIAL_OFFSET)
+                .results(Arrays.asList(bookingSummaryList.toArray()))
+                .headerClass(BookingSummary.class)
                 .build();
     }
 
-    public ResultSheet getParameterSheet() {
+    private ResultSheet getDetailedSheet() {
         return ResultSheet.builder()
-                .name("Parameters")
-                .rowsOffSet(1)
-                .results(Arrays.asList(this.getDisplayParameterList().toArray()))
+                .name(SHEET_NAME_DETAIL)
+                .rowsOffSet(DETAIL_SHEET_INITIAL_OFFSET)
+                .results(Arrays.asList(bookingDetailList.toArray()))
+                .headerClass(BookingDetail.class)
                 .build();
+    }
+
+    @Override
+    public void close() throws Exception {
+        this.locationCodes = null;
+        this.bookingDetailList = null;
+        this.bookingSummaryList = null;
+        if (this.getReportOutput() != null) {
+            this.getReportOutput().close();
+        }
     }
 
     private BookingSummary mapDetailToSummary(BookingDetail bookingDetail) {
@@ -134,31 +159,16 @@ public class BookingDetailReport extends Report {
                 .build();
     }
 
-    private ResultSheet getDetailedSheet() {
-        return ResultSheet.builder()
-                .name("Details")
-                .rowsOffSet(2)
-                .results(Arrays.asList(this.bookingDetails.toArray()))
-                .build();
-    }
-
     private void loadLocationCodes() {
-        validateServices();
-        List<String> geographyIdList = new ArrayList<>();
         locationCodes = new ArrayList<>();
+        List<String> geographyIdList = new ArrayList<>();
         geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PORT_OF_LOAD_ID));
         geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PLACE_OF_RECEIPT_ID));
         geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PORT_OF_DISCHARGE_ID));
         geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PLACE_OF_DELIVERY_ID));
         geographyIdList = geographyIdList.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
-        if(!geographyIdList.isEmpty()) {
+        if (!geographyIdList.isEmpty()) {
             this.locationCodes = this.bookingDetailDao.getLocationCode(geographyIdList.stream().distinct().collect(Collectors.toList()));
-        }
-    }
-
-    private void validateServices() {
-        if(this.bookingDetailDao == null) {
-            throw new IllegalStateException(BookingDetailRSDao.class.getName() + " Object is not loaded. ");
         }
     }
 }
