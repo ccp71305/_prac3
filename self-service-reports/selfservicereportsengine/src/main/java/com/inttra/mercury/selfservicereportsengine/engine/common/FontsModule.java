@@ -28,7 +28,7 @@ public class FontsModule extends AbstractModule {
             }
         }
         catch (Exception ex) {
-            throw new RuntimeException("Error While Registering Fonts");
+            throw new RuntimeException("Error While Registering Fonts", ex);
         }
     }
 }
