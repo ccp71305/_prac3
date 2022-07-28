@@ -1,0 +1,17 @@
+[
+  {
+    "geographyAreaId":100503,
+    "unlocCode":"XZ",
+    "countryName": "INSTALLATIONS IN INTERNATIONAL WATERS"
+  },
+  {
+    "geographyAreaId":101118,
+    "unlocCode":"US",
+    "countryName": "UNITED STATES"
+  },
+  {
+    "geographyAreaId":100193,
+    "unlocCode":"CA",
+    "countryName": "CANADA"
+  }
+]

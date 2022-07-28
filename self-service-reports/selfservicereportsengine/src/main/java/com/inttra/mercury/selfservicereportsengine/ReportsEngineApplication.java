@@ -9,6 +9,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.TempFilesPurgeP
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
 import com.inttra.mercury.selfservicereportsengine.engine.resources.SelfServiceEngineAdminResource;
+import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.persistance.mapper.AutoBookingReminderDetailsMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.persistance.mapper.BookingContainerStatusMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailIWHMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
@@ -27,7 +28,7 @@ public class ReportsEngineApplication {
                 GeographyMapper.class,
                 com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.GeographyMapper.class);
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailIWHMapper.class);
-        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class, BookingContainerStatusMapper.class);
+        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class, BookingContainerStatusMapper.class,AutoBookingReminderDetailsMapper.class);
         List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
 
 
