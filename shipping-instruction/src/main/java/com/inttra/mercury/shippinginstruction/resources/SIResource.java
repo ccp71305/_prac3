@@ -1,6 +1,7 @@
 package com.inttra.mercury.shippinginstruction.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest;
@@ -126,8 +127,14 @@ public class SIResource {
      */
     @GET
     @Path("/draft/draftId/{draftID}")
-    public Response getSIDraftByDraftId(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("draftID") String draftID) {
-        SIDraftResponse response = siService.getSIDraftByDraftID(draftID);
-        return Response.ok(response).build();
+    public SIDraftResponse getSIDraftByDraftId(@Context SecurityContext sc, @PathParam("draftID") String draftID) {
+        if (!Strings.isNullOrEmpty(draftID)) {
+            SIDraftResponse draft = siService.getSIDraftByDraftID(draftID);
+            if (draft == null) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+            return draft;
+        }
+        throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
 }
