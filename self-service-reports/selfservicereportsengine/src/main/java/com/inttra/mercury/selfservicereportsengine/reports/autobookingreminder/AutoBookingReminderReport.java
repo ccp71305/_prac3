@@ -172,6 +172,7 @@ public class AutoBookingReminderReport extends Report {
     @Override
     protected ResultSheet getParameterSheet() {
 
+        log.info("---Entering getParameterSheet---");
         /**this is the latest time the booking data was
         aggregated into edw_booking_report table in redshift**/
         Instant start = Instant.now();
