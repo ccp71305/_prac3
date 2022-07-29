@@ -24,48 +24,50 @@ public class BKCarriageTransformer {
 
     public void transform(List<Leg> legs, BookingTransaction.Builder bookingBuilder) {
         for (Leg leg : legs) {
-            com.e2open.watermill.proto.logistics.Carriage.Builder builder = com.e2open.watermill.proto.logistics.Carriage.newBuilder();
-            if (leg.getCarrierScac() != null) {
-                builder.setCarrierScac(leg.getCarrierScac());
+            if (leg != null) {
+                com.e2open.watermill.proto.logistics.Carriage.Builder builder = com.e2open.watermill.proto.logistics.Carriage.newBuilder();
+                if (leg.getCarrierScac() != null) {
+                    builder.setCarrierScac(leg.getCarrierScac());
+                }
+                if (leg.getLloydsCode() != null) {
+                    builder.setLloydsCode(leg.getLloydsCode());
+                }
+                if (leg.getSequenceNumber() != null) {
+                    builder.setSequenceNumber(leg.getSequenceNumber());
+                }
+                if (leg.getServiceName() != null) {
+                    builder.setServiceName(leg.getServiceName());
+                }
+                if (leg.getMeans() != null) {
+                    builder.setMeans(TransportMeansTypeMap.resolve(leg.getMeans()));
+                }
+                if (leg.getMode() != null) {
+                    builder.setMode(TransportModeTypeMap.resolve(leg.getMode()));
+                }
+                if (leg.getStage() != null) {
+                    builder.setTransportStage(TransportStageTypeMap.resolve(leg.getStage()));
+                }
+                if (leg.getConveyanceNumber() != null) {
+                    builder.setConveyanceNumber(leg.getConveyanceNumber());
+                }
+                if (leg.getVesselName() != null) {
+                    builder.setVesselName(leg.getVesselName());
+                }
+                if (leg.getVesselFlagCountry() != null && leg.getVesselFlagCountry().getCountryCodeValue() != null) {
+                    builder.setVesselFlagCountry(com.e2open.watermill.proto.logistics.Country.newBuilder()
+                            .setCodeValue(leg.getVesselFlagCountry().getCountryCodeValue())
+                            .build());
+                }
+                if (leg.getStartLocation() != null) {
+                    com.e2open.watermill.proto.logistics.Carriage.CarriageLocation location = buildLegLocation(leg.getStartLocation());
+                    builder.setStartLocation(location);
+                }
+                if (leg.getEndLocation() != null) {
+                    com.e2open.watermill.proto.logistics.Carriage.CarriageLocation location = buildLegLocation(leg.getEndLocation());
+                    builder.setEndLocation(location);
+                }
+                bookingBuilder.addCarriage(builder.build());
             }
-            if (leg.getLloydsCode() != null) {
-                builder.setLloydsCode(leg.getLloydsCode());
-            }
-            if (leg.getSequenceNumber() != null) {
-                builder.setSequenceNumber(leg.getSequenceNumber());
-            }
-            if (leg.getServiceName() != null) {
-                builder.setServiceName(leg.getServiceName());
-            }
-            if (leg.getMeans() != null) {
-                builder.setMeans(TransportMeansTypeMap.resolve(leg.getMeans()));
-            }
-            if (leg.getMode() != null) {
-                builder.setMode(TransportModeTypeMap.resolve(leg.getMode()));
-            }
-            if (leg.getStage() != null) {
-                builder.setTransportStage(TransportStageTypeMap.resolve(leg.getStage()));
-            }
-            if (leg.getConveyanceNumber() != null) {
-                builder.setConveyanceNumber(leg.getConveyanceNumber());
-            }
-            if (leg.getVesselName() != null) {
-                builder.setVesselName(leg.getVesselName());
-            }
-            if (leg.getVesselFlagCountry() != null && leg.getVesselFlagCountry().getCountryCodeValue() != null ) {
-                builder.setVesselFlagCountry(com.e2open.watermill.proto.logistics.Country.newBuilder()
-                        .setCodeValue(leg.getVesselFlagCountry().getCountryCodeValue())
-                        .build());
-            }
-            if (leg.getStartLocation() != null) {
-                com.e2open.watermill.proto.logistics.Carriage.CarriageLocation location = buildLegLocation(leg.getStartLocation());
-                builder.setStartLocation(location);
-            }
-            if (leg.getEndLocation() != null) {
-                com.e2open.watermill.proto.logistics.Carriage.CarriageLocation location = buildLegLocation(leg.getEndLocation());
-                builder.setEndLocation(location);
-            }
-            bookingBuilder.addCarriage(builder.build());
         }
     }
 
@@ -76,16 +78,19 @@ public class BKCarriageTransformer {
         legLocationBuilder.setLocation(locationDetails)
                 .setLocationType(CarriageLocationTypeMap.resolve(location.getLocationType()));
         if (location.getLocationDates() != null) {
+
             for (LocationDate locationDate : location.getLocationDates()) {
-                com.e2open.watermill.proto.logistics.Carriage.CarriageDate.Builder legDateBuilder =
-                        com.e2open.watermill.proto.logistics.Carriage.CarriageDate.newBuilder();
-                if (locationDate.getLocalDateTime() != null) {
-                    legDateBuilder.setDate(TransformerHelper.buildDateTime(locationDate.getLocalDateTime()));
+                if (locationDate != null) {
+                    com.e2open.watermill.proto.logistics.Carriage.CarriageDate.Builder legDateBuilder =
+                            com.e2open.watermill.proto.logistics.Carriage.CarriageDate.newBuilder();
+                    if (locationDate.getLocalDateTime() != null) {
+                        legDateBuilder.setDate(TransformerHelper.buildDateTime(locationDate.getLocalDateTime()));
+                    }
+                    if (locationDate.getType() != null) {
+                        legDateBuilder.setDateType(CarriageDateTypeMap.resolve(locationDate.getType()));
+                    }
+                    legLocationBuilder.addLocationDate(legDateBuilder.build());
                 }
-                if (locationDate.getType() != null) {
-                    legDateBuilder.setDateType(CarriageDateTypeMap.resolve(locationDate.getType()));
-                }
-                legLocationBuilder.addLocationDate(legDateBuilder.build());
             }
         }
         return legLocationBuilder.build();

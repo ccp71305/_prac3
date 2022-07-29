@@ -12,6 +12,24 @@ server:
     - type: http
       port: 8081
 
+# Core (legacy) database settings.
+inttraDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: oracle.jdbc.driver.OracleDriver
+  # the username
+  user: ${awsps:/inttra2/cvt/mercuryservices/ssr/inttradb/user}
+  # the password
+  password: ${awsps:/inttra2/cvt/mercuryservices/ssr/inttradb/password}
+  # the JDBC URL;
+  url: jdbc:oracle:thin:@10.130.233.120:1521/cvt.nj.inttra.com
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  checkConnectionOnBorrow: true # validate connections when borrowed from pool
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
 dynamoDbConfig:
   environment: inttra2_test
 
@@ -146,7 +164,7 @@ inboundProcessorConfig:
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event_ce
-  enabled: false
+  enabled: true
 
 esConfiguration:
   endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com

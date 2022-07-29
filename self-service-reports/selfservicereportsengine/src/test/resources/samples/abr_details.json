@@ -1,0 +1,23 @@
+[
+  {
+    "carrierName" : "TestqaCarrier EDIF",
+    "bookingStatus" : "Requested",
+    "requestAmendDate" : "7/11/2022  9:46:06 AM",
+    "bookerName" : "CTS CO",
+    "bookerId" : "802442",
+    "bookerCountryName" : "UNITED STATES",
+    "inttraReferenceNumber" : "1041905",
+    "carrierBookingNumber" : "BN9189101520845262",
+    "shippersReferenceNumber" : "SI9876",
+    "originCountryName" : "CHINA",
+    "loadPortCountryName" : "CHINA",
+    "loadPortCityName" : "SHANGHAI",
+    "dischargePortCountryName" : "UNITED STATES",
+    "destinationCountryName" : "UNITED STATES",
+    "vesselVoyage" : "VesselName35charaters Long Num 0001/VoyageNumber10001",
+    "totalContainerCount" : "999",
+    "channel" : "IFTMIN",
+    "serviceType" : "FCL (Full Container Load)"
+  }
+
+]

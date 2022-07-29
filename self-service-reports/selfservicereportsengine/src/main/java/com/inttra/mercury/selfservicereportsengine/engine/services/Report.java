@@ -9,6 +9,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultShe
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -83,6 +84,8 @@ public abstract class Report implements AutoCloseable {
             // build display params
             if(this.requestParameters.getRequestParameterList() != null) {
                 this.displayParameterList.addAll(this.requestParameters.getRequestParameterList().stream()
+                        // for auto bk reminder two fields dont have display name. they are not used in the param sheet either.
+                                .filter(requestParameter -> StringUtils.isNotBlank(requestParameter.getDisplayName()))
                         .map(requestParameter ->
                                 DisplayParameter.builder().name(requestParameter.getDisplayName())
                                         .value(requestParameter.getDisplayValue()).build())
@@ -100,7 +103,7 @@ public abstract class Report implements AutoCloseable {
             execute();
             log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "'Execute' Completed.", Duration.between(tempInstance, Instant.now()).toMillis()));
 
-            this.endDateTime = new Date();;
+            this.endDateTime = new Date();
             displayParameterList.add(DisplayParameter.builder().name("Report End time").value(DEFAULT_DATE_FORMATTER.format(endDateTime)).build());
 
             tempInstance = Instant.now();

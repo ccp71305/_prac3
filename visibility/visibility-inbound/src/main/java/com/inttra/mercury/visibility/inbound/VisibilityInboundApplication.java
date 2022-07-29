@@ -5,6 +5,7 @@ import com.google.inject.Key;
 import com.google.inject.TypeLiteral;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cache.local.LocalCacheModule;
+import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.messaging.config.SNSModule;
 import com.inttra.mercury.messaging.config.SQSModule;
@@ -14,6 +15,7 @@ import com.inttra.mercury.visibility.inbound.config.CreateTables;
 import com.inttra.mercury.visibility.inbound.config.ElasticSearchClientModule;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationInjector;
+import com.inttra.mercury.visibility.inbound.persistence.oracle.mapper.ContainerEventSubscriptionMapper;
 import com.inttra.mercury.visibility.inbound.resource.ContainerTrackingResource;
 import com.inttra.mercury.visibility.inbound.resource.ContainerTrackingResourceV1_2;
 import com.inttra.mercury.visibility.inbound.resource.SupportResource;
@@ -21,8 +23,10 @@ import com.inttra.mercury.visibility.inbound.resource.VisibilityResource;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -37,10 +41,19 @@ public class VisibilityInboundApplication {
         resourceList.add(SupportResource.class);
         resourceList.add(ContainerTrackingResourceV1_2.class);
 
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ContainerEventSubscriptionMapper.class);
+
         InttraServer<VisibilityInboundApplicationConfig> server = InttraServer.<VisibilityInboundApplicationConfig>builder()
                 .moduleGenerator(VisibilityInboundApplicationInjector::generator)
                 .configurationClass(VisibilityInboundApplicationConfig.class)
                 .resources(resourceList)
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("oracle-inttra")
+                        .jdbcHelper(JdbcHelper.Oracle_Service)
+                        .dataSourceFactory(c.getInttraDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(inttraDBMapperClasses)
+                        .build())
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .moduleGenerator((c, e) -> new SQSModule(e))

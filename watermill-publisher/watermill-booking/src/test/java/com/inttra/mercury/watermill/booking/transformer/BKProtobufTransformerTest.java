@@ -57,5 +57,14 @@ public class BKProtobufTransformerTest {
         Assert.assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
     }
 
+    @Test
+    public void shouldMatchBookingStateMinFile() throws Exception {
+        String minFileContent=helper.getFileContents("request_min.json");
+        BookingStateModel bookingStateModelMin=Json.fromJsonString(fileContent, BookingStateModel.class);
+        BookingChangeEvent transaction = bkProtobufTransformer.transform(minFileContent,bookingStateModelMin);
+        log.info(jsonFormat.printToString(transaction));
+        Assert.assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
+    }
+
 
 }
