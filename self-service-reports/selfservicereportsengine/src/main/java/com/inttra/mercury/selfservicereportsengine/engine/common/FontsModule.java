@@ -9,6 +9,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Properties;
 
 @Slf4j
@@ -16,7 +18,7 @@ public class FontsModule extends AbstractModule {
 
     private final String OPEN_SANS_FONT_FILE_PATH = "fonts/OpenSans-VariableFont.ttf";
     private final String FONT_CONFIG_FILE_PROPERTY = "sun.awt.fontconfig";
-    private final String FONTS_TEMP_FOLDER = "FONTS";
+    private final String FONTS_TEMP_FOLDER_PREFIX = "fonts_";
     private final String FONTS_CONFIG_RESOURCE_PATH = "fonts/fontconfig.properties";
     private final String JAVA_IO_TMPDIR = "java.io.tmpdir";
     private final String FILE_SEPARATOR = FileSystems.getDefault().getSeparator();
@@ -45,7 +47,7 @@ public class FontsModule extends AbstractModule {
 
     private void prepFontConfigFile() throws IOException {
         String tempDirectory = getTempDirectory();
-        String fontConfigPropertyFilePath = tempDirectory + FONTS_TEMP_FOLDER + FILE_SEPARATOR + FONTS_PROPERTY_FILE_NAME;
+        String fontConfigPropertyFilePath = tempDirectory +  FONTS_PROPERTY_FILE_NAME;
         log.info("Fonts Property File Path: " + fontConfigPropertyFilePath);
 
         createFontConfigFile(fontConfigPropertyFilePath);
@@ -64,6 +66,7 @@ public class FontsModule extends AbstractModule {
                 fOs.flush();
                 fOs.close();
             }
+            fontPropertyConfig.deleteOnExit();
             log.info("Fonts property file created.");
         }
         else {
@@ -72,11 +75,8 @@ public class FontsModule extends AbstractModule {
     }
 
     private String getTempDirectory() throws IOException {
-        String tmpDir = System.getProperty(JAVA_IO_TMPDIR);
-        if (tmpDir == null) {
-            throw new IOException("Systems temporary directory not defined - set the -D"+JAVA_IO_TMPDIR+" jvm property!");
-        }
-        return tmpDir.endsWith(FILE_SEPARATOR) ? tmpDir : tmpDir + FILE_SEPARATOR;
+        Path tmpDir  = Files.createTempDirectory(FONTS_TEMP_FOLDER_PREFIX);
+        return tmpDir.toString().endsWith(FILE_SEPARATOR) ? tmpDir.toString() : tmpDir.toString() + FILE_SEPARATOR;
     }
 
 
