@@ -115,13 +115,24 @@ public class PartyEnrichment {
             if (resolvePartyAlias && !StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())) {
                 party.setPartyResolvedAlias(getPartyAlias(party, ownerNetworkParticipantId));
             }
+            removeInvalidCompanyIdFromParty(party);
         }
 
         //resolves country code for both coded and non coded parties
         setCountryCode(party);
         return party;
     }
-
+    
+    private void removeInvalidCompanyIdFromParty(TransactionParty party) {
+        if(party != null && !StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())) {
+            Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(party.getPartyINTTRACompanyId());
+            if (!participant.isPresent()) {
+                // the company id is invalid on the party. do not send on outbound
+                party.setPartyINTTRACompanyId(null);
+            }
+        }
+    }
+    
     private void setCountryCode(TransactionParty party) {
         if (party.getAddress() != null && party.getAddress().getCountry() != null) {
             Country country = party.getAddress().getCountry();
