@@ -1,5 +1,6 @@
 package com.inttra.mercury.selfservicereportsengine.engine.output.excel;
 
+import com.inttra.mercury.selfservicereportsengine.engine.common.FontsModule;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,6 +30,7 @@ public class ExcelWriterTest {
 
     @Before
     public void setUp() throws Exception {
+        FontsModule.getNewInstance().configureCustomFonts();
         TempFile.setTempFileCreationStrategy(new DefaultTempFileCreationStrategy(new File("/poitemp")));
         excelWriter = new ExcelWriter();
     }
