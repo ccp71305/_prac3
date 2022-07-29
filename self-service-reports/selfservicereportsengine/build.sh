@@ -6,7 +6,9 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 
 . git-version.sh ./git.properties
 
+echo "Installing Fonts dependencies"
 yum -y install freetype fontconfig dejavu-sans-fonts
+
 $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -P dw-2-jdk11 -pl ${app_dir} --also-make
 
 bld_dir=./build_tmp
