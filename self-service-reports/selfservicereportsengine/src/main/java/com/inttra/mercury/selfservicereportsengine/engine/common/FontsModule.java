@@ -56,6 +56,8 @@ public class FontsModule extends AbstractModule {
         if(!properties.contains(FONT_CONFIG_FILE_PROPERTY)) {
             properties.put(FONT_CONFIG_FILE_PROPERTY, fontConfigPropertyFilePath);
         }
+
+        properties.put("sun.java2d.debugfonts", "true");
     }
 
     private void createFontConfigFile(String fontConfigPropertyFilePath) throws IOException {
