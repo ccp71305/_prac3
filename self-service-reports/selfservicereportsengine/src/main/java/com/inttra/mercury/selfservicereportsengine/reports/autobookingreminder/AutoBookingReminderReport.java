@@ -18,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.InputStream;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -103,13 +105,16 @@ public class AutoBookingReminderReport extends Report {
         try {
             log.info(String.format("RequestId: %s - Auto BK Details Count - %s", this.getRequestId(), detailList.size()));
             byte[] reportData = excelWriter.write(Arrays.asList(getParameterSheet(), getDetailSheet()));
+            log.info("---Creating report file---");
             ReportFile reportFile = ReportFile.builder()
                     .data(reportData)
                     .name(ABR_REPORT_FILE_NAME)
                     .fileExtension(EXT_XLSX)
                     .build();
             //to be saved to db
+            log.info("---Saving report file---");
             this.getReportOutput().addReportFile(reportFile);
+            log.info("---Exiting postExecute---");
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
@@ -150,6 +155,7 @@ public class AutoBookingReminderReport extends Report {
      * excel columns and column names.
      */
     private ResultSheet getDetailSheet() {
+        log.info("---Entering getDetailSheet---");
         return ResultSheet.builder()
                 .name(BK_DETAILS)
                 .rowsOffSet(1)
@@ -166,8 +172,10 @@ public class AutoBookingReminderReport extends Report {
     @Override
     protected ResultSheet getParameterSheet() {
 
+        log.info("---Entering getParameterSheet---");
         /**this is the latest time the booking data was
-        aggregated into edw_booking_report ttable in redhsift**/
+        aggregated into edw_booking_report table in redshift**/
+        Instant start = Instant.now();
         String batchProcessedDate = autoBookingReminderDao.getBatchProcessedUptoDate();
 
         //info eg : AUTO BK REMINDER   Run Date: 07/27/2022 01:55:10    Reflects Processing up to: 07/27/2022 01:55:10
@@ -175,8 +183,9 @@ public class AutoBookingReminderReport extends Report {
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern(REPORT_DATE_FORMAT)) +
                 "    Reflects Processing up to: " +
                 DateUtils.convertDateFormat("yyyy-MM-dd HH:mm:ss.SSS",REPORT_DATE_FORMAT,
-                        batchProcessedDate);
-
+                        batchProcessedDate)
+                /*(DateUtils.convertDateFormat(REPORT_DATE_FORMAT,getEndDateTime()))*/;
+        log.info("Info ::"+info + " diff "+ Duration.between(start,Instant.now()));
         //below params need not be displayed in the parameter sheet. hence removed.
         this.getDisplayParameterList()
                 .removeIf(param ->

@@ -66,6 +66,7 @@ public class ExcelWriter {
 
     private void writeToSheet(Workbook workbook, ResultSheet resultSheet) {
         try {
+            log.info("---Entering writeToSheet---");
             Sheet sheet = workbook.createSheet(resultSheet.getName());
             if (sheet == null) {
                 throw new IllegalArgumentException("No sheet available in template with the name: " + resultSheet.getName());
@@ -74,7 +75,7 @@ public class ExcelWriter {
             int headerRowsAdded = addGroupedHeaders(resultSheet.getHeaderClass(), sheet);
             headerRowsAdded = createInfoRows(resultSheet, sheet, headerRowsAdded);
             addHeader(resultSheet.getHeaderClass(), sheet, headerRowsAdded);
-
+            log.info("---Adding values to cells---");
             Row row = null;
             Cell cell = null;
             int rowIndex = resultSheet.getRowsOffSet();
@@ -106,6 +107,7 @@ public class ExcelWriter {
         catch (Exception ex) {
             throw new RuntimeException("Error while writing to excel sheet" + resultSheet.getName(), ex );
         }
+        log.info("---Exiting writeToSheet---");
     }
 
     private void addHeader(Class<?> headerClass, Sheet workSheet, int nextHeaderRow) {
