@@ -44,9 +44,12 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
             sqsClient.deleteMessage(queueName, keys.getSqsRecipientId());
             messageKeys.remove(response.getCorrelationId());
             Map<String, String> tokens = MessageUtils.getPublisherTokens(keys);
+            tokens.put("publishOffset", String.valueOf(response.getOffset()));
             eventLogHandler.logEvent(keys.getMetaData(), Json.toJsonString(keys.getMetaData()),
                     "watermill-publisher-booking", true,
                     tokens, null);
+            log.info("Response for  BookingConfirm publish received. InttraRef {}, BookingState {}, Offset {},  messageId {}", keys.getInttraReferenceNumber(),keys.getBookingState(),response.getOffset(),response.getCorrelationId());
+
         } else {
             log.error("correlationId not found -" + response.getCorrelationId());
         }
