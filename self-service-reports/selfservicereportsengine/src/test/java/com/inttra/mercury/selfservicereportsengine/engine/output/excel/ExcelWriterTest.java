@@ -30,7 +30,7 @@ public class ExcelWriterTest {
 
     @Before
     public void setUp() throws Exception {
-        new FontsModule().configureCustomFonts();
+        FontsModule.getNewInstance().configureCustomFonts();
         TempFile.setTempFileCreationStrategy(new DefaultTempFileCreationStrategy(new File("/poitemp")));
         excelWriter = new ExcelWriter();
     }

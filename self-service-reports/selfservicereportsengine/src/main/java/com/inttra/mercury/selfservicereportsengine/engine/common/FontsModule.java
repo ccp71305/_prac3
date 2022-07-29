@@ -31,4 +31,8 @@ public class FontsModule extends AbstractModule {
             throw new RuntimeException("Error While Registering Fonts", ex);
         }
     }
+
+    public static FontsModule getNewInstance() {
+        return new FontsModule();
+    }
 }
