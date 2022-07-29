@@ -22,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,8 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class SIService {
+
+    public static final int ALLOWED_HS_CODE_LENGTH = 14;
     private SIElasticSearchService SIElasticSearchService;
     private EDIReconcileDao ediReconcileDao;
     private SIDraftDao siDraftDao;
@@ -173,6 +176,16 @@ public class SIService {
                 List<String> hsCodes = cargo.getHsCode();
                 if (hsCodes != null && hsCodes.size() > 1) {
                     cargo.setHsCode(List.of(hsCodes.get(0)));
+                }
+
+                // HsCode only allow 14 chars
+                if (hsCodes != null && !hsCodes.isEmpty()) {
+                    String hsCode = cargo.getHsCode().get(0);
+                    if (Strings.isNullOrEmpty(hsCode)) {
+                        cargo.setHsCode(Collections.emptyList());
+                    } else if (hsCode.length() > ALLOWED_HS_CODE_LENGTH) {
+                        cargo.getHsCode().set(0, hsCode.substring(0, ALLOWED_HS_CODE_LENGTH));
+                    }
                 }
             }
         }
