@@ -46,8 +46,6 @@ public class Constants {
     public static final short EXCEL_HEADER_FONT_SIZE = 11;
 
     public static final String EXT_XLSX = "xlsx";
-
-
 }
 
 
