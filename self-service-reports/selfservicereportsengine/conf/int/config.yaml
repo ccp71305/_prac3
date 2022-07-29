@@ -26,7 +26,7 @@ logging:
     "com.inttra.mercury.selfservicereportsengine.engine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper":
       level: INFO
     "org.apache.poi" :
-      level: INFO
+      level: DEBUG
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
