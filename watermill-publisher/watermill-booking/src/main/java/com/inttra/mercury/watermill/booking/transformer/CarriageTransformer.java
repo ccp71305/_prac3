@@ -76,15 +76,17 @@ public class CarriageTransformer {
                 .setLocationType(CarriageLocationTypeMap.resolve(location.getLocationType()));
         if (location.getLocationDates() != null) {
             for (LocationDate locationDate : location.getLocationDates()) {
-                com.e2open.watermill.proto.logistics.Carriage.CarriageDate.Builder legDateBuilder =
-                        com.e2open.watermill.proto.logistics.Carriage.CarriageDate.newBuilder();
-                if (locationDate.getLocalDateTime() != null) {
-                    legDateBuilder.setDate(TransformerHelper.buildDateTime(locationDate.getLocalDateTime()));
+                if (locationDate!=null) {
+                    com.e2open.watermill.proto.logistics.Carriage.CarriageDate.Builder legDateBuilder =
+                            com.e2open.watermill.proto.logistics.Carriage.CarriageDate.newBuilder();
+                    if (locationDate.getLocalDateTime() != null) {
+                        legDateBuilder.setDate(TransformerHelper.buildDateTime(locationDate.getLocalDateTime()));
+                    }
+                    if (locationDate.getType() != null) {
+                        legDateBuilder.setDateType(CarriageDateTypeMap.resolve(locationDate.getType()));
+                    }
+                    legLocationBuilder.addLocationDate(legDateBuilder.build());
                 }
-                if (locationDate.getType() != null) {
-                    legDateBuilder.setDateType(CarriageDateTypeMap.resolve(locationDate.getType()));
-                }
-                legLocationBuilder.addLocationDate(legDateBuilder.build());
             }
         }
         return legLocationBuilder.build();
