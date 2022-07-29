@@ -6,6 +6,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
+import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.AutoBookingReminderReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.BookingContainerStatusReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
@@ -64,6 +65,8 @@ public class ReportEngineAppModule extends AbstractModule {
         reportMapBinder.addBinding(Constants.REPORT_BK_CONTAINER_STATUS).to(BookingContainerStatusReport.class);
         reportMapBinder.addBinding(Constants.REPORT_CARRIER_BK_CONTAINER_STATUS).to(BookingContainerStatusReport.class);
 
+        //AUTO BK REMINDER
+        reportMapBinder.addBinding(Constants.REPORT_AUTO_BK_REMINDER).to(AutoBookingReminderReport.class);
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
         bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to RedShift

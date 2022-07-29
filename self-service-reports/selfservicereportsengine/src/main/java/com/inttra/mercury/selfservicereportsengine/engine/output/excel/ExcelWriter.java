@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.engine.output.excel;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
@@ -71,6 +72,7 @@ public class ExcelWriter {
             }
 
             int headerRowsAdded = addGroupedHeaders(resultSheet.getHeaderClass(), sheet);
+            headerRowsAdded = createInfoRows(resultSheet, sheet, headerRowsAdded);
             addHeader(resultSheet.getHeaderClass(), sheet, headerRowsAdded);
 
             Row row = null;
@@ -209,4 +211,22 @@ public class ExcelWriter {
     private static int calculateColumnWidth(int columnWidthInCharacters) {
         return columnWidthInCharacters * 256;
     }
+
+
+    private int createInfoRows(ResultSheet resultSheet, Sheet sheet, int headerRowsAdded) {
+        if(null!= resultSheet.getInfo() && CollectionUtils.isNotEmpty(resultSheet.getInfo().getInfo())){
+            int row = resultSheet.getInfo().getCreateAtRowIndex();
+            int cell = resultSheet.getInfo().getCreateAtCellIndex();
+            for(String info : resultSheet.getInfo().getInfo()) {
+                Row infoRow = sheet.createRow(row);
+                Cell infoCell = infoRow.createCell(cell);
+                infoCell.setCellValue(info);
+                ++headerRowsAdded;
+                ++row;
+            }
+            ++headerRowsAdded;
+        }
+        return headerRowsAdded;
+    }
+
 }

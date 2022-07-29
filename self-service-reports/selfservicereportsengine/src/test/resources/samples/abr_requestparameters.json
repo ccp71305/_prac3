@@ -1,0 +1,62 @@
+{
+  "requestParameterList": [
+    {
+      "name": "P_START_DATE",
+      "value": "01-Dec-2021",
+      "displayValue": "01-Dec-2021",
+      "displayName": "From Date"
+    },
+    {
+      "name": "P_FROM_BOOKING_CREATION_DATE",
+      "value": "02-Sep-2021",
+      "displayValue": "02-Sep-2021",
+      "displayName": "From Booking Creation Date"
+    },
+    {
+      "name": "P_TO_BOOKING_CREATION_DATE",
+      "value": "27-Jan-2022",
+      "displayValue": "27-Jan-2022",
+      "displayName": "To Booking Creation Date"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": "802435",
+      "displayValue": "TESTqaCARRIER EDIF",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": "802435",
+      "displayValue": "TESTqaCARRIER EDIF",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_OUTPUT_FORMAT",
+      "value": "97",
+      "displayValue": "97",
+      "displayName": "Report Output Format"
+    },
+    {
+      "name": "P_REGION",
+      "value": "9",
+      "displayValue": "USA & CANADA",
+      "displayName": "Regions"
+    },
+    {
+      "name": "P_CARRIER_ACTIVITIES",
+      "value": "CARRIER",
+      "displayValue": "CARRIER",
+      "displayName": null
+    },
+    {
+      "name": "P_REPORT_SHORT_NAME",
+      "value": "AUTO_BK_REMINDER",
+      "displayValue": "AUTO_BK_REMINDER",
+      "displayName": null
+    }
+  ],
+  "reportName": "Auto BK Reminder",
+  "reportShortName": "AUTO_BK_REMINDER",
+  "reportDescription": "Auto BK Reminder",
+  "requestId": 277032
+}
