@@ -81,7 +81,7 @@ public class ExcelWriter {
             int rowIndex = resultSheet.getRowsOffSet();
             for (Object object : resultSheet.getResults()) {
                 row = sheet.createRow(rowIndex++);
-
+                log.info("---Row created---");
                 for (Field field : object.getClass().getDeclaredFields()) {
                     Column columnAnnotation = field.getAnnotation(Column.class);
                     if(columnAnnotation != null) {
@@ -111,12 +111,14 @@ public class ExcelWriter {
     }
 
     private void addHeader(Class<?> headerClass, Sheet workSheet, int nextHeaderRow) {
+        log.info("---Entering addHeader---");
         if (headerClass != null) {
             Field[] fields =  headerClass.getDeclaredFields();
             if(fields != null && fields.length > 0 && Arrays.stream(fields).anyMatch(field -> field.getAnnotation(Column.class) != null)) {
                 Row headerRow = workSheet.createRow(nextHeaderRow); // header row.
                 Cell cell;
                 for (Field field : fields) {
+                    log.info("field:"+field.getName());
                     Column columnAnnotation = field.getAnnotation(Column.class);
                     if(columnAnnotation != null) {
                         cell = headerRow.createCell(columnAnnotation.index());
@@ -127,11 +129,14 @@ public class ExcelWriter {
                 }
             }
         }
+        log.info("---Exiting addHeader---");
     }
 
     private int addGroupedHeaders(Class<?> headerClass, Sheet sheet) {
+        log.info("---Entering addGroupedHeaders---");
         int groupedHeaderRowsAdded = 0;
         if (headerClass != null) {
+            log.info("header class is not null");
             GroupHeaders grpHeadersAnnotation = headerClass.getAnnotation(GroupHeaders.class);
             if (grpHeadersAnnotation != null && grpHeadersAnnotation.value() != null && grpHeadersAnnotation.value().length > 0) {
                 Row headerRow = null;
@@ -164,11 +169,13 @@ public class ExcelWriter {
                         }
                     }
                     else {
+                        log.info("---breaking addGroupedHeaders---");
                         break;
                     }
                 }
             }
         }
+        log.info("---Exiting addGroupedHeaders---");
         return groupedHeaderRowsAdded;
     }
 
@@ -216,6 +223,7 @@ public class ExcelWriter {
 
 
     private int createInfoRows(ResultSheet resultSheet, Sheet sheet, int headerRowsAdded) {
+        log.info("---Entering createInfoRows---");
         if(null!= resultSheet.getInfo() && CollectionUtils.isNotEmpty(resultSheet.getInfo().getInfo())){
             int row = resultSheet.getInfo().getCreateAtRowIndex();
             int cell = resultSheet.getInfo().getCreateAtCellIndex();
@@ -228,6 +236,7 @@ public class ExcelWriter {
             }
             ++headerRowsAdded;
         }
+        log.info("---Exiting createInfoRows---");
         return headerRowsAdded;
     }
 
