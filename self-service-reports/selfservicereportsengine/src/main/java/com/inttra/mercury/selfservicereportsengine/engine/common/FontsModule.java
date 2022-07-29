@@ -31,7 +31,11 @@ public class FontsModule extends AbstractModule {
 
     public void configureCustomFonts() {
         try {
-            prepFontConfigFile();
+            //prepFontConfigFile();
+
+            Properties properties = System.getProperties();
+            properties.put("sun.java2d.debugfonts", "true");
+
             GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
             ge.registerFont(Font.createFont(Font.TRUETYPE_FONT, ResourceHelper.getResource(OPEN_SANS_FONT_FILE_PATH)));
 
