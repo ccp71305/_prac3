@@ -9,6 +9,8 @@ import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagement
 import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagementClientBuilder;
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest;
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersResult;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import org.slf4j.Logger;
@@ -19,8 +21,8 @@ import java.util.function.Function;
 
 public class HandlerSupport {
     private static final Logger log = LoggerFactory.getLogger(HandlerSupport.class);
-    public static final int AWS_CLIENT_MAX_RETRY = 3;
     public static final String SQS_OS_COLLECTOR_URL = "portPairCollectorSqsUrl";
+    public static final String SNS_OS_COLLECTOR_URL = "SNSTopic";
     public static final String DB_USER = "dbUser";
     public static final String DB_PWD = "dbPassword";
     public static final String DB_URL = "dbUrl";
@@ -30,6 +32,7 @@ public class HandlerSupport {
     public static String getSqsOSCollectorUrl() {
         return getenv(SQS_OS_COLLECTOR_URL, x -> x);
     }
+    public static String getSnsOSCollectorUrl() { return getenv(SNS_OS_COLLECTOR_URL, x -> x); }
     public static String getDbUrl() {
         return getenv(DB_URL, x -> x);
     }
@@ -56,6 +59,14 @@ public class HandlerSupport {
     }
 
     public static AmazonSQS newSQSClient() {
+        ClientConfiguration sqsConfiguration = clientConfigurationWithRetryPolicy();
+
+        return AmazonSQSClientBuilder.standard()
+                .withClientConfiguration(sqsConfiguration)
+                .build();
+    }
+
+    private static ClientConfiguration clientConfigurationWithRetryPolicy() {
         RetryPolicy retryPolicy = new RetryPolicy(new RetryPolicy.RetryCondition() {
             @Override
             public boolean shouldRetry(AmazonWebServiceRequest amazonWebServiceRequest, AmazonClientException e, int i) {
@@ -65,16 +76,20 @@ public class HandlerSupport {
                 3,
                 false);
 
-        ClientConfiguration sqsConfiguration = new ClientConfiguration()
+        return new ClientConfiguration()
                 .withMaxErrorRetry(3)
                 .withRetryPolicy(retryPolicy)
                 .withConnectionTimeout(1000)
                 .withClientExecutionTimeout(10000)
                 .withSocketTimeout(5000) //read timeout
                 .withMaxConnections(50);
+    }
 
-        return AmazonSQSClientBuilder.standard()
-                .withClientConfiguration(sqsConfiguration)
+    public static AmazonSNS newSNSClient() {
+        ClientConfiguration snsConfiguration = clientConfigurationWithRetryPolicy();
+
+        return AmazonSNSClientBuilder.standard()
+                .withClientConfiguration(snsConfiguration)
                 .build();
     }
 
@@ -90,5 +105,4 @@ public class HandlerSupport {
             throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", key));
         }
     }
-
 }

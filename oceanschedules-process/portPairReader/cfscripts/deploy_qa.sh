@@ -4,9 +4,10 @@ aws cloudformation deploy --template-file ./OSStartPortPairReaderStack.json \
 --parameter-overrides Account=inttra2 \
 Environment=qa \
 AccountId=642960533737 \
+SNSTopic=arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_start_os_collector \
 LambdaRoleName=INTTRA2-QA-PortPairReader-Lambda-Role \
 LambdaCodePath=LAMBDA_CODE_PATH \
-LambdaSecurityGroup1=sg-030899623aba506b3 \
+LambdaSecurityGroup1=sg-0bd345da8b81833a5 \
 LambdaSubnet1=subnet-0cb8b277581eb3b3f \
 LambdaSubnet2=subnet-025b86b7d1ee849b4 \
 LambdaSubnet3=subnet-03ee10e979f83b46d \

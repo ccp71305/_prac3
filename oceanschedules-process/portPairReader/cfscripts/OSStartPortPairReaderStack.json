@@ -37,6 +37,11 @@
       "Type": "String",
       "Default": "us-east-1"
     },
+    "SNSTopic": {
+      "Description": "ARN of the topic that publishes port pair collector events",
+      "Type": "String",
+      "Default": "arn:aws:sns:us-east-1:081020446316:inttra_int_sns_os_port_pair_generator"
+    },
     "LogGroupRetentionInDays": {
       "Description": "Retain Lambda logs for this many days",
       "Type": "Number",
@@ -122,6 +127,9 @@
             },
             "dbUrl": {
               "Fn::Sub": "${DbUrl}"
+            },
+            "SNSTopic": {
+              "Fn::Sub": "${SNSTopic}"
             },
             "inttraLogLevel": {
               "Fn::Sub": "${InttraLogLevel}"
