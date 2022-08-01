@@ -5,6 +5,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.DateUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.HashMap;
 import java.util.List;
@@ -49,8 +50,8 @@ public class AutoBookingReminderDetailsSqlBuilder {
      * @param inttraRefIds
      * @return details to create the report
      */
-    public String buildABRGetDetailSqlQuery(List<String> inttraRefIds) {
-        return buildSqlQueryFromResource(inttraRefIds, ABR_QUERY_PATH, PARMATER_PLACE_HOLDER_INTTRA_REF_NUM);
+    public String buildABRGetDetailSqlQuery(@Param("inttraRefIds") List<String> inttraRefList) {
+        return buildSqlQueryFromResource(inttraRefList, ABR_QUERY_PATH, PARMATER_PLACE_HOLDER_INTTRA_REF_NUM);
     }
 
 

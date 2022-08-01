@@ -3,6 +3,7 @@ package com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.model.AutoBookingReminderDetail;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
@@ -40,7 +41,7 @@ public interface AutoBookingReminderDetailsMapper {
             @Result(property = "channel", column = "channel"),
             @Result(property = "serviceType", column = "service_type")
     })
-    List<AutoBookingReminderDetail> getABRDetails(List<String> locationCodeList);
+    List<AutoBookingReminderDetail> getABRDetails(@Param("inttraRefIds") List<String> inttraRefList);
 
     @Select("select max(batch_process_date) as processed_date from edw.edw_booking_report;")
     @Results(id = "processedDate", value = {
