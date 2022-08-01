@@ -14,7 +14,6 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.B
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.model.BookingSummary;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
-import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -94,7 +93,7 @@ public class BookingDetailReport extends Report {
     @Override
     protected void postExecute() {
         // Write to Detailed & Summary Sheets
-        byte[] resultDataArr = excelWriter.write(Arrays.asList(getParameterSheet(), getDetailedSheet(), getSummarySheet()));
+        byte[] resultDataArr = excelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()));
         ReportFile reportFile = ReportFile.builder()
                 .data(resultDataArr)
                 .name(REPORT_FILE_NAME)
