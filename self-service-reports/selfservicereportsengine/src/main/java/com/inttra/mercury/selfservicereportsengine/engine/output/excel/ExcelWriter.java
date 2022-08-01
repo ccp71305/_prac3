@@ -12,7 +12,6 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
-import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 
 import javax.inject.Inject;
@@ -53,7 +52,7 @@ public class ExcelWriter {
      * Custom temp location is configured refer ReportEngineAppModule.java for Temp file settings.
      */
     public byte[] write(List<ResultSheet> resultSheets) {
-        try(SXSSFWorkbook workbook = new SXSSFWorkbook()) {
+        try(Workbook workbook = new SXSSFWorkbook()) {
             resultSheets.stream().forEach(resultSheet -> writeToSheet(workbook, resultSheet));
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             workbook.write(byteArrayOutputStream);
@@ -65,13 +64,10 @@ public class ExcelWriter {
         }
     }
 
-    private void writeToSheet(SXSSFWorkbook workbook, ResultSheet resultSheet) {
+    private void writeToSheet(Workbook workbook, ResultSheet resultSheet) {
         try {
             log.info("---Entering writeToSheet---");
-            workbook.setCompressTempFiles(true);
-            log.info("Creating sheet");
-            SXSSFSheet sheet = (SXSSFSheet)workbook.createSheet(resultSheet.getName());
-            log.info("Sheet Created");
+            Sheet sheet = workbook.createSheet(resultSheet.getName());
             if (sheet == null) {
                 throw new IllegalArgumentException("No sheet available in template with the name: " + resultSheet.getName());
             }
