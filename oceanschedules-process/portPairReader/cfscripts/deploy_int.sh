@@ -4,6 +4,7 @@ aws cloudformation deploy --template-file ./OSStartPortPairReaderStack.json \
 --parameter-overrides Account=inttra \
 Environment=int \
 AccountId=081020446316 \
+SNSTopic=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_os_collector \
 LambdaRoleName=INTTRA-INT-PortPairReader-Lambda-Role \
 LambdaCodePath=LAMBDA_CODE_PATH \
 LambdaSecurityGroup1=sg-030899623aba506b3 \

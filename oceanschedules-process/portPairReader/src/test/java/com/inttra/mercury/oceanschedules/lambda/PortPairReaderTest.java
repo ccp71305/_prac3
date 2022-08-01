@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.lambda;
 
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
+import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageResult;
 import mockit.Expectations;
@@ -12,11 +13,10 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
-import java.sql.Timestamp;
-import java.time.format.DateTimeFormatter;
 
 public class PortPairReaderTest {
     private final String SQS_URL = "sqsUrl";
+    private final String SNS_URL = "snsUrl";
     private final String DB_URL = "dbUrl";
     private final String DB_USER_PATH = "pathToDbUser";
     private final String DB_PWD_PATH = "pathToDbPwd";
@@ -24,6 +24,9 @@ public class PortPairReaderTest {
 
     @Mocked
     private AmazonSQS amazonSQS;
+
+    @Mocked
+    private AmazonSNS amazonSNS;
 
     @Mocked
     private DriverManager driverManager;
@@ -41,7 +44,9 @@ public class PortPairReaderTest {
     public void validRun() throws Exception {
         PortPairReader poller = new PortPairReader(
                 amazonSQS,
+                amazonSNS,
                 SQS_URL,
+                SNS_URL,
                 DB_URL,
                 DB_USER_PATH,
                 DB_PWD_PATH,

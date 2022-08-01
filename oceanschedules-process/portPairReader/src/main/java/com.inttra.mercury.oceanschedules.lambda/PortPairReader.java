@@ -3,6 +3,8 @@ package com.inttra.mercury.oceanschedules.lambda;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.LoggerContext;
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -10,6 +12,7 @@ import com.inttra.mercury.oceanschedules.lambda.model.MetaData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -27,13 +30,15 @@ public class PortPairReader {
     private static final Logger log = LoggerFactory.getLogger(PortPairReader.class);
     private static final String SQL_QUERY =
             String.join("\n",
-                    "SELECT id, scac, loadPortUnCode, destinationPortUnCode, ",
+                    "SELECT id, scac, loadPortUnCode, destinationPortUnCode ",
                     "FROM OceanSchedules.CarrierPortPair WHERE supportedByCarrier = 1 ");
 
-    public static final String COMPONENT = "oceanschedules-port-pair-reader";
+    private static final String COMPONENT = "oceanschedules-port-pair-reader";
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final AmazonSQS sqsClient;
+    private final AmazonSNS snsClient;
     private final String sqsOSCollectorUrl;
+    private final String snsOSCollectorUrl;
     private final String dbPassword;
     private final String dbUser;
     private final String dbUrl;
@@ -41,17 +46,20 @@ public class PortPairReader {
 
     public PortPairReader() {
         this(HandlerSupport.newSQSClient(),
+                HandlerSupport.newSNSClient(),
                 HandlerSupport.getSqsOSCollectorUrl(),
+                HandlerSupport.getSnsOSCollectorUrl(),
                 HandlerSupport.getDbUrl(),
                 HandlerSupport.getDbUserSsmPath(),
                 HandlerSupport.getDbPwdSsmPath(),
-                HandlerSupport.getInttraLogLevel()
-        );
+                HandlerSupport.getInttraLogLevel());
     }
 
 
     public PortPairReader(AmazonSQS sqsClient,
+                          AmazonSNS snsClient,
                           String sqsOSCollectorUrl,
+                          String snsOSCollectorUrl,
                           String dbUrl,
                           String dbUserSsmPath,
                           String dbPwdSsmPath,
@@ -63,7 +71,9 @@ public class PortPairReader {
         objectMapper.registerModule(new JavaTimeModule());
 
         this.sqsClient = sqsClient;
+        this.snsClient = snsClient;
         this.sqsOSCollectorUrl = sqsOSCollectorUrl;
+        this.snsOSCollectorUrl = snsOSCollectorUrl;
         this.dbUrl = dbUrl;
         this.dbUser = HandlerSupport.resolveSsmPath(dbUserSsmPath);
         this.dbPassword = HandlerSupport.resolveSsmPath(dbPwdSsmPath);
@@ -75,6 +85,8 @@ public class PortPairReader {
         LocalDateTime now = LocalDateTime.now();
         try {
            getPortPairsFromDB();
+           sendSnsMessage();
+           log.error("SNS notification sent to {} ", snsOSCollectorUrl);
         } catch (Exception e) {
             log.error("Failed to send ANY records to SQS {}", sqsOSCollectorUrl, e);
         }
@@ -167,5 +179,28 @@ public class PortPairReader {
                 }
             }
         }
+    }
+
+
+    private void sendSnsMessage() throws IOException {
+        MetaData snsMetaData = MetaData
+                .builder()
+                .messageId(UUID.randomUUID().toString())
+                .workflowId(UUID.randomUUID().toString())
+                .rootWorkflowId(UUID.randomUUID().toString())
+                .parentWorkflowId(UUID.randomUUID().toString())
+                .bucket(null)
+                .fileName(null)
+                .component(COMPONENT)
+                .timestamp(LocalDateTime.now())
+                .exitStatus(null)
+                .projections(null)
+                .build();
+
+        String snsContent = objectMapper.writeValueAsString(snsMetaData);
+        PublishRequest publishRequest = new PublishRequest();
+        publishRequest.setTopicArn(snsOSCollectorUrl);
+        publishRequest.setMessage(snsContent);
+        snsClient.publish(publishRequest);
     }
 }
