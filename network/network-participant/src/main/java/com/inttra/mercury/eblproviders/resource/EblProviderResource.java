@@ -68,15 +68,15 @@ public class EblProviderResource {
             .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode(), EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
             .build());
         availableEblProviders.add(CarrierEblProvider.builder()
-                .carrierScac("GOSU")
-                .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
-                .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode()))
-                .build());
+            .carrierScac("GOSU")
+            .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode()))
+            .build());
         availableEblProviders.add(CarrierEblProvider.builder()
-                .carrierScac("ZIMU")
-                .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
-                .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode()))
-                .build());
+            .carrierScac("ZIMU")
+            .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode()))
+            .build());
         return availableEblProviders;
     }
 }
