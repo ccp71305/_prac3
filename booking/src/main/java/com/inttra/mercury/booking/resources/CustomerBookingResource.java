@@ -221,7 +221,7 @@ public class CustomerBookingResource {
             }else{
                 // booker party given in API is different from principal. Alliance Partner use case 
                 party.setPartyINTTRACompanyId(participant.getInttraCompanyId());  
-                log.info("Company id of Booker in API request is %s and Company Id of Principal is %s", participant.getInttraCompanyId(), principal.getCompanyId());
+                log.info("Company id of Booker in API request is {} and Company Id of Principal is {}", participant.getInttraCompanyId(), principal.getCompanyId());
             }
         }
         

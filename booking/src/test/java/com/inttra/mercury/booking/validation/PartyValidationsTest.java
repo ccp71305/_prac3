@@ -27,11 +27,14 @@ import org.testng.annotations.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
 public class PartyValidationsTest {
 
@@ -44,7 +47,7 @@ public class PartyValidationsTest {
     validations = new PartyValidations();
     bookingRequestContract = new BookingRequestContract();
     validationContext = Mockito.mock(ValidationContext.class);
-    Mockito.when(validationContext.getLocale()).thenCallRealMethod();
+    when(validationContext.getLocale()).thenCallRealMethod();
   }
 
     @Test
@@ -117,8 +120,8 @@ public class PartyValidationsTest {
 
 
         CancelMessage contract = Mockito.mock(CancelMessage.class);
-        Mockito.when(contract.getBookingStateValue()).thenReturn(BookingState.CANCEL);
-        Mockito.when(contract.getTransactionParties()).thenReturn(partyList);
+        when(contract.getBookingStateValue()).thenReturn(BookingState.CANCEL);
+        when(contract.getTransactionParties()).thenReturn(partyList);
 
         List<ValidationError> errors =
             validations.checkPartyRoleCountForCancel(contract, validationContext);
@@ -224,13 +227,27 @@ public class PartyValidationsTest {
   @Test
   public void checkPartyIdentifierExists() {
     TransactionParty shipper = new TransactionParty();
-    shipper.setPartyRole(PartyRole.FirstAdditionalNotifyParty.toString());
+    shipper.setPartyRole(Shipper.toString());
 
     List<ValidationError> errors = new ArrayList<>();
-    errors = validations.checkPartyIdentifierExists(shipper, errors);
+    errors = validations.checkPartyIdentifierExists(shipper, errors, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215066);
+  }
+  
+  @Test
+  public void checkPartyIdentifierExistsAndValid() {
+      TransactionParty shipper = new TransactionParty();
+      shipper.setPartyRole(Shipper.toString());
+      shipper.setPartyINTTRACompanyId("DEMO1234"); // invalid company id
+      when(validationContext.getResolvedParties()).thenReturn(Collections.emptyMap());
+      List<ValidationError> errors = new ArrayList<>();
+      
+      errors = validations.checkPartyIdentifierExists(shipper, errors, validationContext);
+      assertThat(errors).isNotNull();
+      assertThat(errors.size()).isEqualTo(1);
+      assertThat(errors.get(0).getCode()).isEqualTo(PartyValidations.ERROR_215066);
   }
 
   @Test

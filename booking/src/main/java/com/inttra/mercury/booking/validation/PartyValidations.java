@@ -303,7 +303,7 @@ public class PartyValidations {
       // Rule - 215066 - One of Party Identifier (Partner Alias, INTTRA Company ID, DUNS Number,
       // Passthrough Code)
       // or Party Name is required, if the party is present in the transaction.
-      errors = checkPartyIdentifierExists(transactionParty, errors);
+      errors = checkPartyIdentifierExists(transactionParty, errors, context);
     }
 
     // Rule - 200407 - check notification contact exists for MessageRecipient party
@@ -329,11 +329,13 @@ public class PartyValidations {
   }
 
   // check party identifiers exists and party name exists
-  public List<ValidationError> checkPartyIdentifierExists(TransactionParty transactionParty, List<ValidationError> errors) {
+  public List<ValidationError> checkPartyIdentifierExists(TransactionParty transactionParty, List<ValidationError> errors, ValidationContext context) {
 
     if ((transactionParty.getPartyAlias() == null || transactionParty.getPartyAlias().isEmpty())
         && (transactionParty.getPartyINTTRACompanyId() == null
-            || transactionParty.getPartyINTTRACompanyId().isEmpty())
+            || transactionParty.getPartyINTTRACompanyId().isEmpty() 
+            || !transactionParty.isResolvedParty(transactionParty, context)
+        )
         && (transactionParty.getDunsNumber() == null || transactionParty.getDunsNumber().isEmpty())
         && (transactionParty.getPassThroughCode() == null
             || transactionParty.getPassThroughCode().isEmpty())
