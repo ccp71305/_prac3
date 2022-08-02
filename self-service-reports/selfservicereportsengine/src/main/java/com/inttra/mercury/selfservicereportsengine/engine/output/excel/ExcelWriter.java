@@ -66,16 +66,13 @@ public class ExcelWriter {
 
     private void writeToSheet(Workbook workbook, ResultSheet resultSheet) {
         try {
-            log.info("---Entering writeToSheet---");
             Sheet sheet = workbook.createSheet(resultSheet.getName());
             if (sheet == null) {
                 throw new IllegalArgumentException("No sheet available in template with the name: " + resultSheet.getName());
             }
 
             int headerRowsAdded = addGroupedHeaders(resultSheet.getHeaderClass(), sheet);
-            headerRowsAdded = createInfoRows(resultSheet, sheet, headerRowsAdded);
             addHeader(resultSheet.getHeaderClass(), sheet, headerRowsAdded);
-            log.info("---Adding values to cells---");
             Row row = null;
             Cell cell = null;
             int rowIndex = resultSheet.getRowsOffSet();
@@ -107,7 +104,6 @@ public class ExcelWriter {
         catch (Exception ex) {
             throw new RuntimeException("Error while writing to excel sheet" + resultSheet.getName(), ex );
         }
-        log.info("---Exiting writeToSheet---");
     }
 
     private void addHeader(Class<?> headerClass, Sheet workSheet, int nextHeaderRow) {
@@ -213,22 +209,4 @@ public class ExcelWriter {
     private static int calculateColumnWidth(int columnWidthInCharacters) {
         return columnWidthInCharacters * 256;
     }
-
-
-    private int createInfoRows(ResultSheet resultSheet, Sheet sheet, int headerRowsAdded) {
-        if(null!= resultSheet.getInfo() && CollectionUtils.isNotEmpty(resultSheet.getInfo().getInfo())){
-            int row = resultSheet.getInfo().getCreateAtRowIndex();
-            int cell = resultSheet.getInfo().getCreateAtCellIndex();
-            for(String info : resultSheet.getInfo().getInfo()) {
-                Row infoRow = sheet.createRow(row);
-                Cell infoCell = infoRow.createCell(cell);
-                infoCell.setCellValue(info);
-                ++headerRowsAdded;
-                ++row;
-            }
-            ++headerRowsAdded;
-        }
-        return headerRowsAdded;
-    }
-
 }

@@ -46,9 +46,7 @@ public class ExcelWriterTest {
 
         tempFolder.delete();
     }
-
-    //Temporarily commenting out for alpha build
-   // @Test
+    @Test
     public void write() throws IOException {
 
         String sheetName = "TestSheet";

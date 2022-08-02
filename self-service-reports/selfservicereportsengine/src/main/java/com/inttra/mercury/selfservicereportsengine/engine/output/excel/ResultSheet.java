@@ -1,6 +1,5 @@
 package com.inttra.mercury.selfservicereportsengine.engine.output.excel;
 
-import com.inttra.mercury.selfservicereportsengine.engine.model.ReportInfo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,6 +20,4 @@ public class ResultSheet {
     private List<Object> results;
 
     private Class<?> headerClass;
-
-    private ReportInfo info;
 }

@@ -6,7 +6,6 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
-import com.inttra.mercury.selfservicereportsengine.engine.model.ReportInfo;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
@@ -155,51 +154,11 @@ public class AutoBookingReminderReport extends Report {
      * excel columns and column names.
      */
     private ResultSheet getDetailSheet() {
-        log.info("---Entering getDetailSheet---");
         return ResultSheet.builder()
                 .name(BK_DETAILS)
                 .rowsOffSet(1)
                 .results(Arrays.asList(detailList.toArray()))
                 .headerClass(AutoBookingReminderDetail.class)
-                .build();
-    }
-
-    /**
-     * specifically overridden for auto bk reminder since the
-     * param sheet also has an info part to it.
-     *
-     */
-    @Override
-    protected ResultSheet getParameterSheet() {
-
-        log.info("---Entering getParameterSheet---");
-        /**this is the latest time the booking data was
-        aggregated into edw_booking_report table in redshift**/
-        Instant start = Instant.now();
-        String batchProcessedDate = autoBookingReminderDao.getBatchProcessedUptoDate();
-
-        //info eg : AUTO BK REMINDER   Run Date: 07/27/2022 01:55:10    Reflects Processing up to: 07/27/2022 01:55:10
-        String info = "AUTO BK REMINDER   Run Date: " +
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern(REPORT_DATE_FORMAT)) +
-                "    Reflects Processing up to: " +
-                DateUtils.convertDateFormat("yyyy-MM-dd HH:mm:ss.SSS",REPORT_DATE_FORMAT,
-                        batchProcessedDate)
-                /*(DateUtils.convertDateFormat(REPORT_DATE_FORMAT,getEndDateTime()))*/;
-        log.info("Info ::"+info + " diff "+ Duration.between(start,Instant.now()));
-        //below params need not be displayed in the parameter sheet. hence removed.
-        this.getDisplayParameterList()
-                .removeIf(param ->
-                        StringUtils.equalsAnyIgnoreCase(param.getName(), "ReportID", "Report Start time", "Report End time"
-                        ));
-
-        //build param sheet
-        return ResultSheet.builder()
-                .name(UI_PARAMETER_SHEET_NAME)
-                .rowsOffSet(3)
-                //build info
-                .info(ReportInfo.builder().info(Arrays.asList(info)).createAtCellIndex(0).createAtRowIndex(0).build())
-                .results(Arrays.asList(this.getDisplayParameterList().toArray()))
-                .headerClass(DisplayParameter.class)
                 .build();
     }
 }
