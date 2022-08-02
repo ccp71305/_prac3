@@ -105,7 +105,6 @@ public class AutoBookingReminderTest {
             return testABRDetails;
         }).when(mapper).getABRDetails(anyList());
 
-        when(mapper.getBatchProcessedUptoDate()).thenReturn("2022-07-28 12:56:49.361");
         // PostExecute -- Nothing to mock/test
 
         // persist results
@@ -134,7 +133,6 @@ public class AutoBookingReminderTest {
         verify(geographyMapper, times(1)).getLocationCodesForRegion(anyString());
         verify(mapper, times(1)).getABRFilteredIdList(any(RequestParameters.class), anyList());
         verify(mapper, times(1)).getABRDetails(anyList());
-        verify(mapper, times(1)).getBatchProcessedUptoDate();
         verify(reportRequestService, times(1)).persistReportResults(eq(requestId), eq("XLSX"), any());
         verify(reportRequestService, times(1)).updateStatusToEndProcessing(eq(requestId));
         verify(reportRequestService, times(1)).sendReportGeneratedNotification(eq(requestId));
