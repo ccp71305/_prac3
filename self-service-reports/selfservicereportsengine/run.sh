@@ -4,6 +4,9 @@ set -e; set -o pipefail
 
 echo ${ENV} ${JVM_Xmx}
 
+echo "Installing Fonts dependencies"
+yum -y install freetype fontconfig dejavu-sans-fonts
+
 cd /app
 
 # delete config of other ENVs

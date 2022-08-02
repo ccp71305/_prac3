@@ -5,10 +5,12 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
 import com.inttra.mercury.util.ResourceHelper;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -20,7 +22,7 @@ public abstract class SqlBuilder {
 
     public abstract String buildGetDetailSqlQuery(List<String> idList, long requestId);
 
-    public String buildSqlQueryFromResource(List<String> idList, String sqlResourcePath, String parameterPlaceHolder) {
+    public static String buildSqlQueryFromResource(List<String> idList, String sqlResourcePath, String parameterPlaceHolder) {
         try {
             if(idList == null || idList.isEmpty()) {
                 throw new IllegalArgumentException("IDList to the query cannot be empty.");
@@ -77,4 +79,39 @@ public abstract class SqlBuilder {
         }
         return Collections.emptyList();
     }
+
+    /**
+     * Generic method. Can be used where parameters need to be replaced in a query
+     * @param sqlResourcePath
+     * @param params
+     * @return
+     */
+    public static String buildSqlQueryFromParams(String sqlResourcePath, Map<String, Object> params) {
+        try {
+            String sqlQuery = ResourceHelper.getResourceAsString(sqlResourcePath);
+            for (Map.Entry<String,Object> entry:params.entrySet()){
+                //for in-clause
+                if(entry.getValue() instanceof List){
+                    List<String> idList = (List<String>) entry.getValue();
+                    String param = "";
+                    if(entry.getKey().toUpperCase().contains("STRING")||entry.getKey().toUpperCase().contains("DATE")){
+
+                         param = idList.stream()
+                                .map(s -> StringUtils.wrap(s, "'"))
+                                .collect(Collectors.joining(", "));
+                    }else{
+                         param = String.join(",",idList);
+                    }
+                    sqlQuery = sqlQuery.replace(entry.getKey(), param);
+                }else {
+                    //for others
+                    sqlQuery = sqlQuery.replace(entry.getKey(), String.valueOf(entry.getValue()));
+                }
+            }
+            return sqlQuery;
+        }catch (Exception ex) {
+            throw new RuntimeException("Error while building query from resource: " + sqlResourcePath, ex);
+        }
+    }
+
 }

@@ -136,6 +136,6 @@ public class PartyValidationsTest {
             partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,validationContext);
         assertThat(confirmPendingMessage.getTransactionParties()).isNotEmpty();
         assertThat(confirmPendingMessage.getTransactionParties()).hasSize(3); // the payload should not change, before it was dropping unresolved parties in CPD
-        assertThat(errors).isNull();
+        assertThat(errors).isEmpty();
     }
 }

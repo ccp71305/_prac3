@@ -1,17 +1,11 @@
 package com.inttra.mercury.visibility.inbound.service;
 
-import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.JsonTokenId;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.databind.deser.std.UntypedObjectDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.util.JsonSupport;
@@ -19,13 +13,11 @@ import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEventMessageConverter;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.external.Container;
-import com.inttra.mercury.visibility.common.model.external.ContainerTrackingEventMessage;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
-import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;
-import com.inttra.mercury.visibility.inbound.dynamodb.ContainerEventTableDao;
+import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
 
 import org.apache.commons.io.IOUtils;
 import org.junit.Assert;
@@ -38,21 +30,13 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BinaryOperator;
-import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.when;
 

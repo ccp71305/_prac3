@@ -73,7 +73,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import static com.inttra.mercury.booking.validation.PartyValidations.ERROR_215053;
 
 /**
  * Processes the message, gets the file from S3 and maps it to canonical Schedule Object POJO
@@ -99,6 +98,7 @@ public class BookingProcessorTask {
 	private BookingConfig bookingConfig;
     private NonInttraBookingValidator nonInttraBookingValidator;
 	public static final String ERROR_213002 = "213002";
+	public static final String ERROR_215053 = "215053";
 	public static final MessageSupport messages = new MessageSupport("BookingState");
 
     //Convenience for tests.
@@ -228,8 +228,9 @@ public class BookingProcessorTask {
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (ResolutionException e) {
-    		log.error("Authorization Exception occurred in processing message: ", e);
+    		log.error("Resolution Exception occurred in processing message: ", e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+    		success = false;
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (BookingValidationException e) {
     		log.error("Validation Exception occurred in processing message: ", e);
@@ -318,9 +319,13 @@ public class BookingProcessorTask {
     private BookingResult executeCPD(MetaData metaData, Message message, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 		// throw exception if carrier party is missing in CPD 
-		if(carrierRequest.getCarrier() == null) {
+		if (carrierRequest.getCarrier() == null 
+			|| partyLocator.resolveCarrier(carrierRequest.getCarrier()) == null
+			|| partyLocator.resolveCarrier(carrierRequest.getCarrier()).getPartyINTTRACompanyId() == null) {
+			
 			String errMsg = ValidationError.builder(messages,ERROR_215053).build().calcDefaultMessage();
 			throw new ResolutionException(ERROR_215053, errMsg);
+			
 		}
     	carrierRequest.setChannel(Channel.EDI);
     	

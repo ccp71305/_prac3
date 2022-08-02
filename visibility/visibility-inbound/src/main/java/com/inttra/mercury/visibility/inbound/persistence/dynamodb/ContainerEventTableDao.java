@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.inbound.dynamodb;
+package com.inttra.mercury.visibility.inbound.persistence.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.document.Index;
@@ -9,7 +9,6 @@ import com.amazonaws.services.dynamodbv2.document.spec.QuerySpec;
 import com.amazonaws.services.dynamodbv2.document.utils.ValueMap;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;

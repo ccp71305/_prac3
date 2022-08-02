@@ -1,29 +1,26 @@
 package com.inttra.mercury.visibility.inbound.config;
 
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationConfig;
+import io.dropwizard.db.DataSourceFactory;
+import lombok.Getter;
+import lombok.Setter;
 
 public class VisibilityInboundApplicationConfig extends VisibilityApplicationConfig {
 
+    @Getter
+    @Setter
     private InboundProcessorConfig inboundProcessorConfig;
+
+    @Getter
+    @Setter
     private ESTrackingConfig esTrackingConfig;
+
+    @Getter
+    @Setter
     private EmailSenderConfig emailSenderConfig;
 
-    public InboundProcessorConfig getInboundProcessorConfig() {
-        return this.inboundProcessorConfig;
-    }
-    public void setInboundProcessorConfig(InboundProcessorConfig inboundProcessorConfig) {
-        this.inboundProcessorConfig = inboundProcessorConfig;
-    }
+    @Getter
+    @Setter
+    private DataSourceFactory inttraDatabase;;
 
-    public ESTrackingConfig getEsTrackingConfig() {
-        return esTrackingConfig;
-    }
-    public void setEsTrackingConfig(ESTrackingConfig esTrackingConfig) {
-        this.esTrackingConfig = esTrackingConfig;
-    }
-
-    public EmailSenderConfig getEmailSenderConfig() {return this.emailSenderConfig;}
-    public void setEmailSenderConfig(EmailSenderConfig emailSenderConfig) {
-        this.emailSenderConfig = emailSenderConfig;
-    }
 }

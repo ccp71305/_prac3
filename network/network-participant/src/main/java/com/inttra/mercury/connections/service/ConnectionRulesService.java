@@ -1,7 +1,11 @@
 package com.inttra.mercury.connections.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.connectionrules.CustomField;
+import com.inttra.mercury.connections.model.connectionrules.CustomFields;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
@@ -24,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
@@ -33,6 +38,13 @@ import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 @Slf4j
 public class ConnectionRulesService {
 
+    private final String CUSTOM_FIELD_VALUE_PATTERN = "%s|%s";
+    private final String CUSTOM_FIELD_NUMBER_01 = "F01";
+    private final String CUSTOM_FIELD_NUMBER_02 = "F02";
+    private final String CUSTOM_FIELD_NUMBER_03 = "F03";
+    private final String CUSTOM_FIELD_NUMBER_04 = "F04";
+    private final String CUSTOM_FIELD_NUMBER_05 = "F05";
+    private final String PIPELINE_DELIMITER = "\\|";
     private NetworkParticipantService nParticipantService;
     private GeographyService geographyService;
 
@@ -51,6 +63,17 @@ public class ConnectionRulesService {
         validateAndGetCarrierNetworkParticipant(networkParticipantId);
         List<NetworkParticipantAttribute> excludedCountryForConnRulesAttList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
         return buildParticipantExcludedCountries(networkParticipantId, excludedCountryForConnRulesAttList);
+    }
+
+    /**
+     * Get Participant defined custom fields
+     * @param networkParticipantId
+     * @return
+     */
+    public ParticipantCustomFields getParticipantCustomFields(int networkParticipantId) {
+        validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        List<NetworkParticipantAttribute> customFieldsAttributeList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey());
+        return buildParticipantCustomFields(networkParticipantId, customFieldsAttributeList);
     }
 
     /**
@@ -99,6 +122,58 @@ public class ConnectionRulesService {
         return buildParticipantExcludedCountries(networkParticipantId, updatedNetworkParticipantAttributeList);
     }
 
+    /**
+     * Refresh the custom field list for specific network participant
+     * @param inttraPrincipal
+     * @param participantCustomFields
+     * @return
+     */
+    @Transactional
+    public ParticipantCustomFields refreshParticipantCustomFields(InttraPrincipal inttraPrincipal, ParticipantCustomFields participantCustomFields) {
+        log.info("Refresh Participant Custom fields: " + JsonSupport.toJson(participantCustomFields));
+
+        // Validations
+        JSRValidator.validateAndThrow(participantCustomFields, "Participant Custom fields cannot be null"); // request validation
+        int networkParticipantId = participantCustomFields.getNetworkParticipantId();
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+
+        List<NetworkParticipantAttribute> customFieldsAttributeListFromDB = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey());
+        log.info("Existing Attributes count (Custom Fields) : " + customFieldsAttributeListFromDB.size());
+
+        // delete the existing attributeList
+        if (!customFieldsAttributeListFromDB.isEmpty()) {
+            nParticipantService.deleteParticipantAttributes(customFieldsAttributeListFromDB.stream().map(NetworkParticipantAttribute::getId).collect(Collectors.toList()));
+        }
+
+        // add new entries
+        final List<NetworkParticipantAttribute> refreshedNetworkParticipantAttributeList = new ArrayList<>();
+        if (participantCustomFields != null && participantCustomFields.getCustomFields() != null &&
+                participantCustomFields.getCustomFields().hasFieldsDefined()) {
+
+            List<NetworkParticipantAttribute> tempNetworkAttributeList = new ArrayList<>();
+            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
+                    CUSTOM_FIELD_NUMBER_01, participantCustomFields.getCustomFields().getField01()));
+            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
+                    CUSTOM_FIELD_NUMBER_02, participantCustomFields.getCustomFields().getField02()));
+            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
+                    CUSTOM_FIELD_NUMBER_03, participantCustomFields.getCustomFields().getField03()));
+            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
+                    CUSTOM_FIELD_NUMBER_04, participantCustomFields.getCustomFields().getField04()));
+            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
+                    CUSTOM_FIELD_NUMBER_05, participantCustomFields.getCustomFields().getField05()));
+
+            // Filter out null entries
+            tempNetworkAttributeList.stream().filter(Objects::nonNull)
+                    .forEach(pAttribute -> refreshedNetworkParticipantAttributeList.add(nParticipantService.addParticipantAttribute(pAttribute)));
+
+        }
+
+        return buildParticipantCustomFields(networkParticipantId, refreshedNetworkParticipantAttributeList);
+    }
+
+
+
     private ParticipantExcludedCountries buildParticipantExcludedCountries(int networkParticipantId, List<NetworkParticipantAttribute> participantAttributeList) {
         ParticipantExcludedCountries pExcludedCountries = ParticipantExcludedCountries.builder()
                 .networkParticipantId(networkParticipantId).build();
@@ -124,6 +199,96 @@ public class ConnectionRulesService {
         return pExcludedCountries;
     }
 
+    private ParticipantCustomFields buildParticipantCustomFields(int networkParticipantId, List<NetworkParticipantAttribute> networkParticipantAttributeList) {
+        CustomFields customFields = CustomFields.builder().build();
+        if (networkParticipantAttributeList != null && !networkParticipantAttributeList.isEmpty()) {
+            customFields.setField01(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_01, networkParticipantAttributeList));
+            customFields.setField02(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_02, networkParticipantAttributeList));
+            customFields.setField03(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_03, networkParticipantAttributeList));
+            customFields.setField04(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_04, networkParticipantAttributeList));
+            customFields.setField05(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_05, networkParticipantAttributeList));
+        }
+        return ParticipantCustomFields.builder()
+                .networkParticipantId(networkParticipantId)
+                .customFields(customFields)
+                .build();
+    }
+
+    private CustomField buildCustomFieldFromParticipantAttribute(String numberedFieldPattern,  List<NetworkParticipantAttribute> participantAttributeList) {
+        Optional<NetworkParticipantAttribute> numberedParticipantAttribute = Optional.empty();
+        if (participantAttributeList != null && !Strings.isNullOrEmpty(numberedFieldPattern)) {
+            numberedParticipantAttribute = participantAttributeList.stream()
+                    .filter(pAttribute -> numberedFieldPattern.equalsIgnoreCase(getCustomFieldNumberFromParticipantAttribute(pAttribute)))
+                    .findFirst();
+
+         }
+        return numberedParticipantAttribute.map(pAttribute -> {
+            return CustomField.builder()
+                    .displayName(getCustomFieldDisplayNameFromParticipantAttribute(pAttribute))
+                    .createdDate(pAttribute.getCreatedDate())
+                    .createdBy(pAttribute.getCreatedBy())
+                    .lastModifiedDate(pAttribute.getLastModifiedDate())
+                    .lastModifiedBy(pAttribute.getLastModifiedBy())
+                    .build();
+        }).orElse(null);
+    }
+
+    /**
+     * While building networkparticipantAttribute value for custom field prefix value with "F0(n)"
+     * where n represents field number ranging from 1 to 5
+     * @param inttraPrincipal
+     * @param networkParticipantId
+     * @param numberedField
+     * @param customField
+     * @return
+     */
+    private NetworkParticipantAttribute buildNetworkParticipantAttributeFromCustomField(InttraPrincipal inttraPrincipal, int networkParticipantId, String numberedField, CustomField customField) {
+        if(customField != null && !Strings.isNullOrEmpty(numberedField) && inttraPrincipal != null) {
+            NetworkParticipantAttribute participantAttribute = NetworkParticipantAttribute.builder()
+                    .networkParticipantId(networkParticipantId)
+                    .active(true)
+                    .name(NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey())
+                    .value(String.format(CUSTOM_FIELD_VALUE_PATTERN, numberedField, customField.getDisplayName()))
+                    .build();
+            participantAttribute.addAudit(inttraPrincipal, true);
+            return participantAttribute;
+        }
+        return null;
+    }
+
+    /**
+     * NetworkAttribute value for Custom Field will be contain "F0(n)|$displayName" in DB where n represents the fieldNumber
+     * n ranges from 1 to 5
+     * @param networkParticipantAttribute
+     * @return
+     */
+    private String getCustomFieldDisplayNameFromParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        if(networkParticipantAttribute != null && !Strings.isNullOrEmpty(networkParticipantAttribute.getValue())) {
+            String[] tempValues = networkParticipantAttribute.getValue().split(PIPELINE_DELIMITER);
+            if(tempValues != null && tempValues.length > 1 ) {
+                return tempValues[1];
+            }
+        }
+        return null;
+    }
+
+
+    /**
+     * NetworkAttribute value for Custom Field will be contain "F0(n)|$displayName" in DB where n represents the fieldNumber
+     * n ranges from 1 to 5
+     * @param networkParticipantAttribute
+     * @return
+     */
+    private String getCustomFieldNumberFromParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        if(networkParticipantAttribute != null && !Strings.isNullOrEmpty(networkParticipantAttribute.getValue())) {
+            String[] tempValues = networkParticipantAttribute.getValue().split(PIPELINE_DELIMITER);
+            if(tempValues != null && tempValues.length > 1 ) {
+                return tempValues[0];
+            }
+        }
+        return null;
+    }
+
     private void validateLoggedInUser(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
         Map<String, String> rolesCompanyIdMap = new HashMap<>();
         rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
@@ -143,6 +308,7 @@ public class ConnectionRulesService {
             }
         }
     }
+
     private NetworkParticipant validateAndGetCarrierNetworkParticipant(int networkParticipantId) {
         NetworkParticipant networkParticipant = nParticipantService.getNetworkParticipantById(networkParticipantId)
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: " + networkParticipantId));

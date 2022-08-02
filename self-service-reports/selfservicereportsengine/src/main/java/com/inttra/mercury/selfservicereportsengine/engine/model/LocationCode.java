@@ -13,4 +13,5 @@ public class LocationCode {
 
     private Long geographyAreaId;
     private String unlocCode;
+    private String countryName;
 }
