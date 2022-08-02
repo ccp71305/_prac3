@@ -172,19 +172,15 @@ public class SIService {
                         }
                     }
                 }
-                // Only accept first HS Code
+                //
                 List<String> hsCodes = cargo.getHsCode();
-                if (hsCodes != null && hsCodes.size() > 1) {
-                    cargo.setHsCode(List.of(hsCodes.get(0)));
-                }
-
-                // HsCode only allow 14 chars
+                // Only accept first HS Code and only allow 14 chars
                 if (hsCodes != null && !hsCodes.isEmpty()) {
                     String hsCode = cargo.getHsCode().get(0);
                     if (Strings.isNullOrEmpty(hsCode)) {
                         cargo.setHsCode(Collections.emptyList());
                     } else if (hsCode.length() > ALLOWED_HS_CODE_LENGTH) {
-                        cargo.getHsCode().set(0, hsCode.substring(0, ALLOWED_HS_CODE_LENGTH));
+                        cargo.setHsCode(List.of(hsCode.substring(0, ALLOWED_HS_CODE_LENGTH)));
                     }
                 }
             }
