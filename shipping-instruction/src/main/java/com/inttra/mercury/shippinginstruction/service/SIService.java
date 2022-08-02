@@ -181,6 +181,8 @@ public class SIService {
                         cargo.setHsCode(Collections.emptyList());
                     } else if (hsCode.length() > ALLOWED_HS_CODE_LENGTH) {
                         cargo.setHsCode(List.of(hsCode.substring(0, ALLOWED_HS_CODE_LENGTH)));
+                    } else {
+                        cargo.setHsCode(List.of(hsCode));
                     }
                 }
             }
