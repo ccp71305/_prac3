@@ -53,6 +53,7 @@ public class BookingContainerStatusSqlBuilder extends SqlBuilder {
             addCountryOfDestination(this, requestParameters);
             addPOLCondition(this, requestParameters, additionalParameters.getLocationCodeList());
             addPODCondition(this, requestParameters, additionalParameters.getLocationCodeList());
+            ORDER_BY("br.inttra_reference");
 
 
         }};

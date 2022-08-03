@@ -11,4 +11,5 @@ AND
 AND
     last_revision_date BETWEEN '$START_DATE' AND SYSDATE
 AND
-    first_revision_date BETWEEN '$FROM_CREATION_DATE' AND '$TO_CREATION_DATE';
+    first_revision_date BETWEEN '$FROM_CREATION_DATE' AND '$TO_CREATION_DATE'
+ORDER BY inttra_reference;

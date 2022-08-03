@@ -90,6 +90,7 @@ public class BookingDetailRSSqlBuilder {
             addPLODCondition(this, requestParameters, locationCodeList);
             addPOLCondition(this, requestParameters, locationCodeList);
             addPODCondition(this, requestParameters, locationCodeList);
+            ORDER_BY("br.inttra_reference");
 
         }};
 
