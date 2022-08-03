@@ -147,7 +147,7 @@ public class HeaderLocationValidations {
         if(contract != null && contract.getTransactionLocations() != null) {
             for (Location location : contract.getTransactionLocations()) {
                 if (validSet.contains(location.getLocationType())) {
-                    if (!Strings.isNullOrEmpty(location.getIdentifierValue()) && !location.isResolvedLocation(location, context)) {
+                    if (!location.isResolvedLocation(location, context)) {
                         String errorKey = location.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215020 : ERROR_221023;
                         errors.add(ValidationError.builder(messages, errorKey)
                             .locationType(location.getLocationType().getDescription())

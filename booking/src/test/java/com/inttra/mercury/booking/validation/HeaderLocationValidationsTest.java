@@ -337,6 +337,57 @@ public class HeaderLocationValidationsTest {
         locationMap.put(LocationTypeCategory.AMS, amsLocations);
         
         return locationMap.get(category);
+    }    
+    
+    @Test
+    public void testInvalidUnLocCodeMissingIdentifierValue() throws Exception {
+        String locationIdentifier = null;
+        Location brTransactionLocation = new Location();
+        brTransactionLocation.setLocationType(LocationType.BookingOffice);
+        brTransactionLocation.setIdentifierType(LocationIdentifierType.UNLOC);
+        brTransactionLocation.setIdentifierValue(locationIdentifier); // null (loc identifier not set)
+        
+        List<Location> brTransactionLocations = new ArrayList<>();
+        brTransactionLocations.add(brTransactionLocation);
+        
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+        bookingRequestContract.setTransactionLocations(brTransactionLocations);
+        
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.BookingOffice,null,locationIdentifier,null,null);
+        
+        List<ValidationError> errors = validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
+        
+        assertThat(errors).isNotNull();
+        
+        errors = errors.stream()
+            .filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215020))
+            .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+            .collect(Collectors.toList());
+    
+        assertThat(errors.size()).isEqualTo(1);
+    
+        // set identifier value to empty 
+        locationIdentifier = "";
+        brTransactionLocation.setIdentifierType(LocationIdentifierType.UNLOC);
+        brTransactionLocation.setIdentifierValue(locationIdentifier); // empty (loc identifier empty)
+    
+        brTransactionLocations = new ArrayList<>();
+        brTransactionLocations.add(brTransactionLocation);
+    
+        bookingRequestContract.setTransactionLocations(brTransactionLocations);
+    
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.BookingOffice,null,locationIdentifier,null,null);
+    
+        errors = validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
+    
+        assertThat(errors).isNotNull();
+    
+        errors = errors.stream()
+            .filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215020))
+            .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+            .collect(Collectors.toList());
+    
+        assertThat(errors.size()).isEqualTo(1);
     }
     
     enum LocationTypeCategory{
