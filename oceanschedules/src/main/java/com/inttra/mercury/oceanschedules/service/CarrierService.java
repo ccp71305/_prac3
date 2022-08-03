@@ -234,11 +234,13 @@ public class CarrierService {
 
     private void validateParams(String scac, String loadPortUnCode, String destinationPortUnCode) {
         validateScac(scac);
+
         if (loadPortUnCode.equalsIgnoreCase(destinationPortUnCode)) {
             throw new WebApplicationException(SAME_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
+        } else {
+          validateUnLocCode(loadPortUnCode);
+          validateUnLocCode(destinationPortUnCode);
         }
-        validateUnLocCode(loadPortUnCode);
-        validateUnLocCode(destinationPortUnCode);
     }
 
     private void validateScac(String scac) {
