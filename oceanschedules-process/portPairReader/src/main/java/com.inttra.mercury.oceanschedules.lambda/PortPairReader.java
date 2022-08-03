@@ -6,8 +6,11 @@ import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.model.SendMessageBatchRequest;
+import com.amazonaws.services.sqs.model.SendMessageBatchRequestEntry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.lambda.model.MetaData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,8 +23,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class PortPairReader {
@@ -96,41 +99,15 @@ public class PortPairReader {
 
     private void getPortPairsFromDB() {
         LocalDateTime now = LocalDateTime.now();
-        Map<String, String> portPairMap = new HashMap<>();
+        List<SendMessageBatchRequestEntry> idList = new ArrayList<>();
 
         try (Connection conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword)) {
+            conn.setAutoCommit(false);
             setInitialSessionState(conn);
-            String rootWorkflowId = UUID.randomUUID().toString();
             try (ResultSet rs = executeQuery(conn)) {
                 while (rs.next()) {
-                    int portPairId = rs.getInt("id");
-                    String msgId = UUID.randomUUID().toString();
-
-                    portPairMap.put("id", String.valueOf(portPairId));
-                    portPairMap.put("scac", rs.getString("scac"));
-                    portPairMap.put("loadPortUnCode", rs.getString("loadPortUnCode"));
-                    portPairMap.put("destinationPortUnCode", rs.getString("destinationPortUnCode"));
-
-                    MetaData metaData = MetaData
-                            .builder()
-                            .messageId(msgId)
-                            .workflowId(msgId)
-                            .rootWorkflowId(rootWorkflowId)
-                            .parentWorkflowId(rootWorkflowId)
-                            .bucket(null)
-                            .fileName(null)
-                            .component(COMPONENT)
-                            .timestamp(LocalDateTime.now())
-                            .exitStatus(null)
-                            .projections(portPairMap)
-                            .build();
-
-                    try {
-                        sqsClient.sendMessage(sqsOSCollectorUrl, objectMapper.writeValueAsString(metaData));
-                        log.info("Sent Port Pair MetaData Workflow ID {} to {}", metaData.getWorkflowId(), sqsOSCollectorUrl);
-                    } catch (Exception e) {
-                        log.error("Did not send record {} to SQS {}", metaData, sqsOSCollectorUrl, e);
-                    }
+                    idList.add(new SendMessageBatchRequestEntry(
+                            UUID.randomUUID().toString(), rs.getString("id")));
                 }
             } catch (Exception e) {
                 log.error("Failed to execute SQL Statement or retrieve data", e);
@@ -139,6 +116,25 @@ public class PortPairReader {
             log.error("Failed to get new connection", e);
         }
         log.debug("Finished collecting rows in: {} ms", Duration.between(now, LocalDateTime.now()).toMillis());
+        sendBatch(idList);
+    }
+
+
+    private void sendBatch(List<SendMessageBatchRequestEntry> ids) {
+        LocalDateTime now = LocalDateTime.now();
+        log.info("Start SQS : {}", now);
+        List<List<SendMessageBatchRequestEntry>> idLists = Lists.partition(ids, 10);
+        idLists.parallelStream().forEach(requestList -> {
+            SendMessageBatchRequest send_batch_request = new SendMessageBatchRequest()
+                    .withQueueUrl(sqsOSCollectorUrl)
+                    .withEntries(requestList);
+            try {
+                sqsClient.sendMessageBatch(send_batch_request);
+            } catch (Exception e) {
+                log.error("Did not send record {} to SQS {}", requestList, sqsOSCollectorUrl, e);
+            }
+        });
+        log.info("End SQS in: {} ms", Duration.between(now, LocalDateTime.now()).toMillis());
     }
 
 

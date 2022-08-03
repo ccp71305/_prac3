@@ -22,7 +22,7 @@ import java.util.function.Function;
 public class HandlerSupport {
     private static final Logger log = LoggerFactory.getLogger(HandlerSupport.class);
     public static final String SQS_OS_COLLECTOR_URL = "portPairCollectorSqsUrl";
-    public static final String SNS_OS_COLLECTOR_URL = "SNSTopic";
+    public static final String SNS_OS_COLLECTOR_URL = "sNSTopic";
     public static final String DB_USER = "dbUser";
     public static final String DB_PWD = "dbPassword";
     public static final String DB_URL = "dbUrl";

@@ -4,7 +4,6 @@ aws cloudformation deploy --template-file ./OSStartPortPairReaderStack.json \
 --parameter-overrides Account=inttra \
 Environment=int \
 AccountId=081020446316 \
-SNSTopic=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_os_collector \
 LambdaRoleName=INTTRA-INT-PortPairReader-Lambda-Role \
 LambdaCodePath=LAMBDA_CODE_PATH \
 LambdaSecurityGroup1=sg-030899623aba506b3 \
@@ -17,5 +16,6 @@ LambdaSubnet6=subnet-04c47972 \
 DbUser=mercuryservices/db/user \
 DbPassword=mercuryservices/db/password \
 DbUrl=jdbc:mysql:aws://int-network-db-cluster.cluster-ro-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/OceanSchedules \
+SNSTopic=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_os_collector \
 InttraLogLevel=DEBUG \
 --no-fail-on-empty-changeset

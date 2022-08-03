@@ -3,16 +3,17 @@ package com.inttra.mercury.oceanschedules.lambda;
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.model.SendMessageResult;
-import mockit.Expectations;
 import mockit.Mocked;
-import mockit.Verifications;
+import org.assertj.core.api.Assertions;
+import org.junit.Before;
 import org.junit.Test;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
+
 
 public class PortPairReaderTest {
     private final String SQS_URL = "sqsUrl";
@@ -22,11 +23,13 @@ public class PortPairReaderTest {
     private final String DB_PWD_PATH = "pathToDbPwd";
     private final String LOG_LEVEL = "DEBUG";
 
+    private PortPairReader portPairReader;
+
     @Mocked
     private AmazonSQS amazonSQS;
 
     @Mocked
-    private AmazonSNS amazonSNS;
+    private AmazonSNS snsClient;
 
     @Mocked
     private DriverManager driverManager;
@@ -40,11 +43,22 @@ public class PortPairReaderTest {
     @Mocked
     ResultSet rs;
 
-    @Test
-    public void validRun() throws Exception {
-        PortPairReader poller = new PortPairReader(
+    @Mocked
+    ScheduledEvent scheduledEvent;
+
+    private String SQL_QUERY = String.join("\n",
+                    "SELECT id, scac, loadPortUnCode, destinationPortUnCode ",
+                    "FROM OceanSchedules.CarrierPortPair WHERE supportedByCarrier = 1 ");
+
+
+    @Before
+    public void setUp() throws SQLException {
+        connection = DriverManager.getConnection(DB_URL, DB_USER_PATH, DB_PWD_PATH);
+        stmt =  connection.createStatement();
+        rs = stmt.executeQuery(SQL_QUERY);
+        portPairReader = new PortPairReader(
                 amazonSQS,
-                amazonSNS,
+                snsClient,
                 SQS_URL,
                 SNS_URL,
                 DB_URL,
@@ -52,40 +66,12 @@ public class PortPairReaderTest {
                 DB_PWD_PATH,
                 LOG_LEVEL
         );
-
-        new Expectations() {{
-            DriverManager.getConnection(anyString, anyString, anyString);
-            result = connection;
-
-            connection.createStatement();
-            result = stmt;
-
-            stmt.executeQuery(anyString);
-            result = rs;
-
-            rs.next();
-            returns(true, false);
-
-            rs.getInt("id");
-            result = 1;
-
-            rs.getString("scac");
-            result = "MSCU";
-
-            rs.getString("loadPortUnCode");
-            result = "AUMEL";
-
-            rs.getString("destinationPortUnCode");
-            result = "USLAX";
-
-            amazonSQS.sendMessage(anyString, anyString);
-            result = new SendMessageResult();
-        }};
-
-        poller.handleRequest(new ScheduledEvent());
-
-        new Verifications() {{
-            amazonSQS.sendMessage(anyString, anyString); times = 1;
-        }};
     }
+
+    @Test
+    public void testHandleRequest() {
+        portPairReader.handleRequest(scheduledEvent);
+        Assertions.assertThatNoException();
+    }
+
 }

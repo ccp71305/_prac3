@@ -40,7 +40,7 @@
     "SNSTopic": {
       "Description": "ARN of the topic that publishes port pair collector events",
       "Type": "String",
-      "Default": "arn:aws:sns:us-east-1:081020446316:inttra_int_sns_os_port_pair_generator"
+      "Default": "arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_os_collector"
     },
     "LogGroupRetentionInDays": {
       "Description": "Retain Lambda logs for this many days",
@@ -112,7 +112,7 @@
         "Role": {
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRoleName}"
         },
-        "Timeout": 300,
+        "Timeout": 900,
         "MemorySize": 512,
         "Environment": {
           "Variables": {
@@ -128,7 +128,7 @@
             "dbUrl": {
               "Fn::Sub": "${DbUrl}"
             },
-            "SNSTopic": {
+            "sNSTopic": {
               "Fn::Sub": "${SNSTopic}"
             },
             "inttraLogLevel": {
