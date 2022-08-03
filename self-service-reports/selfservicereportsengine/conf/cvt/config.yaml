@@ -119,7 +119,7 @@ processorConfiguration:
   # Maximum number of threads
   numberOfThreadsMax: 5
   # Number of revision per batch while fetching the data
-  numberOfRecordsPerBatch: 25
+  numberOfRecordsPerBatch: 500
   # Delete temp files after x seconds
   deleteFileAfterIntervalInSeconds: 600
   # Invoke delete process after every x seconds
