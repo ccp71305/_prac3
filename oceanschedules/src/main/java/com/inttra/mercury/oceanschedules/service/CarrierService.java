@@ -45,6 +45,7 @@ public class CarrierService {
     public static final String EMPTY_OR_NULL_NOT_ALLOWED = "Null or Empty value not allowed for scac, loadPortUnCode and destinationPortUnCode";
     public static final String INVALID_SCAC_CODE_BAD_REQUEST = "Provided Scac code is invalid";
     public static final String INVALID_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST = "Provided LoadPortUnCode or DestinationPortUnCode is invalid";
+    public static final String SAME_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST = "LoadPortUnCode and DestinationPortUnCode cannot be the same UnCode";
 
     private final NetworkParticipantClient networkParticipantClient;
     private final GeographyClient geographyClient;
@@ -233,6 +234,9 @@ public class CarrierService {
 
     private void validateParams(String scac, String loadPortUnCode, String destinationPortUnCode) {
         validateScac(scac);
+        if (loadPortUnCode.equalsIgnoreCase(destinationPortUnCode)) {
+            throw new WebApplicationException(SAME_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
+        }
         validateUnLocCode(loadPortUnCode);
         validateUnLocCode(destinationPortUnCode);
     }
