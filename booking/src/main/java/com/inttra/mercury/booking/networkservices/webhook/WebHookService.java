@@ -67,7 +67,7 @@ public class WebHookService {
         if (response == null) {
             log.error("Post to Webhook failed for url: {}", url);
         } else if (response.getStatus() >= 400 && response.getStatus() <= 600) {
-            log.error("Post to Webhook failed with status code: {}", response.getStatus());
+            log.error("Post to Webhook failed with status code: {} for url: {}", response.getStatus(), url);
             response.close();
         } else {
             log.info("Successfully posted to Webhook url: {}", url);

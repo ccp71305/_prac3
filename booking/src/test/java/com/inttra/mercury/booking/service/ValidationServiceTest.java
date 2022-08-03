@@ -316,6 +316,10 @@ public class ValidationServiceTest {
         TransactionParty carrier = buildSinglePartywithContact(PartyRole.Carrier,
             ContactType.InformationContact, ContactType.NotificationContact);
         
+        TransactionParty resolvedCarrier = buildSinglePartywithContact(PartyRole.Carrier,
+            ContactType.InformationContact, ContactType.NotificationContact);
+        resolvedCarrier.setPartyINTTRACompanyId(carrier.getPartyINTTRACompanyId());
+        
         TransactionParty forwarder = buildSinglePartywithContact(PartyRole.Forwarder,
             ContactType.InformationContact, ContactType.NotificationContact);
         
@@ -341,9 +345,10 @@ public class ValidationServiceTest {
         BookingLocator bookingLocator = mock(BookingLocator.class);
         ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
         
+        
         // stubbing
         when(partyLocator.resolveCarrier(confirm.getCarrier())).thenCallRealMethod();
-        when(partyLocator.resolveParty(confirm.getCarrier(), PartyLocator.INTTRA_ID)).thenReturn(carrier);
+        when(partyLocator.resolveParty(confirm.getCarrier(), PartyLocator.INTTRA_ID)).thenReturn(resolvedCarrier);
         
         when(partyLocator.resolveParty(any(Party.class), any(String.class), any())).thenCallRealMethod();
         
@@ -354,7 +359,8 @@ public class ValidationServiceTest {
         
         assertThat(context.getResolvedParties()).isNotNull().isNotEmpty();
         assertThat(context.getResolvedParties()).hasSize(1); // carrier
-        assertThat(context.getResolvedParties().get(PartyRole.Carrier)).isNotNull().isEqualTo(carrier);
+        assertThat(context.getResolvedParties().get(PartyRole.Carrier)).isNotNull().isNotEqualTo(carrier);
+        assertThat(context.getResolvedParties().get(PartyRole.Carrier)).isEqualTo(resolvedCarrier);
         
         assertThat(context.getNonCodedParties()).isNotNull().isNotEmpty();
         assertThat(context.getNonCodedParties()).hasSize(3); // shipper with invalid company id, forwarder with invalid company id, message recipient

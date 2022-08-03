@@ -255,7 +255,9 @@ public class ValidationService {
                 .filter(p -> p != null
                     && p.calcPartyRole() != null
                     && resolvedParties != null && !resolvedParties.isEmpty()
-                    && (p.getPartyId() == null || !resolvedParties.contains(p))
+                    && (p.getPartyINTTRACompanyId() == null || resolvedParties.stream()
+                        .filter(rp -> rp.getPartyINTTRACompanyId() !=null)
+                        .noneMatch(rp -> rp.getPartyINTTRACompanyId().equals(p.getPartyINTTRACompanyId())))
                     )
                 .map(p -> TransactionParty.builder()
                     .partyName1(p.getPartyName1())

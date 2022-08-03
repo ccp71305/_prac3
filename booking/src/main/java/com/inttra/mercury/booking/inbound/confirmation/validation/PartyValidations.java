@@ -75,7 +75,7 @@ public class PartyValidations {
         for (TransactionParty transactionParty : contract.getTransactionParties()) {
             if (transactionParty.calcPartyRole() != null) {
                 if (validSet_ERROR_215066.contains(transactionParty.calcPartyRole())) {
-                    checkPartyIdentifierExists(transactionParty, errors);
+                    checkPartyIdentifierExists(transactionParty, errors, context);
                 }
                 if (validSet_ERROR_224102_AND_ERROR_215067.contains(transactionParty.calcPartyRole())) {
                     checkPartyResolution(transactionParty, context, errors, validParties);
@@ -97,9 +97,9 @@ public class PartyValidations {
     }
 
     // check party identifiers exists and party name exists
-    private void checkPartyIdentifierExists(TransactionParty transactionParty, List<ValidationError> errors) {
+    private void checkPartyIdentifierExists(TransactionParty transactionParty, List<ValidationError> errors, ValidationContext context) {
     if (Strings.isNullOrEmpty(transactionParty.getPartyAlias())
-        && (Strings.isNullOrEmpty(transactionParty.getPartyINTTRACompanyId()))
+        && (Strings.isNullOrEmpty(transactionParty.getPartyINTTRACompanyId()) || !transactionParty.isResolvedParty(transactionParty, context))
         && (Strings.isNullOrEmpty(transactionParty.getDunsNumber()))
         && (Strings.isNullOrEmpty(transactionParty.getPassThroughCode()))
         && (Strings.isNullOrEmpty(transactionParty.getPartyName()))) {

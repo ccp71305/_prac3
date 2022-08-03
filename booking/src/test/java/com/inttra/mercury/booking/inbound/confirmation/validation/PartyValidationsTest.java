@@ -51,8 +51,8 @@ public class PartyValidationsTest {
         Assert.assertEquals(errors.size(), 0);
     }
 
-    @Test(enabled = true)
-    public void inValidIdentifiers() {
+    @Test
+    public void missingCompanyIdentifiers() {
         List<TransactionParty> pcTransactionParties = new ArrayList<>();
         TransactionParty shipper = new TransactionParty();
         shipper.setRole(PartyRole.Shipper);
@@ -63,6 +63,22 @@ public class PartyValidationsTest {
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), "215066");
+    }
+    
+    @Test
+    public void inValidIdentifiers() {
+        List<TransactionParty> pcTransactionParties = new ArrayList<>();
+        TransactionParty shipper = new TransactionParty();
+        shipper.setRole(PartyRole.Shipper);
+        shipper.setPartyINTTRACompanyId("DEMO1234"); // invalid company identifier
+        pcTransactionParties.add(shipper);
+        confirmPendingMessage.setParties(pcTransactionParties);
+        when(validationContext.getResolvedParties()).thenReturn(Collections.emptyMap());
+        List<ValidationError> errors =
+            partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,validationContext);
+        assertThat(errors).isNotNull();
+        assertThat(errors.size()).isEqualTo(1);
+        assertThat(errors.get(0).getCode()).isEqualTo("215066");
     }
 
     @Test(enabled = false)
