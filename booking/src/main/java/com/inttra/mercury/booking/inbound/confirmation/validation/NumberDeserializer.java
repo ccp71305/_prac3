@@ -30,19 +30,19 @@ public class NumberDeserializer extends StdDeserializer {
         String input = parser.getValueAsString();
         boolean isError = false;
         Object parsedValue = null;
-        if (_valueClass == Integer.class) {
+        if (_valueClass == Integer.class || "int".equalsIgnoreCase(_valueClass.getName())) {
             try {
                  parsedValue = Integer.parseInt(input);
             } catch (NumberFormatException e) {
                 isError = true;
             }
-        } else if (_valueClass == Double.class) {
+        } else if (_valueClass == Double.class || "double".equalsIgnoreCase(_valueClass.getName())) {
             try {
                 parsedValue = Double.parseDouble(input);
             } catch (NumberFormatException e) {
                 isError = true;
             }
-        } else if (_valueClass == Long.class) {
+        } else if (_valueClass == Long.class || "long".equalsIgnoreCase(_valueClass.getName())) {
             try {
                 parsedValue = Long.parseLong(input);
             } catch (NumberFormatException e) {
