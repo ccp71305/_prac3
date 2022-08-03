@@ -525,7 +525,10 @@ public class BookingProcessorTask {
             public JsonDeserializer<?> modifyDeserializer(DeserializationConfig config,
                                                           BeanDescription beanDescription,
                                                           JsonDeserializer<?> deserializer) {
-                if (beanDescription.getBeanClass() == Integer.class
+                if ( "int".equalsIgnoreCase(beanDescription.getBeanClass().getName())
+						|| "long".equalsIgnoreCase(beanDescription.getBeanClass().getName())
+						|| "double".equalsIgnoreCase(beanDescription.getBeanClass().getName())
+						|| beanDescription.getBeanClass() == Integer.class
                         || beanDescription.getBeanClass() == Double.class
                         || beanDescription.getBeanClass() == Long.class) {
                     return new NumberDeserializer(beanDescription.getBeanClass(), errors);

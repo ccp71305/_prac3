@@ -7,7 +7,8 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 . git-version.sh ./git.properties
 
 # "maven package booking jar also upload latest booking model jar to S3 repo used in partner integration"
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -P dw-2-jdk11 -P \!dw-1.3.9-jdk11 -P booking-model -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -P
+dw-2-jdk11-booking -P \!dw-1.3.9-jdk11 -P booking-model -pl ${app_dir} --also-make
 bld_dir=./build_tmp
 mkdir ${bld_dir}
 cp ${app_dir}/target/$app_jar ${bld_dir}/${RELEASE_NAME}.jar
