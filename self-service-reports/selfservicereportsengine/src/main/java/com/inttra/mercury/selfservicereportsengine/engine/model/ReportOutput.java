@@ -15,6 +15,8 @@ import java.util.zip.ZipOutputStream;
 @NoArgsConstructor
 public class ReportOutput implements AutoCloseable{
 
+    private final int MIN_FILE_SIZE_TO_ZIP_IN_MB = 10;
+
     @Getter
     private List<ReportFile> reportFileList;
 
@@ -27,6 +29,26 @@ public class ReportOutput implements AutoCloseable{
             this.reportFileList = new ArrayList<>();
         }
         this.reportFileList.add(reportFile);
+        setOutput();
+    }
+
+    /**
+     * Set output to Zipped when
+     *  1. There are more than 1 file
+     *  2. Single file more than 10 MB size.
+     */
+    private void setOutput() {
+        if (!zippedOutput) {
+            if (reportFileList.size() > 1) {
+                this.zippedOutput = true;
+            }
+            else {
+                int fileSizeInBytes = this.reportFileList.get(0).getData().length;
+                if ((fileSizeInBytes / 1024) >= MIN_FILE_SIZE_TO_ZIP_IN_MB) {
+                    this.zippedOutput = true;
+                }
+            }
+        }
     }
 
     public String getOutputType() {
