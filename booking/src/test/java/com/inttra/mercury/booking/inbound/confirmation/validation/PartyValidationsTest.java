@@ -66,14 +66,38 @@ public class PartyValidationsTest {
     }
     
     @Test
-    public void inValidIdentifiers() {
+    public void inValidCompanyId() {
         List<TransactionParty> pcTransactionParties = new ArrayList<>();
         TransactionParty shipper = new TransactionParty();
         shipper.setRole(PartyRole.Shipper);
+        
         shipper.setPartyINTTRACompanyId("DEMO1234"); // invalid company identifier
         pcTransactionParties.add(shipper);
+        
         confirmPendingMessage.setParties(pcTransactionParties);
+        
         when(validationContext.getResolvedParties()).thenReturn(Collections.emptyMap());
+        
+        List<ValidationError> errors =
+            partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,validationContext);
+        assertThat(errors).isNotNull();
+        assertThat(errors.size()).isEqualTo(1);
+        assertThat(errors.get(0).getCode()).isEqualTo("215066");
+    }
+    
+    @Test
+    public void invalidCompanyAlias() {
+        List<TransactionParty> pcTransactionParties = new ArrayList<>();
+        TransactionParty shipper = new TransactionParty();
+        shipper.setRole(PartyRole.Shipper);
+        
+        shipper.setPartyAlias("IVALIAS"); // invalid company alias
+        pcTransactionParties.add(shipper);
+        
+        confirmPendingMessage.setParties(pcTransactionParties);
+        
+        when(validationContext.getResolvedParties()).thenReturn(Collections.emptyMap());
+        
         List<ValidationError> errors =
             partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,validationContext);
         assertThat(errors).isNotNull();
