@@ -100,6 +100,9 @@ public class PackageDetails {
 
     @Valid
     private Weight goodsGrossWeight;
+    
+    @Valid
+    private Weight goodsNetWeight;
 
     @Valid
     private Volume goodsGrossVolume;
