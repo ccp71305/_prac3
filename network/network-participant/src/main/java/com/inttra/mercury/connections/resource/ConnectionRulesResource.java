@@ -41,8 +41,10 @@ public class ConnectionRulesResource {
     @GET
     @Timed
     @Path("/excludedcountries/{networkParticipantId}")
-    public ParticipantExcludedCountries getExcludedCountries(@PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
-        return rulesService.getParticipantExcludedCountries(networkParticipantId);
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ParticipantExcludedCountries getExcludedCountries(@Context SecurityContext context, @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.getParticipantExcludedCountries(inttraPrincipal, networkParticipantId);
     }
 
     @POST
@@ -57,8 +59,10 @@ public class ConnectionRulesResource {
     @GET
     @Timed
     @Path("/customfields/{networkParticipantId}")
-    public ParticipantCustomFields getParticipantCustomFields(@PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
-        return rulesService.getParticipantCustomFields(networkParticipantId);
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ParticipantCustomFields getParticipantCustomFields(@Context SecurityContext context, @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.getParticipantCustomFields(inttraPrincipal,networkParticipantId);
     }
 
     @POST

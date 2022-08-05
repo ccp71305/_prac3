@@ -59,8 +59,9 @@ public class ConnectionRulesService {
      * @param networkParticipantId
      * @return
      */
-    public ParticipantExcludedCountries getParticipantExcludedCountries(int networkParticipantId)  {
-        validateAndGetCarrierNetworkParticipant(networkParticipantId);
+    public ParticipantExcludedCountries getParticipantExcludedCountries(InttraPrincipal inttraPrincipal, int networkParticipantId)  {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
         List<NetworkParticipantAttribute> excludedCountryForConnRulesAttList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
         return buildParticipantExcludedCountries(networkParticipantId, excludedCountryForConnRulesAttList);
     }
@@ -70,8 +71,9 @@ public class ConnectionRulesService {
      * @param networkParticipantId
      * @return
      */
-    public ParticipantCustomFields getParticipantCustomFields(int networkParticipantId) {
-        validateAndGetCarrierNetworkParticipant(networkParticipantId);
+    public ParticipantCustomFields getParticipantCustomFields(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
         List<NetworkParticipantAttribute> customFieldsAttributeList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey());
         return buildParticipantCustomFields(networkParticipantId, customFieldsAttributeList);
     }
@@ -312,8 +314,8 @@ public class ConnectionRulesService {
     private NetworkParticipant validateAndGetCarrierNetworkParticipant(int networkParticipantId) {
         NetworkParticipant networkParticipant = nParticipantService.getNetworkParticipantById(networkParticipantId)
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: " + networkParticipantId));
-        if(!networkParticipant.hasVesselOperatingCarrierRole()) {
-            throw new ForbiddenException("This feature is only available for Vessel Operating Carrier");
+        if(!networkParticipant.hasVesselOperatingCarrierRole() && !networkParticipant.hasNonVesselOperatingCarrierRole()) {
+            throw new ForbiddenException("This feature is only available for Vessel Operating (VO) & Non-Vessel Operating (NVO) Carriers");
         }
         return networkParticipant;
     }
