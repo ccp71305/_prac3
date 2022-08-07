@@ -18,6 +18,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
@@ -39,6 +40,7 @@ import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
+import org.hamcrest.CoreMatchers;
 import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -394,5 +396,41 @@ public class ValidationServiceTest {
             .phones(Arrays.asList(""))
             .faxes(Arrays.asList(""))
             .build();
+    }
+
+    @Test
+    public void testMarksNumber() throws IOException {
+        String source = TestSupport.getResourceAsString("marksAndNumberRequest.json");
+        BookingRequestContract contract = JsonSupport.fromJson(source, BookingRequestContract.class);
+        PartyLocator partyLocator = mock(PartyLocator.class);
+        PartyValidations partyValidations = mock(PartyValidations.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
+        BookingLocator bookingLocator = mock(BookingLocator.class);
+        ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
+        TransactionParty bookerParty =
+                TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId(contract.getBookerId()).build();
+        TransactionParty carrierParty =
+                TransactionParty.builder().partyRole(PartyRole.Carrier.name()).partyINTTRACompanyId(contract.getCarrierId()).build();
+        TransactionParty shipper =
+                TransactionParty.builder().partyRole(PartyRole.Shipper.name()).partyINTTRACompanyId(contract.getShipperId()).build();
+        PackageType packageType = PackageType.builder().description("Aerosol").edifactCode("AE").build();
+
+
+        doReturn(bookerParty).when(partyLocator).resolveParty(contract.getBooker(), "1000");
+        doReturn(carrierParty).when(partyLocator).resolveCarrier(contract.getCarrier(), contract.getBookerId());
+        doReturn(shipper).when(partyLocator).resolveParty(any(), any(), any());
+        doReturn(Optional.of(packageType)).when(referenceDataService).getPackageType(any(), any());
+
+        ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
+        ValidationContext context = validationService.buildValidationContext(null, contract);
+        List<MarksAndNumber> actualMarksAndNumbers = contract.getPackageDetails().get(0).getMarksAndNumbers();
+        List<String> firstMarks = Arrays.asList(("MARK1#&%MARK2#&%MARK3#&%MARK4#&%MARK5#&%MARK6#&%MARK7#&%MARK8" +
+                "#&%MARK9#&%MARk10").split("#&%"));
+        List<String> secondMarks = Arrays.asList(("MARK21#&%MARK22#&%MARK23#&%MARK24#&%MARK25#&%MARK26#&%MARK27" +
+                "#&%MARK28#&%MARK29#&%MARK210").split("#&%"));
+
+        assertThat(actualMarksAndNumbers).isNotNull();
+        assertThat(actualMarksAndNumbers.get(0).getMarks()).isEqualTo(firstMarks);
+        assertThat(actualMarksAndNumbers.get(1).getMarks()).isEqualTo(secondMarks);
     }
 }

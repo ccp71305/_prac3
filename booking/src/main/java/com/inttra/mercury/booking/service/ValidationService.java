@@ -21,9 +21,9 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -45,12 +45,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER;
@@ -155,6 +157,10 @@ public class ValidationService {
                 .filter(p -> p.calcPartyRole() == Booker)
                 .map(Party::getPartyId).findFirst().orElse(null);
         log.info("Booker Party resolved is {} and Carrier Party resolved is {}", bookerPartyId, carrierPartyId);
+
+        // Format Marks And Numbers
+        formatMarksAndNumbers(contract);
+
         try {
             booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
         } catch (ResolutionException e) {
@@ -510,4 +516,27 @@ public class ValidationService {
         }
     }
 
+    private void formatMarksAndNumbers(Contract contract) {
+        if (contract != null && contract instanceof BookingRequestContract) {
+            List<PackageDetails> packageDetails = ((BookingRequestContract) contract).getPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                packageDetails.stream().forEach(packageDetail -> {
+                    List<MarksAndNumber> marksAndNumbers = new ArrayList<>();
+                    if (packageDetail.getMarksAndNumbers() != null && !packageDetail.getMarksAndNumbers().isEmpty()) {
+                        packageDetail.getMarksAndNumbers().stream().forEach(marksAndNumber -> {
+                            if (marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
+                                AtomicReference<List<String>> updatedMarks = new AtomicReference<>();
+                                marksAndNumber.getMarks().stream().forEach(mark -> {
+                                    if (mark != null ) {
+                                        updatedMarks.set(Arrays.asList(mark.split("#&%")));
+                                    }
+                                });
+                                marksAndNumber.setMarks(updatedMarks.get());
+                            }
+                        });
+                    }
+                });
+            }
+        }
+    }
 }

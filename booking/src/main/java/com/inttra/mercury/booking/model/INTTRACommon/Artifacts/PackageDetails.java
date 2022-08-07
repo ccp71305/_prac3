@@ -111,6 +111,9 @@ public class PackageDetails {
     private List<String> marks = new ArrayList<>();
 
     @Valid
+    private List<MarksAndNumber> marksAndNumbers = new ArrayList<>();
+
+    @Valid
     private OutOfGaugeDetails outOfGaugeDetails;
 
     @Valid
