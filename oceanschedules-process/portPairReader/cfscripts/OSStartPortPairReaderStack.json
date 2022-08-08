@@ -71,14 +71,6 @@
       "Description": "Subnet 4 for the Lambda",
       "Type": "String"
     },
-    "LambdaSubnet5": {
-      "Description": "Subnet 5 for the Lambda",
-      "Type": "String"
-    },
-    "LambdaSubnet6": {
-      "Description": "Subnet 6 for the Lambda",
-      "Type": "String"
-    },
     "DbUser": {
       "Description": "SSM Path to DB user",
       "Type": "String",
@@ -150,9 +142,7 @@
             {"Ref": "LambdaSubnet1"},
             {"Ref": "LambdaSubnet2"},
             {"Ref": "LambdaSubnet3"},
-            {"Ref": "LambdaSubnet4"},
-            {"Ref": "LambdaSubnet5"},
-            {"Ref": "LambdaSubnet6"}
+            {"Ref": "LambdaSubnet4"}
           ]
         }
       }

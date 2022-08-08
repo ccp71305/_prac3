@@ -237,13 +237,31 @@ public class PartyValidationsTest {
   }
   
   @Test
-  public void checkPartyIdentifierExistsAndValid() {
+  public void checkPartyIdentifierExistsAndIsInValid() {
       TransactionParty shipper = new TransactionParty();
       shipper.setPartyRole(Shipper.toString());
       shipper.setPartyINTTRACompanyId("DEMO1234"); // invalid company id
+      
       when(validationContext.getResolvedParties()).thenReturn(Collections.emptyMap());
+      
       List<ValidationError> errors = new ArrayList<>();
       
+      errors = validations.checkPartyIdentifierExists(shipper, errors, validationContext);
+      assertThat(errors).isNotNull();
+      assertThat(errors.size()).isEqualTo(1);
+      assertThat(errors.get(0).getCode()).isEqualTo(PartyValidations.ERROR_215066);
+  }
+  
+  @Test
+  public void checkInvalidPartyAlias() {
+      TransactionParty shipper = new TransactionParty();
+      shipper.setPartyRole(Shipper.toString());
+      shipper.setPartyAlias("IVALIAS"); // invalid company alias
+      
+      when(validationContext.getResolvedParties()).thenReturn(Collections.emptyMap());
+      
+      List<ValidationError> errors = new ArrayList<>();
+    
       errors = validations.checkPartyIdentifierExists(shipper, errors, validationContext);
       assertThat(errors).isNotNull();
       assertThat(errors.size()).isEqualTo(1);

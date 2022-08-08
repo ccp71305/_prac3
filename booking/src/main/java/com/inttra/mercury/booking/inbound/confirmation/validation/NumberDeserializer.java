@@ -56,7 +56,7 @@ public class NumberDeserializer extends StdDeserializer {
         if (isError) {
 
             ValidationError error = ValidationError.builder(messages, ERROR_444444)
-                    .invalidFieldName(_valueClass.getSimpleName())
+                    .invalidFieldName("int".equals(_valueClass.getSimpleName())? "Integer" : _valueClass.getSimpleName())
                     .invalidFieldValue(input)
                     .build();
             error.setMessage(error.calcDefaultMessage());

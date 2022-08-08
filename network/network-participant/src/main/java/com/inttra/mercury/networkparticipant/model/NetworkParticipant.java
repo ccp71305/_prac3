@@ -83,4 +83,9 @@ public class NetworkParticipant {
     public boolean hasVesselOperatingCarrierRole() {
         return CollectionSupport.collectionHas(CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode), NetworkFunctionCodeType.Carrier_VO);
     }
+
+    @JsonIgnore
+    public boolean hasNonVesselOperatingCarrierRole() {
+        return CollectionSupport.collectionHas(CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode), NetworkFunctionCodeType.Carrier_NVO);
+    }
 }

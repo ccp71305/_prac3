@@ -89,7 +89,8 @@ public class ConnectionRulesServiceTest {
 
     @Test
     public void getParticipantExcludedCountries() {
-        ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries(120);
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries( inttraPrincipal, 120);
         Assert.assertNotNull(participantExcludedCountries);
         Assert.assertEquals(120, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertEquals(1, participantExcludedCountries.getExcludedCountries().size());
@@ -98,7 +99,8 @@ public class ConnectionRulesServiceTest {
 
     @Test
     public void getParticipantCustomFields() {
-        ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(120);
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal, 120);
         Assert.assertNotNull(participantCustomFields);
         Assert.assertNotNull(participantCustomFields.getCustomFields());
         Assert.assertNotNull(participantCustomFields.getCustomFields().getField01());
@@ -114,7 +116,8 @@ public class ConnectionRulesServiceTest {
 
     @Test
     public void getParticipantWithOutExcludedCountries() {
-        ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries(121);
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries(inttraPrincipal,121);
         Assert.assertNotNull(participantExcludedCountries);
         Assert.assertEquals(121, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertNull(participantExcludedCountries.getExcludedCountries());
@@ -122,7 +125,8 @@ public class ConnectionRulesServiceTest {
 
     @Test
     public void getParticipantWithoutCustomFields() {
-        ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(121);
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal,121);
         Assert.assertNotNull(participantCustomFields);
         Assert.assertNotNull(participantCustomFields.getCustomFields());
         Assert.assertNull(participantCustomFields.getCustomFields().getField01());
@@ -134,12 +138,21 @@ public class ConnectionRulesServiceTest {
 
     @Test(expected = NotFoundException.class)
     public void getParticipantExcludedCountriesEx1() {
-        rulesService.getParticipantExcludedCountries(0);
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        rulesService.getParticipantExcludedCountries(inttraPrincipal,0);
     }
 
     @Test(expected = NotFoundException.class)
     public void getParticipantCustomFieldsEx1() {
-        rulesService.getParticipantCustomFields(0);
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        rulesService.getParticipantCustomFields(inttraPrincipal,0);
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void getParticipantCustomFieldsEx2() {
+        // CompanyAdminRole with different company
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").build());
+        rulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), 121);
     }
 
     @Test
@@ -184,12 +197,13 @@ public class ConnectionRulesServiceTest {
 
     @Test
     public void refreshParticipantExcludedCountriesRemoveAll() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         // No Excluded Countries in the list
         ParticipantExcludedCountries request = ParticipantExcludedCountries.builder()
                 .networkParticipantId(120)
                 .build();
         rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request);
-        ParticipantExcludedCountries response = rulesService.getParticipantExcludedCountries(120);
+        ParticipantExcludedCountries response = rulesService.getParticipantExcludedCountries(inttraPrincipal,120);
         Assert.assertNotNull(response);
         Assert.assertEquals(120, response.getNetworkParticipantId());
         Assert.assertNull(response.getExcludedCountries());
