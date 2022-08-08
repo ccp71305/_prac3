@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.RadioactivityMeasure;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
@@ -374,5 +375,23 @@ public class CargoValidations {
                             .build());
                 });
 
+    }
+
+    private void validateMarksAndNumbers(PackageDetails packageDetails, List<ValidationError> errors) {
+        if (packageDetails != null && packageDetails.getMarksAndNumbers() != null && !packageDetails.getMarksAndNumbers().isEmpty()) {
+            if (packageDetails.getMarksAndNumbers().size() >9) {
+
+            } else {
+                packageDetails.getMarksAndNumbers().stream().forEach(marksAndNumber -> {
+                    if (marksAndNumber != null && marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
+                        marksAndNumber.getMarks().stream().forEach(marks -> {
+                            if (marks != null && marks.length() >35) {
+
+                            }
+                        });
+                    }
+                });
+            }
+        }
     }
 }

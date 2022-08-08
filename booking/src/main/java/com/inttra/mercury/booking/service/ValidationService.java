@@ -45,7 +45,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -54,6 +53,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER;
@@ -66,26 +66,26 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carr
 @Singleton
 public class ValidationService {
 
-  private final BookingLocator bookingLocator;
-  private final LocationEnrichment locationEnrichment;
-  private final PartyLocator partyLocator;
-  private final BookingAuthorizer bookingAuthorizer;
-  private final ValidationPlanFactory validationPlanFactory;
-  private final PartyValidations partyValidations;
-  public static final String INTTRA_ALIAS_OWNER = "1000";
-  private final ReferenceDataService referenceDataService;
-  private final NetworkParticipantService networkParticipantService;
+    public static final String INTTRA_ALIAS_OWNER = "1000";
+    private final BookingLocator bookingLocator;
+    private final LocationEnrichment locationEnrichment;
+    private final PartyLocator partyLocator;
+    private final BookingAuthorizer bookingAuthorizer;
+    private final ValidationPlanFactory validationPlanFactory;
+    private final PartyValidations partyValidations;
+    private final ReferenceDataService referenceDataService;
+    private final NetworkParticipantService networkParticipantService;
 
     @Inject
     public ValidationService(
-        final BookingLocator bookingLocator,
-        final LocationEnrichment locationEnrichment,
-        final PartyLocator partyLocator,
-        final BookingAuthorizer bookingAuthorizer,
-        final ValidationPlanFactory validationPlanFactory,
-        final PartyValidations partyValidations,
-        ReferenceDataService referenceDataService,
-        final NetworkParticipantService networkParticipantService) {
+            final BookingLocator bookingLocator,
+            final LocationEnrichment locationEnrichment,
+            final PartyLocator partyLocator,
+            final BookingAuthorizer bookingAuthorizer,
+            final ValidationPlanFactory validationPlanFactory,
+            final PartyValidations partyValidations,
+            ReferenceDataService referenceDataService,
+            final NetworkParticipantService networkParticipantService) {
         this.bookingLocator = bookingLocator;
         this.locationEnrichment = locationEnrichment;
         this.partyLocator = partyLocator;
@@ -131,7 +131,7 @@ public class ValidationService {
             enrichBookerCountry(bookerParty);
 
             partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
-            
+
             enrichPartyContactInfoFromContract(bookerParty, contract); // calling enrich after verifyBooker in partyValidations
             /*
             Carrier resolution sequence
@@ -144,7 +144,7 @@ public class ValidationService {
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier(), bookerParty.getPartyId());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             enrichPartyContactInfoFromContract(carrierParty, contract); // to update contacts for carrier party during Req Amend
-            
+
             resolvedParties.add(bookerParty);
             resolvedParties.add(carrierParty);
             ownerResolvedParty = bookerParty;
@@ -162,7 +162,7 @@ public class ValidationService {
         formatMarksAndNumbers(contract);
 
         try {
-            booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
+            booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
         } catch (ResolutionException e) {
             throw new ResolutionException(e.getCode(),
                     e.getMessage(),
@@ -178,7 +178,7 @@ public class ValidationService {
         resolvedParties.addAll(this.collectParties(contract, ownerResolvedParty, booking));
         nonCodedParties.addAll(this.collectNonCodedParties(contract, resolvedParties));
 
-        if(Strings.isNullOrEmpty(bookerPartyId)) {
+        if (Strings.isNullOrEmpty(bookerPartyId)) {
             bookerPartyId = resolvedParties.stream()
                     .filter(p -> p.calcPartyRole() == Booker)
                     .map(TransactionParty::getPartyId)
@@ -188,7 +188,7 @@ public class ValidationService {
         final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
                 .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId(), carrierPartyId, bookerPartyId);
         final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
-        final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
+        final Set<ContainerType> containerTypeSet = this.collectContainerTypes(contract);
 
         return new ValidationContext(actor, booking, resolvedParties, nonCodedParties, new HashSet<>(locationAdditionalInfos)
                 , contract.getChannel(), packageTypeSet, containerTypeSet, networkParticipantService);
@@ -211,94 +211,94 @@ public class ValidationService {
 
     private void enrichPartyContactInfoFromContract(TransactionParty party, Contract contract) {
         if (contract instanceof BookingRequestContract) {
-            BookingRequestContract requestContract  = (BookingRequestContract) contract;
+            BookingRequestContract requestContract = (BookingRequestContract) contract;
             TransactionParty transactionParty = requestContract.getParty(party.calcPartyRole());
             if (null != transactionParty && null != transactionParty.getContacts()) {
                 fixEmptyStringsInContactArrays(transactionParty.getContacts());
                 party.setContacts(transactionParty.getContacts());
             }
-        } else if (contract instanceof  ConfirmPendingMessage) {
-            ConfirmPendingMessage confirmPendingMessage  = (ConfirmPendingMessage) contract;
-            
+        } else if (contract instanceof ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+
             Optional<TransactionParty> transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole());
-            if (transactionParty.isPresent() ) { // update the carrier all the time 
+            if (transactionParty.isPresent()) { // update the carrier all the time
                 fixEmptyStringsInContactArrays(transactionParty.get().getContacts());
                 party.setContacts(transactionParty.get().getContacts());
             }
         }
     }
-    
+
     /**
-     * For API requests, some customer sending empty strings in these arrays. 
+     * For API requests, some customer sending empty strings in these arrays.
      * Due to AWS SDK bug (current version 1.11.325) this converts to a null value.
      * Contacts now updated in transaction parties in Enriched Attribute
      * Latter is a root level object in DDB BookingDetail and this results in a AWS DDB exception
      * Customer was advised to not send empty string for such arrays. but they were sending API requests like this from start.
-     * Can be removed once we upgrade AWS SDK 
+     * Can be removed once we upgrade AWS SDK
      */
     private void fixEmptyStringsInContactArrays(List<Contact> contacts) {
-        if(contacts != null && !contacts.isEmpty()) {
+        if (contacts != null && !contacts.isEmpty()) {
             contacts.stream()
-                .forEach(contact -> {
-                    if(contact.getPhones() != null && !contact.getPhones().isEmpty() && contact.getPhones().size() == 1 && contact.getPhones().get(0).equalsIgnoreCase("")) {
-                        contact.setPhones(Collections.emptyList());
-                    }
-                    if(contact.getFaxes() != null && !contact.getFaxes().isEmpty() && contact.getFaxes().size() == 1 && contact.getFaxes().get(0).equalsIgnoreCase("")) {
-                        contact.setFaxes(Collections.emptyList());
-                    }
-                    if(contact.getEmails() != null && !contact.getEmails().isEmpty() && contact.getEmails().size() == 1 && contact.getEmails().get(0).equalsIgnoreCase("")) {
-                        contact.setEmails(Collections.emptyList());
-                    }
-                });
+                    .forEach(contact -> {
+                        if (contact.getPhones() != null && !contact.getPhones().isEmpty() && contact.getPhones().size() == 1 && contact.getPhones().get(0).equalsIgnoreCase("")) {
+                            contact.setPhones(Collections.emptyList());
+                        }
+                        if (contact.getFaxes() != null && !contact.getFaxes().isEmpty() && contact.getFaxes().size() == 1 && contact.getFaxes().get(0).equalsIgnoreCase("")) {
+                            contact.setFaxes(Collections.emptyList());
+                        }
+                        if (contact.getEmails() != null && !contact.getEmails().isEmpty() && contact.getEmails().size() == 1 && contact.getEmails().get(0).equalsIgnoreCase("")) {
+                            contact.setEmails(Collections.emptyList());
+                        }
+                    });
         }
     }
-    
+
     private Set<TransactionParty> collectNonCodedParties(Contract contract, Set<TransactionParty> resolvedParties) {
-        if(contract != null) {
+        if (contract != null) {
             fixNonCodedPartyContacts(contract, resolvedParties);
             Set<TransactionParty> nonCodedParties = contract.getTransactionParties()
-                .stream()
-                .filter(p -> p != null
-                    && p.calcPartyRole() != null
-                    && resolvedParties != null && !resolvedParties.isEmpty()
-                    && (p.getPartyINTTRACompanyId() == null || resolvedParties.stream()
-                        .filter(rp -> rp.getPartyINTTRACompanyId() !=null)
-                        .noneMatch(rp -> rp.getPartyINTTRACompanyId().equals(p.getPartyINTTRACompanyId())))
+                    .stream()
+                    .filter(p -> p != null
+                            && p.calcPartyRole() != null
+                            && resolvedParties != null && !resolvedParties.isEmpty()
+                            && (p.getPartyINTTRACompanyId() == null || resolvedParties.stream()
+                            .filter(rp -> rp.getPartyINTTRACompanyId() != null)
+                            .noneMatch(rp -> rp.getPartyINTTRACompanyId().equals(p.getPartyINTTRACompanyId())))
                     )
-                .map(p -> TransactionParty.builder()
-                    .partyName1(p.getPartyName1())
-                    .partyRole(p.getPartyRole())
-                    .partyINTTRACompanyId(p.getPartyINTTRACompanyId())
-                    .contacts(p.getContacts())
-                    .build())
-                .collect(Collectors.toSet());
+                    .map(p -> TransactionParty.builder()
+                            .partyName1(p.getPartyName1())
+                            .partyRole(p.getPartyRole())
+                            .partyINTTRACompanyId(p.getPartyINTTRACompanyId())
+                            .contacts(p.getContacts())
+                            .build())
+                    .collect(Collectors.toSet());
             return nonCodedParties;
-        }else {
+        } else {
             return Collections.emptySet();
         }
     }
-    
+
     private void fixNonCodedPartyContacts(Contract contract, Set<TransactionParty> resolvedParties) {
         Set<TransactionParty> nonCodedParties = contract.getTransactionParties()
-            .stream()
-            .filter(p -> p != null
-                && p.calcPartyRole() != null
-                && p.getPartyId() == null
-                && resolvedParties != null && !resolvedParties.isEmpty()
-                && !resolvedParties.contains(p)).collect(Collectors.toSet());
-        
+                .stream()
+                .filter(p -> p != null
+                        && p.calcPartyRole() != null
+                        && p.getPartyId() == null
+                        && resolvedParties != null && !resolvedParties.isEmpty()
+                        && !resolvedParties.contains(p)).collect(Collectors.toSet());
+
         nonCodedParties.stream().forEach(party -> {
             fixEmptyStringsInContactArrays(party.getContacts());
         });
     }
-    
+
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {
         Set<TransactionParty> resolvedParties = contract.getParties()
                 .stream()
                 .filter(p -> p != null
-                            && p.calcPartyRole() != null
-                            && p.calcPartyRole() != Carrier
-                            && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
+                        && p.calcPartyRole() != null
+                        && p.calcPartyRole() != Carrier
+                        && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
                 .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParties(booking)))
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());
@@ -346,7 +346,7 @@ public class ValidationService {
         return packageTypes;
     }
 
-    private void collectPackageType(Set<PackageType> packageTypes, PackageTypeCodeType code, String value){
+    private void collectPackageType(Set<PackageType> packageTypes, PackageTypeCodeType code, String value) {
         if (code != null && StringUtils.isNotBlank(value)) {
             Optional<PackageType> packageType = referenceDataService.getPackageType(code, value);
             packageType.ifPresent(packageTypes::add);
@@ -355,12 +355,12 @@ public class ValidationService {
 
     private Set<ContainerType> collectContainerTypes(Contract contract) {
         return contract.calcEquipment().stream().filter(Objects::nonNull)
-            .map(Equipment::getEquipmentSizeCode).filter(Objects::nonNull)
-            .filter(equipmentSizeCode -> EquipmentSizeCodeType.ISO.equals(equipmentSizeCode.getSizeCodeType()))
-            .map(equipmentSizeCode -> referenceDataService.getContainerGroupType(equipmentSizeCode.getSizeCodeValue()))
-            .filter(containerType -> containerType.isPresent())
-            .map(containerType -> containerType.get())
-            .collect(Collectors.toSet());
+                .map(Equipment::getEquipmentSizeCode).filter(Objects::nonNull)
+                .filter(equipmentSizeCode -> EquipmentSizeCodeType.ISO.equals(equipmentSizeCode.getSizeCodeType()))
+                .map(equipmentSizeCode -> referenceDataService.getContainerGroupType(equipmentSizeCode.getSizeCodeValue()))
+                .filter(containerType -> containerType.isPresent())
+                .map(containerType -> containerType.get())
+                .collect(Collectors.toSet());
     }
 
 
@@ -371,7 +371,7 @@ public class ValidationService {
         ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
         plan.execute(bookingRequestContract, context);
 
-        if(context.getBooker() != null && context.getCarrier() != null) {
+        if (context.getBooker() != null && context.getCarrier() != null) {
             bookingAuthorizer.checkAccess(context, bookingRequestContract);
         }
 
@@ -385,7 +385,7 @@ public class ValidationService {
 
         ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
         plan.execute(confirmPendingMessage, context);
-        
+
         //TODO What is the authorization for NON-INTTRA? There is no prior booking so current checkAccess isn't useful. 
         if (context.getBooking() != null) {
             bookingAuthorizer.checkAccess(context, confirmPendingMessage);
@@ -402,7 +402,7 @@ public class ValidationService {
         ValidationPlan<CancelMessage> plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
         plan.execute(cancelMessage, context);
 
-        if(context.getBooker() != null && context.getCarrier() != null) {
+        if (context.getBooker() != null && context.getCarrier() != null) {
             bookingAuthorizer.checkAccess(context, cancelMessage);
         }
 
@@ -425,49 +425,49 @@ public class ValidationService {
     }
 
 
-    private EnrichedAttributes buildEnrichedAttributes(Set<TransactionParty> resolvedParties, List<LocationAdditionalInfo> locationAdditionalInfos){
+    private EnrichedAttributes buildEnrichedAttributes(Set<TransactionParty> resolvedParties, List<LocationAdditionalInfo> locationAdditionalInfos) {
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(locationAdditionalInfos);
         enrichedAttributes.setTransactionPartyList(new ArrayList<>(resolvedParties));
         return enrichedAttributes;
     }
-    
+
     public List<String> calcCarrierRules(InttraPrincipal actor, String carrierId, String bookerId, String placeOfReceiptLocationCode, String placeOfDeliveryLocationCode, Channel channel) {
 
-    	TransactionParty bookerParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(bookerId)).partyRole(String.valueOf(PartyRole.Booker)).build();
-    	TransactionParty carrierParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(carrierId)).partyRole(String.valueOf(PartyRole.Carrier)).build();
+        TransactionParty bookerParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(bookerId)).partyRole(String.valueOf(PartyRole.Booker)).build();
+        TransactionParty carrierParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(carrierId)).partyRole(String.valueOf(PartyRole.Carrier)).build();
 
-    	BookingRequestContract request = new BookingRequestContract();
-    	request.setParties(CollectionSupport.list(
+        BookingRequestContract request = new BookingRequestContract();
+        request.setParties(CollectionSupport.list(
                 carrierParty,
-    			bookerParty));
-    	request.setTransactionLocations(CollectionSupport.list(
-    			Location.builder().identifierValue(placeOfReceiptLocationCode).locationType(LocationType.PlaceOfReceipt).build(),
-    			Location.builder().identifierValue(placeOfDeliveryLocationCode).locationType(LocationType.PlaceOfDelivery).build()));
-    	request.setChannel(channel);
+                bookerParty));
+        request.setTransactionLocations(CollectionSupport.list(
+                Location.builder().identifierValue(placeOfReceiptLocationCode).locationType(LocationType.PlaceOfReceipt).build(),
+                Location.builder().identifierValue(placeOfDeliveryLocationCode).locationType(LocationType.PlaceOfDelivery).build()));
+        request.setChannel(channel);
 
-    	Set<TransactionParty> resolvedParties = this.collectParties(request, bookerParty, null);
-    	resolvedParties.add(bookerParty);
+        Set<TransactionParty> resolvedParties = this.collectParties(request, bookerParty, null);
+        resolvedParties.add(bookerParty);
         resolvedParties.add(carrierParty);
 
-    	final List<LocationAdditionalInfo> locationAdditionalInfos = locationEnrichment.enrichTransactionLocation(request, bookerId, carrierId, bookerId);
+        final List<LocationAdditionalInfo> locationAdditionalInfos = locationEnrichment.enrichTransactionLocation(request, bookerId, carrierId, bookerId);
 
-    	// forces me to add null for the booking state. the context here being used to validate the OV from the API call 
+        // forces me to add null for the booking state. the context here being used to validate the OV from the API call
         // TODO if this API from CustomerBookingResource /ov/{carrierId} not being used then deprecate / remove this method
-    	ValidationContext context = new ValidationContext(actor, null, resolvedParties, null, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
+        ValidationContext context = new ValidationContext(actor, null, resolvedParties, null, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
 
-    	return validationPlanFactory.calcCarrierRules(context).stream().map(x -> x.getRuleName()).collect(Collectors.toList());
+        return validationPlanFactory.calcCarrierRules(context).stream().map(x -> x.getRuleName()).collect(Collectors.toList());
     }
 
     private List<TransactionParty> getLatestCustomerResolvedParties(Booking booking) {
-        if(booking != null) {
+        if (booking != null) {
             BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
 
             if (latestCustomerBookingDetail != null) {
                 return latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList();
             }
         }
-        return  null;
+        return null;
     }
 
     /*
@@ -517,18 +517,19 @@ public class ValidationService {
     }
 
     private void formatMarksAndNumbers(Contract contract) {
-        if (contract != null && contract instanceof BookingRequestContract) {
+        if (contract instanceof BookingRequestContract) {
             List<PackageDetails> packageDetails = ((BookingRequestContract) contract).getPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
-                packageDetails.stream().forEach(packageDetail -> {
-                    List<MarksAndNumber> marksAndNumbers = new ArrayList<>();
+                packageDetails.forEach(packageDetail -> {
                     if (packageDetail.getMarksAndNumbers() != null && !packageDetail.getMarksAndNumbers().isEmpty()) {
-                        packageDetail.getMarksAndNumbers().stream().forEach(marksAndNumber -> {
+                        packageDetail.getMarksAndNumbers().forEach(marksAndNumber -> {
                             if (marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
                                 AtomicReference<List<String>> updatedMarks = new AtomicReference<>();
-                                marksAndNumber.getMarks().stream().forEach(mark -> {
-                                    if (mark != null ) {
-                                        updatedMarks.set(Arrays.asList(mark.split("#&%")));
+                                marksAndNumber.getMarks().forEach(mark -> {
+                                    if (mark != null) {
+                                        updatedMarks.set(Stream.of(mark.split("#&%"))
+                                                .map(st -> st.replaceAll("\\s", ""))
+                                                .collect(Collectors.toList()));
                                     }
                                 });
                                 marksAndNumber.setMarks(updatedMarks.get());
