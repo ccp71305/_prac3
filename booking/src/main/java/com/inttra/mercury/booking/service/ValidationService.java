@@ -51,7 +51,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER;
@@ -155,6 +157,10 @@ public class ValidationService {
                 .filter(p -> p.calcPartyRole() == Booker)
                 .map(Party::getPartyId).findFirst().orElse(null);
         log.info("Booker Party resolved is {} and Carrier Party resolved is {}", bookerPartyId, carrierPartyId);
+
+        // Format Marks And Numbers
+        formatMarksAndNumbers(contract);
+
         try {
             booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
         } catch (ResolutionException e) {
@@ -476,6 +482,7 @@ public class ValidationService {
            { "pacckageType" : "INNERINNER", "lineNumber" : 1}
            { "pacckageType" : "INNER", "lineNumber" : 2}
        ]
+
        after re arranging
        [
            { "pacckageType" : "OUTER", "lineNumber" : 1}
@@ -509,4 +516,28 @@ public class ValidationService {
         }
     }
 
+    private void formatMarksAndNumbers(Contract contract) {
+        if (contract instanceof BookingRequestContract) {
+            List<PackageDetails> packageDetails = ((BookingRequestContract) contract).getPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                packageDetails.forEach(packageDetail -> {
+                    if (packageDetail.getMarksAndNumbers() != null && !packageDetail.getMarksAndNumbers().isEmpty()) {
+                        packageDetail.getMarksAndNumbers().forEach(marksAndNumber -> {
+                            if (marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
+                                AtomicReference<List<String>> updatedMarks = new AtomicReference<>();
+                                marksAndNumber.getMarks().forEach(mark -> {
+                                    if (mark != null) {
+                                        updatedMarks.set(Stream.of(mark.split("#&%"))
+                                                .map(st -> st.replaceAll("\\s", ""))
+                                                .collect(Collectors.toList()));
+                                    }
+                                });
+                                marksAndNumber.setMarks(updatedMarks.get());
+                            }
+                        });
+                    }
+                });
+            }
+        }
+    }
 }
