@@ -105,9 +105,6 @@ public class PackageDetails {
     private Weight goodsNetWeight;
 
     @Valid
-    private Weight goodsNetWeight;
-
-    @Valid
     private Volume goodsGrossVolume;
 
     @Valid
@@ -119,9 +116,6 @@ public class PackageDetails {
     @Valid
     private List<MarksAndNumber> marksAndNumbers = new ArrayList<>();
     
-    @Valid
-    private List<MarksAndNumber> marksAndNumbers = new ArrayList<>();
-
     @Valid
     private OutOfGaugeDetails outOfGaugeDetails;
 

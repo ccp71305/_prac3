@@ -21,9 +21,9 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -66,15 +66,16 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carr
 @Singleton
 public class ValidationService {
 
-    public static final String INTTRA_ALIAS_OWNER = "1000";
     private final BookingLocator bookingLocator;
     private final LocationEnrichment locationEnrichment;
     private final PartyLocator partyLocator;
     private final BookingAuthorizer bookingAuthorizer;
     private final ValidationPlanFactory validationPlanFactory;
     private final PartyValidations partyValidations;
+    public static final String INTTRA_ALIAS_OWNER = "1000";
     private final ReferenceDataService referenceDataService;
     private final NetworkParticipantService networkParticipantService;
+    public static final String MARKS_AND_NUMBER_TOKEN_REGEX = "#\\$%";
 
     @Inject
     public ValidationService(
@@ -162,7 +163,7 @@ public class ValidationService {
         formatMarksAndNumbers(contract);
 
         try {
-            booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
+            booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
         } catch (ResolutionException e) {
             throw new ResolutionException(e.getCode(),
                     e.getMessage(),
@@ -178,7 +179,7 @@ public class ValidationService {
         resolvedParties.addAll(this.collectParties(contract, ownerResolvedParty, booking));
         nonCodedParties.addAll(this.collectNonCodedParties(contract, resolvedParties));
 
-        if (Strings.isNullOrEmpty(bookerPartyId)) {
+        if(Strings.isNullOrEmpty(bookerPartyId)) {
             bookerPartyId = resolvedParties.stream()
                     .filter(p -> p.calcPartyRole() == Booker)
                     .map(TransactionParty::getPartyId)
@@ -188,7 +189,7 @@ public class ValidationService {
         final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
                 .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId(), carrierPartyId, bookerPartyId);
         final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
-        final Set<ContainerType> containerTypeSet = this.collectContainerTypes(contract);
+        final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
 
         return new ValidationContext(actor, booking, resolvedParties, nonCodedParties, new HashSet<>(locationAdditionalInfos)
                 , contract.getChannel(), packageTypeSet, containerTypeSet, networkParticipantService);
@@ -211,17 +212,17 @@ public class ValidationService {
 
     private void enrichPartyContactInfoFromContract(TransactionParty party, Contract contract) {
         if (contract instanceof BookingRequestContract) {
-            BookingRequestContract requestContract = (BookingRequestContract) contract;
+            BookingRequestContract requestContract  = (BookingRequestContract) contract;
             TransactionParty transactionParty = requestContract.getParty(party.calcPartyRole());
             if (null != transactionParty && null != transactionParty.getContacts()) {
                 fixEmptyStringsInContactArrays(transactionParty.getContacts());
                 party.setContacts(transactionParty.getContacts());
             }
-        } else if (contract instanceof ConfirmPendingMessage) {
-            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+        } else if (contract instanceof  ConfirmPendingMessage) {
+            ConfirmPendingMessage confirmPendingMessage  = (ConfirmPendingMessage) contract;
 
             Optional<TransactionParty> transactionParty = confirmPendingMessage.getSinglePartyOfType(party.calcPartyRole());
-            if (transactionParty.isPresent()) { // update the carrier all the time
+            if (transactionParty.isPresent() ) { // update the carrier all the time
                 fixEmptyStringsInContactArrays(transactionParty.get().getContacts());
                 party.setContacts(transactionParty.get().getContacts());
             }
@@ -237,16 +238,16 @@ public class ValidationService {
      * Can be removed once we upgrade AWS SDK
      */
     private void fixEmptyStringsInContactArrays(List<Contact> contacts) {
-        if (contacts != null && !contacts.isEmpty()) {
+        if(contacts != null && !contacts.isEmpty()) {
             contacts.stream()
                     .forEach(contact -> {
-                        if (contact.getPhones() != null && !contact.getPhones().isEmpty() && contact.getPhones().size() == 1 && contact.getPhones().get(0).equalsIgnoreCase("")) {
+                        if(contact.getPhones() != null && !contact.getPhones().isEmpty() && contact.getPhones().size() == 1 && contact.getPhones().get(0).equalsIgnoreCase("")) {
                             contact.setPhones(Collections.emptyList());
                         }
-                        if (contact.getFaxes() != null && !contact.getFaxes().isEmpty() && contact.getFaxes().size() == 1 && contact.getFaxes().get(0).equalsIgnoreCase("")) {
+                        if(contact.getFaxes() != null && !contact.getFaxes().isEmpty() && contact.getFaxes().size() == 1 && contact.getFaxes().get(0).equalsIgnoreCase("")) {
                             contact.setFaxes(Collections.emptyList());
                         }
-                        if (contact.getEmails() != null && !contact.getEmails().isEmpty() && contact.getEmails().size() == 1 && contact.getEmails().get(0).equalsIgnoreCase("")) {
+                        if(contact.getEmails() != null && !contact.getEmails().isEmpty() && contact.getEmails().size() == 1 && contact.getEmails().get(0).equalsIgnoreCase("")) {
                             contact.setEmails(Collections.emptyList());
                         }
                     });
@@ -254,7 +255,7 @@ public class ValidationService {
     }
 
     private Set<TransactionParty> collectNonCodedParties(Contract contract, Set<TransactionParty> resolvedParties) {
-        if (contract != null) {
+        if(contract != null) {
             fixNonCodedPartyContacts(contract, resolvedParties);
             Set<TransactionParty> nonCodedParties = contract.getTransactionParties()
                     .stream()
@@ -262,7 +263,7 @@ public class ValidationService {
                             && p.calcPartyRole() != null
                             && resolvedParties != null && !resolvedParties.isEmpty()
                             && (p.getPartyINTTRACompanyId() == null || resolvedParties.stream()
-                            .filter(rp -> rp.getPartyINTTRACompanyId() != null)
+                            .filter(rp -> rp.getPartyINTTRACompanyId() !=null)
                             .noneMatch(rp -> rp.getPartyINTTRACompanyId().equals(p.getPartyINTTRACompanyId())))
                     )
                     .map(p -> TransactionParty.builder()
@@ -273,7 +274,7 @@ public class ValidationService {
                             .build())
                     .collect(Collectors.toSet());
             return nonCodedParties;
-        } else {
+        }else {
             return Collections.emptySet();
         }
     }
@@ -346,7 +347,7 @@ public class ValidationService {
         return packageTypes;
     }
 
-    private void collectPackageType(Set<PackageType> packageTypes, PackageTypeCodeType code, String value) {
+    private void collectPackageType(Set<PackageType> packageTypes, PackageTypeCodeType code, String value){
         if (code != null && StringUtils.isNotBlank(value)) {
             Optional<PackageType> packageType = referenceDataService.getPackageType(code, value);
             packageType.ifPresent(packageTypes::add);
@@ -365,13 +366,13 @@ public class ValidationService {
 
 
     public ValidationContext validate(InttraPrincipal actor, BookingRequestContract bookingRequestContract) {
-        log.debug("Validating the booking Request contract from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking Request contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, bookingRequestContract);
         ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
         plan.execute(bookingRequestContract, context);
 
-        if (context.getBooker() != null && context.getCarrier() != null) {
+        if(context.getBooker() != null && context.getCarrier() != null) {
             bookingAuthorizer.checkAccess(context, bookingRequestContract);
         }
 
@@ -380,13 +381,13 @@ public class ValidationService {
 
     // Pending Confirm Validate and Build context
     public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage confirmPendingMessage) {
-        log.debug("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
         ValidationContext context = buildValidationContext(actor, confirmPendingMessage);
 
         ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
         plan.execute(confirmPendingMessage, context);
 
-        //TODO What is the authorization for NON-INTTRA? There is no prior booking so current checkAccess isn't useful. 
+        //TODO What is the authorization for NON-INTTRA? There is no prior booking so current checkAccess isn't useful.
         if (context.getBooking() != null) {
             bookingAuthorizer.checkAccess(context, confirmPendingMessage);
         }
@@ -396,13 +397,13 @@ public class ValidationService {
 
 
     public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage) {
-        log.debug("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, cancelMessage);
         ValidationPlan<CancelMessage> plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
         plan.execute(cancelMessage, context);
 
-        if (context.getBooker() != null && context.getCarrier() != null) {
+        if(context.getBooker() != null && context.getCarrier() != null) {
             bookingAuthorizer.checkAccess(context, cancelMessage);
         }
 
@@ -411,7 +412,7 @@ public class ValidationService {
 
     //separated validate method for decline/pending
     public ValidationContext validate(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage) {
-        log.debug("Validating the booking Decline or Replace message contract from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking Decline or Replace message contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, declineReplaceMessage);
         ValidationPlan<DeclineReplaceMessage> plan = validationPlanFactory.newValidationPlan(declineReplaceMessage, context);
@@ -425,7 +426,7 @@ public class ValidationService {
     }
 
 
-    private EnrichedAttributes buildEnrichedAttributes(Set<TransactionParty> resolvedParties, List<LocationAdditionalInfo> locationAdditionalInfos) {
+    private EnrichedAttributes buildEnrichedAttributes(Set<TransactionParty> resolvedParties, List<LocationAdditionalInfo> locationAdditionalInfos){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(locationAdditionalInfos);
         enrichedAttributes.setTransactionPartyList(new ArrayList<>(resolvedParties));
@@ -460,14 +461,14 @@ public class ValidationService {
     }
 
     private List<TransactionParty> getLatestCustomerResolvedParties(Booking booking) {
-        if (booking != null) {
+        if(booking != null) {
             BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
 
             if (latestCustomerBookingDetail != null) {
                 return latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList();
             }
         }
-        return null;
+        return  null;
     }
 
     /*
@@ -523,11 +524,12 @@ public class ValidationService {
                 packageDetails.forEach(packageDetail -> {
                     if (packageDetail.getMarksAndNumbers() != null && !packageDetail.getMarksAndNumbers().isEmpty()) {
                         packageDetail.getMarksAndNumbers().forEach(marksAndNumber -> {
+                            log.info("MarksAndNumber received for parsing in ValidationService :"+marksAndNumber);
                             if (marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
                                 AtomicReference<List<String>> updatedMarks = new AtomicReference<>();
                                 marksAndNumber.getMarks().forEach(mark -> {
                                     if (mark != null) {
-                                        updatedMarks.set(Stream.of(mark.split("#&%"))
+                                        updatedMarks.set(Stream.of(mark.split(MARKS_AND_NUMBER_TOKEN_REGEX))
                                                 .map(st -> st.replaceAll("\\s", ""))
                                                 .collect(Collectors.toList()));
                                     }

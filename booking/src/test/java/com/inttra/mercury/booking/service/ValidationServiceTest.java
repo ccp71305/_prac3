@@ -424,10 +424,10 @@ public class ValidationServiceTest {
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
         ValidationContext context = validationService.buildValidationContext(null, contract);
         List<MarksAndNumber> actualMarksAndNumbers = contract.getPackageDetails().get(0).getMarksAndNumbers();
-        List<String> firstMarks = Arrays.asList(("MARK1#&%MARK2#&%MARK3#&%MARK4#&%MARK5#&%MARK6#&%MARK7#&%MARK8" +
-                "#&%MARK9#&%MARk10").split("#&%"));
-        List<String> secondMarks = Arrays.asList(("MARK21#&%MARK22#&%MARK23#&%MARK24#&%MARK25#&%MARK26#&%MARK27" +
-                "#&%MARK28#&%MARK29#&%MARK210").split("#&%"));
+        List<String> firstMarks = Arrays.asList(("MARK1#$%MARK2#$%MARK3#$%MARK4#$%MARK5#$%MARK6#$%MARK7#$%MARK8" +
+                "#$%MARK9#$%MARk10").split(ValidationService.MARKS_AND_NUMBER_TOKEN_REGEX));
+        List<String> secondMarks = Arrays.asList(("MARK21#$%MARK22#$%MARK23#$%MARK24#$%MARK25#$%MARK26#$%MARK27" +
+                "#$%MARK28#$%MARK29#$%MARK210").split(ValidationService.MARKS_AND_NUMBER_TOKEN_REGEX));
 
         assertThat(actualMarksAndNumbers).isNotNull();
         assertThat(actualMarksAndNumbers.get(0).getMarks()).isEqualTo(firstMarks);
