@@ -1,10 +1,21 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.subscription.SubscriptionPreferences;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 public class ServiceHelper {
 
     public static Optional<TransactionParty> getResolvedPartyByRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
@@ -15,5 +26,48 @@ public class ServiceHelper {
                 resolvedParty ->
                     resolvedParty.calcPartyRole() == partyRole)
             .findFirst();
+    }
+    
+    public static void processSubscriptionPreference(SubscriptionPreferences preference, Contract copyOfContract) {
+        if (preference != null && copyOfContract != null) {
+            switch (preference) {
+                case INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING :
+                    removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
+                    break;
+                case INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI : 
+                    removeNetWeightAndMarksAndNumber(copyOfContract);
+                    break;
+                default : 
+                    log.info("No available action for supplied preference : {}", preference.getCode());
+            }
+            
+        }
+    }
+    
+    private static void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
+        if (copyOfContract instanceof ConfirmPendingMessage) {
+            log.info("Removing House Bill of Lading Number from outbound for the Confirm message");
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
+            confirmPendingMessage.getReferences().removeIf(ref ->ref.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber);
+        }
+        if(copyOfContract instanceof BookingRequestContract) {
+            log.info("Removing Requested Number of Sea Waybills from outbound for the Request/Amend message");
+            BookingRequestContract requestContract = (BookingRequestContract) copyOfContract;
+            requestContract.setNumberOfSeaWayBills(null);
+        }
+    }
+    
+    private static void removeNetWeightAndMarksAndNumber(Contract copyOfContract) {
+        if (copyOfContract instanceof BookingRequestContract) {
+            log.info("Removing NetWeight, MarksAndNumber for the Request/Amend message");
+            BookingRequestContract reqAmend = (BookingRequestContract) copyOfContract;
+            List<PackageDetails> details = reqAmend.getPackageDetails();
+            details.stream()
+                .forEach(packageDetails ->  
+                {
+                    packageDetails.setGoodsNetWeight(null);
+                    packageDetails.setMarksAndNumbers(Collections.emptyList());
+                });
+        }
     }
 }
