@@ -187,12 +187,12 @@
       "marksAndNumbers": [
         {
           "marks": [
-            "MA RK1#&% MARK2#&% MA RK3 #&%MARK4#&%MARK5#&%MARK6#&%MARK7#&%MARK8#&%MARK9#&%MARk10"
+            "MA RK1#$% MARK2#$% MA RK3 #$%MARK4#$%MARK5#$%MARK6#$%MARK7#$%MARK8#$%MARK9#$%MARk10"
           ]
         },
         {
           "marks": [
-            "MARK21#&%MARK22#&%MARK23#&%MARK24#&%MARK25#&%MARK26#&%MARK27#&%MARK28#&%MARK29#&%MARK210"
+            "MARK21#$%MARK22#$%MARK23#$%MARK24#$%MARK25#$%MARK26#$%MARK27#$%MARK28#$%MARK29#$%MARK210"
           ]
         }
       ],

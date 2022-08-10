@@ -75,6 +75,7 @@ public class ValidationService {
     public static final String INTTRA_ALIAS_OWNER = "1000";
     private final ReferenceDataService referenceDataService;
     private final NetworkParticipantService networkParticipantService;
+    public static final String MARKS_AND_NUMBER_TOKEN_REGEX = "#\\$%";
 
     @Inject
     public ValidationService(
@@ -365,7 +366,7 @@ public class ValidationService {
 
 
     public ValidationContext validate(InttraPrincipal actor, BookingRequestContract bookingRequestContract) {
-        log.debug("Validating the booking Request contract from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking Request contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, bookingRequestContract);
         ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
@@ -380,7 +381,7 @@ public class ValidationService {
 
     // Pending Confirm Validate and Build context
     public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage confirmPendingMessage) {
-        log.debug("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
         ValidationContext context = buildValidationContext(actor, confirmPendingMessage);
 
         ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
@@ -396,7 +397,7 @@ public class ValidationService {
 
 
     public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage) {
-        log.debug("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, cancelMessage);
         ValidationPlan<CancelMessage> plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
@@ -411,7 +412,7 @@ public class ValidationService {
 
     //separated validate method for decline/pending
     public ValidationContext validate(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage) {
-        log.debug("Validating the booking Decline or Replace message contract from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking Decline or Replace message contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, declineReplaceMessage);
         ValidationPlan<DeclineReplaceMessage> plan = validationPlanFactory.newValidationPlan(declineReplaceMessage, context);
@@ -523,11 +524,12 @@ public class ValidationService {
                 packageDetails.forEach(packageDetail -> {
                     if (packageDetail.getMarksAndNumbers() != null && !packageDetail.getMarksAndNumbers().isEmpty()) {
                         packageDetail.getMarksAndNumbers().forEach(marksAndNumber -> {
+                            log.info("MarksAndNumber received for parsing in ValidationService :"+marksAndNumber);
                             if (marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
                                 AtomicReference<List<String>> updatedMarks = new AtomicReference<>();
                                 marksAndNumber.getMarks().forEach(mark -> {
                                     if (mark != null) {
-                                        updatedMarks.set(Stream.of(mark.split("#&%"))
+                                        updatedMarks.set(Stream.of(mark.split(MARKS_AND_NUMBER_TOKEN_REGEX))
                                                 .map(st -> st.replaceAll("\\s", ""))
                                                 .collect(Collectors.toList()));
                                     }
