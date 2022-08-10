@@ -22,9 +22,9 @@ ERROR MESSAGES:  (LOG ID: 96d57bdd-4abc-4716-ab51-98b7d121e726)
 
     Error 215042: Country of Ship Registration 'D1E' is invalid. It must be a valid 2 character ISO Country Code. Transport Plan Leg:1; Transport Stage:Pre Carriage
 
-    Error 215094: Gross Weight '8,111889.99' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: Outer Pack
+    Error 215094: Gross / Net Weight '8,111889.99' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: OUTER
 
-    Error 215094: Gross Weight '811.188.999' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 3; Package Level: Outer Pack
+    Error 215094: Gross / Net Weight '811.188.999' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 3; Package Level: OUTER
 
     Error 215171: The equipment Size / Type Code '22EG0' is invalid. It must be a valid ISO Size / Type code supported by INTTRA. Equipment Loop: 1
 

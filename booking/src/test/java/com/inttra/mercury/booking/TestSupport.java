@@ -431,6 +431,10 @@ public final class TestSupport {
 		return IntStream.range(0, num).mapToObj(x -> genRandomString(prefix)).collect(Collectors.toList());
 	}
 
+    public static final List<String> genRandomStringsWithMaxLength(String prefix, int num, int maxLength) {
+        return IntStream.range(0, num).mapToObj(x -> genRandomString(prefix, maxLength)).collect(Collectors.toList());
+    }
+
 	public static final User genRandomUser(int companyId, String... role) {
 		User user = new User();
 		user.setUserId(genRandomInt(1500,30000));

@@ -81,7 +81,9 @@ public class CargoValidations {
             if (isError) {
                 errors.add(ValidationError.builder(cargoMessages, ERROR_215094)
                         .identifierValue(stringWeightValue)
-                        .actualLength(loopIndex + 1).build());
+                        .actualLength(loopIndex + 1)
+                        .packageType(packageDetails.getPackageType() != null ? packageDetails.getPackageType().toString() : "OUTER")
+                        .build());
             }
         }
         return errors;

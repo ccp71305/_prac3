@@ -18,6 +18,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.subscription.SubscriptionPreferences.DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE;
+
 @Slf4j
 public class EquipmentEnrichment {
     private static final List<BookingState> excludedStateList =
@@ -57,7 +59,9 @@ public class EquipmentEnrichment {
 
     void dropShipFromAndShipToBasedOnHaulageArrangement(Equipment equipment, BookingState bookingState,
                                                         Subscription subscription) {
-        if (!bookingState.isCarrierStatus() && null != subscription && subscription.getEDIActions().size() > 0 && subscription.dropShipFromShipToForMerchantHaulage()) {
+        if (!bookingState.isCarrierStatus() && null != subscription && subscription.getEDIActions().size() > 0 
+            && subscription.isPreferenceEnabled(DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE)) {
+            
             EquipmentHaulage haulage = equipment.getHaulage();
             if (haulage != null
                     && haulage.getPoints() != null
