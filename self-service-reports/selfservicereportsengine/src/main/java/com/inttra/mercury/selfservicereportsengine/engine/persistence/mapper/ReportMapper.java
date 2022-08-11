@@ -41,8 +41,12 @@ public interface ReportMapper {
 
     @Select({
             "<script>",
-            " SELECT  req.RPT_REQUESTS_ID, rep.REPORT_NAME, rep.REPORT_SHORT_NAME " ,
-            " FROM INTTRA.RPT_REQUESTS req INNER JOIN INTTRA.RPT_REPORTS rep ON req.RPT_REPORTS_ID = rep.RPT_REPORTS_ID " ,
+            " SELECT  req.RPT_REQUESTS_ID, rep.REPORT_NAME, rep.REPORT_SHORT_NAME, " ,
+                      "eu.USER_ID ,ec.EMAIL_ADDRESS,req.REQUESTED_BY_COMPANY_NAME " ,
+            " FROM INTTRA.RPT_REQUESTS req " ,
+            " INNER JOIN INTTRA.RPT_REPORTS rep ON req.RPT_REPORTS_ID = rep.RPT_REPORTS_ID " ,
+            " INNER JOIN ES_USER eu ON req.REQUESTED_BY_USER_ID = eu.USER_ID " ,
+            " INNER JOIN ES_CONTACT ec ON eu.CONTACT_ID =ec.CONTACT_ID " ,
             " WHERE req.RPT_REQUESTS_ID IN " ,
             " <foreach item='requestId' collection='requestIdList' open='( ' separator=',' close=' )'>",
             "   #{requestId, jdbcType=BIGINT}",
@@ -53,6 +57,9 @@ public interface ReportMapper {
             @Result(column = "RPT_REQUESTS_ID", property = "requestId"),
             @Result(column = "REPORT_NAME", property = "reportName"),
             @Result(column = "REPORT_SHORT_NAME", property = "reportShortName"),
+            @Result(column = "USER_ID", property = "userId"),
+            @Result(column = "EMAIL_ADDRESS", property = "emailAddress"),
+            @Result(column = "REQUESTED_BY_COMPANY_NAME", property = "requestedByCompanyName")
     })
     List<ReportRequest> getReportRequestDetails(@Param("requestIdList") List<Long> requestIdList);
 

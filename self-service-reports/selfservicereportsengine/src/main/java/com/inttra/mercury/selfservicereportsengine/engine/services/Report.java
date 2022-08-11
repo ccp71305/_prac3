@@ -1,5 +1,10 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
+import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.email.service.TemplateEmailSender;
+import com.inttra.mercury.selfservicereportsengine.email.exceptions.SendEmailException;
+import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
+import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
@@ -55,9 +60,14 @@ public abstract class Report implements AutoCloseable {
 
     protected int revisionBatchSize;
 
-    public Report(ReportRequestService reportRequestService, Integer revisionBatchSize) {
+    protected EmailSender emailSender;
+
+    public Report(ReportRequestService reportRequestService,
+                  Integer revisionBatchSize,
+                  EmailSender emailSender) {
         this.reportRequestService = reportRequestService;
         this.revisionBatchSize = (revisionBatchSize == null || revisionBatchSize <= 0 ) ? 25 : revisionBatchSize;
+        this.emailSender = emailSender;
     }
 
     protected abstract Report getNewInstance();
@@ -159,4 +169,7 @@ public abstract class Report implements AutoCloseable {
      * @throws Exception
      */
     public abstract void close() throws Exception;
+
+
+
 }

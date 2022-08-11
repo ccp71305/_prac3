@@ -21,7 +21,7 @@
         <mybatis.guice.version>3.9</mybatis.guice.version>
     </properties>
 
-      <dependencies>
+    <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
@@ -35,10 +35,14 @@
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-jdk14</artifactId>
                 </exclusion>
-                <exclusion>
+                <!--<exclusion>
                     <groupId>com.amazonaws</groupId>
                     <artifactId>aws-java-sdk-core</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>com.amazonaws</groupId>
+                    <artifactId>aws-java-sdk-ssm</artifactId>
+                </exclusion>-->
                 <exclusion>
                     <groupId>org.glassfish.hk2.external</groupId>
                     <artifactId>aopalliance-repackaged</artifactId>
@@ -55,6 +59,17 @@
                     <groupId>com.fasterxml.jackson.core</groupId>
                     <artifactId>jackson-databind</artifactId>
                 </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>email-sender</artifactId>
+            <version>1.0</version>
+            <exclusions>
+                    <exclusion>
+                        <groupId>com.inttra.mercury</groupId>
+                        <artifactId>commons</artifactId>
+                    </exclusion>
             </exclusions>
         </dependency>
         <dependency>

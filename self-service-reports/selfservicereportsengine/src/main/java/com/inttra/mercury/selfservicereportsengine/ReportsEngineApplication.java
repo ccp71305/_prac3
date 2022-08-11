@@ -3,6 +3,8 @@ package com.inttra.mercury.selfservicereportsengine;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyCustomBatisModule;
+import com.inttra.mercury.email.module.EmailSenderModule;
+import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.FontsModule;
 import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
@@ -15,6 +17,7 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatu
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailIWHMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
+import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.persistance.mapper.DetentionAndDemurrageMapper;
 import io.dropwizard.setup.Environment;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
@@ -29,7 +32,7 @@ public class ReportsEngineApplication {
                 GeographyMapper.class,
                 com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.GeographyMapper.class);
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailIWHMapper.class);
-        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class, BookingContainerStatusMapper.class,AutoBookingReminderDetailsMapper.class);
+        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class, BookingContainerStatusMapper.class,AutoBookingReminderDetailsMapper.class, DetentionAndDemurrageMapper.class);
         List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
 
 
@@ -59,6 +62,7 @@ public class ReportsEngineApplication {
                         .build())
                 .moduleGenerator((c, e) -> new ReportEngineAppModule(c, e))
                 .moduleGenerator((c, e) -> new FontsModule())
+                .moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
                 .postSetupHook(ReportsEngineApplication::startListener)
                 .build();
         server.run(args);

@@ -3,6 +3,7 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
@@ -47,15 +48,18 @@ public class BookingDetailReport extends Report {
     public BookingDetailReport(ReportRequestService reportRequestService,
                                BookingDetailDao bookingDetailDao,
                                @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
-                               ExcelWriter excelWriter) {
-        super(reportRequestService, revisionBatchSize);
+                               ExcelWriter excelWriter,
+                               EmailSender emailSender) {
+        super(reportRequestService, revisionBatchSize,emailSender);
         this.bookingDetailDao = bookingDetailDao;
         this.excelWriter = excelWriter;
     }
 
     @Override
     protected Report getNewInstance() {
-        return new BookingDetailReport(this.reportRequestService, this.bookingDetailDao, this.revisionBatchSize, this.excelWriter);
+        return new BookingDetailReport(this.reportRequestService,
+                this.bookingDetailDao, this.revisionBatchSize,
+                this.excelWriter,this.emailSender);
     }
 
     @Override
