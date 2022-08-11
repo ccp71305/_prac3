@@ -50,7 +50,7 @@ public class AutoBookingReminderTest {
         geographyMapper = spy(GeographyMapper.class);
         autoBookingReminderDao = new AutoBookingReminderDao(mapper,geographyMapper);
         this.excelWriter = mock(ExcelWriter.class);
-        autoBookingReminderReport = new AutoBookingReminderReport(reportRequestService, autoBookingReminderDao, 50, excelWriter);
+        autoBookingReminderReport = new AutoBookingReminderReport(reportRequestService, autoBookingReminderDao, 50, excelWriter,null);
     }
 
     @Test

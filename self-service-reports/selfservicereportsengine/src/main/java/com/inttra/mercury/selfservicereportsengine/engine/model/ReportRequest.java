@@ -20,4 +20,11 @@ public class ReportRequest {
     private String reportName;
 
     private String reportShortName;
+
+    private String emailAddress;
+
+    private String requestedByCompanyName;
+
+    private String userId;
+
 }
