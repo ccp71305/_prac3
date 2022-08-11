@@ -13,12 +13,21 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.booking.outbound.email.converter.*;
+import com.inttra.mercury.booking.outbound.email.converter.CancelEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.converter.ConfirmPendingEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.converter.DeclineReplaceEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConverter;
+import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -31,7 +40,12 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.email.service.*;
+import com.inttra.mercury.email.service.EmailResultCollector;
+import com.inttra.mercury.email.service.EmailTemplatesLoader;
+import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.email.service.RawEmailSender;
+import com.inttra.mercury.email.service.SimpleEmailSender;
+import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
@@ -43,18 +57,27 @@ import org.testng.Assert;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
-import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static com.inttra.mercury.email.service.RawEmailSender.REMOVE_NESTED_EMAIL_TAG;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @Slf4j
 public class OutBoundEmailSenderTest {
@@ -936,5 +959,30 @@ public class OutBoundEmailSenderTest {
         // verify
         verify(rawEmailSender).sendEmail(eq(new EmailContent(new String[]{"xin.wang@inttra.com"},
             "no-reply@booking-alpha.inttra.com", expectedSubject, expectedEmailHtmlContent, expectedEmailContent)),any(Map.class));
+    }
+
+    @Test
+    public void testRequestEmailWithNetWeightAndMarksAndNumbers() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_email_wth_nt_wt_marks.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_email_nt_wt_marks.html");
+        Map<String,Object> vars = new HashMap<String,Object>();
+
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_nt_wt_marks.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
+        vars.put("IsIncludeHTMLAttachment",false);
+        vars.put("InttraReference",requestContract.getInttraReference());
+        vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+        vars.put(REMOVE_NESTED_EMAIL_TAG,false);
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+                "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
+                "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+                "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+                "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent),vars);
     }
 }

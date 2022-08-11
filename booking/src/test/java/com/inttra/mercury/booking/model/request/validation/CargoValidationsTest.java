@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.RadioactivityMeasure;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -31,6 +32,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @SuppressWarnings("rawtypes")
 public class CargoValidationsTest {
@@ -108,7 +111,7 @@ public class CargoValidationsTest {
       bookingRequestContract.setPackageDetails(Arrays.asList(packageDetails));
       rules.add(cargoValidations::executeCargoValidations);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
-      String errorText = String.format("Gross Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: Outer Pack", weightValue);
+      String errorText = String.format("Gross / Net Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: OUTER", weightValue);
       Assert.assertNotNull(validationContext);
       Assert.assertTrue(validationContext.hasValidationError());
       Assert.assertEquals(1, validationContext.getValidationErrors().size());
@@ -124,6 +127,260 @@ public class CargoValidationsTest {
                 .build();
     }
     
+    private PackageDetails getPackageDetails(String weightValue, WeightType weightType, 
+											 com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType packageType) {
+  		return PackageDetails.builder()
+			.packageType(packageType)
+			.goodsNetWeight(Weight.builder()
+				.weightType(weightType)
+				.weightValue(weightValue).build())
+			.build();
+	}
+	
+	@Test
+	public void test_valid_NetWeight_AllPackageLevels() {
+  		// Test for valid decimal, valid whole, all package levels, and valid weight types 
+  		PackageDetails outer = getPackageDetails("123.12", WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+		PackageDetails inner = getPackageDetails("456.78", WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+		PackageDetails innerInner = getPackageDetails("99", WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+		
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
+		
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+		assertThat(validationContext.hasValidationError()).isFalse();
+		assertThat(validationContext.getValidationErrors()).isEmpty();
+	}
+
+	@Test
+	public void test_moreThan3DecimalPrecision_NetWeight_allPackageLevels() {
+  	
+  	    String netWeightValue = "10.1234";
+  	    
+		PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+		PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+		PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
+
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isTrue();
+		assertThat(validationContext.getValidationErrors()).isNotEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+		
+		List<ValidationError> errors = validationContext.getValidationErrors();
+		assertInvalidNetWeightErrors(errors, netWeightValue);
+  }
+	
+	private void assertInvalidNetWeightErrors(List<ValidationError> errors, String netWeightValue) {
+		boolean allMatch = errors.stream().allMatch(e->e.getKey().equals("215094"));
+		assertThat(allMatch).isTrue();
+
+		String errTextOuter = String.format("Gross / Net Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: OUTER", netWeightValue);
+		String errTextInner = String.format("Gross / Net Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 2; Package Level: INNER", netWeightValue);
+		String errTextInnerInner = String.format("Gross / Net Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 3; Package Level: INNERINNER", netWeightValue);
+
+		assertThat(errors.get(0).getMessage()).isEqualTo(errTextOuter);
+		assertThat(errors.get(1).getMessage()).isEqualTo(errTextInner);
+		assertThat(errors.get(2).getMessage()).isEqualTo(errTextInnerInner);
+	}
+
+	@Test
+	public void test_negative_NetWeight_allPackageLevels() {
+  	
+		String netWeightValue = "-123";
+		
+		PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+		PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+		PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
+
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isTrue();
+		assertThat(validationContext.getValidationErrors()).isNotEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+
+		List<ValidationError> errors = validationContext.getValidationErrors();
+		assertInvalidNetWeightErrors(errors, netWeightValue);
+	}
+
+	@Test
+	public void test_comma_NetWeight_allPackageLevels() {
+  	
+		String netWeightValue = "1.3,02";
+		
+		PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+		PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+		PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
+
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isTrue();
+		assertThat(validationContext.getValidationErrors()).isNotEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+
+		List<ValidationError> errors = validationContext.getValidationErrors();
+		assertInvalidNetWeightErrors(errors, netWeightValue);
+	}
+
+	@Test
+	public void test_commaWholeNumber_NetWeight_allPackageLevels() {
+  	
+		String netWeightValue = "13,02";
+		
+		PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+		PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+		PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
+
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isTrue();
+		assertThat(validationContext.getValidationErrors()).isNotEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+
+		List<ValidationError> errors = validationContext.getValidationErrors();
+		assertInvalidNetWeightErrors(errors, netWeightValue);
+	}
+
+	@Test
+	public void test_allInvalid_NetWeight_allPackageLevels() {
+  	
+		String netWeightValue = "-13.0.2,34";
+		
+		PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+		PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+		PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
+
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isTrue();
+		assertThat(validationContext.getValidationErrors()).isNotEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+
+		List<ValidationError> errors = validationContext.getValidationErrors();
+		assertInvalidNetWeightErrors(errors, netWeightValue);
+	}
+
+	@Test
+	public void test_multipledecimal_NetWeight_allPackageLevels() {
+  	
+		String netWeightValue = "12.30.023";
+		
+		PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+		PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+		PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
+
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isTrue();
+		assertThat(validationContext.getValidationErrors()).isNotEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+
+		List<ValidationError> errors = validationContext.getValidationErrors();
+		assertInvalidNetWeightErrors(errors, netWeightValue);
+	}
+	
+	@Test
+	public void testValidMarksAndNumbers() {
+  	    // 9 PCI segments each with max 10 elements of 35 characters
+		PackageDetails pd = getPackageDetailWithValidMarksAndNumber();
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(pd));
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isFalse();
+		assertThat(validationContext.getValidationErrors()).isEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(0);
+	}
+	
+	@Test
+	public void testMaxMarksAndNumberLinesExceeded() {
+		// has 9 MarksAndNumber
+  	    PackageDetails pd = getPackageDetailWithValidMarksAndNumber();
+		
+		MarksAndNumber ten = new MarksAndNumber();
+		pd.getMarksAndNumbers().add(ten);
+
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(pd));
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isTrue();
+		assertThat(validationContext.getValidationErrors()).isNotEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(1);
+		
+		List<ValidationError> errors = validationContext.getValidationErrors();
+		assertThat(errors.get(0).getKey()).isEqualTo("215095");
+		assertThat(errors.get(0).getMessage()).isEqualTo("Marks & Numbers allows up to 9 lines only. Cargo Line Number: 1");
+	}
+	
+	@Test
+	public void testMarksAndNumberElementSizeExceeded() {
+		// has 9 MarksAndNumber each with 10 elements, each element 35 chars max length
+		PackageDetails pd = getPackageDetailWithValidMarksAndNumber();
+		
+		// get the 5th and 9th lines and for each of these lines, set the 5th and 9th element's length to 36 characters
+		MarksAndNumber line5 = pd.getMarksAndNumbers().get(4);
+		MarksAndNumber line9 = pd.getMarksAndNumbers().get(8);
+		
+		String fifthElement = TestSupport.genRandomString("MARK_",31);
+		String ninthElement = TestSupport.genRandomString("MARK_",31);;
+		
+		assertThat(fifthElement.length()).isEqualTo(36);
+		assertThat(ninthElement.length()).isEqualTo(36);
+
+		line5.getMarks().set(4, fifthElement);
+		line9.getMarks().set(8, ninthElement);
+
+		bookingRequestContract.setPackageDetails(CollectionSupport.list(pd));
+		rules.add(cargoValidations::executeCargoValidations);
+		new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
+
+		assertThat(validationContext.hasValidationError()).isTrue();
+		assertThat(validationContext.getValidationErrors()).isNotEmpty();
+		assertThat(validationContext.getValidationErrors().size()).isEqualTo(2);
+
+		List<ValidationError> errors = validationContext.getValidationErrors();
+		assertThat(errors.get(0).getKey()).isEqualTo("215096");
+		assertThat(errors.get(1).getKey()).isEqualTo("215096");
+		assertThat(errors.get(0).getMessage()).isEqualTo("Marks & Numbers allows up to 9 lines and each line may have up to 10 elements. Each element of Marks & Numbers must not exceed 35 characters. Cargo Line Number: 1, Marks & Numbers Line Number: 5, Element Number: 5");
+		assertThat(errors.get(1).getMessage()).isEqualTo("Marks & Numbers allows up to 9 lines and each line may have up to 10 elements. Each element of Marks & Numbers must not exceed 35 characters. Cargo Line Number: 1, Marks & Numbers Line Number: 9, Element Number: 9");
+	}
+	
+	private PackageDetails getPackageDetailWithValidMarksAndNumber() {
+  	    return PackageDetails.builder()
+		        .marksAndNumbers(getValidMarksAndNumber())
+		        .build();
+	}
+	
+	private List<MarksAndNumber> getValidMarksAndNumber() {
+		List<MarksAndNumber> lines = new ArrayList<>();
+		for (int i = 0; i < 9; i++) {
+			lines.add(
+					MarksAndNumber.builder()
+					.marks(TestSupport.genRandomStringsWithMaxLength("MARK_", 10, 30))
+					.build());
+		}
+		return lines;
+	}
+
 	@Test
     public void testPrimaryImoCodeNull() {
     	ValidationContext context = Mockito.mock(ValidationContext.class);

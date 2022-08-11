@@ -1,0 +1,126 @@
+{
+  "bookingState": "REQUEST",
+  "senderID": "CU2100",
+  "payloadID": "Doc_ID_R001",
+  "messageDate": {
+    "dateValue": "202212011:1:",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "202212011:1:",
+    "dateFormat": "CCYYMMDD"
+  },
+  "shipmentId": "TEST1234667889996655",
+  "transactionContact": {
+    "name": "MeesageSenderName",
+    "contactType": "InformationContact",
+    "emails": [
+      "rupam.gogoi@e2open.com"
+    ]
+  },
+  "moveType": "PortToPort",
+  "transactionLocations": [
+    {
+      "locationType": "PlaceOfReceipt",
+      "locationDates": [
+        {
+          "type": "EarliestDepartureDate",
+          "dateValue": "20211201",
+          "dateFormat": "CCYYMMDD"
+        }
+      ],
+      "identifierType": "UNLOC",
+      "identifierValue": "HKHKG"
+    },
+    {
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "HKHKC"
+    }
+  ],
+  "parties": [
+    {
+      "partyRole": "Carrier",
+      "partyINTTRACompanyId": "802435"
+    },
+    {
+      "partyRole": "Booker",
+      "partyINTTRACompanyId": "802442"
+    },
+    {
+      "partyRole": "Shipper",
+      "partyINTTRACompanyId": "802444"
+    }
+  ],
+  "packageDetails": [
+    {
+      "packageType": "OUTER",
+      "lineNumber": "1",
+      "count": "128",
+      "typeCode": "EDI",
+      "typeValue": "PK",
+      "typeDescription": "Pail",
+      "goodsDescription": "INTTRA RECOMMENDS",
+      "goodsClassificationType": "WCO",
+      "goodsClassificationValue": "37USHTS",
+      "goodsGrossWeight": {
+        "weightType": "KGM",
+        "weightValue": "98"
+      },
+      "goodsGrossVolume": {
+        "volumeType": "MTQ",
+        "volumeValue": "12"
+      },
+      "marksAndNumbers": [
+        {
+          "marks": [
+            "PACKAGING MARKS 1",
+            "PACKAGING MARKS 2",
+            "PACKAGING MARKS 3"
+          ]
+        },
+        {
+          "marks": [
+            "PACKAGING MARKS 21",
+            "PACKAGING MARKS 22",
+            "PACKAGING MARKS 23"
+          ]
+        }
+      ]
+    },
+    {
+      "packageType": "INNER",
+      "lineNumber": "1",
+      "inCount": "129",
+      "inTypeCode": "EDI",
+      "inTypeValue": "PK",
+      "inTypeDescription": "Pail",
+      "goodsDescription": "Consolidated Cargo",
+      "goodsClassificationType": "WCO",
+      "goodsClassificationValue": "3707"
+    },
+    {
+      "packageType": "INNERINNER",
+      "lineNumber": "1",
+      "inInCount": "128",
+      "inInTypeCode": "EDI",
+      "inInTypeValue": "PK",
+      "inInTypeDescription": "Pail",
+      "goodsDescription": "Fish; live, ornamental, freshwater",
+      "goodsClassificationType": "WCO",
+      "goodsClassificationValue": "030111"
+    }
+  ],
+  "equipments": [
+    {
+      "count": "10",
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22GP"
+      },
+      "haulage": {
+        "arrangement": "MerchantMerchant"
+      }
+    }
+  ]
+}

@@ -1130,7 +1130,9 @@
         <td><strong>CARGO / PACKING</strong></td>
         <td><strong>PACKAGES</strong></td>
         <td><strong>CARGO DESCRIPTION</strong></td>
+        <td><strong>MARKS AND NUMBERS</strong></td>
         <td><strong>CARGO WEIGHT (EXCLUDING <br>TARE)</strong></td>
+        <td><strong>NET WEIGHT</strong></td>
         <td><strong>GROSS VOLUME</strong></td>
     </tr>
 
@@ -1282,7 +1284,19 @@
             {{~/each }}
         </td>
         <td>
+           {{~#each marksAndNumbers}}
+              {{~#each marks}}
+                {{ this }} <br/>
+              {{~/each }}
+              <br/>
+           {{~/each }}
+        </td>
+        <td>
             <span class="data_nopad">{{ goodsGrossWeight.weightValue }} {{ goodsGrossWeight.weightType.description }}</span><br/>
+        </td>
+        <td>
+            <span class="data_nopad">{{ goodsNetWeight.weightValue }} {{ goodsNetWeight.weightType.description
+           }}</span><br/>
         </td>
         <td>
             <span class="data_nopad">{{ goodsGrossVolume.volumeValue }} {{ goodsGrossVolume.volumeType.description }}</span><br/>

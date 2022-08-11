@@ -1,0 +1,385 @@
+{
+  "bookingState": "REQUEST",
+  "senderID": "CU2100",
+  "payloadID": "00000000000001_00000000000002",
+  "messageDate": {
+    "dateValue": "2005161044",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "202205061040",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "shipmentId": "TS002012",
+  "transactionContact": {
+    "name": "BOOKING CONTACT 1 35characters long",
+    "contactType": "InformationContact",
+    "emails": [
+      "rupam.gogoi@e2open.com"
+    ]
+  },
+  "cargoHazardousIndicator": "true",
+  "moveType": "PortToPort",
+  "serviceType": "FCLFCL",
+  "transportLegs": [
+    {
+      "sequenceNumber": "1",
+      "stage": "PreCarriage",
+      "carrierScac": "CA20",
+      "mode": "MaritimeTransport",
+      "means": "OceanVessel",
+      "meansDescription": "1105OceanVessel 1",
+      "vesselName": "Vesel Name 1 35 chacters long 123",
+      "lloydsCode": "LLOYDScd1",
+      "vesselFlagCountry": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "US"
+      },
+      "conveyanceNumber": "090611 voyage 1",
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "locationDates": [
+          {
+            "dateValue": "202204201040",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "identifierType": "UNLOC",
+        "identifierValue": "USNYC",
+        "city": "NEW YORK"
+      }
+    }
+  ],
+  "transactionLocations": [
+    {
+      "locationType": "PlaceOfDelivery",
+      "locationDates": [
+        {
+          "type": "LatestDeliveryDate",
+          "dateValue": "20220503",
+          "dateFormat": "CCYYMMDD"
+        }
+      ],
+      "identifierType": "UNLOC",
+      "identifierValue": "NLRTM",
+      "city": "ROTT1TERDAMRDAM RO"
+    },
+    {
+      "locationType": "PlaceOfReceipt",
+      "identifierType": "UNLOC",
+      "identifierValue": "HKHKG",
+      "city": "NEWARK1"
+    }
+  ],
+  "references": [
+    {
+      "referenceType": "FreightForwarderRefNumber",
+      "referenceValue": "FRIEGHAR1"
+    },
+    {
+      "referenceType": "ShipperReferenceNumber",
+      "referenceValue": "CUS_SINUM001"
+    },
+    {
+      "referenceType": "ExportLicenseNumber",
+      "referenceValue": "Export License number1 35char long",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20220420"
+    }
+  ],
+  "parties": [
+    {
+      "partyRole": "Carrier",
+      "partyINTTRACompanyId": "909091",
+      "partyName1": "CMA",
+      "contacts": [
+        {
+          "name": "PARTY CONTACT NAME 1 35  characters",
+          "contactType": "InformationContact",
+          "phones": [
+            "123 4565"
+          ]
+        }
+      ]
+    },
+    {
+      "partyRole": "Booker",
+      "partyINTTRACompanyId": "802442",
+      "contacts": [
+        {
+          "name": "BOOKING PARTY CONTACT",
+          "contactType": "InformationContact",
+          "phones": [
+            "302 445 2239"
+          ]
+        }
+      ]
+    },
+    {
+      "partyRole": "Shipper",
+      "partyINTTRACompanyId": "802442",
+      "contacts": [
+        {
+          "name": "SHIPPER CONTACT",
+          "contactType": "InformationContact",
+          "phones": [
+            "302 445 2239"
+          ]
+        }
+      ]
+    },
+    {
+      "partyRole": "Forwarder",
+      "partyINTTRACompanyId": "802444",
+      "contacts": [
+        {
+          "name": "SHIPPER CONTACT",
+          "contactType": "InformationContact",
+          "phones": [
+            "302 445 2239"
+          ]
+        }
+      ],
+      "charges": [
+        {
+          "chargeType": "OceanFreight",
+          "paymentTerm": "Prepaid",
+          "chargeLocation": {
+            "identifierType": "UNLOC",
+            "identifierValue": "USNYC",
+            "city": "New York City 1t",
+            "subdivision": "New York City Province",
+            "country": {
+              "countryCodeType": "ISO",
+              "countryCodeValue": "US",
+              "countryName": ""
+            },
+            "locationType": "PlaceOfPayment"
+          }
+        }
+      ]
+    }
+  ],
+  "packageDetails": [
+    {
+      "packageType": "OUTER",
+      "lineNumber": "1",
+      "count": "50",
+      "typeCode": "EDI",
+      "typeValue": "GY",
+      "typeDescription": "Bag, gunny",
+      "goodsDescription": "PTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DE",
+      "goodsGrossWeight": {
+        "weightType": "KGM",
+        "weightValue": "1234567.135"
+      },
+      "goodsGrossVolume": {
+        "volumeType": "MTQ",
+        "volumeValue": "30.0654"
+      },
+      "goodsReferences": [
+        {
+          "type": "StockKeepingUnit",
+          "value": "Stock keeping unit number"
+        }
+      ],
+      "marksAndNumbers": [
+        {
+          "marks": [
+            "MA RK1#$% MARK2#$% MA RK3 #$%MARK4#$%MARK5#$%MARK6#$%MARK7#$%MARK8#$%MARK9#$%MARk10"
+          ]
+        },
+        {
+          "marks": [
+            "MARK21#$%MARK22#$%MARK23#$%MARK24#$%MARK25#$%MARK26#$%MARK27#$%MARK28#$%MARK29#$%MARK210"
+          ]
+        }
+      ],
+      "outOfGaugeDetails": {
+        "length": {
+          "type": "Meter",
+          "value": "123456.764"
+        },
+        "width": {
+          "type": "Meter",
+          "value": "123456.192"
+        },
+        "height": {
+          "type": "Meter",
+          "value": "123456.096"
+        }
+      },
+      "dangerousGoods": [
+        {
+          "code": "3.2",
+          "substanceNumber": "23-2",
+          "versionNumber": "003",
+          "undgNumber": "1993",
+          "shipmentFlashpoint": "43.3",
+          "shipmentFlashPointType": "CEL",
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "EMSNBR",
+          "termCardNumber": "345",
+          "imoCode1": "1.2",
+          "imoCode2": "4",
+          "shippingName": "PROPER SHIPPING NAME",
+          "contacts": [
+            {
+              "name": "EMERGENCY CONTACT EMERGENCY CONTACT",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "302 445 2239"
+              ]
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "KGM",
+            "weightValue": "1234.135"
+          }
+        },
+        {
+          "code": "3.2",
+          "substanceNumber": "23-2",
+          "versionNumber": "003",
+          "undgNumber": "1993",
+          "shipmentFlashpoint": "43.3",
+          "shipmentFlashPointType": "CEL",
+          "packageDangerType": "MediumDanger",
+          "emsNumber": "EMSNBR",
+          "termCardNumber": "345",
+          "imoCode1": "1.2",
+          "imoCode2": "4",
+          "shippingName": "PROPER SHIPPING NAME",
+          "contacts": [
+            {
+              "name": "EMERGENCY CONTACT EMERGENCY CONTACT",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "302 445 2239"
+              ]
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "KGM",
+            "weightValue": "1234.135"
+          }
+        },
+        {
+          "code": "3.2",
+          "substanceNumber": "23-2",
+          "versionNumber": "003",
+          "undgNumber": "1993",
+          "shipmentFlashpoint": "43.3",
+          "shipmentFlashPointType": "CEL",
+          "packageDangerType": "MinorDanger",
+          "emsNumber": "EMSNBR",
+          "termCardNumber": "345",
+          "imoCode1": "1.2",
+          "imoCode2": "4",
+          "shippingName": "PROPER SHIPPING",
+          "contacts": [
+            {
+              "name": "EMERGENCY CONTACT EMERGENCY CONTACT",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "302 445 2239"
+              ]
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "KGM",
+            "weightValue": "1234.135"
+          }
+        }
+      ]
+    }
+  ],
+  "equipments": [
+    {
+      "count": "1",
+      "identifierIsActual": "true",
+      "identifierValue": "CONT0000001",
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "42R1",
+        "sizeCodeDescription": "Container Description 1 35character"
+      },
+      "supplierType": "CarrierSupplied",
+      "serviceType": "FCLFCL",
+      "fullIndicator": "true",
+      "netWeight": {
+        "weightType": "KGM",
+        "weightValue": "9080.089"
+      },
+      "temperature": {
+        "type": "CEL",
+        "value": "003"
+      },
+      "references": [
+        {
+          "equipmentReferenceType": "CustomerLoadReference",
+          "equipmentReferenceValue": "CUSTOMER LOAD REFERENCE 1 35chalong"
+        }
+      ],
+      "comments": [
+        "EQUIPMENtrs long 1Equipment"
+      ],
+      "equipmentOutOfGaugeDetails": {
+        "length": {
+          "type": "Meter",
+          "value": "36.5"
+        },
+        "width": {
+          "type": "Meter",
+          "value": "3.65"
+        },
+        "height": {
+          "type": "Meter",
+          "value": "5.48"
+        }
+      },
+      "haulage": {
+        "arrangement": "CarrierCarrier",
+        "points": [
+          {
+            "haulageParty": {
+              "partyName1": "Ship To Name 1 35  characters  long",
+              "passThroughCode": "HY790",
+              "address": {
+                "unstructuredAddress01": "Ship To",
+                "unstructuredAddress02": "Ship To Addres 3 35",
+                "unstructuredAddress03": "Ship To Addres 4 35",
+                "street01": "Street for ship to party 1 35charac",
+                "street02": "Street for ship to party 2 35charac",
+                "postalCode": "1234567890123456",
+                "country": {
+                  "countryCodeType": "ISO",
+                  "countryCodeValue": "US"
+                }
+              },
+              "contacts": [
+                {
+                  "name": "EQUIPMENT CONTACT 1 35characterlong",
+                  "contactType": "EquipmentContact",
+                  "phones": [
+                    "302 445 2239"
+                  ]
+                }
+              ],
+              "partyRole": "ShipTo"
+            },
+            "dates": [
+              {
+                "dateValue": "20220613",
+                "dateFormat": "CCYYMMDD",
+                "haulageDateType": "RequestedDoorDeliveryDate"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "numberOfSeaWayBills": "8"
+}

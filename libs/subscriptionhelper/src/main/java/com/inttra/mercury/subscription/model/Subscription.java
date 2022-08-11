@@ -151,33 +151,13 @@ public class Subscription {
         }
         return result;
     }
-
-    public boolean includeSeawayBillAndHouseBillOfLadingInEDI() {
-        boolean result = false;
-        try {
-            String includeSeawayBillAndHouseBillOfLading =
-                    preferences.get(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING.getCode());
-            if (includeSeawayBillAndHouseBillOfLading != null) {
-                result = Boolean.valueOf(includeSeawayBillAndHouseBillOfLading);
-            }
-        } catch (Exception ex){
-            result = false;
-        }
-        return result;
-    }
-
-    public boolean dropShipFromShipToForMerchantHaulage() {
-        boolean result = false;
-        try {
-            String dropShipFromShipTo =
-                    preferences.get(DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE.getCode());
-            if (dropShipFromShipTo != null) {
-                result = Boolean.valueOf(dropShipFromShipTo);
-            }
-        } catch (Exception ex){
-            result = false;
-        }
-        return result;
+    
+    public boolean isPreferenceEnabled(SubscriptionPreferences subscriptionPreferences) {
+        if (preferences != null && !preferences.isEmpty() && subscriptionPreferences != null) {
+            return preferences.get(subscriptionPreferences.getCode()) != null ?
+                Boolean.valueOf(preferences.get(subscriptionPreferences.getCode())) : false;
+        } else 
+            return false;
     }
 
     public boolean isPreferred(SubscriptionPreferences preference){

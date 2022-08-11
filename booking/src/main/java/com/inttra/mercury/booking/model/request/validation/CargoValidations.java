@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.util.CollectionSupport;
 import org.apache.commons.lang3.StringUtils;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.validation.ConstraintViolation;
 import java.util.ArrayList;
@@ -31,6 +32,8 @@ import java.util.stream.Collectors;
 
 public class CargoValidations {
     private static final String ERROR_215094 = "215094";
+    private static final String ERROR_215095 = "215095";
+    private static final String ERROR_215096 = "215096";
     private static final String ERROR_215097 = "215097";
     private static final String ERROR_215077 = "215077";
     private static final String ERROR_999990 = "999990";
@@ -82,6 +85,7 @@ public class CargoValidations {
                             validationHelper.checkForThreeDecimalPoint(grossWeightValue))) {
                         errors.add(ValidationError.builder(messages, ERROR_215094)
                                 .identifierValue(grossWeightValue).actualLength(index + 1)
+                                .packageType(packageDetail.getPackageType() != null ? packageDetail.getPackageType().toString() : "OUTER")
                                 .build());
                     }
                     if (errors.size() == 0  && validationHelper.checkForDecimalPointWithZeroDigit(grossWeightValue)) {
@@ -104,6 +108,28 @@ public class CargoValidations {
                         packageDetail.getGoodsGrossVolume().setVolumeValue("0".concat(grossVolumeValue));
                     }
                 }
+            }
+            
+            // net weight validation 
+            if (packageDetail.getGoodsNetWeight() != null) {
+                String netWeightValue = packageDetail.getGoodsNetWeight().getWeightValue();
+                if (!Strings.isNullOrEmpty(netWeightValue)) {
+                    if (!(validationHelper.checkForPositiveWholeNumber(netWeightValue) ||
+                            validationHelper.checkForThreeDecimalPoint(netWeightValue))) {
+                        errors.add(ValidationError.builder(messages, ERROR_215094)
+                                .identifierValue(netWeightValue).actualLength(index + 1)
+                                .packageType(packageDetail.getPackageType() != null ? packageDetail.getPackageType().toString() : "OUTER")
+                                .build());
+                    }
+                    if (errors.size() == 0  && validationHelper.checkForDecimalPointWithZeroDigit(netWeightValue)) {
+                        packageDetail.getGoodsNetWeight().setWeightValue("0".concat(netWeightValue));
+                    }
+                }
+            }
+            
+            // marks and number validations 
+            if (packageDetail.getMarksAndNumbers() != null && !packageDetail.getMarksAndNumbers().isEmpty()) {
+                validateMarksAndNumbers(packageDetail, errors, index);
             }
 
             //check references
@@ -146,6 +172,42 @@ public class CargoValidations {
         return errors;
     }
 
+    private void validateMarksAndNumbers(PackageDetails packageDetails, List<ValidationError> errors, int index) {
+        if (packageDetails != null && packageDetails.getMarksAndNumbers() != null && !packageDetails.getMarksAndNumbers().isEmpty()) {
+            if (packageDetails.getMarksAndNumbers().size() > 9) {
+                errors.add(ValidationError.builder(messages, ERROR_215095)
+                        .actualLength(index + 1).build());
+
+            } else {
+                AtomicInteger lineNumber = new AtomicInteger();
+                AtomicInteger elementNumber = new AtomicInteger();
+                packageDetails.getMarksAndNumbers().stream().forEach(marksAndNumber -> {
+                    lineNumber.getAndIncrement();
+                    if (marksAndNumber != null && marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
+                                                
+                        marksAndNumber.getMarks().stream().forEach(marks -> {
+                            int line = lineNumber.get();
+                            if (lineNumber.intValue() != line || elementNumber.intValue() == 10) {
+                                elementNumber.set(1);
+                            }else {
+                                elementNumber.getAndIncrement();
+                            }
+                            
+                            if (marks != null && marks.length() > 35) {
+                                
+                                errors.add(ValidationError.builder(messages, ERROR_215096)
+                                        .actualLength(index + 1)
+                                        .marksAndNumberLineNumber(lineNumber.get())
+                                        .marksAndNumberElementNumber(elementNumber.get())
+                                        .build());
+                            }
+                        });
+                    }
+                });
+            }
+        }
+    }
+    
     private void checkReferenceLength(List<GoodsReference> references, List<ValidationError> errors) {
             references.forEach(reference -> {
                         switch (reference.getType().toString()) {

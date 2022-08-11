@@ -100,6 +100,9 @@ public class PackageDetails {
 
     @Valid
     private Weight goodsGrossWeight;
+    
+    @Valid
+    private Weight goodsNetWeight;
 
     @Valid
     private Volume goodsGrossVolume;
@@ -109,7 +112,10 @@ public class PackageDetails {
 
     @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> marks = new ArrayList<>();
-
+    
+    @Valid
+    private List<MarksAndNumber> marksAndNumbers = new ArrayList<>();
+    
     @Valid
     private OutOfGaugeDetails outOfGaugeDetails;
 

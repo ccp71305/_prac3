@@ -533,12 +533,25 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{~else }}
    Not Provided
 {{~/if ~}}
+{{~#if marksAndNumbers }}
+    --------------------------------------------------
+    MARKS AND NUMBERS
+   {{~#each marksAndNumbers}}
+       {{~#each marks}}
+          {{ this }}
+       {{~/each }}
+
+   {{~/each }}
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 
    --------------------------------------------------
 {{~#if goodsGrossWeight.weightValue }}
    Cargo Weight (Excluding Tare):  {{ goodsGrossWeight.weightValue }} {{ goodsGrossWeight.weightType.description }}
+{{~/if ~}}
+{{~#if goodsNetWeight.weightValue }}
+   Cargo Net Weight:  {{ goodsNetWeight.weightValue }} {{ goodsNetWeight.weightType.description }}
 {{~/if ~}}
 {{~#if goodsGrossVolume.volumeValue }}
    Gross Volume:  {{ goodsGrossVolume.volumeValue }} {{ goodsGrossVolume.volumeType.description }}

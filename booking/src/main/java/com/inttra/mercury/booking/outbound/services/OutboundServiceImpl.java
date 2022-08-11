@@ -92,6 +92,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
 import static java.util.stream.Collectors.groupingBy;
 
 @Singleton
@@ -374,32 +376,6 @@ public class OutboundServiceImpl implements OutboundService {
         eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
     }
 
-    private List<String> addPushNotificationsEmailsForParties(Booking booking,
-                                                              final List<String> pushNotificationEmailAddresses) {
-        BookingDetail earliestCustomerBookingDetail = booking.getEarliestCustomerBookingDetail();
-        if (null != earliestCustomerBookingDetail) {
-            Contract contract = earliestCustomerBookingDetail.getPayload();
-            if (null != contract) {
-                BookingRequestContract requestContract = (BookingRequestContract) contract;
-                requestContract.getParties().stream().forEach(party -> {
-                    if (null != party) {
-                        party.getNotificationContacts().forEach(contact -> {
-                            if (null != contact.getEmails() && !contact.getEmails().isEmpty()) {
-                                contact.getEmails().forEach(email -> {
-                                    if (null != email && email.trim().length() > 0) {
-                                        pushNotificationEmailAddresses.add(email);
-                                    }
-                                });
-                            }
-                        });
-                    }
-                });
-
-            }
-        }
-        return pushNotificationEmailAddresses;
-    }
-
     /*
      *  Partner Integration Subscription processing.
      * */
@@ -611,10 +587,8 @@ public class OutboundServiceImpl implements OutboundService {
                     if (subscription.isRemoveNewLineCharacters()) {
                         removeNewLineFromAddressAndComments(copyOfContract);
                     }
-            
-                    if (!subscription.includeSeawayBillAndHouseBillOfLadingInEDI() && subscription.getEDIActions().size() > 0) {
-                        removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
-                    }
+                    
+                    checkSubscriptionPreferences(subscription, copyOfContract);
             
                     if (enrichContract) {
                         Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
@@ -699,6 +673,19 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return actionsPerformed;
     }
+    
+    private void checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract) {
+        
+        if (subscription != null && copyOfContract != null && subscription.getEDIActions().size() > 0) {
+            if (!subscription.isPreferenceEnabled(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING)) {
+                ServiceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
+            }
+    
+            if (!subscription.isPreferenceEnabled(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI)) {
+                ServiceHelper.processSubscriptionPreference(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI, copyOfContract);
+            }
+        }
+    }
 
     private void supplementRequestedDate(Booking booking, Contract copyOfContract) {
         if (copyOfContract instanceof ConfirmPendingMessage) {
@@ -737,19 +724,6 @@ public class OutboundServiceImpl implements OutboundService {
             if (!list.isEmpty()) {
                 copyOfContract.setGeneralComments(list);
             }
-        }
-    }
-
-    private void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
-        if (copyOfContract instanceof ConfirmPendingMessage) {
-            log.info("Removing House Bill of Lading Number from outbound for the Confirm message");
-            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
-            confirmPendingMessage.getReferences().removeIf(ref ->ref.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber);
-        }
-        if(copyOfContract instanceof BookingRequestContract) {
-            log.info("Removing Requested Number of Sea Waybills from outbound for the Request/Amend message");
-            BookingRequestContract requestContract = (BookingRequestContract) copyOfContract;
-            requestContract.setNumberOfSeaWayBills(null);
         }
     }
 
