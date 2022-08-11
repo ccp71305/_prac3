@@ -526,10 +526,10 @@ public class ValidationService {
                         packageDetail.getMarksAndNumbers().forEach(marksAndNumber -> {
                             log.info("MarksAndNumber received for parsing in ValidationService :"+marksAndNumber);
                             if (marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
-                                AtomicReference<List<String>> updatedMarks = new AtomicReference<>();
+                                AtomicReference<List<String>> updatedMarks = new AtomicReference<>(new ArrayList<>());
                                 marksAndNumber.getMarks().forEach(mark -> {
                                     if (mark != null) {
-                                        updatedMarks.set(Stream.of(mark.split(MARKS_AND_NUMBER_TOKEN_REGEX))
+                                        updatedMarks.get().addAll(Stream.of(mark.split(MARKS_AND_NUMBER_TOKEN_REGEX))
                                                 .map(st -> st.replaceAll("\\s", ""))
                                                 .collect(Collectors.toList()));
                                     }
