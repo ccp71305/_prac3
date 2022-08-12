@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.inbound.persistence.oracle.mapper;
 
 import com.inttra.mercury.visibility.inbound.model.oracle.ContainerEventSubscription;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
@@ -11,11 +12,14 @@ import java.util.List;
 public interface ContainerEventSubscriptionMapper {
     @Select("SELECT " +
             "  subt.detail AS ediId, " +
+            "  tp2.value AS tpCode, " +
+            "  tp3.name AS inttraTpName, " +
             "  tp.tp_id AS inttraTpId, " +
             "  subt.company_id AS inttraCompanyId, " +
             "  subt.subscription_transporter_id AS subscriptionTransporterId, " +
-            "  subt.active AS subscriptionTransporterStatus " +
+            "  subt.active AS subscriptionTransporterStatus, " +
             "  decode(mfmt.description, 'ANSI', '315', 'IFTSTA') AS ediFormat, " +
+            "  fmt.code AS formatCode, " +
             "  svcs.service_subscription_id AS serviceSubscriptionId, " +
             "  tpbatchsize.value    AS outboundBatchSize, " +
             "  tpqualifydate.value  AS outboundTimeInterval, " +
@@ -28,6 +32,8 @@ public interface ContainerEventSubscriptionMapper {
             "  inttra.subscription_transporter  subt, " +
             "  inttra.subscription_format    subf, " +
             "  inttra.tp_attr          tp, " +
+            "  inttra.tp_attr          tp2, " +
+            "  inttra.tp               tp3, " +
             "  inttra.message_format       mfmt, " +
             "  inttra.format           fmt, " +
             "  inttra.tp_format_attr       tpbatchsize, " +
@@ -43,6 +49,9 @@ public interface ContainerEventSubscriptionMapper {
             "  AND svc.service_code = 'TRACK' " +
             "  AND tp.value = subt.detail " +
             "  AND tp.tp_attr_type_id = 1 " +
+            "  AND tp2.tp_attr_type_id = 3 " +
+            "  AND tp2.tp_id = tp.tp_id " +
+            "  AND tp3.tp_id = tp.tp_id " +
             "  AND mfmt.message_format_id = subf.message_format_id " +
             "  AND tpbatchsize.tp_id = tp.tp_id " +
             "  AND tpbatchsize.tp_format_attr_def_id = 39 " +
@@ -59,11 +68,14 @@ public interface ContainerEventSubscriptionMapper {
             "  AND subt.company_id = #{inttraCompanyId} " +
             "GROUP BY " +
             "  subt.detail, " +
+            "  tp2.value, " +
+            "  tp3.name, " +
             "  tp.tp_id, " +
             "  subt.company_id, " +
             "  subt.subscription_transporter_id, " +
-            "  c.company_name, " +
+            "  subt.active, " +
             "  decode(mfmt.description, 'ANSI', '315', 'IFTSTA'), " +
+            "  fmt.code, " +
             "  svcs.service_subscription_id, " +
             "  tpbatchsize.value, " +
             "  tpqualifydate.value, " +
@@ -73,7 +85,11 @@ public interface ContainerEventSubscriptionMapper {
             @Result(column = "inttraTpId", property = "inttraTpId"),
             @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
             @Result(column = "subscriptionTransporterId", property = "subscriptionTransporterId"),
+            @Result(column = "subscriptionTransporterStatus", property = "subscriptionTransporterStatus"),
+            @Result(column = "inttraTpName", property = "inttraTpName"),
+            @Result(column = "tpCode", property = "tpCode"),
             @Result(column = "ediFormat", property = "ediFormat"),
+            @Result(column = "formatCode", property = "formatCode"),
             @Result(column = "serviceSubscriptionId", property = "serviceSubscriptionId"),
             @Result(column = "outboundBatchSize", property = "outboundBatchSize"),
             @Result(column = "outboundTimeInterval", property = "outboundTimeInterval"),
@@ -84,25 +100,26 @@ public interface ContainerEventSubscriptionMapper {
     // When getting the preference for References types (serviceAttrDefinitionId = 13)
     // the Query should use "svao.description" as the preference value
     // For all other preferences, use "svao.value" as the preference value
-    @Select({
-            "<script>",
-            "SELECT DISTINCT " +
-            " <if test='serviceAttrDefinitionId = 13'>svao.description AS pref_value </if>",
-            " <if test='serviceAttrDefinitionId != 13'>svao.value AS pref_value </if>",
-            "FROM " +
-            "    inttra.service_attr_def            svad," +
-            "    inttra.service_attr_option         svao," +
-            "    inttra.service_interface_attr      svia," +
-            "    inttra.service_subscription_attr   svsa " +
-            "WHERE " +
-            "    svad.service_attr_def_id = svia.service_attr_def_id " +
-            "    AND svia.service_interface_attr_id = svsa.service_interface_attr_id " +
-            "    AND svsa.service_attr_option_id = svao.service_attr_option_id " +
-            "    AND svad.service_attr_def_id = #{serviceAttrDefinitionId} " +
-            "    AND svsa.service_subscription_id = #{serviceSubscriptionId} " +
+    @Select({"<script>",
+            "SELECT DISTINCT ",
+            "<choose>",
+            "  <when test='serviceAttrDefinitionId == 13'>svao.description AS pref_value </when>",
+            "  <otherwise>svao.value AS pref_value </otherwise>",
+            "</choose>",
+            "FROM ",
+            "    inttra.service_attr_def            svad,",
+            "    inttra.service_attr_option         svao,",
+            "    inttra.service_interface_attr      svia,",
+            "    inttra.service_subscription_attr   svsa ",
+            "WHERE ",
+            "    svad.service_attr_def_id = svia.service_attr_def_id ",
+            "    AND svia.service_interface_attr_id = svsa.service_interface_attr_id ",
+            "    AND svsa.service_attr_option_id = svao.service_attr_option_id ",
+            "    AND svsa.service_subscription_id = #{serviceSubscriptionId} ",
+            "    AND svad.service_attr_def_id = #{serviceAttrDefinitionId}  ",
             "</script>"})
-    public List<String> getSubscriptionPreferences(Integer serviceSubscriptionId, Integer serviceAttrDefinitionId);
-
+    public List<String> getSubscriptionPreferences(@Param("serviceSubscriptionId") Integer serviceSubscriptionId,
+                                                   @Param("serviceAttrDefinitionId") Integer serviceAttrDefinitionId);
 
     // For consistency, convert an integer to a string so that a List<String> can be returned
     @Select("SELECT DISTINCT " +
