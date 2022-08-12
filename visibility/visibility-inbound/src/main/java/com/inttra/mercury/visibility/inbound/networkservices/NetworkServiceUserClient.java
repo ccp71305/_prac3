@@ -1,0 +1,125 @@
+package com.inttra.mercury.visibility.inbound.networkservices;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.ProcessingException;
+import javax.ws.rs.ServerErrorException;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.Entity;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+import java.util.function.Function;
+
+import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+
+@Slf4j
+public class NetworkServiceUserClient {
+    private static final int RETRY_LIMIT = 3;
+    private static final int BASE_DELAY_IN_MILLISEC = 50;
+    private static final int MAX_DELAY_IN_MILLISEC = 2000;
+    private final Client client;
+    private final Random random = new Random();
+
+    @Inject
+    public NetworkServiceUserClient(Client client) {
+        this.client = client;
+    }
+
+    public <T, U> T post(final String url, final U payload, final String token, final Class<T> response) {
+        return internalRequest(url, null, token, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+    }
+
+    public <T, U> T post(final String url, final U payload, final String token, final GenericType<T> response) {
+        return internalRequest(url, null, token, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+    }
+
+    public <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final String token, final Class<T> response) {
+        T result = internalRequest(url, params, token, (request) -> request.get(response));
+        return Optional.ofNullable(result);
+    }
+
+    public <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final String token, final GenericType<T> response) {
+        T result = internalRequest(url, params, token, (request) -> request.get(response));
+        return Optional.ofNullable(result);
+    }
+
+    public <T, U> T put(final String url, final U payload, final String token, final Class<T> response) {
+        return internalRequest(url, null, token, (request) -> request.put(Entity.entity(payload, APPLICATION_JSON), response));
+    }
+
+    public <T, U> T put(final String url, final U payload, final String token, final GenericType<T> response) {
+        return internalRequest(url, null, token, (request) -> request.put(Entity.entity(payload, APPLICATION_JSON), response));
+    }
+
+    @Timed
+    private <T, P> T internalRequest(final String url,
+                                     final MultivaluedMap<String, P> params,
+                                     final String token,
+                                     final Function<Invocation.Builder, T> function) {
+        //college retry
+        final WebTarget webTarget = prepareWebTarget(url, params);
+        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget, token);
+        Exception lastException = null;
+
+        int retry = 0;
+        do {
+            try {
+                return function.apply(preparedRequest);
+            } catch (ProcessingException pe) {
+                log.warn("{} occurred while calling POST to '{}' - {}", pe.getClass().getName(), webTarget.getUri(), pe.getMessage());
+                lastException = pe;
+            } catch (ServerErrorException se) {
+                log.warn("ServerErrorException occurred while calling POST to '{}' - {}", webTarget.getUri(), se.getMessage());
+                lastException = se;
+            }
+            backoff(++retry);
+        } while (retry < RETRY_LIMIT);
+        //exhausted retries throw InternalServer Exception.
+        throw new RuntimeException(String.format("Could not invoke url '%s' after %s retries.", url, RETRY_LIMIT), lastException);
+    }
+
+    private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget, String token) {
+        return webTarget
+                .request()
+                .header("Authorization", token)
+                .accept(APPLICATION_JSON);
+    }
+
+    private <P> WebTarget prepareWebTarget(final String url,
+                                           final MultivaluedMap<String, P> params) {
+        WebTarget target = client.target(url);
+        if (params != null) {
+            for (Map.Entry<String, List<P>> entry : params.entrySet()) {
+                if (entry.getKey() != null || entry.getValue() != null) {
+                    if (entry.getValue().size() == 1) {
+                        target = target.queryParam(entry.getKey(), entry.getValue().get(0));
+                    } else {
+                        for (P value : entry.getValue()) {
+                            target = target.queryParam(entry.getKey(), value);
+                        }
+                    }
+                }
+            }
+        }
+        return target;
+    }
+
+    private void backoff(int attempt) {
+        int retries = Math.min(attempt, RETRY_LIMIT);
+        int maxDelay = (int)Math.min((1L << retries) * (long)BASE_DELAY_IN_MILLISEC, (long)MAX_DELAY_IN_MILLISEC);
+        long delay =  this.random.nextInt(maxDelay) + 1;
+        try {
+            Thread.sleep(delay);
+        } catch (InterruptedException e) {
+            log.error("Error when applying backoff ",e);
+        }
+    }
+}
