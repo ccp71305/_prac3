@@ -2,7 +2,7 @@ package com.inttra.mercury.visibility.inbound.service;
 
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.inbound.model.oracle.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.ContainerEventSubscriptionDao;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,19 +24,18 @@ public class ContainerEventMigrationService {
     }
 
     /**
-     * Migrates T&T Configuration from Oracle to AWS, for the provided INTTRA Company ID
-     * - Validated INTTRA Company ID in AWS, throws ValidationException if not found
+     * Migrates T&T Configuration from Oracle to Network Service, for the provided INTTRA Company ID
+     * - Validated INTTRA Company ID in Network Service, throws ValidationException if not found
      * - Collects Oracle T&T configuration, throws ValidationException if not found
-     * - Finds Matching IP (EDI ID and FTP ID) from Oracle in AWS, adds if not found
-     * - Finds IPF in AWS (Oracle T&T Format for given IP), adds if not found
+     * - Finds Matching IP (EDI ID and FTP ID) from Oracle in Network Service, adds if not found
+     * - Finds IPF in Network Service (Oracle T&T Format for given IP), adds if not found
      * - Finds Subscription for given customer, adds if not found, update if found
-     * Migrate Core  to AWS
      * @param inttraCompanyId INTTRA Company ID to be migrated
      * @param userAccessToken User's access token
      * @throws ValidationException Thrown when invalid information is provided
      */
 
-    public void migrateCustomerToAws(Integer inttraCompanyId, String userAccessToken) throws ValidationException {
+    public void migrateCustomerToNetworkService(Integer inttraCompanyId, String userAccessToken) throws ValidationException {
         NetworkParticipant networkParticipant = validateInttraCompanyId(inttraCompanyId);
         List<ContainerEventSubscription> coreContainerEventSubscriptions = getCoreContainerEventSubscriptions(inttraCompanyId);
 
@@ -53,7 +52,7 @@ public class ContainerEventMigrationService {
     private List<ContainerEventSubscription> getCoreContainerEventSubscriptions(Integer inttraCompanyId) {
         List<ContainerEventSubscription>  containerEventSubscriptions = containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
         if (containerEventSubscriptions == null || containerEventSubscriptions.isEmpty()) {
-            throw new ValidationException(String.format("Did not find any active Container Event Subscriptions for INTTRA Company ID %s in Oracle", inttraCompanyId));
+            throw new ValidationException(String.format("Did not find any active Container Event Subscriptions for INTTRA Company ID %s in Core", inttraCompanyId));
         }
         return containerEventSubscriptions;
     }

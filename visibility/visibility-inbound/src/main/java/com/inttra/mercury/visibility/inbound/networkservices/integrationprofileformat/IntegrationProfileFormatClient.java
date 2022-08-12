@@ -8,7 +8,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.visibility.inbound.model.oracle.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.networkservices.NetworkServiceUserClient;
 import lombok.AllArgsConstructor;
 import lombok.Data;

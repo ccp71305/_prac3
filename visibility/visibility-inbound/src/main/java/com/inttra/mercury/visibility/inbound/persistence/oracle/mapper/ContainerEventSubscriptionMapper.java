@@ -1,6 +1,6 @@
 package com.inttra.mercury.visibility.inbound.persistence.oracle.mapper;
 
-import com.inttra.mercury.visibility.inbound.model.oracle.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;

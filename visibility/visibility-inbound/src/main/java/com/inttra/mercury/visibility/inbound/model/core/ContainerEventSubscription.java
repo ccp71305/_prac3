@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.inbound.model.oracle;
+package com.inttra.mercury.visibility.inbound.model.core;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

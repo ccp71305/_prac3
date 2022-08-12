@@ -10,7 +10,7 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofile.m
 import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
-import com.inttra.mercury.visibility.inbound.model.oracle.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.networkservices.NetworkServiceUserClient;
 import lombok.AllArgsConstructor;
 import lombok.Data;

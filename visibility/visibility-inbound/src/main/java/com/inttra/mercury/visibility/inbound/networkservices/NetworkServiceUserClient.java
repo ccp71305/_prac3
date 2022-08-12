@@ -80,7 +80,7 @@ public class NetworkServiceUserClient {
                 log.warn("ServerErrorException occurred while calling POST to '{}' - {}", webTarget.getUri(), se.getMessage());
                 lastException = se;
             }
-            backoff(++retry);
+            backoffDelay(++retry);
         } while (retry < RETRY_LIMIT);
         //exhausted retries throw InternalServer Exception.
         throw new RuntimeException(String.format("Could not invoke url '%s' after %s retries.", url, RETRY_LIMIT), lastException);
@@ -112,7 +112,15 @@ public class NetworkServiceUserClient {
         return target;
     }
 
-    private void backoff(int attempt) {
+    /**
+     * Backoff strategy that uses a full jitter strategy for computing the next backoff delay. A full jitter
+     * strategy will always compute a new random delay between 1 and the computed exponential backoff for each
+     * subsequent request.
+     * Minimum delay is defined in BASE_DELAY_IN_MILLISEC
+     * Maximum delay is defined in MAX_DELAY_IN_MILLISEC
+     * @param attempt Number of attempts made for a single request
+     */
+    private void backoffDelay(int attempt) {
         int retries = Math.min(attempt, RETRY_LIMIT);
         int maxDelay = (int)Math.min((1L << retries) * (long)BASE_DELAY_IN_MILLISEC, (long)MAX_DELAY_IN_MILLISEC);
         long delay =  this.random.nextInt(maxDelay) + 1;

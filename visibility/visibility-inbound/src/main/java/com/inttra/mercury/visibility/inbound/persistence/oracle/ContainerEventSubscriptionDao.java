@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.inbound.persistence.oracle;
 
-import com.inttra.mercury.visibility.inbound.model.oracle.ContainerEventSubscription;
-import com.inttra.mercury.visibility.inbound.model.oracle.ServiceAttributeDefinition;
+import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.NetworkServicePreferenceToCoreServiceAttribute;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.mapper.ContainerEventSubscriptionMapper;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,14 +42,14 @@ public class ContainerEventSubscriptionDao {
                 .collect(Collectors.toList());
     }
 
-    public List<String> getSubscriptionPreferences(Integer serviceSubscriptionId, ServiceAttributeDefinition serviceAttributeDefinition) {
-        return (ServiceAttributeDefinition.excludedCarrierList == serviceAttributeDefinition)
+    public List<String> getSubscriptionPreferences(Integer serviceSubscriptionId, NetworkServicePreferenceToCoreServiceAttribute serviceAttributeDefinition) {
+        return (NetworkServicePreferenceToCoreServiceAttribute.excludedCarrierList == serviceAttributeDefinition)
                 ? mapper.getSubscriptionPreferencesForExcludedCarriers(serviceSubscriptionId)
                 : mapper.getSubscriptionPreferences(serviceSubscriptionId, serviceAttributeDefinition.getServiceAttributeDefinitionId());
     }
 
-    public Map<ServiceAttributeDefinition, List<String>> getAllSubscriptionPreferences(Integer serviceSubscriptionId) {
-        return Arrays.stream(ServiceAttributeDefinition.values())
+    public Map<NetworkServicePreferenceToCoreServiceAttribute, List<String>> getAllSubscriptionPreferences(Integer serviceSubscriptionId) {
+        return Arrays.stream(NetworkServicePreferenceToCoreServiceAttribute.values())
                 .collect(Collectors.toMap(Function.identity(), attribute -> getSubscriptionPreferences(serviceSubscriptionId, attribute)));
     }
 
