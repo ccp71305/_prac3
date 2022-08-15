@@ -81,6 +81,16 @@
       "Default": "s3-tt-s3archive"
     }
   },
+  "Conditions": {
+    "ProdEnv": {
+      "Fn::Equals": [
+        {
+          "Ref": "Environment"
+        },
+        "pr"
+      ]
+    }
+  },
   "Resources": {
     "ErrorQueue": {
       "Type": "AWS::SQS::Queue",
@@ -212,7 +222,11 @@
               "Fn::Sub": "${Account}-${Environment}-${S3ArchiveBucketSuffix}"
             },
             "dynamoDbEnv": {
-              "Fn::Sub": "${Account}_${Environment}"
+              "Fn::If": [
+                "ProdEnv",
+                {"Fn::Sub": "${Account}_prod"},
+                {"Fn::Sub": "${Account}_${Environment}"}
+              ]
             }
           }
         },
