@@ -2,7 +2,7 @@ package com.inttra.mercury.visibility.inbound.model.core;
 
 import com.google.common.base.Strings;
 
-public enum CoreToNetworkServiceFormat {
+public enum CoreToNetworkServicesFormat {
     _315_4010_OUT_LEGGETT(48),
     _315_4010_OUT_GOODYEAR(48),
     _IFTSTA_D99B_OUT_HEINEKEN(143),
@@ -28,7 +28,7 @@ public enum CoreToNetworkServiceFormat {
 
     private final Integer awsFormatId;
 
-    CoreToNetworkServiceFormat(Integer awsFormatId) {
+    CoreToNetworkServicesFormat(Integer awsFormatId) {
         this.awsFormatId = awsFormatId;
     }
 
@@ -43,7 +43,7 @@ public enum CoreToNetworkServiceFormat {
         if (!oracleFormatCode.startsWith("_")) {
             oracleFormatCode = "_" + oracleFormatCode;
         }
-        return CoreToNetworkServiceFormat.valueOf(oracleFormatCode).awsFormatId;
+        return CoreToNetworkServicesFormat.valueOf(oracleFormatCode).awsFormatId;
     }
 
 }

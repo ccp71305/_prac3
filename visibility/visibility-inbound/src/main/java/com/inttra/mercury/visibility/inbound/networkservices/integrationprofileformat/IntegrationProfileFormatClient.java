@@ -5,11 +5,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
-import com.inttra.mercury.visibility.inbound.networkservices.NetworkServiceUserClient;
+import com.inttra.mercury.visibility.inbound.networkservices.NetworkServicesUserClient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -45,11 +42,11 @@ public class IntegrationProfileFormatClient  {
 
     private final String IPF_SERVICE_KEY = "integrationProfileFormat";
     private final ServiceDefinition serviceDefinition;
-    private final NetworkServiceUserClient client;
+    private final NetworkServicesUserClient client;
 
     @Inject
     public IntegrationProfileFormatClient(@Named(IPF_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                                          final NetworkServiceUserClient client) {
+                                          final NetworkServicesUserClient client) {
         this.serviceDefinition = serviceDefinition;
         this.client = client;
     }
@@ -61,8 +58,8 @@ public class IntegrationProfileFormatClient  {
      * @param formatId - Format ID for transaction type
      * @param active - Active flag
      * @param userAccessToken - Access token for making a Network Services Request
-     * @return IntegrationProfileFormat - if a single IPF is found. Null when no data is found.
-     * @throws ValidationException Thrown when input values are not provided or more than one IPF is found
+     * @return IntegrationProfileFormat - if found, returns a single Integration Profile Format object. Null if not found
+     * @throws ValidationException Thrown when invalid inputs are provided or more than one Integration Profile Format is found
      */
     public IntegrationProfileFormat getIntegrationProfileFormat(Integer integrationProfileId,
                                                                 Integer formatId,
@@ -91,34 +88,14 @@ public class IntegrationProfileFormatClient  {
     }
 
     /**
-     * Create an Integration Profile Format using details from Core (Oracle) container event subscription details.
+     * Create an Integration Profile Format
      * The User Access Token should have permission to Add/Update (POST/PUT) to Network Services API
-     * @param coreContainerEventSubscription - Core (Oracle) subscription Details for Container Events (T&T)
-     * @param integrationProfile - Integration Profile from Network Services.
-     * @param formatId - Format ID for transaction type
+     * @param integrationProfileFormat - Integration Profile Format to be added to Network Services
      * @param userAccessToken - Access token for making a Network Services Request
      * @return IntegrationProfileFormat
      */
-    public IntegrationProfileFormat createIntegrationProfileFormatFromCore(ContainerEventSubscription coreContainerEventSubscription,
-                                                                           IntegrationProfile integrationProfile,
-                                                                           Integer formatId,
-                                                                           String userAccessToken)  {
-        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
-        integrationProfileFormat.setIntegrationProfileId(integrationProfile.getIntegrationProfileId());
-        integrationProfileFormat.setFormatId(formatId);
-        integrationProfileFormat.setArchiveFormatType("315_IFTSTA");
-        integrationProfileFormat.setTransformer(coreContainerEventSubscription.getFormatCode());
-        integrationProfileFormat.setActive(true);
-        integrationProfileFormat.setIntegrationProfileFormatAttributes(List.of(
-                IntegrationProfileFormatAttribute.builder()
-                        .code("transactionsPerFile")
-                        .value(coreContainerEventSubscription.getOutboundBatchSize())
-                        .build(),
-                IntegrationProfileFormatAttribute.builder()
-                        .code("timeLimitInMinutes")
-                        .value(coreContainerEventSubscription.getOutboundTimeInterval())
-                        .build()
-        ));
+    public IntegrationProfileFormat createIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat,
+                                                                   String userAccessToken)  {
         return client.post(serviceDefinition.getUri(), integrationProfileFormat, userAccessToken, IntegrationProfileFormat.class);
     }
 }

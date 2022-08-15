@@ -1,26 +1,61 @@
 package com.inttra.mercury.visibility.inbound.service;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.subscription.model.ActionType;
+import com.inttra.mercury.subscription.model.ConditionOperator;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfileAttribute;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationDetail;
+import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.CoreToNetworkServicesFormat;
+import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesPreferenceToCoreServiceAttribute;
+import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesToCoreReferenceName;
+import com.inttra.mercury.visibility.inbound.networkservices.integrationprofile.IntegrationProfileClient;
+import com.inttra.mercury.visibility.inbound.networkservices.integrationprofileformat.IntegrationProfileFormatClient;
+import com.inttra.mercury.visibility.inbound.networkservices.subscription.SubscriptionClient;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.ContainerEventSubscriptionDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.validation.ValidationException;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ContainerEventMigrationService {
 
     private final NetworkParticipantService networkParticipantService;
     private final ContainerEventSubscriptionDao containerEventSubscriptionDao;
+    private final IntegrationProfileClient integrationProfileClient;
+    private final IntegrationProfileFormatClient integrationProfileFormatClient;
+    private final SubscriptionClient subscriptionClient;
 
     @Inject
     public ContainerEventMigrationService(NetworkParticipantService networkParticipantService,
-                                          ContainerEventSubscriptionDao containerEventSubscriptionDao) {
+                                          ContainerEventSubscriptionDao containerEventSubscriptionDao,
+                                          IntegrationProfileClient integrationProfileClient,
+                                          IntegrationProfileFormatClient integrationProfileFormatClient,
+                                          SubscriptionClient subscriptionClient) {
         this.networkParticipantService = networkParticipantService;
         this.containerEventSubscriptionDao = containerEventSubscriptionDao;
+        this.integrationProfileClient = integrationProfileClient;
+        this.integrationProfileFormatClient = integrationProfileFormatClient;
+        this.subscriptionClient = subscriptionClient;
     }
 
     /**
@@ -35,11 +70,14 @@ public class ContainerEventMigrationService {
      * @throws ValidationException Thrown when invalid information is provided
      */
 
-    public void migrateCustomerToNetworkServices(Integer inttraCompanyId, String userAccessToken) throws ValidationException {
+    public List<ContainerEventMigrationDetail> migrateCustomerToNetworkServices(Integer inttraCompanyId,
+                                                                                String userAccessToken) throws ValidationException {
         NetworkParticipant networkParticipant = validateInttraCompanyId(inttraCompanyId);
-        List<ContainerEventSubscription> coreContainerEventSubscriptions = getCoreContainerEventSubscriptions(inttraCompanyId);
-
-
+        List<CoreContainerEventSubscription> coreCoreContainerEventSubscriptions = getCoreContainerEventSubscriptions(inttraCompanyId);
+        return coreCoreContainerEventSubscriptions
+                .stream()
+                .map(containerEventSubscription -> migrate(networkParticipant, containerEventSubscription, userAccessToken))
+                .collect(Collectors.toList());
     }
 
     private NetworkParticipant validateInttraCompanyId(Integer inttraCompanyId) throws ValidationException {
@@ -50,12 +88,264 @@ public class ContainerEventMigrationService {
                 .orElseThrow(() -> new ValidationException(String.format("INTTRA Company ID '%s' was not found as a Network Participant", inttraCompanyId)));
     }
 
-    private List<ContainerEventSubscription> getCoreContainerEventSubscriptions(Integer inttraCompanyId) {
-        List<ContainerEventSubscription>  containerEventSubscriptions = containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-        if (containerEventSubscriptions == null || containerEventSubscriptions.isEmpty()) {
+    private List<CoreContainerEventSubscription> getCoreContainerEventSubscriptions(Integer inttraCompanyId) {
+        List<CoreContainerEventSubscription> coreContainerEventSubscriptions = containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
+        if (coreContainerEventSubscriptions == null || coreContainerEventSubscriptions.isEmpty()) {
             throw new ValidationException(String.format("Did not find any active Container Event Subscriptions for INTTRA Company ID %s in Core", inttraCompanyId));
         }
-        return containerEventSubscriptions;
+        return coreContainerEventSubscriptions;
+    }
+
+    private ContainerEventMigrationDetail migrate(NetworkParticipant networkParticipant,
+                                                  CoreContainerEventSubscription coreContainerEventSubscription,
+                                                  String userAccessToken) {
+        ContainerEventMigrationDetail containerEventMigrationDetail = ContainerEventMigrationDetail.builder()
+                .networkParticipant(networkParticipant)
+                .coreContainerEventSubscription(coreContainerEventSubscription)
+                .build();
+        try {
+            getOrCreateIntegrationProfile(containerEventMigrationDetail, userAccessToken);
+            getOrCreateIntegrationProfileFormat(containerEventMigrationDetail, userAccessToken);
+            getCoreContainerEventSubscriptionPreferences(containerEventMigrationDetail);
+            updateOrCreateNetworkServicesSubscription(containerEventMigrationDetail, userAccessToken);
+            deactivateCoreSubscription(containerEventMigrationDetail);
+            containerEventMigrationDetail.setMigrationStatusDescription(String.format("Successfully migrated INTTRA Company Id %s to Network Services", networkParticipant.getInttraCompanyId()));
+            containerEventMigrationDetail.setSuccessFulMigrationStatus(true);
+        } catch (Exception e) {
+            containerEventMigrationDetail.setMigrationStatusDescription(String.format("Failed to complete migration due to %s", e.getMessage()));
+            containerEventMigrationDetail.setSuccessFulMigrationStatus(false);
+        }
+        return containerEventMigrationDetail;
+    }
+
+    private void getOrCreateIntegrationProfile(ContainerEventMigrationDetail containerEventMigrationDetail,
+                                               String userAccessToken) {
+        String ediId = containerEventMigrationDetail.getCoreContainerEventSubscription().getEdiId();
+        String ftpId = containerEventMigrationDetail.getCoreContainerEventSubscription().getFtpId();
+
+        IntegrationProfile integrationProfile = integrationProfileClient.getIntegrationProfile(
+                ediId,
+                ftpId,
+                IntegrationProfileClient.IP_STATUS.Active,
+                userAccessToken);
+
+        if (integrationProfile == null) {
+            log.info("Did not find an Integration Profile for EDI ID: '{}', FTP ID: '{}' Status: '{}'", ediId, ftpId, IntegrationProfileClient.IP_STATUS.Active);
+            String inttraTpId = containerEventMigrationDetail.getCoreContainerEventSubscription().getInttraTpId().toString();
+            String tpCode = containerEventMigrationDetail.getCoreContainerEventSubscription().getTpCode();
+            String tpName = containerEventMigrationDetail.getCoreContainerEventSubscription().getInttraTpName();
+            int networkParticipantId = containerEventMigrationDetail.getNetworkParticipantId();
+
+            integrationProfile = new IntegrationProfile();
+            integrationProfile.setName(tpName);
+            integrationProfile.setNetworkParticipantId(networkParticipantId);
+            integrationProfile.setStatus(IntegrationProfileClient.IP_STATUS.Active.name());
+            integrationProfile.setIntegrationProfileAttributes(List.of(
+                    IntegrationProfileAttribute.builder()
+                            .code(IntegrationProfileClient.IP_ATTRIBUTES.inttraTPId.name())
+                            .value(inttraTpId)
+                            .build(),
+                    IntegrationProfileAttribute.builder()
+                            .code(IntegrationProfileClient.IP_ATTRIBUTES.mftId.name())
+                            .value(ftpId)
+                            .build(),
+                    IntegrationProfileAttribute.builder()
+                            .code(IntegrationProfileClient.IP_ATTRIBUTES.ediId.name())
+                            .value(ediId)
+                            .build(),
+                    IntegrationProfileAttribute.builder()
+                            .code(IntegrationProfileClient.IP_ATTRIBUTES.tpCode.name())
+                            .value(tpCode)
+                            .build()
+            ));
+            integrationProfile = integrationProfileClient.createIntegrationProfile(
+                    integrationProfile,
+                    userAccessToken);
+            log.info("Created Integration Profile Id: {}, for EDI ID: '{}', FTP ID: '{}' Status: '{}'",
+                    integrationProfile.getIntegrationProfileId(), ediId, ftpId, IntegrationProfileClient.IP_STATUS.Active);
+        } else {
+            log.info("Found Integration Profile Id: {}, for EDI ID: '{}', FTP ID: '{}' Status: '{}'",
+                    integrationProfile.getIntegrationProfileId(), ediId, ftpId, IntegrationProfileClient.IP_STATUS.Active);
+        }
+        containerEventMigrationDetail.setIntegrationProfile(integrationProfile);
+    }
+
+    private void getOrCreateIntegrationProfileFormat(ContainerEventMigrationDetail containerEventMigrationDetail,
+                                                     String userAccessToken) {
+        Integer integrationProfileId = containerEventMigrationDetail.getIntegrationProfile().getIntegrationProfileId();
+        Integer formatId = CoreToNetworkServicesFormat.getAwsFormatIdByOracleFormatCode(containerEventMigrationDetail.
+                getCoreContainerEventSubscription().getFormatCode());
+        IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatClient.getIntegrationProfileFormat(
+                integrationProfileId, formatId, true, userAccessToken);
+        if (integrationProfileFormat == null) {
+            log.info("Did not find an Integration Profile Format for Integration Profile Id: '{}', Format Id: '{}' Status: '{}'",
+                    integrationProfileId, formatId, Boolean.TRUE);
+            integrationProfileFormat = new IntegrationProfileFormat();
+            integrationProfileFormat.setIntegrationProfileId(integrationProfileId);
+            integrationProfileFormat.setFormatId(formatId);
+            integrationProfileFormat.setArchiveFormatType("315_IFTSTA");
+            integrationProfileFormat.setTransformer(containerEventMigrationDetail.getCoreContainerEventSubscription().getFormatCode());
+            integrationProfileFormat.setActive(true);
+            integrationProfileFormat.setIntegrationProfileFormatAttributes(List.of(
+                    IntegrationProfileFormatAttribute.builder()
+                            .code("transactionsPerFile")
+                            .value(containerEventMigrationDetail.getCoreContainerEventSubscription().getOutboundBatchSize())
+                            .build(),
+                    IntegrationProfileFormatAttribute.builder()
+                            .code("timeLimitInMinutes")
+                            .value(containerEventMigrationDetail.getCoreContainerEventSubscription().getOutboundTimeInterval())
+                            .build()
+            ));
+            integrationProfileFormat = integrationProfileFormatClient.createIntegrationProfileFormat(integrationProfileFormat, userAccessToken);
+            log.info("Created Integration Profile Format Id: {}, for Integration Profile Id: '{}', Format Id: '{}' Status: '{}'",
+                    integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileId, formatId, Boolean.TRUE);
+        } else {
+            log.info("Found Integration Profile Format Id: {}, for Integration Profile Id: '{}', Format Id: '{}' Status: '{}'",
+                    integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileId, formatId, Boolean.TRUE);
+        }
+        containerEventMigrationDetail.setIntegrationProfileFormat(integrationProfileFormat);
+    }
+
+    private void getCoreContainerEventSubscriptionPreferences(ContainerEventMigrationDetail containerEventMigrationDetail) {
+        Integer serviceSubscriptionId =  containerEventMigrationDetail.getCoreContainerEventSubscription().getServiceSubscriptionId();
+        containerEventMigrationDetail.setCoreContainerEventPreferences(containerEventSubscriptionDao.getAllSubscriptionPreferences(serviceSubscriptionId));
+    }
+
+    private void updateOrCreateNetworkServicesSubscription(ContainerEventMigrationDetail containerEventMigrationDetail,
+                                                           String userAccessToken) {
+        String inttraCompanyId = containerEventMigrationDetail.getNetworkParticipant().getInttraCompanyId();
+        Subscription subscription = subscriptionClient.getFirstActiveSubscription(inttraCompanyId, userAccessToken);
+        if (subscription == null) {
+            log.info("Did not found a Subscription for INTTRA Company ID '{}'", inttraCompanyId);
+            subscription = Subscription.builder()
+                    .inttraCompanyId(Integer.valueOf(inttraCompanyId))
+                    .moduleType(ModuleType.ContainerEvent.name())
+                    .name(containerEventMigrationDetail.getNetworkParticipantName())
+                    .contextCode("publishContainerEvent")
+                    .priority(9999)
+                    .conditionOperator(ConditionOperator.AND)
+                    .build();
+            log.info("Created Subscription Key '{}' for INTTRA Company ID '{}'", subscription.getHashKey(), inttraCompanyId);
+        } else {
+            log.info("Found Subscription Key '{}' for INTTRA Company ID '{}'", subscription.getHashKey(), inttraCompanyId);
+        }
+        addIntegrationProfileFormatToSubscription(subscription, containerEventMigrationDetail.getIntegrationProfileFormat());
+        addPreferencesToSubscription(subscription, containerEventMigrationDetail.getCoreContainerEventPreferences());
+        subscription = subscriptionClient.createOrUpdateSubscription(subscription, userAccessToken);
+        containerEventMigrationDetail.setSubscription(subscription);
+    }
+
+    private void addIntegrationProfileFormatToSubscription(Subscription subscription,
+                                                           IntegrationProfileFormat integrationProfileFormat) {
+        String integrationProfileFormatId = String.valueOf(integrationProfileFormat.getIntegrationProfileFormatId());
+        List<Action> actions = Objects.requireNonNullElse(subscription.getActions(), new ArrayList<>());
+        boolean notFound = actions.stream()
+                .filter(action -> ActionType.EDI == action.getActionType())
+                .filter(action -> !Strings.isNullOrEmpty(action.getRefId()))
+                .noneMatch(action -> action.getRefId().equalsIgnoreCase(integrationProfileFormatId));
+        if (notFound) {
+            actions.add(Action.builder()
+                    .actionType(ActionType.EDI)
+                    .refId(integrationProfileFormatId)
+                    .build()
+            );
+            subscription.setActions(actions);
+            log.info("Added Integration Profile Id {} to Subscription Key {}", integrationProfileFormatId, subscription.getHashKey());
+        }
+    }
+
+    private void addPreferencesToSubscription(Subscription subscription,
+                                              Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>> corePreferences) {
+        Map<String, String> newSubscriptionPreferences = convertCoreToSubscriptionPreferences(corePreferences);
+        Map<String, String> currentSubscriptionPreferences = Objects.requireNonNullElse(subscription.getPreferences(), new HashMap<>());
+        currentSubscriptionPreferences.putAll(newSubscriptionPreferences);
+        subscription.setPreferences(currentSubscriptionPreferences);
+        log.info("Added Subscription preferences {} to Subscription Key {}", newSubscriptionPreferences, subscription.getHashKey());
+    }
+
+    private Map<String, String> convertCoreToSubscriptionPreferences(Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>> corePreferences) {
+        try {
+            Map<String, String> awsPreferences = new HashMap<>();
+            addBooleanPreference(NetworkServicesPreferenceToCoreServiceAttribute.sendOnlyInttraBooking, corePreferences, awsPreferences);
+            addBooleanPreference(NetworkServicesPreferenceToCoreServiceAttribute.isoContainerCodeToGroupCode, corePreferences, awsPreferences);
+            addBooleanPreference(NetworkServicesPreferenceToCoreServiceAttribute.includeSealNumbers, corePreferences, awsPreferences);
+            addReferencePreference(corePreferences, awsPreferences);
+            addCarrierExcludePreference(corePreferences, awsPreferences);
+            return awsPreferences;
+        } catch (Exception e) {
+            throw new WebApplicationException(String.format("Failed to retrieve convert  Core Preferences to AWS Preferences - %s", e.getMessage()), e, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private void addBooleanPreference(NetworkServicesPreferenceToCoreServiceAttribute attributeToBeAdded,
+                                      Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>> corePreferences,
+                                      Map<String, String> subscriptionPreferences) {
+        if (corePreferences != null &&
+                !corePreferences.isEmpty() &&
+                corePreferences.get(attributeToBeAdded) != null &&
+                !corePreferences.get(attributeToBeAdded).isEmpty() &&
+                !Strings.isNullOrEmpty(corePreferences.get(attributeToBeAdded).get(0))) {
+            String coreValue = corePreferences.get(attributeToBeAdded).get(0);
+            if (coreValue.equalsIgnoreCase("0")) {
+                subscriptionPreferences.put(attributeToBeAdded.name(), Boolean.FALSE.toString());
+            } else if (coreValue.equalsIgnoreCase("1")) {
+                subscriptionPreferences.put(attributeToBeAdded.name(), Boolean.TRUE.toString());
+            } else {
+                log.warn("Did not add subscription preference '{}'. Core Preference value is '{}", attributeToBeAdded, coreValue);
+            }
+        }
+    }
+
+    private void addReferencePreference(Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>> corePreferences,
+                                        Map<String, String> subscriptionPreferences) {
+        NetworkServicesPreferenceToCoreServiceAttribute subscriptionPreference = NetworkServicesPreferenceToCoreServiceAttribute.includeTransactionReferences;
+        if (corePreferences != null &&
+                !corePreferences.isEmpty() &&
+                corePreferences.get(subscriptionPreference) != null &&
+                !corePreferences.get(subscriptionPreference).isEmpty()) {
+            String subscriptionPreferenceValue = corePreferences.get(subscriptionPreference)
+                    .stream()
+                    .map(NetworkServicesToCoreReferenceName::getAwsReferenceName)
+                    .collect(Collectors.joining(","));
+            subscriptionPreferences.put(subscriptionPreference.name(), subscriptionPreferenceValue);
+        }
+    }
+
+    private void addCarrierExcludePreference(Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>> corePreferences,
+                                             Map<String, String> subscriptionPreferences) {
+        NetworkServicesPreferenceToCoreServiceAttribute subscriptionPreference = NetworkServicesPreferenceToCoreServiceAttribute.excludedCarrierList;
+        if (corePreferences != null &&
+                !corePreferences.isEmpty() &&
+                corePreferences.get(subscriptionPreference) != null &&
+                !corePreferences.get(subscriptionPreference).isEmpty()) {
+            String subscriptionPreferenceValue = corePreferences.get(subscriptionPreference)
+                    .stream()
+                    .filter(carrierInttraCompanyId -> !Strings.isNullOrEmpty(carrierInttraCompanyId))
+                    .map(carrierInttraCompanyId -> {
+                        try {
+                            Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(carrierInttraCompanyId);
+                            if (networkParticipant.isPresent()) {
+                                return networkParticipant.get().getScacCode();
+                            }
+                            log.warn("Did not a Network Participant for INTTRA Company ID {}", carrierInttraCompanyId);
+                        } catch (Exception e) {
+                            log.warn("Failed to retrieve Network Participant for INTTRA Company ID {}", carrierInttraCompanyId, e);
+                        }
+                        return null;
+                    })
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining(","));
+            subscriptionPreferences.put(subscriptionPreference.name(), subscriptionPreferenceValue);
+        }
+    }
+
+    private void deactivateCoreSubscription(ContainerEventMigrationDetail containerEventMigrationDetail) throws ProcessingException {
+        Integer subscriptionTransporterId = containerEventMigrationDetail.getCoreContainerEventSubscription().getSubscriptionTransporterId();
+        if (containerEventSubscriptionDao.disableSubscription(subscriptionTransporterId)) {
+            containerEventMigrationDetail.setCoreSubscriptionStatus(String.format("Core Container Event Subscription was disabled for Subscription Transporter Id %s", subscriptionTransporterId));
+        } else {
+            throw new ProcessingException(String.format("Core Container Event Subscription was NOT disabled for Subscription Transporter Id %s", subscriptionTransporterId));
+        }
     }
 
 }

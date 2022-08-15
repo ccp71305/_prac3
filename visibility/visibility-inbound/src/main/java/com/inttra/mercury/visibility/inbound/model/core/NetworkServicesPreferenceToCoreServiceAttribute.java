@@ -1,6 +1,6 @@
 package com.inttra.mercury.visibility.inbound.model.core;
 
-public enum NetworkServicePreferenceToCoreServiceAttribute {
+public enum NetworkServicesPreferenceToCoreServiceAttribute {
     sendOnlyInttraBooking(15),
     isoContainerCodeToGroupCode(39),
     includeSealNumbers(80),
@@ -9,7 +9,7 @@ public enum NetworkServicePreferenceToCoreServiceAttribute {
 
     private final Integer serviceAttributeDefinitionId;
 
-    NetworkServicePreferenceToCoreServiceAttribute(Integer serviceAttributeDefinitionId) {
+    NetworkServicesPreferenceToCoreServiceAttribute(Integer serviceAttributeDefinitionId) {
         this.serviceAttributeDefinitionId = serviceAttributeDefinitionId;
     }
 

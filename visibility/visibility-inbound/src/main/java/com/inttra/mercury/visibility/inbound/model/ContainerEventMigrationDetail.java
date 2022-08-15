@@ -6,7 +6,8 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
-import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesPreferenceToCoreServiceAttribute;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,7 +21,8 @@ import java.util.Map;
 @NoArgsConstructor
 @Builder
 public class ContainerEventMigrationDetail {
-    private ContainerEventSubscription coreContainerEventSubscription;
+    private CoreContainerEventSubscription coreContainerEventSubscription;
+    private Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>>  coreContainerEventPreferences;
     @JsonIgnore
     private NetworkParticipant networkParticipant;
     @JsonIgnore
@@ -29,6 +31,9 @@ public class ContainerEventMigrationDetail {
     private IntegrationProfileFormat integrationProfileFormat;
     @JsonIgnore
     private Subscription subscription;
+    private String coreSubscriptionStatus;
+    private String migrationStatusDescription;
+    private Boolean successFulMigrationStatus;
 
     public Integer getNetworkParticipantId() {
         return (networkParticipant != null)

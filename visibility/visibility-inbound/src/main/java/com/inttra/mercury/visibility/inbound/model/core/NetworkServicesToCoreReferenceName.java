@@ -4,18 +4,18 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public enum NetworkServiceToCoreReferenceName {
+public enum NetworkServicesToCoreReferenceName {
     BillOfLadingNumber("Bill of Lading Reference"),
     ShipperReferenceNumber("Shipper's Reference"),
     ConsigneeReferenceNumber("Consignee's Reference"),
     ContractPartyReferenceNumber("Contract Party Reference"),
     FreightForwarderRefNumber("Forwarder's Reference"),
     PurchaseOrderNumber("Purchase Order");
-    public static final Map<String, String> CORE_TO_AWS = Arrays.stream(NetworkServiceToCoreReferenceName.values())
-            .collect(Collectors.toMap(NetworkServiceToCoreReferenceName::getCoreReference, NetworkServiceToCoreReferenceName::name));
+    public static final Map<String, String> CORE_TO_AWS = Arrays.stream(NetworkServicesToCoreReferenceName.values())
+            .collect(Collectors.toMap(NetworkServicesToCoreReferenceName::getCoreReference, NetworkServicesToCoreReferenceName::name));
     private final String coreReference;
 
-    NetworkServiceToCoreReferenceName(String coreReference) {
+    NetworkServicesToCoreReferenceName(String coreReference) {
         this.coreReference = coreReference;
     }
 

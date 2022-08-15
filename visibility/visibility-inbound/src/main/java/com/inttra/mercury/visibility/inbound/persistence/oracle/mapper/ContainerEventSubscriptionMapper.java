@@ -1,6 +1,6 @@
 package com.inttra.mercury.visibility.inbound.persistence.oracle.mapper;
 
-import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
@@ -95,7 +95,7 @@ public interface ContainerEventSubscriptionMapper {
             @Result(column = "outboundTimeInterval", property = "outboundTimeInterval"),
             @Result(column = "ftpId", property = "ftpId")
     })
-    public List<ContainerEventSubscription> getSubscriptionsByInttraCompanyId(Integer inttraCompanyId);
+    public List<CoreContainerEventSubscription> getSubscriptionsByInttraCompanyId(Integer inttraCompanyId);
 
     // When getting the preference for References types (serviceAttrDefinitionId = 13)
     // the Query should use "svao.description" as the preference value
