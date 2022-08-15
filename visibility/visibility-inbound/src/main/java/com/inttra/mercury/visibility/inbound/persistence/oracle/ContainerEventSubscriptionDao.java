@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.inbound.persistence.oracle;
 
 import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
-import com.inttra.mercury.visibility.inbound.model.core.NetworkServicePreferenceToCoreServiceAttribute;
+import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesPreferenceToCoreServiceAttribute;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.mapper.ContainerEventSubscriptionMapper;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,14 +42,14 @@ public class ContainerEventSubscriptionDao {
                 .collect(Collectors.toList());
     }
 
-    public List<String> getSubscriptionPreferences(Integer serviceSubscriptionId, NetworkServicePreferenceToCoreServiceAttribute serviceAttributeDefinition) {
-        return (NetworkServicePreferenceToCoreServiceAttribute.excludedCarrierList == serviceAttributeDefinition)
+    public List<String> getSubscriptionPreferences(Integer serviceSubscriptionId, NetworkServicesPreferenceToCoreServiceAttribute serviceAttributeDefinition) {
+        return (NetworkServicesPreferenceToCoreServiceAttribute.excludedCarrierList == serviceAttributeDefinition)
                 ? mapper.getSubscriptionPreferencesForExcludedCarriers(serviceSubscriptionId)
                 : mapper.getSubscriptionPreferences(serviceSubscriptionId, serviceAttributeDefinition.getServiceAttributeDefinitionId());
     }
 
-    public Map<NetworkServicePreferenceToCoreServiceAttribute, List<String>> getAllSubscriptionPreferences(Integer serviceSubscriptionId) {
-        return Arrays.stream(NetworkServicePreferenceToCoreServiceAttribute.values())
+    public Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>> getAllSubscriptionPreferences(Integer serviceSubscriptionId) {
+        return Arrays.stream(NetworkServicesPreferenceToCoreServiceAttribute.values())
                 .collect(Collectors.toMap(Function.identity(), attribute -> getSubscriptionPreferences(serviceSubscriptionId, attribute)));
     }
 

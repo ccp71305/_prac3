@@ -8,7 +8,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
-import com.inttra.mercury.visibility.inbound.networkservices.NetworkServiceUserClient;
+import com.inttra.mercury.visibility.inbound.networkservices.NetworkServicesUserClient;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.ValidationException;
@@ -27,11 +27,11 @@ public class SubscriptionClient {
     private static final GenericType<List<Subscription>> RESPONSE_TYPE = new GenericType<>(){};
     private static final String SUBSCRIPTION_SERVICE_KEY = "subscription";
     private final ServiceDefinition serviceDefinition;
-    private final NetworkServiceUserClient client;
+    private final NetworkServicesUserClient client;
 
     @Inject
     public SubscriptionClient(@Named(SUBSCRIPTION_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                              final NetworkServiceUserClient client) {
+                              final NetworkServicesUserClient client) {
         this.serviceDefinition = serviceDefinition;
         this.client = client;
     }

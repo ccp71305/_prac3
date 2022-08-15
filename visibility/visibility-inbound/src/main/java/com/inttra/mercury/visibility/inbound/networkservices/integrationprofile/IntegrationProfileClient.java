@@ -11,7 +11,7 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofile.m
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
-import com.inttra.mercury.visibility.inbound.networkservices.NetworkServiceUserClient;
+import com.inttra.mercury.visibility.inbound.networkservices.NetworkServicesUserClient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -51,11 +51,11 @@ public class IntegrationProfileClient {
     private static final GenericType<QueryResponse> QUERY_RESPONSE_TYPE = new GenericType<>() {};
     private final String IP_SERVICE_KEY = "integrationProfile";
     private final ServiceDefinition serviceDefinition;
-    private final NetworkServiceUserClient client;
+    private final NetworkServicesUserClient client;
 
     @Inject
     public IntegrationProfileClient(@Named(IP_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                                    final NetworkServiceUserClient client) {
+                                    final NetworkServicesUserClient client) {
         this.serviceDefinition = serviceDefinition;
         this.client = client;
     }

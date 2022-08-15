@@ -21,7 +21,7 @@ import java.util.function.Function;
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Slf4j
-public class NetworkServiceUserClient {
+public class NetworkServicesUserClient {
     private static final int RETRY_LIMIT = 3;
     private static final int BASE_DELAY_IN_MILLISEC = 50;
     private static final int MAX_DELAY_IN_MILLISEC = 2000;
@@ -29,7 +29,7 @@ public class NetworkServiceUserClient {
     private final Random random = new Random();
 
     @Inject
-    public NetworkServiceUserClient(Client client) {
+    public NetworkServicesUserClient(Client client) {
         this.client = client;
     }
 

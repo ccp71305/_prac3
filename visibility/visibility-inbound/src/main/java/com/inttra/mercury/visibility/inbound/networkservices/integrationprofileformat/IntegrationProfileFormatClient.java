@@ -9,7 +9,7 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofile.m
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
-import com.inttra.mercury.visibility.inbound.networkservices.NetworkServiceUserClient;
+import com.inttra.mercury.visibility.inbound.networkservices.NetworkServicesUserClient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -45,11 +45,11 @@ public class IntegrationProfileFormatClient  {
 
     private final String IPF_SERVICE_KEY = "integrationProfileFormat";
     private final ServiceDefinition serviceDefinition;
-    private final NetworkServiceUserClient client;
+    private final NetworkServicesUserClient client;
 
     @Inject
     public IntegrationProfileFormatClient(@Named(IPF_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                                          final NetworkServiceUserClient client) {
+                                          final NetworkServicesUserClient client) {
         this.serviceDefinition = serviceDefinition;
         this.client = client;
     }
@@ -80,13 +80,13 @@ public class IntegrationProfileFormatClient  {
         return integrationProfileFormats.get(0);
     }
 
-    public IntegrationProfileFormat createIntegrationProfileFormat(ContainerEventSubscription coreContainerEventSubscription,
-                                                                   IntegrationProfile integrationProfile,
-                                                                   Integer awsFormatId,
-                                                                   String userAccessToken)  {
+    public IntegrationProfileFormat createIntegrationProfileFormatFromCore(ContainerEventSubscription coreContainerEventSubscription,
+                                                                           IntegrationProfile integrationProfile,
+                                                                           Integer formatId,
+                                                                           String userAccessToken)  {
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
         integrationProfileFormat.setIntegrationProfileId(integrationProfile.getIntegrationProfileId());
-        integrationProfileFormat.setFormatId(awsFormatId);
+        integrationProfileFormat.setFormatId(formatId);
         integrationProfileFormat.setArchiveFormatType("315_IFTSTA");
         integrationProfileFormat.setTransformer(coreContainerEventSubscription.getFormatCode());
         integrationProfileFormat.setActive(true);
