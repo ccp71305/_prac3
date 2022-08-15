@@ -64,7 +64,6 @@ public class NetworkServiceUserClient {
                                      final MultivaluedMap<String, P> params,
                                      final String token,
                                      final Function<Invocation.Builder, T> function) {
-        //college retry
         final WebTarget webTarget = prepareWebTarget(url, params);
         final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget, token);
         Exception lastException = null;
@@ -74,15 +73,15 @@ public class NetworkServiceUserClient {
             try {
                 return function.apply(preparedRequest);
             } catch (ProcessingException pe) {
-                log.warn("{} occurred while calling POST to '{}' - {}", pe.getClass().getName(), webTarget.getUri(), pe.getMessage());
+                log.warn("{} occurred while calling '{}' - {}", pe.getClass().getName(), webTarget.getUri(), pe.getMessage());
                 lastException = pe;
             } catch (ServerErrorException se) {
-                log.warn("ServerErrorException occurred while calling POST to '{}' - {}", webTarget.getUri(), se.getMessage());
+                log.warn("ServerErrorException occurred while calling '{}' - {}", webTarget.getUri(), se.getMessage());
                 lastException = se;
             }
             backoffDelay(++retry);
         } while (retry < RETRY_LIMIT);
-        //exhausted retries throw InternalServer Exception.
+
         throw new RuntimeException(String.format("Could not invoke url '%s' after %s retries.", url, RETRY_LIMIT), lastException);
     }
 

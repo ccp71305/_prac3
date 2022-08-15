@@ -54,6 +54,16 @@ public class IntegrationProfileFormatClient  {
         this.client = client;
     }
 
+    /**
+     * Search for an Integration Profile Format matching IP ID, Format ID, and Active (status), without caching results.
+     * The User Access Token should have permission to perform queries to Network Services API
+     * @param integrationProfileId - Integration Profile IO
+     * @param formatId - Format ID for transaction type
+     * @param active - Active flag
+     * @param userAccessToken - Access token for making a Network Services Request
+     * @return IntegrationProfileFormat - if a single IPF is found. Null when no data is found.
+     * @throws ValidationException Thrown when input values are not provided or more than one IPF is found
+     */
     public IntegrationProfileFormat getIntegrationProfileFormat(Integer integrationProfileId,
                                                                 Integer formatId,
                                                                 Boolean active,
@@ -80,13 +90,22 @@ public class IntegrationProfileFormatClient  {
         return integrationProfileFormats.get(0);
     }
 
-    public IntegrationProfileFormat createIntegrationProfileFormat(ContainerEventSubscription coreContainerEventSubscription,
-                                                                   IntegrationProfile integrationProfile,
-                                                                   Integer awsFormatId,
-                                                                   String userAccessToken)  {
+    /**
+     * Create an Integration Profile Format using details from Core (Oracle) container event subscription details.
+     * The User Access Token should have permission to Add/Update (POST/PUT) to Network Services API
+     * @param coreContainerEventSubscription - Core (Oracle) subscription Details for Container Events (T&T)
+     * @param integrationProfile - Integration Profile from Network Services.
+     * @param formatId - Format ID for transaction type
+     * @param userAccessToken - Access token for making a Network Services Request
+     * @return IntegrationProfileFormat
+     */
+    public IntegrationProfileFormat createIntegrationProfileFormatFromCore(ContainerEventSubscription coreContainerEventSubscription,
+                                                                           IntegrationProfile integrationProfile,
+                                                                           Integer formatId,
+                                                                           String userAccessToken)  {
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
         integrationProfileFormat.setIntegrationProfileId(integrationProfile.getIntegrationProfileId());
-        integrationProfileFormat.setFormatId(awsFormatId);
+        integrationProfileFormat.setFormatId(formatId);
         integrationProfileFormat.setArchiveFormatType("315_IFTSTA");
         integrationProfileFormat.setTransformer(coreContainerEventSubscription.getFormatCode());
         integrationProfileFormat.setActive(true);

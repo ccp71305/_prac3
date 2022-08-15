@@ -35,9 +35,10 @@ public class ContainerEventMigrationService {
      * @throws ValidationException Thrown when invalid information is provided
      */
 
-    public void migrateCustomerToNetworkService(Integer inttraCompanyId, String userAccessToken) throws ValidationException {
+    public void migrateCustomerToNetworkServices(Integer inttraCompanyId, String userAccessToken) throws ValidationException {
         NetworkParticipant networkParticipant = validateInttraCompanyId(inttraCompanyId);
         List<ContainerEventSubscription> coreContainerEventSubscriptions = getCoreContainerEventSubscriptions(inttraCompanyId);
+
 
     }
 
