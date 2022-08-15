@@ -72,6 +72,9 @@ public class ContainerEventMigrationService {
 
     public List<ContainerEventMigrationDetail> migrateCustomerToNetworkServices(Integer inttraCompanyId,
                                                                                 String userAccessToken) throws ValidationException {
+        if (Strings.isNullOrEmpty(userAccessToken)) {
+            throw new ValidationException("User token must be provided");
+        }
         NetworkParticipant networkParticipant = validateInttraCompanyId(inttraCompanyId);
         List<CoreContainerEventSubscription> coreCoreContainerEventSubscriptions = getCoreContainerEventSubscriptions(inttraCompanyId);
         return coreCoreContainerEventSubscriptions
