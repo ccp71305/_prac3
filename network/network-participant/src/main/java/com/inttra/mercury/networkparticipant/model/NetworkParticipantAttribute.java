@@ -10,6 +10,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotEmpty;
 import java.time.Instant;
@@ -32,6 +33,7 @@ public class NetworkParticipantAttribute {
     private String name;
 
     @NotEmpty
+    @Max(value = 256, message = "Too long value : NetworkAttribute Value, Max accepted characters: 256")
     private String value;
 
     private boolean active;

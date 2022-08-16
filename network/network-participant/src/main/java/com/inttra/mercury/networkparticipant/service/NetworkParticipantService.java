@@ -21,6 +21,7 @@ import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.validator.JSRValidator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
@@ -324,15 +325,18 @@ public class NetworkParticipantService {
     public NetworkParticipantAttribute addParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {
         NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
         copyObj.addAudit(inttraPrincipal, true);
+        JSRValidator.validateAndThrow(networkParticipantAttribute);
         return networkParticipantDao.addParticipantAttribute(copyObj);
     }
 
     public NetworkParticipantAttribute addParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        JSRValidator.validateAndThrow(networkParticipantAttribute);
         return networkParticipantDao.addParticipantAttribute(networkParticipantAttribute);
     }
 
     public NetworkParticipantAttribute updateParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {
         NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
+        JSRValidator.validateAndThrow(copyObj);
         if(networkParticipantDao.getParticipantAttributeById(copyObj.getId()) == null) {
             throw new NotFoundException("No Participant Attribute found of Id " + copyObj.getId());
         }

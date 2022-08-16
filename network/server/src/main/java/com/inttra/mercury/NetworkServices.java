@@ -42,8 +42,7 @@ import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.eblproviders.resource.EblProviderResource;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
-import com.inttra.mercury.exception.InputValidationExceptionMapper;
-import com.inttra.mercury.exception.model.ExceptionResponse;
+import com.inttra.mercury.exception.NetworkServiceExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
@@ -123,13 +122,10 @@ import com.inttra.mercury.xlog.service.XlogService;
 import io.dropwizard.servlets.tasks.Task;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Represents a DropWizard web service that operates on
@@ -329,25 +325,9 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
-                .exceptionMappers(getExceptionMappers())
+                .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                 .build();
 
         server.run(args);
-    }
-
-    private static List<ExceptionMapper> getExceptionMappers() {
-        List<ExceptionMapper> exceptionMapperList = new ArrayList<>();
-        exceptionMapperList.add(new InputValidationExceptionMapper());
-        exceptionMapperList.add(new ExceptionMapper<IllegalArgumentException>(){
-            @Override
-            public Response toResponse(IllegalArgumentException exception) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity(new ExceptionResponse(UUID.randomUUID().toString(),
-                                0,
-                                Collections.singleton(exception.getMessage())))
-                        .build();
-            }
-        });
-        return exceptionMapperList;
     }
 }

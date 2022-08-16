@@ -6,7 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.NotEmpty;
 import java.util.Date;
 
 @AllArgsConstructor
@@ -15,7 +16,8 @@ import java.util.Date;
 @Builder
 public class CustomField {
 
-    @NotNull
+    @NotEmpty(message = "DisplayName cannot be empty")
+    @Max(value = 128, message = "DisplayName can have maximum of 128 characters")
     private String displayName;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
