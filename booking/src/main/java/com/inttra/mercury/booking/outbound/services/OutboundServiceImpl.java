@@ -573,105 +573,98 @@ public class OutboundServiceImpl implements OutboundService {
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
         
                 for (Subscription subscription : resultSubscriptionList) {
-                    boolean subscriptionProcessingStatus = false;
                     Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
                     Map<String, String> subscriptionTokens = new HashMap<>();
-                    try {
-                        subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
-                        Contract copyOfContract;
-                        if (subscription.isRemoveAccentCharacters()) {
-                            copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(inputContract)), inputContract.getClass());
-                        } else {
-                            copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
-                        }
-
-                        if (subscription.isRemoveNewLineCharacters()) {
-                            removeNewLineFromAddressAndComments(copyOfContract);
-                        }
-
-                        checkSubscriptionPreferences(subscription, copyOfContract);
-
-                        if (enrichContract) {
-                            Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
-                            copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, subscription,
-                                    ownerNetworkParticipantId, subscription.isConvertContainerCodes());
-                        } else {
-                            // Partner Intergrator needs Company Ids
-                            if (enrichedAttributes.getTransactionPartyList() != null && !enrichedAttributes.getTransactionPartyList().isEmpty()) {
-                                for (TransactionParty party : enrichedAttributes.getTransactionPartyList()) {
-                                    copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
-                                        y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
-                                    });
-                                    if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
-                                        for (Equipment equipment : copyOfContract.calcEquipment()) {
-                                            if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
-                                                equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
-                                                    y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
-                                                });
-                                            }
+                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
+            
+                    Contract copyOfContract;
+                    if (subscription.isRemoveAccentCharacters()) {
+                        copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(inputContract)), inputContract.getClass());
+                    } else {
+                        copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
+                    }
+            
+                    if (subscription.isRemoveNewLineCharacters()) {
+                        removeNewLineFromAddressAndComments(copyOfContract);
+                    }
+                    
+                    checkSubscriptionPreferences(subscription, copyOfContract);
+            
+                    if (enrichContract) {
+                        Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
+                        copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, subscription,
+                                ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                    } else {
+                        // Partner Intergrator needs Company Ids
+                        if (enrichedAttributes.getTransactionPartyList() != null && !enrichedAttributes.getTransactionPartyList().isEmpty()) {
+                            for (TransactionParty party : enrichedAttributes.getTransactionPartyList()) {
+                                copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                    y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                                });
+                                if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
+                                    for (Equipment equipment : copyOfContract.calcEquipment()) {
+                                        if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+                                            equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                                y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                                            });
                                         }
                                     }
                                 }
                             }
                         }
-
-                        if (subscription.concatenateHeaderPartyNames()) {
-                            copyOfContract.getTransactionParties().stream().filter(Objects::nonNull).forEach(hdrParty -> {
-                                List<String> nameList = Arrays.asList(Strings.nullToEmpty(hdrParty.getPartyName1()), Strings.nullToEmpty(hdrParty.getPartyName2()));
-                                hdrParty.setPartyName1(String.join(" ", nameList.stream().filter(x -> !Strings.isNullOrEmpty(x)).collect(Collectors.toList())));
-                                hdrParty.setPartyName2(null);
-                            });
-                        }
-
-                        customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
-
-                        List<Action> ediAndEdiWebHookActions = subscription.getEDIAndSQSActions();
-                        List<Action> emailActions = subscription.getEmailActions();
-                        List<Action> webHookActions = subscription.getWebHookActions();
-
-                        //process subscription preferences
-                        SubscriptionPreferenceProcessor.process(copyOfContract, subscription);
-
-                        // send to transformer if EDI or EDI_WEBHOOK Actions Exists
-                        if (ediAndEdiWebHookActions.size() > 0) {
-                            List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
-                            if (!detail.isNonInttraBooking()) {
-                                customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
-                                // Added for support of Requested date in confirm messages to PI, this field is mapped
-                                // only in the PI BC maps, https://jira.dev.e2open.com/jira/browse/ION-37
-                                supplementRequestedDate(booking, copyOfContract);
-                            }
-                            if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
-                                    subscription.getCustomizations(), customerReferences)) {
-                                subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
-                                        metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
-                                actionsPerformed.addAll(ediAndEdiWebHookActions);
-                            }
-                        }
-
-                        // send to web hook if web hook action exists
-                        log.debug("Checking for Webhooks");
-                        if (webHookActions.size() > 0) {
-                            log.info("Webhooks found " + webHookActions.size());
-                            processWebHooks(copyOfContract, webHookActions);
-                            actionsPerformed.addAll(webHookActions);
-                        }
-
-                        //Send INTTRA Accepted APERAK to submitter if subscription exists
-                        if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
-                            actionsPerformed.addAll(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
-                        }
-
-                        actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
-                                subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
-
-                        subscriptionProcessingStatus = true;
-                    } catch (Exception e) {
-                        log.error("Error in processing subscription with id: " + subscription.getHashKey(), e);
-                        subscriptionProcessingStatus = false;
-                    } finally {
-                        eventLogger.logCloseRunEvent(subscriptionEvent, metaData, subscriptionProcessingStatus, subscriptionTokens);
                     }
+            
+                    if (subscription.concatenateHeaderPartyNames()) {
+                        copyOfContract.getTransactionParties().stream().filter(Objects::nonNull).forEach(hdrParty -> {
+                            List<String> nameList = Arrays.asList(Strings.nullToEmpty(hdrParty.getPartyName1()), Strings.nullToEmpty(hdrParty.getPartyName2()));
+                            hdrParty.setPartyName1(String.join(" ", nameList.stream().filter(x -> !Strings.isNullOrEmpty(x)).collect(Collectors.toList())));
+                            hdrParty.setPartyName2(null);
+                        });
+                    }
+            
+                    customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
+            
+                    List<Action> ediAndEdiWebHookActions = subscription.getEDIAndSQSActions();
+                    List<Action> emailActions = subscription.getEmailActions();
+                    List<Action> webHookActions = subscription.getWebHookActions();
+            
+                    //process subscription preferences
+                    SubscriptionPreferenceProcessor.process(copyOfContract, subscription);
+            
+                    // send to transformer if EDI or EDI_WEBHOOK Actions Exists
+                    if (ediAndEdiWebHookActions.size() > 0) {
+                        List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
+                        if (!detail.isNonInttraBooking()) {
+                            customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
+                            // Added for support of Requested date in confirm messages to PI, this field is mapped
+                            // only in the PI BC maps, https://jira.dev.e2open.com/jira/browse/ION-37
+                            supplementRequestedDate(booking, copyOfContract);
+                        }
+                        if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
+                            subscription.getCustomizations(), customerReferences)) {
+                            subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
+                                metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
+                            actionsPerformed.addAll(ediAndEdiWebHookActions);
+                        }
+                    }
+            
+                    // send to web hook if web hook action exists
+                    log.debug("Checking for Webhooks");
+                    if (webHookActions.size() > 0) {
+                        log.info("Webhooks found " + webHookActions.size());
+                        processWebHooks(copyOfContract, webHookActions);
+                        actionsPerformed.addAll(webHookActions);
+                    }
+            
+                    //Send INTTRA Accepted APERAK to submitter if subscription exists
+                    if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
+                        actionsPerformed.addAll(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
+                    }
+            
+                    actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
+                        subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
+            
+                    eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
                 }
             }
     
