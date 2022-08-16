@@ -2,10 +2,12 @@ package com.inttra.mercury.visibility.common.networkservices.integrationprofile.
 
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Builder;
 import lombok.Data;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Builder
 public class IntegrationProfileAttribute {
     private int integrationProfileAttributeId;
     private String code;
