@@ -23,7 +23,6 @@ import java.util.List;
 @Slf4j
 @Singleton
 public class SubscriptionClient {
-    private static final String MODULE_TYPE = ModuleType.ContainerEvent.name();
     private static final GenericType<List<Subscription>> RESPONSE_TYPE = new GenericType<>(){};
     private static final String SUBSCRIPTION_SERVICE_KEY = "subscription";
     private final ServiceDefinition serviceDefinition;
@@ -36,6 +35,19 @@ public class SubscriptionClient {
         this.client = client;
     }
 
+    /**
+     * Search for Container Event Subscriptions for the provided INTTRA Company ID
+     * If more than one subscription is found, the return first subscription
+     * @param inttraCompanyId - INTTRA Company Id
+     * @param userAccessToken - Access token for making a Network Services Request
+     * @return Subscription - First container event subscription for the provided INTTRA Company ID
+     * @throws ValidationException Thrown when invalid inputs are provided
+     *
+     * @param inttraCompanyId
+     * @param userAccessToken
+     * @return
+     * @throws ValidationException
+     */
     public Subscription getFirstActiveSubscription(String inttraCompanyId, String userAccessToken) throws ValidationException {
         if (Strings.isNullOrEmpty(inttraCompanyId)) {
             throw new ValidationException("INTTRA Company Id cannot be empty or null");
@@ -48,7 +60,7 @@ public class SubscriptionClient {
                 .orElse(null);
     }
     private List<Subscription> searchByInttraCompanyId(String inttraCompanyId, String userAccessToken) {
-        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/" + inttraCompanyId;
+        String serviceUri = serviceDefinition.getUri() + "/" + ModuleType.ContainerEvent.name() + "/" + inttraCompanyId;
         return client.get(serviceUri, null, userAccessToken, RESPONSE_TYPE).orElse(Collections.emptyList());
     }
 

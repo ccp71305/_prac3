@@ -1,6 +1,8 @@
 package com.inttra.mercury.visibility.inbound.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationDetail;
+import com.inttra.mercury.visibility.inbound.service.ContainerEventMigrationService;
 import com.inttra.mercury.visibility.inbound.service.CustomerType;
 import com.inttra.mercury.visibility.inbound.service.EmailService;
 import com.inttra.mercury.visibility.inbound.service.ReprocessService;
@@ -14,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.ValidationException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -34,12 +38,15 @@ import java.util.Map;
 public class SupportResource {
     private final EmailService emailService;
     private final ReprocessService reprocessService;
+    private final ContainerEventMigrationService containerEventMigrationService;
 
     @Inject
     public SupportResource(EmailService emailService,
-                           ReprocessService reprocessService) {
+                           ReprocessService reprocessService,
+                           ContainerEventMigrationService containerEventMigrationService) {
         this.emailService = emailService;
         this.reprocessService = reprocessService;
+        this.containerEventMigrationService = containerEventMigrationService;
     }
 
     @POST
@@ -104,5 +111,26 @@ public class SupportResource {
                                                         @PathParam("sortKey") String sortKey) {
         return reprocessService.reprocessOutbound(ipfId, sortKey);
     }
+
+    @POST
+    @Timed
+    @ApiOperation(
+            value = "Migrate a Customer's T&T Subscription Core (Oracle) to Network Services",
+            hidden = true,
+            notes = "Notes: Must provide a valid INTTRA Company Id")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/migrate/customer/{inttraCompanyId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<ContainerEventMigrationDetail> migrateCompany(@Context HttpServletRequest request,
+                                                              @PathParam("inttraCompanyId") Integer inttraCompanyId) {
+        try {
+            String userToken = request.getHeader("Authorization");
+            return containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        } catch (ValidationException e) {
+            throw new WebApplicationException("Failed to process request for INTTRA Company ID "  + inttraCompanyId, e, Response.Status.BAD_REQUEST);
+        }
+    }
+
 }
 

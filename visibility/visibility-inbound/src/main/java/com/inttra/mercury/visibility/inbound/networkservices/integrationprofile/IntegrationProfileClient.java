@@ -7,8 +7,6 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfileAttribute;
-import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.networkservices.NetworkServicesUserClient;
@@ -60,6 +58,16 @@ public class IntegrationProfileClient {
         this.client = client;
     }
 
+    /**
+     * Search for an Integration Profile matching EDI ID and MFT ID without caching results.
+     * The User Access Token should have permission to perform queries to Network Services API
+     * @param ediId - Trading Partner ID (aka EDI ID)
+     * @param mftId - UNIX FTP home folder name for customer (aka FTP ID)
+     * @param status - Active status indicator (should be "active')
+     * @param userAccessToken - Access token for making a Network Services Request
+     * @return IntegrationProfile - if found, returns a single Integration Profile object. Null if not found
+     * @throws ValidationException Thrown when invalid inputs are provided or more than one Integration Profile is found
+     */
     public IntegrationProfile getIntegrationProfile(String ediId, String mftId, IP_STATUS status, String userAccessToken) throws ValidationException {
         if (Strings.isNullOrEmpty(ediId) ||
                 Strings.isNullOrEmpty(mftId) ||
@@ -85,36 +93,15 @@ public class IntegrationProfileClient {
         return integrationProfiles.get(0);
     }
 
-    public IntegrationProfile createIntegrationProfileFromCore(CoreContainerEventSubscription coreContainerEventSubscription,
-                                                               NetworkParticipant networkParticipant,
-                                                               String userAccessToken) throws ProcessingException {
-        String ediId = coreContainerEventSubscription.getEdiId();
-        String mftId = coreContainerEventSubscription.getFtpId();
-        String inttraTpId = coreContainerEventSubscription.getInttraTpId().toString();
-        String tpCode = coreContainerEventSubscription.getTpCode();
-        int networkParticipantId = networkParticipant.getId();
-        IntegrationProfile integrationProfile = new IntegrationProfile();
-        integrationProfile.setName(coreContainerEventSubscription.getInttraTpName());
-        integrationProfile.setNetworkParticipantId(networkParticipantId);
-        integrationProfile.setStatus(IP_STATUS.Active.name());
-        integrationProfile.setIntegrationProfileAttributes(List.of(
-                IntegrationProfileAttribute.builder()
-                        .code(IP_ATTRIBUTES.inttraTPId.name())
-                        .value(inttraTpId)
-                        .build(),
-                IntegrationProfileAttribute.builder()
-                        .code(IP_ATTRIBUTES.mftId.name())
-                        .value(mftId)
-                        .build(),
-                IntegrationProfileAttribute.builder()
-                        .code(IP_ATTRIBUTES.ediId.name())
-                        .value(ediId)
-                        .build(),
-                IntegrationProfileAttribute.builder()
-                        .code(IP_ATTRIBUTES.tpCode.name())
-                        .value(tpCode)
-                        .build()
-        ));
+    /**
+     * Create an Integration Profile
+     * The User Access Token should have permission to perform queries to Network Services API
+     * @param integrationProfile - Integration Profile to be added to Network Services
+     * @param userAccessToken - Access token for making a Network Services Request
+     * @return IntegrationProfile
+     */
+    public IntegrationProfile createIntegrationProfile(IntegrationProfile integrationProfile,
+                                                       String userAccessToken) throws ProcessingException {
         return client.post(serviceDefinition.getUri(), integrationProfile, userAccessToken, IntegrationProfile.class);
     }
 

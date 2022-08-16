@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
@@ -54,6 +53,16 @@ public class IntegrationProfileFormatClient  {
         this.client = client;
     }
 
+    /**
+     * Search for an Integration Profile Format matching IP ID, Format ID, and Active (status), without caching results.
+     * The User Access Token should have permission to perform queries to Network Services API
+     * @param integrationProfileId - Integration Profile IO
+     * @param formatId - Format ID for transaction type
+     * @param active - Active flag
+     * @param userAccessToken - Access token for making a Network Services Request
+     * @return IntegrationProfileFormat - if found, returns a single Integration Profile Format object. Null if not found
+     * @throws ValidationException Thrown when invalid inputs are provided or more than one Integration Profile Format is found
+     */
     public IntegrationProfileFormat getIntegrationProfileFormat(Integer integrationProfileId,
                                                                 Integer formatId,
                                                                 Boolean active,
@@ -80,26 +89,15 @@ public class IntegrationProfileFormatClient  {
         return integrationProfileFormats.get(0);
     }
 
-    public IntegrationProfileFormat createIntegrationProfileFormatFromCore(CoreContainerEventSubscription coreContainerEventSubscription,
-                                                                           IntegrationProfile integrationProfile,
-                                                                           Integer formatId,
-                                                                           String userAccessToken)  {
-        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
-        integrationProfileFormat.setIntegrationProfileId(integrationProfile.getIntegrationProfileId());
-        integrationProfileFormat.setFormatId(formatId);
-        integrationProfileFormat.setArchiveFormatType("315_IFTSTA");
-        integrationProfileFormat.setTransformer(coreContainerEventSubscription.getFormatCode());
-        integrationProfileFormat.setActive(true);
-        integrationProfileFormat.setIntegrationProfileFormatAttributes(List.of(
-                IntegrationProfileFormatAttribute.builder()
-                        .code("transactionsPerFile")
-                        .value(coreContainerEventSubscription.getOutboundBatchSize())
-                        .build(),
-                IntegrationProfileFormatAttribute.builder()
-                        .code("timeLimitInMinutes")
-                        .value(coreContainerEventSubscription.getOutboundTimeInterval())
-                        .build()
-        ));
+    /**
+     * Create an Integration Profile Format
+     * The User Access Token should have permission to Add/Update (POST/PUT) to Network Services API
+     * @param integrationProfileFormat - Integration Profile Format to be added to Network Services
+     * @param userAccessToken - Access token for making a Network Services Request
+     * @return IntegrationProfileFormat
+     */
+    public IntegrationProfileFormat createIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat,
+                                                                   String userAccessToken)  {
         return client.post(serviceDefinition.getUri(), integrationProfileFormat, userAccessToken, IntegrationProfileFormat.class);
     }
 }
