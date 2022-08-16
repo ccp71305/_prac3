@@ -64,7 +64,7 @@ public class AutoBookingReminderDetail {
     @Column(index = 15, header = "Containers", columnWidth = 30)
     private String totalContainerCount;
 
-    @Column(index = 16, header = "Format", columnWidth = 30)
+    @Column(index = 16, header = "Channel", columnWidth = 30)
     private String channel;
 
     @Column(index = 17, header = "Service Type", columnWidth = 30)
