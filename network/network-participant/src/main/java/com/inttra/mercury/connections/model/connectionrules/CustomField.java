@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
 
-import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotBlank;
 import java.util.Date;
 
 @AllArgsConstructor
@@ -16,7 +16,7 @@ import java.util.Date;
 @Builder
 public class CustomField {
 
-    @NotEmpty(message = "DisplayName cannot be empty")
+    @NotBlank(message = "DisplayName cannot be empty")
     @Length(max = 128, message = "DisplayName can have maximum of 128 characters")
     private String displayName;
 

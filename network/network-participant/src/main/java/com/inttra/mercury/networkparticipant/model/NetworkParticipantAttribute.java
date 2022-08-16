@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
 
 import javax.validation.constraints.Min;
-import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotBlank;
 import java.time.Instant;
 import java.util.Date;
 
@@ -29,10 +29,10 @@ public class NetworkParticipantAttribute {
     @Min(value = 1, message = "Invalid NetworkParticipantId")
     private int networkParticipantId;
 
-    @NotEmpty
+    @NotBlank
     private String name;
 
-    @NotEmpty
+    @NotBlank
     @Length(max = 256, message = "Too long value : NetworkAttribute Value, Max accepted characters: 256")
     private String value;
 
