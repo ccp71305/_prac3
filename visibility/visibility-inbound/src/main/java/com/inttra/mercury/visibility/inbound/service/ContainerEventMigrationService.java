@@ -2,7 +2,7 @@ package com.inttra.mercury.visibility.inbound.service;
 
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.inbound.model.core.ContainerEventSubscription;
+import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.ContainerEventSubscriptionDao;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,11 +24,11 @@ public class ContainerEventMigrationService {
     }
 
     /**
-     * Migrates T&T Configuration from Oracle to Network Service, for the provided INTTRA Company ID
+     * Migrates T&T Configuration from Core to Network Service, for the provided INTTRA Company ID
      * - Validated INTTRA Company ID in Network Service, throws ValidationException if not found
-     * - Collects Oracle T&T configuration, throws ValidationException if not found
-     * - Finds Matching IP (EDI ID and FTP ID) from Oracle in Network Service, adds if not found
-     * - Finds IPF in Network Service (Oracle T&T Format for given IP), adds if not found
+     * - Collects Core T&T configuration, throws ValidationException if not found
+     * - Finds Matching IP (EDI ID and FTP ID) from Core in Network Service, adds if not found
+     * - Finds IPF in Network Service (Core T&T Format for given IP), adds if not found
      * - Finds Subscription for given customer, adds if not found, update if found
      * @param inttraCompanyId INTTRA Company ID to be migrated
      * @param userAccessToken User's access token
@@ -37,7 +37,7 @@ public class ContainerEventMigrationService {
 
     public void migrateCustomerToNetworkServices(Integer inttraCompanyId, String userAccessToken) throws ValidationException {
         NetworkParticipant networkParticipant = validateInttraCompanyId(inttraCompanyId);
-        List<ContainerEventSubscription> coreContainerEventSubscriptions = getCoreContainerEventSubscriptions(inttraCompanyId);
+        List<CoreContainerEventSubscription> coreCoreContainerEventSubscriptions = getCoreContainerEventSubscriptions(inttraCompanyId);
 
     }
 
@@ -49,12 +49,12 @@ public class ContainerEventMigrationService {
                 .orElseThrow(() -> new ValidationException(String.format("INTTRA Company ID '%s' was not found as a Network Participant", inttraCompanyId)));
     }
 
-    private List<ContainerEventSubscription> getCoreContainerEventSubscriptions(Integer inttraCompanyId) {
-        List<ContainerEventSubscription>  containerEventSubscriptions = containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-        if (containerEventSubscriptions == null || containerEventSubscriptions.isEmpty()) {
+    private List<CoreContainerEventSubscription> getCoreContainerEventSubscriptions(Integer inttraCompanyId) {
+        List<CoreContainerEventSubscription> coreContainerEventSubscriptions = containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
+        if (coreContainerEventSubscriptions == null || coreContainerEventSubscriptions.isEmpty()) {
             throw new ValidationException(String.format("Did not find any active Container Event Subscriptions for INTTRA Company ID %s in Core", inttraCompanyId));
         }
-        return containerEventSubscriptions;
+        return coreContainerEventSubscriptions;
     }
 
 }

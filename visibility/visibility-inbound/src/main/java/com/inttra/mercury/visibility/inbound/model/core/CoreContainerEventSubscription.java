@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @Data
-public class ContainerEventSubscription {
+public class CoreContainerEventSubscription {
     private String ediId;
     private Integer inttraTpId;
     private Integer inttraCompanyId;

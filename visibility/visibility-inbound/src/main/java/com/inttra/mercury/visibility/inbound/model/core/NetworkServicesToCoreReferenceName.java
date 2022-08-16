@@ -11,7 +11,7 @@ public enum NetworkServicesToCoreReferenceName {
     ContractPartyReferenceNumber("Contract Party Reference"),
     FreightForwarderRefNumber("Forwarder's Reference"),
     PurchaseOrderNumber("Purchase Order");
-    public static final Map<String, String> CORE_TO_AWS = Arrays.stream(NetworkServicesToCoreReferenceName.values())
+    public static final Map<String, String> CORE_TO_NETWORK_SERVICES = Arrays.stream(NetworkServicesToCoreReferenceName.values())
             .collect(Collectors.toMap(NetworkServicesToCoreReferenceName::getCoreReference, NetworkServicesToCoreReferenceName::name));
     private final String coreReference;
 
@@ -23,8 +23,8 @@ public enum NetworkServicesToCoreReferenceName {
         return coreReference;
     }
 
-    public static String getAwsReferenceName(String coreReference) {
-        return CORE_TO_AWS.get(coreReference);
+    public static String getNetworkServicesReferenceName(String coreReference) {
+        return CORE_TO_NETWORK_SERVICES.get(coreReference);
     }
 
 }
