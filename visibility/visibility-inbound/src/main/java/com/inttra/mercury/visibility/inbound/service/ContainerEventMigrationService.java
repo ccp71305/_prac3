@@ -59,11 +59,11 @@ public class ContainerEventMigrationService {
     }
 
     /**
-     * Migrates T&T Configuration from Oracle to Network Service, for the provided INTTRA Company ID
+     * Migrates T&T Configuration from Core to Network Service, for the provided INTTRA Company ID
      * - Validated INTTRA Company ID in Network Service, throws ValidationException if not found
-     * - Collects Oracle T&T configuration, throws ValidationException if not found
-     * - Finds Matching IP (EDI ID and FTP ID) from Oracle in Network Service, adds if not found
-     * - Finds IPF in Network Service (Oracle T&T Format for given IP), adds if not found
+     * - Collects Core T&T configuration, throws ValidationException if not found
+     * - Finds Matching IP (EDI ID and FTP ID) from Core in Network Service, adds if not found
+     * - Finds IPF in Network Service (Core T&T Format for given IP), adds if not found
      * - Finds Subscription for given customer, adds if not found, update if found
      * @param inttraCompanyId INTTRA Company ID to be migrated
      * @param userAccessToken User's access token
@@ -176,7 +176,7 @@ public class ContainerEventMigrationService {
     private void getOrCreateIntegrationProfileFormat(ContainerEventMigrationDetail containerEventMigrationDetail,
                                                      String userAccessToken) {
         Integer integrationProfileId = containerEventMigrationDetail.getIntegrationProfile().getIntegrationProfileId();
-        Integer formatId = CoreToNetworkServicesFormat.getNetworkServicesFormatIdByOracleFormatCode(containerEventMigrationDetail.
+        Integer formatId = CoreToNetworkServicesFormat.getNetworkServicesFormatIdByCoreFormatCode(containerEventMigrationDetail.
                 getCoreContainerEventSubscription().getFormatCode());
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatClient.getIntegrationProfileFormat(
                 integrationProfileId, formatId, true, userAccessToken);
@@ -308,7 +308,7 @@ public class ContainerEventMigrationService {
                 !corePreferences.get(subscriptionPreference).isEmpty()) {
             String subscriptionPreferenceValue = corePreferences.get(subscriptionPreference)
                     .stream()
-                    .map(NetworkServicesToCoreReferenceName::getAwsReferenceName)
+                    .map(NetworkServicesToCoreReferenceName::getNetworkServicesReferenceName)
                     .collect(Collectors.joining(","));
             subscriptionPreferences.put(subscriptionPreference.name(), subscriptionPreferenceValue);
         }

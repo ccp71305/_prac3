@@ -36,14 +36,14 @@ public enum CoreToNetworkServicesFormat {
         return this.networkServicesFormatId;
     }
 
-    public static Integer getNetworkServicesFormatIdByOracleFormatCode(String oracleFormatCode) {
-        if (Strings.isNullOrEmpty(oracleFormatCode)) {
-            throw new IllegalArgumentException("oracleFormatCode cannot be null");
+    public static Integer getNetworkServicesFormatIdByCoreFormatCode(String coreFormatCode) {
+        if (Strings.isNullOrEmpty(coreFormatCode)) {
+            throw new IllegalArgumentException("coreFormatCode cannot be null");
         }
-        if (!oracleFormatCode.startsWith("_")) {
-            oracleFormatCode = "_" + oracleFormatCode;
+        if (!coreFormatCode.startsWith("_")) {
+            coreFormatCode = "_" + coreFormatCode;
         }
-        return CoreToNetworkServicesFormat.valueOf(oracleFormatCode).networkServicesFormatId;
+        return CoreToNetworkServicesFormat.valueOf(coreFormatCode).networkServicesFormatId;
     }
 
 }
