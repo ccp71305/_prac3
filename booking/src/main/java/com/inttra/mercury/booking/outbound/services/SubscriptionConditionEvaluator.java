@@ -104,17 +104,7 @@ public class SubscriptionConditionEvaluator {
         Country bookersCountry = getBookersCountry(booking);
         BookingState bookingState = detail == null? booking.calcState() : detail.getState();
 
-        String contextCode = "";
-        if (bookingState != null) {
-            if (detail != null && detail.isSOBooking()) {
-                contextCode = "requestSO";
-            }
-            else {
-                contextCode =  bookingState.getContextCode();
-            }
-        }
-
-        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, contextCode);
+        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, bookingState != null ? bookingState.getContextCode() : "");
         
         // PlaceOfReceipt UNLOC
         valuesMap.put(ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC, getUnlocCode(placeOfReceipt));
