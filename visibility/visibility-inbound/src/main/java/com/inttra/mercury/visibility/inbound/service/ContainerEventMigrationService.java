@@ -176,7 +176,7 @@ public class ContainerEventMigrationService {
     private void getOrCreateIntegrationProfileFormat(ContainerEventMigrationDetail containerEventMigrationDetail,
                                                      String userAccessToken) {
         Integer integrationProfileId = containerEventMigrationDetail.getIntegrationProfile().getIntegrationProfileId();
-        Integer formatId = CoreToNetworkServicesFormat.getAwsFormatIdByOracleFormatCode(containerEventMigrationDetail.
+        Integer formatId = CoreToNetworkServicesFormat.getNetworkServicesFormatIdByOracleFormatCode(containerEventMigrationDetail.
                 getCoreContainerEventSubscription().getFormatCode());
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatClient.getIntegrationProfileFormat(
                 integrationProfileId, formatId, true, userAccessToken);

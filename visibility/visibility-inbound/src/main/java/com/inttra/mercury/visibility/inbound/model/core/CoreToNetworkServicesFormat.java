@@ -26,24 +26,24 @@ public enum CoreToNetworkServicesFormat {
     _STATUS_XML_OUT_AGILITY(53),
     _STATUS_XML_OUT_DESC(53);
 
-    private final Integer awsFormatId;
+    private final Integer networkServicesFormatId;
 
-    CoreToNetworkServicesFormat(Integer awsFormatId) {
-        this.awsFormatId = awsFormatId;
+    CoreToNetworkServicesFormat(Integer networkServicesFormatId) {
+        this.networkServicesFormatId = networkServicesFormatId;
     }
 
-    public Integer getAwsFormatId() {
-        return this.awsFormatId;
+    public Integer getNetworkServicesFormatId() {
+        return this.networkServicesFormatId;
     }
 
-    public static Integer getAwsFormatIdByOracleFormatCode(String oracleFormatCode) {
+    public static Integer getNetworkServicesFormatIdByOracleFormatCode(String oracleFormatCode) {
         if (Strings.isNullOrEmpty(oracleFormatCode)) {
             throw new IllegalArgumentException("oracleFormatCode cannot be null");
         }
         if (!oracleFormatCode.startsWith("_")) {
             oracleFormatCode = "_" + oracleFormatCode;
         }
-        return CoreToNetworkServicesFormat.valueOf(oracleFormatCode).awsFormatId;
+        return CoreToNetworkServicesFormat.valueOf(oracleFormatCode).networkServicesFormatId;
     }
 
 }

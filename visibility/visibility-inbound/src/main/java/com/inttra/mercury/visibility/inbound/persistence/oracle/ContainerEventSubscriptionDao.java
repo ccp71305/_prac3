@@ -45,7 +45,7 @@ public class ContainerEventSubscriptionDao {
     public List<String> getSubscriptionPreferences(Integer serviceSubscriptionId, NetworkServicesPreferenceToCoreServiceAttribute serviceAttributeDefinition) {
         return (NetworkServicesPreferenceToCoreServiceAttribute.excludedCarrierList == serviceAttributeDefinition)
                 ? mapper.getSubscriptionPreferencesForExcludedCarriers(serviceSubscriptionId)
-                : mapper.getSubscriptionPreferences(serviceSubscriptionId, serviceAttributeDefinition.getServiceAttributeDefinitionId());
+                : mapper.getSubscriptionPreferences(serviceSubscriptionId, serviceAttributeDefinition.getCoreServiceAttributeDefinitionId());
     }
 
     public Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>> getAllSubscriptionPreferences(Integer serviceSubscriptionId) {

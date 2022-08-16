@@ -7,13 +7,13 @@ public enum NetworkServicesPreferenceToCoreServiceAttribute {
     includeTransactionReferences(13),
     excludedCarrierList(22);
 
-    private final Integer serviceAttributeDefinitionId;
+    private final Integer coreServiceAttributeDefinitionId;
 
-    NetworkServicesPreferenceToCoreServiceAttribute(Integer serviceAttributeDefinitionId) {
-        this.serviceAttributeDefinitionId = serviceAttributeDefinitionId;
+    NetworkServicesPreferenceToCoreServiceAttribute(Integer coreServiceAttributeDefinitionId) {
+        this.coreServiceAttributeDefinitionId = coreServiceAttributeDefinitionId;
     }
 
-    public Integer getServiceAttributeDefinitionId() {
-        return this.serviceAttributeDefinitionId;
+    public Integer getCoreServiceAttributeDefinitionId() {
+        return this.coreServiceAttributeDefinitionId;
     }
 }
