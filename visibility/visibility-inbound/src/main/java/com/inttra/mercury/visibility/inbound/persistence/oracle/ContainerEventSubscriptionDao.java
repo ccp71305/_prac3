@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.inbound.persistence.oracle;
 
+import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesPreferenceToCoreServiceAttribute;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.mapper.ContainerEventSubscriptionMapper;
@@ -23,23 +24,20 @@ public class ContainerEventSubscriptionDao {
     }
 
     public List<CoreContainerEventSubscription> getActiveSubscriptionsByInttraCompanyId(Integer inttraCompanyId) {
-        List<CoreContainerEventSubscription> subscriptions = mapper.getSubscriptionsByInttraCompanyId(inttraCompanyId);
+        List<CoreContainerEventSubscription> subscriptions = mapper.getSubscriptions(inttraCompanyId, null, 1);
         return (subscriptions == null)
                 ? Collections.emptyList()
-                : subscriptions.parallelStream()
-                .filter(subscription -> subscription.getSubscriptionTransporterStatus() != null &&
-                        subscription.getSubscriptionTransporterStatus() == 1)
-                .collect(Collectors.toList());
+                : subscriptions;
     }
 
-    public List<CoreContainerEventSubscription> getInactiveSubscriptionsByInttraCompanyId(Integer inttraCompanyId) {
-        List<CoreContainerEventSubscription> subscriptions = mapper.getSubscriptionsByInttraCompanyId(inttraCompanyId);
-        return (subscriptions == null)
-                ? Collections.emptyList()
-                : subscriptions.parallelStream()
-                .filter(subscription -> subscription.getSubscriptionTransporterStatus() == null ||
-                        subscription.getSubscriptionTransporterStatus() == 0)
-                .collect(Collectors.toList());
+    public CoreContainerEventSubscription getSubscriptionsBySubscriptionTransportId(Integer subscriptionTransporterId) throws ProcessingException {
+        List<CoreContainerEventSubscription> subscriptions = mapper.getSubscriptions(null, subscriptionTransporterId, null);
+        if (subscriptions == null || subscriptions.isEmpty()) {
+            return null;
+        } else if (subscriptions.size() > 1) {
+            throw new ProcessingException("Found more than one Core T&T subscription for Subscription Transporter Id: " + subscriptionTransporterId);
+        }
+        return subscriptions.get(0);
     }
 
     public List<String> getSubscriptionPreferences(Integer serviceSubscriptionId, NetworkServicesPreferenceToCoreServiceAttribute serviceAttributeDefinition) {

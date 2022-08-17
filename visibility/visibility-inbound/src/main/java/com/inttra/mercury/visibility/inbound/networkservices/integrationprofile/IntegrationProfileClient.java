@@ -8,7 +8,6 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
-import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.networkservices.NetworkServicesUserClient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -85,7 +84,7 @@ public class IntegrationProfileClient {
                     : queryResponse.getIntegrationProfiles();
 
         if (integrationProfiles.size() > 1) {
-            throw new ValidationException(String.format("EDI ID '%s' or MFT ID '%s' does not have the correct number of Integration Profiles in AWS - %s, expecting to only find 1", ediId, mftId, integrationProfiles.size()));
+            throw new ValidationException(String.format("EDI ID '%s' or MFT ID '%s' does not have the correct number of Integration Profiles in Network Services - Found %s, expecting to only find 1", ediId, mftId, integrationProfiles.size()));
         } else if (integrationProfiles.size() == 0 || integrationProfiles.get(0) == null) {
             log.warn("Integration Profile not found for EDI ID: '{}' and MFT ID: '{}'", ediId, mftId);
             return null;

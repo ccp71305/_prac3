@@ -2,8 +2,12 @@ package com.inttra.mercury.visibility.common.networkservices.integrationprofile.
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.Objects;
@@ -12,7 +16,11 @@ import java.util.Objects;
  * Integration Profile Object
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class IntegrationProfile {
     private int integrationProfileId;
     private int networkParticipantId;
