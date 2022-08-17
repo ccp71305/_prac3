@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.Collections;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -20,9 +21,19 @@ public abstract class ServiceExceptionMapper <T extends Exception> implements Ex
     private int errorCode;
 
     public Response genericToResponse(T exception) {
-        return Response.status(responseStatus).entity(new ExceptionResponse(UUID.randomUUID().toString(),
-                errorCode,
-                Collections.singleton(exception.getMessage())))
+        return buildResponse(Collections.singleton(exception.getMessage()));
+    }
+
+    public Response genericToResponse(Set<String> errorMessages) {
+        return buildResponse(errorMessages);
+    }
+
+    private Response buildResponse(Set<String> errorMessages) {
+        return Response.status(responseStatus).entity(new ExceptionResponse(UUID.randomUUID().toString(), errorCode, errorMessages))
                 .build();
+    }
+
+    public Response genericToResponse() {
+        return buildResponse(Collections.emptySet());
     }
 }
