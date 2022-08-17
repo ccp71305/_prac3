@@ -13,8 +13,11 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+
+import static com.inttra.mercury.ums.misc.Constants.E2OPEN_IDP_PROVIDER_NAMES;
 
 /**
  * Userclient used to interact with Auth/UserService.
@@ -67,7 +70,12 @@ public class UserClient {
         params.put(PARAMETER_LOGIN, Collections.singletonList(loginName));
         Optional<List<User>> result = serviceClient.get(token, String.format(PATH_LIST_PATTERN, definition.getUri()),
                 params, new GenericType<List<User>>(){});
-        return result.isPresent() && !result.get().isEmpty() ? result.get().get(0) : null;
+        if(result.isPresent() && ! result.get().isEmpty()) {
+            return result.get().stream().filter(Objects::nonNull)
+                    .filter(tempUser -> E2OPEN_IDP_PROVIDER_NAMES.stream().anyMatch(idpProviderName -> idpProviderName.equalsIgnoreCase(tempUser.getIdpProvider())))
+                    .findFirst().orElse(null);
+        }
+        return null;
     }
 
     /**
