@@ -55,8 +55,12 @@ public class InttraCompanyDao {
         return mapper.getLanguageId(languageCode.toUpperCase());
     }
 
-    public void updateCompanyStatus(Integer inttraCompanyId, Integer userId, String status) {
-        mapper.updateCompanySatus(inttraCompanyId, userId, status);
+    public void activateCompany(Integer inttraCompanyId, Integer userId) {
+        mapper.activateCompany(inttraCompanyId, userId);
+    }
+
+    public void deactivateCompany(Integer inttraCompanyId, Integer userId) {
+        mapper.deactivateCompany(inttraCompanyId, userId);
     }
 
     public void updateCompanyName(Integer inttraCompanyId, Integer userId, String companyName) {

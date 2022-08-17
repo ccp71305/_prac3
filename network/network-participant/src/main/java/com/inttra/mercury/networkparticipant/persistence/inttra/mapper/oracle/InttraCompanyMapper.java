@@ -68,10 +68,16 @@ public interface InttraCompanyMapper {
           + "WHERE cl.LANGUAGE = l.name AND l.ISO_LANG_CODE_2CHAR = #{languagecode, jdbcType=VARCHAR}")
   Integer getLanguageId(@Param("languagecode") String languagecode);
 
-  @Update({"UPDATE INTTRA.ES_COMPANY SET status = #{status, jdbcType=VARCHAR},",
+  @Update({"UPDATE INTTRA.ES_COMPANY SET status = 'DEN', DELETE_DATE = SYSDATE, ",
           "status_date = SYSDATE, LAST_MODIFIED_BY = #{lastModifiedBy, jdbcType=NUMERIC}",
           "WHERE company_id = #{inttraCompanyId}"})
-  int updateCompanySatus(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId,@Param("status")String status);
+  void deactivateCompany(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId);
+
+
+  @Update({"UPDATE INTTRA.ES_COMPANY SET status = 'APR', DELETE_DATE = NULL, ",
+          "status_date = SYSDATE, LAST_MODIFIED_BY = #{lastModifiedBy, jdbcType=NUMERIC}",
+          "WHERE company_id = #{inttraCompanyId}"})
+  void activateCompany(@Param("inttraCompanyId")Integer inttraCompanyId,@Param("lastModifiedBy")Integer userId);
 
 
   @Update({"UPDATE INTTRA.ES_COMPANY SET COMPANY_NAME = #{companyName, jdbcType=VARCHAR},",

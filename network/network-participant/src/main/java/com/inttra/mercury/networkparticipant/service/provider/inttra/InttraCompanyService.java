@@ -163,8 +163,11 @@ public class InttraCompanyService {
     }
 
     public void updateCompanyStatus(Integer inttraCompanyId, InttraPrincipal inttraPrincipal, String status) {
-        String companyStatus = status.equalsIgnoreCase(STATUS_ACTIVE) ? STATUS_APR : STATUS_DEN;
-        inttraCompanyDao.updateCompanyStatus(inttraCompanyId, inttraPrincipal.getLegacyId(), companyStatus);
+        if (status.equalsIgnoreCase(STATUS_ACTIVE)) {
+            inttraCompanyDao.activateCompany(inttraCompanyId, inttraPrincipal.getLegacyId());
+        } else {
+            inttraCompanyDao.deactivateCompany(inttraCompanyId, inttraPrincipal.getLegacyId());
+        }
     }
 
     @Transactional
