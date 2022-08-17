@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.UniqueElements;
 
 import javax.validation.constraints.Min;
 import java.util.Date;
@@ -19,6 +20,7 @@ public class ParticipantExcludedCountries {
     @Min(value = 1, message = "Invalid NetworkParticipantId")
     private int networkParticipantId;
 
+    @UniqueElements(message = "Country ids mush be unique")
     private List<Integer> excludedCountries;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")

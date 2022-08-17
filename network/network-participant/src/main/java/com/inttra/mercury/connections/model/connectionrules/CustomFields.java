@@ -1,12 +1,18 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.common.base.Strings;
+import com.inttra.mercury.bean.UniqueElements;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -16,7 +22,7 @@ import javax.validation.Valid;
 /**
  * Max of 5 custom fields are allowed for any given participants.
  */
-public class CustomFields {
+public class CustomFields implements UniqueElements {
 
     @Valid
     private CustomField field01;
@@ -37,4 +43,19 @@ public class CustomFields {
     public boolean hasFieldsDefined() {
         return field01 != null || field02 != null || field03 != null || field04 != null || field05 != null;
      }
+
+    @Override
+    @JsonIgnore
+    public boolean isUnique() {
+        if(hasFieldsDefined()) {
+            List<String> displayNameList = Arrays.asList(field01, field02, field03, field04, field05).stream()
+                    .filter(Objects::nonNull)
+                    .map(CustomField::getDisplayName)
+                    .filter(dName -> !Strings.isNullOrEmpty(dName))
+                    .map(dName -> dName.toLowerCase().trim())
+                    .collect(Collectors.toList());
+            return displayNameList.stream().distinct().count() == displayNameList.size();
+        }
+        return true;
+    }
 }
