@@ -49,11 +49,19 @@ public class UserClientTest {
 
     @Test
     public void getInttraUser() {
-        List<User> requestUserList = Collections.singletonList(User.builder().loginName(TEST_LOGIN_NAME).build());
+        List<User> requestUserList = Collections.singletonList(User.builder().loginName(TEST_LOGIN_NAME).idpProvider("E2OPEN").build());
         when(serviceClient.get(Mockito.eq(token), any(), any(), any(GenericType.class))).thenReturn(Optional.ofNullable(requestUserList));
         User user = userClient.getInttraUser(token, TEST_LOGIN_NAME);
         Assert.assertNotNull(user);
         Assert.assertEquals(TEST_LOGIN_NAME, user.getLoginName());
+    }
+
+    @Test
+    public void getInttraUserNonSSO() {
+        List<User> requestUserList = Collections.singletonList(User.builder().loginName(TEST_LOGIN_NAME).idpProvider("INTTRA").build());
+        when(serviceClient.get(Mockito.eq(token), any(), any(), any(GenericType.class))).thenReturn(Optional.ofNullable(requestUserList));
+        User user = userClient.getInttraUser(token, TEST_LOGIN_NAME);
+        Assert.assertNull(user);
     }
 
     @Test
