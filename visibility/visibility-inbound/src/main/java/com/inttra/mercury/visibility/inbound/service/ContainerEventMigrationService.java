@@ -14,6 +14,8 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.A
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationDetail;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationStatus;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventRollbackRequest;
 import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.model.core.CoreToNetworkServicesFormat;
 import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesPreferenceToCoreServiceAttribute;
@@ -59,28 +61,41 @@ public class ContainerEventMigrationService {
     }
 
     /**
-     * Migrates T&T Configuration from Core to Network Service, for the provided INTTRA Company ID
+     * Migrates T&T Configuration from Core to Network Services, for the provided INTTRA Company ID
      * - Validated INTTRA Company ID in Network Service, throws ValidationException if not found
      * - Collects Core T&T configuration, throws ValidationException if not found
      * - Finds Matching IP (EDI ID and FTP ID) from Core in Network Service, adds if not found
      * - Finds IPF in Network Service (Core T&T Format for given IP), adds if not found
      * - Finds Subscription for given customer, adds if not found, update if found
+     * - Deactivates Core T&T subscription
      * @param inttraCompanyId INTTRA Company ID to be migrated
      * @param userAccessToken User's access token
+     * @return ContainerEventMigrationStatus Status of all T&T core subscriptions for this INTTRA Company Id
      * @throws ValidationException Thrown when invalid information is provided
      */
-
-    public List<ContainerEventMigrationDetail> migrateCustomerToNetworkServices(Integer inttraCompanyId,
-                                                                                String userAccessToken) throws ValidationException {
+    public ContainerEventMigrationStatus migrateCustomerToNetworkServices(Integer inttraCompanyId,
+                                                                          String userAccessToken) throws ValidationException {
         if (Strings.isNullOrEmpty(userAccessToken)) {
             throw new ValidationException("User token must be provided");
         }
         NetworkParticipant networkParticipant = validateInttraCompanyId(inttraCompanyId);
-        List<CoreContainerEventSubscription> coreCoreContainerEventSubscriptions = getCoreContainerEventSubscriptions(inttraCompanyId);
-        return coreCoreContainerEventSubscriptions
+        List<CoreContainerEventSubscription> coreCoreContainerEventSubscriptions = getActiveCoreContainerEventSubscriptions(inttraCompanyId);
+        List<ContainerEventMigrationDetail> containerEventMigrationDetails = coreCoreContainerEventSubscriptions
                 .stream()
-                .map(containerEventSubscription -> migrate(networkParticipant, containerEventSubscription, userAccessToken))
+                .map(containerEventSubscription -> migrate(
+                        inttraCompanyId, networkParticipant, containerEventSubscription, userAccessToken))
                 .collect(Collectors.toList());
+        boolean hasFailures = containerEventMigrationDetails.parallelStream().anyMatch(detail -> !detail.getSuccessFulMigrationStatus());
+        log.info("INTTRA Company Id: {} - migration status: {}", inttraCompanyId, !hasFailures);
+        return ContainerEventMigrationStatus.builder()
+                .inttraCompanyId(inttraCompanyId)
+                .networkParticipant(networkParticipant)
+                .containerEventMigrationDetails(containerEventMigrationDetails)
+                .migrationStatusDescription((hasFailures)
+                                ? "Failures occurred during migration. Please review details carefully"
+                                : "All Core T&T subscriptions were migrated to Network Services")
+                .successFulMigrationStatus(!hasFailures)
+                .build();
     }
 
     private NetworkParticipant validateInttraCompanyId(Integer inttraCompanyId) throws ValidationException {
@@ -91,7 +106,7 @@ public class ContainerEventMigrationService {
                 .orElseThrow(() -> new ValidationException(String.format("INTTRA Company ID '%s' was not found as a Network Participant", inttraCompanyId)));
     }
 
-    private List<CoreContainerEventSubscription> getCoreContainerEventSubscriptions(Integer inttraCompanyId) {
+    private List<CoreContainerEventSubscription> getActiveCoreContainerEventSubscriptions(Integer inttraCompanyId) {
         List<CoreContainerEventSubscription> coreContainerEventSubscriptions = containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
         if (coreContainerEventSubscriptions == null || coreContainerEventSubscriptions.isEmpty()) {
             throw new ValidationException(String.format("Did not find any active Container Event Subscriptions for INTTRA Company ID %s in Core", inttraCompanyId));
@@ -99,29 +114,40 @@ public class ContainerEventMigrationService {
         return coreContainerEventSubscriptions;
     }
 
-    private ContainerEventMigrationDetail migrate(NetworkParticipant networkParticipant,
+    private ContainerEventMigrationDetail migrate(Integer inttraCompanyId,
+                                                  NetworkParticipant networkParticipant,
                                                   CoreContainerEventSubscription coreContainerEventSubscription,
                                                   String userAccessToken) {
         ContainerEventMigrationDetail containerEventMigrationDetail = ContainerEventMigrationDetail.builder()
-                .networkParticipant(networkParticipant)
                 .coreContainerEventSubscription(coreContainerEventSubscription)
                 .build();
         try {
-            getOrCreateIntegrationProfile(containerEventMigrationDetail, userAccessToken);
+            getOrCreateIntegrationProfile(networkParticipant.getId(), containerEventMigrationDetail, userAccessToken);
             getOrCreateIntegrationProfileFormat(containerEventMigrationDetail, userAccessToken);
             getCoreContainerEventSubscriptionPreferences(containerEventMigrationDetail);
-            updateOrCreateNetworkServicesSubscription(containerEventMigrationDetail, userAccessToken);
+            updateOrCreateNetworkServicesSubscription(inttraCompanyId,
+                    networkParticipant.getName(),
+                    containerEventMigrationDetail,
+                    userAccessToken);
             deactivateCoreSubscription(containerEventMigrationDetail);
-            containerEventMigrationDetail.setMigrationStatusDescription(String.format("Successfully migrated INTTRA Company Id %s to Network Services", networkParticipant.getInttraCompanyId()));
+            containerEventMigrationDetail.setMigrationStatusDescription(String.format("Successfully migrated Subscription Transporter Id %s for INTTRA Company Id %s to Network Services",
+                    coreContainerEventSubscription.getSubscriptionTransporterId(),
+                    inttraCompanyId));
             containerEventMigrationDetail.setSuccessFulMigrationStatus(true);
         } catch (Exception e) {
-            containerEventMigrationDetail.setMigrationStatusDescription(String.format("Failed to complete migration due to %s", e.getMessage()));
+            String message = String.format("Failed to migrated Subscription Transporter Id %s for INTTRA Company Id %s to Network Services due to %s",
+                    coreContainerEventSubscription.getSubscriptionTransporterId(),
+                    inttraCompanyId,
+                    e.getMessage());
+            containerEventMigrationDetail.setMigrationStatusDescription(message);
             containerEventMigrationDetail.setSuccessFulMigrationStatus(false);
+            log.error("Failed migration: {}", message, e);
         }
         return containerEventMigrationDetail;
     }
 
-    private void getOrCreateIntegrationProfile(ContainerEventMigrationDetail containerEventMigrationDetail,
+    private void getOrCreateIntegrationProfile(Integer networkParticipantId,
+                                               ContainerEventMigrationDetail containerEventMigrationDetail,
                                                String userAccessToken) {
         String ediId = containerEventMigrationDetail.getCoreContainerEventSubscription().getEdiId();
         String ftpId = containerEventMigrationDetail.getCoreContainerEventSubscription().getFtpId();
@@ -137,7 +163,6 @@ public class ContainerEventMigrationService {
             String inttraTpId = containerEventMigrationDetail.getCoreContainerEventSubscription().getInttraTpId().toString();
             String tpCode = containerEventMigrationDetail.getCoreContainerEventSubscription().getTpCode();
             String tpName = containerEventMigrationDetail.getCoreContainerEventSubscription().getInttraTpName();
-            int networkParticipantId = containerEventMigrationDetail.getNetworkParticipantId();
 
             integrationProfile = new IntegrationProfile();
             integrationProfile.setName(tpName);
@@ -214,21 +239,22 @@ public class ContainerEventMigrationService {
         containerEventMigrationDetail.setCoreContainerEventPreferences(containerEventSubscriptionDao.getAllSubscriptionPreferences(serviceSubscriptionId));
     }
 
-    private void updateOrCreateNetworkServicesSubscription(ContainerEventMigrationDetail containerEventMigrationDetail,
+    private void updateOrCreateNetworkServicesSubscription(Integer inttraCompanyId,
+                                                           String networkParticipantName,
+                                                           ContainerEventMigrationDetail containerEventMigrationDetail,
                                                            String userAccessToken) {
-        String inttraCompanyId = containerEventMigrationDetail.getNetworkParticipant().getInttraCompanyId();
-        Subscription subscription = subscriptionClient.getFirstActiveSubscription(inttraCompanyId, userAccessToken);
+        Subscription subscription = subscriptionClient.getFirstActiveSubscription(inttraCompanyId.toString(), userAccessToken);
         if (subscription == null) {
-            log.info("Did not found a Subscription for INTTRA Company ID '{}'", inttraCompanyId);
+            log.info("Did not find a Subscription for INTTRA Company ID '{}'", inttraCompanyId);
             subscription = Subscription.builder()
-                    .inttraCompanyId(Integer.valueOf(inttraCompanyId))
+                    .inttraCompanyId(inttraCompanyId)
                     .moduleType(ModuleType.ContainerEvent.name())
-                    .name(containerEventMigrationDetail.getNetworkParticipantName())
+                    .name(networkParticipantName)
                     .contextCode("publishContainerEvent")
                     .priority(9999)
                     .conditionOperator(ConditionOperator.AND)
                     .build();
-            log.info("Created Subscription Key '{}' for INTTRA Company ID '{}'", subscription.getHashKey(), inttraCompanyId);
+            log.info("Created (but not persisted) Subscription for INTTRA Company ID '{}'", inttraCompanyId);
         } else {
             log.info("Found Subscription Key '{}' for INTTRA Company ID '{}'", subscription.getHashKey(), inttraCompanyId);
         }
@@ -344,11 +370,112 @@ public class ContainerEventMigrationService {
 
     private void deactivateCoreSubscription(ContainerEventMigrationDetail containerEventMigrationDetail) throws ProcessingException {
         Integer subscriptionTransporterId = containerEventMigrationDetail.getCoreContainerEventSubscription().getSubscriptionTransporterId();
-        if (containerEventSubscriptionDao.disableSubscription(subscriptionTransporterId)) {
-            containerEventMigrationDetail.setCoreSubscriptionStatus(String.format("Core Container Event Subscription was disabled for Subscription Transporter Id %s", subscriptionTransporterId));
-        } else {
+        if (!containerEventSubscriptionDao.disableSubscription(subscriptionTransporterId)) {
             throw new ProcessingException(String.format("Core Container Event Subscription was NOT disabled for Subscription Transporter Id %s", subscriptionTransporterId));
         }
+    }
+
+    /**
+     * Rollback the migration of Core T&T Configuration from into Network Services
+     * - Validated INTTRA Company ID in Network Service, throws ValidationException if not found
+     * - Validates corSubscriptionTransporterIds, throws ValidationException if not found
+     * - Validates Subscription Hash Key, throws ValidationException if not found
+     * - Deactivates Network Services Subscription
+     * - Re-actives each corSubscriptionTransporterId
+     * @param containerEventRollbackRequest INTTRA Company ID to be migrated
+     * @param userAccessToken User's access token
+     * @throws ValidationException Thrown when invalid information is provided
+     */
+    public ContainerEventMigrationStatus rollbackMigratedCustomerFromNetworkServices(ContainerEventRollbackRequest containerEventRollbackRequest,
+                                                                                     String userAccessToken) throws ValidationException {
+        if (Strings.isNullOrEmpty(userAccessToken)) {
+            throw new ValidationException("User token must be provided");
+        } else if (containerEventRollbackRequest == null) {
+            throw new ValidationException("Rollback request must be provided");
+        }
+
+        NetworkParticipant networkParticipant = validateInttraCompanyId(containerEventRollbackRequest.getInttraCompanyId());
+        Subscription subscription = getSubscription(containerEventRollbackRequest.getSubscriptionHashKey(), userAccessToken);
+        List<CoreContainerEventSubscription> coreCoreContainerEventSubscriptions = getCoreContainerEventSubscriptions(containerEventRollbackRequest.getCorSubscriptionTransporterIds());
+        List<ContainerEventMigrationDetail> containerEventMigrationDetails = coreCoreContainerEventSubscriptions
+                .stream()
+                .map(coreContainerEventSubscription -> {
+                    ContainerEventMigrationDetail containerEventMigrationDetail = rollback(networkParticipant, coreContainerEventSubscription);
+                    containerEventMigrationDetail.setSubscription(subscription);
+                    return containerEventMigrationDetail;
+                })
+                .collect(Collectors.toList());
+
+        ContainerEventMigrationStatus containerEventMigrationStatus = ContainerEventMigrationStatus.builder()
+                .inttraCompanyId(containerEventRollbackRequest.getInttraCompanyId())
+                .networkParticipant(networkParticipant)
+                .containerEventMigrationDetails(containerEventMigrationDetails)
+                .build();
+
+        boolean hasFailures = containerEventMigrationDetails.parallelStream().anyMatch(detail -> !detail.getSuccessFulMigrationStatus());
+        if (hasFailures) {
+            containerEventMigrationStatus.setMigrationStatusDescription("Failures occurred during rollback. Please review details carefully");
+            containerEventMigrationStatus.setSuccessFulMigrationStatus(false);
+        } else {
+            //Only disable Subscription if all Core Subscription Transporter Ids were rolled back
+            try {
+                subscriptionClient.disableSubscription(subscription.getHashKey(), userAccessToken);
+                containerEventMigrationStatus.setMigrationStatusDescription("Successfully enabled Core T&T subscriptions and disable Subscription Hash Key: " + containerEventRollbackRequest.getSubscriptionHashKey());
+                containerEventMigrationStatus.setSuccessFulMigrationStatus(true);
+            } catch (Exception e) {
+                log.error("Could not disable Subscription Key {}", subscription.getHashKey(), e);
+                containerEventMigrationStatus.setMigrationStatusDescription("Successfully enabled Core T&T subscriptions BUT DID NOT disable Subscription Hash Key: " + containerEventRollbackRequest.getSubscriptionHashKey());
+                containerEventMigrationStatus.setSuccessFulMigrationStatus(false);
+            }
+        }
+        return containerEventMigrationStatus;
+    }
+
+    private List<CoreContainerEventSubscription> getCoreContainerEventSubscriptions(List<Integer> coreSubscriptionTransporterIds) {
+        if (coreSubscriptionTransporterIds == null || coreSubscriptionTransporterIds.isEmpty()) {
+            throw new ValidationException("Core Subscription Transporter Ids must be provided");
+        }
+
+        List<CoreContainerEventSubscription> coreContainerEventSubscriptions = new ArrayList<>();
+        for(Integer coreSubscriptionTransporterId : coreSubscriptionTransporterIds) {
+            CoreContainerEventSubscription coreContainerEventSubscription = containerEventSubscriptionDao.getSubscriptionsBySubscriptionTransportId(coreSubscriptionTransporterId);
+            if (coreContainerEventSubscription == null) {
+                throw new ValidationException("Did not find Core T&T Subscription for Subscription Transporter Id" + coreSubscriptionTransporterId);
+            }
+            coreContainerEventSubscriptions.add(coreContainerEventSubscription);
+        }
+        return coreContainerEventSubscriptions;
+    }
+
+    private Subscription getSubscription(String hashKey, String userAccessToken) throws ValidationException {
+        return subscriptionClient.getSubscriptionByHashKey(hashKey, userAccessToken)
+                .orElseThrow(() -> new ValidationException("Could not find Network Services Subscription for Hash Key " + hashKey));
+    }
+
+    private ContainerEventMigrationDetail rollback(NetworkParticipant networkParticipant,
+                                                  CoreContainerEventSubscription coreContainerEventSubscription) {
+        ContainerEventMigrationDetail containerEventMigrationDetail = ContainerEventMigrationDetail.builder()
+                .coreContainerEventSubscription(coreContainerEventSubscription)
+                .build();
+        Integer coreSubscriptionTransporterId = coreContainerEventSubscription.getSubscriptionTransporterId();
+        try {
+            if (!containerEventSubscriptionDao.enableSubscription(coreSubscriptionTransporterId)) {
+                throw new ProcessingException(String.format("Core Container Event Subscription was NOT enabled for Subscription Transporter Id %s", coreSubscriptionTransporterId));
+            }
+            containerEventMigrationDetail.setMigrationStatusDescription(String.format("Successfully rolled back Subscription Transporter Id %s for INTTRA Company Id %s to Network Services",
+                    coreContainerEventSubscription.getSubscriptionTransporterId(),
+                    networkParticipant.getInttraCompanyId()));
+            containerEventMigrationDetail.setSuccessFulMigrationStatus(true);
+        } catch (Exception e) {
+            String message = String.format("Failed to rollback Subscription Transporter Id %s for INTTRA Company Id %s in Core due to %s",
+                    coreContainerEventSubscription.getSubscriptionTransporterId(),
+                    networkParticipant.getInttraCompanyId(),
+                    e.getMessage());
+            containerEventMigrationDetail.setMigrationStatusDescription(message);
+            containerEventMigrationDetail.setSuccessFulMigrationStatus(false);
+            log.error("Failed to rollback: {}", message, e);
+        }
+        return containerEventMigrationDetail;
     }
 
 }

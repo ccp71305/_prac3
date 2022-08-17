@@ -15,6 +15,7 @@ import javax.validation.ValidationException;
 import javax.ws.rs.core.GenericType;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * For migration, results need to be retrieved in real-time.
@@ -42,11 +43,6 @@ public class SubscriptionClient {
      * @param userAccessToken - Access token for making a Network Services Request
      * @return Subscription - First container event subscription for the provided INTTRA Company ID
      * @throws ValidationException Thrown when invalid inputs are provided
-     *
-     * @param inttraCompanyId
-     * @param userAccessToken
-     * @return
-     * @throws ValidationException
      */
     public Subscription getFirstActiveSubscription(String inttraCompanyId, String userAccessToken) throws ValidationException {
         if (Strings.isNullOrEmpty(inttraCompanyId)) {
@@ -59,6 +55,22 @@ public class SubscriptionClient {
                 .findFirst()
                 .orElse(null);
     }
+
+    /**
+     * Get Subscription by hash key
+     * @param hashKey - Primary key of subscription
+     * @param userAccessToken - Access token for making a Network Services Request
+     * @return Optional<Subscription> - Container event subscription for the provided Hash Key, or empty
+     * @throws ValidationException Thrown when invalid inputs are provided
+     */
+    public Optional<Subscription> getSubscriptionByHashKey(String hashKey, String userAccessToken) throws ValidationException {
+        if (Strings.isNullOrEmpty(hashKey)) {
+            throw new ValidationException("HashKey cannot be empty or null");
+        }
+        String serviceUri = serviceDefinition.getUri() + "/subscription/" + hashKey;
+        return client.get(serviceUri, null, userAccessToken, Subscription.class);
+    }
+
     private List<Subscription> searchByInttraCompanyId(String inttraCompanyId, String userAccessToken) {
         String serviceUri = serviceDefinition.getUri() + "/" + ModuleType.ContainerEvent.name() + "/" + inttraCompanyId;
         return client.get(serviceUri, null, userAccessToken, RESPONSE_TYPE).orElse(Collections.emptyList());
@@ -66,6 +78,14 @@ public class SubscriptionClient {
 
     public Subscription createOrUpdateSubscription(Subscription subscription, String userAccessToken) throws ProcessingException{
         return client.put(serviceDefinition.getUri(), subscription, userAccessToken, new GenericType<Subscription>(){});
+    }
+
+    public Subscription disableSubscription(String hashKey, String userAccessToken) throws ProcessingException{
+        if (Strings.isNullOrEmpty(hashKey)) {
+            throw new ValidationException("HashKey cannot be empty or null");
+        }
+        String serviceUri = serviceDefinition.getUri() + "/updateStatus/" + hashKey + "/false";
+        return client.post(serviceUri, null, userAccessToken, new GenericType<Subscription>(){});
     }
 
 }

@@ -1,7 +1,8 @@
 package com.inttra.mercury.visibility.inbound.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationDetail;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationStatus;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventRollbackRequest;
 import com.inttra.mercury.visibility.inbound.service.ContainerEventMigrationService;
 import com.inttra.mercury.visibility.inbound.service.CustomerType;
 import com.inttra.mercury.visibility.inbound.service.EmailService;
@@ -122,13 +123,33 @@ public class SupportResource {
     @Path("/migrate/customer/{inttraCompanyId}")
     @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"NETWORK_ADMIN"})
-    public List<ContainerEventMigrationDetail> migrateCompany(@Context HttpServletRequest request,
-                                                              @PathParam("inttraCompanyId") Integer inttraCompanyId) {
+    public ContainerEventMigrationStatus migrateCompany(@Context HttpServletRequest request,
+                                                        @PathParam("inttraCompanyId") Integer inttraCompanyId) {
         try {
             String userToken = request.getHeader("Authorization");
             return containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
         } catch (ValidationException e) {
-            throw new WebApplicationException("Failed to process request for INTTRA Company ID "  + inttraCompanyId, e, Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(String.format("Failed to process request for INTTRA Company ID %s, due to: %s", inttraCompanyId, e.getMessage()), e, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @POST
+    @Timed
+    @ApiOperation(
+            value = "Rollback a previously migrated T&T Subscription - Enable Core, Disable Network Services",
+            hidden = true,
+            notes = "Notes: Must provide a valid INTTRA Company Id")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/rollback/customer/")
+    @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public ContainerEventMigrationStatus rollbackCompany(@Context HttpServletRequest request,
+                                                         ContainerEventRollbackRequest containerEventRollbackRequest) {
+        try {
+            String userToken = request.getHeader("Authorization");
+            return containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, userToken);
+        } catch (ValidationException e) {
+            throw new WebApplicationException(String.format("Failed to process request for INTTRA Company ID %s, due to: %s", containerEventRollbackRequest.getInttraCompanyId(), e.getMessage()), e, Response.Status.BAD_REQUEST);
         }
     }
 

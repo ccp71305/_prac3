@@ -9,7 +9,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.NetworkP
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
-import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationDetail;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationStatus;
 import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesPreferenceToCoreServiceAttribute;
 import com.inttra.mercury.visibility.inbound.networkservices.integrationprofile.IntegrationProfileClient;
@@ -131,11 +131,11 @@ public class ContainerEventMigrationServiceTest {
                     userToken);
             result = null;
         }};
-        List<ContainerEventMigrationDetail>  containerEventMigrationDetails = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
         new Verifications() {{
             integrationProfileClient.createIntegrationProfile( (IntegrationProfile)any, userToken); times = 1;
         }};
-        assertFalse(containerEventMigrationDetails.get(0).getSuccessFulMigrationStatus());
+        assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
     @Test
@@ -163,11 +163,11 @@ public class ContainerEventMigrationServiceTest {
                     userToken);
             result = integrationProfile;
         }};
-        List<ContainerEventMigrationDetail>  containerEventMigrationDetails = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
         new Verifications() {{
             integrationProfileClient.createIntegrationProfile( (IntegrationProfile)any, userToken); times = 0;
         }};
-        assertFalse(containerEventMigrationDetails.get(0).getSuccessFulMigrationStatus());
+        assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
     @Test
@@ -204,11 +204,11 @@ public class ContainerEventMigrationServiceTest {
             result = new RuntimeException("mocked error");
         }};
 
-        List<ContainerEventMigrationDetail>  containerEventMigrationDetails = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
         new Verifications() {{
             integrationProfileFormatClient.createIntegrationProfileFormat((IntegrationProfileFormat)any, userToken); times = 1;
         }};
-        assertFalse(containerEventMigrationDetails.get(0).getSuccessFulMigrationStatus());
+        assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
     @Test
@@ -248,11 +248,11 @@ public class ContainerEventMigrationServiceTest {
             result = new RuntimeException("mocked error");
         }};
 
-        List<ContainerEventMigrationDetail>  containerEventMigrationDetails = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
         new Verifications() {{
             integrationProfileFormatClient.createIntegrationProfileFormat((IntegrationProfileFormat)any, userToken); times = 0;
         }};
-        assertFalse(containerEventMigrationDetails.get(0).getSuccessFulMigrationStatus());
+        assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
     @Test
@@ -269,6 +269,7 @@ public class ContainerEventMigrationServiceTest {
 
         IntegrationProfileFormat integrationProfileFormat = newIntegrationProfileFormat(integrationProfile);
         Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>>  corePreferences = newCorePreference();
+        Subscription subscription = newSubscription(inttraCompanyId);
 
         new Expectations() {{
             networkParticipantService.getByInttraCompanyId("1");
@@ -296,11 +297,12 @@ public class ContainerEventMigrationServiceTest {
 
         }};
 
-        List<ContainerEventMigrationDetail>  containerEventMigrationDetails = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
         new Verifications() {{
-            logger.info("Created Subscription Key '{}' for INTTRA Company ID '{}'", anyString, anyString);
+            logger.info("Did not find a Subscription for INTTRA Company ID '{}'", inttraCompanyId);
+            logger.info("Created (but not persisted) Subscription for INTTRA Company ID '{}'", inttraCompanyId);
         }};
-        assertFalse(containerEventMigrationDetails.get(0).getSuccessFulMigrationStatus());
+        assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
     @Test
@@ -347,11 +349,11 @@ public class ContainerEventMigrationServiceTest {
             result = subscription;
         }};
 
-        List<ContainerEventMigrationDetail>  containerEventMigrationDetails = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
         new Verifications() {{
             logger.info("Created Subscription Key '{}' for INTTRA Company ID '{}'", anyString, anyString); times = 0;
         }};
-        assertFalse(containerEventMigrationDetails.get(0).getSuccessFulMigrationStatus());
+        assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
     @Test
@@ -401,8 +403,8 @@ public class ContainerEventMigrationServiceTest {
             result = true;
         }};
 
-        List<ContainerEventMigrationDetail>  containerEventMigrationDetails = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
-        assertTrue(containerEventMigrationDetails.get(0).getSuccessFulMigrationStatus());
+        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        assertTrue(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
     private NetworkParticipant newNetworkParticipant(String inttraCompanyId, String scacCode) {
@@ -489,6 +491,7 @@ public class ContainerEventMigrationServiceTest {
 
     private Subscription newSubscription(Integer inttraCompanyId) {
         return Subscription.builder()
+                .hashKey("key")
                 .inttraCompanyId(inttraCompanyId)
                 .moduleType(ModuleType.ContainerEvent.name())
                 .name("name")
