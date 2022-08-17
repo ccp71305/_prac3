@@ -23,7 +23,7 @@ public @interface UniqueKeyElements {
 
         @Override
         public void initialize(UniqueKeyElements constraintAnnotation) {
-            ConstraintValidator.super.initialize(constraintAnnotation);
+            // added for backward compatibility
         }
 
         @Override
