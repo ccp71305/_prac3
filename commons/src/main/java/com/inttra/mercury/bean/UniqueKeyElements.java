@@ -22,12 +22,17 @@ public @interface UniqueKeyElements {
     class Validator implements ConstraintValidator<UniqueKeyElements, Object> {
 
         @Override
+        public void initialize(UniqueKeyElements constraintAnnotation) {
+            ConstraintValidator.super.initialize(constraintAnnotation);
+        }
+
+        @Override
         public boolean isValid(Object value, ConstraintValidatorContext context) {
             if(value == null) {
                 return false;
             }
             if (!(value instanceof UniqueElements)) {
-                  throw new IllegalCallerException("UniqueKeyElements annotation must be annotated classes with UniqueElements implementation");
+                throw new IllegalCallerException("UniqueKeyElements annotation must be annotated classes with UniqueElements implementation");
             }
             return ((UniqueElements) value).isUnique();
         }
