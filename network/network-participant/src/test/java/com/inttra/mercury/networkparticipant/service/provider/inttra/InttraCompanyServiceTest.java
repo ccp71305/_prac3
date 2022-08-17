@@ -87,10 +87,16 @@ public class InttraCompanyServiceTest {
   }
 
   @Test
-  public void updateCompanyStatus() throws IOException {
-    CompanyCreationRequest ccRequest1 = ResourceHelper.getJsonResource("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
+  public void activateCompany() {
     User user = (User) securityContext.getUserPrincipal();
     inttraCompanyService.updateCompanyStatus(8888888, user, "Active");
-    verify(inttraCompanyDao, times(1)).updateCompanyStatus(8888888,user.getLegacyUserId(),"APR");
+    verify(inttraCompanyDao, times(1)).activateCompany(8888888,user.getLegacyUserId());
+  }
+
+  @Test
+  public void deactivateCompany() {
+    User user = (User) securityContext.getUserPrincipal();
+    inttraCompanyService.updateCompanyStatus(8888888, user, "Inactive");
+    verify(inttraCompanyDao, times(1)).deactivateCompany(8888888,user.getLegacyUserId());
   }
 }
