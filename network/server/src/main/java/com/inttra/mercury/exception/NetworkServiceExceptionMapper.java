@@ -3,18 +3,24 @@ package com.inttra.mercury.exception;
 import io.dropwizard.jersey.validation.JerseyViolationException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.ConstraintViolationException;
 import javax.validation.ValidationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class NetworkServiceExceptionMapper {
 
     private static final int ERROR_CODE_ILLEGAL_ARGS = 70001;
-    private static final int ERROR_CODE_BEAN_VALIDATION_INTERNAL = 70002;
+    private static final int ERROR_CODE_BEAN_VALIDATION_EXCEPTION = 70002;
     private static final int ERROR_CODE_BEAN_VALIDATION_JERSEY = 70003;
+    private static final int ERROR_CODE_BEAN_CONSTRAINT_VIOLATION = 70004;
+
+    private static final String CONSTRAINT_VIOLATION_MESSAGE_PATTERN = "%s : %s";
 
 
     public static List<ExceptionMapper> getExceptionMappers() {
@@ -26,7 +32,7 @@ public class NetworkServiceExceptionMapper {
                 return genericToResponse(exception);
             }
         });
-        exceptionMapperList.add(new ServiceExceptionMapper<ValidationException>(Response.Status.BAD_REQUEST, ERROR_CODE_BEAN_VALIDATION_INTERNAL) {
+        exceptionMapperList.add(new ServiceExceptionMapper<ValidationException>(Response.Status.BAD_REQUEST, ERROR_CODE_BEAN_VALIDATION_EXCEPTION) {
             @Override
             public Response toResponse(ValidationException exception) {
                 return genericToResponse(exception);
@@ -35,7 +41,29 @@ public class NetworkServiceExceptionMapper {
         exceptionMapperList.add(new ServiceExceptionMapper<JerseyViolationException>(Response.Status.BAD_REQUEST, ERROR_CODE_BEAN_VALIDATION_JERSEY) {
             @Override
             public Response toResponse(JerseyViolationException exception) {
-                return genericToResponse(exception);
+                if(exception.getConstraintViolations() != null) {
+                    Set<String> errorMessages = exception.getConstraintViolations().stream()
+                            .map(constraintViolation -> String.format(CONSTRAINT_VIOLATION_MESSAGE_PATTERN,
+                                    constraintViolation.getPropertyPath(),
+                                    constraintViolation.getMessage()))
+                            .collect(Collectors.toSet());
+                    return genericToResponse(errorMessages);
+                }
+                return genericToResponse();
+            }
+        });
+        exceptionMapperList.add(new ServiceExceptionMapper<ConstraintViolationException>(Response.Status.BAD_REQUEST, ERROR_CODE_BEAN_CONSTRAINT_VIOLATION) {
+            @Override
+            public Response toResponse(ConstraintViolationException exception) {
+                if(exception.getConstraintViolations() != null) {
+                    Set<String> errorMessages = exception.getConstraintViolations().stream()
+                            .map(constraintViolation -> String.format(CONSTRAINT_VIOLATION_MESSAGE_PATTERN,
+                                    constraintViolation.getPropertyPath(),
+                                    constraintViolation.getMessage()))
+                            .collect(Collectors.toSet());
+                    return genericToResponse(errorMessages);
+                }
+                return genericToResponse();
             }
         });
         return exceptionMapperList;

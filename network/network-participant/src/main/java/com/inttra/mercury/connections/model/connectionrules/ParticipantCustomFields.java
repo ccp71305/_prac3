@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
+import com.inttra.mercury.bean.UniqueKeyElements;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,5 +21,7 @@ public class ParticipantCustomFields {
 
     @NotNull
     @Valid
+    @UniqueKeyElements(message = "Custom Fields has duplicate values (case-insensitive)")
     private CustomFields customFields;
+
 }
