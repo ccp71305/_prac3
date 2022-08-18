@@ -1,7 +1,7 @@
 SELECT
     inttra_reference
 from
-    edw.edw_booking_report
+    edw.v_edw_abr_report
 where
     last_status IN ('Requested', 'Amended', 'Pending')
 AND
