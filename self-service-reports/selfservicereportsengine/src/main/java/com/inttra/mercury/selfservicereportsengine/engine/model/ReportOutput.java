@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
@@ -83,7 +84,8 @@ public class ReportOutput implements AutoCloseable{
 
             for (ReportFile reportFile : this.reportFileList) {
                 if(reportFile.getData() != null && reportFile.getData().length > 0) {
-                    zipOutputStream.putNextEntry(new ZipEntry(reportFile.getName()+"."+reportFile.getFileExtension()));
+                    zipOutputStream.putNextEntry(new ZipEntry(reportFile.getName()+"."+
+                            (StringUtils.isNotBlank(reportFile.getFileExtension())?reportFile.getFileExtension().toLowerCase():"xlsx")));
                     zipOutputStream.write(reportFile.getData(), 0, reportFile.getData().length);
                     zipOutputStream.closeEntry();
                 }
