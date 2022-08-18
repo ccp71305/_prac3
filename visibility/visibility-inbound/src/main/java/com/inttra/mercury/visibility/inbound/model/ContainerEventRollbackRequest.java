@@ -20,5 +20,5 @@ public class ContainerEventRollbackRequest {
     private String subscriptionHashKey;
 
     @NotNull
-    private List<Integer> corSubscriptionTransporterIds;
+    private List<Integer> coreSubscriptionTransporterIds;
 }

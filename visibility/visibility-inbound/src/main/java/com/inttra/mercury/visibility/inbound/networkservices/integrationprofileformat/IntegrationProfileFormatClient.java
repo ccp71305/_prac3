@@ -6,8 +6,6 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.networkservices.NetworkServicesUserClient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -30,7 +28,15 @@ public class IntegrationProfileFormatClient  {
     public enum IPF_ATTRIBUTES {
         integrationProfileId,
         formatId,
-        active
+        active,
+        transactionsPerFile,
+        timeLimitInMinutes,
+        fileArchivePath,
+        fileDeliveryPath,
+        fileNamePattern,
+        fileNameSuffix,
+        senderEDIId,
+        receiverEDIId
     }
     @Data
     @NoArgsConstructor

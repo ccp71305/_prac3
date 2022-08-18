@@ -306,11 +306,13 @@ public class GISTransaction {
         Set<ReferenceType> includedReferences = getIncludedReferences(containerEventOutbound);
 
         // If includedReferences is empty, then only use CarrierBookingReference and BillOfLadingNumber from original inbound message
-        // If includedReferences is not empty, then include matched references
+        // If includedReferences is not empty, then include matched references. Ensure CarrierBookingReference is always included
         boolean useMatchedReferences = true;
         if (includedReferences.isEmpty()) {
             useMatchedReferences = false;
             includedReferences = Set.of(ReferenceType.CarrierBookingReference, ReferenceType.BillOfLadingNumber);
+        } else {
+            includedReferences.add(ReferenceType.CarrierBookingReference);
         }
 
         Iterator<Reference> references = containerEventInbound.getContainerEventSubmission().getReferences().iterator();

@@ -40,8 +40,8 @@ public class ContainerEventMigrationDetail {
     private IntegrationProfileFormat integrationProfileFormat;
     @JsonIgnore
     private Subscription subscription;
-    private String migrationStatusDescription;
-    private Boolean successFulMigrationStatus;
+    private String detailMigrationStatusDescription;
+    private Boolean detailSuccessFulMigrationStatus;
 
     public Integer getIntegrationProfileId() {
         return (integrationProfile != null)

@@ -118,7 +118,7 @@ public class GISTransactionTest {
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.PurchaseOrderNumber.name());
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        int expectedLines = 22
+        int expectedLines = 23
                 - containerEvent.getContainerEventSubmission().getReferences().size()
                 - (int) containerEvent.getEnrichedProperties().getMatchedReferences()
                 .stream()
