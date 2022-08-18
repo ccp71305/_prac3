@@ -2,6 +2,7 @@ package com.inttra.mercury.selfservicereportsengine.engine.services;
 
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.TemplateEmailSender;
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.email.exceptions.SendEmailException;
 import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
@@ -62,12 +63,16 @@ public abstract class Report implements AutoCloseable {
 
     protected EmailSender emailSender;
 
+    protected BlacklistEmailService blacklistEmailService;
+
     public Report(ReportRequestService reportRequestService,
                   Integer revisionBatchSize,
-                  EmailSender emailSender) {
+                  EmailSender emailSender,
+                  BlacklistEmailService blacklistEmailService) {
         this.reportRequestService = reportRequestService;
         this.revisionBatchSize = (revisionBatchSize == null || revisionBatchSize <= 0 ) ? 25 : revisionBatchSize;
         this.emailSender = emailSender;
+        this.blacklistEmailService = blacklistEmailService;
     }
 
     protected abstract Report getNewInstance();
