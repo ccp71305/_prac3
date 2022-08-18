@@ -85,7 +85,7 @@ public class ContainerEventMigrationService {
                 .map(containerEventSubscription -> migrate(
                         inttraCompanyId, networkParticipant, containerEventSubscription, userAccessToken))
                 .collect(Collectors.toList());
-        boolean hasFailures = containerEventMigrationDetails.parallelStream().anyMatch(detail -> !detail.getSuccessFulMigrationStatus());
+        boolean hasFailures = containerEventMigrationDetails.parallelStream().anyMatch(detail -> !detail.getDetailSuccessFulMigrationStatus());
         log.info("INTTRA Company Id: {} - migration status: {}", inttraCompanyId, !hasFailures);
         return ContainerEventMigrationStatus.builder()
                 .inttraCompanyId(inttraCompanyId)
@@ -130,17 +130,17 @@ public class ContainerEventMigrationService {
                     containerEventMigrationDetail,
                     userAccessToken);
             deactivateCoreSubscription(containerEventMigrationDetail);
-            containerEventMigrationDetail.setMigrationStatusDescription(String.format("Successfully migrated Subscription Transporter Id %s for INTTRA Company Id %s to Network Services",
+            containerEventMigrationDetail.setDetailMigrationStatusDescription(String.format("Successfully migrated Subscription Transporter Id %s for INTTRA Company Id %s to Network Services",
                     coreContainerEventSubscription.getSubscriptionTransporterId(),
                     inttraCompanyId));
-            containerEventMigrationDetail.setSuccessFulMigrationStatus(true);
+            containerEventMigrationDetail.setDetailSuccessFulMigrationStatus(true);
         } catch (Exception e) {
             String message = String.format("Failed to migrated Subscription Transporter Id %s for INTTRA Company Id %s to Network Services due to %s",
                     coreContainerEventSubscription.getSubscriptionTransporterId(),
                     inttraCompanyId,
                     e.getMessage());
-            containerEventMigrationDetail.setMigrationStatusDescription(message);
-            containerEventMigrationDetail.setSuccessFulMigrationStatus(false);
+            containerEventMigrationDetail.setDetailMigrationStatusDescription(message);
+            containerEventMigrationDetail.setDetailSuccessFulMigrationStatus(false);
             log.error("Failed migration: {}", message, e);
         }
         return containerEventMigrationDetail;
@@ -216,12 +216,36 @@ public class ContainerEventMigrationService {
             integrationProfileFormat.setActive(true);
             integrationProfileFormat.setIntegrationProfileFormatAttributes(List.of(
                     IntegrationProfileFormatAttribute.builder()
-                            .code("transactionsPerFile")
+                            .code(IntegrationProfileFormatClient.IPF_ATTRIBUTES.transactionsPerFile.name())
                             .value(containerEventMigrationDetail.getCoreContainerEventSubscription().getOutboundBatchSize())
                             .build(),
                     IntegrationProfileFormatAttribute.builder()
-                            .code("timeLimitInMinutes")
+                            .code(IntegrationProfileFormatClient.IPF_ATTRIBUTES.timeLimitInMinutes.name())
                             .value(containerEventMigrationDetail.getCoreContainerEventSubscription().getOutboundTimeInterval())
+                            .build(),
+                    IntegrationProfileFormatAttribute.builder()
+                            .code(IntegrationProfileFormatClient.IPF_ATTRIBUTES.fileArchivePath.name())
+                            .value("customers/[mftId]/outbound_archive/315_IFTSTA/[YYYYMMDD]/")
+                            .build(),
+                    IntegrationProfileFormatAttribute.builder()
+                            .code(IntegrationProfileFormatClient.IPF_ATTRIBUTES.fileDeliveryPath.name())
+                            .value("customers/[mftId]/outbound/")
+                            .build(),
+                    IntegrationProfileFormatAttribute.builder()
+                            .code(IntegrationProfileFormatClient.IPF_ATTRIBUTES.fileNamePattern.name())
+                            .value("[randomSequence]_[gmtDateTime]_[randomSequence1]")
+                            .build(),
+                    IntegrationProfileFormatAttribute.builder()
+                            .code(IntegrationProfileFormatClient.IPF_ATTRIBUTES.fileNameSuffix.name())
+                            .value((formatId == 53) ? "xml" : "txt")
+                            .build(),
+                    IntegrationProfileFormatAttribute.builder()
+                            .code(IntegrationProfileFormatClient.IPF_ATTRIBUTES.senderEDIId.name())
+                            .value("INTTRA")
+                            .build(),
+                    IntegrationProfileFormatAttribute.builder()
+                            .code(IntegrationProfileFormatClient.IPF_ATTRIBUTES.receiverEDIId.name())
+                            .value(containerEventMigrationDetail.getIntegrationProfile().getEDIId())
                             .build()
             ));
             integrationProfileFormat = integrationProfileFormatClient.createIntegrationProfileFormat(integrationProfileFormat, userAccessToken);
@@ -396,7 +420,7 @@ public class ContainerEventMigrationService {
 
         NetworkParticipant networkParticipant = validateInttraCompanyId(containerEventRollbackRequest.getInttraCompanyId());
         Subscription subscription = getSubscription(containerEventRollbackRequest.getSubscriptionHashKey(), userAccessToken);
-        List<CoreContainerEventSubscription> coreCoreContainerEventSubscriptions = getCoreContainerEventSubscriptions(containerEventRollbackRequest.getCorSubscriptionTransporterIds());
+        List<CoreContainerEventSubscription> coreCoreContainerEventSubscriptions = getCoreContainerEventSubscriptions(containerEventRollbackRequest.getCoreSubscriptionTransporterIds());
         List<ContainerEventMigrationDetail> containerEventMigrationDetails = coreCoreContainerEventSubscriptions
                 .stream()
                 .map(coreContainerEventSubscription -> {
@@ -412,7 +436,7 @@ public class ContainerEventMigrationService {
                 .containerEventMigrationDetails(containerEventMigrationDetails)
                 .build();
 
-        boolean hasFailures = containerEventMigrationDetails.parallelStream().anyMatch(detail -> !detail.getSuccessFulMigrationStatus());
+        boolean hasFailures = containerEventMigrationDetails.parallelStream().anyMatch(detail -> !detail.getDetailSuccessFulMigrationStatus());
         if (hasFailures) {
             containerEventMigrationStatus.setMigrationStatusDescription("Failures occurred during rollback. Please review details carefully");
             containerEventMigrationStatus.setSuccessFulMigrationStatus(false);
@@ -462,17 +486,17 @@ public class ContainerEventMigrationService {
             if (!containerEventSubscriptionDao.enableSubscription(coreSubscriptionTransporterId)) {
                 throw new ProcessingException(String.format("Core Container Event Subscription was NOT enabled for Subscription Transporter Id %s", coreSubscriptionTransporterId));
             }
-            containerEventMigrationDetail.setMigrationStatusDescription(String.format("Successfully rolled back Subscription Transporter Id %s for INTTRA Company Id %s to Network Services",
+            containerEventMigrationDetail.setDetailMigrationStatusDescription(String.format("Successfully rolled back Subscription Transporter Id %s for INTTRA Company Id %s to Network Services",
                     coreContainerEventSubscription.getSubscriptionTransporterId(),
                     networkParticipant.getInttraCompanyId()));
-            containerEventMigrationDetail.setSuccessFulMigrationStatus(true);
+            containerEventMigrationDetail.setDetailSuccessFulMigrationStatus(true);
         } catch (Exception e) {
             String message = String.format("Failed to rollback Subscription Transporter Id %s for INTTRA Company Id %s in Core due to %s",
                     coreContainerEventSubscription.getSubscriptionTransporterId(),
                     networkParticipant.getInttraCompanyId(),
                     e.getMessage());
-            containerEventMigrationDetail.setMigrationStatusDescription(message);
-            containerEventMigrationDetail.setSuccessFulMigrationStatus(false);
+            containerEventMigrationDetail.setDetailMigrationStatusDescription(message);
+            containerEventMigrationDetail.setDetailSuccessFulMigrationStatus(false);
             log.error("Failed to rollback: {}", message, e);
         }
         return containerEventMigrationDetail;
