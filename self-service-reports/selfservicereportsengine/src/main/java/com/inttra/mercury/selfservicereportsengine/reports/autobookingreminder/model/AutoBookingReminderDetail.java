@@ -37,7 +37,7 @@ public class AutoBookingReminderDetail {
     @Column(index = 6, header = "INTTRA Ref#", columnWidth = 30)
     private String inttraReferenceNumber;
 
-    @Column(index = 7, header = "Carrier Booking Number", columnWidth = 30)
+    @Column(index = 7, header = "Carrier Booking Number")
     private String carrierBookingNumber;
 
     @Column(index = 8, header = "Shipper's Reference", columnWidth = 30)
@@ -61,7 +61,7 @@ public class AutoBookingReminderDetail {
     @Column(index = 14, header = "Vessel / Voyage", columnWidth = 60)
     private String vesselVoyage;
 
-    @Column(index = 15, header = "Containers", columnWidth = 10)
+    @Column(index = 15, header = "Containers", columnWidth = 30)
     private String totalContainerCount;
 
     @Column(index = 16, header = "Channel", columnWidth = 30)
