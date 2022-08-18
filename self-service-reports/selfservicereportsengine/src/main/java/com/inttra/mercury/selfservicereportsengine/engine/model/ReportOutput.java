@@ -83,7 +83,7 @@ public class ReportOutput implements AutoCloseable{
 
             for (ReportFile reportFile : this.reportFileList) {
                 if(reportFile.getData() != null && reportFile.getData().length > 0) {
-                    zipOutputStream.putNextEntry(new ZipEntry(reportFile.getName()+"."+reportFile.getFileExtension()));
+                    zipOutputStream.putNextEntry(new ZipEntry(reportFile.getName()));
                     zipOutputStream.write(reportFile.getData(), 0, reportFile.getData().length);
                     zipOutputStream.closeEntry();
                 }
