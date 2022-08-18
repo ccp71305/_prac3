@@ -43,25 +43,25 @@ public class AutoBookingReminderDetail {
     @Column(index = 8, header = "Shipper's Reference", columnWidth = 30)
     private String shippersReferenceNumber;
 
-    @Column(index = 9, header = "Origin Country", columnWidth = 30)
+    @Column(index = 9, header = "Origin Country", columnWidth = 35)
     private String originCountryName;
 
-    @Column(index = 10, header = "Load Port Country", columnWidth = 30)
+    @Column(index = 10, header = "Load Port Country", columnWidth = 35)
     private String loadPortCountryName;
 
-    @Column(index = 11, header = "Load Port City", columnWidth = 30)
+    @Column(index = 11, header = "Load Port City", columnWidth = 35)
     private String loadPortCityName;
 
-    @Column(index = 12, header = "Discharge Port Country", columnWidth = 30)
+    @Column(index = 12, header = "Discharge Port Country", columnWidth = 35)
     private String dischargePortCountryName;
 
-    @Column(index = 13, header = "Destination Country", columnWidth = 30)
+    @Column(index = 13, header = "Destination Country", columnWidth = 35)
     private String destinationCountryName;
 
-    @Column(index = 14, header = "Vessel / Voyage", columnWidth = 30)
+    @Column(index = 14, header = "Vessel / Voyage", columnWidth = 60)
     private String vesselVoyage;
 
-    @Column(index = 15, header = "Containers", columnWidth = 30)
+    @Column(index = 15, header = "Containers", columnWidth = 10)
     private String totalContainerCount;
 
     @Column(index = 16, header = "Channel", columnWidth = 30)

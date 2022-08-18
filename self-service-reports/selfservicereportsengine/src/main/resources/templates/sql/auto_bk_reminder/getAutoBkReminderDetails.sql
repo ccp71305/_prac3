@@ -18,6 +18,6 @@ SELECT
     plod_country_name,
         main_pod_vessel || ' / ' ||main_pod_voyage as vessel_voyage
 from
-    edw.edw_booking_report
+    edw.v_edw_abr_report
 where
     inttra_reference IN ($INTTRA_REFERENCE_LIST);
