@@ -57,9 +57,9 @@ public class ServiceClient {
         return restInternalCall(authClient.getToken().getAccessToken(), url, null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response)).orElse(null);
     }
 
-    public void post(final String token, final String url, final Object payload) {
+    /*public void post(final String token, final String url, final Object payload) {
         restInternalCall(token, url,null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON)));
-    }
+    }*/
 
     public void post(final String url, final Object payload) {
         restInternalCall(authClient.getToken().getAccessToken(), url,null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON)));
