@@ -16,11 +16,11 @@ SELECT
     main_pod_country,
     plod_country_name,
     main_pod_vessel || ' / ' ||main_pod_voyage as vessel_voyage,
-    CASE service_type
-        WHEN 'FCL/FCL' THEN 'FCL (Full Container Load)'
-        WHEN 'FCL/LCL' THEN 'LCL (Less than Container Load)'
-        ELSE null
-    END
+    (CASE service_type
+         WHEN 'FCL/FCL' THEN 'FCL (Full Container Load)'
+         WHEN 'FCL/LCL' THEN 'LCL (Less than Container Load)'
+         ELSE null
+    end) as service_type
 FROM
     edw.v_edw_abr_report
 WHERE
