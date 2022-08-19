@@ -18,7 +18,9 @@ SELECT
     main_pod_vessel || ' / ' ||main_pod_voyage as vessel_voyage,
     (CASE service_type
          WHEN 'FCL/FCL' THEN 'FCL (Full Container Load)'
+         WHEN 'FCL' THEN 'FCL (Full Container Load)'
          WHEN 'FCL/LCL' THEN 'LCL (Less than Container Load)'
+         WHEN 'LCL' THEN 'LCL (Less than Container Load)'
          ELSE null
     end) as service_type
 FROM
