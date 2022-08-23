@@ -23,6 +23,7 @@ import com.amazonaws.services.dynamodbv2.model.UpdateTableResult;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.NetworkServicesConfig;
+import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.messageRegister.model.MessageRegister;
@@ -124,6 +125,9 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
 
                     createTableAndWaitUntilActive(client, dynamoDBMapper, MessageRegister.class);
                     updateTimeToLive(client, dynamoDBMapper, MessageRegister.class);
+
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, ConnectionsAuditTrail.class, 50L, 25L);
+                    addGsiIfNotExists(ConnectionsAuditTrail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
                 },
                 config.getDynamoDbConfig()
         );
