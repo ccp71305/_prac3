@@ -331,14 +331,11 @@ public class PartyValidations {
   // check party identifiers exists and party name exists
   public List<ValidationError> checkPartyIdentifierExists(TransactionParty transactionParty, List<ValidationError> errors, ValidationContext context) {
 
-    if ((transactionParty.getPartyAlias() == null 
-        || transactionParty.getPartyAlias().isEmpty()
-        || !transactionParty.isResolvedParty(transactionParty, context))
+    if ((transactionParty.getPartyAlias() == null
+        || transactionParty.getPartyAlias().isEmpty())
         
         && (transactionParty.getPartyINTTRACompanyId() == null
-            || transactionParty.getPartyINTTRACompanyId().isEmpty() 
-            || !transactionParty.isResolvedParty(transactionParty, context)
-        )
+            || transactionParty.getPartyINTTRACompanyId().isEmpty())
         
         && (transactionParty.getDunsNumber() == null || transactionParty.getDunsNumber().isEmpty())
         && (transactionParty.getPassThroughCode() == null

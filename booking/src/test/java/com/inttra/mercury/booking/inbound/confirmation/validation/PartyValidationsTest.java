@@ -81,8 +81,7 @@ public class PartyValidationsTest {
         List<ValidationError> errors =
             partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,validationContext);
         assertThat(errors).isNotNull();
-        assertThat(errors.size()).isEqualTo(1);
-        assertThat(errors.get(0).getCode()).isEqualTo("215066");
+        assertThat(errors.size()).isEqualTo(0);
     }
     
     @Test
@@ -101,8 +100,7 @@ public class PartyValidationsTest {
         List<ValidationError> errors =
             partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,validationContext);
         assertThat(errors).isNotNull();
-        assertThat(errors.size()).isEqualTo(1);
-        assertThat(errors.get(0).getCode()).isEqualTo("215066");
+        assertThat(errors.size()).isEqualTo(0);
     }
 
     @Test(enabled = false)

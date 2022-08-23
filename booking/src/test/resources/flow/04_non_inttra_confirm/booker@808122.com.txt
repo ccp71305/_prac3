@@ -1298,6 +1298,7 @@ FORWARDER
 
 --------------------------------------------------
 CARRIER
+   Company Pass Through Code:  MSCU
    Company ID (Alias):  MSCU/MSCU
 
    COMPANY ADDRESS
