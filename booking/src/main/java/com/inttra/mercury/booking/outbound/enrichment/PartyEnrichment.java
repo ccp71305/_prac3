@@ -131,6 +131,10 @@ public class PartyEnrichment {
                 party.setPassThroughCode(party.getPartyINTTRACompanyId());
                 party.setPartyINTTRACompanyId(null);
             }
+        } else if (party != null && !StringUtils.isNullOrEmpty(party.getPartyAlias())) {
+            // the company id is invalid on the party. do not send on outbound
+            party.setPassThroughCode(party.getPartyAlias());
+            party.setPartyAlias(null);
         }
     }
     
@@ -142,10 +146,6 @@ public class PartyEnrichment {
                          c -> party.getAddress().setCountry(getCountry(c))
                  );
             }
-        } else if (party != null && !StringUtils.isNullOrEmpty(party.getPartyAlias())) {
-            // the company id is invalid on the party. do not send on outbound
-            party.setPassThroughCode(party.getPartyAlias());
-            party.setPartyAlias(null);
         }
     }
     
