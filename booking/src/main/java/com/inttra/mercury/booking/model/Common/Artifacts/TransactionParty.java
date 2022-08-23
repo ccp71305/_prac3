@@ -175,7 +175,7 @@ public class TransactionParty implements Party {
     @JsonIgnore
     public boolean isResolvedParty(TransactionParty transactionParty, ValidationContext context) {
         Optional<TransactionParty> resolvedParty = context.getResolvedParties().values().stream()
-                .filter(party -> party.calcPartyRole() != null && party.calcPartyRole() == transactionParty.calcPartyRole())
+                .filter(party -> party.calcPartyRole() != null && party.getPartyINTTRACompanyId()!= null && party.calcPartyRole() == transactionParty.calcPartyRole())
                 .findFirst();
         return (resolvedParty.isPresent() && resolvedParty.get().getPartyId() != null);
     }
