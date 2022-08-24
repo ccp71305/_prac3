@@ -161,4 +161,4 @@ processorConfiguration:
 tempFileStorageLocation: /temp/ssr
 
 emailSenderConfig:
-  sourceEmail: INTTRA Registration <no-reply@registration-alpha.inttra.com>
+  sourceEmail: INTTRA Self Service Reports <no-reply@ssr-alpha.inttra.com>

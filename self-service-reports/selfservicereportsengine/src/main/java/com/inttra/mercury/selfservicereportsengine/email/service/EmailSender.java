@@ -11,6 +11,7 @@ import com.inttra.mercury.selfservicereportsengine.email.exceptions.SendEmailExc
 import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -29,7 +30,7 @@ public class EmailSender {
 
     public void sendEmail(EmailParams emailParams) {
         EmailResultCollector<EmailSendResult> resultCollector = templateEmailSender.sendTemplateEmail(emailParams.getEmailType().getTemplateName(),
-                emailParams.getEmailAddress(), buildEmailVariables(emailParams));
+                new ArrayList<>(emailParams.getEmailAddress()), buildEmailVariables(emailParams));
         if(resultCollector != null && resultCollector.getFailedEmailList() != null && !resultCollector.getFailedEmailList().isEmpty()) {
             throw new SendEmailException(String.format("Error while welcome sending email to %s : %s", resultCollector.getFailedEmailListAsString(),
                     resultCollector.getFailedEmailList().get(0).getException().getMessage()));
@@ -39,6 +40,10 @@ public class EmailSender {
 
     public Map<String, Object> buildEmailVariables(EmailParams emailParams) {
         Map<String, Object> emailVariables = new HashMap<>();
+        switch(emailParams.getEmailType()){
+            case DnD:
+                emailVariables.put(EmailContants.USER_FULL_NAME,emailParams.getCreatorName());
+        }
         emailVariables.put(EmailContants.PREFFERED_LANGUAGE, emailParams.getPreferredLanguage());
         emailVariables.put(EmailContants.SOURCE_EMAIL, this.emailSenderConfig.getSourceEmail());
         return emailVariables;

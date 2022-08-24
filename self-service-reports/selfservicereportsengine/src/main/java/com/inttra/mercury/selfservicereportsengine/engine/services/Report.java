@@ -20,11 +20,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
@@ -102,7 +98,7 @@ public abstract class Report implements AutoCloseable {
             if(this.requestParameters.getRequestParameterList() != null) {
                 this.displayParameterList.addAll(this.requestParameters.getRequestParameterList().stream()
                         // for auto bk reminder two fields dont have display name. they are not used in the param sheet either.
-                                .filter(requestParameter -> StringUtils.isNotBlank(requestParameter.getDisplayName()))
+                        .filter(requestParameter -> StringUtils.isNotBlank(requestParameter.getDisplayName()))
                         .map(requestParameter ->
                                 DisplayParameter.builder().name(requestParameter.getDisplayName())
                                         .value(requestParameter.getDisplayValue()).build())
@@ -129,11 +125,8 @@ public abstract class Report implements AutoCloseable {
 
             persistOutput();
             this.reportRequestService.updateStatusToEndProcessing(this.requestId);
-           // blacklistEmailService.validate();
-
-           // emailSender.buildEmailVariables(EmailParams.builder().emailType(new ArrayList<>()));
-
-            this.reportRequestService.sendReportGeneratedNotification(this.requestId);
+            createAndSendEmail(reportRequest);
+            //this.reportRequestService.sendReportGeneratedNotification(this.requestId);
             log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "Completed & Notification sent.", Duration.between(reportProcessingStart, Instant.now()).toMillis()));
 
         }
@@ -149,6 +142,20 @@ public abstract class Report implements AutoCloseable {
             this.endDateTime = new Date();
             log.error(String.format(REQUEST_ERROR_LOG_FORMAT, this.requestId, ex.getMessage()), ex);
         }
+    }
+
+    private void createAndSendEmail(ReportRequest reportRequest) {
+        List<String> emailAddress = null;
+        if(requestParameters.getStringCollection("P_EMAIL_ADDRESSES")!=null ||
+                requestParameters.getStringCollection("P_EMAIL_ADDRESSES").isEmpty()){
+            emailAddress = requestParameters.getStringCollection("P_EMAIL_ADDRESSES");
+        }else{
+            emailAddress = Arrays.asList(reportRequest.getEmailAddress());
+        }
+        Set<String> validEmails = blacklistEmailService.validate(emailAddress);
+        EmailParams emailParams = EmailParams.builder().emailAddress(validEmails).creatorName(reportRequest.getRequestedByCompanyName()).userId(reportRequest.getUserId()).preferredLanguage("en").build();
+        getEmailType(emailParams);
+        emailSender.sendEmail(emailParams);
     }
 
     protected abstract void validateReportDependencies();
