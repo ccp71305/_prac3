@@ -3,6 +3,7 @@ package com.inttra.mercury.selfservicereportsengine;
 import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.MapBinder;
 import com.google.inject.name.Names;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
@@ -86,5 +87,19 @@ public class ReportEngineAppModule extends AbstractModule {
 
         bind(EmailSenderConfig.class).toInstance(config.getEmailSenderConfig());
         bind(EmailTemplatesLoader.class).toInstance(new EmailTemplatesLoader(emailTemplateList));
+/*
+        Multibinder<BlacklistEmailService> blacklistBinder = Multibinder.newSetBinder(binder(), BlacklistEmailService.class);
+        blacklistBinder.addBinding().to(BlacklistEmailServiceImpl.class);*/
+
+        bindNetworkServices(config.getServiceDefinitions());
+    }
+
+    protected void bindNetworkServices(List<ServiceDefinition> networkServices) {
+        if (networkServices != null) {
+            networkServices
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
     }
 }

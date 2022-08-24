@@ -2,6 +2,9 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstat
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
+import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.AdditionalParameters;
@@ -49,8 +52,8 @@ public class BookingContainerStatusReport extends Report {
                                         BookingContainerStatusDao bookingContainerStatusDao,
                                         @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
                                         ExcelWriter excelWriter,
-                                        EmailSender emailSender) {
-        super(reportRequestService, revisionBatchSize,emailSender);
+                                        EmailSender emailSender, BlacklistEmailService blacklistEmailService) {
+        super(reportRequestService, revisionBatchSize,emailSender,blacklistEmailService);
         this.bookingContainerStatusDao = bookingContainerStatusDao;
         this.excelWriter = excelWriter;
     }
@@ -59,7 +62,7 @@ public class BookingContainerStatusReport extends Report {
     protected Report getNewInstance() {
         return new BookingContainerStatusReport(this.reportRequestService,
                 this.bookingContainerStatusDao, this.revisionBatchSize,
-                this.excelWriter,this.emailSender);
+                this.excelWriter,this.emailSender,this.blacklistEmailService);
     }
 
     @Override
@@ -101,6 +104,11 @@ public class BookingContainerStatusReport extends Report {
         if(this.getReportOutput() != null) {
             this.getReportOutput().close();
         }
+    }
+
+    @Override
+    public EmailType getEmailType(EmailParams emailParams) {
+        return EmailType.GEN;
     }
 
     private List<LocationCode> getLocationCodes() {

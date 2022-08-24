@@ -2,6 +2,10 @@ package com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder;
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.email.constants.EmailContants;
+import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
+import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
@@ -18,7 +22,9 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ABR_REPORT_FILE_NAME;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
@@ -51,8 +57,8 @@ public class AutoBookingReminderReport extends Report {
     public AutoBookingReminderReport(ReportRequestService reportRequestService,
                                      AutoBookingReminderDao autoBookingReminderDao,
                                      @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
-                                     ExcelWriter excelWriter, EmailSender emailSender) {
-        super(reportRequestService, revisionBatchSize,emailSender);
+                                     ExcelWriter excelWriter, EmailSender emailSender, BlacklistEmailService blacklistEmailService) {
+        super(reportRequestService, revisionBatchSize,emailSender,blacklistEmailService);
         this.autoBookingReminderDao = autoBookingReminderDao;
         this.excelWriter = excelWriter;
     }
@@ -60,7 +66,7 @@ public class AutoBookingReminderReport extends Report {
     @Override
     protected Report getNewInstance() {
         return new AutoBookingReminderReport(this.reportRequestService,
-                this.autoBookingReminderDao, this.revisionBatchSize, this.excelWriter,this.emailSender);
+                this.autoBookingReminderDao, this.revisionBatchSize, this.excelWriter,this.emailSender,this.blacklistEmailService);
 
     }
 
@@ -120,6 +126,11 @@ public class AutoBookingReminderReport extends Report {
         if (this.getReportOutput() != null) {
             this.getReportOutput().close();
         }
+    }
+
+    @Override
+    public EmailType getEmailType(EmailParams emailParams) {
+        return EmailType.ABR;
     }
 
     private void loadRegionCountries() {

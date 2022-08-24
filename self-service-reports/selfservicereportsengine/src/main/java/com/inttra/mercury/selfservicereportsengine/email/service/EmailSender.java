@@ -6,6 +6,7 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.selfservicereportsengine.email.constants.EmailContants;
+import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.email.exceptions.SendEmailException;
 import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +18,7 @@ import java.util.Map;
 public class EmailSender {
 
     private TemplateEmailSender templateEmailSender;
+
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
@@ -34,13 +36,12 @@ public class EmailSender {
         }
     }
 
+
     public Map<String, Object> buildEmailVariables(EmailParams emailParams) {
         Map<String, Object> emailVariables = new HashMap<>();
-
         emailVariables.put(EmailContants.PREFFERED_LANGUAGE, emailParams.getPreferredLanguage());
-        emailVariables.put(EmailContants.SOURCE_EMAIL, emailSenderConfig.getSourceEmail());
-
-
+        emailVariables.put(EmailContants.SOURCE_EMAIL, this.emailSenderConfig.getSourceEmail());
         return emailVariables;
     }
+
 }

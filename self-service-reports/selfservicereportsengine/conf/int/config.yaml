@@ -59,6 +59,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participant/compliance
   - name: user
     uri: https://api-alpha.inttra.com/network/user/create
+  - name: blacklist-email
+    uri: https://api-alpha.inttra.com/network/blacklist-email
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

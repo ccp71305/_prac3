@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
@@ -40,13 +41,16 @@ public class BookingDetailReportRSTest {
 
     private EmailSender emailSender;
 
+    private BlacklistEmailService blacklistEmailService;
+
     @Before
     public void setUp() throws Exception {
         bookingDetailDao = mock(BookingDetailRSDao.class);
         reportRequestService = mock(ReportRequestService.class);
         this.excelWriter = mock(ExcelWriter.class);
         this.emailSender = mock(EmailSender.class);
-        bookingDetailReport = new BookingDetailReport(reportRequestService, bookingDetailDao, 50, excelWriter,emailSender);
+        this.blacklistEmailService = mock(BlacklistEmailService.class);
+        bookingDetailReport = new BookingDetailReport(reportRequestService, bookingDetailDao, 50, excelWriter,emailSender,this.blacklistEmailService);
     }
 
     @Test
