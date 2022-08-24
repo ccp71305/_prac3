@@ -126,7 +126,6 @@ public abstract class Report implements AutoCloseable {
             persistOutput();
             this.reportRequestService.updateStatusToEndProcessing(this.requestId);
             createAndSendEmail(reportRequest);
-            //this.reportRequestService.sendReportGeneratedNotification(this.requestId);
             log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "Completed & Notification sent.", Duration.between(reportProcessingStart, Instant.now()).toMillis()));
 
         }
@@ -145,17 +144,21 @@ public abstract class Report implements AutoCloseable {
     }
 
     private void createAndSendEmail(ReportRequest reportRequest) {
-        List<String> emailAddress = null;
-        if(requestParameters.getStringCollection("P_EMAIL_ADDRESSES")!=null ||
-                requestParameters.getStringCollection("P_EMAIL_ADDRESSES").isEmpty()){
-            emailAddress = requestParameters.getStringCollection("P_EMAIL_ADDRESSES");
-        }else{
-            emailAddress = Arrays.asList(reportRequest.getEmailAddress());
+        EmailType emailType = getEmailType();
+        if(emailType==null || emailType.equals(EmailType.GEN)){
+            this.reportRequestService.sendReportGeneratedNotification(this.requestId);
+        }else {
+            List<String> emailAddress;
+            if (requestParameters.getStringCollection("P_EMAIL_ADDRESSES") != null ||
+                    requestParameters.getStringCollection("P_EMAIL_ADDRESSES").isEmpty()) {
+                emailAddress = requestParameters.getStringCollection("P_EMAIL_ADDRESSES");
+            } else {
+                emailAddress = Arrays.asList(reportRequest.getEmailAddress());
+            }
+            Set<String> validEmails = blacklistEmailService.validate(emailAddress);
+            EmailParams emailParams = EmailParams.builder().emailAddress(validEmails).creatorName(reportRequest.getRequestedByCompanyName()).userId(reportRequest.getUserId()).preferredLanguage("en").build();
+            emailSender.sendEmail(emailParams);
         }
-        Set<String> validEmails = blacklistEmailService.validate(emailAddress);
-        EmailParams emailParams = EmailParams.builder().emailAddress(validEmails).creatorName(reportRequest.getRequestedByCompanyName()).userId(reportRequest.getUserId()).preferredLanguage("en").build();
-        getEmailType(emailParams);
-        emailSender.sendEmail(emailParams);
     }
 
     protected abstract void validateReportDependencies();
@@ -188,7 +191,7 @@ public abstract class Report implements AutoCloseable {
      */
     public abstract void close() throws Exception;
 
-    public abstract EmailType getEmailType(EmailParams emailParams);
+    public abstract EmailType getEmailType();
 
 
 
