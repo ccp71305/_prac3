@@ -145,6 +145,7 @@ public class DetentionAndDemurrageReport extends Report {
 
     @Override
     public EmailType getEmailType(EmailParams emailParams) {
+        emailParams.setEmailType(EmailType.DnD);
         return EmailType.DnD;
     }
 }

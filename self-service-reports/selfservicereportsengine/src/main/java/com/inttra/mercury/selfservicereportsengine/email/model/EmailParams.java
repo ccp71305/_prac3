@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
+import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -22,7 +22,7 @@ public class EmailParams {
 
     private String creatorName;
 
-    private List<String> emailAddress;
+    private Set<String> emailAddress;
 
 
 
