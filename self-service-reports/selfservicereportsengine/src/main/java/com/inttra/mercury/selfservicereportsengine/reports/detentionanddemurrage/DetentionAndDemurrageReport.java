@@ -2,6 +2,9 @@ package com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrag
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
+import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
@@ -48,8 +51,8 @@ public class DetentionAndDemurrageReport extends Report {
                                        DetentionAndDemurrageDao detentionAndDemurrageDao,
                                        @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
                                        ExcelWriter excelWriter,
-                                       EmailSender emailSender) {
-        super(reportRequestService, revisionBatchSize,emailSender);
+                                       EmailSender emailSender, BlacklistEmailService blacklistEmailService) {
+        super(reportRequestService, revisionBatchSize,emailSender,blacklistEmailService);
         this.detentionAndDemurrageDao = detentionAndDemurrageDao;
         this.excelWriter = excelWriter;
     }
@@ -58,7 +61,7 @@ public class DetentionAndDemurrageReport extends Report {
     protected Report getNewInstance() {
         return new DetentionAndDemurrageReport(this.reportRequestService,
                 this.detentionAndDemurrageDao, this.revisionBatchSize,
-                this.excelWriter,this.emailSender);
+                this.excelWriter,this.emailSender,this.blacklistEmailService);
 
     }
 
@@ -138,5 +141,10 @@ public class DetentionAndDemurrageReport extends Report {
                 .results(Arrays.asList(detailList.toArray()))
                 .headerClass(DetentionDemurrage.class)
                 .build();
+    }
+
+    @Override
+    public EmailType getEmailType(EmailParams emailParams) {
+        return EmailType.DnD;
     }
 }
