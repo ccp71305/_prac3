@@ -107,7 +107,7 @@ public class BookingContainerStatusReport extends Report {
     }
 
     @Override
-    public EmailType getEmailType(EmailParams emailParams) {
+    public EmailType getEmailType() {
         return EmailType.GEN;
     }
 
