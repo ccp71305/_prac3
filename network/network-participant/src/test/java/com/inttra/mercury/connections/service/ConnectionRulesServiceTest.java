@@ -5,8 +5,12 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
 import com.inttra.mercury.connections.model.connectionrules.CustomFields;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
+import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
+import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
@@ -21,7 +25,6 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
-import com.inttra.mercury.util.JsonSupport;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -33,7 +36,10 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -42,6 +48,7 @@ public class ConnectionRulesServiceTest {
     private NetworkParticipantService networkParticipantService;
     private GeographyService geographyService;
     private ConnectionRulesService rulesService;
+    private ConnectionsAuditTrailService connAuditTrailService;
     private SecurityContext securityContext;
 
     @ClassRule
@@ -59,32 +66,12 @@ public class ConnectionRulesServiceTest {
     public void setUp() throws Exception {
         networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class));
         geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class));
-        rulesService = new ConnectionRulesService(networkParticipantService, geographyService);
+        connAuditTrailService = mock(ConnectionsAuditTrailService.class);
+        rulesService = new ConnectionRulesService(networkParticipantService, geographyService, connAuditTrailService);
         securityContext = mock(SecurityContext.class);
 
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").build());
-
-        JsonSupport.toJson(ParticipantExcludedCountries.builder()
-                .networkParticipantId(120)
-                .excludedCountries(Collections.singletonList(2075))
-                .build());
-        // create sample
-        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), ParticipantExcludedCountries.builder()
-                .networkParticipantId(120)
-                .excludedCountries(Collections.singletonList(2075))
-                .build());
-
-        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), ParticipantCustomFields.builder()
-                .networkParticipantId(120)
-                .customFields(CustomFields.builder()
-                        .field01(CustomField.builder()
-                                .displayName("CUSTOM_FIELD_001")
-                                .build())
-                        .field02(CustomField.builder()
-                                .displayName("CUSTOM_FIELD_002")
-                                .build())
-                        .build())
-                .build());
+        // Sample data created using DBMigration Test set up
     }
 
     @Test
@@ -100,6 +87,21 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getParticipantCustomFields() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        // Prep
+        ParticipantCustomFields requestCustomFields = ParticipantCustomFields.builder()
+                .networkParticipantId(120)
+                .customFields(CustomFields.builder()
+                        .field01(CustomField.builder()
+                                .displayName("CUSTOM_FIELD_001")
+                                .build())
+                        .field02(CustomField.builder()
+                                .displayName("CUSTOM_FIELD_002")
+                                .build())
+                        .build())
+                .build();
+        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+
         ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal, 120);
         Assert.assertNotNull(participantCustomFields);
         Assert.assertNotNull(participantCustomFields.getCustomFields());
@@ -224,6 +226,75 @@ public class ConnectionRulesServiceTest {
         Assert.assertNull(newCustomFields.getCustomFields().getField03());
         Assert.assertNull(newCustomFields.getCustomFields().getField04());
         Assert.assertNull(newCustomFields.getCustomFields().getField05());
+    }
+
+    @Test
+    public void getLOAEnabledAttribute() {
+        ParticipantLOA participantLOA = rulesService.getParticipantLOA((InttraPrincipal) securityContext.getUserPrincipal(), 120);
+        Assert.assertNotNull(participantLOA);
+        Assert.assertEquals(120, participantLOA.getNetworkParticipantId());
+        Assert.assertTrue(participantLOA.isLoaRequired());
+        Assert.assertTrue(participantLOA.isLoaRequirementsDefined());
+        Assert.assertEquals("8b4508d6-2492-11ed-861d-0242ac120002", participantLOA.getAuditTrailId());
+    }
+
+    @Test
+    public void getLOAEnabledAttributeNotSet() {
+        ParticipantLOA participantLOA = rulesService.getParticipantLOA((InttraPrincipal) securityContext.getUserPrincipal(), 121);
+        Assert.assertNotNull(participantLOA);
+        Assert.assertEquals(121, participantLOA.getNetworkParticipantId());
+        Assert.assertFalse(participantLOA.isLoaRequired());
+        Assert.assertFalse(participantLOA.isLoaRequirementsDefined());
+        Assert.assertNull(participantLOA.getAuditTrailId());
+    }
+
+    @Test
+    public void setLOA() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.LOA_UPDATES), any(List.class)))
+                .thenReturn(ConnectionsAuditTrail.builder().auditTrailId("8b4508d6-2492-11ed-861d-0242ac120002").build());
+        ParticipantLOA participantLOA = rulesService.setParticipantLOA(inttraPrincipal,
+                        ParticipantLOA.builder().networkParticipantId(121).loaRequired(true).build());
+        Assert.assertNotNull(participantLOA);
+        Assert.assertEquals(121, participantLOA.getNetworkParticipantId());
+        Assert.assertTrue(participantLOA.isLoaRequired());
+        Assert.assertTrue(participantLOA.isLoaRequirementsDefined());
+        Assert.assertEquals("8b4508d6-2492-11ed-861d-0242ac120002", participantLOA.getAuditTrailId());
+    }
+
+    @Test
+    public void getConnectionRulesAttributes() {
+        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 120);
+        Assert.assertNotNull(connectionRulesStatus);
+        Assert.assertEquals(120, connectionRulesStatus.getNetworkParticipantId());
+        Assert.assertTrue(connectionRulesStatus.isStatus());
+        Assert.assertTrue(connectionRulesStatus.isStatusDefined());
+        Assert.assertEquals("725b89ee-2492-11ed-861d-0242ac120002", connectionRulesStatus.getAuditTrailId());
+    }
+
+    @Test
+    public void getConnectionRulesAttributesNotFound() {
+        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 121);
+        Assert.assertNotNull(connectionRulesStatus);
+        Assert.assertEquals(121, connectionRulesStatus.getNetworkParticipantId());
+        Assert.assertFalse(connectionRulesStatus.isStatus());
+        Assert.assertFalse(connectionRulesStatus.isStatusDefined());
+        Assert.assertNull(connectionRulesStatus.getAuditTrailId());
+    }
+
+    @Test
+    public void setConnectionRulesStatus() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.ENABLE_CONNECTION_RULE), any(List.class)))
+                .thenReturn(ConnectionsAuditTrail.builder().auditTrailId("725b89ee-2492-11ed-861d-0242ac120002").build());
+        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.setParticipantConnectionRulesStatus(inttraPrincipal,
+                ParticipantConnectionRulesStatus.builder().networkParticipantId(121).status(true).build());
+        Assert.assertNotNull(connectionRulesStatus);
+        Assert.assertEquals(120, connectionRulesStatus.getNetworkParticipantId());
+        Assert.assertTrue(connectionRulesStatus.isStatus());
+        Assert.assertTrue(connectionRulesStatus.isStatusDefined());
+        Assert.assertEquals("725b89ee-2492-11ed-861d-0242ac120002", connectionRulesStatus.getAuditTrailId());
+
     }
 
     @Test(expected = ForbiddenException.class)

@@ -3,8 +3,10 @@ package com.inttra.mercury.connections.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 import com.inttra.mercury.connections.service.ConnectionRulesService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,6 +21,7 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
@@ -72,5 +75,53 @@ public class ConnectionRulesResource {
     public ParticipantCustomFields refreshParticipantCustomFields(@Context SecurityContext context, @Valid @NotNull ParticipantCustomFields participantCustomFields) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.refreshParticipantCustomFields(inttraPrincipal, participantCustomFields);
+    }
+
+    @GET
+    @Timed
+    @Path("/loa/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ParticipantLOA getParticipantLOADetails(@Context SecurityContext context, @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.getParticipantLOA(inttraPrincipal, networkParticipantId);
+    }
+
+    @POST
+    @Timed
+    @Path("/loa/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ParticipantLOA setParticipantLOADetails(@Context SecurityContext context,
+                                                   @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                                   @QueryParam("status") boolean status) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.setParticipantLOA(inttraPrincipal,
+                ParticipantLOA.builder()
+                        .networkParticipantId(networkParticipantId)
+                        .loaRequired(status)
+                        .build());
+    }
+
+    @GET
+    @Timed
+    @Path("/rulesstatus/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(@Context SecurityContext context, @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.getParticipantConnectionRulesStatus(inttraPrincipal, networkParticipantId);
+    }
+
+    @POST
+    @Timed
+    @Path("/rulesstatus/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ParticipantConnectionRulesStatus setParticipantConnectionRulesStatus(@Context SecurityContext context,
+                                                   @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                                   @QueryParam("status") boolean status) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.setParticipantConnectionRulesStatus(inttraPrincipal,
+                ParticipantConnectionRulesStatus.builder()
+                        .networkParticipantId(networkParticipantId)
+                        .status(status)
+                        .build());
     }
 }

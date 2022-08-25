@@ -1,0 +1,100 @@
+package com.inttra.mercury.connections.model.connectionrules;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.persistence.model.mercury.Field;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttributeType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.Min;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+@Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class ParticipantLOA extends ObjectComparison<ParticipantLOA> {
+
+    @Min(value = 1)
+    private int networkParticipantId;
+
+    private boolean loaRequired;
+
+    private boolean loaRequirementsDefined;
+
+    private String auditTrailId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date createdDate;
+
+    private String createdBy;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastModifiedDate;
+
+    private String lastModifiedBy;
+
+
+    @JsonIgnore
+    public void setAudit(InttraPrincipal inttraPrincipal) {
+        if(createdDate == null) {
+            createdDate = Date.from(Instant.now(Clock.systemUTC()));
+            createdBy = inttraPrincipal.calcFullName();
+        }
+
+        lastModifiedDate = Date.from(Instant.now(Clock.systemUTC())); // Always Override
+        lastModifiedBy = inttraPrincipal.calcFullName();
+    }
+
+    @Override
+    public List<Field> getDifference(ParticipantLOA objectToCompare) {
+        List<Field> diffFields = new ArrayList<>();
+        if(objectToCompare != null) {
+            diffFields.add(compareField(this.loaRequired, objectToCompare.isLoaRequired(), "loaRequired", "LOA Required"));
+            diffFields.add(compareField(this.loaRequirementsDefined, objectToCompare.isLoaRequirementsDefined(), "loaRequiredDefined", "LOA Required Defined"));
+        }
+        return diffFields.stream().filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public static ParticipantLOABuilder builderFromAttributes(NetworkParticipantAttribute loaAttribute, NetworkParticipantAttribute loaAuditIdAttribute) {
+        if(loaAttribute == null || !NetworkParticipantAttributeType.RequiresLOA.getDbKey().equalsIgnoreCase(loaAttribute.getName())) {
+            throw new IllegalArgumentException("Invalid Attributes");
+        }
+        return ParticipantLOA.builder()
+                .networkParticipantId(loaAttribute.getNetworkParticipantId())
+                .loaRequired(Boolean.valueOf(loaAttribute.getValue()))
+                .loaRequirementsDefined(true)
+                .auditTrailId(Optional.ofNullable(loaAuditIdAttribute).map(NetworkParticipantAttribute::getValue).orElse(null))
+                .createdDate(loaAttribute.getCreatedDate())
+                .createdBy(loaAttribute.getCreatedBy())
+                .lastModifiedBy(loaAttribute.getLastModifiedBy())
+                .lastModifiedDate(loaAttribute.getLastModifiedDate());
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public static ParticipantLOA getDefaultInstance(int networkParticipantId) {
+        return ParticipantLOA.builder()
+                .networkParticipantId(networkParticipantId)
+                .loaRequired(false)
+                .loaRequirementsDefined(false)
+                .build();
+    }
+}
