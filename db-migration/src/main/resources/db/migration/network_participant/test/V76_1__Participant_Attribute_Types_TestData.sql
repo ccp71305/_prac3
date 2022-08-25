@@ -2,7 +2,7 @@
 -- Test data for Carrier Connections Rules
 
 INSERT INTO
-    Network.Participantattributes (networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+    Network.ParticipantAttributes (networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
 VALUES
        (120, 'CARRIER_CONNECTION_RULE_EXCLUDED_COUNTRY', '2075', b'1', CURRENT_TIMESTAMP, 'TestAdmin', CURRENT_TIMESTAMP, 'TestAdmin'),
        (120, 'CARRIER_CONNECTION_RULE_CUSTOM_FIELD', 'F01|CUSTOM_FIELD_001', b'1', CURRENT_TIMESTAMP, 'TestAdmin', CURRENT_TIMESTAMP, 'TestAdmin'),
