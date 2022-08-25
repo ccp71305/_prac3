@@ -49,6 +49,9 @@ public class ParticipantConnectionRulesStatus extends ObjectComparison<Participa
 
     private String lastModifiedBy;
 
+    @JsonIgnore
+    private int participantAttributeId;
+
 
     @JsonIgnore
     public void setAudit(InttraPrincipal inttraPrincipal) {
@@ -88,7 +91,8 @@ public class ParticipantConnectionRulesStatus extends ObjectComparison<Participa
                 .createdDate(statusAttribute.getCreatedDate())
                 .createdBy(statusAttribute.getCreatedBy())
                 .lastModifiedBy(statusAttribute.getLastModifiedBy())
-                .lastModifiedDate(statusAttribute.getLastModifiedDate());
+                .lastModifiedDate(statusAttribute.getLastModifiedDate())
+                .participantAttributeId(statusAttribute.getId());
     }
 
     @JsonIgnore

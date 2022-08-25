@@ -49,6 +49,9 @@ public class ParticipantLOA extends ObjectComparison<ParticipantLOA> {
 
     private String lastModifiedBy;
 
+    @JsonIgnore
+    private int participantAttributeId;
+
 
     @JsonIgnore
     public void setAudit(InttraPrincipal inttraPrincipal) {
@@ -85,7 +88,9 @@ public class ParticipantLOA extends ObjectComparison<ParticipantLOA> {
                 .createdDate(loaAttribute.getCreatedDate())
                 .createdBy(loaAttribute.getCreatedBy())
                 .lastModifiedBy(loaAttribute.getLastModifiedBy())
-                .lastModifiedDate(loaAttribute.getLastModifiedDate());
+                .lastModifiedDate(loaAttribute.getLastModifiedDate())
+                .participantAttributeId(loaAttribute.getId());
+
     }
 
     @JsonIgnore
