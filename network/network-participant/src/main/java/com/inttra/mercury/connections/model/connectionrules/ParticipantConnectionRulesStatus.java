@@ -66,8 +66,10 @@ public class ParticipantConnectionRulesStatus extends ObjectComparison<Participa
     public List<Field> getDifference(ParticipantConnectionRulesStatus objectToCompare) {
         List<Field> diffFields = new ArrayList<>();
         if(objectToCompare != null) {
-            diffFields.add(compareField(this.status, objectToCompare.isStatus(), "status", "Status"));
-            diffFields.add(compareField(this.statusDefined, objectToCompare.isStatusDefined(), "statusDefined", "Status Defined"));
+            compareField(this.status, objectToCompare.isStatus(), "status", "Status")
+                    .ifPresent(field -> diffFields.add(field));
+            compareField(this.statusDefined, objectToCompare.isStatusDefined(), "statusDefined", "Status Defined")
+                    .ifPresent(field -> diffFields.add(field));
         }
         return diffFields.stream().filter(Objects::nonNull).collect(Collectors.toList());
     }

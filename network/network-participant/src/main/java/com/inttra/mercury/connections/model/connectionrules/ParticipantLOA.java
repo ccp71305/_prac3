@@ -65,8 +65,8 @@ public class ParticipantLOA extends ObjectComparison<ParticipantLOA> {
     public List<Field> getDifference(ParticipantLOA objectToCompare) {
         List<Field> diffFields = new ArrayList<>();
         if(objectToCompare != null) {
-            diffFields.add(compareField(this.loaRequired, objectToCompare.isLoaRequired(), "loaRequired", "LOA Required"));
-            diffFields.add(compareField(this.loaRequirementsDefined, objectToCompare.isLoaRequirementsDefined(), "loaRequiredDefined", "LOA Required Defined"));
+            compareField(this.loaRequired, objectToCompare.isLoaRequired(), "loaRequired", "LOA Required").ifPresent(field -> diffFields.add(field));
+            compareField(this.loaRequirementsDefined, objectToCompare.isLoaRequirementsDefined(), "loaRequiredDefined", "LOA Required Defined").ifPresent(field -> diffFields.add(field));
         }
         return diffFields.stream().filter(Objects::nonNull).collect(Collectors.toList());
     }
