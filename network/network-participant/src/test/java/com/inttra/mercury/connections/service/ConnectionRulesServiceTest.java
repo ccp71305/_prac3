@@ -274,10 +274,10 @@ public class ConnectionRulesServiceTest {
 
     @Test
     public void getConnectionRulesAttributesNotFound() {
-        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 121);
+        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 123);
         Assert.assertNotNull(connectionRulesStatus);
-        Assert.assertEquals(121, connectionRulesStatus.getNetworkParticipantId());
-        Assert.assertFalse(connectionRulesStatus.isStatus());
+        Assert.assertEquals(123, connectionRulesStatus.getNetworkParticipantId());
+        Assert.assertTrue(connectionRulesStatus.isStatus());
         Assert.assertFalse(connectionRulesStatus.isStatusDefined());
         Assert.assertNull(connectionRulesStatus.getAuditTrailId());
     }
@@ -290,7 +290,7 @@ public class ConnectionRulesServiceTest {
         ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.setParticipantConnectionRulesStatus(inttraPrincipal,
                 ParticipantConnectionRulesStatus.builder().networkParticipantId(121).status(true).build());
         Assert.assertNotNull(connectionRulesStatus);
-        Assert.assertEquals(120, connectionRulesStatus.getNetworkParticipantId());
+        Assert.assertEquals(121, connectionRulesStatus.getNetworkParticipantId());
         Assert.assertTrue(connectionRulesStatus.isStatus());
         Assert.assertTrue(connectionRulesStatus.isStatusDefined());
         Assert.assertEquals("725b89ee-2492-11ed-861d-0242ac120002", connectionRulesStatus.getAuditTrailId());
