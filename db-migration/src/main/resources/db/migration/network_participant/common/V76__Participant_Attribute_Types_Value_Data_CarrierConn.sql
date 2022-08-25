@@ -1,0 +1,6 @@
+
+-- Add new entry for Carrier Connections Excluded Countries
+INSERT INTO Network.`ParticipantAttributeTypes` (attributeType, description, createdDate, createdBy, lastModifiedDate, lastModifiedBy) VALUES('ENABLE_CONNECTION_RULES', 'Enable Connection Rules', CURRENT_TIMESTAMP, 'ADMIN', CURRENT_TIMESTAMP, 'ADMIN');
+INSERT INTO Network.`ParticipantAttributeTypes` (attributeType, description, createdDate, createdBy, lastModifiedDate, lastModifiedBy) VALUES('ENABLE_CONNECTION_RULES_AUDIT', 'Enable Connection Rules Audit Id', CURRENT_TIMESTAMP, 'ADMIN', CURRENT_TIMESTAMP, 'ADMIN');
+INSERT INTO Network.`ParticipantAttributeTypes` (attributeType, description, createdDate, createdBy, lastModifiedDate, lastModifiedBy) VALUES('REQUIRES_LOA', 'Requires LOA', CURRENT_TIMESTAMP, 'ADMIN', CURRENT_TIMESTAMP, 'ADMIN');
+INSERT INTO Network.`ParticipantAttributeTypes` (attributeType, description, createdDate, createdBy, lastModifiedDate, lastModifiedBy) VALUES('REQUIRES_LOA_AUDIT', 'Requires LOA Audit Id', CURRENT_TIMESTAMP, 'ADMIN', CURRENT_TIMESTAMP, 'ADMIN');
