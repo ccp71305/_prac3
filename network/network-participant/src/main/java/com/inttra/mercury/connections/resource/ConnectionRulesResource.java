@@ -14,6 +14,7 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Positive;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -92,12 +93,12 @@ public class ConnectionRulesResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public ParticipantLOA setParticipantLOADetails(@Context SecurityContext context,
                                                    @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
-                                                   @QueryParam("status") boolean status) {
+                                                   @Valid @Pattern(regexp = "(true|false)", flags = Pattern.Flag.CASE_INSENSITIVE) @QueryParam("status") String status) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.setParticipantLOA(inttraPrincipal,
                 ParticipantLOA.builder()
                         .networkParticipantId(networkParticipantId)
-                        .loaRequired(status)
+                        .loaRequired(Boolean.valueOf(status))
                         .build());
     }
 
@@ -105,7 +106,8 @@ public class ConnectionRulesResource {
     @Timed
     @Path("/rulesstatus/{networkParticipantId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(@Context SecurityContext context, @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
+    public ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(@Context SecurityContext context,
+                                                                                @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.getParticipantConnectionRulesStatus(inttraPrincipal, networkParticipantId);
     }
@@ -116,12 +118,13 @@ public class ConnectionRulesResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public ParticipantConnectionRulesStatus setParticipantConnectionRulesStatus(@Context SecurityContext context,
                                                    @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
-                                                   @QueryParam("status") boolean status) {
+                                                   @Valid @Pattern(regexp = "(true|false)", flags = Pattern.Flag.CASE_INSENSITIVE) @QueryParam("status") String status) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.setParticipantConnectionRulesStatus(inttraPrincipal,
                 ParticipantConnectionRulesStatus.builder()
                         .networkParticipantId(networkParticipantId)
-                        .status(status)
+                        .status(Boolean.valueOf(status))
+                        .statusDefined(true)
                         .build());
     }
 }

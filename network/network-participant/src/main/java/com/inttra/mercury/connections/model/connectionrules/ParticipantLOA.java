@@ -102,4 +102,20 @@ public class ParticipantLOA extends ObjectComparison<ParticipantLOA> {
                 .loaRequirementsDefined(false)
                 .build();
     }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public NetworkParticipantAttribute getNetworkParticipantAttribute() {
+        return NetworkParticipantAttribute.builder()
+                .id(this.participantAttributeId)
+                .networkParticipantId(this.networkParticipantId)
+                .name(NetworkParticipantAttributeType.RequiresLOA.getDbKey())
+                .value(String.valueOf(this.loaRequired))
+                .active(true)
+                .createdDate(this.createdDate)
+                .createdBy(this.createdBy)
+                .lastModifiedDate(this.lastModifiedDate)
+                .lastModifiedBy(this.lastModifiedBy)
+                .build();
+    }
 }

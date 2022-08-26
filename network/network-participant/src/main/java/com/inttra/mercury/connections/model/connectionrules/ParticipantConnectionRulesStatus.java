@@ -103,6 +103,21 @@ public class ParticipantConnectionRulesStatus extends ObjectComparison<Participa
                 .status(true) // Default value 'TRUE'
                 .statusDefined(false)
                 .build();
+    }
 
+    @JsonIgnore
+    @DynamoDBIgnore
+    public NetworkParticipantAttribute getNetworkParticipantAttribute() {
+        return NetworkParticipantAttribute.builder()
+                .id(this.participantAttributeId)
+                .networkParticipantId(this.networkParticipantId)
+                .name(NetworkParticipantAttributeType.EnableConnectionRules.getDbKey())
+                .value(String.valueOf(this.status))
+                .active(true)
+                .createdDate(this.createdDate)
+                .createdBy(this.createdBy)
+                .lastModifiedDate(this.lastModifiedDate)
+                .lastModifiedBy(this.lastModifiedBy)
+                .build();
     }
 }

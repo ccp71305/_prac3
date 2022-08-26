@@ -202,49 +202,58 @@ public class ConnectionRulesService {
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
 
         ParticipantLOA participantLOAFromDB = getParticipantLOA(carrierNetworkParticipant.getId());
-
-        NetworkParticipantAttribute requiresLOAAtt = NetworkParticipantAttribute.builder()
-                .networkParticipantId(carrierNetworkParticipant.getId())
-                .name(NetworkParticipantAttributeType.RequiresLOA.getDbKey())
-                .value(String.valueOf(participantLOA.isLoaRequired()))
-                .active(true)
-                .build();
-
-        participantLOA.setLoaRequirementsDefined(true);
-        NetworkParticipantAttribute requiresLOAAuditAtt = null;
-        ConnectionsAuditTrail auditTrail = null;
-        if (participantLOAFromDB.isLoaRequirementsDefined()) {
-            // Its already defined -  hence update.
-
-            /**
-             * Update Participant Attribute 'RequiresLOA'
-             * Add new AuditTrail (with the same auditTrailId
-             */
-
-            requiresLOAAtt = nParticipantService.updateParticipantAttribute(inttraPrincipal, requiresLOAAtt);
-            auditTrail = connAuditTrailService.save(participantLOAFromDB.getAuditTrailId(), inttraPrincipal, Feature.LOA_UPDATES, participantLOAFromDB.getDifference(participantLOA));
-            requiresLOAAuditAtt = nParticipantService.getParticipantAttributes(participantLOA.getNetworkParticipantId(), NetworkParticipantAttributeType.RequiresLOAAuditId.getDbKey())
-                    .stream().findFirst().orElse(null);
-        }
-        else {
-
-            /**
-             * Add Participant Attribute 'RequiresLOA'
-             * Add new AuditTrail (with the same auditTrailId)
-             * Update Participant Attribute 'RequiresLOAAuditID'
-             */
-
-            requiresLOAAtt = nParticipantService.addParticipantAttribute(inttraPrincipal, requiresLOAAtt);
-            auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.LOA_UPDATES, participantLOAFromDB.getDifference(participantLOA));
-            requiresLOAAuditAtt = nParticipantService.addParticipantAttribute(inttraPrincipal, NetworkParticipantAttribute.builder()
-                    .networkParticipantId(carrierNetworkParticipant.getId())
-                    .name(NetworkParticipantAttributeType.RequiresLOAAuditId.getDbKey())
-                    .value(auditTrail.getAuditTrailId())
-                    .build());
-        }
-
-        return ParticipantLOA.builderFromAttributes(requiresLOAAtt, requiresLOAAuditAtt).build();
+        return participantLOAFromDB.isLoaRequirementsDefined() ? updateParticipantLOA(inttraPrincipal, participantLOA, participantLOAFromDB) :
+                addParticipantLOA(inttraPrincipal, participantLOA, participantLOAFromDB);
     }
+
+
+    /**
+     * Update Participant Attribute 'RequiresLOA'
+     * Add new AuditTrail (with the same auditTrailId
+     * @param inttraPrincipal
+     * @param participantLOARequest
+     * @param participantLOAFromDB
+     * @return
+     */
+
+    private ParticipantLOA updateParticipantLOA(InttraPrincipal inttraPrincipal,
+                                                ParticipantLOA participantLOARequest,
+                                                ParticipantLOA participantLOAFromDB) {
+
+        participantLOARequest.setParticipantAttributeId(participantLOAFromDB.getParticipantAttributeId()); // Participant Attribute Id is mandatory for Update
+        NetworkParticipantAttribute npUpdatedAttribute =
+                nParticipantService.updateParticipantAttribute(inttraPrincipal, participantLOARequest.getNetworkParticipantAttribute());
+        connAuditTrailService.save(participantLOAFromDB.getAuditTrailId(), inttraPrincipal, Feature.LOA_UPDATES, participantLOAFromDB.getDifference(participantLOARequest));
+        NetworkParticipantAttribute npAuditAttribute = nParticipantService.getParticipantAttributes(participantLOARequest.getNetworkParticipantId(), NetworkParticipantAttributeType.RequiresLOAAuditId.getDbKey())
+                .stream().findFirst().orElse(null);
+        return ParticipantLOA.builderFromAttributes(npUpdatedAttribute, npAuditAttribute).build();
+    }
+
+
+    /**
+     * Add Participant Attribute 'RequiresLOA'
+     * Add new AuditTrail (with the same auditTrailId)
+     * Update Participant Attribute 'RequiresLOAAuditID'
+     * @param inttraPrincipal
+     * @param participantLOARequest
+     * @param participantLOAFromDB
+     * @return
+     */
+    private ParticipantLOA addParticipantLOA(InttraPrincipal inttraPrincipal,
+                                             ParticipantLOA participantLOARequest,
+                                             ParticipantLOA participantLOAFromDB) {
+        NetworkParticipantAttribute npAttribute =
+                nParticipantService.addParticipantAttribute(inttraPrincipal, participantLOARequest.getNetworkParticipantAttribute());
+        ConnectionsAuditTrail auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.LOA_UPDATES, participantLOAFromDB.getDifference(participantLOARequest));
+        NetworkParticipantAttribute npAuditAttribute = nParticipantService.addParticipantAttribute(inttraPrincipal, NetworkParticipantAttribute.builder()
+                .networkParticipantId(participantLOARequest.getNetworkParticipantId())
+                .name(NetworkParticipantAttributeType.RequiresLOAAuditId.getDbKey())
+                .value(auditTrail.getAuditTrailId())
+                .active(true)
+                .build());
+        return ParticipantLOA.builderFromAttributes(npAttribute, npAuditAttribute).build();
+    }
+
 
     /**
      * Get Participant ConnectionRules Status
@@ -264,47 +273,56 @@ public class ConnectionRulesService {
     public ParticipantConnectionRulesStatus setParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal, ParticipantConnectionRulesStatus participantConnectionRulesStatus) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(participantConnectionRulesStatus.getNetworkParticipantId());
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
-
         ParticipantConnectionRulesStatus connectionRulesStatusFromDB = getParticipantConnectionRulesStatus(carrierNetworkParticipant.getId());
-        NetworkParticipantAttribute connectionRulesStatusAttribute = NetworkParticipantAttribute.builder()
-                .networkParticipantId(carrierNetworkParticipant.getId())
-                .name(NetworkParticipantAttributeType.EnableConnectionRules.getDbKey())
-                .value(String.valueOf(participantConnectionRulesStatus.isStatus()))
-                .active(true)
-                .build();
-
-        participantConnectionRulesStatus.setStatusDefined(true);
-
-        ConnectionsAuditTrail auditTrail = null;
-        NetworkParticipantAttribute connectionRulesStatusAuditAttribute = null;
-        if (connectionRulesStatusFromDB.isStatusDefined()) {
-            /**
-             * Update Participant Attribute 'EnableConnectionRules'
-             * Add new AuditTrail (with the same auditTrailId
-             */
-            connectionRulesStatusAttribute = nParticipantService.updateParticipantAttribute(inttraPrincipal, connectionRulesStatusAttribute);
-            auditTrail = connAuditTrailService.save(connectionRulesStatusFromDB.getAuditTrailId(), inttraPrincipal, Feature.ENABLE_CONNECTION_RULE, connectionRulesStatusFromDB.getDifference(participantConnectionRulesStatus));
-            connectionRulesStatusAuditAttribute = nParticipantService.getParticipantAttributes(carrierNetworkParticipant.getId(), NetworkParticipantAttributeType.EnableConnectionRulesAuditId.getDbKey())
-                    .stream().findFirst().orElse(null);
-        }
-        else {
-            /**
-             * Add Participant Attribute 'EnableConnectionRules'
-             * Add new AuditTrail (with the same auditTrailId)
-             * Update Participant Attribute 'EnableConnectionRulesAuditId'
-             */
-            connectionRulesStatusAttribute = nParticipantService.addParticipantAttribute(inttraPrincipal, connectionRulesStatusAttribute);
-            auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.ENABLE_CONNECTION_RULE, connectionRulesStatusFromDB.getDifference(participantConnectionRulesStatus));
-            connectionRulesStatusAuditAttribute = nParticipantService.addParticipantAttribute(inttraPrincipal, NetworkParticipantAttribute.builder()
-                    .networkParticipantId(carrierNetworkParticipant.getId())
-                    .name(NetworkParticipantAttributeType.EnableConnectionRulesAuditId.getDbKey())
-                    .value(auditTrail.getAuditTrailId())
-                    .build());
-        }
-
-        return ParticipantConnectionRulesStatus.builderFromAttributes(connectionRulesStatusAttribute, connectionRulesStatusAuditAttribute).build();
+        return connectionRulesStatusFromDB.isStatusDefined() ? updateParticipantConnectionRulesStatus(inttraPrincipal, participantConnectionRulesStatus, connectionRulesStatusFromDB) :
+                addParticipantConnectionRulesStatus(inttraPrincipal, participantConnectionRulesStatus, connectionRulesStatusFromDB);
     }
 
+    /**
+     * Update Participant Attribute 'EnableConnectionRules'
+     * Add new AuditTrail (with the same auditTrailId
+     * @param inttraPrincipal
+     * @param statusFromRequest
+     * @param statusFromDB
+     * @return
+     */
+    private ParticipantConnectionRulesStatus updateParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal,
+                                                                                    ParticipantConnectionRulesStatus statusFromRequest,
+                                                                                    ParticipantConnectionRulesStatus statusFromDB) {
+        statusFromRequest.setParticipantAttributeId(statusFromDB.getParticipantAttributeId()); // This is mandatory for Update
+        NetworkParticipantAttribute npUpdatedAttribute =
+                nParticipantService.updateParticipantAttribute(inttraPrincipal, statusFromRequest.getNetworkParticipantAttribute());
+        connAuditTrailService.save(statusFromDB.getAuditTrailId(), inttraPrincipal, Feature.ENABLE_CONNECTION_RULE, statusFromDB.getDifference(statusFromRequest));
+        NetworkParticipantAttribute npAuditAttribute = nParticipantService.getParticipantAttributes(statusFromRequest.getNetworkParticipantId(), NetworkParticipantAttributeType.EnableConnectionRulesAuditId.getDbKey())
+                .stream().findFirst().orElse(null);
+        return ParticipantConnectionRulesStatus.builderFromAttributes(npUpdatedAttribute, npAuditAttribute).build();
+    }
+
+    /**
+     * Add Participant Attribute 'EnableConnectionRules'
+     * Add new AuditTrail (with the same auditTrailId)
+     * Update Participant Attribute 'EnableConnectionRulesAuditId'
+     * @param inttraPrincipal
+     * @param statusFromRequest
+     * @param statusFromDB
+     * @return
+     */
+    private ParticipantConnectionRulesStatus addParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal,
+                                                                                 ParticipantConnectionRulesStatus statusFromRequest,
+                                                                                 ParticipantConnectionRulesStatus statusFromDB) {
+        NetworkParticipantAttribute npAddedAttribute =
+                nParticipantService.addParticipantAttribute(inttraPrincipal, statusFromRequest.getNetworkParticipantAttribute());
+        ConnectionsAuditTrail auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.ENABLE_CONNECTION_RULE, statusFromDB.getDifference(statusFromRequest));
+        NetworkParticipantAttribute npAuditAttributed = nParticipantService.addParticipantAttribute(inttraPrincipal,
+                NetworkParticipantAttribute.builder()
+                        .networkParticipantId(statusFromRequest.getNetworkParticipantId())
+                        .name(NetworkParticipantAttributeType.EnableConnectionRulesAuditId.getDbKey())
+                        .value(auditTrail.getAuditTrailId())
+                        .active(true)
+                        .build());
+        return ParticipantConnectionRulesStatus.builderFromAttributes(npAddedAttribute, npAuditAttributed).build();
+
+    }
 
     private ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId) {
         NetworkParticipantAttribute participantConnectionRulesAtt = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.EnableConnectionRules.getDbKey())
