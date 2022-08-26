@@ -5,8 +5,12 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
 import com.inttra.mercury.connections.model.connectionrules.CustomFields;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
+import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
+import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -47,11 +51,13 @@ public class ConnectionRulesService {
     private final String PIPELINE_DELIMITER = "\\|";
     private NetworkParticipantService nParticipantService;
     private GeographyService geographyService;
+    private ConnectionsAuditTrailService connAuditTrailService;
 
     @Inject
-    public ConnectionRulesService(NetworkParticipantService nParticipantService, GeographyService geographyService) {
+    public ConnectionRulesService(NetworkParticipantService nParticipantService, GeographyService geographyService, ConnectionsAuditTrailService connAuditTrailService) {
         this.nParticipantService = nParticipantService;
         this.geographyService = geographyService;
+        this.connAuditTrailService = connAuditTrailService;
     }
 
     /**
@@ -175,6 +181,170 @@ public class ConnectionRulesService {
     }
 
 
+    /**
+     * GET Participant LOA Details.
+     *  Participant LOA details are stored as part of Participant Attribute.
+     *  If no value is set/found 'False' is sent back to the caller.
+     *  But the loaRequirementsDefined --> is set to  false. (Not defined)
+     * @param inttraPrincipal
+     * @param networkParticipantId
+     * @return
+     */
+    public ParticipantLOA getParticipantLOA(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        return getParticipantLOA(carrierNetworkParticipant.getId());
+    }
+
+    @Transactional
+    public ParticipantLOA setParticipantLOA(InttraPrincipal inttraPrincipal, ParticipantLOA participantLOA) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(participantLOA.getNetworkParticipantId());
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+
+        ParticipantLOA participantLOAFromDB = getParticipantLOA(carrierNetworkParticipant.getId());
+        return participantLOAFromDB.isLoaRequirementsDefined() ? updateParticipantLOA(inttraPrincipal, participantLOA, participantLOAFromDB) :
+                addParticipantLOA(inttraPrincipal, participantLOA, participantLOAFromDB);
+    }
+
+
+    /**
+     * Update Participant Attribute 'RequiresLOA'
+     * Add new AuditTrail (with the same auditTrailId
+     * @param inttraPrincipal
+     * @param participantLOARequest
+     * @param participantLOAFromDB
+     * @return
+     */
+
+    private ParticipantLOA updateParticipantLOA(InttraPrincipal inttraPrincipal,
+                                                ParticipantLOA participantLOARequest,
+                                                ParticipantLOA participantLOAFromDB) {
+
+        participantLOARequest.setParticipantAttributeId(participantLOAFromDB.getParticipantAttributeId()); // Participant Attribute Id is mandatory for Update
+        NetworkParticipantAttribute npUpdatedAttribute =
+                nParticipantService.updateParticipantAttribute(inttraPrincipal, participantLOARequest.getNetworkParticipantAttribute());
+        connAuditTrailService.save(participantLOAFromDB.getAuditTrailId(), inttraPrincipal, Feature.LOA_UPDATES, participantLOAFromDB.getDifference(participantLOARequest));
+        NetworkParticipantAttribute npAuditAttribute = nParticipantService.getParticipantAttributes(participantLOARequest.getNetworkParticipantId(), NetworkParticipantAttributeType.RequiresLOAAuditId.getDbKey())
+                .stream().findFirst().orElse(null);
+        return ParticipantLOA.builderFromAttributes(npUpdatedAttribute, npAuditAttribute).build();
+    }
+
+
+    /**
+     * Add Participant Attribute 'RequiresLOA'
+     * Add new AuditTrail (with the same auditTrailId)
+     * Update Participant Attribute 'RequiresLOAAuditID'
+     * @param inttraPrincipal
+     * @param participantLOARequest
+     * @param participantLOAFromDB
+     * @return
+     */
+    private ParticipantLOA addParticipantLOA(InttraPrincipal inttraPrincipal,
+                                             ParticipantLOA participantLOARequest,
+                                             ParticipantLOA participantLOAFromDB) {
+        NetworkParticipantAttribute npAttribute =
+                nParticipantService.addParticipantAttribute(inttraPrincipal, participantLOARequest.getNetworkParticipantAttribute());
+        ConnectionsAuditTrail auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.LOA_UPDATES, participantLOAFromDB.getDifference(participantLOARequest));
+        NetworkParticipantAttribute npAuditAttribute = nParticipantService.addParticipantAttribute(inttraPrincipal, NetworkParticipantAttribute.builder()
+                .networkParticipantId(participantLOARequest.getNetworkParticipantId())
+                .name(NetworkParticipantAttributeType.RequiresLOAAuditId.getDbKey())
+                .value(auditTrail.getAuditTrailId())
+                .active(true)
+                .build());
+        return ParticipantLOA.builderFromAttributes(npAttribute, npAuditAttribute).build();
+    }
+
+
+    /**
+     * Get Participant ConnectionRules Status
+     * Participant ConnectionRules-Status are stored as part of Network Participant Attributes.
+     * If no value is set, 'TRUE' is sent back to called.
+     * @param inttraPrincipal
+     * @param networkParticipantId
+     * @return
+     */
+    public ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        return getParticipantConnectionRulesStatus(carrierNetworkParticipant.getId());
+    }
+
+    @Transactional
+    public ParticipantConnectionRulesStatus setParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal, ParticipantConnectionRulesStatus participantConnectionRulesStatus) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(participantConnectionRulesStatus.getNetworkParticipantId());
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        ParticipantConnectionRulesStatus connectionRulesStatusFromDB = getParticipantConnectionRulesStatus(carrierNetworkParticipant.getId());
+        return connectionRulesStatusFromDB.isStatusDefined() ? updateParticipantConnectionRulesStatus(inttraPrincipal, participantConnectionRulesStatus, connectionRulesStatusFromDB) :
+                addParticipantConnectionRulesStatus(inttraPrincipal, participantConnectionRulesStatus, connectionRulesStatusFromDB);
+    }
+
+    /**
+     * Update Participant Attribute 'EnableConnectionRules'
+     * Add new AuditTrail (with the same auditTrailId
+     * @param inttraPrincipal
+     * @param statusFromRequest
+     * @param statusFromDB
+     * @return
+     */
+    private ParticipantConnectionRulesStatus updateParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal,
+                                                                                    ParticipantConnectionRulesStatus statusFromRequest,
+                                                                                    ParticipantConnectionRulesStatus statusFromDB) {
+        statusFromRequest.setParticipantAttributeId(statusFromDB.getParticipantAttributeId()); // This is mandatory for Update
+        NetworkParticipantAttribute npUpdatedAttribute =
+                nParticipantService.updateParticipantAttribute(inttraPrincipal, statusFromRequest.getNetworkParticipantAttribute());
+        connAuditTrailService.save(statusFromDB.getAuditTrailId(), inttraPrincipal, Feature.ENABLE_CONNECTION_RULE, statusFromDB.getDifference(statusFromRequest));
+        NetworkParticipantAttribute npAuditAttribute = nParticipantService.getParticipantAttributes(statusFromRequest.getNetworkParticipantId(), NetworkParticipantAttributeType.EnableConnectionRulesAuditId.getDbKey())
+                .stream().findFirst().orElse(null);
+        return ParticipantConnectionRulesStatus.builderFromAttributes(npUpdatedAttribute, npAuditAttribute).build();
+    }
+
+    /**
+     * Add Participant Attribute 'EnableConnectionRules'
+     * Add new AuditTrail (with the same auditTrailId)
+     * Update Participant Attribute 'EnableConnectionRulesAuditId'
+     * @param inttraPrincipal
+     * @param statusFromRequest
+     * @param statusFromDB
+     * @return
+     */
+    private ParticipantConnectionRulesStatus addParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal,
+                                                                                 ParticipantConnectionRulesStatus statusFromRequest,
+                                                                                 ParticipantConnectionRulesStatus statusFromDB) {
+        NetworkParticipantAttribute npAddedAttribute =
+                nParticipantService.addParticipantAttribute(inttraPrincipal, statusFromRequest.getNetworkParticipantAttribute());
+        ConnectionsAuditTrail auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.ENABLE_CONNECTION_RULE, statusFromDB.getDifference(statusFromRequest));
+        NetworkParticipantAttribute npAuditAttributed = nParticipantService.addParticipantAttribute(inttraPrincipal,
+                NetworkParticipantAttribute.builder()
+                        .networkParticipantId(statusFromRequest.getNetworkParticipantId())
+                        .name(NetworkParticipantAttributeType.EnableConnectionRulesAuditId.getDbKey())
+                        .value(auditTrail.getAuditTrailId())
+                        .active(true)
+                        .build());
+        return ParticipantConnectionRulesStatus.builderFromAttributes(npAddedAttribute, npAuditAttributed).build();
+
+    }
+
+    private ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId) {
+        NetworkParticipantAttribute participantConnectionRulesAtt = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.EnableConnectionRules.getDbKey())
+                .stream().findFirst().orElse(null);
+        if(participantConnectionRulesAtt != null) {
+            NetworkParticipantAttribute participantConnectionRulesAuditIdAtt =  nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.EnableConnectionRulesAuditId.getDbKey())
+                    .stream().findFirst().orElse(null);
+            return ParticipantConnectionRulesStatus.builderFromAttributes(participantConnectionRulesAtt, participantConnectionRulesAuditIdAtt).build();
+        }
+        return ParticipantConnectionRulesStatus.getDefaultInstance(networkParticipantId);
+    }
+
+    private ParticipantLOA getParticipantLOA(int networkParticipantId) {
+        NetworkParticipantAttribute enableLOAAttribute = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.RequiresLOA.getDbKey())
+                .stream().findFirst().orElse(null);
+        if (enableLOAAttribute != null) {
+            NetworkParticipantAttribute enableLOAAuditIdAttribute = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.RequiresLOAAuditId.getDbKey())
+                    .stream().findFirst().orElse(null);
+            return ParticipantLOA.builderFromAttributes(enableLOAAttribute, enableLOAAuditIdAttribute).build();
+        }
+        return ParticipantLOA.getDefaultInstance(networkParticipantId);
+    }
 
     private ParticipantExcludedCountries buildParticipantExcludedCountries(int networkParticipantId, List<NetworkParticipantAttribute> participantAttributeList) {
         ParticipantExcludedCountries pExcludedCountries = ParticipantExcludedCountries.builder()

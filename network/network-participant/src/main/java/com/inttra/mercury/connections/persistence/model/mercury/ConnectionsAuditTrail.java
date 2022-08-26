@@ -23,6 +23,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -46,6 +47,7 @@ public class ConnectionsAuditTrail implements DynamoHashAndSortKey<String, Strin
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = AUDIT_TRAIL_ID_FEATURE_INDEX)
+    @NotNull
     private Feature feature;
 
     @DynamoDBAttribute
