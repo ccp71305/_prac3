@@ -248,8 +248,7 @@ public class PartyValidationsTest {
       
       errors = validations.checkPartyIdentifierExists(shipper, errors, validationContext);
       assertThat(errors).isNotNull();
-      assertThat(errors.size()).isEqualTo(1);
-      assertThat(errors.get(0).getCode()).isEqualTo(PartyValidations.ERROR_215066);
+      assertThat(errors.size()).isEqualTo(0);
   }
   
   @Test
@@ -264,8 +263,7 @@ public class PartyValidationsTest {
     
       errors = validations.checkPartyIdentifierExists(shipper, errors, validationContext);
       assertThat(errors).isNotNull();
-      assertThat(errors.size()).isEqualTo(1);
-      assertThat(errors.get(0).getCode()).isEqualTo(PartyValidations.ERROR_215066);
+      assertThat(errors.size()).isEqualTo(0);
   }
 
   @Test

@@ -167,8 +167,14 @@ public class SubscriptionConditionEvaluator {
     }
 
     private List<String> getAllTransactionPartyId(Booking booking) {
-        List<TransactionParty> allHeaderParties = booking.calcAllHeaderPartiesFromEnrichedAttributes();
-        if (!allHeaderParties.isEmpty()) {
+        List<TransactionParty> allHeaderParties;
+        if (booking.isCoreBooking()) {
+            allHeaderParties = booking.calcAllHeaderParties();
+        } else {
+            allHeaderParties = booking.calcAllHeaderPartiesFromEnrichedAttributes();
+        }
+
+        if (allHeaderParties != null && !allHeaderParties.isEmpty()) {
             return allHeaderParties.stream().filter(Objects::nonNull)
                     .filter(t -> !Strings.isNullOrEmpty(t.getPartyINTTRACompanyId()))
                     .map(TransactionParty::getPartyINTTRACompanyId).distinct().collect(Collectors.toList());
