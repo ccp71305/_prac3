@@ -10,13 +10,14 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ConnectionsAuditTrailService {
-
-    private static final String SEQUENCE_FORMAT = "%s_%s";
 
     private ConnectionsAuditTrailDao dao;
 
@@ -25,8 +26,16 @@ public class ConnectionsAuditTrailService {
         this.dao = dao;
     }
 
+    /**
+     * Return ConnectionsAuditTrails list - Sorted by desc order.
+     * @param auditTrailId
+     * @param feature
+     * @return
+     */
     public List<ConnectionsAuditTrail> getConnectionsAuditTrail(String auditTrailId, Feature feature) {
-        return dao.getConnectionsAuditTrail(auditTrailId, feature);
+        List<ConnectionsAuditTrail> results = dao.getConnectionsAuditTrail(auditTrailId, feature);
+        return results != null && !results.isEmpty() ? results.stream().sorted(Comparator.comparingLong(ConnectionsAuditTrail::getKeyToSortByEpoch).reversed())
+                .collect(Collectors.toList()) : Collections.emptyList();
     }
 
     private ConnectionsAuditTrail save(ConnectionsAuditTrail connectionsAuditTrail) {
@@ -45,7 +54,7 @@ public class ConnectionsAuditTrailService {
     public ConnectionsAuditTrail save(String auditTrailId, InttraPrincipal inttraPrincipal, Feature feature, List<Field> updatedFieldList) {
         return save(ConnectionsAuditTrail.builder()
                 .auditTrailId(auditTrailId)
-                .sequence(String.format(SEQUENCE_FORMAT, feature, OffsetDateTime.now(Clock.systemUTC()).toEpochSecond()))
+                .sequence(String.format(ConnectionsAuditTrail.SEQUENCE_FORMAT, feature, OffsetDateTime.now(Clock.systemUTC()).toEpochSecond()))
                 .feature(feature)
                 .updates(updatedFieldList)
                 .createdBy(inttraPrincipal.calcFullName())

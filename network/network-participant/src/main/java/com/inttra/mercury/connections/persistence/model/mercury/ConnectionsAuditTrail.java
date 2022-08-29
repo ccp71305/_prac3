@@ -13,6 +13,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.converter.OffsetDateTimeSerializer;
 import com.inttra.mercury.dynamo.converter.OffsetDateTimeTypeConverter;
@@ -21,6 +22,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.math.NumberUtils;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -37,6 +39,7 @@ import java.util.List;
 public class ConnectionsAuditTrail implements DynamoHashAndSortKey<String, String> {
 
     public static final String AUDIT_TRAIL_ID_FEATURE_INDEX = "AuditTrailId_Feature_Index";
+    public static final String SEQUENCE_FORMAT = "%s|%s";
 
     @DynamoDBIgnore
     private String auditTrailId;
@@ -94,5 +97,20 @@ public class ConnectionsAuditTrail implements DynamoHashAndSortKey<String, Strin
     public void setAudit(InttraPrincipal inttraPrincipal) {
         this.createdDate = OffsetDateTime.now(Clock.systemUTC());
         this.createdBy = inttraPrincipal.calcFullName();
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public long getKeyToSortByEpoch() {
+        if (Strings.isNullOrEmpty(this.sequence)) {
+            return 0L;
+        }
+
+        String[] sequenceArr = this.sequence.split("\\|");
+        if(sequenceArr != null && sequenceArr.length == 2 && NumberUtils.isNumber(sequenceArr[1])) {
+            return Long.parseLong(sequenceArr[1]);
+        }
+
+        return 0L;
     }
 }

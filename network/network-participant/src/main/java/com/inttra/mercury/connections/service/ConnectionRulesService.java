@@ -18,7 +18,6 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttributeType;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.JsonSupport;
-import com.inttra.mercury.validator.AccountValidator;
 import com.inttra.mercury.validator.JSRValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -28,16 +27,12 @@ import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
-import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID;
-import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUser;
 
 @Slf4j
 public class ConnectionRulesService {
@@ -459,13 +454,6 @@ public class ConnectionRulesService {
             }
         }
         return null;
-    }
-
-    private void validateLoggedInUser(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
-        Map<String, String> rolesCompanyIdMap = new HashMap<>();
-        rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
-        rolesCompanyIdMap.put(COMPANY_USER_ADMIN_ROLE, networkParticipant.getInttraCompanyId().toString());
-        AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
     }
 
     private void validateCountryIdList(List<Integer> countryIdList) {

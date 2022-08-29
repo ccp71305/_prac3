@@ -6,6 +6,7 @@ import com.google.common.base.Strings;
 import lombok.Getter;
 
 import java.util.Arrays;
+import java.util.stream.Collectors;
 
 public enum Feature {
     CONNECTION_RULE_UPDATES("ConnectionRulesUpdates", "Updates performed on Carrier Connection rules."),
@@ -26,12 +27,21 @@ public enum Feature {
         this.description = description;
     }
 
+    private static final String expectedValues;
+
+    static {
+        expectedValues = Arrays.stream(Feature.values())
+                .map(Feature::getCode)
+                .collect(Collectors.joining(", "));
+    }
+
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static Feature fromCode(@JsonProperty("feature") String code) {
          if(Strings.isNullOrEmpty(code)) {
              throw new IllegalArgumentException("feature value cannot be empty");
          }
+
         return Arrays.stream(Feature.values()).filter(value -> code.equalsIgnoreCase(value.getCode()))
-                .findFirst().orElseThrow(() -> new IllegalArgumentException("Invalid value: " + code));
+                .findFirst().orElseThrow(() -> new IllegalArgumentException(String.format("Invalid value: %s. Expected Values: %s", code, expectedValues)));
     }
 }
