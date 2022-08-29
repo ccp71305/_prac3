@@ -39,7 +39,7 @@ import java.util.List;
 public class ConnectionsAuditTrail implements DynamoHashAndSortKey<String, String> {
 
     public static final String AUDIT_TRAIL_ID_FEATURE_INDEX = "AuditTrailId_Feature_Index";
-    public static final String SEQUENCE_FORMAT = "%s|%s";
+    public static final String SEQUENCE_FORMAT = "%s|%s|%s";
 
     @DynamoDBIgnore
     private String auditTrailId;
@@ -107,7 +107,7 @@ public class ConnectionsAuditTrail implements DynamoHashAndSortKey<String, Strin
         }
 
         String[] sequenceArr = this.sequence.split("\\|");
-        if(sequenceArr != null && sequenceArr.length == 2 && NumberUtils.isNumber(sequenceArr[1])) {
+        if(sequenceArr != null && sequenceArr.length > 1 && NumberUtils.isNumber(sequenceArr[1])) {
             return Long.parseLong(sequenceArr[1]);
         }
 

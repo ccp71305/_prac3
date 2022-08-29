@@ -48,7 +48,7 @@ public class ConnectionsAuditTrailServiceTest {
         return Arrays.asList(
                 ConnectionsAuditTrail.builder()
                         .auditTrailId(auditTrailId)
-                        .sequence(String.format(ConnectionsAuditTrail.SEQUENCE_FORMAT, feature, OffsetDateTime.now(Clock.systemUTC()).toEpochSecond()))
+                        .sequence(String.format(ConnectionsAuditTrail.SEQUENCE_FORMAT, feature, OffsetDateTime.now(Clock.systemUTC()).toEpochSecond(), OffsetDateTime.now(Clock.systemUTC()).getNano()))
                         .feature(feature)
                         .updates(Arrays.asList(Field.builder()
                                 .name("loaRequired")
@@ -59,7 +59,7 @@ public class ConnectionsAuditTrailServiceTest {
                         .build(),
                 ConnectionsAuditTrail.builder()
                         .auditTrailId(auditTrailId)
-                        .sequence(String.format(ConnectionsAuditTrail.SEQUENCE_FORMAT, feature, OffsetDateTime.now(Clock.systemUTC()).toEpochSecond()))
+                        .sequence(String.format(ConnectionsAuditTrail.SEQUENCE_FORMAT, feature, OffsetDateTime.now(Clock.systemUTC()).toEpochSecond(), OffsetDateTime.now(Clock.systemUTC()).getNano()))
                         .feature(feature)
                         .updates(Arrays.asList(Field.builder()
                                 .name("loaRequired")

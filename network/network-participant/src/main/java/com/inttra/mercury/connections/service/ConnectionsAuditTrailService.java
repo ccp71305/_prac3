@@ -52,9 +52,10 @@ public class ConnectionsAuditTrailService {
     }
 
     public ConnectionsAuditTrail save(String auditTrailId, InttraPrincipal inttraPrincipal, Feature feature, List<Field> updatedFieldList) {
+        OffsetDateTime dateTime = OffsetDateTime.now(Clock.systemUTC());
         return save(ConnectionsAuditTrail.builder()
                 .auditTrailId(auditTrailId)
-                .sequence(String.format(ConnectionsAuditTrail.SEQUENCE_FORMAT, feature, OffsetDateTime.now(Clock.systemUTC()).toEpochSecond()))
+                .sequence(String.format(ConnectionsAuditTrail.SEQUENCE_FORMAT, feature, dateTime.toEpochSecond(), dateTime.getNano()))
                 .feature(feature)
                 .updates(updatedFieldList)
                 .createdBy(inttraPrincipal.calcFullName())
