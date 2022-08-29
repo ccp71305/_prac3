@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
+import java.util.List;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
@@ -26,5 +28,7 @@ public class ReportRequest {
     private String requestedByCompanyName;
 
     private String userId;
+
+    private String emailOverride;
 
 }
