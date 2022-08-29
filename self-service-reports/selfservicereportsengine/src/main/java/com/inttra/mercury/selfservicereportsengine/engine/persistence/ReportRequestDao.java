@@ -25,7 +25,6 @@ public class ReportRequestDao {
         if(newRequests != null && !newRequests.isEmpty()) {
             reportMapper.updateRequestToQueued(newRequests);
             return reportMapper.getReportRequestDetails(newRequests.stream().map(ReportRequest::getRequestId).collect(Collectors.toList()));
-
         }
         return Collections.emptyList();
     }
