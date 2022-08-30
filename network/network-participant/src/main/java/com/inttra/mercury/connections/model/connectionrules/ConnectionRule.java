@@ -1,9 +1,11 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.AllArgsConstructor;
@@ -62,12 +64,15 @@ public class ConnectionRule implements DynamoHashKey<String> {
     private boolean active;
 
     @Override
+    @JsonIgnore
+    @DynamoDBHashKey
+    @DynamoDBAttribute(attributeName = "ruleId")
     public String getHashKey() {
-        return null;
+        return ruleId;
     }
 
     @Override
     public void setHashKey(String hashKey) {
-
+        this.ruleId = hashKey;
     }
 }
