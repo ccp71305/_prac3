@@ -23,12 +23,14 @@ public class GeographyService {
     private GeographyDao geographyDao;
     private SubdivisionDao subdivisionDao;
     private CountryDao countryDao;
+    private CountrySearchService countrySearchService;
 
     @Inject
-    public GeographyService(GeographyDao geographyDao, SubdivisionDao subdivisionDao, CountryDao countryDao) {
+    public GeographyService(GeographyDao geographyDao, SubdivisionDao subdivisionDao, CountryDao countryDao, CountrySearchService countrySearchService) {
         this.geographyDao = geographyDao;
         this.subdivisionDao = subdivisionDao;
         this.countryDao = countryDao;
+        this.countrySearchService =  countrySearchService;
     }
 
     public Subdivision getSubdivision(Subdivision subdivision) {
@@ -96,6 +98,15 @@ public class GeographyService {
      */
     public Optional<Region> getRegionForCountry(int countryId, String providerName) {
         return getRegion(countryId, providerName);
+    }
+
+    /**
+     * Country Search.
+     * @param input
+     * @return
+     */
+    public List<Country> countrySearch(String input) {
+        return countrySearchService.search(input);
     }
 
     private Optional<Region> getRegion(int countryId, String providerName) {
