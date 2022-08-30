@@ -73,4 +73,8 @@ public class ReportRequestDao {
     public void createReportGeneratedNotificationEvent(long requestId) {
         reportMapper.create_ReportGenerated_NotificationEvent(requestId);
     }
+
+    public String getEmailOverrides(Long requestId) {
+        return reportMapper.getEmailOverrides(requestId);
+    }
 }
