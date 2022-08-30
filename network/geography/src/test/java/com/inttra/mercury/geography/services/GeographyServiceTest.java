@@ -26,13 +26,15 @@ public class GeographyServiceTest {
     private GeographyDao geographyDao;
     private SubdivisionDao subdivisionDao;
     private CountryDao countryDao;
+    private CountrySearchService countrySearchService;
 
     @Before
     public void setUp() throws Exception {
         geographyDao = mock(GeographyDao.class);
         subdivisionDao = mock(SubdivisionDao.class);
         countryDao = mock(CountryDao.class);
-        geographyService = new GeographyService(geographyDao, subdivisionDao, countryDao);
+        countrySearchService = mock(CountrySearchService.class);
+        geographyService = new GeographyService(geographyDao, subdivisionDao, countryDao, countrySearchService);
 
         CurrencyCode cc01 = CurrencyCode.builder()
                 .id(1)

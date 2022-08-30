@@ -18,6 +18,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttributeType;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.JSRValidator;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -70,8 +72,7 @@ public class ConnectionRulesService {
     public ParticipantExcludedCountries getParticipantExcludedCountries(InttraPrincipal inttraPrincipal, int networkParticipantId)  {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
-        List<NetworkParticipantAttribute> excludedCountryForConnRulesAttList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
-        return buildParticipantExcludedCountries(networkParticipantId, excludedCountryForConnRulesAttList);
+        return getParticipantExcludedCountries(carrierNetworkParticipant.getId());
     }
 
     /**
@@ -205,6 +206,19 @@ public class ConnectionRulesService {
         ParticipantLOA participantLOAFromDB = getParticipantLOA(carrierNetworkParticipant.getId());
         return participantLOAFromDB.isLoaRequirementsDefined() ? updateParticipantLOA(inttraPrincipal, participantLOA, participantLOAFromDB) :
                 addParticipantLOA(inttraPrincipal, participantLOA, participantLOAFromDB);
+    }
+
+
+    public List<Country> getCountries(InttraPrincipal inttraPrincipal, int networkParticipantId,  String searchString) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+
+        ParticipantExcludedCountries participantExcludedCountries = getParticipantExcludedCountries(networkParticipantId);
+        List<Integer> excludedCountryIdList = Optional.ofNullable(participantExcludedCountries).map(ParticipantExcludedCountries::getExcludedCountries).orElse(Collections.emptyList());
+
+        return geographyService.countrySearch(searchString).stream().filter(Objects::nonNull)
+                .filter(country -> !CollectionSupport.collectionHas(excludedCountryIdList, country.getId()))
+                .collect(Collectors.toList());
     }
 
 
@@ -504,5 +518,10 @@ public class ConnectionRulesService {
             throw new ForbiddenException("This feature is only available for Vessel Operating (VO) & Non-Vessel Operating (NVO) Carriers");
         }
         return networkParticipant;
+    }
+
+    private ParticipantExcludedCountries getParticipantExcludedCountries(int networkParticipantId) {
+        List<NetworkParticipantAttribute> excludedCountryForConnRulesAttList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
+        return buildParticipantExcludedCountries(networkParticipantId, excludedCountryForConnRulesAttList);
     }
 }

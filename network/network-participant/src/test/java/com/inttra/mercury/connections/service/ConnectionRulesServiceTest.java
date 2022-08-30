@@ -14,11 +14,13 @@ import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
+import com.inttra.mercury.geography.services.CountrySearchService;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
@@ -41,7 +43,9 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -69,7 +73,7 @@ public class ConnectionRulesServiceTest {
     @Before
     public void setUp() throws Exception {
         networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class));
-        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class));
+        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class));
         connAuditTrailService = mock(ConnectionsAuditTrailService.class);
         rulesService = new ConnectionRulesService(networkParticipantService, geographyService, connAuditTrailService);
         securityContext = mock(SecurityContext.class);
@@ -434,5 +438,31 @@ public class ConnectionRulesServiceTest {
         assertEquals(5, dataFieldList.size());
         assertEquals(5, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
         assertEquals(0, dataFieldList.stream().filter(field -> DataFieldType.Custom.equals(field.getFieldType())).count());
+    }
+
+    @Test
+    public void searchCountries() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        // Refresh list to add UnitedStates to the excluded country list
+        rulesService.refreshParticipantExcludedCountries(inttraPrincipal, ParticipantExcludedCountries.builder()
+                .networkParticipantId(120)
+                .excludedCountries(Arrays.asList(2075))
+                .build());
+
+        // Search for United States
+        List<Country> countryList = rulesService.getCountries(inttraPrincipal, 120, "United States");
+        assertNotNull(countryList);
+        assertFalse(countryList.stream().anyMatch(country ->  country.getId() == 2075));
+
+        // Refresh to remove all the countries from the exclusion list.
+        rulesService.refreshParticipantExcludedCountries(inttraPrincipal, ParticipantExcludedCountries.builder()
+                .networkParticipantId(120)
+                .excludedCountries(Collections.emptyList())
+                .build());
+
+        countryList = rulesService.getCountries(inttraPrincipal, 120, "United States");
+        assertNotNull(countryList);
+        assertTrue(countryList.stream().anyMatch(country ->  country.getId() == 2075));
     }
 }

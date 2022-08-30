@@ -1,6 +1,9 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,6 +13,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 @Builder
+@DynamoDBDocument
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class DataField {
 
     private String fieldName;
@@ -22,6 +27,7 @@ public class DataField {
 
 
     @JsonIgnore
+    @DynamoDBIgnore
     public final static DataField BOOKING_NUMBER = DataField.builder()
             .fieldName("bookingNumber")
             .displayName("Booking Number")
@@ -30,6 +36,7 @@ public class DataField {
             .build();
 
     @JsonIgnore
+    @DynamoDBIgnore
     public final static DataField TEU_VOLUME = DataField.builder()
             .fieldName("teuVolume")
             .displayName("Annual Shipments in TEU")
@@ -38,6 +45,7 @@ public class DataField {
             .build();
 
     @JsonIgnore
+    @DynamoDBIgnore
     public final static DataField CONTRACT_NUMBER = DataField.builder()
             .fieldName("contractNumber")
             .displayName("Contract Number")
@@ -46,6 +54,7 @@ public class DataField {
             .build();
 
     @JsonIgnore
+    @DynamoDBIgnore
     public final static DataField CUSTOMER_NUMBER = DataField.builder()
             .fieldName("customerNumber")
             .displayName("Customer Number")
@@ -54,6 +63,7 @@ public class DataField {
             .build();
 
     @JsonIgnore
+    @DynamoDBIgnore
     public final static DataField BILL_OF_LADING_NUMBER = DataField.builder()
             .fieldName("blNumber")
             .displayName("B/L Number")
