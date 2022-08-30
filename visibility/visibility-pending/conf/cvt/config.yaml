@@ -70,7 +70,6 @@ logging:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
@@ -96,7 +95,6 @@ metrics:
         - org.eclipse
         - p75
         - p999
-
 
 serviceDefinitions:
   - name: auth
@@ -129,7 +127,7 @@ securityResources:
   userPrincipalUri: https://api-test.inttra.com/auth/principal
 
 pendingProcessorConfig:
-  enabled: false
+  enabled: true
   elasticsearchRequestLimit: 50
   sqsThreadPoolConfig:
     threads: 2
@@ -147,7 +145,7 @@ pendingProcessorConfig:
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event_ce
-  enabled: false
+  enabled: true
 
 esConfiguration:
   endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com
