@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -57,5 +58,15 @@ public class CustomFields implements UniqueElements {
             return displayNameList.stream().distinct().count() == displayNameList.size();
         }
         return true;
+    }
+
+    @JsonIgnore
+    public List<DataField> getCustomDataFields(int offsetOrderBy) {
+        List<DataField> dataFieldList = new ArrayList<>();
+        for (CustomField cField : Arrays.asList(field01, field02, field03, field04, field05)
+                .stream().filter(Objects::nonNull).collect(Collectors.toList())) {
+            dataFieldList.add(cField.buildDataField("customField", ++offsetOrderBy));
+        }
+        return dataFieldList;
     }
 }

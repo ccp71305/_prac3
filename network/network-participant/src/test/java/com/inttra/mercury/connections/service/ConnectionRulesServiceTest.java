@@ -5,6 +5,8 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
 import com.inttra.mercury.connections.model.connectionrules.CustomFields;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
@@ -38,6 +40,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -78,7 +82,7 @@ public class ConnectionRulesServiceTest {
     public void getParticipantExcludedCountries() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries( inttraPrincipal, 120);
-        Assert.assertNotNull(participantExcludedCountries);
+        assertNotNull(participantExcludedCountries);
         Assert.assertEquals(120, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertEquals(1, participantExcludedCountries.getExcludedCountries().size());
         Assert.assertEquals(2075, (int)participantExcludedCountries.getExcludedCountries().get(0));
@@ -103,10 +107,10 @@ public class ConnectionRulesServiceTest {
         rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
 
         ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal, 120);
-        Assert.assertNotNull(participantCustomFields);
-        Assert.assertNotNull(participantCustomFields.getCustomFields());
-        Assert.assertNotNull(participantCustomFields.getCustomFields().getField01());
-        Assert.assertNotNull(participantCustomFields.getCustomFields().getField02());
+        assertNotNull(participantCustomFields);
+        assertNotNull(participantCustomFields.getCustomFields());
+        assertNotNull(participantCustomFields.getCustomFields().getField01());
+        assertNotNull(participantCustomFields.getCustomFields().getField02());
         Assert.assertNull(participantCustomFields.getCustomFields().getField03());
         Assert.assertNull(participantCustomFields.getCustomFields().getField04());
         Assert.assertNull(participantCustomFields.getCustomFields().getField05());
@@ -120,7 +124,7 @@ public class ConnectionRulesServiceTest {
     public void getParticipantWithOutExcludedCountries() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries(inttraPrincipal,121);
-        Assert.assertNotNull(participantExcludedCountries);
+        assertNotNull(participantExcludedCountries);
         Assert.assertEquals(121, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertNull(participantExcludedCountries.getExcludedCountries());
     }
@@ -129,8 +133,8 @@ public class ConnectionRulesServiceTest {
     public void getParticipantWithoutCustomFields() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal,121);
-        Assert.assertNotNull(participantCustomFields);
-        Assert.assertNotNull(participantCustomFields.getCustomFields());
+        assertNotNull(participantCustomFields);
+        assertNotNull(participantCustomFields.getCustomFields());
         Assert.assertNull(participantCustomFields.getCustomFields().getField01());
         Assert.assertNull(participantCustomFields.getCustomFields().getField02());
         Assert.assertNull(participantCustomFields.getCustomFields().getField03());
@@ -163,7 +167,7 @@ public class ConnectionRulesServiceTest {
                 .networkParticipantId(120)
                 .excludedCountries(Arrays.asList(2075, 1947))
                 .build());
-        Assert.assertNotNull(participantExcludedCountries);
+        assertNotNull(participantExcludedCountries);
         Assert.assertEquals(120, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertEquals(2, participantExcludedCountries.getExcludedCountries().size());
         Assert.assertTrue(CollectionSupport.collectionHas(participantExcludedCountries.getExcludedCountries(), 2075));
@@ -187,11 +191,11 @@ public class ConnectionRulesServiceTest {
                         .build())
                 .build();
         ParticipantCustomFields newCustomFields = rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
-        Assert.assertNotNull(newCustomFields);
-        Assert.assertNotNull(newCustomFields.getCustomFields());
-        Assert.assertNotNull(newCustomFields.getCustomFields().getField01());
-        Assert.assertNotNull(newCustomFields.getCustomFields().getField02());
-        Assert.assertNotNull(newCustomFields.getCustomFields().getField03());
+        assertNotNull(newCustomFields);
+        assertNotNull(newCustomFields.getCustomFields());
+        assertNotNull(newCustomFields.getCustomFields().getField01());
+        assertNotNull(newCustomFields.getCustomFields().getField02());
+        assertNotNull(newCustomFields.getCustomFields().getField03());
         Assert.assertEquals("CUSTOM_FIELD_001", newCustomFields.getCustomFields().getField01().getDisplayName());
         Assert.assertEquals("CUSTOM_FIELD_002", newCustomFields.getCustomFields().getField02().getDisplayName());
         Assert.assertEquals("CUSTOM_FIELD_003", newCustomFields.getCustomFields().getField03().getDisplayName());
@@ -206,7 +210,7 @@ public class ConnectionRulesServiceTest {
                 .build();
         rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request);
         ParticipantExcludedCountries response = rulesService.getParticipantExcludedCountries(inttraPrincipal,120);
-        Assert.assertNotNull(response);
+        assertNotNull(response);
         Assert.assertEquals(120, response.getNetworkParticipantId());
         Assert.assertNull(response.getExcludedCountries());
     }
@@ -219,8 +223,8 @@ public class ConnectionRulesServiceTest {
                         .build())
                 .build();
         ParticipantCustomFields newCustomFields = rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
-        Assert.assertNotNull(newCustomFields);
-        Assert.assertNotNull(newCustomFields.getCustomFields());
+        assertNotNull(newCustomFields);
+        assertNotNull(newCustomFields.getCustomFields());
         Assert.assertNull(newCustomFields.getCustomFields().getField01());
         Assert.assertNull(newCustomFields.getCustomFields().getField02());
         Assert.assertNull(newCustomFields.getCustomFields().getField03());
@@ -231,7 +235,7 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getLOAEnabledAttribute() {
         ParticipantLOA participantLOA = rulesService.getParticipantLOA((InttraPrincipal) securityContext.getUserPrincipal(), 120);
-        Assert.assertNotNull(participantLOA);
+        assertNotNull(participantLOA);
         Assert.assertEquals(120, participantLOA.getNetworkParticipantId());
         Assert.assertTrue(participantLOA.isLoaRequired());
         Assert.assertTrue(participantLOA.isLoaRequirementsDefined());
@@ -241,7 +245,7 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getLOAEnabledAttributeNotSet() {
         ParticipantLOA participantLOA = rulesService.getParticipantLOA((InttraPrincipal) securityContext.getUserPrincipal(), 121);
-        Assert.assertNotNull(participantLOA);
+        assertNotNull(participantLOA);
         Assert.assertEquals(121, participantLOA.getNetworkParticipantId());
         Assert.assertFalse(participantLOA.isLoaRequired());
         Assert.assertFalse(participantLOA.isLoaRequirementsDefined());
@@ -255,7 +259,7 @@ public class ConnectionRulesServiceTest {
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId("8b4508d6-2492-11ed-861d-0242ac120002").build());
         ParticipantLOA participantLOA = rulesService.setParticipantLOA(inttraPrincipal,
                         ParticipantLOA.builder().networkParticipantId(121).loaRequired(true).build());
-        Assert.assertNotNull(participantLOA);
+        assertNotNull(participantLOA);
         Assert.assertEquals(121, participantLOA.getNetworkParticipantId());
         Assert.assertTrue(participantLOA.isLoaRequired());
         Assert.assertTrue(participantLOA.isLoaRequirementsDefined());
@@ -265,7 +269,7 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getConnectionRulesAttributes() {
         ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 120);
-        Assert.assertNotNull(connectionRulesStatus);
+        assertNotNull(connectionRulesStatus);
         Assert.assertEquals(120, connectionRulesStatus.getNetworkParticipantId());
         Assert.assertTrue(connectionRulesStatus.isStatus());
         Assert.assertTrue(connectionRulesStatus.isStatusDefined());
@@ -275,7 +279,7 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getConnectionRulesAttributesNotFound() {
         ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 123);
-        Assert.assertNotNull(connectionRulesStatus);
+        assertNotNull(connectionRulesStatus);
         Assert.assertEquals(123, connectionRulesStatus.getNetworkParticipantId());
         Assert.assertTrue(connectionRulesStatus.isStatus());
         Assert.assertFalse(connectionRulesStatus.isStatusDefined());
@@ -289,7 +293,7 @@ public class ConnectionRulesServiceTest {
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId("725b89ee-2492-11ed-861d-0242ac120002").build());
         ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.setParticipantConnectionRulesStatus(inttraPrincipal,
                 ParticipantConnectionRulesStatus.builder().networkParticipantId(121).status(true).build());
-        Assert.assertNotNull(connectionRulesStatus);
+        assertNotNull(connectionRulesStatus);
         Assert.assertEquals(121, connectionRulesStatus.getNetworkParticipantId());
         Assert.assertTrue(connectionRulesStatus.isStatus());
         Assert.assertTrue(connectionRulesStatus.isStatusDefined());
@@ -391,5 +395,44 @@ public class ConnectionRulesServiceTest {
                         .build())
                 .build();
         rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+    }
+
+    @Test
+    public void getParticipantMasterFields() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        //refresh Custom Fields
+        ParticipantCustomFields requestCustomFields = ParticipantCustomFields.builder()
+                .networkParticipantId(120)
+                .customFields(CustomFields.builder()
+                        .field01(CustomField.builder()
+                                .displayName("Duns Number")
+                                .build())
+                        .field02(CustomField.builder()
+                                .displayName("Party Alias Name")
+                                .build())
+                        .field03(CustomField.builder()
+                                .displayName("Tax year")
+                                .build())
+                        .build())
+                .build();
+        rulesService.refreshParticipantCustomFields(inttraPrincipal, requestCustomFields);
+
+
+        List<DataField> dataFieldList = rulesService.getParticipantMasterDataFields(inttraPrincipal, 120);
+        assertNotNull(dataFieldList);
+        assertEquals(8, dataFieldList.size());
+        assertEquals(5, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
+        assertEquals(3, dataFieldList.stream().filter(field -> DataFieldType.Custom.equals(field.getFieldType())).count());
+    }
+
+    @Test
+    public void getParticipantMasterFieldsWithNoCustomFields() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        List<DataField> dataFieldList = rulesService.getParticipantMasterDataFields(inttraPrincipal, 123);
+        assertNotNull(dataFieldList);
+        assertEquals(5, dataFieldList.size());
+        assertEquals(5, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
+        assertEquals(0, dataFieldList.stream().filter(field -> DataFieldType.Custom.equals(field.getFieldType())).count());
     }
 }
