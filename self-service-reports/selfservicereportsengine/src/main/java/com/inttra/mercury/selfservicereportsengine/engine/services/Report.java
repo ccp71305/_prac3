@@ -22,6 +22,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ERROR_TEXT_MAX_LENGTH;
@@ -145,15 +146,16 @@ public abstract class Report implements AutoCloseable {
 
     private void createAndSendEmail(ReportRequest reportRequest) {
         EmailType emailType = getEmailType();
-        if(emailType==null || emailType.equals(EmailType.GEN)){
+        if(emailType==null || emailType.equals(EmailType.GEN) || emailType.equals(EmailType.ABR)){
             this.reportRequestService.sendReportGeneratedNotification(this.requestId);
         }else {
-            List<String> emailAddress;
-            if (requestParameters.getStringCollection("P_EMAIL_ADDRESSES") != null ||
-                    requestParameters.getStringCollection("P_EMAIL_ADDRESSES").isEmpty()) {
-                emailAddress = requestParameters.getStringCollection("P_EMAIL_ADDRESSES");
-            } else {
-                emailAddress = Arrays.asList(reportRequest.getEmailAddress());
+            List<String> emailAddress = Arrays.asList(reportRequest.getEmailAddress());
+            if(StringUtils.isNotBlank(reportRequest.getTemplateName())){
+                //get the override emails if any
+                String emailOverrides = this.reportRequestService.getEmailOverrides(this.requestId);
+
+                emailAddress = Stream.of(emailOverrides.split(","))
+                        .collect(Collectors.toList());
             }
             Set<String> validEmails = blacklistEmailService.validate(emailAddress);
             EmailParams emailParams = EmailParams.builder().emailAddress(validEmails).creatorName(reportRequest.getRequestedByCompanyName()).userId(reportRequest.getUserId()).preferredLanguage("en").build();

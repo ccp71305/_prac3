@@ -42,7 +42,7 @@ public interface ReportMapper {
     @Select({
             "<script>",
             " SELECT  req.RPT_REQUESTS_ID, rep.REPORT_NAME, rep.REPORT_SHORT_NAME, " ,
-                      "eu.USER_ID ,ec.EMAIL_ADDRESS,req.REQUESTED_BY_COMPANY_NAME,req.STATUS " ,
+                      "eu.USER_ID ,ec.EMAIL_ADDRESS,req.REQUESTED_BY_COMPANY_NAME,req.TEMPLATE_NAME " ,
             " FROM INTTRA.RPT_REQUESTS req " ,
             " INNER JOIN INTTRA.RPT_REPORTS rep ON req.RPT_REPORTS_ID = rep.RPT_REPORTS_ID " ,
             " INNER JOIN ES_USER eu ON req.REQUESTED_BY_USER_ID = eu.USER_ID " ,
@@ -59,7 +59,8 @@ public interface ReportMapper {
             @Result(column = "REPORT_SHORT_NAME", property = "reportShortName"),
             @Result(column = "USER_ID", property = "userId"),
             @Result(column = "EMAIL_ADDRESS", property = "emailAddress"),
-            @Result(column = "REQUESTED_BY_COMPANY_NAME", property = "requestedByCompanyName")
+            @Result(column = "REQUESTED_BY_COMPANY_NAME", property = "requestedByCompanyName"),
+            @Result(column = "TEMPLATE_NAME", property = "templateName")
     })
     List<ReportRequest> getReportRequestDetails(@Param("requestIdList") List<Long> requestIdList);
 
@@ -126,4 +127,7 @@ public interface ReportMapper {
 
     @Insert("BEGIN INTTRA.notification.prc_raise_event(1, #{requestId, jdbcType=NUMERIC}); END;")
     void create_ReportGenerated_NotificationEvent(@Param("requestId") long requestId);
+
+    @Select("SELECT email_override FROM inttra.rpt_schedule WHERE rpt_requests_id = #{requestId}")
+    String getEmailOverrides(@Param("requestId") Long requestId);
 }

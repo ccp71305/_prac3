@@ -81,4 +81,8 @@ public class ReportRequestService {
     public List<LocationCode> getLocationCodes(List<String> geographyAreaIdList) {
         return geographyDao.getLocationCodes(geographyAreaIdList);
     }
+
+    public String getEmailOverrides(Long requestId) {
+        return reportRequestDao.getEmailOverrides(requestId);
+    }
 }
