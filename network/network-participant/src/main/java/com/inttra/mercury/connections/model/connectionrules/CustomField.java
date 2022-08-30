@@ -1,6 +1,7 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,4 +30,14 @@ public class CustomField {
     private Date lastModifiedDate;
 
     private String lastModifiedBy;
+
+    @JsonIgnore
+    public DataField buildDataField(String fieldName, int order) {
+        return DataField.builder()
+                .fieldName(fieldName)
+                .displayName(displayName)
+                .fieldType(DataFieldType.Custom)
+                .order(order)
+                .build();
+    }
 }

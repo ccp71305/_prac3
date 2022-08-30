@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
@@ -26,6 +27,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.List;
 
 @Singleton
 @Path("/connectionrules")
@@ -126,5 +128,15 @@ public class ConnectionRulesResource {
                         .status(Boolean.valueOf(status))
                         .statusDefined(true)
                         .build());
+    }
+
+    @GET
+    @Timed
+    @Path("/fields/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<DataField> getParticipantMasterDataFields(@Context SecurityContext context,
+                                                               @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.getParticipantMasterDataFields(inttraPrincipal, networkParticipantId);
     }
 }

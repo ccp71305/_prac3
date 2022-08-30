@@ -15,6 +15,7 @@ public class DataField {
     private String fieldName;
     private String displayName;
     private DataFieldType fieldType;
+    private DataFieldRequiredType isRequired;
     private String validationRegex;
     private String errorText;
     private int order;
@@ -59,7 +60,4 @@ public class DataField {
             .fieldType(DataFieldType.Static)
             .order(5)
             .build();
-
-
-
 }

@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
 import com.inttra.mercury.connections.model.connectionrules.CustomFields;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
@@ -27,11 +28,17 @@ import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.connections.model.connectionrules.DataField.BILL_OF_LADING_NUMBER;
+import static com.inttra.mercury.connections.model.connectionrules.DataField.BOOKING_NUMBER;
+import static com.inttra.mercury.connections.model.connectionrules.DataField.CONTRACT_NUMBER;
+import static com.inttra.mercury.connections.model.connectionrules.DataField.CUSTOMER_NUMBER;
+import static com.inttra.mercury.connections.model.connectionrules.DataField.TEU_VOLUME;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUser;
 
 @Slf4j
@@ -75,8 +82,7 @@ public class ConnectionRulesService {
     public ParticipantCustomFields getParticipantCustomFields(InttraPrincipal inttraPrincipal, int networkParticipantId) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
-        List<NetworkParticipantAttribute> customFieldsAttributeList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey());
-        return buildParticipantCustomFields(networkParticipantId, customFieldsAttributeList);
+        return getParticipantCustomFields(networkParticipantId);
     }
 
     /**
@@ -273,6 +279,23 @@ public class ConnectionRulesService {
                 addParticipantConnectionRulesStatus(inttraPrincipal, participantConnectionRulesStatus, connectionRulesStatusFromDB);
     }
 
+    public List<DataField> getParticipantMasterDataFields(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+
+        List<DataField> dataFieldList = new ArrayList<>();
+
+        // Add static list
+        dataFieldList.addAll(Arrays.asList(BOOKING_NUMBER, TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER, BILL_OF_LADING_NUMBER));
+
+        // Add custom fields list
+        ParticipantCustomFields participantCustomFields = getParticipantCustomFields(networkParticipantId);
+        if(participantCustomFields != null && participantCustomFields.getCustomFields() != null && participantCustomFields.getCustomFields().hasFieldsDefined()) {
+            dataFieldList.addAll(participantCustomFields.getCustomFields().getCustomDataFields(dataFieldList.size()));
+        }
+        return dataFieldList;
+    }
+
     /**
      * Update Participant Attribute 'EnableConnectionRules'
      * Add new AuditTrail (with the same auditTrailId
@@ -364,6 +387,11 @@ public class ConnectionRulesService {
             pExcludedCountries.setLastModifiedBy(participantAttributeList.get(0).getLastModifiedBy());
         }
         return pExcludedCountries;
+    }
+
+    private ParticipantCustomFields getParticipantCustomFields(int networkParticipantId) {
+        List<NetworkParticipantAttribute> customFieldsAttributeList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey());
+        return buildParticipantCustomFields(networkParticipantId, customFieldsAttributeList);
     }
 
     private ParticipantCustomFields buildParticipantCustomFields(int networkParticipantId, List<NetworkParticipantAttribute> networkParticipantAttributeList) {
