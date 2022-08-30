@@ -127,7 +127,7 @@ securityResources:
   userPrincipalUri: https://api.inttra.com/auth/principal
 
 pendingProcessorConfig:
-  enabled: false
+  enabled: true
   elasticsearchRequestLimit: 50
   sqsThreadPoolConfig:
     threads: 2
@@ -143,10 +143,9 @@ pendingProcessorConfig:
     url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_outbound
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_outbound_dlq
 
-
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event_ce
-  enabled: false
+  enabled: true
 
 esConfiguration:
   endpointUrl: https://search-inttra2-pr-es-bk-search-6nhi46jgay2sgapy6yksq732jq.us-east-1.es.amazonaws.com
