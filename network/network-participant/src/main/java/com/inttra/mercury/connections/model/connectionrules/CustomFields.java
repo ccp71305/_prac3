@@ -1,7 +1,6 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.base.Strings;
 import com.inttra.mercury.bean.UniqueElements;
 import lombok.AllArgsConstructor;
@@ -27,23 +26,18 @@ import java.util.stream.Collectors;
 public class CustomFields implements UniqueElements {
 
     @Valid
-    @JsonProperty("field01")
     private CustomField field01;
 
     @Valid
-    @JsonProperty("field02")
     private CustomField field02;
 
     @Valid
-    @JsonProperty("field03")
     private CustomField field03;
 
     @Valid
-    @JsonProperty("field04")
     private CustomField field04;
 
     @Valid
-    @JsonProperty("field05")
     private CustomField field05;
 
     @JsonIgnore
