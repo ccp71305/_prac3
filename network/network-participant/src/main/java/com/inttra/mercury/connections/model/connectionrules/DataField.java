@@ -2,6 +2,7 @@ package com.inttra.mercury.connections.model.connectionrules;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
@@ -21,7 +22,11 @@ public class DataField extends FieldIdentifier<DataField> {
 
     private String fieldName;
     private String displayName;
+
+    @DynamoDBTypeConvertedEnum
     private DataFieldType fieldType;
+
+    @DynamoDBTypeConvertedEnum
     private DataFieldRequiredType isRequired;
     private String validationRegex;
     private String errorText;

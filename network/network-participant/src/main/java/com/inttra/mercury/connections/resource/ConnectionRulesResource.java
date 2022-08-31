@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRules;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
@@ -158,13 +159,17 @@ public class ConnectionRulesResource {
     @Timed
     @Path("/participantrule/{networkParticipantId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public List<ConnectionRule> getParticipantConnectionRules(@Context SecurityContext context,
-                                             @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
-                                                              @QueryParam("ruleName") String ruleName,
-                                                              @QueryParam("status") Boolean status) {
+    public ParticipantConnectionRules getParticipantConnectionRules(@Context SecurityContext context,
+                                                                    @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                                                    @QueryParam("ruleName") String ruleName,
+                                                                    @QueryParam("status") Boolean status) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         boolean statusValue = status == null ? true : status.booleanValue();
-        return rulesService.getParticipantConnectionRules(inttraPrincipal, networkParticipantId, ruleName, statusValue);
+        List<ConnectionRule> results = rulesService.getParticipantConnectionRules(inttraPrincipal, networkParticipantId, ruleName, statusValue);
+        return ParticipantConnectionRules.builder()
+                .rules(results)
+                .totalCount(results.size())
+                .build();
     }
 
     @GET
