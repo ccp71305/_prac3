@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.ObjectComparison;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttributeType;
@@ -28,7 +29,7 @@ import java.util.stream.Collectors;
 @Data
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ParticipantConnectionRulesStatus extends ObjectComparison<ParticipantConnectionRulesStatus>{
+public class ParticipantConnectionRulesStatus extends ObjectComparison<ParticipantConnectionRulesStatus> {
 
     @Min(value = 1)
     private int networkParticipantId;

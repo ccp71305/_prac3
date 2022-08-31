@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
@@ -151,6 +152,54 @@ public class ConnectionRulesResource {
                                       @Valid @NotBlank @QueryParam("input") String inputString) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.getCountries(inttraPrincipal, networkParticipantId, inputString);
+    }
+
+    @GET
+    @Timed
+    @Path("/participantrule/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<ConnectionRule> getParticipantConnectionRules(@Context SecurityContext context,
+                                             @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                                              @QueryParam("ruleName") String ruleName,
+                                                              @QueryParam("status") Boolean status) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        boolean statusValue = status == null ? true : status.booleanValue();
+        return rulesService.getParticipantConnectionRules(inttraPrincipal, networkParticipantId, ruleName, statusValue);
+    }
+
+    @GET
+    @Timed
+    @Path("/rule/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ConnectionRule getConnectionRule(@Context SecurityContext context,
+                                                  @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                                  @QueryParam("ruleId") @Valid @NotBlank String ruleId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.getConnectionRuleById(inttraPrincipal, networkParticipantId, ruleId);
+    }
+
+    @POST
+    @Timed
+    @Path("/rule/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public ConnectionRule upsertConnectionRule(@Context SecurityContext context,
+                                            @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                            @Valid @NotNull ConnectionRule connectionRule) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return rulesService.upsertConnectionRule(inttraPrincipal, networkParticipantId, connectionRule);
+    }
+
+    @POST
+    @Timed
+    @Path("/rule/updatestatus/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void updateRuleStatus(@Context SecurityContext context,
+                                 @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                 @QueryParam("ruleId") @Valid @NotBlank String ruleId,
+                                 @QueryParam("status") @Valid @NotNull Boolean status) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        boolean statusValue = status == null ? false : status.booleanValue();
+        rulesService.updateConnectionRuleStatus(inttraPrincipal, networkParticipantId, ruleId, statusValue);
     }
 
 }

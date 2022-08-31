@@ -4,6 +4,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.google.common.base.Strings;
+import com.inttra.mercury.connections.model.FieldIdentifier;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @DynamoDBDocument
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class DataField {
+public class DataField extends FieldIdentifier<DataField> {
 
     private String fieldName;
     private String displayName;
@@ -70,4 +72,24 @@ public class DataField {
             .fieldType(DataFieldType.Static)
             .order(5)
             .build();
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    @Override
+    public boolean hasSameIdentifier(DataField dataFieldToCompare) {
+        if(dataFieldToCompare != null) {
+            return this.fieldName.equals(dataFieldToCompare.getFieldName())
+                    && this.displayName.equals(dataFieldToCompare.getDisplayName())
+                    && this.fieldType == dataFieldToCompare.getFieldType();
+        }
+        return false;
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String toString() {
+        return String.format("DisplayName: %s, IsRequired: %s, Order: %s",
+                Strings.nullToEmpty(this.displayName), this.isRequired == null ? "" : this.isRequired.name(), this.order);
+    }
 }

@@ -3,6 +3,8 @@ package com.inttra.mercury.connections.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
 import com.inttra.mercury.connections.model.connectionrules.CustomFields;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
@@ -11,6 +13,7 @@ import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectio
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
+import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -41,6 +44,9 @@ import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -49,6 +55,9 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyZeroInteractions;
 import static org.mockito.Mockito.when;
 
 public class ConnectionRulesServiceTest {
@@ -58,6 +67,7 @@ public class ConnectionRulesServiceTest {
     private ConnectionRulesService rulesService;
     private ConnectionsAuditTrailService connAuditTrailService;
     private SecurityContext securityContext;
+    private ConnectionRuleDao connRulesDao;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -75,7 +85,8 @@ public class ConnectionRulesServiceTest {
         networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class));
         geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class));
         connAuditTrailService = mock(ConnectionsAuditTrailService.class);
-        rulesService = new ConnectionRulesService(networkParticipantService, geographyService, connAuditTrailService);
+        connRulesDao = mock(ConnectionRuleDao.class);
+        rulesService = new ConnectionRulesService(networkParticipantService, geographyService, connAuditTrailService, connRulesDao);
         securityContext = mock(SecurityContext.class);
 
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").build());
@@ -464,5 +475,90 @@ public class ConnectionRulesServiceTest {
         countryList = rulesService.getCountries(inttraPrincipal, 120, "United States");
         assertNotNull(countryList);
         assertTrue(countryList.stream().anyMatch(country ->  country.getId() == 2075));
+    }
+
+    @Test
+    public void getParticipantConnectionRules() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setRuleId(UUID.randomUUID().toString());
+
+        ConnectionRule connRule2 = getTestConnectionRule(120);
+        connRule2.setRuleId(UUID.randomUUID().toString());
+
+        when(connRulesDao.find(eq(120), eq(null), eq(true))).thenReturn(Arrays.asList(connRule1, connRule2));
+        List<ConnectionRule> connectionRuleList = rulesService.getParticipantConnectionRules(inttraPrincipal, 120, null, true);
+        Assert.assertNotNull(connectionRuleList);
+        Assert.assertEquals(2, connectionRuleList.size());
+    }
+
+    @Test
+    public void getParticipantRule() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        String ruleId = UUID.randomUUID().toString();
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setRuleId(ruleId);
+
+        when(connRulesDao.findByRuleId(eq(ruleId))).thenReturn(Optional.of(connRule1));
+        ConnectionRule connectionRuleResult = rulesService.getConnectionRuleById(inttraPrincipal, 120, ruleId);
+        assertNotNull(connectionRuleResult);
+        assertEquals(ruleId, connectionRuleResult.getRuleId());
+    }
+
+    @Test
+    public void createConnectionRule() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        String ruleId = UUID.randomUUID().toString();
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setRuleId(ruleId);
+
+        when((connRulesDao.findByRuleId(eq(ruleId)))).thenReturn(Optional.empty());
+        when(connRulesDao.save(any(ConnectionRule.class))).thenReturn(connRule1);
+        when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class))).thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
+
+        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, getTestConnectionRule(120));
+        assertNotNull(connectionRuleResult);
+        assertEquals(ruleId, connectionRuleResult.getRuleId());
+
+        verify(connRulesDao, times(1)).find(eq(120), eq(null), eq(true));
+        verify(connRulesDao, times(1)).save(any(ConnectionRule.class));
+        verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
+        verifyZeroInteractions(connRulesDao, connAuditTrailService);
+    }
+
+
+    @Test
+    public void updateConnectionRule() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setRuleId(UUID.randomUUID().toString());
+
+        when((connRulesDao.findByRuleId(eq(connRule1.getRuleId())))).thenReturn(Optional.of(connRule1));
+        when(connRulesDao.save(any(ConnectionRule.class))).thenReturn(connRule1);
+        when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class))).thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
+
+        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
+        assertNotNull(connectionRuleResult);
+
+        verify(connRulesDao, times(1)).find(eq(120), eq(null), eq(true));
+        verify(connRulesDao, times(1)).findByRuleId(eq(connRule1.getRuleId()));
+        verify(connRulesDao, times(1)).save(any(ConnectionRule.class));
+        verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
+        verifyZeroInteractions(connRulesDao, connAuditTrailService);
+    }
+
+
+
+    private ConnectionRule getTestConnectionRule(int networkParticipantId) {
+        return ConnectionRule.builder()
+                .ruleName("Test Rule Name " + String.valueOf(new Random().nextLong()))
+                .networkParticipantId(networkParticipantId)
+                .fields(Arrays.asList(DataField.BILL_OF_LADING_NUMBER, DataField.BOOKING_NUMBER))
+                .countriesWhereRulesApplied(Arrays.asList(ConnectionRuleCountry.builder().id(2075).name("UNITED STATES").code("US").build()))
+                .sendNotificationForNewRequests(true)
+                .notificationEmailAddresses(Arrays.asList("test1@test.com", "test2@test.com"))
+                .active(true)
+                .build();
     }
 }

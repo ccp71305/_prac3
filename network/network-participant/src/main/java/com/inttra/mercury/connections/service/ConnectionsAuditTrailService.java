@@ -62,4 +62,13 @@ public class ConnectionsAuditTrailService {
                 .createdDate(OffsetDateTime.now(Clock.systemUTC()))
                 .build());
     }
+
+    public void delete(String auditTrailId, String sequence) {
+        delete(ConnectionsAuditTrail.builder().auditTrailId(auditTrailId).sequence(sequence).build());
+    }
+
+    public void delete(ConnectionsAuditTrail connectionsAuditTrail) {
+        dao.delete(connectionsAuditTrail);
+    }
+
 }

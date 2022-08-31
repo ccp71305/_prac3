@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
 import com.inttra.mercury.connections.model.connectionrules.CustomFields;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
@@ -10,8 +11,10 @@ import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectio
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
+import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.connections.persistence.model.mercury.Feature;
+import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -56,13 +59,102 @@ public class ConnectionRulesService {
     private NetworkParticipantService nParticipantService;
     private GeographyService geographyService;
     private ConnectionsAuditTrailService connAuditTrailService;
+    private ConnectionRuleDao connRulesDao;
 
     @Inject
-    public ConnectionRulesService(NetworkParticipantService nParticipantService, GeographyService geographyService, ConnectionsAuditTrailService connAuditTrailService) {
+    public ConnectionRulesService(NetworkParticipantService nParticipantService,
+                                  GeographyService geographyService,
+                                  ConnectionsAuditTrailService connAuditTrailService,
+                                  ConnectionRuleDao connRulesDao) {
         this.nParticipantService = nParticipantService;
         this.geographyService = geographyService;
         this.connAuditTrailService = connAuditTrailService;
+        this.connRulesDao = connRulesDao;
     }
+
+    public List<ConnectionRule> getParticipantConnectionRules(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleName, Boolean status) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        return findConnectionRules(networkParticipantId, ruleName, status);
+    }
+
+    public ConnectionRule getConnectionRuleById(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId) {
+        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        ConnectionRule connectionRule = findConnectionRuleById(ruleId);
+        if(connectionRule.getNetworkParticipantId() != networkParticipantId) {
+            throw new ForbiddenException("NetworkParticipantId on rule does not match with the parameter.");
+        }
+        return connectionRule;
+    }
+
+    public void updateConnectionRuleStatus(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId, boolean status) {
+        ConnectionRule connectionRuleFromDB = getConnectionRuleById(inttraPrincipal, networkParticipantId, ruleId); // Already does the validation
+
+        if(connectionRuleFromDB.isActive() != status) {
+            ConnectionRule connectionRuleToUpdate = JsonSupport.deepCopy(connectionRuleFromDB);
+            connectionRuleToUpdate.setActive(status);
+            persistConnectionRule(inttraPrincipal, connectionRuleFromDB, connectionRuleFromDB.getDifference(connectionRuleToUpdate));
+        }
+    }
+
+
+    private ConnectionRule persistConnectionRule(InttraPrincipal inttraPrincipal, ConnectionRule connectionRuleToPersist, List<Field> fieldUpdates) {
+        ConnectionsAuditTrail auditTrail = null;
+        try {
+            auditTrail = Strings.isNullOrEmpty(connectionRuleToPersist.getAuditTrailId())
+                    ? connAuditTrailService.save(inttraPrincipal, Feature.CONNECTION_RULE_UPDATES, fieldUpdates)
+                    : connAuditTrailService.save(connectionRuleToPersist.getAuditTrailId(), inttraPrincipal ,Feature.CONNECTION_RULE_UPDATES, fieldUpdates);
+            connectionRuleToPersist.setAuditTrailId(auditTrail.getAuditTrailId());
+            return connRulesDao.save(connectionRuleToPersist);
+        }
+        catch (Exception ex) {
+            log.error("Error while disabling the connection rule", ex);
+            if(auditTrail != null) {
+                // Delete audittrail created as part of updates
+                connAuditTrailService.delete(auditTrail);
+            }
+            throw new RuntimeException(ex);
+        }
+    }
+
+
+    public ConnectionRule upsertConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist) {
+        ConnectionRule connectionRuleFromDB = validateAndGetConnectionRule(inttraPrincipal, networkParticipantId, connectionRuleToPersist);
+        connectionRuleToPersist.setActive(true);
+        List<Field> updatedFields = new ArrayList<>();
+        if(!Strings.isNullOrEmpty(connectionRuleToPersist.getRuleId())) {
+            // Existing updates.
+            connectionRuleToPersist.setAuditTrailId(connectionRuleFromDB.getAuditTrailId());
+            updatedFields = connectionRuleFromDB.getDifference(connectionRuleToPersist);
+        }
+        return persistConnectionRule(inttraPrincipal, connectionRuleToPersist, updatedFields);
+    }
+
+
+    private ConnectionRule validateAndGetConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist) {
+        ConnectionRule connectionRuleFromDBForUpd = null;
+        List<ConnectionRule> connectionRulesForParticipant = findConnectionRulesByNetworkParticipantId(networkParticipantId);
+        if(!Strings.isNullOrEmpty(connectionRuleToPersist.getRuleId())) {
+            // Existing record update
+            connectionRuleFromDBForUpd = getConnectionRuleById(inttraPrincipal, networkParticipantId, connectionRuleToPersist.getRuleId());
+        }
+
+        if (connectionRuleToPersist.getNetworkParticipantId() != networkParticipantId) {
+            throw new IllegalArgumentException("NetworkParticipantId in request and payload does not match");
+        }
+        if (connectionRuleNameExists(connectionRulesForParticipant, connectionRuleFromDBForUpd, connectionRuleToPersist.getRuleName())) {
+            throw new IllegalArgumentException("Same rule name found for the given participant");
+        }
+        return connectionRuleFromDBForUpd;
+    }
+
+    private boolean connectionRuleNameExists(List<ConnectionRule> participantConnectionRules, ConnectionRule connectionRuleFromDBForUpd, String newRuleName) {
+        return participantConnectionRules.stream()
+                .filter(connectionRule -> connectionRuleFromDBForUpd == null ? true : !connectionRule.getRuleId().equalsIgnoreCase(connectionRuleFromDBForUpd.getRuleId()))
+                .anyMatch(connectionRule -> newRuleName.equalsIgnoreCase(connectionRule.getRuleName()));
+    }
+
 
     /**
      * Get Participant Excluded Country list.
@@ -523,5 +615,17 @@ public class ConnectionRulesService {
     private ParticipantExcludedCountries getParticipantExcludedCountries(int networkParticipantId) {
         List<NetworkParticipantAttribute> excludedCountryForConnRulesAttList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
         return buildParticipantExcludedCountries(networkParticipantId, excludedCountryForConnRulesAttList);
+    }
+
+    private List<ConnectionRule> findConnectionRules(int networkParticipantId, String ruleName, Boolean status) {
+        return connRulesDao.find(networkParticipantId, ruleName, status);
+    }
+
+    private List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId) {
+        return connRulesDao.find(networkParticipantId, null, true);
+    }
+
+    private ConnectionRule findConnectionRuleById(String ruleId) {
+        return connRulesDao.findByRuleId(ruleId).orElseThrow(() -> new NotFoundException("No connection rule was found for id: " + ruleId));
     }
 }
