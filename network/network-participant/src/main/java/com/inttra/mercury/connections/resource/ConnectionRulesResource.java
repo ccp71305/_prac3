@@ -191,7 +191,7 @@ public class ConnectionRulesResource {
 
     @POST
     @Timed
-    @Path("/updatestatus/{networkParticipantId}")
+    @Path("/rule/updatestatus/{networkParticipantId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void updateRuleStatus(@Context SecurityContext context,
                                  @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
