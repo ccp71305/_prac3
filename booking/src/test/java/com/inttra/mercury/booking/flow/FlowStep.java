@@ -192,7 +192,7 @@ public abstract class FlowStep<E extends Contract> {
 			Consumer<Message> successCallback = Mockito.mock(Consumer.class);
 			NonInttraBookingValidator nonInttraBookingValidator = Mockito.mock(NonInttraBookingValidator.class);
 			bookingProcessorTask.setNonInttraBookingValidator(nonInttraBookingValidator);
-			Mockito.when(nonInttraBookingValidator.shouldProcessNonInttraBooking(any(ConfirmPendingMessage.class))).thenReturn(true);
+			Mockito.when(nonInttraBookingValidator.shouldProcessNonInttraBooking(any(ConfirmPendingMessage.class), any(List.class))).thenReturn(true);
 			bookingResult = bookingProcessorTask.execute(sqsMessage, successCallback, loadMessageResult.getParseErrors());
 			Mockito.verify(successCallback).accept(sqsMessage);
 		}

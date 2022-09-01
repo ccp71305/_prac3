@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
@@ -602,8 +603,39 @@ public class BookingProcessorTaskTest {
                 .build()));
         
         when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
-    	Assert.assertTrue(processor.shouldProcessNonInttraBooking(confirm));
+    	Assert.assertTrue(processor.shouldProcessNonInttraBooking(confirm, null));
     	verifyNoMoreInteractions(bookingService);
+    }
+
+    @Test
+    public void testNIBProcessingWithCoreBookingExist() {
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyINTTRACompanyId("888999")
+                .partyName1("Test Carrier")
+                .partyRole(PartyRole.Carrier.toString())
+                .build();
+
+        confirm.setParties(Arrays.asList(carrier));
+
+        when(partyLocator.resolveCarrier(carrier)).thenReturn(carrier);
+
+        when(optionalValidationService.getOptionalValidations("888999"))
+                .thenReturn(Arrays.asList(OptionalValidation.builder()
+                        .moduleType(ModuleType.Booking)
+                        .ruleName(STAND_ALONE_BOOKING_MIGRATED)
+                        .build()));
+
+        when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
+
+        IndexedBooking indexedBooking = new IndexedBooking();
+        indexedBooking.setCoreBooking(true);
+        
+        Assert.assertFalse(processor.shouldProcessNonInttraBooking(confirm, CollectionSupport.list(indexedBooking)));
+        
+        verifyNoMoreInteractions(bookingService);
     }
     
     @Test(enabled = true)
@@ -625,7 +657,7 @@ public class BookingProcessorTaskTest {
             .thenReturn(Collections.emptyList());
         
         ParameterStoreLookup parameterStoreLookup = mock(ParameterStoreLookup.class);
-        Assert.assertFalse(processor.shouldProcessNonInttraBooking(confirm));
+        Assert.assertFalse(processor.shouldProcessNonInttraBooking(confirm, null));
         verifyNoMoreInteractions(bookingService);
     }
     
@@ -652,7 +684,7 @@ public class BookingProcessorTaskTest {
         // fail carrier resolution
         when(partyLocator.resolveCarrier(carrier)).thenReturn(null);
         
-        processor.shouldProcessNonInttraBooking(confirm);
+        processor.shouldProcessNonInttraBooking(confirm, null);
     }
     
     @Test

@@ -51,6 +51,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.testng.AssertJUnit.assertEquals;
 import static org.testng.AssertJUnit.assertNotNull;
 
@@ -706,7 +707,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		User createdBy = TestSupport.genRandomUser(999999, "BOOKING_USER");
 		
-		return new FilterRecordsSpec(now, carrierIds, carrierNames, shipperId, shipperName, createdBy);
+		List<String> carrierReferenceNumber = CollectionSupport.list("NONINTTRA_BN06022022_A2", "NONINTTRA_BN06022022_A4");
+		
+		return new FilterRecordsSpec(now, carrierIds, carrierNames, shipperId, shipperName, createdBy, carrierReferenceNumber);
 	}
 	
 	@Test(groups = { "integration" })
@@ -1241,6 +1244,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		private String shipperId;
 		private String shipperName;
 		private User createdBy;
+		private List<String> carrierReferenceNumber;
 	}
 
 	@Test(groups={"integration"})
@@ -1266,6 +1270,97 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		assertNotNull(bookingSummaryResponse);
 		assertEquals(Long.valueOf(3), bookingSummaryResponse.getConfirmedStatusCount());
+	}
+	
+	@Test(groups={"integration"})
+	public void testESSearchWithCarrierIdAndCBN() throws Exception {
+		Searcher searcher = getInstance(Searcher.class);
+		Indexer indexer = getInstance(Indexer.class);
+
+		FilterRecordsSpec spec = genDefaultFilterRecordsSpec();
+
+		List<IndexedBooking> indexedBooking = genFilterRecordsForCarrierIdAndCBNSearch(indexer, spec);
+		assertThat(indexedBooking).isNotNull().isNotEmpty().size().isEqualTo(1);
+
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(spec.getCarrierIds().get(0)), "BOOKING_USER");
+
+		SearchFilters filters = SearchFilters.builder()
+				.carrierId(Arrays.asList(spec.getCarrierIds().get(0)))
+				.build();
+
+		SearchResult searchResult0 = searcher.simpleSearch(actor,
+				ElasticsearchSupport.DEFAULT_FROM,
+				ElasticsearchSupport.DEFAULT_SIZE,
+				Optional.empty(),
+				Optional.of(spec.getCarrierReferenceNumber().get(0)),
+				Searcher.calcQueryComponents(filters),
+				Collections.emptyList());
+
+		assertThat(searchResult0).isNotNull();
+		assertThat(searchResult0.getTotal()).isEqualTo(1);
+
+		Optional<IndexedBooking> searchResult = extractBooking(searchResult0, indexedBooking.get(0));
+		assertThat(searchResult.isPresent()).isTrue();
+		assertThat(searchResult.get().getCarrierReferenceNumber()).isEqualTo(spec.getCarrierReferenceNumber().get(0));
+		assertThat(searchResult.get().getCarrierId()).isEqualTo(spec.getCarrierIds().get(0));
+		
+		
+	}
+
+	private List<IndexedBooking> genFilterRecordsForCarrierIdAndCBNSearch(Indexer indexer, FilterRecordsSpec spec) throws Exception {
+
+		List<IndexedBooking> records = new ArrayList<IndexedBooking>();
+
+		// create 1 IndexedBooking with carrier id and carrier reference number and search elastic to confirm hit
+
+		List<String> carrierIds = spec.getCarrierIds();
+		List<String> carrierNames = spec.getCarrierNames();
+		String shipperId = spec.getShipperId();
+		String shipperName = spec.getShipperName();
+
+		OffsetDateTime now = spec.getNow();
+		
+		for (OffsetDateTime lastModifiedDateUtc : CollectionSupport.list(now)) {
+			String bookingId = TestSupport.genRandomString("BOOKING_");
+			String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+			String carrierId = carrierIds.get(0);
+			String carrierName = carrierNames.get(0);
+			Booking booking = Mockito.mock(Booking.class);
+			Mockito.when(booking.calcAllCompanyIdsWithAccess()).thenReturn(
+					CollectionSupport.set(carrierId, shipperId));
+			Mockito.when(booking.getBookingId()).thenReturn(bookingId);
+			Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
+			Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
+			Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(spec.getCarrierReferenceNumber().get(0));
+			Mockito.when(booking.getCarrierName()).thenReturn(carrierName);
+			Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
+			Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(lastModifiedDateUtc);
+			Mockito.when(booking.getShipperName()).thenReturn(shipperName);
+			Mockito.when(booking.getShipperName()).thenReturn(shipperName);
+			Mockito.when(booking.calcCreatedBy()).thenReturn(spec.getCreatedBy().getName());
+			Mockito.when(booking.calcCreatedByFullName()).thenReturn(spec.getCreatedBy().calcFullName());
+			Mockito.when(booking.calcPlaceOfReceipt()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLOR-"));
+			Mockito.when(booking.calcPlaceOfDelivery()).thenReturn(genRandomLocation(LocationType.PlaceOfDelivery, "PLOD-"));
+			Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfLoad, "POL-"));
+			Mockito.when(booking.calcPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDischarge, "POD-"));
+			Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcPlaceOfReceiptEarliestDepartureDate()).thenReturn(new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcPortOfLoadEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcPortOfLoadEarliestDepartureDate()).thenReturn(new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcFirstLegCutoffDate()).thenReturn(new LocationDate(LocationDateType.ClosingDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcMainCarriageCutoffDate()).thenReturn(new LocationDate(LocationDateType.ClosingDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcPlaceOfDeliveryEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcPlaceOfDeliveryLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcVgmCutoffDate()).thenReturn(new LocationDate(LocationDateType.ClosingDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcDocumentationCutoffDate()).thenReturn(new LocationDate(LocationDateType.ClosingDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcFullContainerDropoffLocationCutoffDate()).thenReturn(new LocationDate(LocationDateType.ClosingDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+			Mockito.when(booking.calcPortOfDischargeLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
+
+			records.add(indexer.index(booking));
+		}
+		Thread.sleep(3000);
+		return records;
 	}
 
 }
