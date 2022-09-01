@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.activation.DataHandler;
+import javax.activation.DataSource;
 import javax.mail.BodyPart;
 import javax.mail.MessagingException;
 import javax.mail.Session;
@@ -53,23 +54,23 @@ public class RawEmailSender {
         } catch (Exception e) {
             log.error("Failed to send email :", e);
             return EmailSendResult.builder()
-                .emailAddress(Strings.nullToEmpty(String.join(",", content.getToEmail())))
-                .exception(e).build();
+                    .emailAddress(Strings.nullToEmpty(String.join(",", content.getToEmail())))
+                    .exception(e).build();
         }
     }
 
     private SendRawEmailRequest createRawEmailRequest(EmailContent content, Map<String,Object> vars) throws IOException, MessagingException {
         // define body and attachment
         MimeMessage message = isEmailConfigAndHtmlPreferenceTrue(vars) ? createMessageBodyRemoveNestedTags(content, vars)
-                                                                         : createMessageBody(content,vars);
+                : createMessageBody(content,vars);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         message.writeTo(outputStream);
         return new SendRawEmailRequest()
-            .withSource(content.getSource())
-            .withDestinations(content.getToEmail())
-            .withRawMessage(new RawMessage(ByteBuffer.wrap(outputStream.toByteArray())));
+                .withSource(content.getSource())
+                .withDestinations(content.getToEmail())
+                .withRawMessage(new RawMessage(ByteBuffer.wrap(outputStream.toByteArray())));
     }
-    
+
     private boolean isEmailConfigAndHtmlPreferenceTrue(Map<String,Object> vars){
         boolean retValue = false;
         if(vars != null){
@@ -79,7 +80,7 @@ public class RawEmailSender {
         }
         return retValue;
     }
-    
+
     /**
      * This creates a MimeMessage which supports
      * 1. plain text as message body &
@@ -99,26 +100,26 @@ public class RawEmailSender {
      */
     private MimeMessage createMessageBodyRemoveNestedTags(EmailContent content, Map<String, Object> vars) throws MessagingException{
         Session session = Session.getDefaultInstance(new Properties());
-        
+
         MimeMessage message = new MimeMessage(session);
         message.setFrom(new InternetAddress(content.getSource()));
         message.setSubject(content.getSubject(), "UTF-8");
-    
+
         // create Body parts for text/plain content and attachment
         MimeBodyPart textPart = new MimeBodyPart();
         if(content.getContentText() != null){
             textPart.setContent(content.getContentText(), "text/plain; charset=UTF-8");
         }
-        
+
         // create the BodyPart for the attachment
         MimeBodyPart attachmentPart = new MimeBodyPart();
         if(!Strings.isNullOrEmpty(content.getContentHtml())){
             if(vars != null){
-                    String inttraReferenceNumber = (String) vars.get("InttraReference");
-                    ByteArrayDataSource source = new ByteArrayDataSource(content.getContentHtml().getBytes(StandardCharsets.UTF_8), "text/html; charset=UTF-8");
-                    attachmentPart.setDataHandler(new DataHandler(source));
-                    attachmentPart.setFileName("INTTRA_BKG_"+inttraReferenceNumber+".html");
-                    attachmentPart.setDisposition(BodyPart.ATTACHMENT);
+                String inttraReferenceNumber = (String) vars.get("InttraReference");
+                ByteArrayDataSource source = new ByteArrayDataSource(content.getContentHtml().getBytes(StandardCharsets.UTF_8), "text/html; charset=UTF-8");
+                attachmentPart.setDataHandler(new DataHandler(source));
+                attachmentPart.setFileName("INTTRA_BKG_"+inttraReferenceNumber+".html");
+                attachmentPart.setDisposition(BodyPart.ATTACHMENT);
             }
         }
         MimeMultipart mixed = new MimeMultipart("mixed"); // Mime Content-Type is multipart/mixed
@@ -126,7 +127,7 @@ public class RawEmailSender {
         mixed.addBodyPart(attachmentPart);
         message.setContent(mixed);
         return message;
-        
+
         /** For reference only, the other possible structures are mentioned as below
          * i) If we want to send a pretty HTML message, it is customary to include both a plaintext
          * version and an HTML version. The recipient can then read the message even if the email reader
@@ -148,7 +149,7 @@ public class RawEmailSender {
          *
          */
     }
-    
+
     /**
      * The method implementation uses the following structure
      * mime --> multipart/mixed -- multipart/alternative -- text/plain
@@ -208,8 +209,37 @@ public class RawEmailSender {
             }
             messageBody.addBodyPart(htmlPart);
         }
+
+        addAttachment(vars, messageBody);
+
         wrap.setContent(messageBody);
         mixed.addBodyPart(wrap);
         return message;
+    }
+
+    private static void addAttachment(Map<String, Object> vars, MimeMultipart messageBody) {
+        if((boolean) vars.getOrDefault("hasAttachment",false)) {
+            MimeBodyPart attachment = new MimeBodyPart();
+            try {
+                String attachmentType = ((String) vars.getOrDefault("attachmentType","txt"));
+                String type = "text/plain";
+                String defaultName = "Attachment.txt";
+                if (attachmentType.equalsIgnoreCase("xlsx")) {
+
+                    type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                    defaultName = "Attachment.xlsx";
+                }
+                else if(attachmentType.equalsIgnoreCase("zip")){
+                    type = "application/zip";
+                   defaultName = "Attachment.zip";
+                }
+                DataSource source = new ByteArrayDataSource((byte[]) vars.getOrDefault("attachmentStream",null),type );
+                attachment.setDataHandler(new DataHandler(source));
+                attachment.setFileName((String) vars.getOrDefault("fileName", defaultName));
+                messageBody.addBodyPart(attachment);
+            } catch (MessagingException e) {
+                log.error("Error while attaching content to email",e);
+            }
+        }
     }
 }
