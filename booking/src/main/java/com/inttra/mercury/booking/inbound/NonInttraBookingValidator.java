@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.Bool;
 import com.inttra.mercury.booking.elasticsearch.CompositeQuery;
 import com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport;
+import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Query;
 import com.inttra.mercury.booking.elasticsearch.QueryComponent;
 import com.inttra.mercury.booking.elasticsearch.SimpleQueryString;
@@ -40,46 +41,82 @@ import java.util.stream.Collectors;
  * An Inttra Split reconfirm could present itself without an Inttra Reference number 
  */
 public class NonInttraBookingValidator {
+    private static final String STAND_ALONE_BOOKING_MIGRATED = "standAloneBookingMigrated";
     private final BookingConfig config;
     private final OptionalValidationsService optionalValidationsService;
     private final PartyLocator partyLocator;
-    private static final String STAND_ALONE_BOOKING_MIGRATED = "standAloneBookingMigrated";
     private JestClient jestClient;
-    
+
     @Inject
-    public NonInttraBookingValidator(BookingConfig config, 
+    public NonInttraBookingValidator(BookingConfig config,
                                      OptionalValidationsService optionalValidationsService,
                                      PartyLocator partyLocator,
-                                     JestClient jestClient)
-    {
+                                     JestClient jestClient) {
         this.config = config;
         this.optionalValidationsService = optionalValidationsService;
         this.partyLocator = partyLocator;
         this.jestClient = jestClient;
     }
-    
-    public boolean shouldProcessNonInttraBooking(ConfirmPendingMessage carrierRequest) {
-        Party carrierParty = carrierRequest.getParty(PartyRole.Carrier);
-        return (isNonInttraProcessingEnabled() && isCarrierEnabled(carrierParty));
+
+    private static Party getResolvedCarrierParty(Party carrier, PartyLocator partyLocator) {
+        // resolve the carrier party 
+        Party resolvedParty = partyLocator.resolveCarrier(carrier);
+        if (resolvedParty == null || StringUtils.isBlank(resolvedParty.getPartyId())) {
+            log.error("Carrier party could not be resolved.");
+            throw new RuntimeException("Carrier party could not be resolved.");
+        }
+        return resolvedParty;
     }
-    
-    public boolean checkforCarrierIdAndCarrierReference(ConfirmPendingMessage carrierRequest) {
+
+    public boolean shouldProcessNonInttraBooking(ConfirmPendingMessage carrierRequest, List<IndexedBooking> indexedBookings) {
+        // if the booking exists in legacy/core then do not process in cloud to prevent duplicate processing
         Party carrierParty = carrierRequest.getParty(PartyRole.Carrier);
+        boolean coreBookingExists = coreBookingExists(indexedBookings);
+        boolean isNonInttraEnabled = isNonInttraProcessingEnabled();
+        boolean isCarrierEnabled = isCarrierEnabled(carrierParty);
+        boolean result = !coreBookingExists && isNonInttraEnabled && isCarrierEnabled;
+        return result;
+    }
+
+    public List<IndexedBooking> checkforCarrierIdAndCarrierReference(ConfirmPendingMessage carrierRequest) {
+        Party carrierParty = carrierRequest.getParty(PartyRole.Carrier);
+        Party carrierResolvedParty = getResolvedCarrierParty(carrierParty, partyLocator);
         String carrierReferenceNumber = carrierRequest.getCarrierReferenceNumber();
+        List<IndexedBooking> indexedBookings = null;
+
         if (!StringUtils.isEmpty(carrierReferenceNumber)) {
-            SearchResult result = doSearch(carrierParty.getPartyId(), carrierReferenceNumber);
+
+            log.info("Search for an IndexedBooking in ES with carrier id = {} and carrier reference number (CBN) = {}", carrierResolvedParty.getPartyId(), carrierReferenceNumber);
+
+            SearchResult result = doSearch(carrierResolvedParty.getPartyId(), carrierReferenceNumber);
+
             if (result != null && result.isSucceeded() && result.getTotal() > 0) {
-                // we got a hit 
-                return true;
+                // we got a hit
+                try {
+                    indexedBookings = result.getSourceAsStringList()
+                            .stream()
+                            .map(el -> {
+                                try {
+                                    return JsonSupport.fromJson(el, IndexedBooking.class);
+                                } catch (Exception ex) {
+                                    throw new RuntimeException(ex);
+                                }
+                            }).collect(Collectors.toList());
+
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    log.error("Exception during Json translation to IndexedBooking after positive search ES search with Carrier Id and CBN");
+                }
+                return indexedBookings;
             }
         }
-        return false;
+        return indexedBookings;
     }
-    
+
     private SearchResult doSearch(String carrierId, String carrierReferenceNumber) {
         try {
             List<QueryComponent<?>> must = new ArrayList<QueryComponent<?>>();
-            
+
             SearchFilters filters = SearchFilters.builder()
                 .carrierId(Arrays.asList(carrierId))                
                 .build();
@@ -96,24 +133,26 @@ public class NonInttraBookingValidator {
             // create SimpleQueryString with carrier reference number 
             SimpleQueryString simpleQS = new SimpleQueryString(carrierReferenceNumber, ElasticsearchSupport.SIMPLE_SEARCH_FIELDS);
             must.add(simpleQS);
-            
+
             Query q;
-            int from = ElasticsearchSupport.DEFAULT_FROM;;
-            int size = ElasticsearchSupport.DEFAULT_SIZE;;
+            int from = ElasticsearchSupport.DEFAULT_FROM;
+
+            int size = ElasticsearchSupport.DEFAULT_SIZE;
+
             q = ElasticsearchSupport.booleanQuery(
-                from,
-                size,
-                must.toArray(new QueryComponent<?>[must.size()]));
-            
+                    from,
+                    size,
+                    must.toArray(new QueryComponent<?>[must.size()]));
+
             String request = JsonSupport.toJson(q);
             log.info("OCBN search request to elastic ="+request);
-            
+
             Search.Builder searchBuilder = new Search.Builder(request)
                 .addIndex(ElasticsearchSupport.INDEX_NAME)
                 .addType(ElasticsearchSupport.BOOKING_MAPPING_NAME);
             return jestClient.execute(searchBuilder.build());
-        }catch (Exception e) {
-            log.error("Elastic search for carrier id "+carrierId + " and carrier reference number "+carrierReferenceNumber + " failed "+e.getMessage());
+        } catch (Exception e) {
+            log.error("Elastic search for carrier id " + carrierId + " and carrier reference number " + carrierReferenceNumber + " failed " + e.getMessage());
             String str = "elastic search failed: ";
             SearchResult ret = new SearchResult((new Gson()));
             ret.setSucceeded(false);
@@ -122,10 +161,10 @@ public class NonInttraBookingValidator {
             return ret;
         }
     }
-    
+
     private boolean isCarrierEnabled(Party carrier) {
         Party resolvedParty = getResolvedCarrierParty(carrier, partyLocator);
-    
+
         List<OptionalValidation> carrierOVs = this.optionalValidationsService.getOptionalValidations(resolvedParty.getPartyId());
         Optional<OptionalValidation> optionalValidation = Optional.empty();
         if (carrierOVs != null && carrierOVs.size() > 0) {
@@ -137,19 +176,9 @@ public class NonInttraBookingValidator {
         log.info("OV rule 'standAloneBookingMigrated' for carrier id "+resolvedParty.getPartyId() 
             +" , is "+(optionalValidation.isPresent() ? "enabled" : "not enabled"));
         return optionalValidation.isPresent();
-        
+
     }
-    
-    private static Party getResolvedCarrierParty(Party carrier, PartyLocator partyLocator) {
-        // resolve the carrier party 
-        Party resolvedParty = partyLocator.resolveCarrier(carrier);
-        if (resolvedParty == null || StringUtils.isBlank(resolvedParty.getPartyId())) {
-            log.error("Carrier party could not be resolved.");
-            throw new RuntimeException("Carrier party could not be resolved.");
-        }
-        return resolvedParty;
-    }
-    
+
     private boolean isNonInttraProcessingEnabled() {
         if (config != null) {
             log.info("nonInttraEnabled flag is set to "+config.getNonInttraEnabled());
@@ -157,6 +186,19 @@ public class NonInttraBookingValidator {
         } else {
             log.info("Please configure a valid choice for non-Inttra processing.");
             return false;
+        }
+    }
+
+    private boolean coreBookingExists(List<IndexedBooking> indexedBookings) {
+        // check if there is a CORE booking with the carrier id and carrier reference number 
+        if (indexedBookings == null || indexedBookings.isEmpty()) {
+            return false;
+        } else {
+            boolean coreBookingFound = indexedBookings.stream()
+                    .anyMatch(ib -> ib.isCoreBooking());
+            if (coreBookingFound) log.info("A corebooking was found matching the carrier id and CBN.");
+
+            return coreBookingFound;
         }
     }
 }
