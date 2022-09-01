@@ -94,7 +94,7 @@ public class ConnectionRulesService {
         if(connectionRuleFromDB.isActive() != status) {
             ConnectionRule connectionRuleToUpdate = JsonSupport.deepCopy(connectionRuleFromDB);
             connectionRuleToUpdate.setActive(status);
-            persistConnectionRule(inttraPrincipal, connectionRuleFromDB, connectionRuleFromDB.getDifference(connectionRuleToUpdate));
+            persistConnectionRule(inttraPrincipal, connectionRuleToUpdate, connectionRuleFromDB.getDifference(connectionRuleToUpdate));
         }
     }
 
