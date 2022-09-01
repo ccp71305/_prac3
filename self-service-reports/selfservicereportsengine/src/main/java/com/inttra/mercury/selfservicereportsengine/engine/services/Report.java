@@ -18,6 +18,7 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -146,7 +147,7 @@ public abstract class Report implements AutoCloseable {
 
     private void createAndSendEmail(ReportRequest reportRequest) {
         EmailType emailType = getEmailType();
-        if(emailType==null || emailType.equals(EmailType.GEN) || emailType.equals(EmailType.ABR)){
+        if(emailType==null || emailType.equals(EmailType.GEN)){
             this.reportRequestService.sendReportGeneratedNotification(this.requestId);
         }else {
             List<String> emailAddress = Arrays.asList(reportRequest.getEmailAddress());
@@ -158,7 +159,17 @@ public abstract class Report implements AutoCloseable {
                         .collect(Collectors.toList());
             }
             Set<String> validEmails = blacklistEmailService.validate(emailAddress);
-            EmailParams emailParams = EmailParams.builder().emailAddress(validEmails).creatorName(reportRequest.getRequestedByCompanyName()).userId(reportRequest.getUserId()).preferredLanguage("en").build();
+            EmailParams emailParams = EmailParams.builder().
+                    emailType(emailType).
+                    emailAddress(validEmails).
+                    creatorName(reportRequest.getRequestedByCompanyName()).
+                    userId(reportRequest.getUserId()).
+                    attachmentContent(this.reportOutput.getOutput()).
+                    attachmentType(reportOutput.getOutputType()).
+                    requestParams(this.requestParameters).
+                    runDateTime(new SimpleDateFormat("MM/dd/yyyy").format(this.startDateTime).toString()).
+                    reportId(this.requestId).
+                    preferredLanguage("en").build();
             emailSender.sendEmail(emailParams);
         }
     }
