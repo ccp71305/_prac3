@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingSummaryResponse;
+import com.inttra.mercury.booking.model.DGSDetails;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.userservice.UserService;
 import com.inttra.mercury.booking.preferences.CargoScreenPreference;
@@ -243,6 +244,14 @@ public class SearchResource {
 		}
 		SearchResult searchResult = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, inttraCompanyId);
 		return searchResult.getTotal() > 0;
+	}
+
+	@GET
+	@Path("/dgs/{undgNumber}")
+	@ApiOperation(value = "Booking - Fetch Dangerous Goods details using undg number")
+	@ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+	public DGSDetails getDGSDetails(@NotNull @PathParam("undgNumber") String undgNumber) {
+      return DGSDetails.builder().build();
 	}
 
 }
