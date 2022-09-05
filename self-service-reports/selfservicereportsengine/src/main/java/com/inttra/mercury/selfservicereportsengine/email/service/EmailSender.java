@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class EmailSender {
 
+
     private TemplateEmailSender templateEmailSender;
 
     private EmailSenderConfig emailSenderConfig;
@@ -49,33 +50,38 @@ public class EmailSender {
         switch(emailParams.getEmailType()){
             case ABR:
                 emailVariables.put(EmailContants.USER_FULL_NAME,emailParams.getCreatorName());
-                emailVariables.put("hasAttachment",true);
-                emailVariables.put("attachmentType",emailParams.getAttachmentType());
-                emailVariables.put("attachmentStream",emailParams.getAttachmentContent());
-                RequestParameter carrierParam = findParam(emailParams,"P_CARRIER_ID");
+                emailVariables.put(EmailContants.HAS_ATTACHMENT,true);
+                emailVariables.put(EmailContants.ATTACHMENT_TYPE,emailParams.getAttachmentType());
+                emailVariables.put(EmailContants.ATTACHMENT_STREAM,emailParams.getAttachmentContent());
+                RequestParameter carrierParam = findParam(emailParams,Parameter.CARRIER_ID);
                 String carrierName = carrierParam.getDisplayValue();
-                RequestParameter regionParam = findParam(emailParams,"P_REGION");
+                RequestParameter regionParam = findParam(emailParams,Parameter.P_REGION);
                 String regionId = regionParam.getValue();
                 String region = getRegionAbbr(regionId);
                 fileName = "INTTRA_"
                         +emailParams.getReportId()
                         +"_"
                         +carrierName
-                        +"_ABR_"
-                        +"Report_"
-                        + region+".xlsx";
-                emailVariables.put("fileName", fileName);
-                emailVariables.put("carrierName",carrierName);
-                emailVariables.put("regionName",region);
-                emailVariables.put("runDate",emailParams.getRunDateTime());
+                        +"_ABR_Report_"
+                        + region
+                        +EmailContants.XLSX;
+                emailVariables.put(EmailContants.FILENAME, fileName);
+                emailVariables.put(EmailContants.CARRIER_NAME,carrierName);
+                emailVariables.put(EmailContants.REGION_NAME,region);
+                emailVariables.put(EmailContants.RUN_DATE,emailParams.getRunDateTime());
                 break;
             case DnD:
-                emailVariables.put("hasAttachment",true);
-                emailVariables.put("attachmentType",emailParams.getAttachmentType());
-                emailVariables.put("attachmentStream",emailParams.getAttachmentContent());
-                fileName = "INTTRA_DnD_Report_" + emailParams.getRequestParams().getString(Parameter.START_DATE)+ ".xlsx";
-                //emailParams.getRequestParams().getString(Parameter.END_DATE);
-                emailVariables.put("fileName", fileName);
+                emailVariables.put(EmailContants.HAS_ATTACHMENT,true);
+                emailVariables.put(EmailContants.ATTACHMENT_TYPE,emailParams.getAttachmentType());
+                emailVariables.put(EmailContants.ATTACHMENT_STREAM,emailParams.getAttachmentContent());
+                fileName = "INTTRA"
+                        +emailParams.getReportId()
+                        +"_DnD_Report_"
+                        + emailParams.getRequestParams().getString(Parameter.START_DATE)
+                        +"-"
+                        +emailParams.getRequestParams().getString(Parameter.END_DATE)
+                        + EmailContants.XLSX;
+                emailVariables.put(EmailContants.FILENAME, fileName);
                 break;
             default:
                 break;
@@ -87,7 +93,6 @@ public class EmailSender {
 
     private static RequestParameter findParam(EmailParams emailParams,String key) {
         return emailParams.getRequestParams().getRequestParameterList().stream()
-                // for auto bk reminder two fields dont have display name. they are not used in the param sheet either.
                 .filter(requestParameter -> requestParameter.getName().equals(key))
                 .findAny().orElse(RequestParameter.builder().displayValue("").value("").build());
     }

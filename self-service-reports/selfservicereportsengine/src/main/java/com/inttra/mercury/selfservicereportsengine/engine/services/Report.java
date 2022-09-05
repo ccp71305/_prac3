@@ -1,10 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
-import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
-import com.inttra.mercury.selfservicereportsengine.email.exceptions.SendEmailException;
 import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
@@ -25,13 +22,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ERROR_TEXT_MAX_LENGTH;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAMETERS_SHEET_INITIAL_OFFSET;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAMETER_SHEET_NAME;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT_WITH_TIME;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.*;
 
 @Slf4j
 public abstract class Report implements AutoCloseable {
@@ -145,6 +136,23 @@ public abstract class Report implements AutoCloseable {
         }
     }
 
+
+    private void persistOutput() {
+        if(reportOutput == null || reportOutput.getReportFileList() == null || reportOutput.getReportFileList().isEmpty()) {
+            throw new IllegalStateException("Report output not generated:");
+        }
+        this.reportRequestService.persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
+    }
+
+    protected ResultSheet getParameterSheet() {
+        return ResultSheet.builder()
+                .name(PARAMETER_SHEET_NAME)
+                .rowsOffSet(PARAMETERS_SHEET_INITIAL_OFFSET)
+                .results(Arrays.asList(this.getDisplayParameterList().toArray()))
+                .headerClass(DisplayParameter.class)
+                .build();
+    }
+
     private void createAndSendEmail(ReportRequest reportRequest) {
         EmailType emailType = getEmailType();
         if(emailType==null || emailType.equals(EmailType.GEN)){
@@ -182,21 +190,7 @@ public abstract class Report implements AutoCloseable {
 
     protected abstract void postExecute();
 
-    private void persistOutput() {
-        if(reportOutput == null || reportOutput.getReportFileList() == null || reportOutput.getReportFileList().isEmpty()) {
-            throw new IllegalStateException("Report output not generated:");
-        }
-        this.reportRequestService.persistReportResults(this.requestId, this.reportOutput.getOutputType(), this.reportOutput.getOutput());
-    }
-
-    protected ResultSheet getParameterSheet() {
-        return ResultSheet.builder()
-                .name(PARAMETER_SHEET_NAME)
-                .rowsOffSet(PARAMETERS_SHEET_INITIAL_OFFSET)
-                .results(Arrays.asList(this.getDisplayParameterList().toArray()))
-                .headerClass(DisplayParameter.class)
-                .build();
-    }
+    public abstract EmailType getEmailType();
 
     /**
      * Close all the objects generated/populated to store report related details
@@ -204,7 +198,7 @@ public abstract class Report implements AutoCloseable {
      */
     public abstract void close() throws Exception;
 
-    public abstract EmailType getEmailType();
+
 
 
 
