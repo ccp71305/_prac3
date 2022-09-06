@@ -35,7 +35,6 @@ public class CarrierServiceAutocompleteServiceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(CarrierServiceMapper.class, TestDataMapper.class),
             Collections.emptyList(),
-            ServiceName.GEOGRAPHY,
             ServiceName.NETWORK_PARTICIPANT
     );
 
