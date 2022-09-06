@@ -22,12 +22,13 @@ import java.util.function.Function;
 public class HandlerSupport {
     private static final Logger log = LoggerFactory.getLogger(HandlerSupport.class);
     public static final String SQS_OS_COLLECTOR_URL = "portPairCollectorSqsUrl";
-    public static final String SNS_OS_COLLECTOR_URL = "sNSTopic";
-    public static final String DB_USER = "dbUser";
-    public static final String DB_PWD = "dbPassword";
+    public static final String SNS_OS_COLLECTOR_URL = "snsTopic";
+    public static final String DB_USER_SSM_PATH = "dbUser";
+    public static final String DB_PWD_SSM_PATH = "dbPassword";
     public static final String DB_URL = "dbUrl";
     public static final String INTTRA_LOG_LEVEL = "inttraLogLevel";
-    public static final AWSSimpleSystemsManagement SSMClient = AWSSimpleSystemsManagementClientBuilder.standard().build();
+    public static final String ENABLED_SSM_PATH = "enabled";
+    public static final AWSSimpleSystemsManagement ssmClient = AWSSimpleSystemsManagementClientBuilder.standard().build();
 
     public static String getSqsOSCollectorUrl() {
         return getenv(SQS_OS_COLLECTOR_URL, x -> x);
@@ -37,20 +38,23 @@ public class HandlerSupport {
         return getenv(DB_URL, x -> x);
     }
     public static String getDbUserSsmPath() {
-        return getenv(DB_USER, x -> x);
+        return getenv(DB_USER_SSM_PATH, x -> x);
     }
     public static String getDbPwdSsmPath() {
-        return getenv(DB_PWD, x -> x);
+        return getenv(DB_PWD_SSM_PATH, x -> x);
     }
     public static String getInttraLogLevel() {
         return getenv(INTTRA_LOG_LEVEL, x -> x);
+    }
+    public static String getEnabledSsmPath() {
+        return getenv(ENABLED_SSM_PATH, x -> x);
     }
 
     public static String resolveSsmPath(String path) {
         GetParametersRequest paramRequest = new GetParametersRequest()
                 .withNames(path)
                 .withWithDecryption(true);
-        GetParametersResult paramResult =  SSMClient.getParameters(paramRequest);
+        GetParametersResult paramResult =  ssmClient.getParameters(paramRequest);
         return (paramResult != null &&
                 paramResult.getParameters() != null &&
                 paramResult.getParameters().size() > 0)
