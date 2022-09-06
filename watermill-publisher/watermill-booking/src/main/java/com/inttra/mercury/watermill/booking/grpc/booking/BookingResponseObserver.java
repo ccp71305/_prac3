@@ -50,7 +50,7 @@ public class BookingResponseObserver implements StreamObserver<PublisherAck> {
             eventLogHandler.logEvent(keys.getMetaData(), Json.toJsonString(keys.getMetaData()),
                         "watermill-publisher-booking", true,
                         tokens, null);
-                log.info("Response for Generic Booking publish received. InttraRef {}, BookingState {}, Offset {},  messageId {}", keys.getInttraReferenceNumber(),keys.getBookingState(),response.getOffset(),response.getCorrelationId());
+                log.info("Acknowledgement for Generic Booking publish received. InttraRef {}, BookingState {}, Offset {},  messageId {}", keys.getInttraReferenceNumber(),keys.getBookingState(),response.getOffset(),response.getCorrelationId());
         } else {
             log.error("correlationId for booking not found -" + response.getCorrelationId());
         }
