@@ -18,7 +18,7 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.db.migration.ServiceName;
-import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryBasics;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -464,7 +464,7 @@ public class ConnectionRulesServiceTest {
                 .build());
 
         // Search for United States
-        List<Country> countryList = rulesService.getCountries(inttraPrincipal, 120, "United States");
+        List<CountryBasics> countryList = rulesService.getCountries(inttraPrincipal, 120);
         assertNotNull(countryList);
         assertFalse(countryList.stream().anyMatch(country ->  country.getId() == 2075));
 
@@ -474,7 +474,7 @@ public class ConnectionRulesServiceTest {
                 .excludedCountries(Collections.emptyList())
                 .build());
 
-        countryList = rulesService.getCountries(inttraPrincipal, 120, "United States");
+        countryList = rulesService.getCountries(inttraPrincipal, 120);
         assertNotNull(countryList);
         assertTrue(countryList.stream().anyMatch(country ->  country.getId() == 2075));
     }

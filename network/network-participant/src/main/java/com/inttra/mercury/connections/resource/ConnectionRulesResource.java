@@ -11,7 +11,7 @@ import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFie
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 import com.inttra.mercury.connections.service.ConnectionRulesService;
-import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryBasics;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -148,11 +148,10 @@ public class ConnectionRulesResource {
     @Timed
     @Path("/countries/{networkParticipantId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public List<Country> getCountries(@Context SecurityContext context,
-                                      @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
-                                      @Valid @NotBlank @QueryParam("input") String inputString) {
+    public List<CountryBasics> getCountries(@Context SecurityContext context,
+                                            @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return rulesService.getCountries(inttraPrincipal, networkParticipantId, inputString);
+        return rulesService.getCountries(inttraPrincipal, networkParticipantId);
     }
 
     @GET
