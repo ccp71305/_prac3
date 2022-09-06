@@ -125,6 +125,8 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
                 oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket(),
                 transformerOutputFileName,
                 null,
+                null,
+                null,
                 projections
         );
     }

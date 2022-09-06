@@ -375,7 +375,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     }
 
     private String buildMetaData(String id, Map<String, String> projections) throws IOException{
-        MetaData metaData = new MetaData(id, id, id, id, id, id, null, projections);
+        MetaData metaData = new MetaData(id, id, id, id, id, id, id, null, null, projections);
         return OBJECT_MAPPER.writeValueAsString(metaData);
     }
 
