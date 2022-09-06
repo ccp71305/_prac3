@@ -32,6 +32,7 @@ public class CarrierServiceDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(CarrierServiceMapper.class, TestDataMapper.class),
             Collections.emptyList(),
+            ServiceName.CONFIG_SERVICE,
             ServiceName.NETWORK_PARTICIPANT
     );
 

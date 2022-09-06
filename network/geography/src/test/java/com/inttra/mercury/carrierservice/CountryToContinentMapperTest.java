@@ -23,6 +23,7 @@ public class CountryToContinentMapperTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(CountryToContinentMapper.class, TestDataMapper.class),
             Collections.emptyList(),
+            ServiceName.GEOGRAPHY,
             ServiceName.NETWORK_PARTICIPANT
     );
 
