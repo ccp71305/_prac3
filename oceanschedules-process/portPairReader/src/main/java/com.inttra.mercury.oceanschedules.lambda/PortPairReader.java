@@ -8,10 +8,7 @@ import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageBatchRequest;
 import com.amazonaws.services.sqs.model.SendMessageBatchRequestEntry;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.google.common.collect.Lists;
-import com.inttra.mercury.oceanschedules.lambda.model.MetaData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,7 +34,6 @@ public class PortPairReader {
                     "FROM OceanSchedules.CarrierPortPair WHERE supportedByCarrier = 1 ");
 
     private static final String COMPONENT = "oceanschedules-port-pair-reader";
-    private final ObjectMapper objectMapper = new ObjectMapper();
     private final AmazonSQS sqsClient;
     private final AmazonSNS snsClient;
     private final String sqsOSCollectorUrl;
@@ -45,7 +41,12 @@ public class PortPairReader {
     private final String dbPassword;
     private final String dbUser;
     private final String dbUrl;
-
+    private static final String PORT_PAIR_JSON =
+            "{" +
+                    "\"scac\": \"%s\"," +
+                    "\"loadPortUnCode\": \"%s\"," +
+                    "\"destinationPortUnCode\": \"%s\"" +
+                    "}";
 
     public PortPairReader() {
         this(HandlerSupport.newSQSClient(),
@@ -71,7 +72,6 @@ public class PortPairReader {
 
         ch.qos.logback.classic.Logger logger = loggerContext.getLogger("com.inttra.mercury");
         logger.setLevel(Level.toLevel(inttraLogLevel));
-        objectMapper.registerModule(new JavaTimeModule());
 
         this.sqsClient = sqsClient;
         this.snsClient = snsClient;
@@ -100,14 +100,17 @@ public class PortPairReader {
     private void getPortPairsFromDB() {
         LocalDateTime now = LocalDateTime.now();
         List<SendMessageBatchRequestEntry> idList = new ArrayList<>();
-
         try (Connection conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword)) {
             conn.setAutoCommit(false);
             setInitialSessionState(conn);
             try (ResultSet rs = executeQuery(conn)) {
                 while (rs.next()) {
+                    String json = String.format(PORT_PAIR_JSON,
+                            rs.getString("scac"),
+                            rs.getString("loadPortUnCode"),
+                            rs.getString("destinationPortUnCode"));
                     idList.add(new SendMessageBatchRequestEntry(
-                            UUID.randomUUID().toString(), rs.getString("id")));
+                            UUID.randomUUID().toString(), json));
                 }
             } catch (Exception e) {
                 log.error("Failed to execute SQL Statement or retrieve data", e);
@@ -179,24 +182,8 @@ public class PortPairReader {
 
 
     private void sendSnsMessage() throws IOException {
-        MetaData snsMetaData = MetaData
-                .builder()
-                .messageId(UUID.randomUUID().toString())
-                .workflowId(UUID.randomUUID().toString())
-                .rootWorkflowId(UUID.randomUUID().toString())
-                .parentWorkflowId(UUID.randomUUID().toString())
-                .bucket(null)
-                .fileName(null)
-                .component(COMPONENT)
-                .timestamp(LocalDateTime.now())
-                .exitStatus(null)
-                .projections(null)
-                .build();
-
-        String snsContent = objectMapper.writeValueAsString(snsMetaData);
         PublishRequest publishRequest = new PublishRequest();
         publishRequest.setTopicArn(snsOSCollectorUrl);
-        publishRequest.setMessage(snsContent);
         snsClient.publish(publishRequest);
     }
 }

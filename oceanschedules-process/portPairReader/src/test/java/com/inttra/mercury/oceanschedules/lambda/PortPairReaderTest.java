@@ -4,7 +4,6 @@ import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sqs.AmazonSQS;
 import mockit.Mocked;
-import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -71,7 +70,6 @@ public class PortPairReaderTest {
     @Test
     public void testHandleRequest() {
         portPairReader.handleRequest(scheduledEvent);
-        Assertions.assertThatNoException();
     }
 
 }
