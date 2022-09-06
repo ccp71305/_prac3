@@ -159,9 +159,9 @@ public abstract class Report implements AutoCloseable {
             this.reportRequestService.sendReportGeneratedNotification(this.requestId);
         }else {
             List<String> emailAddress = Arrays.asList(reportRequest.getEmailAddress());
-            if(StringUtils.isNotBlank(reportRequest.getTemplateName())){
+            if(reportRequest.getCreatedFromTemplate()!=null){
                 //get the override emails if any
-                String emailOverrides = this.reportRequestService.getEmailOverrides(this.requestId);
+                String emailOverrides = this.reportRequestService.getEmailOverrides(reportRequest.getCreatedFromTemplate());
 
                 emailAddress = Stream.of(emailOverrides.split(","))
                         .collect(Collectors.toList());

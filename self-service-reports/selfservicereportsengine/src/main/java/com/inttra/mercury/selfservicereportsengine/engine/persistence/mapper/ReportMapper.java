@@ -42,7 +42,8 @@ public interface ReportMapper {
     @Select({
             "<script>",
             " SELECT  req.RPT_REQUESTS_ID, rep.REPORT_NAME, rep.REPORT_SHORT_NAME, " ,
-                      "eu.USER_ID ,ec.EMAIL_ADDRESS,req.REQUESTED_BY_COMPANY_NAME,req.TEMPLATE_NAME " ,
+                      "eu.USER_ID ,ec.EMAIL_ADDRESS,req.REQUESTED_BY_COMPANY_NAME," ,
+                      "req.CREATED_FROM_TEMPLATE " ,
             " FROM INTTRA.RPT_REQUESTS req " ,
             " INNER JOIN INTTRA.RPT_REPORTS rep ON req.RPT_REPORTS_ID = rep.RPT_REPORTS_ID " ,
             " INNER JOIN ES_USER eu ON req.REQUESTED_BY_USER_ID = eu.USER_ID " ,
@@ -60,7 +61,7 @@ public interface ReportMapper {
             @Result(column = "USER_ID", property = "userId"),
             @Result(column = "EMAIL_ADDRESS", property = "emailAddress"),
             @Result(column = "REQUESTED_BY_COMPANY_NAME", property = "requestedByCompanyName"),
-            @Result(column = "TEMPLATE_NAME", property = "templateName")
+            @Result(column = "CREATED_FROM_TEMPLATE", property = "createdFromTemplate")
     })
     List<ReportRequest> getReportRequestDetails(@Param("requestIdList") List<Long> requestIdList);
 
