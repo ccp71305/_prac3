@@ -31,6 +31,6 @@ public class ReportRequest {
 
     private String emailOverride;
 
-    private String templateName;
+    private Long createdFromTemplate ;
 
 }
