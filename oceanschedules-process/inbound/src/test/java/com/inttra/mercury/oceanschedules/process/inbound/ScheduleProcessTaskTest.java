@@ -237,7 +237,7 @@ public class ScheduleProcessTaskTest {
     }
 
     /**
-     * Test getLogPath
+     * Test getLogPath 
      *
      */
     @Test

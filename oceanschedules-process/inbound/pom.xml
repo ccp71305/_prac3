@@ -81,7 +81,7 @@
         <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-csv</artifactId>
-            <version>${jackson.databind.version}</version>
+            <version>${jackson.annotations.version}</version>
         </dependency>
     </dependencies>
 
