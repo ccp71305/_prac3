@@ -90,6 +90,11 @@
       "Description": "Log level for this environment",
       "Type": "String",
       "Default": "DEBUG"
+    },
+    "Enable": {
+      "Description": "SSM path to enable flag- TRUE = send messages to SQS, FALSE = will not send messages to SQS",
+      "Type": "String",
+      "Default": "oceanschedules/lambda-port-pair/enableFlag"
     }
   },
   "Resources": {
@@ -120,11 +125,14 @@
             "dbUrl": {
               "Fn::Sub": "${DbUrl}"
             },
-            "sNSTopic": {
+            "snsTopic": {
               "Fn::Sub": "${SNSTopic}"
             },
             "inttraLogLevel": {
               "Fn::Sub": "${InttraLogLevel}"
+            },
+            "enabled": {
+              "Fn::Sub": "/${Account}/${Environment}/${Enable}"
             }
           }
         },

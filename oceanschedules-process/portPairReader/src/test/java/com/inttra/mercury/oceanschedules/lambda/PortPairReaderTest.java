@@ -30,6 +30,7 @@ public class PortPairReaderTest {
     private final String DB_USER_PATH = "pathToDbUser";
     private final String DB_PWD_PATH = "pathToDbPwd";
     private final String LOG_LEVEL = "DEBUG";
+    private final String ENABLED_PATH = "pathToEnableFlag";
 
     private PortPairReader portPairReader;
     @Mocked
@@ -63,12 +64,12 @@ public class PortPairReaderTest {
     ScheduledEvent scheduledEvent;
 
     @Test
-    public void testHandleRequest() throws Exception {
+    public void enabledHandleRequest() throws Exception {
         GetParametersResult parametersResult = new GetParametersResult().withParameters(List.of(
                 new Parameter()
                         .withName("anyName")
                         .withType("string")
-                        .withValue("value")));
+                        .withValue("true")));
 
         new Expectations() {{
             ssmClientBuilder.build();
@@ -110,11 +111,45 @@ public class PortPairReaderTest {
                 DB_URL,
                 DB_USER_PATH,
                 DB_PWD_PATH,
-                LOG_LEVEL
+                LOG_LEVEL,
+                ENABLED_PATH
         );
         portPairReader.handleRequest(scheduledEvent);
         new Verifications() {{
             snsClient.publish((PublishRequest) any);
+        }};
+    }
+
+    @Test
+    public void disabledHandleRequest() throws Exception {
+        GetParametersResult parametersResult = new GetParametersResult().withParameters(List.of(
+                new Parameter()
+                        .withName("anyName")
+                        .withType("string")
+                        .withValue("false")));
+
+        new Expectations() {{
+            ssmClientBuilder.build();
+            result = ssmClient;
+
+            ssmClient.getParameters((GetParametersRequest)any);
+            result = parametersResult;
+        }};
+
+        portPairReader = new PortPairReader(
+                sqsClient,
+                snsClient,
+                SQS_URL,
+                SNS_URL,
+                DB_URL,
+                DB_USER_PATH,
+                DB_PWD_PATH,
+                LOG_LEVEL,
+                ENABLED_PATH
+        );
+        portPairReader.handleRequest(scheduledEvent);
+        new Verifications() {{
+            snsClient.publish((PublishRequest) any); times = 0;
         }};
     }
 

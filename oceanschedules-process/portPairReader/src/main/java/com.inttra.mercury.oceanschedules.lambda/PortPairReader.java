@@ -41,6 +41,7 @@ public class PortPairReader {
     private final String dbPassword;
     private final String dbUser;
     private final String dbUrl;
+    private final Boolean enabled;
     private static final String PORT_PAIR_JSON =
             "{" +
                     "\"scac\": \"%s\"," +
@@ -56,7 +57,8 @@ public class PortPairReader {
                 HandlerSupport.getDbUrl(),
                 HandlerSupport.getDbUserSsmPath(),
                 HandlerSupport.getDbPwdSsmPath(),
-                HandlerSupport.getInttraLogLevel());
+                HandlerSupport.getInttraLogLevel(),
+                HandlerSupport.getEnabledSsmPath());
     }
 
 
@@ -67,7 +69,8 @@ public class PortPairReader {
                           String dbUrl,
                           String dbUserSsmPath,
                           String dbPwdSsmPath,
-                          String inttraLogLevel) {
+                          String inttraLogLevel,
+                          String enabledSsmPath) {
         LoggerContext loggerContext = (LoggerContext) LoggerFactory.getILoggerFactory();
 
         ch.qos.logback.classic.Logger logger = loggerContext.getLogger("com.inttra.mercury");
@@ -80,6 +83,7 @@ public class PortPairReader {
         this.dbUrl = dbUrl;
         this.dbUser = HandlerSupport.resolveSsmPath(dbUserSsmPath);
         this.dbPassword = HandlerSupport.resolveSsmPath(dbPwdSsmPath);
+        this.enabled = Boolean.parseBoolean(HandlerSupport.resolveSsmPath(enabledSsmPath));
     }
 
 
@@ -87,10 +91,14 @@ public class PortPairReader {
         log.info("Start port pair reader");
         LocalDateTime now = LocalDateTime.now();
         try {
-            List<SendMessageBatchRequestEntry>  sqsRequests = getPortPairsFromDB();
-            sendToSqs(sqsRequests);
-            sendSnsMessage();
-            log.info("SNS notification sent to {} ", snsOSCollectorUrl);
+            if (enabled) {
+                List<SendMessageBatchRequestEntry> sqsRequests = getPortPairsFromDB();
+                sendToSqs(sqsRequests);
+                sendSnsMessage();
+                log.info("SNS notification sent to {} ", snsOSCollectorUrl);
+            } else {
+                log.warn("Lambda is disabled. DID NOT SEND PORT PAIRS TO SQS");
+            }
         } catch (Exception e) {
             log.error("Failed to send ANY records to SQS {}", sqsOSCollectorUrl, e);
         }
