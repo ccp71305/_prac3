@@ -1,17 +1,26 @@
 package com.inttra.mercury.oceanschedules.lambda;
 
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
+import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagement;
+import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagementClientBuilder;
+import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest;
+import com.amazonaws.services.simplesystemsmanagement.model.GetParametersResult;
+import com.amazonaws.services.simplesystemsmanagement.model.Parameter;
 import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.model.SendMessageBatchRequest;
+import com.amazonaws.services.sqs.model.SendMessageBatchResult;
+import mockit.Expectations;
 import mockit.Mocked;
-import org.junit.Before;
+import mockit.Verifications;
 import org.junit.Test;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 
 public class PortPairReaderTest {
@@ -23,9 +32,15 @@ public class PortPairReaderTest {
     private final String LOG_LEVEL = "DEBUG";
 
     private PortPairReader portPairReader;
+    @Mocked
+    AWSSimpleSystemsManagementClientBuilder ssmClientBuilder;
 
     @Mocked
-    private AmazonSQS amazonSQS;
+    private AWSSimpleSystemsManagement ssmClient;
+    @Mocked
+    private GetParametersRequest paramRequest;
+    @Mocked
+    private AmazonSQS sqsClient;
 
     @Mocked
     private AmazonSNS snsClient;
@@ -43,20 +58,52 @@ public class PortPairReaderTest {
     ResultSet rs;
 
     @Mocked
+    SendMessageBatchResult sendMessageBatchResult;
+    @Mocked
     ScheduledEvent scheduledEvent;
 
-    private String SQL_QUERY = String.join("\n",
-                    "SELECT id, scac, loadPortUnCode, destinationPortUnCode ",
-                    "FROM OceanSchedules.CarrierPortPair WHERE supportedByCarrier = 1 ");
+    @Test
+    public void testHandleRequest() throws Exception {
+        GetParametersResult parametersResult = new GetParametersResult().withParameters(List.of(
+                new Parameter()
+                        .withName("anyName")
+                        .withType("string")
+                        .withValue("value")));
 
+        new Expectations() {{
+            ssmClientBuilder.build();
+            result = ssmClient;
 
-    @Before
-    public void setUp() throws SQLException {
-        connection = DriverManager.getConnection(DB_URL, DB_USER_PATH, DB_PWD_PATH);
-        stmt =  connection.createStatement();
-        rs = stmt.executeQuery(SQL_QUERY);
+            ssmClient.getParameters((GetParametersRequest)any);
+            result = parametersResult;
+
+            driverManager.getConnection(anyString, anyString, anyString);
+            result = connection;
+
+            connection.createStatement();
+            result = stmt;
+
+            stmt.executeQuery(anyString);
+            result = rs;
+
+            rs.next();
+            returns(true, false);
+
+            rs.getString("scac");
+            result = "scac";
+
+            rs.getString("loadPortUnCode");
+            result = "load";
+
+            rs.getString("destinationPortUnCode");
+            result = "drop";
+
+            sqsClient.sendMessageBatch((SendMessageBatchRequest)any);
+            result = sendMessageBatchResult;
+        }};
+
         portPairReader = new PortPairReader(
-                amazonSQS,
+                sqsClient,
                 snsClient,
                 SQS_URL,
                 SNS_URL,
@@ -65,11 +112,10 @@ public class PortPairReaderTest {
                 DB_PWD_PATH,
                 LOG_LEVEL
         );
-    }
-
-    @Test
-    public void testHandleRequest() {
         portPairReader.handleRequest(scheduledEvent);
+        new Verifications() {{
+            snsClient.publish((PublishRequest) any);
+        }};
     }
 
 }

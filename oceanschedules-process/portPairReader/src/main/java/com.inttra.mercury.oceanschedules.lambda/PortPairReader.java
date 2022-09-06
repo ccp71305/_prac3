@@ -87,9 +87,10 @@ public class PortPairReader {
         log.info("Start port pair reader");
         LocalDateTime now = LocalDateTime.now();
         try {
-           getPortPairsFromDB();
-           sendSnsMessage();
-           log.error("SNS notification sent to {} ", snsOSCollectorUrl);
+            List<SendMessageBatchRequestEntry>  sqsRequests = getPortPairsFromDB();
+            sendToSqs(sqsRequests);
+            sendSnsMessage();
+            log.info("SNS notification sent to {} ", snsOSCollectorUrl);
         } catch (Exception e) {
             log.error("Failed to send ANY records to SQS {}", sqsOSCollectorUrl, e);
         }
@@ -97,7 +98,7 @@ public class PortPairReader {
     }
 
 
-    private void getPortPairsFromDB() {
+    private List<SendMessageBatchRequestEntry> getPortPairsFromDB() {
         LocalDateTime now = LocalDateTime.now();
         List<SendMessageBatchRequestEntry> idList = new ArrayList<>();
         try (Connection conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword)) {
@@ -119,11 +120,11 @@ public class PortPairReader {
             log.error("Failed to get new connection", e);
         }
         log.debug("Finished collecting rows in: {} ms", Duration.between(now, LocalDateTime.now()).toMillis());
-        sendBatch(idList);
+        return idList;
     }
 
 
-    private void sendBatch(List<SendMessageBatchRequestEntry> ids) {
+    private void sendToSqs(List<SendMessageBatchRequestEntry> ids) {
         LocalDateTime now = LocalDateTime.now();
         log.info("Start SQS : {}", now);
         List<List<SendMessageBatchRequestEntry>> idLists = Lists.partition(ids, 10);
@@ -134,7 +135,7 @@ public class PortPairReader {
             try {
                 sqsClient.sendMessageBatch(send_batch_request);
             } catch (Exception e) {
-                log.error("Did not send record {} to SQS {}", requestList, sqsOSCollectorUrl, e);
+                log.error("Did not send SQS requests {} to SQS {}", requestList, sqsOSCollectorUrl, e);
             }
         });
         log.info("End SQS in: {} ms", Duration.between(now, LocalDateTime.now()).toMillis());

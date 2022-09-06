@@ -27,7 +27,7 @@ public class HandlerSupport {
     public static final String DB_PWD = "dbPassword";
     public static final String DB_URL = "dbUrl";
     public static final String INTTRA_LOG_LEVEL = "inttraLogLevel";
-    public static final AWSSimpleSystemsManagement SSMClient = AWSSimpleSystemsManagementClientBuilder.standard().build();
+    public static final AWSSimpleSystemsManagement ssmClient = AWSSimpleSystemsManagementClientBuilder.standard().build();
 
     public static String getSqsOSCollectorUrl() {
         return getenv(SQS_OS_COLLECTOR_URL, x -> x);
@@ -50,7 +50,7 @@ public class HandlerSupport {
         GetParametersRequest paramRequest = new GetParametersRequest()
                 .withNames(path)
                 .withWithDecryption(true);
-        GetParametersResult paramResult =  SSMClient.getParameters(paramRequest);
+        GetParametersResult paramResult =  ssmClient.getParameters(paramRequest);
         return (paramResult != null &&
                 paramResult.getParameters() != null &&
                 paramResult.getParameters().size() > 0)
