@@ -21,6 +21,8 @@ public class UIConfigurationTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(UIConfigurationMapper.class),
             Collections.emptyList(),
+            ServiceName.GEOGRAPHY,
+            ServiceName.NETWORK_PARTICIPANT,
             ServiceName.CONFIG_SERVICE
     );
 

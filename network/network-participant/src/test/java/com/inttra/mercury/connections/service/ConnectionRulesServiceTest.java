@@ -79,7 +79,7 @@ public class ConnectionRulesServiceTest {
                     CountryMapperReadOnly.class,
                     ConnectionRuleMapper.class),
             Collections.emptyList(),
-            ServiceName.GEOGRAPHY, ServiceName.NETWORK_PARTICIPANT
+            ServiceName.GEOGRAPHY, ServiceName.NETWORK_PARTICIPANT, ServiceName.CONFIG_SERVICE
     );
 
     @Before
