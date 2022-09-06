@@ -14,6 +14,7 @@ import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFie
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -75,9 +76,10 @@ public class ConnectionRulesServiceTest {
                     NetworkParticipantMapper.class,
                     NetworkParticipantReadOnlyMapper.class,
                     CountryMapper.class,
-                    CountryMapperReadOnly.class),
+                    CountryMapperReadOnly.class,
+                    ConnectionRuleMapper.class),
             Collections.emptyList(),
-            ServiceName.NETWORK_PARTICIPANT, ServiceName.GEOGRAPHY
+            ServiceName.GEOGRAPHY, ServiceName.NETWORK_PARTICIPANT
     );
 
     @Before
@@ -514,7 +516,7 @@ public class ConnectionRulesServiceTest {
         connRule1.setRuleId(ruleId);
 
         when((connRulesDao.findByRuleId(eq(ruleId)))).thenReturn(Optional.empty());
-        when(connRulesDao.save(any(ConnectionRule.class))).thenReturn(connRule1);
+        when(connRulesDao.add(any(ConnectionRule.class))).thenReturn(connRule1);
         when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class))).thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
 
         ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, getTestConnectionRule(120));
@@ -522,7 +524,7 @@ public class ConnectionRulesServiceTest {
         assertEquals(ruleId, connectionRuleResult.getRuleId());
 
         verify(connRulesDao, times(1)).find(eq(120), eq(null), eq(true));
-        verify(connRulesDao, times(1)).save(any(ConnectionRule.class));
+        verify(connRulesDao, times(1)).add(any(ConnectionRule.class));
         verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
         verifyZeroInteractions(connRulesDao, connAuditTrailService);
     }
@@ -535,7 +537,7 @@ public class ConnectionRulesServiceTest {
         connRule1.setRuleId(UUID.randomUUID().toString());
 
         when((connRulesDao.findByRuleId(eq(connRule1.getRuleId())))).thenReturn(Optional.of(connRule1));
-        when(connRulesDao.save(any(ConnectionRule.class))).thenReturn(connRule1);
+        when(connRulesDao.update(any(ConnectionRule.class))).thenReturn(connRule1);
         when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class))).thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
 
         ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
@@ -543,7 +545,7 @@ public class ConnectionRulesServiceTest {
 
         verify(connRulesDao, times(1)).find(eq(120), eq(null), eq(true));
         verify(connRulesDao, times(1)).findByRuleId(eq(connRule1.getRuleId()));
-        verify(connRulesDao, times(1)).save(any(ConnectionRule.class));
+        verify(connRulesDao, times(1)).update(any(ConnectionRule.class));
         verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
         verifyZeroInteractions(connRulesDao, connAuditTrailService);
     }
