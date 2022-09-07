@@ -3,7 +3,9 @@ package com.inttra.mercury.oceanschedules.process.common.messaging;
 import com.amazonaws.SdkClientException;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.DeleteMessageRequest;
+import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.MessageAttributeValue;
+import com.amazonaws.services.sqs.model.QueueAttributeName;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
@@ -11,6 +13,9 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
 import lombok.extern.slf4j.Slf4j;
+
+import java.util.Collections;
+import java.util.List;
 
 @Slf4j
 @Singleton
@@ -75,6 +80,19 @@ public class SQSClient implements MessageSender {
     public ReceiveMessageResult receiveMessage(ReceiveMessageRequest receiveMessageRequest) {
         ReceiveMessageRequest request = receiveMessageRequest.withMessageAttributeNames(FAILED_ATTEMPTS);
         return amazonSQS.receiveMessage(request);
+    }
+
+    public List<Message> receiveMessage(String target, int maxMessages, int waitInSeconds) {
+        ReceiveMessageRequest request = new ReceiveMessageRequest()
+                .withQueueUrl(target)
+                .withMaxNumberOfMessages(maxMessages)
+                .withWaitTimeSeconds(waitInSeconds)
+                .withMessageAttributeNames(FAILED_ATTEMPTS)
+                .withAttributeNames(QueueAttributeName.All);
+        ReceiveMessageResult receiveMessageResult = amazonSQS.receiveMessage(request);
+        return (receiveMessageResult == null || receiveMessageResult.getMessages() == null)
+                ? Collections.emptyList()
+                : receiveMessageResult.getMessages();
     }
 
 }
