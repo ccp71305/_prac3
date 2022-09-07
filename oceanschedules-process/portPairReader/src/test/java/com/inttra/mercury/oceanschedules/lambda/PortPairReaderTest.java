@@ -32,7 +32,6 @@ public class PortPairReaderTest {
     private final String LOG_LEVEL = "DEBUG";
     private final String ENABLED_PATH = "pathToEnableFlag";
 
-    private PortPairReader portPairReader;
     @Mocked
     AWSSimpleSystemsManagementClientBuilder ssmClientBuilder;
 
@@ -72,9 +71,6 @@ public class PortPairReaderTest {
                         .withValue("true")));
 
         new Expectations() {{
-            ssmClientBuilder.build();
-            result = ssmClient;
-
             ssmClient.getParameters((GetParametersRequest)any);
             result = parametersResult;
 
@@ -103,7 +99,7 @@ public class PortPairReaderTest {
             result = sendMessageBatchResult;
         }};
 
-        portPairReader = new PortPairReader(
+        PortPairReader portPairReader = new PortPairReader(
                 sqsClient,
                 snsClient,
                 SQS_URL,
@@ -129,14 +125,11 @@ public class PortPairReaderTest {
                         .withValue("false")));
 
         new Expectations() {{
-            ssmClientBuilder.build();
-            result = ssmClient;
-
             ssmClient.getParameters((GetParametersRequest)any);
             result = parametersResult;
         }};
 
-        portPairReader = new PortPairReader(
+        PortPairReader portPairReader = new PortPairReader(
                 sqsClient,
                 snsClient,
                 SQS_URL,
@@ -147,6 +140,7 @@ public class PortPairReaderTest {
                 LOG_LEVEL,
                 ENABLED_PATH
         );
+
         portPairReader.handleRequest(scheduledEvent);
         new Verifications() {{
             snsClient.publish((PublishRequest) any); times = 0;
