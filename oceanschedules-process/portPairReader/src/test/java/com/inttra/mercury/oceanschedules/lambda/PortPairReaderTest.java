@@ -72,7 +72,7 @@ public class PortPairReaderTest {
                         .withValue("true")));
 
         new Expectations() {{
-            ssmClientBuilder.build();
+            AWSSimpleSystemsManagementClientBuilder.standard().build();
             result = ssmClient;
 
             ssmClient.getParameters((GetParametersRequest)any);
@@ -129,7 +129,7 @@ public class PortPairReaderTest {
                         .withValue("false")));
 
         new Expectations() {{
-            ssmClientBuilder.build();
+            AWSSimpleSystemsManagementClientBuilder.standard().build();
             result = ssmClient;
 
             ssmClient.getParameters((GetParametersRequest)any);
