@@ -118,7 +118,6 @@ public class PortPairReaderTest {
 
     @Test
     public void disabledHandleRequest() throws Exception {
-        System.out.println("Start disabledHandleRequest");
         GetParametersResult parametersResult = new GetParametersResult().withParameters(List.of(
                 new Parameter()
                         .withName("anyName")
@@ -130,7 +129,6 @@ public class PortPairReaderTest {
             result = parametersResult;
         }};
 
-        System.out.println("Create PortPairReader");
         PortPairReader portPairReader = new PortPairReader(
                 sqsClient,
                 snsClient,
@@ -143,7 +141,6 @@ public class PortPairReaderTest {
                 ENABLED_PATH
         );
 
-        System.out.println("Invoke handler");
         portPairReader.handleRequest(scheduledEvent);
         new Verifications() {{
             snsClient.publish((PublishRequest) any); times = 0;
