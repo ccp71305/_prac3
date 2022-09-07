@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.persistence;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
@@ -73,5 +74,9 @@ public class ConnectionRuleDao {
         connectionRuleMapper.insertConnectionRuleDataFields(connectionRule);
 
         return connectionRuleMapper.getConnectionRuleById(connectionRule.getRuleId());
+    }
+
+    public List<ConnectionRuleCountry> getConnectionRuleCountriesForParticipant(int networkParticipantId) {
+        return connectionRuleMapper.getConnectionRuleCountriesForParticipant(networkParticipantId);
     }
 }

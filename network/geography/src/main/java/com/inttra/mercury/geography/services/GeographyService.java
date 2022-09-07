@@ -3,6 +3,7 @@ package com.inttra.mercury.geography.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryBasics;
 import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.Region;
 import com.inttra.mercury.geography.model.Subdivision;
@@ -107,6 +108,10 @@ public class GeographyService {
      */
     public List<Country> countrySearch(String input) {
         return countrySearchService.search(input);
+    }
+
+    public List<CountryBasics> getAllCountryBasics() {
+        return countryDao.getAllCountryBasics();
     }
 
     private Optional<Region> getRegion(int countryId, String providerName) {

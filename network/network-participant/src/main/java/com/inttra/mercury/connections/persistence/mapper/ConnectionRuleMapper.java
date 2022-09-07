@@ -97,6 +97,12 @@ public interface ConnectionRuleMapper {
     List<ConnectionRuleCountry> getConnectionRuleCountries(@Param("id") String connectionRuleId);
 
 
+    @Select("SELECT DISTINCT crc.countryId, crc.name , crc.isoAlpha2code  FROM ConnectionRule cr " +
+            "INNER JOIN ConnectionRule_Country crc ON cr.id = crc.connectionRule_id  " +
+            "WHERE cr.networkParticipantId = #{networkParticipantId}")
+    List<ConnectionRuleCountry> getConnectionRuleCountriesForParticipant(@Param("networkParticipantId") int networkParticipantId);
+
+
     @Delete("DELETE FROM Network.ConnectionRule_Country WHERE connectionRule_id = #{id}")
     void deleteConnectionRuleCountry(@Param("id") String connectionRuleId);
 

@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
 import com.inttra.mercury.connections.model.connectionrules.CustomFields;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
@@ -16,6 +17,7 @@ import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAudit
 import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryBasics;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
@@ -304,15 +306,19 @@ public class ConnectionRulesService {
     }
 
 
-    public List<Country> getCountries(InttraPrincipal inttraPrincipal, int networkParticipantId,  String searchString) {
+    public List<CountryBasics> getCountries(InttraPrincipal inttraPrincipal, int networkParticipantId) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
 
         ParticipantExcludedCountries participantExcludedCountries = getParticipantExcludedCountries(networkParticipantId);
-        List<Integer> excludedCountryIdList = Optional.ofNullable(participantExcludedCountries).map(ParticipantExcludedCountries::getExcludedCountries).orElse(Collections.emptyList());
+        // Get Already allocated countries to exclude
+        List<ConnectionRuleCountry> countriesAlreadyUsedInOtherRulesForParticipant = connRulesDao.getConnectionRuleCountriesForParticipant(networkParticipantId);
+        List<Integer> countryIdsTobeExcluded = new ArrayList<>();
+        countryIdsTobeExcluded.addAll(Optional.ofNullable(participantExcludedCountries).map(ParticipantExcludedCountries::getExcludedCountries).orElse(Collections.emptyList()));
+        countryIdsTobeExcluded.addAll(countriesAlreadyUsedInOtherRulesForParticipant.stream().map(ConnectionRuleCountry::getId).collect(Collectors.toList()));
 
-        return geographyService.countrySearch(searchString).stream().filter(Objects::nonNull)
-                .filter(country -> !CollectionSupport.collectionHas(excludedCountryIdList, country.getId()))
+        return geographyService.getAllCountryBasics().stream().filter(Objects::nonNull)
+                .filter(country -> !CollectionSupport.collectionHas(countryIdsTobeExcluded, country.getId()))
                 .collect(Collectors.toList());
     }
 
