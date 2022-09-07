@@ -32,7 +32,6 @@ public class PortPairReaderTest {
     private final String LOG_LEVEL = "DEBUG";
     private final String ENABLED_PATH = "pathToEnableFlag";
 
-    private PortPairReader portPairReader;
     @Mocked
     AWSSimpleSystemsManagementClientBuilder ssmClientBuilder;
 
@@ -72,9 +71,6 @@ public class PortPairReaderTest {
                         .withValue("true")));
 
         new Expectations() {{
-            AWSSimpleSystemsManagementClientBuilder.standard().build();
-            result = ssmClient;
-
             ssmClient.getParameters((GetParametersRequest)any);
             result = parametersResult;
 
@@ -103,7 +99,7 @@ public class PortPairReaderTest {
             result = sendMessageBatchResult;
         }};
 
-        portPairReader = new PortPairReader(
+        PortPairReader portPairReader = new PortPairReader(
                 sqsClient,
                 snsClient,
                 SQS_URL,
@@ -122,6 +118,7 @@ public class PortPairReaderTest {
 
     @Test
     public void disabledHandleRequest() throws Exception {
+        System.out.println("Start disabledHandleRequest");
         GetParametersResult parametersResult = new GetParametersResult().withParameters(List.of(
                 new Parameter()
                         .withName("anyName")
@@ -129,14 +126,12 @@ public class PortPairReaderTest {
                         .withValue("false")));
 
         new Expectations() {{
-            AWSSimpleSystemsManagementClientBuilder.standard().build();
-            result = ssmClient;
-
             ssmClient.getParameters((GetParametersRequest)any);
             result = parametersResult;
         }};
 
-        portPairReader = new PortPairReader(
+        System.out.println("Create PortPairReader");
+        PortPairReader portPairReader = new PortPairReader(
                 sqsClient,
                 snsClient,
                 SQS_URL,
@@ -147,6 +142,8 @@ public class PortPairReaderTest {
                 LOG_LEVEL,
                 ENABLED_PATH
         );
+
+        System.out.println("Invoke handler");
         portPairReader.handleRequest(scheduledEvent);
         new Verifications() {{
             snsClient.publish((PublishRequest) any); times = 0;
