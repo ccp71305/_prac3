@@ -93,7 +93,7 @@ metrics:
 
 serviceDefinitions:
   - name: auth
-    uri:https://api.inttra.com/auth
+    uri: https://api.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: 1000-19468
     clientSecret: ${awsps:/inttra2/prod/visibility/mercuryservices/authclientsecret}
