@@ -138,13 +138,13 @@ public class DataField extends FieldIdentifier<DataField> {
                     DataField taxIdField = GOVT_TAX_ID;
                     switch (countryCode) {
                         case Utils.INDIA_COUNTRY_CODE:
-                            taxIdField.setIsRequired(DataFieldRequiredType.M);
+                            taxIdField.setIsRequired(DataFieldRequiredType.R);
                             taxIdField.setValidationRegex(Utils.INDIA_GST_REGULAR_EXPRESSION);
                             taxIdField.setErrorText("Invalid GST Value");
                             break;
 
                         case Utils.BRAZIL_COUNTRY_CODE:
-                            taxIdField.setIsRequired(DataFieldRequiredType.M);
+                            taxIdField.setIsRequired(DataFieldRequiredType.R);
                             taxIdField.setErrorText("Gov TaxId is mandatory");
                             break;
 

@@ -3,7 +3,7 @@ package com.inttra.mercury.connections.model.connectionrules;
 import lombok.Getter;
 
 public enum DataFieldRequiredType {
-    M("Mandatory"),
+    R("Required"),
     O("Optional"),
     C("Conditional");
 
