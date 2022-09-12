@@ -13,6 +13,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultShe
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
@@ -166,19 +167,28 @@ public abstract class Report implements AutoCloseable {
                 emailAddress = Stream.of(emailOverrides.split(","))
                         .collect(Collectors.toList());
             }
-            Set<String> validEmails = blacklistEmailService.validate(emailAddress);
-            EmailParams emailParams = EmailParams.builder().
-                    emailType(emailType).
-                    emailAddress(validEmails).
-                    creatorName(reportRequest.getRequestedByCompanyName()).
-                    userId(reportRequest.getUserId()).
-                    attachmentContent(this.reportOutput.getOutput()).
-                    attachmentType(reportOutput.getOutputType()).
-                    requestParams(this.requestParameters).
-                    runDateTime(new SimpleDateFormat("MM/dd/yyyy").format(this.startDateTime).toString()).
-                    reportId(this.requestId).
-                    preferredLanguage("en").build();
-            emailSender.sendEmail(emailParams);
+            if(CollectionUtils.isNotEmpty(emailAddress)) {
+                Set<String> validEmails = blacklistEmailService.validate(emailAddress);
+
+                if(CollectionUtils.isNotEmpty(validEmails)) {
+                    EmailParams emailParams = EmailParams.builder().
+                            emailType(emailType).
+                            emailAddress(validEmails).
+                            creatorName(reportRequest.getRequestedByCompanyName()).
+                            userId(reportRequest.getUserId()).
+                            attachmentContent(this.reportOutput.getOutput()).
+                            attachmentType(reportOutput.getOutputType()).
+                            requestParams(this.requestParameters).
+                            runDateTime(new SimpleDateFormat("MM/dd/yyyy").format(this.startDateTime).toString()).
+                            reportId(this.requestId).
+                            preferredLanguage("en").build();
+                    emailSender.sendEmail(emailParams);
+                }else{
+                    log.error("No valid emails available.Notification email will not be sent");
+                }
+            }else{
+                log.error("No email address found and no override provided. Notification email will not be sent");
+            }
         }
     }
 

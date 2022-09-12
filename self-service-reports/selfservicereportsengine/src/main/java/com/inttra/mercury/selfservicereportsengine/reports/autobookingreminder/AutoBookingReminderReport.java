@@ -130,7 +130,7 @@ public class AutoBookingReminderReport extends Report {
 
     @Override
     public EmailType getEmailType() {
-        return EmailType.ABR;
+        return EmailType.GEN;
     }
 
     private void loadRegionCountries() {
