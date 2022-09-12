@@ -48,7 +48,7 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
             eventLogHandler.logEvent(keys.getMetaData(), Json.toJsonString(keys.getMetaData()),
                     "watermill-publisher-booking", true,
                     tokens, null);
-            log.info("Response for  BookingConfirm publish received. InttraRef {}, BookingState {}, Offset {},  messageId {}", keys.getInttraReferenceNumber(),keys.getBookingState(),response.getOffset(),response.getCorrelationId());
+            log.info("Acknowledgement for  BookingConfirm publish received. InttraRef {}, BookingState {}, Offset {},  messageId {}", keys.getInttraReferenceNumber(),keys.getBookingState(),response.getOffset(),response.getCorrelationId());
 
         } else {
             log.error("correlationId not found -" + response.getCorrelationId());

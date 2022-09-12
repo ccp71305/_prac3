@@ -6,7 +6,6 @@ import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
-import com.e2open.watermill.proto.api.PublisherGrpc;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provider;
 import com.google.inject.Provides;
@@ -27,7 +26,6 @@ import com.inttra.mercury.watermill.commons.sqs.SQSListenerClient;
 import com.inttra.mercury.watermill.commons.threaddispatcher.AsyncDispatcher;
 import io.dropwizard.setup.Environment;
 import io.grpc.ManagedChannel;
-import io.grpc.netty.shaded.io.grpc.netty.NettyChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -97,30 +95,14 @@ public class WatermillBKApplicationInjector extends AbstractModule {
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().build());
         bind(WorkspaceService.class).to(S3WorkspaceService.class);
         bind(WatermillServiceConfig.class).toInstance(config.getWatermillServiceConfig());
+
+        PublisherInitializer publisherInit= PublisherInitializer.getPublisherInitSingleton();
+        ManagedChannel channel=publisherInit.initializeChannel(config);
+        publisherInit.initAsyncStub(channel);
+        publisherInit.initBlockingStub(channel);
     }
 
-    @Provides
-    @Singleton
-    ManagedChannel getChannel(final WatermillBookingConfig configuration) {
-        return NettyChannelBuilder.forAddress(configuration.getWatermillServiceConfig().getHost(),
-                configuration.getWatermillServiceConfig().getPort())
-                //.keepAliveTime(30, TimeUnit.SECONDS)
-                //.keepAliveTimeout(30, TimeUnit.SECONDS)
-                //.usePlaintext()
-                .build();
-    }
 
-    @Provides
-    @Singleton
-    PublisherGrpc.PublisherStub getAsyncStub(final ManagedChannel channel) {
-        return PublisherGrpc.newStub(channel);
-    }
-
-    @Provides
-    @Singleton
-    PublisherGrpc.PublisherBlockingStub getBlockingStub(final ManagedChannel channel) {
-        return PublisherGrpc.newBlockingStub(channel);
-    }
 
     @Provides
     @Singleton

@@ -93,28 +93,28 @@ metrics:
 
 serviceDefinitions:
   - name: auth
-    uri:https://api.inttra.com/auth
+    uri: https://api.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: 1000-19468
     clientSecret: ${awsps:/inttra2/prod/visibility/mercuryservices/authclientsecret}
   - name: geography
-    uri:https://api.inttra.com/network/reference/geography
+    uri: https://api.inttra.com/network/reference/geography
   - name: reference-data-containertype
-    uri:https://api.inttra.com/network/containertype
+    uri: https://api.inttra.com/network/containertype
   - name: network-participants
-    uri:https://api.inttra.com/network/reference/participants
+    uri: https://api.inttra.com/network/reference/participants
   - name: geography-partnerlocation
-    uri:https://api.inttra.com/network/reference/geography/partnerlocation
+    uri: https://api.inttra.com/network/reference/geography/partnerlocation
   - name: geography-alias
-    uri:https://api.inttra.com/network/geography/aliases
+    uri: https://api.inttra.com/network/geography/aliases
   - name: subscription
-    uri:https://api.inttra.com/network/subscription
+    uri: https://api.inttra.com/network/subscription
   - name: integrationProfile
-    uri:https://api.inttra.com/network/participant/integrationProfile
+    uri: https://api.inttra.com/network/participant/integrationProfile
   - name: integrationProfileFormat
-    uri:https://api.inttra.com/network/participant/integrationProfile/format
+    uri: https://api.inttra.com/network/participant/integrationProfile/format
 
 securityResources:
-  oauthTokenValidationUri:https://api.inttra.com/auth/validate
-  userInfoUri:https://api.inttra.com/auth/validate-user
-  userPrincipalUri:https://api.inttra.com/auth/principal
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal

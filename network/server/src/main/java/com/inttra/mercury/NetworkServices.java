@@ -24,9 +24,13 @@ import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
+import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
 import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
+import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
+import com.inttra.mercury.connections.resource.CarrierConnectionsResource;
 import com.inttra.mercury.connections.resource.ConnectionRulesResource;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
@@ -160,7 +164,8 @@ public class NetworkServices {
                 OptionalValidationDefinitionMapper.class,
                 ModuleReadOnlyMapper.class,
                 CountryMapperReadOnly.class,
-                NetworkParticipantReadOnlyMapper.class));
+                NetworkParticipantReadOnlyMapper.class,
+                CarrierConnectionMapper.class));
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
                 GLVParticipantMapper.class,
@@ -184,7 +189,8 @@ public class NetworkServices {
                 RewardsMapper.class,
                 UserMapper.class,
                 ConnectionsMapper.class,
-                IntegrationProfileFormatMapper.class);
+                IntegrationProfileFormatMapper.class,
+                ConnectionRuleMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -243,7 +249,8 @@ public class NetworkServices {
                 RewardsResource.class,
                 ModuleResource.class,
                 CustomerConnectionsResource.class,
-                ConnectionRulesResource.class));
+                ConnectionRulesResource.class,
+                CarrierConnectionsResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -264,7 +271,8 @@ public class NetworkServices {
                                                                         LocationAliasMercuryService.class,
                                                                         PartnershipService.class,
                                                                         ConnectionService.class,
-                                                                        ConnectionRulesService.class);
+                                                                        ConnectionRulesService.class,
+                                                                        ConnectionRuleDao.class);
 
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(

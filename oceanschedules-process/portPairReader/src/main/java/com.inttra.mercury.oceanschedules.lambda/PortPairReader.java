@@ -8,10 +8,7 @@ import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageBatchRequest;
 import com.amazonaws.services.sqs.model.SendMessageBatchRequestEntry;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.google.common.collect.Lists;
-import com.inttra.mercury.oceanschedules.lambda.model.MetaData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,7 +34,6 @@ public class PortPairReader {
                     "FROM OceanSchedules.CarrierPortPair WHERE supportedByCarrier = 1 ");
 
     private static final String COMPONENT = "oceanschedules-port-pair-reader";
-    private final ObjectMapper objectMapper = new ObjectMapper();
     private final AmazonSQS sqsClient;
     private final AmazonSNS snsClient;
     private final String sqsOSCollectorUrl;
@@ -45,7 +41,13 @@ public class PortPairReader {
     private final String dbPassword;
     private final String dbUser;
     private final String dbUrl;
-
+    private final Boolean enabled;
+    private static final String PORT_PAIR_JSON =
+            "{" +
+                    "\"scac\": \"%s\"," +
+                    "\"loadPortUnCode\": \"%s\"," +
+                    "\"destinationPortUnCode\": \"%s\"" +
+                    "}";
 
     public PortPairReader() {
         this(HandlerSupport.newSQSClient(),
@@ -55,7 +57,8 @@ public class PortPairReader {
                 HandlerSupport.getDbUrl(),
                 HandlerSupport.getDbUserSsmPath(),
                 HandlerSupport.getDbPwdSsmPath(),
-                HandlerSupport.getInttraLogLevel());
+                HandlerSupport.getInttraLogLevel(),
+                HandlerSupport.getEnabledSsmPath());
     }
 
 
@@ -66,12 +69,12 @@ public class PortPairReader {
                           String dbUrl,
                           String dbUserSsmPath,
                           String dbPwdSsmPath,
-                          String inttraLogLevel) {
+                          String inttraLogLevel,
+                          String enabledSsmPath) {
         LoggerContext loggerContext = (LoggerContext) LoggerFactory.getILoggerFactory();
 
         ch.qos.logback.classic.Logger logger = loggerContext.getLogger("com.inttra.mercury");
         logger.setLevel(Level.toLevel(inttraLogLevel));
-        objectMapper.registerModule(new JavaTimeModule());
 
         this.sqsClient = sqsClient;
         this.snsClient = snsClient;
@@ -80,6 +83,7 @@ public class PortPairReader {
         this.dbUrl = dbUrl;
         this.dbUser = HandlerSupport.resolveSsmPath(dbUserSsmPath);
         this.dbPassword = HandlerSupport.resolveSsmPath(dbPwdSsmPath);
+        this.enabled = Boolean.parseBoolean(HandlerSupport.resolveSsmPath(enabledSsmPath));
     }
 
 
@@ -87,9 +91,14 @@ public class PortPairReader {
         log.info("Start port pair reader");
         LocalDateTime now = LocalDateTime.now();
         try {
-           getPortPairsFromDB();
-           sendSnsMessage();
-           log.error("SNS notification sent to {} ", snsOSCollectorUrl);
+            if (enabled) {
+                List<SendMessageBatchRequestEntry> sqsRequests = getPortPairsFromDB();
+                sendToSqs(sqsRequests);
+                sendSnsMessage();
+                log.info("SNS notification sent to {} ", snsOSCollectorUrl);
+            } else {
+                log.warn("Lambda is disabled. DID NOT SEND PORT PAIRS TO SQS");
+            }
         } catch (Exception e) {
             log.error("Failed to send ANY records to SQS {}", sqsOSCollectorUrl, e);
         }
@@ -97,17 +106,20 @@ public class PortPairReader {
     }
 
 
-    private void getPortPairsFromDB() {
+    private List<SendMessageBatchRequestEntry> getPortPairsFromDB() {
         LocalDateTime now = LocalDateTime.now();
         List<SendMessageBatchRequestEntry> idList = new ArrayList<>();
-
         try (Connection conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword)) {
             conn.setAutoCommit(false);
             setInitialSessionState(conn);
             try (ResultSet rs = executeQuery(conn)) {
                 while (rs.next()) {
+                    String json = String.format(PORT_PAIR_JSON,
+                            rs.getString("scac"),
+                            rs.getString("loadPortUnCode"),
+                            rs.getString("destinationPortUnCode"));
                     idList.add(new SendMessageBatchRequestEntry(
-                            UUID.randomUUID().toString(), rs.getString("id")));
+                            UUID.randomUUID().toString(), json));
                 }
             } catch (Exception e) {
                 log.error("Failed to execute SQL Statement or retrieve data", e);
@@ -116,11 +128,11 @@ public class PortPairReader {
             log.error("Failed to get new connection", e);
         }
         log.debug("Finished collecting rows in: {} ms", Duration.between(now, LocalDateTime.now()).toMillis());
-        sendBatch(idList);
+        return idList;
     }
 
 
-    private void sendBatch(List<SendMessageBatchRequestEntry> ids) {
+    private void sendToSqs(List<SendMessageBatchRequestEntry> ids) {
         LocalDateTime now = LocalDateTime.now();
         log.info("Start SQS : {}", now);
         List<List<SendMessageBatchRequestEntry>> idLists = Lists.partition(ids, 10);
@@ -131,7 +143,7 @@ public class PortPairReader {
             try {
                 sqsClient.sendMessageBatch(send_batch_request);
             } catch (Exception e) {
-                log.error("Did not send record {} to SQS {}", requestList, sqsOSCollectorUrl, e);
+                log.error("Did not send SQS requests {} to SQS {}", requestList, sqsOSCollectorUrl, e);
             }
         });
         log.info("End SQS in: {} ms", Duration.between(now, LocalDateTime.now()).toMillis());
@@ -179,24 +191,8 @@ public class PortPairReader {
 
 
     private void sendSnsMessage() throws IOException {
-        MetaData snsMetaData = MetaData
-                .builder()
-                .messageId(UUID.randomUUID().toString())
-                .workflowId(UUID.randomUUID().toString())
-                .rootWorkflowId(UUID.randomUUID().toString())
-                .parentWorkflowId(UUID.randomUUID().toString())
-                .bucket(null)
-                .fileName(null)
-                .component(COMPONENT)
-                .timestamp(LocalDateTime.now())
-                .exitStatus(null)
-                .projections(null)
-                .build();
-
-        String snsContent = objectMapper.writeValueAsString(snsMetaData);
         PublishRequest publishRequest = new PublishRequest();
         publishRequest.setTopicArn(snsOSCollectorUrl);
-        publishRequest.setMessage(snsContent);
         snsClient.publish(publishRequest);
     }
 }

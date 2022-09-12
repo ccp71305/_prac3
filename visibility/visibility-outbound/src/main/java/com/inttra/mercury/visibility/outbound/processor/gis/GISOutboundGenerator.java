@@ -11,19 +11,19 @@ import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
-import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
-import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.OutboundSingleTransactionProcessor;
 import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashMap;
@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class GISOutboundGenerator {
+    private static final int RANDOM_ID_LENGTH = 10;
     private static final String IGNORED_OUTPUT_FILENAME = "IGNORED - no outbound generated";
     private static final String FAILED_OUTPUT_FILENAME = "FAILED - no outbound generated";
     private final ContainerEventOutboundDao containerEventOutboundDao;
@@ -166,8 +167,8 @@ public class GISOutboundGenerator {
         return s3KeyPrefix +
                 gisOutboundDetails.getReceiverEDIId() + "_" +
                 gisOutboundDetails.getOutboundFormat().getFormat()  + "_" +
-                Math.abs(uuid.getMostSignificantBits()) + "_" +
-                Math.abs(uuid.getLeastSignificantBits()) + ".txt";
+                Instant.now(Clock.systemUTC()).toEpochMilli() + "_" +
+                RandomStringUtils.randomNumeric(RANDOM_ID_LENGTH) + ".txt";
     }
 
     private MetaData createTransactionMetaData(ContainerEvent containerEvent) {

@@ -40,15 +40,16 @@ public class OSMaintenanceServiceTest {
         Map<String, String> projections = new HashMap<>();
         projections.put("scac",SCAC);
 
-        metaData = new MetaData("messageId",
-                "workflowId",
-                "rootWorkflowId",
-                "parentWorkflowId",
-                "bucket",
-                "fileName",
-                "exitStatus",
-                projections
-        );
+        metaData = MetaData.builder()
+                .messageId("messageId")
+                .workflowId("workflowId")
+                .rootWorkflowId("rootWorkflowId")
+                .parentWorkflowId("parentWorkflowId")
+                .bucket("bucket")
+                .fileName("fileName")
+                .exitStatus("exitStatus")
+                .projections(projections)
+                .build();
         osLoaderProcessDefinition = new ServiceDefinition();
         osLoaderProcessDefinition.setUri("osLoader");
 
