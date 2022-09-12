@@ -7,7 +7,7 @@ public enum EmailType {
 
     DnD( "DnD Email","DetentionDemurrageNotificationEmail", "\"Detention and Demurrage alert mail\" was sent to email address %s"),
     ABR("Auto BK Reminder Email","AutoBookingReminderEmail", "\"Auto Booking Reminder\" was sent to email address %s"),
-    GEN("Declined with no response email","", "\"SSR Notification\" was sent to email address %s");
+    GEN("SSR Notification Email","SSRNotificationEmail", "\"SSR Notification\" was sent to email address %s");
 
 
     @Getter
