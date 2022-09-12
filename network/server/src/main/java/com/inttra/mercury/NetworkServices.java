@@ -30,6 +30,7 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
+import com.inttra.mercury.connections.resource.CarrierConnectionsResource;
 import com.inttra.mercury.connections.resource.ConnectionRulesResource;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
@@ -248,7 +249,8 @@ public class NetworkServices {
                 RewardsResource.class,
                 ModuleResource.class,
                 CustomerConnectionsResource.class,
-                ConnectionRulesResource.class));
+                ConnectionRulesResource.class,
+                CarrierConnectionsResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
