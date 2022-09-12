@@ -251,3 +251,9 @@ INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) 
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+INSERT INTO Network.Address (NetworkParticipantId,`type`,street1,street2,street3,city,subdivision,country,latitude,longitude,geoLocationId,url,lastModifiedDate,lastModifiedBy)
+VALUES
+       (200,'Primary','1000 Street 1',NULL,NULL,'Bengaluru','Karnataka','INDIA',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (201,'Primary','1000 Street 1',NULL,NULL,'Parsippany','New Jersey','UNITED STATES',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292');
+
