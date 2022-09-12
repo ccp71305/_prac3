@@ -626,7 +626,7 @@ public class ConnectionRulesService {
         return buildParticipantExcludedCountries(networkParticipantId, excludedCountryForConnRulesAttList);
     }
 
-    private List<ConnectionRule> findConnectionRules(int networkParticipantId, String ruleName, Boolean status) {
+    public List<ConnectionRule> findConnectionRules(int networkParticipantId, String ruleName, Boolean status) {
         return connRulesDao.find(networkParticipantId, ruleName, status);
     }
 

@@ -29,6 +29,7 @@ import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
+import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.connections.resource.ConnectionRulesResource;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
@@ -162,7 +163,8 @@ public class NetworkServices {
                 OptionalValidationDefinitionMapper.class,
                 ModuleReadOnlyMapper.class,
                 CountryMapperReadOnly.class,
-                NetworkParticipantReadOnlyMapper.class));
+                NetworkParticipantReadOnlyMapper.class,
+                CarrierConnectionMapper.class));
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
                 GLVParticipantMapper.class,

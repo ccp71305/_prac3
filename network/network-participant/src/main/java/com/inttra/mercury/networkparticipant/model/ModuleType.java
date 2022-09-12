@@ -5,21 +5,22 @@ import lombok.Getter;
 public enum ModuleType {
 
     // Todo: Change legacy code from description to service_code
-    BillOfLading("bill-of-lading", "Bill Of Lading 1.0"),
-    Booking("booking", "Booking 2.0"),
-    ContainerAllocationManagement("cfast", "Idle Container Management"),
-    ContainerEvent("container-event", ""),
-    eInvoice("e-invoice","eInvoice"),
-    OceanSchedule("ocean-schedules", "Ocean Schedules 3.0"),
-    ShippingInstruction("shipping-instruction","Shipping Instruction"),
-    Network("network", ""),
-    Pipeline("pipeline", ""),
-    Rates("rates", ""),
-    Uploads("uploads", ""),
-    AIS("ais", ""),
-    IOT("iot", ""),
-    VAS("vas", ""),
-    Registration("registration", "Registration");
+    BillOfLading("bill-of-lading", "Bill Of Lading 1.0", "Bill Of Lading"),
+    Booking("booking", "BOOKING", "Booking"),
+    ContainerAllocationManagement("cfast", "Idle Container Management", ""),
+    ContainerEvent("container-event", "TRACK", "Track and Trace"),
+    eInvoice("e-invoice","EIPP_LINK", "Freight Invoice Payment"),
+    OceanSchedule("ocean-schedules", "Ocean Schedules 3.0", "Ocean Schedules"),
+    ShippingInstruction("shipping-instruction","Shipping Instruction", "Shipping Instructions"),
+    Network("network", "", ""),
+    Pipeline("pipeline", "", ""),
+    Rates("rates", "", "Rates"),
+    Uploads("uploads", "", ""),
+    AIS("ais", "", ""),
+    IOT("iot", "", ""),
+    VAS("vas", "", ""),
+    Registration("registration", "Registration", ""),
+    WebBL("webBL", "WEBBL", "Web B/L");
 
     @Getter
     private String code;
@@ -27,9 +28,13 @@ public enum ModuleType {
     @Getter
     private String legacyCode;
 
-    private ModuleType(String code, String legacyCode) {
+    @Getter
+    private String displayName;
+
+    private ModuleType(String code, String legacyCode, String displayName) {
         this.code = code;
         this.legacyCode = legacyCode;
+        this.displayName = displayName;
     }
 
     public static ModuleType fromCode(String code) {
@@ -91,9 +96,12 @@ public enum ModuleType {
             case "SI":
                 return ShippingInstruction;
             case "WEBBL":
+                return WebBL;
             case "TRACK":
-            case "BL":
+                return ContainerEvent;
             case "EIPP_LINK":
+                return eInvoice;
+            case "BL":
                 return Network; // There is no corresponding Mercury Model for these types, hence defaulted to Networks.
             default:
                 return Network; // Map unknown to Networks.
