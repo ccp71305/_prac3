@@ -29,4 +29,9 @@ public class ConnectionInttraRepository {
     public void updatePartnerMapping(PartnerMapping partnerMapping) {
         mapper.updatePartnerMapping(partnerMapping);
     }
+
+    public List<String> getServiceCode(Integer customerInttraCompanyId, Integer carrierInttraCompanyId) {
+        return mapper.getServiceCodes(customerInttraCompanyId, carrierInttraCompanyId);
+    }
+
 }
