@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
 import com.inttra.mercury.geography.model.Country;
@@ -114,7 +115,12 @@ public class CarrierConnectionService {
             dataFieldMap.put(DataField.CUSTOMER_COMMENTS.getFieldName(), DataField.CUSTOMER_COMMENTS);
         }
 
-        return dataFieldMap.values().stream().collect(Collectors.toList());
+        return dataFieldMap.values().stream().map(dataField -> {
+            if(dataField.getIsRequired() == null) {
+                dataField.setIsRequired(DataFieldRequiredType.O);
+            }
+            return dataField;
+        }).collect(Collectors.toList());
     }
 
     private String getNetworkParticipantAddressCountry(NetworkParticipant networkParticipant) {
