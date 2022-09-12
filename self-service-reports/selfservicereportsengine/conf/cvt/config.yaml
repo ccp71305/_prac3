@@ -51,6 +51,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/reference/participants
   - name: company
     uri: https://api-test.inttra.com/network/company
+  - name: blacklist-email
+    uri: https://api-test.inttra.com/network/blacklist-email
 
 
 # Database settings.
@@ -126,3 +128,6 @@ processorConfiguration:
   deleteFileProcessIntervalInSeconds: 60
 
 tempFileStorageLocation: /temp/ssr
+
+emailSenderConfig:
+  sourceEmail: INTTRA Self Service Reports <no-reply@ssr-test.inttra.com>
