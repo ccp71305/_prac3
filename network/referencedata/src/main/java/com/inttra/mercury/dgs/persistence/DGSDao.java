@@ -14,4 +14,8 @@ public class DGSDao {
     public List<DGSDetails> searchDGS(String input){
         return dgsMapper.search("%" + input + "%");
     }
+
+    public DGSDetails getDGSById(String undg, String variant) {
+        return dgsMapper.selectById(undg, variant);
+    }
 }

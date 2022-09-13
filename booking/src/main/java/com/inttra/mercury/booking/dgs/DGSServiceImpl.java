@@ -1,0 +1,34 @@
+package com.inttra.mercury.booking.dgs;
+
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
+import com.inttra.mercury.booking.model.DGSDetails;
+import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.config.ServiceDefinition;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
+import java.util.Optional;
+
+public class DGSServiceImpl implements DGSService {
+
+    private static final String NETWORK_SERVICE_KEY = "dangerous-goods";
+    private final NetworkServiceClient client;
+    private final ServiceDefinition serviceDefinition;
+
+    @Inject
+    public DGSServiceImpl(final NetworkServiceClient client,
+                          final @Named(NETWORK_SERVICE_KEY) ServiceDefinition serviceDefinition) {
+        this.client = client;
+        this.serviceDefinition = serviceDefinition;
+    }
+
+    @Override
+    public DGSDetails getDGSDetailsById(String undgNumber, String variant) {
+        String serviceUri = serviceDefinition.getUri() + "/" + undgNumber + "/" + StringUtils.stripToEmpty(variant);
+        final MultivaluedMap<String, Integer> params = new MultivaluedHashMap<>();
+        Optional<DGSDetails> dgsDetails = client.get(serviceUri, params, DGSDetails.class);
+        return dgsDetails.orElse(null);
+    }
+}

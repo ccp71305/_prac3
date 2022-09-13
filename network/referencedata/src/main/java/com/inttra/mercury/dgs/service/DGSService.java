@@ -7,7 +7,7 @@ import com.google.inject.Inject;
 import java.util.List;
 
 public class DGSService {
-    private DGSDao dgsDao;
+    private final DGSDao dgsDao;
     
     @Inject
     public DGSService(DGSDao dgsDao){
@@ -16,5 +16,9 @@ public class DGSService {
     
     public List<DGSDetails> searchDGS(String input) {
         return dgsDao.searchDGS(input);
+    }
+
+    public DGSDetails getDGSById(String undg, String variant) {
+        return dgsDao.getDGSById(undg, variant);
     }
 }

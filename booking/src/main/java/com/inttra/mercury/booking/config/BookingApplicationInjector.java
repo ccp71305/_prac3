@@ -19,6 +19,8 @@ import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.dgs.DGSService;
+import com.inttra.mercury.booking.dgs.DGSServiceCacheImpl;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
@@ -126,6 +128,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(UserService.class).to(UserServiceCacheImpl.class);
         bind(OptionalValidationsService.class).to(OptionalValidationServiceCacheImpl.class);
         bind(PartnershipService.class).to(PartnershipServiceImpl.class);
+        bind(DGSService.class).to(DGSServiceCacheImpl.class);
     }
 
     @Provides

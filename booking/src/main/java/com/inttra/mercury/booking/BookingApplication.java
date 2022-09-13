@@ -32,6 +32,7 @@ import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.CarrierBookingResource;
 import com.inttra.mercury.booking.resources.CustomerBookingResource;
+import com.inttra.mercury.booking.resources.DangerousGoodsResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.template.TemplateResource;
@@ -197,7 +198,8 @@ public class BookingApplication {
 						OutboundResource.class,
                         RapidReservationResource.class,
                         TemplateResource.class,
-						CarrierSpotRatesResource.class)) // Jersey Resources
+						CarrierSpotRatesResource.class,
+						DangerousGoodsResource.class)) // Jersey Resources
 				.postSetupHook(BookingApplication::configureLifecycle)
 				.postSetupHook(BookingApplication::startListener)
 				.build();

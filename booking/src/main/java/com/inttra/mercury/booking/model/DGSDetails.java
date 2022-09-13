@@ -10,25 +10,25 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class DGSDetails {
+
+    private String id;
     private String imdgVersion;
     private String undgNumber;
     private String imoClass1;
     private String imoClass2;
     private String imoClass3;
     private String properShippingName;
-    private String packagingGroups;
     private String variant;
-    private String variantDescription;
     private String technicalName;
     private String marinePollutant;
-    private String ems;
-    private String aggregationState;
+    private String emsNumber;
     private String limitedQuantity;
     private String exceptedQuantity;
     private String packingGroups;
-    private String seggregationGroup;
+    private String segregationGroup;
     private String flashPoint;
-    private String flashPointUOM;
+    private String flashpointTemperatureUOM;
+
     private String controlTemperature;
     private String emergencyTemperature;
 }

@@ -55,4 +55,18 @@ public class DGSDaoTest {
         assertThat(searchResult).isNotNull();
         assertThat(searchResult).size().isEqualTo(5);
     }
+
+    @Test
+    public void testValidDGSDetails() {
+        DGSDetails details = persistenceLayer.getDGSById("1120","b");
+        assertThat(details).isNotNull();
+        assertThat(details).hasFieldOrPropertyWithValue("undgNumber","1120")
+                .hasFieldOrPropertyWithValue("variant","b");
+    }
+
+    @Test
+    public void testInValidDGSDetails() {
+        DGSDetails details = persistenceLayer.getDGSById("1120",null);
+        assertThat(details).isNull();
+    }
 }
