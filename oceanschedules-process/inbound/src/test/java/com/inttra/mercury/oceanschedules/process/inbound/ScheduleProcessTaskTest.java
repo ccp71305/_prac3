@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
@@ -16,11 +15,6 @@ import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesIn
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
-import java.io.IOException;
-import java.time.LocalDate;
-import java.util.Map;
-import java.util.Optional;
-
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mock;
@@ -30,6 +24,11 @@ import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;
 
@@ -238,16 +237,14 @@ public class ScheduleProcessTaskTest {
     }
 
     /**
-     * Test getLogPath
+     * Test getLogPath 
      *
      */
     @Test
     public void testGetLogPath() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-
         String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         String logPath = "os/logs/inbound";
-        MetaData metaData = mapper.readValue(message.getBody(), MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         String expectedPath = logPath + "/" + processDate + "/CA2000";
         Map<String, String> projections = metaData.getProjections();
         String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
@@ -259,10 +256,8 @@ public class ScheduleProcessTaskTest {
 
     @Test
     public void testGetLogPathNoDate() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-
         String logPath = "os/logs/inbound";
-        MetaData metaData = mapper.readValue(message.getBody(), MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         String expectedPath = logPath + "/CA2000";
         Map<String, String> projections = metaData.getProjections();
         String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
@@ -274,12 +269,10 @@ public class ScheduleProcessTaskTest {
 
     @Test
     public void testGetLogPathNoEdi() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-
         String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         String logPath = "os/logs/inbound";
         String noEdiMessage = message.getBody().replaceAll("\"ediId\":\"CA2000\",\n", "");
-        MetaData metaData = mapper.readValue(noEdiMessage, MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(noEdiMessage, MetaData.class);
         String expectedPath = logPath + "/" + processDate;
         Map<String, String> projections = metaData.getProjections();
         String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
@@ -292,8 +285,7 @@ public class ScheduleProcessTaskTest {
     @Test
     public void testGetFileName() throws Exception {
         String expectedFile = "rudra-test/oneTransFileForTest.txt";
-        ObjectMapper mapper = new ObjectMapper();
-        MetaData metaData = mapper.readValue(message.getBody(), MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         Map<String, String> projections = metaData.getProjections();
         String actualFile = Deencapsulation.invoke(scheduleProcessorTask,
                 "getFileName",
@@ -305,9 +297,8 @@ public class ScheduleProcessTaskTest {
     @Test
     public void testGetFileNameWithError() throws Exception {
         String expectedFile = "failureFileName.json";
-        ObjectMapper mapper = new ObjectMapper();
         String messageWithError = message.getBody().replaceAll("\"exitStatus\":\"success\"", "\"exitStatus\":\"failure\"");
-        MetaData metaData = mapper.readValue(messageWithError, MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(messageWithError, MetaData.class);
         Map<String, String> projections = metaData.getProjections();
         String actualFile = Deencapsulation.invoke(scheduleProcessorTask,
                 "getFileName",
@@ -319,9 +310,8 @@ public class ScheduleProcessTaskTest {
     @Test(expected = NullPointerException.class)
     public void testGetFileNameNoFIleName() throws Exception {
         String expectedFile = "failureFileName.json";
-        ObjectMapper mapper = new ObjectMapper();
         String messageNoFile = message.getBody().replaceAll("rudra-test/oneTransFileForTest.txt", "");
-        MetaData metaData = mapper.readValue(messageNoFile, MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(messageNoFile, MetaData.class);
         Map<String, String> projections = metaData.getProjections();
         Deencapsulation.invoke(scheduleProcessorTask,
                 "getFileName",
@@ -364,8 +354,7 @@ public class ScheduleProcessTaskTest {
 
     @Test
     public void testGetEnvelopeCode() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        MetaData metaData = mapper.readValue(message.getBody(), MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         Map<String, String> projections = metaData.getProjections();
         String actualValue = Deencapsulation.invoke(scheduleProcessorTask,
                 "getEnvelopeCode",
@@ -376,9 +365,8 @@ public class ScheduleProcessTaskTest {
 
     @Test(expected = NullPointerException.class)
     public void testGetEnvelopeCodeNoFormat() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
         String noFormatMessage = message.getBody().replaceAll("\"formatId\":\"58\",\n", "");
-        MetaData metaData = mapper.readValue(noFormatMessage, MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(noFormatMessage, MetaData.class);
         Map<String, String> projections = metaData.getProjections();
         Deencapsulation.invoke(scheduleProcessorTask,
                 "getEnvelopeCode",
@@ -389,9 +377,8 @@ public class ScheduleProcessTaskTest {
     @Test(expected = NullPointerException.class)
     public void testGetEnvelopeCodeNoEnvelope() throws Exception {
         format.setEnvelopeCode(null);
-        ObjectMapper mapper = new ObjectMapper();
         String noFormatMessage = message.getBody().replaceAll("\"formatId\":\"58\",\n", "");
-        MetaData metaData = mapper.readValue(noFormatMessage, MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(noFormatMessage, MetaData.class);
         Map<String, String> projections = metaData.getProjections();
         Deencapsulation.invoke(scheduleProcessorTask,
                 "getEnvelopeCode",
@@ -401,8 +388,7 @@ public class ScheduleProcessTaskTest {
     @Test
     public void testGetPickupFilename() throws Exception {
         String expectedFile = "ftppath/ftpfile.edi";
-        ObjectMapper mapper = new ObjectMapper();
-        MetaData metaData = mapper.readValue(message.getBody(), MetaData.class);
+        MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         Map<String, String> projections = metaData.getProjections();
         String actualFile = Deencapsulation.invoke(scheduleProcessorTask,
                 "getPickupFilename",

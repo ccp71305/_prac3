@@ -1,0 +1,208 @@
+package com.inttra.mercury.connections.service;
+
+import com.google.common.base.Strings;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
+import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
+import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
+import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
+import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
+import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
+import com.inttra.mercury.connections.persistence.model.mercury.Feature;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.GeographyDao;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
+import com.inttra.mercury.geography.services.CountrySearchService;
+import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
+import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.ClassRule;
+import org.junit.Test;
+
+import javax.ws.rs.core.SecurityContext;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+public class CarrierConnectionServiceTest {
+
+    private NetworkParticipantService networkParticipantService;
+    private ConnectionRulesService connRulesService;
+    private ConnectionInttraRepository connInttraDao;
+    private CarrierConnectionDao carrierConnectionDao;
+    private GeographyService geographyService;
+    private SecurityContext securityContext;
+    private CarrierConnectionService carrierConnectionService;
+    private ConnectionsAuditTrailService connectionsAuditTrailService;
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Arrays.asList(
+                    NetworkParticipantMapper.class,
+                    NetworkParticipantReadOnlyMapper.class,
+                    CountryMapper.class,
+                    CountryMapperReadOnly.class,
+                    ConnectionRuleMapper.class,
+                    CarrierConnectionMapper.class),
+            Collections.emptyList(),
+            ServiceName.GEOGRAPHY, ServiceName.NETWORK_PARTICIPANT, ServiceName.CONFIG_SERVICE
+    );
+
+    @Before
+    public void setUp() throws Exception {
+        networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class));
+        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class));
+        connectionsAuditTrailService = mock(ConnectionsAuditTrailService.class);
+        connRulesService = new ConnectionRulesService(networkParticipantService, geographyService, connectionsAuditTrailService, databaseRule.getInstance(ConnectionRuleDao.class));
+        connInttraDao = mock(ConnectionInttraRepository.class);
+        carrierConnectionDao = databaseRule.getInstance(CarrierConnectionDao.class);
+        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService);
+
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").build());
+    }
+
+    @Test
+    public void getAvailableCarriers() {
+        int customerNetworkParticipantId = 200;
+        int testCarrierNetworkParticipantId = 120;
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        List<NetworkParticipant> availableCarriers = carrierConnectionService.getAvailableCarriers(inttraPrincipal, customerNetworkParticipantId);
+        Assert.assertNotNull(availableCarriers);
+        Assert.assertFalse(availableCarriers.isEmpty());
+        Assert.assertTrue(availableCarriers.stream().anyMatch(np -> np.getId() == testCarrierNetworkParticipantId));
+    }
+
+    @Test
+    public void getAvailableCarriersExcludedCountryMatching() {
+        int customerNetworkParticipantId = 200;
+        int testCarrierNetworkParticipantId = 120;
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        refreshCountryExclusion(testCarrierNetworkParticipantId, Arrays.asList(1947)); // Add India as excluded country -> customer reg country = INDIA
+
+        List<NetworkParticipant> availableCarriers = carrierConnectionService.getAvailableCarriers(inttraPrincipal, customerNetworkParticipantId);
+        Assert.assertNotNull(availableCarriers);
+        Assert.assertFalse(availableCarriers.isEmpty());
+        // Test carrier is excluded as it matches the customer registered country
+        Assert.assertFalse(availableCarriers.stream().anyMatch(np -> np.getId() == testCarrierNetworkParticipantId));
+    }
+
+    @Test
+    public void getModules() {
+        int customerNetworkParticipantId = 200;
+        int testCarrierNetworkParticipantId = 120;
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(connInttraDao.getServiceCode(eq(802441), eq(800000) )).thenReturn(Arrays.asList("BOOKING", "TRACK"));
+        List<ServiceModule> serviceModuleList = carrierConnectionService.getModules(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
+        Assert.assertNotNull(serviceModuleList);
+        Assert.assertEquals(5, serviceModuleList.size());
+        Assert.assertTrue(serviceModuleList.stream().anyMatch(serviceModule -> ModuleType.Booking.equals(serviceModule.getModule()) && serviceModule.isEnabled()));
+        Assert.assertTrue(serviceModuleList.stream().anyMatch(serviceModule -> ModuleType.ContainerEvent.equals(serviceModule.getModule()) && serviceModule.isEnabled()));
+        Assert.assertTrue(serviceModuleList.stream().anyMatch(serviceModule -> ModuleType.ShippingInstruction.equals(serviceModule.getModule()) && !serviceModule.isEnabled()));
+        Assert.assertTrue(serviceModuleList.stream().anyMatch(serviceModule -> ModuleType.WebBL.equals(serviceModule.getModule()) && !serviceModule.isEnabled()));
+        Assert.assertTrue(serviceModuleList.stream().anyMatch(serviceModule -> ModuleType.eInvoice.equals(serviceModule.getModule()) && !serviceModule.isEnabled()));
+    }
+
+    @Test
+    public void getModulesNoSubscription() {
+        int customerNetworkParticipantId = 200;
+        int testCarrierNetworkParticipantId = 120;
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(connInttraDao.getServiceCode(eq(802441), eq(800000) )).thenReturn(Collections.emptyList());
+        List<ServiceModule> serviceModuleList = carrierConnectionService.getModules(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
+        Assert.assertNotNull(serviceModuleList);
+        Assert.assertEquals(5, serviceModuleList.size());
+        Assert.assertFalse(serviceModuleList.stream().anyMatch(serviceModule -> serviceModule.isEnabled()));
+
+    }
+
+    @Test
+    public void getDataFields() {
+        int customerNetworkParticipantId = 200;
+        int testCarrierNetworkParticipantId = 120;
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        // set connection Rule
+        when(connectionsAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class)))
+                .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
+        refreshCountryExclusion(testCarrierNetworkParticipantId, Collections.emptyList()); // No exclusion list
+        ConnectionRule connectionRule1 = getTestConnectionRule(120);
+        connRulesService.upsertConnectionRule(inttraPrincipal, testCarrierNetworkParticipantId, connectionRule1);
+
+        List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
+        Assert.assertNotNull(masterDataFieldList);
+        Assert.assertEquals(4, masterDataFieldList.size());
+        Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "blNumber".equalsIgnoreCase(dataField.getFieldName())));
+        Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "bookingNumber".equalsIgnoreCase(dataField.getFieldName())));
+        Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName())));
+        Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "customerComments".equalsIgnoreCase(dataField.getFieldName())));
+        Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName()) && !Strings.isNullOrEmpty(dataField.getValidationRegex())));
+    }
+
+    @Test
+    public void getDataFieldsDefault() {
+        int customerNetworkParticipantId = 201;
+        int testCarrierNetworkParticipantId = 120;
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        // set connection Rule
+        when(connectionsAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class)))
+                .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
+        refreshCountryExclusion(testCarrierNetworkParticipantId, Collections.emptyList()); // No exclusion list
+        ConnectionRule connectionRule1 = getTestConnectionRule(120);
+        connRulesService.upsertConnectionRule(inttraPrincipal, testCarrierNetworkParticipantId, connectionRule1);
+
+        List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
+        Assert.assertNotNull(masterDataFieldList);
+        Assert.assertEquals(7, masterDataFieldList.size());
+        Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName()) && Strings.isNullOrEmpty(dataField.getValidationRegex())));
+    }
+
+    private void refreshCountryExclusion(int testCarrierNetworkParticipantId, List<Integer> countryIdList) {
+        // Refresh and add country exclusion
+        ParticipantExcludedCountries participantExcludedCountriesRequest = ParticipantExcludedCountries.builder()
+                .networkParticipantId(testCarrierNetworkParticipantId)
+                .excludedCountries(countryIdList)
+                .build();
+        connRulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), participantExcludedCountriesRequest);
+    }
+
+    private ConnectionRule getTestConnectionRule(int networkParticipantId) {
+        return ConnectionRule.builder()
+                .ruleName("Test Rule Name " + String.valueOf(new Random().nextLong()))
+                .networkParticipantId(networkParticipantId)
+                .fields(Arrays.asList(DataField.BILL_OF_LADING_NUMBER, DataField.BOOKING_NUMBER))
+                .countriesWhereRulesApplied(Arrays.asList(ConnectionRuleCountry.builder().id(1947).name("INDIA").code("IN").build()))
+                .sendNotificationForNewRequests(true)
+                .notificationEmailAddresses(Arrays.asList("test1@test.com", "test2@test.com"))
+                .active(true)
+                .build();
+    }
+
+}

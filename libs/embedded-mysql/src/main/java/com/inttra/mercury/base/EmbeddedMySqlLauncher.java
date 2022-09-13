@@ -1,6 +1,7 @@
 package com.inttra.mercury.base;
 
 import com.wix.mysql.EmbeddedMysql;
+import com.wix.mysql.config.Charset;
 import com.wix.mysql.config.MysqldConfig;
 import com.wix.mysql.distribution.Version;
 import io.dropwizard.db.DataSourceFactory;
@@ -28,6 +29,7 @@ public class EmbeddedMySqlLauncher implements Closeable {
                     .withPort(port)
                     .withUser(login, password)
                     .withTimeout(1, TimeUnit.MINUTES)
+                    .withCharset(Charset.UTF8)
                     .build();
 
             mysqld = EmbeddedMysql.anEmbeddedMysql(config)
