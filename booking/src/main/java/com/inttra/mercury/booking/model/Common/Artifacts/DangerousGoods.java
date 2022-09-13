@@ -62,7 +62,7 @@ public class DangerousGoods {
     @ApiModelProperty(required = true, value = "UN Number")
     private String undgNumber;
 
-    @NotNull(message = ERROR_666660)
+
     @Pattern(regexp = "\\d{1,4}", message = ERROR_996002, payload = CargoValidations.Error996002MessageGenerator.class)
     @ApiModelProperty(required = true, value = "UNDG Number Variant")
     private String undgNumberVariant;

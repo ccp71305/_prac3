@@ -1,0 +1,58 @@
+package com.inttra.mercury.dgs.persistence;
+
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.dgs.model.DGSDetails;
+import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
+import com.inttra.mercury.dgs.service.DGSService;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
+import org.junit.experimental.categories.Category;
+
+import java.util.Collections;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@Category(IntegrationTest.class)
+public class DGSDaoTest {
+    private static DGSService persistenceLayer;
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Collections.singleton(DGSMapper.class),
+            Collections.emptyList(),
+            ServiceName.REFERENCE_DATA
+    );
+
+    @BeforeClass
+    public static void before() {
+        persistenceLayer = databaseRule.getInstance(DGSService.class);
+    }
+
+    @Test
+    public void searchDGS() {
+        String searchInput = "002";
+        List<DGSDetails> searchResult = persistenceLayer.searchDGS(searchInput);
+        assertThat(searchResult).isNotNull();
+        assertThat(searchResult).size().isEqualTo(7);
+    }
+
+    @Test
+    public void searchDGSNoMatch() {
+        String searchInput = "NOMATCH";
+        List<DGSDetails> searchResult = persistenceLayer.searchDGS(searchInput);
+        assertThat(searchResult).isNotNull();
+        assertThat(searchResult).size().isEqualTo(0);
+    }
+
+    @Test
+    public void searchDGS_Name() {
+        String searchInput = "igniters";
+        List<DGSDetails> searchResult = persistenceLayer.searchDGS(searchInput);
+        assertThat(searchResult).isNotNull();
+        assertThat(searchResult).size().isEqualTo(5);
+    }
+}

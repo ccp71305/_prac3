@@ -41,6 +41,8 @@ import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeM
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
+import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
+import com.inttra.mercury.dgs.resources.DGSResource;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.eblproviders.resource.EblProviderResource;
@@ -165,7 +167,8 @@ public class NetworkServices {
                 ModuleReadOnlyMapper.class,
                 CountryMapperReadOnly.class,
                 NetworkParticipantReadOnlyMapper.class,
-                CarrierConnectionMapper.class));
+                CarrierConnectionMapper.class,
+                DGSMapper.class));
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
                 GLVParticipantMapper.class,
@@ -250,7 +253,8 @@ public class NetworkServices {
                 ModuleResource.class,
                 CustomerConnectionsResource.class,
                 ConnectionRulesResource.class,
-                CarrierConnectionsResource.class));
+                CarrierConnectionsResource.class,
+                DGSResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
