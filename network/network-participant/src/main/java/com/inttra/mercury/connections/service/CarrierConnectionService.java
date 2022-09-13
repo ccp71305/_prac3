@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.common.base.Supplier;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
@@ -20,6 +21,7 @@ import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -90,6 +92,48 @@ public class CarrierConnectionService {
 
     }
 
+    public void deleteLoaFile(InttraPrincipal inttraPrincipal, int fileId) {
+        log.info("Deleting LOA File with ID: " + fileId);
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        // Todo: Validation if LOA belongs to either customer Or Carrier. (Validate from the Carrier Connection Request)
+        carrierConnectionDao.deleteLoaFile(fileId);
+    }
+
+    public LOAFile updateLOAFile(InttraPrincipal inttraPrincipal, byte[] newFileAsByteArr, String fileName, int fileId) {
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        // Todo: Validation if LOA belongs to either customer Or Carrier. (Validate from the Carrier Connection Request)
+        LOAFile fileInDB = getLOAFile(fileId);
+        return carrierConnectionDao.updateLoaFile(LOAFile.builder()
+                .id(fileInDB.getId())
+                .file(newFileAsByteArr)
+                .fileName(fileName)
+                .fileSize(newFileAsByteArr.length)
+                .lastModifiedBy(inttraPrincipal.getId())
+                .build());
+    }
+
+    public LOAFile addLoaFile(InttraPrincipal inttraPrincipal,  byte[] fileAsByteArr, String fileName) {
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        // Todo: Validation if LOA belongs to either customer Or Carrier. (Validate from the Carrier Connection Request)
+        return carrierConnectionDao.addLoaFile(LOAFile.builder().file(fileAsByteArr)
+                .fileName(fileName)
+                .fileSize(fileAsByteArr.length)
+                .createdBy(inttraPrincipal.getId())
+                .lastModifiedBy(inttraPrincipal.getId())
+                .build());
+    }
+
+    public LOAFile getLOAFile(InttraPrincipal inttraPrincipal, int fileId) {
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        // Todo: Validation if LOA belongs to either customer Or Carrier. (Validate from the Carrier Connection Request)
+        return getLOAFile(fileId);
+    }
+
+    private LOAFile getLOAFile(int fileId) {
+        return carrierConnectionDao.getLoaFile(fileId).orElseThrow(() -> new NotFoundException("No LOA File Found with fileID: " + fileId));
+    }
+
+
     private List<ModuleType> getModules(Integer customerInttraCompanyId, Integer carrierInttraCompanyId) {
         return connInttraDao.getServiceCode(customerInttraCompanyId, carrierInttraCompanyId)
                 .stream().filter(code -> !Strings.isNullOrEmpty(code))
@@ -128,5 +172,12 @@ public class CarrierConnectionService {
                 .stream().flatMap(List::stream)
                 .map(Address::getCountry)
                 .findFirst().orElseThrow(() -> new IllegalStateException("Country is not found for NetworkParticipantId: " + networkParticipant.getId()));
+    }
+
+    private Supplier<Optional<NetworkParticipant>> getLoggedInUserNetworkParticipantSupplier(InttraPrincipal inttraPrincipal) {
+        if (inttraPrincipal.getNetworkParticipantId() != null && inttraPrincipal.getNetworkParticipantId() > 0) {
+            return () -> networkParticipantService.getNetworkParticipantById(inttraPrincipal.getNetworkParticipantId());
+        }
+        return () -> Optional.ofNullable(networkParticipantService.getNetworkParticipant(inttraPrincipal.getCompanyId().toString()));
     }
 }
