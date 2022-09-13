@@ -2,7 +2,7 @@
 #  hardNofileLimit: 1000
 server:
   type: default
-  rootPath: /oceanschedules
+  rootPath: /oceanschedules/collector
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
@@ -88,6 +88,6 @@ scheduleCollectorConfig:
   outboundScheduleSqs:
     messagesPerRead: 10
     waitInSeconds: 10
-    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_collector
-    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_collector_dlq
+    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator_dlq
 
