@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
@@ -32,12 +33,14 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
 import javax.ws.rs.core.SecurityContext;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -59,6 +62,7 @@ public class CarrierConnectionServiceTest {
     private SecurityContext securityContext;
     private CarrierConnectionService carrierConnectionService;
     private ConnectionsAuditTrailService connectionsAuditTrailService;
+
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -205,4 +209,54 @@ public class CarrierConnectionServiceTest {
                 .build();
     }
 
+    @Test
+    public void deleteLoaFile() throws IOException {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        // Add File
+        byte[] fileAsByteArr = getTestLOAFileAsByteArr();
+        LOAFile loaFile = carrierConnectionService.addLoaFile(inttraPrincipal, fileAsByteArr, "TestFile.pdf");
+
+        carrierConnectionService.deleteLoaFile(inttraPrincipal, loaFile.getId());
+    }
+
+    @Test
+    public void updateLOAFile() throws IOException {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        // Add File
+        byte[] fileAsByteArr = getTestLOAFileAsByteArr();
+        LOAFile loaFile = carrierConnectionService.addLoaFile(inttraPrincipal, fileAsByteArr, "TestFile.pdf");
+
+        // update filename
+        loaFile.setFileName("NewFileName.pdf");
+        LOAFile newUpdateFile = carrierConnectionService.updateLOAFile(inttraPrincipal, loaFile.getFile(), loaFile.getFileName(), loaFile.getId());
+        Assert.assertNotNull(newUpdateFile);
+        Assert.assertEquals(loaFile.getFileName(), newUpdateFile.getFileName());
+    }
+
+    @Test
+    public void addLoaFile() throws IOException {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        // Add File
+        byte[] fileAsByteArr = getTestLOAFileAsByteArr();
+        LOAFile loaFile = carrierConnectionService.addLoaFile(inttraPrincipal, fileAsByteArr, "TestFile.pdf");
+        Assert.assertNotNull(loaFile);
+        Assert.assertEquals("TestFile.pdf", loaFile.getFileName());
+    }
+
+    @Test
+    public void getLOAFile() throws IOException {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        // Add File
+        byte[] fileAsByteArr = getTestLOAFileAsByteArr();
+        LOAFile loaFile = carrierConnectionService.addLoaFile(inttraPrincipal, fileAsByteArr, "TestFile.pdf");
+
+        LOAFile loaFileFromDB = carrierConnectionService.getLOAFile(inttraPrincipal, loaFile.getId());
+        Assert.assertNotNull(loaFileFromDB);
+        Assert.assertEquals(loaFile.getFileName(), loaFileFromDB.getFileName());
+        Assert.assertEquals(loaFile.getId(), loaFileFromDB.getId());
+    }
+
+    private byte[] getTestLOAFileAsByteArr() throws IOException {
+        return ResourceHelper.getResource("connections/TestPDF.pdf").readAllBytes();
+    }
 }
