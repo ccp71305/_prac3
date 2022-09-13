@@ -107,7 +107,6 @@ public class CarrierConnectionService {
                 .id(fileInDB.getId())
                 .file(newFileAsByteArr)
                 .fileName(fileName)
-                .fileSize(newFileAsByteArr.length)
                 .lastModifiedBy(inttraPrincipal.getId())
                 .build());
     }
@@ -115,9 +114,9 @@ public class CarrierConnectionService {
     public LOAFile addLoaFile(InttraPrincipal inttraPrincipal,  byte[] fileAsByteArr, String fileName) {
         NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
         // Todo: Validation if LOA belongs to either customer Or Carrier. (Validate from the Carrier Connection Request)
-        return carrierConnectionDao.addLoaFile(LOAFile.builder().file(fileAsByteArr)
+        return carrierConnectionDao.addLoaFile(LOAFile.builder()
+                .file(fileAsByteArr)
                 .fileName(fileName)
-                .fileSize(fileAsByteArr.length)
                 .createdBy(inttraPrincipal.getId())
                 .lastModifiedBy(inttraPrincipal.getId())
                 .build());

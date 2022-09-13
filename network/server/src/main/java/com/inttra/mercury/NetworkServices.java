@@ -26,10 +26,10 @@ import com.inttra.mercury.configurationservice.persistence.aurora.UIConfiguratio
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
 import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
+import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
-import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.connections.resource.CarrierConnectionsResource;
 import com.inttra.mercury.connections.resource.ConnectionRulesResource;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
@@ -164,8 +164,7 @@ public class NetworkServices {
                 OptionalValidationDefinitionMapper.class,
                 ModuleReadOnlyMapper.class,
                 CountryMapperReadOnly.class,
-                NetworkParticipantReadOnlyMapper.class,
-                CarrierConnectionMapper.class));
+                NetworkParticipantReadOnlyMapper.class));
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
                 GLVParticipantMapper.class,
@@ -190,7 +189,8 @@ public class NetworkServices {
                 UserMapper.class,
                 ConnectionsMapper.class,
                 IntegrationProfileFormatMapper.class,
-                ConnectionRuleMapper.class);
+                ConnectionRuleMapper.class,
+                CarrierConnectionMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
