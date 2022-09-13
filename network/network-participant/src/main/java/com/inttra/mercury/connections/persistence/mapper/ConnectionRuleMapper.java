@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.persistence.mapper;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
@@ -29,12 +30,13 @@ public interface ConnectionRuleMapper {
     @Insert({
             "<script>",
                 "INSERT INTO Network.ConnectionRule_DataField (connectionRule_id, fieldName, displayName, fieldType, " +
-                        "validationRegex, errorText, `order`, createdDate) VALUES" ,
+                        "isRequired, validationRegex, errorText, `order`, createdDate) VALUES" ,
                 " <foreach item='dField' collection='connRule.fields' open='' separator=',' close=''>",
                     "(",
                         "#{connRule.ruleId, jdbcType=VARCHAR}, #{dField.fieldName, jdbcType=VARCHAR}, #{dField.displayName, jdbcType=VARCHAR}," +
-                                "#{dField.fieldType, jdbcType=VARCHAR}, #{dField.validationRegex, jdbcType=VARCHAR}, " +
-                                "#{dField.errorText, jdbcType=VARCHAR}, #{dField.order, jdbcType=NUMERIC}, CURRENT_TIMESTAMP",
+                                " #{dField.fieldType, jdbcType=VARCHAR}, #{dField.isRequired, jdbcType=VARCHAR}, " +
+                                " #{dField.validationRegex, jdbcType=VARCHAR}, " +
+                                " #{dField.errorText, jdbcType=VARCHAR}, #{dField.order, jdbcType=NUMERIC}, CURRENT_TIMESTAMP",
                     ")",
                 "</foreach>",
             "</script>"
@@ -76,12 +78,13 @@ public interface ConnectionRuleMapper {
     ConnectionRule getConnectionRuleById(@Param("id") String ruleId);
 
 
-    @Select("SELECT fieldName, displayName, fieldType, validationRegex, errorText, `order` " +
+    @Select("SELECT fieldName, displayName, fieldType, isRequired, validationRegex, errorText, `order` " +
             " FROM Network.ConnectionRule_DataField where connectionRule_id = #{id}")
     @Results(id = "ConnectionRuleDataFieldResults", value = {
             @Result(column = "fieldName", property = "fieldName"),
             @Result(column = "displayName", property = "displayName"),
             @Result(column = "fieldType", property = "fieldType", javaType = DataFieldType.class),
+            @Result(column = "isRequired", property = "isRequired", javaType = DataFieldRequiredType.class),
             @Result(column = "validationRegex", property = "validationRegex"),
             @Result(column = "errorText", property = "errorText"),
             @Result(column = "order", property = "order")
