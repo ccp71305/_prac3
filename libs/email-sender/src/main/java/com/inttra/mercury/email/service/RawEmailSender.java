@@ -7,6 +7,7 @@ import com.amazonaws.services.simpleemail.model.SendRawEmailResult;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.email.constants.EmailContants;
 import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +35,6 @@ import java.util.Properties;
 public class RawEmailSender {
 
     private final AmazonSimpleEmailService amazonSimpleEmailService;
-    public static String REMOVE_NESTED_EMAIL_TAG = "removeNestedEmailTag";
 
     @Inject
     public RawEmailSender(AmazonSimpleEmailService amazonSimpleEmailService) {
@@ -74,7 +74,7 @@ public class RawEmailSender {
     private boolean isEmailConfigAndHtmlPreferenceTrue(Map<String,Object> vars){
         boolean retValue = false;
         if(vars != null){
-            boolean emailConfigFlag = ((Boolean)vars.getOrDefault(REMOVE_NESTED_EMAIL_TAG, false)).booleanValue();
+            boolean emailConfigFlag = ((Boolean)vars.getOrDefault(EmailContants.REMOVE_NESTED_EMAIL_TAG, false)).booleanValue();
             boolean isIncludeHTMLAttachment = ((Boolean) vars.getOrDefault("IsIncludeHTMLAttachment",false)).booleanValue();
             retValue = emailConfigFlag && isIncludeHTMLAttachment;
         }
@@ -217,25 +217,31 @@ public class RawEmailSender {
         return message;
     }
 
+    /**
+     * To add an attachment to the email based on the presence of
+     * keys hasAttachment,attachmentType,attachmentStream,fileName
+     * @param vars
+     * @param messageBody
+     */
     private static void addAttachment(Map<String, Object> vars, MimeMultipart messageBody) {
-        if((boolean) vars.getOrDefault("hasAttachment",false)) {
+        if((boolean) vars.getOrDefault(EmailContants.HAS_ATTACHMENT,false)) {
             MimeBodyPart attachment = new MimeBodyPart();
             try {
-                String attachmentType = ((String) vars.getOrDefault("attachmentType","txt"));
-                String type = "text/plain";
-                String defaultName = "Attachment.txt";
-                if (attachmentType.equalsIgnoreCase("xlsx")) {
+                String attachmentType = ((String) vars.getOrDefault(EmailContants.ATTACHMENT_TYPE,"txt"));
+                String type = EmailContants.TEXT_PLAIN;
+                String defaultName = EmailContants.ATTACHMENT_TXT;
+                if (attachmentType.equalsIgnoreCase(EmailContants.XLSX)) {
 
-                    type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-                    defaultName = "Attachment.xlsx";
+                    type = EmailContants.TYPE_XLSX;
+                    defaultName = EmailContants.ATTACHMENT_XLSX;
                 }
-                else if(attachmentType.equalsIgnoreCase("zip")){
-                    type = "application/zip";
-                   defaultName = "Attachment.zip";
+                else if(attachmentType.equalsIgnoreCase(EmailContants.ZIP)){
+                    type = EmailContants.TYPE_ZIP;
+                   defaultName = EmailContants.ATTACHMENT_ZIP;
                 }
-                DataSource source = new ByteArrayDataSource((byte[]) vars.getOrDefault("attachmentStream",null),type );
+                DataSource source = new ByteArrayDataSource((byte[]) vars.getOrDefault(EmailContants.ATTACHMENT_STREAM,null),type );
                 attachment.setDataHandler(new DataHandler(source));
-                attachment.setFileName((String) vars.getOrDefault("fileName", defaultName));
+                attachment.setFileName((String) vars.getOrDefault(EmailContants.FILE_NAME, defaultName));
                 messageBody.addBodyPart(attachment);
             } catch (MessagingException e) {
                 log.error("Error while attaching content to email",e);

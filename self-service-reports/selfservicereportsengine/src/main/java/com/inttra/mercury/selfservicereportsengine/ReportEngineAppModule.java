@@ -43,7 +43,6 @@ public class ReportEngineAppModule extends AbstractModule {
     private final List<String> emailTemplateList = Arrays.asList("AutoBookingReminderEmailTemplate.json",
             "DetentionDemurrageNotificationEmailTemplate.json");
 
-
     public ReportEngineAppModule(SelfServiceReportConfig config, Environment environment) {
         this.config = config;
         this.environment = environment;
@@ -87,10 +86,8 @@ public class ReportEngineAppModule extends AbstractModule {
 
         bind(EmailSenderConfig.class).toInstance(config.getEmailSenderConfig());
         bind(EmailTemplatesLoader.class).toInstance(new EmailTemplatesLoader(emailTemplateList));
-/*
-        Multibinder<BlacklistEmailService> blacklistBinder = Multibinder.newSetBinder(binder(), BlacklistEmailService.class);
-        blacklistBinder.addBinding().to(BlacklistEmailServiceImpl.class);*/
 
+        //black list email service definitions is bound here
         bindNetworkServices(config.getServiceDefinitions());
     }
 

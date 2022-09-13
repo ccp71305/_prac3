@@ -6,23 +6,18 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.selfservicereportsengine.email.constants.EmailContants;
-import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.email.exceptions.SendEmailException;
 import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
-import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class EmailSender {
-
 
     private TemplateEmailSender templateEmailSender;
 
@@ -44,6 +39,14 @@ public class EmailSender {
     }
 
 
+    /**
+     * Create the map to be sent to the email sender module
+     * for each email type. (vars)
+     * HAS_ATTACHMENT,ATTACHMENT_TYPE,ATTACHMENT_STREAM,FILENAME are required if an
+     * attchment is to be sent
+     * @param emailParams
+     * @return
+     */
     public Map<String, Object> buildEmailVariables(EmailParams emailParams) {
         Map<String, Object> emailVariables = new HashMap<>();
         String fileName;
@@ -86,11 +89,18 @@ public class EmailSender {
             default:
                 break;
         }
-        emailVariables.put(EmailContants.PREFFERED_LANGUAGE, emailParams.getPreferredLanguage());
+        emailVariables.put(EmailContants.PREFERRED_LANGUAGE, emailParams.getPreferredLanguage());
         emailVariables.put(EmailContants.SOURCE_EMAIL, this.emailSenderConfig.getSourceEmail());
         return emailVariables;
     }
 
+    /**
+     * To find a param from the request parameter list
+     * with the keyname provided
+     * @param emailParams
+     * @param key
+     * @return
+     */
     private static RequestParameter findParam(EmailParams emailParams,String key) {
         return emailParams.getRequestParams().getRequestParameterList().stream()
                 .filter(requestParameter -> requestParameter.getName().equals(key))

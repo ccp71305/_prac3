@@ -19,11 +19,22 @@ import org.apache.commons.lang3.StringUtils;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.*;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ERROR_TEXT_MAX_LENGTH;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAMETERS_SHEET_INITIAL_OFFSET;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAMETER_SHEET_NAME;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT_WITH_TIME;
+
 
 @Slf4j
 public abstract class Report implements AutoCloseable {
@@ -154,22 +165,37 @@ public abstract class Report implements AutoCloseable {
                 .build();
     }
 
+    /**
+     * identifies the type of email and builds the variables map required
+     * for creating the email
+     * Triggers the email flow based on email type
+     * @param reportRequest
+     */
     private void createAndSendEmail(ReportRequest reportRequest) {
         EmailType emailType = getEmailType();
+        //used to trigger existing flow - BK status, BK container, ABR - will be removed in later releases
         if(emailType==null || emailType.equals(EmailType.GEN)){
             this.reportRequestService.sendReportGeneratedNotification(this.requestId);
         }else {
+            //Currently only for DnD flow
+            //default - email retrieved from report request userid - users contact email
             List<String> emailAddress = Arrays.asList(reportRequest.getEmailAddress());
+
+            //if the report request is from  scheduled run - created from a template
             if(reportRequest.getCreatedFromTemplate()!=null){
                 //get the override emails if any
                 String emailOverrides = this.reportRequestService.getEmailOverrides(reportRequest.getCreatedFromTemplate());
-
-                emailAddress = Stream.of(emailOverrides.split(","))
-                        .collect(Collectors.toList());
+                if(StringUtils.isNotBlank(emailOverrides)) {
+                    emailAddress = Stream.of(emailOverrides.split(","))
+                            .collect(Collectors.toList());
+                }
             }
+            //email address is either contact email or email override
             if(CollectionUtils.isNotEmpty(emailAddress)) {
+                //check if the emails are blacklisted or not
                 Set<String> validEmails = blacklistEmailService.validate(emailAddress);
 
+                //if valid emails are present then build the email variables map and send mail
                 if(CollectionUtils.isNotEmpty(validEmails)) {
                     EmailParams emailParams = EmailParams.builder().
                             emailType(emailType).
@@ -200,6 +226,12 @@ public abstract class Report implements AutoCloseable {
 
     protected abstract void postExecute();
 
+    /**
+     * Implemented in all report implementations
+     * Returns the type of email to be sent
+     * Email variables are built based on this value
+     * @return
+     */
     public abstract EmailType getEmailType();
 
     /**

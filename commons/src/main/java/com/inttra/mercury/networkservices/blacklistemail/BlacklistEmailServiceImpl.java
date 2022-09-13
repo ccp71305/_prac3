@@ -13,6 +13,10 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Common implementation for BlacklistEmailService.
+ * Can be used by all modules.
+ */
 @Slf4j
 @Singleton
 public class BlacklistEmailServiceImpl implements BlacklistEmailService {
