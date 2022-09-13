@@ -1,0 +1,20 @@
+package com.inttra.mercury.dgs.service;
+
+import com.inttra.mercury.dgs.model.DGSDetails;
+import com.inttra.mercury.dgs.persistence.DGSDao;
+
+import com.google.inject.Inject;
+import java.util.List;
+
+public class DGSService {
+    private DGSDao dgsDao;
+    
+    @Inject
+    public DGSService(DGSDao dgsDao){
+        this.dgsDao = dgsDao;
+    }
+    
+    public List<DGSDetails> searchDGS(String input) {
+        return dgsDao.searchDGS(input);
+    }
+}
