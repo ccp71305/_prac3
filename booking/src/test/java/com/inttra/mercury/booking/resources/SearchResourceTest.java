@@ -2,8 +2,6 @@ package com.inttra.mercury.booking.resources;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.dgs.DGSService;
-import com.inttra.mercury.booking.dgs.DGSServiceImpl;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -77,8 +75,6 @@ public class SearchResourceTest {
 
 		UserServiceImpl userService = mock(UserServiceImpl.class);
 
-		DGSService dgsService = mock(DGSServiceImpl.class);
-		
 		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference, userService);
 		
 		Entry entryWithName = mock(Entry.class);
@@ -133,8 +129,6 @@ public class SearchResourceTest {
 
 		CargoScreenPreference cargoScreenPreference = mock(CargoScreenPreference.class);
 
-		DGSService dgsService = mock(DGSServiceImpl.class);
-
 		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference, mock(UserServiceImpl.class));
 		
 		SearchResponse searchResponse = searchResource.newSearchResponse(result, 0);
@@ -174,8 +168,6 @@ public class SearchResourceTest {
 
 		CargoScreenPreference cargoScreenPreference = mock(CargoScreenPreference.class);
 
-		DGSService dgsService = mock(DGSServiceImpl.class);
-
 		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference, mock(UserServiceImpl.class));
 
 		SearchResponse searchResponse = searchResource.newSearchResponse(result, 0);
@@ -187,8 +179,6 @@ public class SearchResourceTest {
 
 	@Test(expectedExceptions =  {BadRequestException.class, NotFoundException.class})
 	public void testDoesUserHaveAccessOnBooking_InvalidInput() throws IOException {
-
-		DGSService dgsService = mock(DGSServiceImpl.class);
 
 		SearchResource searchResource = new SearchResource(mock(Searcher.class), mock(Indexer.class), mock(BookingService.class), mock(NetworkParticipantServiceImpl.class),
 				mock(BookingConfig.class), mock(CargoScreenPreference.class), mock(UserService.class));
@@ -216,8 +206,6 @@ public class SearchResourceTest {
 		when(userService.getUserCompanyId(eq(loginNameWithNoAccess))).thenReturn("2000");
 		when(searcher.findByInttraReferenceNumberAndCompanyId(eq(inttraReferenceNumber), eq("1000"))).thenReturn(resultFound);
 		when(searcher.findByInttraReferenceNumberAndCompanyId(eq(inttraReferenceNumber), eq("2000"))).thenReturn(resultNotFound);
-		DGSService dgsService = mock(DGSServiceImpl.class);
-
 		SearchResource searchResource = new SearchResource(searcher, mock(Indexer.class), mock(BookingService.class), mock(NetworkParticipantServiceImpl.class),
 				mock(BookingConfig.class), mock(CargoScreenPreference.class), userService);
 
