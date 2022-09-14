@@ -8,7 +8,9 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsServiceImpl;
+import com.inttra.mercury.booking.dgs.DGSServiceImpl;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.DGSDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantAliasCacheKey;
@@ -54,7 +56,8 @@ public class LocalCacheModule extends AbstractModule {
     public static final String SUBSCRIPTION_CACHE = "SUBSCRIPTION_CACHE";
     public static final String EDIID_SUBSCRIPTION_CACHE = "EDIID_SUBSCRIPTION_CACHE";
     public static final String OV_CACHE = "OV_CACHE";
-    public static final String USER_CACHE = "USER_CACHE";    
+    public static final String USER_CACHE = "USER_CACHE";
+    public static final String DGS_CACHE = "DGS_CACHE";
     private final int EXPIRE_DURATION_30 = 30;
     private final int EXPIRE_DURATION_DAY = 1440;
 
@@ -429,6 +432,37 @@ public class LocalCacheModule extends AbstractModule {
         return userCache;
     }
 
+    @Provides
+    @Named(DGS_CACHE)
+    @Singleton
+    public ServiceCache<String, DGSDetails> provideDGSCache(DGSServiceImpl dgsService) {
+        CacheLoader<String, Optional<DGSDetails>> cacheLoader = new CacheLoader<String, Optional<DGSDetails>>() {
+            @Override
+            public Optional<DGSDetails> load(final String key) {
+                log.debug("Loading {} with key {}", DGS_CACHE , key);
+                String[] tokens = key.split("-");
+                DGSDetails dgsDetails = null;
+                if (tokens != null && tokens.length >0) {
+                     dgsDetails = dgsService.getDGSDetailsByUndgNumberAndVariant(tokens[0], tokens[1]);
+                }
+                if (dgsDetails == null) {
+                    return Optional.empty();
+                }
+                return Optional.of(dgsDetails);
+            }
+        };
+
+        ServiceCache<String, DGSDetails> dgsCache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION_DAY, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                DGS_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(dgsCache));
+
+        return dgsCache;
+    }
 
     @Override
     protected void configure() {

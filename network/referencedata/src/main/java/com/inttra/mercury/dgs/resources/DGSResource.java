@@ -6,9 +6,12 @@ import com.inttra.mercury.dgs.model.DGSDetails;
 import com.inttra.mercury.dgs.service.DGSService;
 
 import com.google.inject.Inject;
+
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
@@ -20,23 +23,32 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class DGSResource {
-    
-    private DGSService dgsService;
-    
+
+    private final DGSService dgsService;
+
     @Inject
-    public DGSResource(DGSService dgsService){
+    public DGSResource(DGSService dgsService) {
         this.dgsService = dgsService;
     }
 
     @GET
     @Timed
     @Path("/search")
-    public List<DGSDetails> searchDGS(@QueryParam("input") String input){
-        if(!StringUtils.isNullOrEmpty(input)){            
-            return dgsService.searchDGS(input);            
-        }else{
+    public List<DGSDetails> searchDGS(@QueryParam("input") String input) {
+        if (!StringUtils.isNullOrEmpty(input)) {
+            return dgsService.searchDGS(input);
+        } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        
+    }
+
+    @GET
+    @Path("/{undg}/{variant}")
+    public DGSDetails getDGSDetails(@NotNull @PathParam("undg") String undg, @PathParam("variant") String variant) {
+        DGSDetails dgsDetails = dgsService.getDGSByUndgNumberAndVariant(undg, variant);
+      if (null == dgsDetails) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+        return dgsDetails;
     }
 }

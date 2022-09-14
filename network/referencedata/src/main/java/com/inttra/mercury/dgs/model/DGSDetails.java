@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DGSDetails {
+    private String id;
     private String imdgVersion;
     private String undgNumber;
     private String imoClass1;

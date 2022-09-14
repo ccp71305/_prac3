@@ -87,6 +87,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/user
   - name: partnerships-verify
     uri: https://api-test.inttra.com/network/partnerships
+  - name: dangerous-goods
+    uri: https://api-test.inttra.com/network/dgs
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
