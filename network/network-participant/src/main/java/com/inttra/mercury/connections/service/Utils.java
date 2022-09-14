@@ -45,6 +45,11 @@ public class Utils {
         return networkParticipant;
     }
 
+    public static NetworkParticipant validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> loggedInUserNpSupplier) {
+        NetworkParticipant networkParticipant = loggedInUserNpSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
+        validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
+        return networkParticipant;
+    }
 
 
     public static void validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
