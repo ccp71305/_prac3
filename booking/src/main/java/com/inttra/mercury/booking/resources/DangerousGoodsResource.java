@@ -8,6 +8,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -33,12 +34,12 @@ public class DangerousGoodsResource {
 
     @GET
     @Path("/{undg}/{variant}")
-    @ApiOperation(value = "Booking - Fetch Dangerous Goods details using primary key of the master")
-    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @ApiOperation(value = "Booking - Fetch Dangerous Goods details using undg number anc variant")
+    @RolesAllowed({"BOOKING_RAC"})
     public DGSDetails getDGSDetails(@NotNull @PathParam("undg") String undg, @PathParam("variant") String variant) {
         try {
             if (Integer.parseInt(undg) > 0) {
-                DGSDetails dgsDetails = dgsService.getDGSDetailsById(undg, variant);
+                DGSDetails dgsDetails = dgsService.getDGSDetailsByUndgNumberAndVariant(undg, variant);
                 if (dgsDetails != null) {
                     return dgsDetails;
                 } else {

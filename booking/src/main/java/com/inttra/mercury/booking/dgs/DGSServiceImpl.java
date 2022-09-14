@@ -25,8 +25,10 @@ public class DGSServiceImpl implements DGSService {
     }
 
     @Override
-    public DGSDetails getDGSDetailsById(String undgNumber, String variant) {
-        String serviceUri = serviceDefinition.getUri() + "/" + undgNumber + "/" + StringUtils.stripToEmpty(variant);
+    public DGSDetails getDGSDetailsByUndgNumberAndVariant
+            (String undgNumber, String variant) {
+        String serviceUri =
+                serviceDefinition.getUri() + "/" + StringUtils.stripToEmpty(undgNumber) + "/" + StringUtils.stripToEmpty(variant);
         final MultivaluedMap<String, Integer> params = new MultivaluedHashMap<>();
         Optional<DGSDetails> dgsDetails = client.get(serviceUri, params, DGSDetails.class);
         return dgsDetails.orElse(null);

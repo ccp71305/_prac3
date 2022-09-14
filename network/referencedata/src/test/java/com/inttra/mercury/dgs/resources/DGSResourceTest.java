@@ -24,8 +24,8 @@ public class DGSResourceTest {
         dgsService = mock(DGSService.class);
         instance = new DGSResource(dgsService);
         when(dgsService.searchDGS(SEARCH_STRING)).thenReturn(getDGSDetails());
-        when(dgsService.getDGSById("1","a")).thenReturn(getDGSDetails().get(0));
-        when(dgsService.getDGSById("20000",null)).thenReturn(null);
+        when(dgsService.getDGSByUndgNumberAndVariant("1","a")).thenReturn(getDGSDetails().get(0));
+        when(dgsService.getDGSByUndgNumberAndVariant("20000",null)).thenReturn(null);
     }
 
     @Test

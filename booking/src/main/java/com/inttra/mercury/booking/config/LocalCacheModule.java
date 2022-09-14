@@ -443,7 +443,7 @@ public class LocalCacheModule extends AbstractModule {
                 String[] tokens = key.split("-");
                 DGSDetails dgsDetails = null;
                 if (tokens != null && tokens.length >0) {
-                     dgsDetails = dgsService.getDGSDetailsById(tokens[0], tokens[1]);
+                     dgsDetails = dgsService.getDGSDetailsByUndgNumberAndVariant(tokens[0], tokens[1]);
                 }
                 if (dgsDetails == null) {
                     return Optional.empty();
@@ -454,7 +454,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<String, DGSDetails> dgsCache = new ServiceCache<>(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
+                        .expireAfterWrite(EXPIRE_DURATION_DAY, TimeUnit.MINUTES)
                         .recordStats()
                         .build(cacheLoader),
                 DGS_CACHE);

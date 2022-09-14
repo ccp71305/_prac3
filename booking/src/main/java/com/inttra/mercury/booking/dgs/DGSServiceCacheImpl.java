@@ -17,7 +17,7 @@ public class DGSServiceCacheImpl implements DGSService {
     }
 
     @Override
-    public DGSDetails getDGSDetailsById(String undgNumber, String variant) {
+    public DGSDetails getDGSDetailsByUndgNumberAndVariant(String undgNumber, String variant) {
         if (undgNumber == null) {
             return null;
         } else {
