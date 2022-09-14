@@ -53,9 +53,8 @@ public class DGSResourceTest {
 
     @Test(expected = WebApplicationException.class)
     public void testFetchInValidDGS() {
-        DGSDetails details = instance.getDGSDetails("20000",null);
+        instance.getDGSDetails("20000",null);
     }
-
 
     private List<DGSDetails> getDGSDetails() {
         List<DGSDetails> result = new ArrayList<>();

@@ -46,7 +46,7 @@ public class DGSResource {
     @Path("/{undg}/{variant}")
     public DGSDetails getDGSDetails(@NotNull @PathParam("undg") String undg, @PathParam("variant") String variant) {
         DGSDetails dgsDetails = dgsService.getDGSById(undg, variant);
-        if (null == dgsDetails) {
+      if (null == dgsDetails) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
         return dgsDetails;
