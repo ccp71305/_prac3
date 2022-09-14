@@ -18,7 +18,7 @@ public class DGSService {
         return dgsDao.searchDGS(input);
     }
 
-    public DGSDetails getDGSById(String undg, String variant) {
-        return dgsDao.getDGSById(undg, variant);
+    public DGSDetails getDGSByUndgNumberAndVariant(String undg, String variant) {
+        return dgsDao.getDGSByUndgNumberAndVariant(undg, variant);
     }
 }

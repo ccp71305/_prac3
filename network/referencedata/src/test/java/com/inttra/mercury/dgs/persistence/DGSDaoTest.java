@@ -58,7 +58,7 @@ public class DGSDaoTest {
 
     @Test
     public void testValidDGSDetails() {
-        DGSDetails details = persistenceLayer.getDGSById("1120","b");
+        DGSDetails details = persistenceLayer.getDGSByUndgNumberAndVariant("1120","b");
         assertThat(details).isNotNull();
         assertThat(details).hasFieldOrPropertyWithValue("undgNumber","1120")
                 .hasFieldOrPropertyWithValue("variant","b");
@@ -66,7 +66,7 @@ public class DGSDaoTest {
 
     @Test
     public void testInValidDGSDetails() {
-        DGSDetails details = persistenceLayer.getDGSById("1120",null);
+        DGSDetails details = persistenceLayer.getDGSByUndgNumberAndVariant("1120",null);
         assertThat(details).isNull();
     }
 }

@@ -21,5 +21,5 @@ public interface DGSMapper {
             "dgs.marinePollutant,  dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
             "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM " +
             "FROM DangerousGoods dgs WHERE dgs.undgNumber = #{undgNumber} and dgs.variant = #{variant}")
-    DGSDetails selectById(@Param("undgNumber") String undg, @Param("variant") String variant);
+    DGSDetails selectByUndgNumberAndVariant(@Param("undgNumber") String undg, @Param("variant") String variant);
 }
