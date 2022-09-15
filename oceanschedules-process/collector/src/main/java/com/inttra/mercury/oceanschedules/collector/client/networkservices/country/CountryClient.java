@@ -31,7 +31,7 @@ public class CountryClient {
     @WithLocalCache(cacheName = "COUNTRY_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Country> getCountryById(Integer id) {
         String url = countryServiceDefinition.getUri() + "/" + id.toString();
-        return client.get(url, null, new GenericType<Country>(){});
+        return client.get(url, null, null, new GenericType<Country>(){});
     }
 
 }

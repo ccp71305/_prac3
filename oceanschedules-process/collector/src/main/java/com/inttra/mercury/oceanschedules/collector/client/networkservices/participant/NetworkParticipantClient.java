@@ -63,6 +63,7 @@ public class NetworkParticipantClient {
 
         final Optional<List<NetworkParticipant>> participants = client.get(
                 serviceDefinition.getUri(),
+                null,
                 params,
                 new GenericType<List<NetworkParticipant>>() {
                 });

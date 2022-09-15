@@ -1,24 +1,15 @@
 package com.inttra.mercury.oceanschedules.collector.client.networkservices;
 
-import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.collector.client.APIClient;
 import com.inttra.mercury.oceanschedules.collector.client.networkservices.auth.AuthClient;
 import com.inttra.mercury.oceanschedules.collector.client.networkservices.auth.model.Token;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.ProcessingException;
-import javax.ws.rs.ServerErrorException;
 import javax.ws.rs.client.Client;
-import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
-import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Random;
-import java.util.function.Function;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
@@ -28,84 +19,18 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
  * Retries
  */
 @Slf4j
-public class NetworkServiceClient {
-    private static final int RETRY_LIMIT = 3;
-    private static final int BASE_DELAY_IN_MILLI_SEC = 50;
-    private static final int MAX_DELAY_IN_MILLI_SEC = 2000;
-    private final Random random = new Random();
+public class NetworkServiceClient extends APIClient {
 
     private final AuthClient authClient;
-    private final Client client;
 
     @Inject
     public NetworkServiceClient(Client client, AuthClient authClient) {
-        this.client = client;
+        super(client);
         this.authClient = authClient;
     }
 
-    public <T, U> T post(final String url, final U payload, final Class<T> response) {
-        return internalRequest(url, null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
-    }
-
-    public <T, U> T post(final String url, final U payload, final GenericType<T> response) {
-        return internalRequest(url, null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
-    }
-
-    public <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
-        T result =  internalRequest(url, params, (request) -> request.get(response));
-        return Optional.ofNullable(result);
-    }
-
-    public <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
-        T result = internalRequest(url, params, (request) -> request.get(response));
-        return Optional.ofNullable(result);
-    }
-
-    @Timed
-    private <T, P> T internalRequest(final String url,
-                                     final MultivaluedMap<String, P> params,
-                                     final Function<Invocation.Builder, T> function) {
-        final WebTarget webTarget = prepareWebTarget(url, params);
-        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
-        Exception lastException = null;
-
-        int retry = 0;
-        do {
-            try {
-                return function.apply(preparedRequest);
-            } catch (ProcessingException pe) {
-                log.warn("{} occurred while calling '{}' - {}", pe.getClass().getName(), webTarget.getUri(), pe.getMessage());
-                lastException = pe;
-            } catch (ServerErrorException se) {
-                log.warn("ServerErrorException occurred while calling '{}' - {}", webTarget.getUri(), se.getMessage());
-                lastException = se;
-            }
-            backoffDelay(++retry);
-        } while (retry < RETRY_LIMIT);
-
-        throw new RuntimeException(String.format("Could not invoke url '%s' after %s retries.", url, RETRY_LIMIT), lastException);
-    }
-
-    /**
-     * Backoff strategy that uses a full jitter strategy for computing the next backoff delay. A full jitter
-     * strategy will always compute a new random delay between 1 and the computed exponential backoff for each
-     * subsequent request.
-     * Minimum delay is defined in BASE_DELAY_IN_MILLISEC
-     * Maximum delay is defined in MAX_DELAY_IN_MILLISEC
-     * @param attempt Number of attempts made for a single request
-     */
-    private void backoffDelay(int attempt) {
-        int retries = Math.min(attempt, RETRY_LIMIT);
-        int maxDelay = (int)Math.min((1L << retries) * (long) BASE_DELAY_IN_MILLI_SEC, (long) MAX_DELAY_IN_MILLI_SEC);
-        long delay =  this.random.nextInt(maxDelay) + 1;
-        try {
-            Thread.sleep(delay);
-        } catch (InterruptedException e) {
-            log.error("Error when applying backoff ",e);
-        }
-    }
-
-    private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
+    @Override
+    protected Invocation.Builder prepareRequest(final WebTarget webTarget, final MultivaluedMap<String, Object> headers) {
         Token token = authClient.getToken();
         //initial case hack to avoid null. This allows lazy token creation.
         if (token == null || !token.isValid()) {
@@ -116,25 +41,5 @@ public class NetworkServiceClient {
                 .request()
                 .header("Authorization", token.getTokenType() + " " + token.getAccessToken())
                 .accept(APPLICATION_JSON);
-    }
-
-    private <P> WebTarget prepareWebTarget(final String url,
-                                           final MultivaluedMap<String, P> params) {
-        WebTarget target = client.target(url);
-
-        if (params != null) {
-            for (Map.Entry<String, List<P>> entry : params.entrySet()) {
-                if (entry.getKey() == null || entry.getValue() == null || entry.getValue().size() == 0) {
-                    continue;
-                } else if (entry.getValue().size() == 1) {
-                    target = target.queryParam(entry.getKey(), entry.getValue().get(0));
-                } else {
-                    for (P value : entry.getValue()) {
-                        target = target.queryParam(entry.getKey(), value);
-                    }
-                }
-            }
-        }
-        return target;
     }
 }
