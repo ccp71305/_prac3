@@ -29,6 +29,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -357,11 +358,17 @@ public class NetworkParticipantService {
     }
 
     public List<NetworkParticipantAttribute> getParticipantAttributesByNetworkParticipantId(int networkParticipantId) {
-        return networkParticipantDao.getParticipantAttributesByNetworkParticipantId(networkParticipantId);
+        List<NetworkParticipantAttribute> results = networkParticipantDao.getParticipantAttributesByNetworkParticipantId(networkParticipantId);
+        return results != null ? results : Collections.emptyList();
     }
 
     public List<NetworkParticipantAttribute> getParticipantAttributes(int networkParticipantId, String attributeName) {
-        return networkParticipantDao.getParticipantAttributes(networkParticipantId, attributeName);
+        List<NetworkParticipantAttribute> results = networkParticipantDao.getParticipantAttributes(networkParticipantId, attributeName);
+        return results != null ? results : Collections.emptyList();
+    }
+
+    public NetworkParticipantAttribute getNetworkParticipantAttributeById(int participantAttributeId) {
+        return networkParticipantDao.getParticipantAttributeById(participantAttributeId);
     }
 
     public boolean doesNetworkParticipantExists(int networkParticipantId) {

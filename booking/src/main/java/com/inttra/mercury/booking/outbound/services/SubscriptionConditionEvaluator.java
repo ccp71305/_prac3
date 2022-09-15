@@ -104,7 +104,16 @@ public class SubscriptionConditionEvaluator {
         Country bookersCountry = getBookersCountry(booking);
         BookingState bookingState = detail == null? booking.calcState() : detail.getState();
 
-        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, bookingState != null ? bookingState.getContextCode() : "");
+        String contextCode = "";
+        if (bookingState != null) {
+            if (detail != null && detail.isSOBooking()) {
+                contextCode = "requestSO";
+            } else {
+                contextCode = bookingState.getContextCode();
+            }
+        }
+
+        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, contextCode);
         
         // PlaceOfReceipt UNLOC
         valuesMap.put(ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC, getUnlocCode(placeOfReceipt));
@@ -158,8 +167,14 @@ public class SubscriptionConditionEvaluator {
     }
 
     private List<String> getAllTransactionPartyId(Booking booking) {
-        List<TransactionParty> allHeaderParties = booking.calcAllHeaderPartiesFromEnrichedAttributes();
-        if (!allHeaderParties.isEmpty()) {
+        List<TransactionParty> allHeaderParties;
+        if (booking.isCoreBooking()) {
+            allHeaderParties = booking.calcAllHeaderParties();
+        } else {
+            allHeaderParties = booking.calcAllHeaderPartiesFromEnrichedAttributes();
+        }
+
+        if (allHeaderParties != null && !allHeaderParties.isEmpty()) {
             return allHeaderParties.stream().filter(Objects::nonNull)
                     .filter(t -> !Strings.isNullOrEmpty(t.getPartyINTTRACompanyId()))
                     .map(TransactionParty::getPartyINTTRACompanyId).distinct().collect(Collectors.toList());

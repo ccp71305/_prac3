@@ -136,7 +136,7 @@ public class SqsMessageHandler {
         try {
             if (sqsMessage.getAttributes() != null &&
                     Boolean.parseBoolean(sqsMessage.getAttributes().get(DO_NO_SEND_TO_DLQ_KEY))) {
-                log.debug("Skipping DLQ for SQS Message: {}", sqsMessage.getMessageId());
+                log.info("Skipping DLQ for SQS Message: {}", sqsMessage.getMessageId());
             } else {
                 log.info("Moving SQS Message: {} to DLQ {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl());
                 sqsClient.sendMessage(sqsConfig.getDlqUrl(), sqsMessage.getBody());

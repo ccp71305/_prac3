@@ -16,7 +16,6 @@ import com.inttra.mercury.visibility.common.networkservices.format.FormatService
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
@@ -95,9 +94,9 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                     !(containerEvent.getEnrichedProperties() != null &&
                       containerEvent.getEnrichedProperties().getStatusEventCode() != null &&
                       ProcessingConstants.GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode()))) {
+                log.info("Processing Container Event: {}", containerEventId);
                 // find matching transactions
                 boolean foundMatchedTransactions = transactionSearchService.findMatchingTransactions(containerEvent);
-                log.info("Container Event: {} - match result: {}", containerEventId, foundMatchedTransactions);
 
                 // Save container event before continuing
                 containerEvent = containerEventDao.save(containerEvent);
@@ -116,7 +115,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 if (!foundMatchedTransactions) {
                     processPending(containerEvent);
                 }
-
+                log.info("Container Event: {} - match result: {}", containerEventId, foundMatchedTransactions);
                 eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,true, tokens, null);
             } else {
                 log.debug("Ignoring Container Event Id: {}", containerEventId);

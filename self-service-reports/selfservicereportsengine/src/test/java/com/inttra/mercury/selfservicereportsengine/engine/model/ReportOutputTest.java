@@ -49,11 +49,11 @@ public class ReportOutputTest {
         ReportOutput reportOutput = new ReportOutput();
         reportOutput.addReportFile(ReportFile.builder()
                 .name("Sample Text File 1")
-                .data(RandomStringUtils.randomAlphabetic(10240).getBytes())
+                .data(RandomStringUtils.randomAlphabetic(1024*1024*10).getBytes())
                 .fileExtension("TXT")
                 .build());
         Assert.assertEquals("ZIP", reportOutput.getOutputType());
         System.out.println(reportOutput.getOutput().length);
-        Assert.assertTrue(reportOutput.getOutput().length < 10240);
+        Assert.assertTrue(reportOutput.getOutput().length < 1024*1024*10);
     }
 }

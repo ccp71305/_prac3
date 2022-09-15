@@ -1,8 +1,11 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
+import com.inttra.mercury.geography.model.CountryBasics;
 import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.Region;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -21,4 +24,15 @@ public interface CountryMapperReadOnly {
             " INNER JOIN Network.Country c ON crm.countryId = c.id WHERE c.id = #{countryId, jdbcType=NUMERIC}" +
             " AND r.provider = #{provider, jdbcType=VARCHAR} LIMIT 1 ")
     Region getRegion(@Param("countryId") int countryId, @Param("provider") String provider);
+
+
+    @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
+            "LEFT OUTER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
+            "WHERE ci.`type` = 'ISOAlpha2'")
+    @Results(id="CountryBasicsResult", value = {
+            @Result(column = "Id", property = "id", id = true),
+            @Result(column = "standardName", property = "name"),
+            @Result(column = "value", property = "isoAlpha2Code")
+    })
+    List<CountryBasics> selectAllCountryBasics();
 }

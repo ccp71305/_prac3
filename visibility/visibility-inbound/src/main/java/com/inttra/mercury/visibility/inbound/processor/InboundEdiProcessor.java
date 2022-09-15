@@ -92,7 +92,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
         ContainerEventSubmission containerEventSubmission = null;
         try {
             metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
-            log.info("Processing workflowId : {}", metaData.getWorkflowId());
+            log.info("Processing SQS ID: {}, WorkflowId: {}", sqsMessage.getMessageId(), metaData.getWorkflowId());
 
             // Get Content (from s3)
             EdiContainerEvent ediContainerEvent = getEdiContainerEventFromS3(metaData.getBucket(), metaData.getFileName());
@@ -105,6 +105,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
 
             // create container event (validate and create)
             containerEvent = containerEventService.validateAndPersist(containerEventSubmission, metaData);
+            log.info("WorkflowId: {} -> Created CE ID: {}", metaData.getWorkflowId(), containerEvent.getHashKey());
 
             logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, null), true, null);
 

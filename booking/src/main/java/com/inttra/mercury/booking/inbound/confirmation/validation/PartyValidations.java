@@ -98,8 +98,8 @@ public class PartyValidations {
 
     // check party identifiers exists and party name exists
     private void checkPartyIdentifierExists(TransactionParty transactionParty, List<ValidationError> errors, ValidationContext context) {
-    if ((Strings.isNullOrEmpty(transactionParty.getPartyAlias()) || !transactionParty.isResolvedParty(transactionParty, context))
-        && (Strings.isNullOrEmpty(transactionParty.getPartyINTTRACompanyId()) || !transactionParty.isResolvedParty(transactionParty, context))
+    if (Strings.isNullOrEmpty(transactionParty.getPartyAlias())
+        && Strings.isNullOrEmpty(transactionParty.getPartyINTTRACompanyId())
         && (Strings.isNullOrEmpty(transactionParty.getDunsNumber()))
         && (Strings.isNullOrEmpty(transactionParty.getPassThroughCode()))
         && (Strings.isNullOrEmpty(transactionParty.getPartyName()))) {

@@ -45,7 +45,7 @@ public class ReportOutput implements AutoCloseable{
             }
             else {
                 int fileSizeInBytes = this.reportFileList.get(0).getData().length;
-                if ((fileSizeInBytes / 1024) >= MIN_FILE_SIZE_TO_ZIP_IN_MB) {
+                if ((fileSizeInBytes /( 1024 * 1024)) >= MIN_FILE_SIZE_TO_ZIP_IN_MB) {
                     this.zippedOutput = true;
                 }
             }

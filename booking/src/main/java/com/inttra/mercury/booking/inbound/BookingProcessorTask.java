@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
@@ -331,11 +332,12 @@ public class BookingProcessorTask {
     	
 		if (carrierRequest.getInttraReference() == null) {
 			// this could be a true NIB or a split reconfirm of an INTTRA booking 
-			// do the check for split reconfirm of an INTTRA booking  
-			boolean inttraSplitReconfirm = nonInttraBookingValidator.checkforCarrierIdAndCarrierReference(carrierRequest);
+			// do the check for split reconfirm of an INTTRA booking
+			List<IndexedBooking> indexedBookings = nonInttraBookingValidator.checkforCarrierIdAndCarrierReference(carrierRequest);
+			boolean inttraSplitReconfirm = isInttraSplitReconfirm(indexedBookings);
 			log.info("OCBN check result to verify if message was an INTTRA split reconfirm was "+inttraSplitReconfirm);
 			// check here if a NIB message is to be processed   
-			if (shouldProcessNonInttraBooking(carrierRequest)) {
+			if (shouldProcessNonInttraBooking(carrierRequest, indexedBookings)) {
 				// NIB booking is enabled and Carrier is also enabled. 
 				// However, it is a true NIB only when the message is not an INTTRA split re-confirm 
 				if(!inttraSplitReconfirm) {
@@ -359,11 +361,11 @@ public class BookingProcessorTask {
 					}
 				}
 			} else {
-				// NIB flag is not enabled or the given carrier is not enabled for cloud processing
+				// NIB flag is not enabled or the given carrier is not enabled for cloud processing or a core booking with matching carrier and cbn was found
 				// we should only IGNORE and bypass processing if true NIB 
 				// An INTTRA split reconfirm should proceed 
 				if(!inttraSplitReconfirm) {
-					log.info("NIB confirm message is ignored for processing as NIB processing flag is false and/or Carrier is not enabled for NIB processing in cloud");
+					log.info("NIB confirm message is ignored for processing as NIB processing flag is false and/or Carrier is not enabled for NIB processing in cloud and/or matching core booking was found");
 					tokens.put(EventGenerator.TOKEN_IGNORED, "true");
 					return new BookingResult();
 				}
@@ -417,12 +419,18 @@ public class BookingProcessorTask {
 
     }
 	
-	boolean shouldProcessNonInttraBooking(ConfirmPendingMessage carrierRequest) {
-		return nonInttraBookingValidator.shouldProcessNonInttraBooking(carrierRequest);			
+	private boolean isInttraSplitReconfirm(List<IndexedBooking> indexedBookings) {
+    	if(indexedBookings == null || indexedBookings.isEmpty())
+    		return false;
+    	else {
+    		// if any of the booking is a NIB booking then it is NOT an INTTRA split reconfirm
+		    return !indexedBookings.stream()
+				    .anyMatch(ib -> ib.isNonInttraBooking());
+	    }
 	}
-	
-	boolean isConfirmMessageAnInttraSplitReconfirm(ConfirmPendingMessage carrierRequest) {
-    	return nonInttraBookingValidator.checkforCarrierIdAndCarrierReference(carrierRequest);
+    
+    boolean shouldProcessNonInttraBooking(ConfirmPendingMessage carrierRequest, List<IndexedBooking> indexedBookings) {    	
+		return nonInttraBookingValidator.shouldProcessNonInttraBooking(carrierRequest, indexedBookings);			
 	}
 	
 	private boolean identityIsInttra() { 

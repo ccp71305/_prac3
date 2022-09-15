@@ -14,7 +14,6 @@ import com.inttra.mercury.visibility.common.networkservices.format.FormatService
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
@@ -120,8 +119,8 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                     log.error("Failed to match", e);
                 }
             });
-            if (pendingContainerEventList != null && pendingContainerEventList.size() > 0) {
-                log.debug("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}\n\n",
+            if (pendingContainerEventList.size() > 0) {
+                log.info("Create Date: {}, Prefix: {}, CE count: {}, Duration (s): {}, Query Time (s): {}",
                         pendingFilter.getProcessDate(),
                         pendingFilter.getPrefix(),
                         pendingContainerEventList.size(),

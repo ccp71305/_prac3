@@ -15,9 +15,12 @@ import com.inttra.mercury.connections.model.PTUI.PTUIConnection;
 import com.inttra.mercury.connections.model.PTUI.Payload;
 import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
+import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
+import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.ConnectionService;
+import com.inttra.mercury.connections.service.ConnectionsAuditTrailService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.util.JsonSupport;
@@ -28,6 +31,7 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -63,6 +67,7 @@ public class ConnectionsResource {
     private final ConnectionInvitationService connectionInvitationService;
     private final InvitationValidationService invitationValidationService;
     private final ConnectionService connectionService;
+    private final ConnectionsAuditTrailService connAuditTrailService;
 
     private static final String SUCCESS_RESPONSE_MESSAGE = "Success";
     private static final String FAILED_RESPONSE_MESSAGE = "Failed";
@@ -75,11 +80,13 @@ public class ConnectionsResource {
     public ConnectionsResource(final ConnectionSearchService connectionSearchService,
                                ConnectionInvitationService connectionInvitationService,
                                InvitationValidationService invitationValidationService,
-                               ConnectionService connectionService) {
+                               ConnectionService connectionService,
+                               ConnectionsAuditTrailService connAuditTrailService) {
         this.connectionSearchService = connectionSearchService;
         this.connectionInvitationService = connectionInvitationService;
         this.invitationValidationService = invitationValidationService;
         this.connectionService = connectionService;
+        this.connAuditTrailService = connAuditTrailService;
     }
 
 
@@ -245,6 +252,17 @@ public class ConnectionsResource {
                     .operationStatus(FAILED_RESPONSE_MESSAGE)
                     .build());
         }
+    }
+
+
+    @GET
+    @Timed
+    @Path("/audittrail")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<ConnectionsAuditTrail> getConnectionsAuditTrail(@Context SecurityContext securityConText,
+                                                                @Valid @NotNull @QueryParam("audittrailId") String auditTrailId,
+                                                                @Valid @NotBlank @QueryParam("feature") String featureStr) {
+        return connAuditTrailService.getConnectionsAuditTrail(auditTrailId, Feature.fromCode(featureStr));
     }
 
     private ServiceResponse getServiceResponse (Object response) {

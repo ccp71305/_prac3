@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryBasics;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
@@ -91,6 +92,10 @@ public class CountryDao {
 
     public List<Country> getAllCountry() throws IOException {
         return mapper.selectAll();
+    }
+
+    public List<CountryBasics> getAllCountryBasics() {
+        return mapperReadOnly.selectAllCountryBasics();
     }
 
     @Transactional
