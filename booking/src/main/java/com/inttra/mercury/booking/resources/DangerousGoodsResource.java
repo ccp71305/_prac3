@@ -34,7 +34,7 @@ public class DangerousGoodsResource {
     }
 
     @GET
-    @Path("/{undg}")
+    @Path("/undg/{undg}")
     @ApiOperation(value = "Booking - Fetch Dangerous Goods details using undg number anc variant")
     @RolesAllowed({"BOOKING_RAC"})
     public DGSDetails getDGSDetails(@NotNull @PathParam("undg") String undg, @QueryParam("variant") String variant) {
