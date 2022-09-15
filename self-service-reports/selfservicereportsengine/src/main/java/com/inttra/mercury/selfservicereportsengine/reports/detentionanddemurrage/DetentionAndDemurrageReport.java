@@ -4,8 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
-import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
 import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
+import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
@@ -20,13 +20,15 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ABR_REPORT_FILE_NAME;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
 /**
- * Class created to process Auto BK reminder reports.
+ * Class created to process DnD reports.
  *
  */
 @Slf4j
@@ -78,6 +80,7 @@ public class DetentionAndDemurrageReport extends Report {
      */
     @Override
     protected void preExecute() {
+        loadLocationCodes();
     }
 
     /**
@@ -89,6 +92,7 @@ public class DetentionAndDemurrageReport extends Report {
     }
 
     private void loadDnDetails() {
+
     }
 
     /**
@@ -146,5 +150,18 @@ public class DetentionAndDemurrageReport extends Report {
     @Override
     public EmailType getEmailType() {
         return EmailType.DnD;
+    }
+
+    private void loadLocationCodes() {
+        locationCodes = new ArrayList<>();
+        List<String> geographyIdList = new ArrayList<>();
+        geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PORT_OF_LOAD_ID));
+        geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PORT_OF_DISCHARGE_ID));
+        geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.ORIGIN_COUNTRY_ID));
+        geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.DESTINATION_COUNTRY_ID));
+        geographyIdList = geographyIdList.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        if (!geographyIdList.isEmpty()) {
+            this.locationCodes = this.detentionAndDemurrageDao.getLocationCode(geographyIdList.stream().distinct().collect(Collectors.toList()));
+        }
     }
 }
