@@ -5,7 +5,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.client.ServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.networkservices.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -40,7 +40,7 @@ public class BlacklistEmailServiceImpl implements BlacklistEmailService {
             return new HashSet<>();
         }
         try {
-            String payLoad = Json.toJsonString(sourceEmailAddressList);
+            String payLoad = JsonSupport.toJsonString(sourceEmailAddressList);
             log.info("Payload: {}", payLoad);
             return client.post(validateUrl, payLoad, new GenericType<Set<String>>(){});
         } catch (Exception ex) { // in case of any exceptions return the source list.
