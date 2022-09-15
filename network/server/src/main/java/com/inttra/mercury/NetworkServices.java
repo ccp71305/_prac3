@@ -167,7 +167,6 @@ public class NetworkServices {
                 ModuleReadOnlyMapper.class,
                 CountryMapperReadOnly.class,
                 NetworkParticipantReadOnlyMapper.class,
-                CarrierConnectionMapper.class,
                 DGSMapper.class));
 
 
