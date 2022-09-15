@@ -1,13 +1,14 @@
 package com.inttra.mercury.selfservicereportsengine.email.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.email.constants.EmailContants;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
-import com.inttra.mercury.selfservicereportsengine.email.constants.EmailContants;
 import com.inttra.mercury.selfservicereportsengine.email.exceptions.SendEmailException;
 import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
+import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import lombok.extern.slf4j.Slf4j;
@@ -68,10 +69,10 @@ public class EmailSender {
                         +"_ABR_Report_"
                         + region
                         +EmailContants.XLSX;
-                emailVariables.put(EmailContants.FILENAME, fileName);
-                emailVariables.put(EmailContants.CARRIER_NAME,carrierName);
-                emailVariables.put(EmailContants.REGION_NAME,region);
-                emailVariables.put(EmailContants.RUN_DATE,emailParams.getRunDateTime());
+                emailVariables.put(EmailContants.FILE_NAME, fileName);
+                emailVariables.put(Constants.CARRIER_NAME,carrierName);
+                emailVariables.put(Constants.REGION_NAME,region);
+                emailVariables.put(Constants.RUN_DATE,emailParams.getRunDateTime());
                 break;
             case DnD:
                 emailVariables.put(EmailContants.HAS_ATTACHMENT,true);
@@ -84,7 +85,7 @@ public class EmailSender {
                         +"-"
                         +emailParams.getRequestParams().getString(Parameter.END_DATE)
                         + EmailContants.XLSX;
-                emailVariables.put(EmailContants.FILENAME, fileName);
+                emailVariables.put(EmailContants.FILE_NAME, fileName);
                 break;
             default:
                 break;

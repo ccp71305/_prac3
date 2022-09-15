@@ -15,4 +15,9 @@ public class EmailContants {
     public static final String ATTACHMENT_STREAM = "attachmentStream";
     public static final String FILE_NAME = "fileName";
 
+    public static final String USER_FULL_NAME = "userFullName";
+
+    public static final String PREFERRED_LANGUAGE = "preferredLanguage";
+
+    public static final String SOURCE_EMAIL = "sourceEmail";
 }
