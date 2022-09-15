@@ -2,11 +2,11 @@ package com.inttra.mercury.oceanschedules.collector.client.networkservices.geogr
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.google.common.base.Strings;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.elasticsearch.common.Strings;
 
 import java.util.Date;
 import java.util.HashSet;
