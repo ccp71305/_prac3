@@ -34,6 +34,7 @@ import java.util.Properties;
 @Singleton
 public class RawEmailSender {
 
+    public static String REMOVE_NESTED_EMAIL_TAG = "removeNestedEmailTag";
     private final AmazonSimpleEmailService amazonSimpleEmailService;
 
     @Inject
@@ -74,7 +75,7 @@ public class RawEmailSender {
     private boolean isEmailConfigAndHtmlPreferenceTrue(Map<String,Object> vars){
         boolean retValue = false;
         if(vars != null){
-            boolean emailConfigFlag = ((Boolean)vars.getOrDefault(EmailContants.REMOVE_NESTED_EMAIL_TAG, false)).booleanValue();
+            boolean emailConfigFlag = ((Boolean)vars.getOrDefault(REMOVE_NESTED_EMAIL_TAG, false)).booleanValue();
             boolean isIncludeHTMLAttachment = ((Boolean) vars.getOrDefault("IsIncludeHTMLAttachment",false)).booleanValue();
             retValue = emailConfigFlag && isIncludeHTMLAttachment;
         }

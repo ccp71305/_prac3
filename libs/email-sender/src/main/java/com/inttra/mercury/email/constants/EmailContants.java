@@ -14,5 +14,5 @@ public class EmailContants {
     public static final String ATTACHMENT_ZIP = "Attachment.zip";
     public static final String ATTACHMENT_STREAM = "attachmentStream";
     public static final String FILE_NAME = "fileName";
-    public static String REMOVE_NESTED_EMAIL_TAG = "removeNestedEmailTag";
+
 }
