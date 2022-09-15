@@ -11,6 +11,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.WebApplicationException;
 import java.util.Collections;
 import java.util.List;
 
@@ -66,7 +67,11 @@ public class DGSDaoTest {
 
     @Test
     public void testInValidDGSDetails() {
-        DGSDetails details = persistenceLayer.getDGSByUndgNumberAndVariant("1120",null);
-        assertThat(details).isNull();
+        try {
+            DGSDetails details = persistenceLayer.getDGSByUndgNumberAndVariant("1120", null);
+        }
+        catch (WebApplicationException e) {
+            assertThat(e).hasFieldOrPropertyWithValue("message","Multiple rows found for UNDG Number : 1120");
+        }
     }
 }
