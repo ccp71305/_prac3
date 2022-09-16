@@ -70,6 +70,8 @@ externalServiceDefinitions:
     scacs:
       - MAEU
       - MAEI
+      - MCCQ
+      - SEAU
 
 scheduleCollectorConfig:
   inboundPortPairSqs:
@@ -77,8 +79,8 @@ scheduleCollectorConfig:
     dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_collector_dlq
     messagesPerRead: 10
     waitInSeconds: 10
-    noMessageWaitIntervalInSeconds: 60
-    noMessageRetryCount: 3
+    noMessageWaitIntervalInSeconds: 1
+    noMessageRetryCount: 1
 
   inboundPortPairThreadPoolConfig:
     threadCount: 8
@@ -86,8 +88,6 @@ scheduleCollectorConfig:
     keepThreadAliveAfterExecutionInSeconds: 2
 
   outboundScheduleSqs:
-    messagesPerRead: 10
-    waitInSeconds: 10
     url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator
     dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator_dlq
 

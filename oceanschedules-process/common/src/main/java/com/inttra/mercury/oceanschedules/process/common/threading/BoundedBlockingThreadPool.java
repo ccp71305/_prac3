@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Slf4j
 public class BoundedBlockingThreadPool extends ThreadPoolExecutor {
-    public static final int TERMINATION_WAIT_TIMEOUT_IN_SECONDS = 25;
+    public static final int TERMINATION_WAIT_TIMEOUT_IN_SECONDS = 60;
     private final Semaphore taskDepth;
     private final ThreadLocal<Long> startTime = new ThreadLocal<Long>();
     private final AtomicLong numTasks = new AtomicLong();

@@ -112,16 +112,6 @@ public class SqsThreadPoolListener implements Managed {
                                 }
                             } else {
                                 log.info("Exhausted all retry attempts for No message retry attempts. Exiting now");
-                                log.info("Waiting for all processing to complete");
-                                while (isRunning() && threadPool.getTaskLimit() != threadPool.getRemainingTasks()) {
-                                    try {
-                                        Thread.sleep(sqsConfig.getNoMessageWaitIntervalInSeconds() * 1000L);
-                                    } catch (InterruptedException ie) {
-                                        log.warn("Interrupt requested while waiting for running messages to complete");
-                                        Thread.currentThread().interrupt();
-                                        break;
-                                    }
-                                }
                                 stop();
                                 break;
                             }
