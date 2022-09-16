@@ -15,6 +15,7 @@ import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -33,10 +34,10 @@ public class DangerousGoodsResource {
     }
 
     @GET
-    @Path("/{undg}/{variant}")
+    @Path("/undg/{undg}")
     @ApiOperation(value = "Booking - Fetch Dangerous Goods details using undg number anc variant")
     @RolesAllowed({"BOOKING_RAC"})
-    public DGSDetails getDGSDetails(@NotNull @PathParam("undg") String undg, @PathParam("variant") String variant) {
+    public DGSDetails getDGSDetails(@NotNull @PathParam("undg") String undg, @QueryParam("variant") String variant) {
         try {
             if (Integer.parseInt(undg) > 0) {
                 DGSDetails dgsDetails = dgsService.getDGSDetailsByUndgNumberAndVariant(undg, variant);
