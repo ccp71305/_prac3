@@ -40,14 +40,23 @@ public class ScheduleCollectorProcessor {
         PortPair portPair = null;
         try {
             portPair = ObjectMapperUtil.fromJsonString(sqsMessage.getBody(), PortPair.class);
-            log.info("Processing SQS ID: {}, Port Pair: {}", sqsMessage.getMessageId(), sqsMessage.getBody());
+            log.info("Processing SQS ID: {}, Port Pair[ scac:{}, load:{}, destination:{} ]",
+                    sqsMessage.getMessageId(),
+                    portPair.getScac(),
+                    portPair.getLoadPortUnCode(),
+                    portPair.getDestinationPortUnCode());
 
             // Apply any custom transformations
             OceanSchedulesMapper mapper = oceanSchedulesMappers.get(portPair.getScac().toUpperCase());
             Set<InttraSchedule> schedules = (mapper != null) ? mapper.getSchedules(portPair) : Collections.emptySet() ;
+            log.info("Processing SQS ID: {}, Port Pair[ scac:{}, load:{}, destination:{} ], found {} schedules",
+                    sqsMessage.getMessageId(),
+                    portPair.getScac(),
+                    portPair.getLoadPortUnCode(),
+                    portPair.getDestinationPortUnCode(),
+                    schedules.size());
 
             schedules.forEach(this::sendToOutboundSqs);
-
         } catch (Exception e) {
             String message = (portPair != null)
                     ? String.format("Port Pair: %s", portPair)
