@@ -1,7 +1,7 @@
 -- Network.Optional Validation Definition
 
 UPDATE
-    Network.OptionalValidationDefinitions (module, originalValue, displayValue, description, lastModifiedBy, lastModifiedDt, active)
+    Network.OptionalValidationDefinitions
 SET displayValue = 'country code required - Shipper, consignee for non to order, notify party',
     description = 'country code required - Shipper, consignee for non to order, notify party'
 WHERE
@@ -9,7 +9,7 @@ WHERE
     and originalValue = 'shipperConsigneeNotifyPartyForNonToOrderCountryCodeRequired';
 
 UPDATE
-    Network.OptionalValidationDefinitions (module, originalValue, displayValue, description, lastModifiedBy, lastModifiedDt, active)
+    Network.OptionalValidationDefinitions
 SET displayValue = 'contact email required - Shipper, consignee for non to order, notify party',
     description = 'contact email required - Shipper, consignee for non to order, notify party'
 WHERE
