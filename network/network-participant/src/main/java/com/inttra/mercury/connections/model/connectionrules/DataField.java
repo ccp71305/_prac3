@@ -1,40 +1,46 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
 import com.inttra.mercury.connections.model.FieldIdentifier;
+import com.inttra.mercury.connections.service.Utils;
+import com.inttra.mercury.geography.model.Country;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
 @Builder
-@DynamoDBDocument
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class DataField extends FieldIdentifier<DataField> {
 
     private String fieldName;
     private String displayName;
-
-    @DynamoDBTypeConvertedEnum
     private DataFieldType fieldType;
-
-    @DynamoDBTypeConvertedEnum
     private DataFieldRequiredType isRequired;
     private String validationRegex;
     private String errorText;
+    private String fieldValue;
     private int order;
 
+    public DataFieldRequiredType getIsRequired() {
+        if(this.isRequired == null) {
+            this.isRequired = DataFieldRequiredType.O;
+        }
+        return this.isRequired;
+    }
 
     @JsonIgnore
-    @DynamoDBIgnore
     public final static DataField BOOKING_NUMBER = DataField.builder()
             .fieldName("bookingNumber")
             .displayName("Booking Number")
@@ -80,6 +86,24 @@ public class DataField extends FieldIdentifier<DataField> {
 
     @JsonIgnore
     @DynamoDBIgnore
+    public static DataField GOVT_TAX_ID = DataField.builder()
+            .fieldName("governmentTaxId")
+            .displayName("Government Tax Id")
+            .fieldType(DataFieldType.Static)
+            .order(98)
+            .build();
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public final static DataField CUSTOMER_COMMENTS = DataField.builder()
+            .fieldName("customerComments")
+            .displayName("Comments for carrier")
+            .fieldType(DataFieldType.Static)
+            .order(99)
+            .build();
+
+    @JsonIgnore
+    @DynamoDBIgnore
     @Override
     public boolean hasSameIdentifier(DataField dataFieldToCompare) {
         if(dataFieldToCompare != null) {
@@ -95,6 +119,37 @@ public class DataField extends FieldIdentifier<DataField> {
     @DynamoDBIgnore
     public String toString() {
         return String.format("DisplayName: %s, IsRequired: %s, Order: %s",
-                Strings.nullToEmpty(this.displayName), this.isRequired == null ? "" : this.isRequired.name(), this.order);
+                Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name(), this.order);
+    }
+
+    @JsonIgnore
+    public static List<DataField> getDefaultDataFields(Supplier<Optional<Country>> customerRegisteredCountry)  {
+        return Arrays.asList(BOOKING_NUMBER,
+                TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER, BILL_OF_LADING_NUMBER,
+                getGovtTaxId(customerRegisteredCountry), CUSTOMER_COMMENTS);
+    }
+
+    @JsonIgnore
+    public static DataField getGovtTaxId(Supplier<Optional<Country>> customerRegisteredCountry) {
+        return customerRegisteredCountry.get().map(Country::getISOAlpha2Code)
+                .map(countryCode -> {
+                    DataField taxIdField = GOVT_TAX_ID;
+                    switch (countryCode) {
+                        case Utils.INDIA_COUNTRY_CODE:
+                            taxIdField.setIsRequired(DataFieldRequiredType.R);
+                            taxIdField.setValidationRegex(Utils.INDIA_GST_REGULAR_EXPRESSION);
+                            taxIdField.setErrorText("Invalid GST Value");
+                            break;
+
+                        case Utils.BRAZIL_COUNTRY_CODE:
+                            taxIdField.setIsRequired(DataFieldRequiredType.R);
+                            taxIdField.setErrorText("Gov TaxId is mandatory");
+                            break;
+
+                        default:
+                            break;
+                    }
+                    return taxIdField;
+                }).orElse(GOVT_TAX_ID);
     }
 }

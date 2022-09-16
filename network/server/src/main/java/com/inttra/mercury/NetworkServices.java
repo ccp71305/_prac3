@@ -26,9 +26,11 @@ import com.inttra.mercury.configurationservice.persistence.aurora.UIConfiguratio
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
 import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
+import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
+import com.inttra.mercury.connections.resource.CarrierConnectionsResource;
 import com.inttra.mercury.connections.resource.ConnectionRulesResource;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
@@ -187,7 +189,8 @@ public class NetworkServices {
                 UserMapper.class,
                 ConnectionsMapper.class,
                 IntegrationProfileFormatMapper.class,
-                ConnectionRuleMapper.class);
+                ConnectionRuleMapper.class,
+                CarrierConnectionMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -246,7 +249,8 @@ public class NetworkServices {
                 RewardsResource.class,
                 ModuleResource.class,
                 CustomerConnectionsResource.class,
-                ConnectionRulesResource.class));
+                ConnectionRulesResource.class,
+                CarrierConnectionsResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

@@ -1,0 +1,121 @@
+package com.inttra.mercury.connections.resource;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.service.CarrierConnectionService;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
+import org.glassfish.jersey.media.multipart.FormDataParam;
+
+import javax.annotation.security.RolesAllowed;
+import javax.validation.Valid;
+import javax.validation.constraints.Positive;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+
+import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
+
+@Path("/carrierconnections")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
+public class CarrierConnectionsResource {
+    private CarrierConnectionService connectionService;
+
+    @Inject
+    public CarrierConnectionsResource(CarrierConnectionService connectionService) {
+        this.connectionService = connectionService;
+    }
+
+    @GET
+    @Timed
+    @Path("/participant/modules")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public List<ServiceModule> getParticipantModules(@Context SecurityContext securityContext,
+                                                     @Valid @Positive @QueryParam("customerNetworkParticipantId") int customerNetworkParticipantId,
+                                                     @Valid @Positive @QueryParam("carrierNetworkParticipantId") int carrierNetworkParticipantId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return connectionService.getModules(loggedInUser, customerNetworkParticipantId, carrierNetworkParticipantId);
+    }
+
+    @GET
+    @Timed
+    @Path("/carriers")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public List<NetworkParticipant> getAvailableCarriers(@Context SecurityContext securityContext,
+                                                         @Valid @Positive @QueryParam("customerNetworkParticipantId") int customerNetworkParticipantId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return connectionService.getAvailableCarriers(loggedInUser, customerNetworkParticipantId);
+    }
+
+    @GET
+    @Timed
+    @Path("/participant/datafields")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public List<DataField> getParticipantDataFields(@Context SecurityContext securityContext,
+                                                 @Valid @Positive @QueryParam("customerNetworkParticipantId") int customerNetworkParticipantId,
+                                                 @Valid @Positive @QueryParam("carrierNetworkParticipantId") int carrierNetworkParticipantId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return connectionService.getDataFields(loggedInUser, customerNetworkParticipantId, carrierNetworkParticipantId);
+    }
+
+    @POST
+    @Timed
+    @Path("/participant/loa")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    public LOAFile uploadLOA(@Context SecurityContext securityContext,
+                              @FormDataParam("file") InputStream uploadedInputStream,
+                              @FormDataParam("file") FormDataContentDisposition fileDetail,
+                              @Valid @Positive @QueryParam("fileId") Integer fileId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        try {
+            LOAFile loaFile = fileId != null && fileId > 0 ?
+                    connectionService.updateLOAFile(loggedInUser, uploadedInputStream.readAllBytes(), fileDetail.getFileName(), fileId) :
+                    connectionService.addLoaFile(loggedInUser, uploadedInputStream.readAllBytes(), fileDetail.getFileName());
+            return loaFile;
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Uploaded Stream issue: ", e);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/participant/loa")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response downloadLOA(@Context SecurityContext securityContext, @Valid @Positive @QueryParam("fileId") Integer fileId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        LOAFile loaFile = connectionService.getLOAFile(loggedInUser, fileId);
+        return Response.ok(loaFile.getFile())
+                .header("Content-Disposition",String.format("attachment; filename=\"%s\"", loaFile.getFileName()))
+                .build();
+    }
+
+    @DELETE
+    @Timed
+    @Path("/participant/loa")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public void deleteLOA(@Context SecurityContext securityContext, @Valid @Positive @QueryParam("fileId") Integer fileId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        connectionService.deleteLoaFile(loggedInUser, fileId);
+    }
+}

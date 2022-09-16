@@ -38,4 +38,18 @@ public interface ConnectionInttraMapper {
             " #{pm.accountQualification, mode=IN, jdbcType=VARCHAR}, #{pm.statusReasonId, mode=IN, jdbcType=NUMERIC}, #{pm.errorMessageOut, mode=OUT, jdbcType=VARCHAR}) }")
     @Options(statementType = StatementType.CALLABLE)
     void updatePartnerMapping(@Param("pm") PartnerMapping partnerMapping);
+
+
+    @Select(" SELECT DISTINCT s.SERVICE_CODE FROM INTTRA.service_subscription ss, " +
+            " INTTRA.service_role sr, INTTRA.service_subscription ss1, INTTRA.service_role sr1," +
+            " INTTRA.service_usage su, INTTRA.SERVICE s WHERE ss.company_id = #{customerCompanyId, jdbcType=NUMERIC} " +
+            " AND sr.SERVICE_ID = s.SERVICE_ID AND ss1.company_id = #{carrierCompanyId, jdbcType=NUMERIC} " +
+            " AND ss.service_role_id = sr.service_role_id " +
+            " AND ss1.service_role_id = sr1.service_role_id " +
+            " AND sr.service_id = sr1.service_id " +
+            " AND sr.service_id = su.service_id " +
+            " AND sr1.service_id = su.service_id " +
+            " AND ss.active = 1 " +
+            " AND ss1.active = 1 ")
+    List<String> getServiceCodes(@Param("customerCompanyId") Integer customerCompanyId, @Param("carrierCompanyId") Integer carrierCompanyId);
 }
