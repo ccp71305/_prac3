@@ -23,10 +23,14 @@ public class ListenerExecutor {
 
     public ListenerExecutor(List<SqsThreadPoolListener> listeners) {
         this.listeners = listeners;
-        this.latch = new CountDownLatch(1);
-        this.taskRunner = Executors.newFixedThreadPool(1);
+        this.latch = new CountDownLatch(listeners.size());
+        this.taskRunner = Executors.newFixedThreadPool(listeners.size());
     }
 
+    /**
+     * Start SQS Listeners, each executing in their own thread.
+     * Release lock in countdown latch when listener completes processing.
+     */
     public void startListening() {
         log.info("Adding listeners");
         listeners.stream()
@@ -45,6 +49,9 @@ public class ListenerExecutor {
                 });
     }
 
+    /**
+     * Wait for listeners to stop processing (countdown latch reaches 0)
+     */
     public void waitForCompletion() {
         log.info("Waiting for listeners to end");
         try {
