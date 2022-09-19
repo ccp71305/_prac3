@@ -90,8 +90,16 @@ public class DangerousGoods {
     @ApiModelProperty(value = "Lowest temperature in which self-accelerating polymerization may occur in a substance. ")
     private String sadp;
 
+    @ApiModelProperty(value = "UOM for Lowest temperature in which self-accelerating polymerization may occur in a " +
+            "substance. ")
+    private TemperatureType sadpType;
+
     @ApiModelProperty(value = "Lowest temperature in which self-accelerating decomposition may occur in a substance. ")
     private String sadt;
+
+    @ApiModelProperty(value = "UOM for Lowest temperature in which self-accelerating decomposition may occur in a " +
+            "substance. ")
+    private TemperatureType sadtType;
 
     @ApiModelProperty(value = "Date by when the refrigerated liquid needs to be delivered. ")
     private Date endOfHoldingTime;
