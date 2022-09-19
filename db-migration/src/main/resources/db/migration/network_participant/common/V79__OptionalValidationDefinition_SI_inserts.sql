@@ -2,16 +2,16 @@
 
 UPDATE
     Network.OptionalValidationDefinitions
-SET displayValue = 'Country code required - shipper, consignee for non to order, notify party',
-    description = 'Country code required - shipper, consignee for non to order, notify party'
+SET displayValue = 'Country code required for shipper, consignee for non to order and notify party',
+    description = 'Country code required for shipper, consignee for non to order and notify party'
 WHERE
     module = 'ShippingInstruction'
     and originalValue = 'shipperConsigneeNotifyPartyForNonToOrderCountryCodeRequired';
 
 UPDATE
     Network.OptionalValidationDefinitions
-SET displayValue = 'Contact email required - shipper, consignee for non to order, notify party',
-    description = 'Contact email required - shipper, consignee for non to order, notify party'
+SET displayValue = 'Contact email required for shipper, consignee for non to order and notify party',
+    description = 'Contact email required for shipper, consignee for non to order and notify party'
 WHERE
     module = 'ShippingInstruction'
     and originalValue = 'shipperConsigneeNotifyPartyForNonToOrderContactEmailRequired';
@@ -19,5 +19,5 @@ WHERE
 INSERT INTO
     Network.OptionalValidationDefinitions (module, originalValue, displayValue, description, lastModifiedBy, lastModifiedDt, active)
 VALUES
-    ('ShippingInstruction', 'shipperConsigneeNotifyPartyForNonToOrderPostalCodeRequired', 'Postal code required - shipper, consignee for non to order, notify party', 'Postal code required - shipper, consignee for non to order, notify party', 'Admin', CURRENT_TIMESTAMP, 1);
+    ('ShippingInstruction', 'shipperConsigneeNotifyPartyForNonToOrderPostalCodeRequired', 'Postal code required for shipper, consignee for non to order and notify party', 'Postal code required for shipper, consignee for non to order and notify party', 'Admin', CURRENT_TIMESTAMP, 1);
 
