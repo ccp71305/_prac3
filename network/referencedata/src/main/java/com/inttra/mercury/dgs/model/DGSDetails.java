@@ -23,7 +23,7 @@ public class DGSDetails {
     private String emsNumber;
     private String limitedQuantity;
     private String exceptedQuantity;
-    private String packingGroups;
+    private String packingGroup;
     private String segregationGroup;
     private String flashPoint;
     private String flashpointTemperatureUOM;
