@@ -34,7 +34,7 @@ public class SqsThreadPoolListenerTest {
         sqsConfig.setDlqUrl("sqsDlq");
         sqsConfig.setMessagesPerRead(10);
         sqsConfig.setWaitInSeconds(10);
-        sqsConfig.setNoMessageWaitIntervalInSeconds(0);
+        sqsConfig.setNoMessageWaitIntervalInSeconds(1);
         sqsConfig.setNoMessageRetryCount(1);
 
         threadPoolConfig = new ThreadPoolConfig();
