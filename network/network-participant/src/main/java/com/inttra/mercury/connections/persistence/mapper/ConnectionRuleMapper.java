@@ -29,11 +29,12 @@ public interface ConnectionRuleMapper {
 
     @Insert({
             "<script>",
-                "INSERT INTO Network.ConnectionRule_DataField (connectionRule_id, fieldName, displayName, fieldType, " +
+                "INSERT INTO Network.ConnectionRule_DataField (connectionRule_id, fieldName, customFieldId, displayName, fieldType, " +
                         "isRequired, validationRegex, errorText, `order`, createdDate) VALUES" ,
                 " <foreach item='dField' collection='connRule.fields' open='' separator=',' close=''>",
                     "(",
-                        "#{connRule.ruleId, jdbcType=VARCHAR}, #{dField.fieldName, jdbcType=VARCHAR}, #{dField.displayName, jdbcType=VARCHAR}," +
+                        "#{connRule.ruleId, jdbcType=VARCHAR}, #{dField.fieldName, jdbcType=VARCHAR}, #{dField.customFieldId, jdbcType=NUMERIC}," +
+                                " #{dField.displayName, jdbcType=VARCHAR}," +
                                 " #{dField.fieldType, jdbcType=VARCHAR}, #{dField.isRequired, jdbcType=VARCHAR}, " +
                                 " #{dField.validationRegex, jdbcType=VARCHAR}, " +
                                 " #{dField.errorText, jdbcType=VARCHAR}, #{dField.order, jdbcType=NUMERIC}, CURRENT_TIMESTAMP",
@@ -78,10 +79,18 @@ public interface ConnectionRuleMapper {
     ConnectionRule getConnectionRuleById(@Param("id") String ruleId);
 
 
-    @Select("SELECT fieldName, displayName, fieldType, isRequired, validationRegex, errorText, `order` " +
-            " FROM Network.ConnectionRule_DataField where connectionRule_id = #{id}")
+    @Select("SELECT fieldName, customFieldId\n" +
+            "CASE fieldType " +
+                " WHEN 'Custom' THEN ( " +
+                        " SELECT SUBSTRING(pa.value, 5) FROM Network.ParticipantAttributes pa " +
+                        " WHERE pa.name = 'CARRIER_CONNECTION_RULE_CUSTOM_FIELD' AND pa.id = crdf.customFieldId LIMIT 1) " +
+                " ELSE crdf.displayName" +
+                " END displayName, " +
+            " fieldType, isRequired, validationRegex, errorText, `order` " +
+            " FROM Network.ConnectionRule_DataField crdf where crdf.connectionRule_id = #{id}")
     @Results(id = "ConnectionRuleDataFieldResults", value = {
             @Result(column = "fieldName", property = "fieldName"),
+            @Result(column = "customFieldId", property = "customFieldId"),
             @Result(column = "displayName", property = "displayName"),
             @Result(column = "fieldType", property = "fieldType", javaType = DataFieldType.class),
             @Result(column = "isRequired", property = "isRequired", javaType = DataFieldRequiredType.class),

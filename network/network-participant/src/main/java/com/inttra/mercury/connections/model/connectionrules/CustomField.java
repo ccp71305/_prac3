@@ -2,6 +2,8 @@ package com.inttra.mercury.connections.model.connectionrules;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttributeType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +18,10 @@ import java.util.Date;
 @Data
 @Builder
 public class CustomField {
+
+    private static final String CUSTOM_FIELD_VALUE_PATTERN = "%s|%s";
+
+    private int id; // NetworkParticipantAttributeId;
 
     @NotBlank(message = "DisplayName cannot be empty")
     @Length(max = 128, message = "DisplayName can have maximum of 128 characters")
@@ -38,6 +44,17 @@ public class CustomField {
                 .displayName(displayName)
                 .fieldType(DataFieldType.Custom)
                 .order(order)
+                .build();
+    }
+
+    @JsonIgnore
+    public NetworkParticipantAttribute buildParticipantAttribute(int networkParticipantId,  String numberedField) {
+        return NetworkParticipantAttribute.builder()
+                .networkParticipantId(networkParticipantId)
+                .active(true)
+                .name(NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey())
+                .value(String.format(CUSTOM_FIELD_VALUE_PATTERN, numberedField, this.getDisplayName()))
+                .id(id)
                 .build();
     }
 }
