@@ -2,6 +2,7 @@ package com.inttra.mercury.packagetype.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.packagetype.persistence.mapper.aurora.DGSPackageTypeMapper;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.db.migration.ServiceName;
 import org.junit.BeforeClass;
@@ -9,6 +10,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import java.util.Arrays;
 import java.util.Collections;
 
 import static org.junit.Assert.*;
@@ -20,7 +22,7 @@ public class PackageTypeDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(PackageTypeMapper.class),
+            Arrays.asList(PackageTypeMapper.class, DGSPackageTypeMapper.class),
             Collections.emptyList(),
             ServiceName.REFERENCE_DATA
     );
@@ -36,4 +38,15 @@ public class PackageTypeDaoTest {
         assertEquals(472, packageTypeCount);
     }
 
+    @Test
+    public void getAllOuterPackageTypes() throws Exception {
+        int packageTypeCount = persistenceLayer.geAllOuterPackageTypes().size();
+        assertEquals(57, packageTypeCount);
+    }
+
+    @Test
+    public void getAllInnerPackageTypes() throws Exception {
+        int packageTypeCount = persistenceLayer.geAllInnerPackageTypes().size();
+        assertEquals(7, packageTypeCount);
+    }
 }
