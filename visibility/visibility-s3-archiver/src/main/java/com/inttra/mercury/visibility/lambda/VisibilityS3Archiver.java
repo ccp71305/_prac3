@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoField;
 
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
@@ -88,7 +89,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 }
 
                 String containerEventJson = Json.toJsonString(containerEvent);
-                String key = createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
+                String key = createS3Key(OffsetDateTime.now(ZoneOffset.UTC), containerEvent.getHashKey());
                 writeToS3(s3ArchiveBucket, key, containerEventJson);
             }
         } catch (Exception ex) {
@@ -104,12 +105,12 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         log.info("Wrote content to location: {}", s3Path);
     }
 
-    private String createS3Key(OffsetDateTime lastModifiedDateTime, String id) {
+    private String createS3Key(OffsetDateTime offsetDateTime, String id) {
         return String.format("%d/%02d/%02d/%02d/%s",
-                lastModifiedDateTime.get(ChronoField.YEAR),
-                lastModifiedDateTime.get(ChronoField.MONTH_OF_YEAR),
-                lastModifiedDateTime.get(ChronoField.DAY_OF_MONTH),
-                lastModifiedDateTime.get(ChronoField.HOUR_OF_DAY),
+                offsetDateTime.get(ChronoField.YEAR),
+                offsetDateTime.get(ChronoField.MONTH_OF_YEAR),
+                offsetDateTime.get(ChronoField.DAY_OF_MONTH),
+                offsetDateTime.get(ChronoField.HOUR_OF_DAY),
                 id);
     }
 }
