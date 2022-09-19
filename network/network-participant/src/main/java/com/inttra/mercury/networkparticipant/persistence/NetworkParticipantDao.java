@@ -254,7 +254,7 @@ public class NetworkParticipantDao {
     }
 
     public List<NetworkParticipantAttribute> getParticipantAttributes(int networkParticipantId, String attributeName) {
-        return readOnlyMapper.getParticipantAttributes(networkParticipantId, attributeName);
+        return mapper.getParticipantAttributes(networkParticipantId, attributeName);
     }
 
     public void deleteParticipantAttribute(int participantAttributeId) {
