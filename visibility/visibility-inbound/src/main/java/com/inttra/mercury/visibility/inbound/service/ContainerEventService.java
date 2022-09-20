@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.inbound.service;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
@@ -11,6 +10,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
@@ -48,7 +48,7 @@ public class ContainerEventService {
     }
 
     public List<ContainerEvent> getById(String id) {
-        if (Strings.isNullOrEmpty(id)) {
+        if (StringUtils.isBlank(id)) {
             return Collections.emptyList();
         }
         return containerEventDao.findById(id);

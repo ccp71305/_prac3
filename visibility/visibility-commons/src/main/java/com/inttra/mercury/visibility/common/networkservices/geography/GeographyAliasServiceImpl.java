@@ -1,12 +1,12 @@
 package com.inttra.mercury.visibility.common.networkservices.geography;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
@@ -34,7 +34,7 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
 
     @WithLocalCache(cacheName = "GEO_ALIAS_BY_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Alias> getByAliasAndOwnerId(String alias, Integer ownerId) {
-        if (Strings.isNullOrEmpty(alias) || ownerId == null) {
+        if (StringUtils.isBlank(alias) || ownerId == null) {
             return Optional.empty();
         }
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>(1);

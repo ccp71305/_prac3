@@ -10,6 +10,7 @@ import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.GenericType;
 import java.util.Collections;
@@ -48,7 +49,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @Override
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_HASH", maximumSize = 500, expireAfterWriteInMinutes = 30)
     public Subscription findByHashKey(String hashKey) {
-        if (Strings.isNullOrEmpty(hashKey)) {
+        if (StringUtils.isBlank(hashKey)) {
             log.warn("HashKey must be provided");
             return null;
         }

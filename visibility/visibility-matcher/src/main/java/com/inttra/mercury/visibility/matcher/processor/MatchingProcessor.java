@@ -25,7 +25,7 @@ import com.inttra.mercury.visibility.common.service.SNSMapper;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.common.Strings;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.util.Map;
@@ -85,7 +85,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         Map<String, String> tokens = null;
         try {
             String containerEventId = getContainerEventIdFromSqsMessage(sqsMessage);
-            if (Strings.isNullOrEmpty(containerEventId)) {
+            if (StringUtils.isBlank(containerEventId)) {
                 log.debug("Ignoring message body {}", sqsMessage.getBody());
                 return;
             }

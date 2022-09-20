@@ -10,8 +10,8 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.S
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.email.EmailSender;
 import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
-import joptsimple.internal.Strings;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -49,19 +49,21 @@ public class EmailService {
     }
 
     public Map<String, String> sendInboundErrorReportByScacCode(String scacCode, LocalDate startDate, LocalDate endDate) {
-        if (Strings.isNullOrEmpty(scacCode)) {
+        scacCode = StringUtils.trimToEmpty(scacCode).toUpperCase();
+        if (StringUtils.isBlank(scacCode)) {
             throw new WebApplicationException("Missing value for SCAC Code", Response.Status.BAD_REQUEST);
         }
-        NetworkParticipant networkParticipant = getNetworkParticipantFromScac(scacCode.toUpperCase());
+        NetworkParticipant networkParticipant = getNetworkParticipantFromScac(scacCode);
         return sendInboundErrorReportByCustomer(networkParticipant, startDate, endDate);
     }
 
     public Map<String, String> sendInboundErrorReportByInttraCompanyId(String inttraCompanyId, LocalDate startDate, LocalDate endDate) {
-        if (Strings.isNullOrEmpty(inttraCompanyId)) {
+        inttraCompanyId = StringUtils.trimToEmpty(inttraCompanyId).toUpperCase();
+        if (StringUtils.isBlank(inttraCompanyId)) {
             throw new WebApplicationException("Missing value for INTTRA Company Id", Response.Status.BAD_REQUEST);
         }
         NetworkParticipant networkParticipant = getNetworkParticipantFromInttraCompanyId(inttraCompanyId);
-        if (Strings.isNullOrEmpty(networkParticipant.getScacCode())) {
+        if (StringUtils.isBlank(networkParticipant.getScacCode())) {
             throw new WebApplicationException("Invalid INTTRA Company Id.", Response.Status.BAD_REQUEST);
         }
         return sendInboundErrorReportByCustomer(networkParticipant, startDate, endDate);
@@ -96,10 +98,10 @@ public class EmailService {
     }
 
     public Map<String, String> sendInboundErrorReportByEdiId(String ediId, LocalDate startDate, LocalDate endDate) {
-        if (Strings.isNullOrEmpty(ediId)) {
+        ediId = StringUtils.trimToEmpty(ediId).toUpperCase();
+        if (StringUtils.isBlank(ediId)) {
             throw new WebApplicationException("Missing value for EDI ID", Response.Status.BAD_REQUEST);
         }
-        ediId = ediId.toUpperCase();
         List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
         return sendReport(
                 reportService::getInboundErrorsByScac,

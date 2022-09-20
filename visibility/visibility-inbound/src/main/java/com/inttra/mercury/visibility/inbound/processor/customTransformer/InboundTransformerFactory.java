@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.inbound.processor.customTransformer;
 
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.common.Strings;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import java.util.Map;
@@ -19,7 +19,7 @@ public class InboundTransformerFactory {
     }
 
     public InboundTransformer getTransformer(String transformerName) {
-        if (Strings.isNullOrEmpty(transformerName)) {
+        if (StringUtils.isBlank(transformerName)) {
             throw new IllegalArgumentException("Transformer name must be provided");
         }
         InboundTransformer inboundTransformer = transformers.get(transformerName);

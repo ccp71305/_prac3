@@ -1,6 +1,6 @@
 package com.inttra.mercury.visibility.inbound.model.core;
 
-import com.google.common.base.Strings;
+import org.apache.commons.lang3.StringUtils;
 
 public enum CoreToNetworkServicesFormat {
     _315_4010_OUT_LEGGETT(48),
@@ -37,7 +37,7 @@ public enum CoreToNetworkServicesFormat {
     }
 
     public static Integer getNetworkServicesFormatIdByCoreFormatCode(String coreFormatCode) {
-        if (Strings.isNullOrEmpty(coreFormatCode)) {
+        if (StringUtils.isBlank(coreFormatCode)) {
             throw new IllegalArgumentException("coreFormatCode cannot be null");
         }
         if (!coreFormatCode.startsWith("_")) {

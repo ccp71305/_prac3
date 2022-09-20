@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.messaging.util.Json;
@@ -16,6 +15,7 @@ import io.searchbox.client.JestResult;
 import io.searchbox.core.MultiSearch;
 import io.searchbox.core.Search;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.util.Collections;
@@ -116,7 +116,7 @@ public class TransactionSearchService {
     }
 
     private <T> T getResultAsMap(String sourceString, TypeReference<T> typeReference) {
-        return (Strings.isNullOrEmpty(sourceString))
+        return (StringUtils.isBlank(sourceString))
                 ? null
                 : Json.fromJsonArrayString(sourceString, typeReference);
     }
@@ -125,7 +125,7 @@ public class TransactionSearchService {
         if (resultsAsMap != null && !resultsAsMap.isEmpty()) {
             enrichContainerEvent(containerEvent.getEnrichedProperties(), resultsAsMap);
             String matchedProducts = listMatchedProducts(containerEvent);
-            if (!Strings.isNullOrEmpty(matchedProducts)) {
+            if (StringUtils.isNotBlank(matchedProducts)) {
                 log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedProducts);
                 setContainerEventBookingInttraReference(containerEvent);
                 setContainerEventShippingInstructionsInttraReference(containerEvent);

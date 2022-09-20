@@ -6,7 +6,6 @@ import com.inttra.mercury.visibility.inbound.processor.model.DataSourceType;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.elasticsearch.common.Strings;
 
 import java.util.Arrays;
 
@@ -22,9 +21,9 @@ public class T315Mapper extends EdiMapper {
                     .stream()
                     .filter(reference -> reference != null &&
                             reference.getReferenceIdentifier() != null &&
-                            !Strings.isNullOrEmpty(reference.getReferenceIdentifier().getIdentifierType()) &&
-                            !Strings.isNullOrEmpty(reference.getReferenceIdentifier().getIdentifierValue()) &&
-                            !Strings.isNullOrEmpty(reference.getComments()))
+                            StringUtils.isNotBlank(reference.getReferenceIdentifier().getIdentifierType()) &&
+                            StringUtils.isNotBlank(reference.getReferenceIdentifier().getIdentifierValue()) &&
+                            StringUtils.isNotBlank(reference.getComments()))
                     .reduce((first, second) -> second)
                     .ifPresent(reference -> containerEventSubmission.setComments(Lists.newArrayList(reference.getComments())));
         }
