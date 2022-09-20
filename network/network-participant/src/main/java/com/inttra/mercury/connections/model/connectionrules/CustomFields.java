@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.model.connectionrules;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
 import com.inttra.mercury.bean.UniqueElements;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
@@ -24,6 +26,15 @@ import java.util.stream.Collectors;
  * Max of 5 custom fields are allowed for any given participants.
  */
 public class CustomFields implements UniqueElements {
+
+    private static final String PIPELINE_DELIMITER = "\\|";
+
+    public static final String CUSTOM_FIELD_NUMBER_01 = "F01";
+    public static final String CUSTOM_FIELD_NUMBER_02 = "F02";
+    public static final String CUSTOM_FIELD_NUMBER_03 = "F03";
+    public static final String CUSTOM_FIELD_NUMBER_04 = "F04";
+    public static final String CUSTOM_FIELD_NUMBER_05 = "F05";
+
 
     @Valid
     private CustomField field01;
@@ -39,6 +50,23 @@ public class CustomFields implements UniqueElements {
 
     @Valid
     private CustomField field05;
+
+    @JsonIgnore
+    public static CustomFieldsBuilder builderFromNetworkParticipantAttributes(List<NetworkParticipantAttribute> networkParticipantAttributeList) {
+        CustomFieldsBuilder customFieldsBuilder = new CustomFieldsBuilder();
+        buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_01, networkParticipantAttributeList)
+                .ifPresent(custField -> customFieldsBuilder.field01(custField));
+        buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_02, networkParticipantAttributeList)
+                .ifPresent(custField -> customFieldsBuilder.field02(custField));
+        buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_03, networkParticipantAttributeList)
+                .ifPresent(custField -> customFieldsBuilder.field03(custField));
+        buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_04, networkParticipantAttributeList)
+                .ifPresent(custField -> customFieldsBuilder.field04(custField));
+        buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_05, networkParticipantAttributeList)
+                .ifPresent(custField -> customFieldsBuilder.field05(custField));
+
+        return customFieldsBuilder;
+    }
 
     @JsonIgnore
     public boolean hasFieldsDefined() {
@@ -68,5 +96,71 @@ public class CustomFields implements UniqueElements {
             dataFieldList.add(cField.buildDataField("customField", ++offsetOrderBy));
         }
         return dataFieldList;
+    }
+
+    @JsonIgnore
+    public List<NetworkParticipantAttribute> getNetworkParticipantAttributeList(int networkParticipantId) {
+        List<NetworkParticipantAttribute> resultList = new ArrayList<>();
+        resultList.add(this.field01 == null ? null : field01.buildParticipantAttribute(networkParticipantId, CUSTOM_FIELD_NUMBER_01));
+        resultList.add(this.field02 == null ? null : field02.buildParticipantAttribute(networkParticipantId, CUSTOM_FIELD_NUMBER_02));
+        resultList.add(this.field03 == null ? null : field03.buildParticipantAttribute(networkParticipantId, CUSTOM_FIELD_NUMBER_03));
+        resultList.add(this.field04 == null ? null : field04.buildParticipantAttribute(networkParticipantId, CUSTOM_FIELD_NUMBER_04));
+        resultList.add(this.field05 == null ? null : field05.buildParticipantAttribute(networkParticipantId, CUSTOM_FIELD_NUMBER_05));
+        return resultList.stream().filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    @JsonIgnore
+    private static Optional<CustomField> buildCustomFieldFromParticipantAttribute(String numberedFieldPattern,  List<NetworkParticipantAttribute> participantAttributeList) {
+        if(participantAttributeList != null && !participantAttributeList.isEmpty()) {
+            return participantAttributeList.stream()
+                    .filter(pAttribute -> numberedFieldPattern.equalsIgnoreCase(getCustomFieldNumberFromParticipantAttribute(pAttribute)))
+                    .map(pAttribute -> {
+                        return CustomField.builder()
+                                .id(pAttribute.getId())
+                                .displayName(getCustomFieldDisplayNameFromParticipantAttribute(pAttribute))
+                                .createdDate(pAttribute.getCreatedDate())
+                                .createdBy(pAttribute.getCreatedBy())
+                                .lastModifiedDate(pAttribute.getLastModifiedDate())
+                                .lastModifiedBy(pAttribute.getLastModifiedBy())
+                                .build();
+                    })
+                    .findFirst();
+
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * NetworkAttribute value for Custom Field will be contain "F0(n)|$displayName" in DB where n represents the fieldNumber
+     * n ranges from 1 to 5
+     * @param networkParticipantAttribute
+     * @return
+     */
+    @JsonIgnore
+    private static String getCustomFieldNumberFromParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        if(networkParticipantAttribute != null && !Strings.isNullOrEmpty(networkParticipantAttribute.getValue())) {
+            String[] tempValues = networkParticipantAttribute.getValue().split(PIPELINE_DELIMITER);
+            if(tempValues != null && tempValues.length > 1 ) {
+                return tempValues[0];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * NetworkAttribute value for Custom Field will be contain "F0(n)|$displayName" in DB where n represents the fieldNumber
+     * n ranges from 1 to 5
+     * @param networkParticipantAttribute
+     * @return
+     */
+    @JsonIgnore
+    private static String getCustomFieldDisplayNameFromParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        if(networkParticipantAttribute != null && !Strings.isNullOrEmpty(networkParticipantAttribute.getValue())) {
+            String[] tempValues = networkParticipantAttribute.getValue().split(PIPELINE_DELIMITER);
+            if(tempValues != null && tempValues.length > 1 ) {
+                return tempValues[1];
+            }
+        }
+        return null;
     }
 }

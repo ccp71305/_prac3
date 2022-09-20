@@ -52,12 +52,7 @@ import static com.inttra.mercury.connections.service.Utils.validateLoggedInUser;
 public class ConnectionRulesService {
 
     private final String CUSTOM_FIELD_VALUE_PATTERN = "%s|%s";
-    private final String CUSTOM_FIELD_NUMBER_01 = "F01";
-    private final String CUSTOM_FIELD_NUMBER_02 = "F02";
-    private final String CUSTOM_FIELD_NUMBER_03 = "F03";
-    private final String CUSTOM_FIELD_NUMBER_04 = "F04";
-    private final String CUSTOM_FIELD_NUMBER_05 = "F05";
-    private final String PIPELINE_DELIMITER = "\\|";
+
     private NetworkParticipantService nParticipantService;
     private GeographyService geographyService;
     private ConnectionsAuditTrailService connAuditTrailService;
@@ -245,39 +240,41 @@ public class ConnectionRulesService {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
 
+        List<NetworkParticipantAttribute> customFieldsAttributeListFromRequest = participantCustomFields.getCustomFields().getNetworkParticipantAttributeList(networkParticipantId);
         List<NetworkParticipantAttribute> customFieldsAttributeListFromDB = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey());
         log.info("Existing Attributes count (Custom Fields) : " + customFieldsAttributeListFromDB.size());
 
-        // delete the existing attributeList
-        if (!customFieldsAttributeListFromDB.isEmpty()) {
-            nParticipantService.deleteParticipantAttributes(customFieldsAttributeListFromDB.stream().map(NetworkParticipantAttribute::getId).collect(Collectors.toList()));
+        // upsert
+        for (NetworkParticipantAttribute customNetworkParticipantAttribute : customFieldsAttributeListFromRequest) {
+
+            // New Ones
+            if(customNetworkParticipantAttribute.getId() == 0) {
+                customNetworkParticipantAttribute.addAudit(inttraPrincipal, true);
+                nParticipantService.addParticipantAttribute(customNetworkParticipantAttribute);
+            }
+
+            // existing ones will be updated if the displayname is changed.
+            Optional<NetworkParticipantAttribute> matchedAttributeFromDB = customFieldsAttributeListFromDB.stream()
+                    .filter(pAttribute -> pAttribute.getId() == customNetworkParticipantAttribute.getId())
+                    .findFirst();
+            if(matchedAttributeFromDB.isPresent() && !matchedAttributeFromDB.get().getValue().equalsIgnoreCase(customNetworkParticipantAttribute.getValue())) {
+                // found attribute By Id, but the value was different (updated) - Hence Update
+                nParticipantService.updateParticipantAttribute(customNetworkParticipantAttribute);
+            }
         }
 
-        // add new entries
-        final List<NetworkParticipantAttribute> refreshedNetworkParticipantAttributeList = new ArrayList<>();
-        if (participantCustomFields != null && participantCustomFields.getCustomFields() != null &&
-                participantCustomFields.getCustomFields().hasFieldsDefined()) {
+        // Delete that was not present in request.
+        customFieldsAttributeListFromDB.stream().forEach(pAttributeFromDB -> {
+            // No entry of pAttributeFromDB.getId()  found in request -  Hence delete
+            if(!customFieldsAttributeListFromRequest.stream().anyMatch(pAttributeFromRequest -> pAttributeFromDB.getId() == pAttributeFromRequest.getId())) {
+                nParticipantService.deleteParticipantAttribute(inttraPrincipal, pAttributeFromDB.getId());
+            }
+        });
 
-            List<NetworkParticipantAttribute> tempNetworkAttributeList = new ArrayList<>();
-            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
-                    CUSTOM_FIELD_NUMBER_01, participantCustomFields.getCustomFields().getField01()));
-            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
-                    CUSTOM_FIELD_NUMBER_02, participantCustomFields.getCustomFields().getField02()));
-            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
-                    CUSTOM_FIELD_NUMBER_03, participantCustomFields.getCustomFields().getField03()));
-            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
-                    CUSTOM_FIELD_NUMBER_04, participantCustomFields.getCustomFields().getField04()));
-            tempNetworkAttributeList.add(buildNetworkParticipantAttributeFromCustomField(inttraPrincipal, networkParticipantId,
-                    CUSTOM_FIELD_NUMBER_05, participantCustomFields.getCustomFields().getField05()));
-
-            // Filter out null entries
-            tempNetworkAttributeList.stream().filter(Objects::nonNull)
-                    .forEach(pAttribute -> refreshedNetworkParticipantAttributeList.add(nParticipantService.addParticipantAttribute(pAttribute)));
-
-        }
-
-        return buildParticipantCustomFields(networkParticipantId, refreshedNetworkParticipantAttributeList);
+        return getParticipantCustomFields(networkParticipantId);
     }
+
+
 
 
     /**
@@ -506,97 +503,32 @@ public class ConnectionRulesService {
 
     private ParticipantCustomFields getParticipantCustomFields(int networkParticipantId) {
         List<NetworkParticipantAttribute> customFieldsAttributeList = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey());
-        return buildParticipantCustomFields(networkParticipantId, customFieldsAttributeList);
-    }
-
-    private ParticipantCustomFields buildParticipantCustomFields(int networkParticipantId, List<NetworkParticipantAttribute> networkParticipantAttributeList) {
-        CustomFields customFields = CustomFields.builder().build();
-        if (networkParticipantAttributeList != null && !networkParticipantAttributeList.isEmpty()) {
-            customFields.setField01(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_01, networkParticipantAttributeList));
-            customFields.setField02(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_02, networkParticipantAttributeList));
-            customFields.setField03(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_03, networkParticipantAttributeList));
-            customFields.setField04(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_04, networkParticipantAttributeList));
-            customFields.setField05(buildCustomFieldFromParticipantAttribute(CUSTOM_FIELD_NUMBER_05, networkParticipantAttributeList));
-        }
         return ParticipantCustomFields.builder()
                 .networkParticipantId(networkParticipantId)
-                .customFields(customFields)
+                .customFields(CustomFields.builderFromNetworkParticipantAttributes(customFieldsAttributeList).build())
                 .build();
     }
 
-    private CustomField buildCustomFieldFromParticipantAttribute(String numberedFieldPattern,  List<NetworkParticipantAttribute> participantAttributeList) {
-        Optional<NetworkParticipantAttribute> numberedParticipantAttribute = Optional.empty();
-        if (participantAttributeList != null && !Strings.isNullOrEmpty(numberedFieldPattern)) {
-            numberedParticipantAttribute = participantAttributeList.stream()
-                    .filter(pAttribute -> numberedFieldPattern.equalsIgnoreCase(getCustomFieldNumberFromParticipantAttribute(pAttribute)))
-                    .findFirst();
-
-         }
-        return numberedParticipantAttribute.map(pAttribute -> {
-            return CustomField.builder()
-                    .displayName(getCustomFieldDisplayNameFromParticipantAttribute(pAttribute))
-                    .createdDate(pAttribute.getCreatedDate())
-                    .createdBy(pAttribute.getCreatedBy())
-                    .lastModifiedDate(pAttribute.getLastModifiedDate())
-                    .lastModifiedBy(pAttribute.getLastModifiedBy())
-                    .build();
-        }).orElse(null);
-    }
 
     /**
      * While building networkparticipantAttribute value for custom field prefix value with "F0(n)"
      * where n represents field number ranging from 1 to 5
-     * @param inttraPrincipal
      * @param networkParticipantId
      * @param numberedField
      * @param customField
      * @return
      */
-    private NetworkParticipantAttribute buildNetworkParticipantAttributeFromCustomField(InttraPrincipal inttraPrincipal, int networkParticipantId, String numberedField, CustomField customField) {
-        if(customField != null && !Strings.isNullOrEmpty(numberedField) && inttraPrincipal != null) {
+    private Optional<NetworkParticipantAttribute> buildNetworkParticipantAttributeFromCustomField(int networkParticipantId, String numberedField, CustomField customField) {
+        if(customField != null && !Strings.isNullOrEmpty(numberedField)) {
             NetworkParticipantAttribute participantAttribute = NetworkParticipantAttribute.builder()
                     .networkParticipantId(networkParticipantId)
                     .active(true)
                     .name(NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey())
                     .value(String.format(CUSTOM_FIELD_VALUE_PATTERN, numberedField, customField.getDisplayName()))
                     .build();
-            participantAttribute.addAudit(inttraPrincipal, true);
-            return participantAttribute;
+            return Optional.ofNullable(participantAttribute);
         }
-        return null;
-    }
-
-    /**
-     * NetworkAttribute value for Custom Field will be contain "F0(n)|$displayName" in DB where n represents the fieldNumber
-     * n ranges from 1 to 5
-     * @param networkParticipantAttribute
-     * @return
-     */
-    private String getCustomFieldDisplayNameFromParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
-        if(networkParticipantAttribute != null && !Strings.isNullOrEmpty(networkParticipantAttribute.getValue())) {
-            String[] tempValues = networkParticipantAttribute.getValue().split(PIPELINE_DELIMITER);
-            if(tempValues != null && tempValues.length > 1 ) {
-                return tempValues[1];
-            }
-        }
-        return null;
-    }
-
-
-    /**
-     * NetworkAttribute value for Custom Field will be contain "F0(n)|$displayName" in DB where n represents the fieldNumber
-     * n ranges from 1 to 5
-     * @param networkParticipantAttribute
-     * @return
-     */
-    private String getCustomFieldNumberFromParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
-        if(networkParticipantAttribute != null && !Strings.isNullOrEmpty(networkParticipantAttribute.getValue())) {
-            String[] tempValues = networkParticipantAttribute.getValue().split(PIPELINE_DELIMITER);
-            if(tempValues != null && tempValues.length > 1 ) {
-                return tempValues[0];
-            }
-        }
-        return null;
+        return Optional.empty();
     }
 
     private void validateCountryIdList(List<Integer> countryIdList) {

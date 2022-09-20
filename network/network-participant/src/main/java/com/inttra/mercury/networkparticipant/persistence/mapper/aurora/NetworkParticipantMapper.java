@@ -271,10 +271,11 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int addParticipantAttribute(@Param("npAttr") NetworkParticipantAttribute networkParticipantAttribute);
 
-    @Update("UPDATE Network.ParticipantAttributes SET networkParticipantId = #{npAttr.networkParticipantId, jdbcType=NUMERIC}," +
-            "  name = #{npAttr.name, jdbcType=VARCHAR}, value = #{npAttr.value, jdbcType=VARCHAR}, active = #{npAttr.active, jdbcType=BIT}, " +
-            "  lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{npAttr.lastModifiedBy, jdbcType=VARCHAR} WHERE id = #{npAttr.id, jdbcType=NUMERIC} ")
+    @Update("UPDATE Network.ParticipantAttributes SET " +
+            " value = #{npAttr.value, jdbcType=VARCHAR}, active = #{npAttr.active, jdbcType=BIT}, " +
+            " lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{npAttr.lastModifiedBy, jdbcType=VARCHAR} WHERE id = #{npAttr.id, jdbcType=NUMERIC} ")
     void updateParticipantAttribute(@Param("npAttr") NetworkParticipantAttribute networkParticipantAttribute);
+
 
     @Delete("DELETE FROM Network.ParticipantAttributes WHERE id = #{participantAttributeId, jdbcType=NUMERIC} ")
     void deleteParticipantAttribute(@Param("participantAttributeId") int participantAttributeId);
@@ -303,4 +304,9 @@ public interface NetworkParticipantMapper {
     @Select("SELECT COUNT(1) FROM Network.NetworkParticipant np WHERE np.inttraCompanyId = #{inttraCompanyId, jdbcType=VARCHAR} " +
             " and np.status = 'Active'")
     int getNetworkParticipantCountByInttraCompanyId(@Param("inttraCompanyId") String inttraCompanyId);
+
+    @Select("SELECT id, networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ParticipantAttributes where networkParticipantId = #{npId, jdbcType=NUMERIC} and active = 1" +
+            " and name = #{attName, jdbcType=VARCHAR}")
+    List<NetworkParticipantAttribute> getParticipantAttributes(@Param("npId") int networkParticipantId, @Param("attName") String attributeName);
 }

@@ -25,6 +25,7 @@ import java.util.function.Supplier;
 public class DataField extends FieldIdentifier<DataField> {
 
     private String fieldName;
+    private Integer customFieldId;
     private String displayName;
     private DataFieldType fieldType;
     private DataFieldRequiredType isRequired;
@@ -107,9 +108,17 @@ public class DataField extends FieldIdentifier<DataField> {
     @Override
     public boolean hasSameIdentifier(DataField dataFieldToCompare) {
         if(dataFieldToCompare != null) {
-            return this.fieldName.equals(dataFieldToCompare.getFieldName())
-                    && this.displayName.equals(dataFieldToCompare.getDisplayName())
-                    && this.fieldType == dataFieldToCompare.getFieldType();
+            if (DataFieldType.Static.equals(dataFieldToCompare.getFieldType())) {
+                return this.fieldName.equals(dataFieldToCompare.getFieldName())
+                        && this.displayName.equals(dataFieldToCompare.getDisplayName())
+                        && this.fieldType == dataFieldToCompare.getFieldType();
+            }
+
+            if (DataFieldType.Custom.equals(dataFieldToCompare.getFieldType())) {
+                return this.fieldName.equals(dataFieldToCompare.getFieldName())
+                        && this.customFieldId.equals(dataFieldToCompare.customFieldId)
+                        && this.fieldType == dataFieldToCompare.getFieldType();
+            }
         }
         return false;
     }

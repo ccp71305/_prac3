@@ -338,11 +338,16 @@ public class NetworkParticipantService {
     public NetworkParticipantAttribute updateParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {
         NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
         JSRValidator.validateAndThrow(copyObj);
-        if(networkParticipantDao.getParticipantAttributeById(copyObj.getId()) == null) {
-            throw new NotFoundException("No Participant Attribute found of Id " + copyObj.getId());
-        }
         copyObj.addAudit(inttraPrincipal, false);
-        return networkParticipantDao.updateParticipantAttribute(copyObj);
+        return updateParticipantAttribute(copyObj);
+    }
+
+    public NetworkParticipantAttribute updateParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
+        JSRValidator.validateAndThrow(networkParticipantAttribute);
+        if(networkParticipantDao.getParticipantAttributeById(networkParticipantAttribute.getId()) == null) {
+            throw new NotFoundException("No Participant Attribute found of Id " + networkParticipantAttribute.getId());
+        }
+        return networkParticipantDao.updateParticipantAttribute(networkParticipantAttribute);
     }
 
     public void deleteParticipantAttribute(InttraPrincipal inttraPrincipal, int participantAttributeId) {
