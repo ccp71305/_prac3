@@ -129,10 +129,13 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             }
 
         } catch (Exception e) {
-            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
-            // Any other error, then  copy to DLQ, delete SQS message
+            // If provisioning error (ProvisionedThroughputExceededException)
+            //      then don't copy to DLQ, don't delete SQS message - will be reprocessed automatically
+            // Any other error - can be reprocessed by moving messages from DLQ
+            //      then copy to DLQ, delete SQS message
+            //TODO: Consider adding auto-retry for network service outage
             if (e instanceof ProvisionedThroughputExceededException) {
-                log.warn("Provisioning error while processing pending filter {}", pendingFilter);
+                log.warn("Provisioning error while processing pending filter {}. Sending back to SQS for retry", pendingFilter);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {

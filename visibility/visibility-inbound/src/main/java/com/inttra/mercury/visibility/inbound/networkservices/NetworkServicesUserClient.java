@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.inbound.networkservices;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.ProcessingException;
@@ -82,7 +83,7 @@ public class NetworkServicesUserClient {
             backoffDelay(++retry);
         } while (retry < RETRY_LIMIT);
 
-        throw new RuntimeException(String.format("Could not invoke url '%s' after %s retries.", url, RETRY_LIMIT), lastException);
+        throw new NetworkServicesException(String.format("Could not invoke url '%s' after %s retries.", url, RETRY_LIMIT), lastException);
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget, String token) {

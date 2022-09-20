@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.visibility.common.networkservices.auth.AuthClient;
 import com.inttra.mercury.visibility.common.networkservices.auth.Token;
+import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotAuthorizedException;
@@ -65,33 +66,31 @@ public class NetworkServiceClient {
                 return response;
             } catch (ProcessingException pe) {
                 if (pe.getCause() instanceof SocketTimeoutException) {
-                    log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                    log.info("SocketTimeOutException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 } else {
                     //Retry for now.
-                    log.warn("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                    log.warn("ProcessingException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 }
                 lastException = pe;
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
-                    log.info("NotAuthorizedException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                    log.info("NotAuthorizedException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 }
                 authClient.newToken();
             } catch (ServerErrorException wae) {
-                log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.info("ServerErrorException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
             } catch (NotFoundException wae) {
-                log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.info("NotFoundException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
             } catch (WebApplicationException wae) {
-                log.warn("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
+                log.warn("WebApplicationException occurred while calling POST to following service: " + webTarget.getUri().toString(), wae);
                 throw wae;
             }
         }
-
-
         //exhausted retries throw InternalServer Exception.
-        throw new RuntimeException("Could not connect / retrieve " + url  + " from network after 3 retries.", lastException);
+        throw new NetworkServicesException("Could not connect / retrieve " + url  + " from network after 3 retries.", lastException);
     }
 
     @Timed
@@ -108,20 +107,20 @@ public class NetworkServiceClient {
                 return Optional.ofNullable(response);
             } catch (ProcessingException pe) {
                 if (pe.getCause() instanceof SocketTimeoutException) {
-                    log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                    log.info("SocketTimeOutException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 } else {
                     //Retry for now.
-                    log.warn("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                    log.warn("ProcessingException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 }
                 lastException = pe;
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
-                    log.info("NotAuthorizedException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                    log.info("NotAuthorizedException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 }
                 authClient.newToken();
             } catch (ServerErrorException wae) {
-                log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.info("ServerErrorException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
             } catch (NotFoundException wae) {
                 log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
@@ -131,9 +130,8 @@ public class NetworkServiceClient {
                 throw wae;
             }
         }
-
         //exhausted retries throw InternalServer Exception.
-        throw new RuntimeException("Could not connect / retrieve " + path  + " from network after 3 retries.", lastException);
+        throw new NetworkServicesException("Could not connect / retrieve " + path  + " from network after 3 retries.", lastException);
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {

@@ -194,14 +194,9 @@ public class IntegrationSubscriptionService {
         }
         return subscriptions;
     }
-
     private NetworkParticipant getParticipant(String searchId, Function<String, Optional<NetworkParticipant>> request) {
-        try {
-            Optional<NetworkParticipant> networkParticipant = request.apply(searchId);
-            return networkParticipant.orElse(null);
-        } catch (Exception e) {
-            return null;
-        }
+        Optional<NetworkParticipant> networkParticipant = request.apply(searchId);
+        return networkParticipant.orElse(null);
     }
 
     /**

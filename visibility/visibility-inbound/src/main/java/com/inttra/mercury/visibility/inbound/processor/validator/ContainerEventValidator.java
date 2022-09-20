@@ -15,6 +15,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
@@ -24,7 +25,6 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.Status
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 
 import javax.validation.ConstraintViolation;
@@ -32,8 +32,8 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
-import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -63,7 +63,15 @@ public class ContainerEventValidator {
         this.statusEventCodeService = statusEventCodeService;
     }
 
-    public ContainerEvent validate(ContainerEventSubmission containerEventSubmission) {
+    /**
+     * Applies business validation rules on ContainerEventSubmission
+     * If a rule fails, throws WebApplicationException
+     * If there is a Network Service outage (server timeout), then throws NetworkServicesException
+     * If all rules pass, returns a validated ContainerEvent transaction
+     * @param containerEventSubmission - Input message to be validated
+     * @return ContainerEvent - returns validated container event transaction
+     */
+    public ContainerEvent validate(ContainerEventSubmission containerEventSubmission) throws WebApplicationException, NetworkServicesException {
         if (containerEventSubmission == null) {
             throw new WebApplicationException("Container Event Request must be provided", HttpStatus.SC_BAD_REQUEST);
         }
@@ -112,18 +120,8 @@ public class ContainerEventValidator {
         if (isEmpty(carrierScac)) {
             throw new WebApplicationException("Carrier must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-
-        // When service throws WebApplicationException then treat as RuntimeException
-        // i.e. Content may be valid but unable to tell at this time.
-        // Retry is expected.
-        Optional<NetworkParticipant> networkParticipant;
-        try {
-            networkParticipant = participantService.resolveInttraOwnedAlias(carrierScac);
-        } catch (WebApplicationException webApplicationException) {
-            throw new RuntimeException("Failed to process Network Participant Request", webApplicationException);
-        }
-        // If empty, then message is invalid.
-        return networkParticipant
+        // Resolve carrier or throw exception
+        return participantService.resolveInttraOwnedAlias(carrierScac)
                 .orElseThrow(() -> new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
     }
 
@@ -145,20 +143,12 @@ public class ContainerEventValidator {
             );
         }
 
-        // When service throws WebApplicationException then treat as RuntimeException
-        // i.e. Content may be valid but unable to tell at this time.
-        // Retry is expected.
-
-        Optional<ContainerType>  containerType;
-        try {
-            containerType = containerTypeService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
-        } catch (WebApplicationException webApplicationException) {
-            throw new RuntimeException("Failed to process Container Type Request", webApplicationException);
-        }
-        return containerType.orElseGet(() -> {
-                log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
-                return null;
-        });
+        // Resolve containerType or return null
+        return containerTypeService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode())
+                .orElseGet(() -> {
+                    log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
+                    return null;
+                });
     }
 
     private Map<LocationType, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
@@ -227,30 +217,22 @@ public class ContainerEventValidator {
         LocationIdentifierType locationIdentifierType = location.getIdentifierType();
         String locationIdentifierValue = location.getIdentifierValue();
         Optional<Geography> geography;
-
-        // When service throws WebApplicationException then treat as RuntimeException
-        // i.e. Content may be valid but unable to tell at this time.
-        // Retry is expected.
-        try {
-            switch (locationIdentifierType) {
-                case UNLOC:
+        switch (locationIdentifierType) {
+            case UNLOC:
+                geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
+                break;
+            case Alias:
+                geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
+                break;
+            case UnlocOrAlias:
+                geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
+                if (geography.isEmpty()) {
                     geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
-                    break;
-                case Alias:
-                    geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
-                    break;
-                case UnlocOrAlias:
-                    geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
-                    if (geography.isEmpty()) {
-                        geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
-                    }
-                    break;
-                default:
-                    geography = Optional.empty();
-                    break;
-            }
-        } catch (WebApplicationException webApplicationException) {
-            throw new RuntimeException("Failed to process Geography Request", webApplicationException);
+                }
+                break;
+            default:
+                geography = Optional.empty();
+                break;
         }
         return geography.orElseThrow(() -> new WebApplicationException(String.format("%s - identifier %s with identifier type %s cannot be found", locationType, locationIdentifierValue, locationIdentifierType), HttpStatus.SC_NOT_FOUND));
     }
@@ -341,26 +323,21 @@ public class ContainerEventValidator {
     }
 
     private Set<NetworkParticipant> validateRecipients(NetworkParticipant carrier, Set<String> recipients) {
-        if (recipients == null) {
-            return Collections.emptySet();
-        }
-        return recipients.stream()
-                .filter(StringUtils::isNotBlank)
-                .map(String::trim)
-                .map(recipient -> {
-                    NetworkParticipant networkParticipant;
-                    try {
-                        networkParticipant = participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
-                                .orElse(participantService.getByInntraCompanyId(recipient).orElse(null));
-                    } catch (Exception exception) {
-                        networkParticipant = null;
-                    }
+        Set<NetworkParticipant> networkParticipants = new HashSet<>();
+        if (recipients != null) {
+            for (String recipient : recipients) {
+                if (!isEmpty(recipient)) {
+                    recipient = recipient.trim();
+                    NetworkParticipant networkParticipant = participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
+                            .orElse(participantService.getByInntraCompanyId(recipient).orElse(null));
                     if (networkParticipant == null) {
                         log.warn("{} is not a valid Shared Alias, Alias, or INTTRA Company ID. Skipping recipient", recipient);
+                    } else {
+                        networkParticipants.add(networkParticipant);
                     }
-                    return networkParticipant;
-                })
-                .filter((Objects::nonNull))
-                .collect(Collectors.toSet());
+                }
+            }
+        }
+        return networkParticipants;
     }
 }

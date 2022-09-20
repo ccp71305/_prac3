@@ -119,9 +119,11 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 .stream()
                                 .filter( reference -> {
                                     return reference != null &&
+                                            reference.getReferenceIdentifier() != null &&
                                             InboundProcessConstants.SEAL_NUMBER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                                 })
                                 .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
+                                .filter(value -> !Strings.isNullOrEmpty(value))
                                 .collect(Collectors.toSet())
                 );
             }
@@ -178,9 +180,11 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                             .stream()
                             .filter( reference -> {
                                 return reference != null &&
+                                        reference.getReferenceIdentifier() != null &&
                                         InboundProcessConstants.CUSTOMER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                             })
                             .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
+                            .filter(value -> !Strings.isNullOrEmpty(value))
                             .collect(Collectors.toSet())
             );
         }

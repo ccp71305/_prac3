@@ -118,7 +118,7 @@ public class OutboundSingleTransactionProcessorTest {
         }};
     }
 
-    @Test
+    @Test(expected = ProcessingException.class)
     public void provisioningException() {
         ContainerEventOutbound containerEventOutbound = createOutbound();
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
