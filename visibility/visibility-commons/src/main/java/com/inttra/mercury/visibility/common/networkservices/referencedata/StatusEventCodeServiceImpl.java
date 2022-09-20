@@ -1,15 +1,14 @@
 package com.inttra.mercury.visibility.common.networkservices.referencedata;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -45,7 +44,7 @@ public class StatusEventCodeServiceImpl implements StatusEventCodeService {
     @Override
     @WithLocalCache(cacheName = "STATUS_EVENT_CODE_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30)
     public Optional<StatusEventCode> getStatusEventCode(String eventCode){
-        if (Strings.isNullOrEmpty(eventCode)) {
+        if (StringUtils.isBlank(eventCode)) {
             return Optional.empty();
         }
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();

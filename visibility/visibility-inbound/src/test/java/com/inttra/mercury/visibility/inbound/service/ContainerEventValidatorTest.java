@@ -15,6 +15,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDateType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
@@ -735,33 +736,35 @@ public class ContainerEventValidatorTest {
 
     @Test
     public void networkServiceRuntimeError() {
+        String mockedError = "Mocked runtime error";
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         new Expectations() {{
             participantService.resolveInttraOwnedAlias(anyString);
-            result = new RuntimeException("Mocked error");
+            result = new NetworkServicesException(mockedError);
         }};
 
         try {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
-        } catch (RuntimeException e) {
-            assertEquals("Mocked error", e.getMessage());
+        } catch (NetworkServicesException e) {
+            assertEquals(mockedError, e.getMessage());
         }
     }
 
     @Test
     public void networkServiceWebApplicationException() {
+        String mockedError = "Mocked web-application error";
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         new Expectations() {{
             participantService.resolveInttraOwnedAlias(anyString);
-            result = new WebApplicationException("Mocked error");
+            result = new WebApplicationException(mockedError);
         }};
 
         try {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
-        } catch (RuntimeException e) {
-            assertEquals("Failed to process Network Participant Request", e.getMessage());
+        } catch (WebApplicationException e) {
+            assertEquals(mockedError, e.getMessage());
         }
     }
 

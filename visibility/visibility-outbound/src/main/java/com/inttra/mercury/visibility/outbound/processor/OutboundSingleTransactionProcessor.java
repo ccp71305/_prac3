@@ -139,10 +139,13 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
                             containerEventOutbound.getInboundContainerEventId())
                     : "Could not resolve Container Outbound Event Id from SQS Body: " + sqsMessage.getBody();
 
-            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
-            // Any other error, then  copy to DLQ, delete SQS message
+            // If provisioning error (ProvisionedThroughputExceededException)
+            //      then don't copy to DLQ, don't delete SQS message - will be reprocessed automatically
+            // Any other error - can be reprocessed by moving messages from DLQ
+            //      then copy to DLQ, delete SQS message
+            //TODO: Consider adding auto-retry for network service outage
             if (e instanceof ProvisionedThroughputExceededException) {
-                log.warn("{} - Provisioning error", ceId);
+                log.warn("{} - Provisioning error occurred. Sending back to SQS for retry", ceId);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
@@ -154,8 +157,8 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
                 } catch (Exception logExp) {
                     log.error("{} - Could not write event ", ceId, logExp);
                 }
-                throw new ProcessingException(e);
             }
+            throw new ProcessingException(e);
         }
     }
 

@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.inbound.networkservices.subscription;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -10,6 +9,7 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.S
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.inbound.networkservices.NetworkServicesUserClient;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.ValidationException;
 import javax.ws.rs.core.GenericType;
@@ -45,7 +45,7 @@ public class SubscriptionClient {
      * @throws ValidationException Thrown when invalid inputs are provided
      */
     public Subscription getFirstActiveSubscription(String inttraCompanyId, String userAccessToken) throws ValidationException {
-        if (Strings.isNullOrEmpty(inttraCompanyId)) {
+        if (StringUtils.isBlank(inttraCompanyId)) {
             throw new ValidationException("INTTRA Company Id cannot be empty or null");
         }
         List<Subscription> subscriptions = searchByInttraCompanyId(inttraCompanyId, userAccessToken);
@@ -64,7 +64,7 @@ public class SubscriptionClient {
      * @throws ValidationException Thrown when invalid inputs are provided
      */
     public Optional<Subscription> getSubscriptionByHashKey(String hashKey, String userAccessToken) throws ValidationException {
-        if (Strings.isNullOrEmpty(hashKey)) {
+        if (StringUtils.isBlank(hashKey)) {
             throw new ValidationException("HashKey cannot be empty or null");
         }
         String serviceUri = serviceDefinition.getUri() + "/subscription/" + hashKey;
@@ -81,7 +81,7 @@ public class SubscriptionClient {
     }
 
     public Subscription disableSubscription(String hashKey, String userAccessToken) throws ProcessingException{
-        if (Strings.isNullOrEmpty(hashKey)) {
+        if (StringUtils.isBlank(hashKey)) {
             throw new ValidationException("HashKey cannot be empty or null");
         }
         String serviceUri = serviceDefinition.getUri() + "/updateStatus/" + hashKey + "/false";

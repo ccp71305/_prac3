@@ -25,7 +25,7 @@ import com.inttra.mercury.visibility.common.service.SNSMapper;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.common.Strings;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.util.Map;
@@ -85,7 +85,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         Map<String, String> tokens = null;
         try {
             String containerEventId = getContainerEventIdFromSqsMessage(sqsMessage);
-            if (Strings.isNullOrEmpty(containerEventId)) {
+            if (StringUtils.isBlank(containerEventId)) {
                 log.debug("Ignoring message body {}", sqsMessage.getBody());
                 return;
             }
@@ -125,10 +125,13 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                     ? "Container Event Id: " + containerEvent.getHashKey()
                     : "Did not resolve Container Event Id";
 
-            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
-            // Any other error, then  copy to DLQ, delete SQS message
+            // If provisioning error (ProvisionedThroughputExceededException)
+            //      then don't copy to DLQ, don't delete SQS message - will be reprocessed automatically
+            // Any other error - can be reprocessed by moving messages from DLQ
+            //      then copy to DLQ, delete SQS message
+            //TODO: Consider adding auto-retry for network service outage
             if (e instanceof ProvisionedThroughputExceededException ) {
-                log.warn("{} - Provisioning error", ceId);
+                log.warn("{} - Provisioning error occurred. Sending back to SQS for retry", ceId);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
@@ -144,8 +147,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 } catch (Exception logExp) {
                     log.error("{} - Could not write event ", ceId, logExp);
                 }
-                throw new ProcessingException(e);
             }
+            throw new ProcessingException(e);
         }
     }
 

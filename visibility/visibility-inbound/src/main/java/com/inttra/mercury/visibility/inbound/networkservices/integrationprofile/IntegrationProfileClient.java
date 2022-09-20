@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.inbound.networkservices.integrationprofile;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -13,6 +12,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.ValidationException;
 import javax.ws.rs.core.GenericType;
@@ -68,8 +68,8 @@ public class IntegrationProfileClient {
      * @throws ValidationException Thrown when invalid inputs are provided or more than one Integration Profile is found
      */
     public IntegrationProfile getIntegrationProfile(String ediId, String mftId, IP_STATUS status, String userAccessToken) throws ValidationException {
-        if (Strings.isNullOrEmpty(ediId) ||
-                Strings.isNullOrEmpty(mftId) ||
+        if (StringUtils.isBlank(ediId) ||
+                StringUtils.isBlank(mftId) ||
                 status == null) {
             throw new ValidationException(String.format("All fields are required: EDI ID: '%s', MFT ID: '%s', Status: '%s'", ediId, mftId, status));
         }

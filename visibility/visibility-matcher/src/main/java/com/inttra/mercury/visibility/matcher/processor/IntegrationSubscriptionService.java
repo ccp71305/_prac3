@@ -16,7 +16,6 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.A
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.util.Strings;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -138,7 +137,7 @@ public class IntegrationSubscriptionService {
 
     private void resolveBooleanValue(Map<String, String> preferences, String key, Boolean defaultResult) {
         String value = preferences.get(key);
-        if (com.google.common.base.Strings.isNullOrEmpty(value)) {
+        if (StringUtils.isBlank(value)) {
             preferences.put(key, defaultResult.toString());
         } else {
             try {
@@ -151,7 +150,7 @@ public class IntegrationSubscriptionService {
 
     private void resolveCarrierList(Map<String, String> preferences, String key) {
         String value = preferences.get(key);
-        if (com.google.common.base.Strings.isNullOrEmpty(value)) {
+        if (StringUtils.isBlank(value)) {
             preferences.put(key, "");
         } else {
             preferences.put(key, value.toUpperCase().replaceAll(" ", "") + ",");
@@ -160,7 +159,7 @@ public class IntegrationSubscriptionService {
 
     private void resolveReferenceList(Map<String, String> preferences, String key) {
         String value = preferences.get(key);
-        if (com.google.common.base.Strings.isNullOrEmpty(value)) {
+        if (StringUtils.isBlank(value)) {
             preferences.put(key, null);
         } else {
             String validatedReferences =
@@ -185,7 +184,7 @@ public class IntegrationSubscriptionService {
         List<Subscription> subscriptions = subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
         if (subscriptions.isEmpty()) {
             NetworkParticipant participant = getParticipant(inttraCompanyId, networkParticipantService::getByInttraCompanyId);
-            if (participant != null && Strings.isNotBlank(participant.getGlobalId())) {
+            if (participant != null && StringUtils.isNotBlank(participant.getGlobalId())) {
                 NetworkParticipant globalParent = getParticipant(inttraCompanyId, networkParticipantService::getByGlobalId);
                 if (globalParent != null) {
                     subscriptions = getSubscriptionsByInttraCompanyId(globalParent.getInttraCompanyId());
@@ -194,14 +193,9 @@ public class IntegrationSubscriptionService {
         }
         return subscriptions;
     }
-
     private NetworkParticipant getParticipant(String searchId, Function<String, Optional<NetworkParticipant>> request) {
-        try {
-            Optional<NetworkParticipant> networkParticipant = request.apply(searchId);
-            return networkParticipant.orElse(null);
-        } catch (Exception e) {
-            return null;
-        }
+        Optional<NetworkParticipant> networkParticipant = request.apply(searchId);
+        return networkParticipant.orElse(null);
     }
 
     /**

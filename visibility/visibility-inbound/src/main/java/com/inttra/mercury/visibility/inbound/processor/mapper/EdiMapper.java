@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.inbound.processor.mapper;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
@@ -24,6 +23,7 @@ import com.inttra.mercury.visibility.inbound.processor.model.Participant;
 import com.inttra.mercury.visibility.inbound.processor.model.Transportation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.EnumUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.Objects;
@@ -61,7 +61,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                 carriers.isEmpty() ||
                 carriers.get(0) == null ||
                 carriers.get(0).getParticipantIdentifier() == null ||
-                Strings.isNullOrEmpty(carriers.get(0).getParticipantIdentifier().getIdentifierValue())) {
+                StringUtils.isBlank(carriers.get(0).getParticipantIdentifier().getIdentifierValue())) {
             return;
         }
         Participant carrier = carriers.get(0);
@@ -77,8 +77,8 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
     public void mapEventDateTime(EdiContainerEvent inboundContainerEvent, ContainerEventSubmission containerEventSubmission) {
         Date eventDate = inboundContainerEvent.getEventDate();
         if (eventDate == null ||
-                Strings.isNullOrEmpty(eventDate.getDateFormat()) ||
-                Strings.isNullOrEmpty(eventDate.getDateValue()) ) {
+                StringUtils.isBlank(eventDate.getDateFormat()) ||
+                StringUtils.isBlank(eventDate.getDateValue()) ) {
             return;
         }
         DateFormat dateFormat = getDateFormat("Event Date", eventDate.getDateFormat());
@@ -90,7 +90,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         Location inboundLocation = inboundContainerEvent.getEventLocation();
         if (inboundLocation == null ||
                 inboundLocation.getLocationIdentifier() == null ||
-                Strings.isNullOrEmpty(inboundLocation.getLocationIdentifier().getIdentifierValue())) {
+                StringUtils.isBlank(inboundLocation.getLocationIdentifier().getIdentifierValue())) {
             return;
         }
         com.inttra.mercury.visibility.common.model.containerEvent.Location eventLocation = new com.inttra.mercury.visibility.common.model.containerEvent.Location();
@@ -119,9 +119,11 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 .stream()
                                 .filter( reference -> {
                                     return reference != null &&
+                                            reference.getReferenceIdentifier() != null &&
                                             InboundProcessConstants.SEAL_NUMBER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                                 })
                                 .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
+                                .filter(StringUtils::isNotBlank)
                                 .collect(Collectors.toSet())
                 );
             }
@@ -178,9 +180,11 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                             .stream()
                             .filter( reference -> {
                                 return reference != null &&
+                                        reference.getReferenceIdentifier() != null &&
                                         InboundProcessConstants.CUSTOMER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                             })
                             .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
+                            .filter(StringUtils::isNotBlank)
                             .collect(Collectors.toSet())
             );
         }
@@ -219,8 +223,8 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
             }
         }
         if (inboundTransportation.getVesselCoordinates() != null) {
-            if (!Strings.isNullOrEmpty(inboundTransportation.getVesselCoordinates().getLongitude())
-                    && !Strings.isNullOrEmpty(inboundTransportation.getVesselCoordinates().getLatitude())) {
+            if (StringUtils.isNotBlank(inboundTransportation.getVesselCoordinates().getLongitude())
+                    && StringUtils.isNotBlank(inboundTransportation.getVesselCoordinates().getLatitude())) {
                 VesselCoordinates vesselCoordinates = VesselCoordinates
                         .builder()
                         .latitude(inboundTransportation.getVesselCoordinates().getLatitude())

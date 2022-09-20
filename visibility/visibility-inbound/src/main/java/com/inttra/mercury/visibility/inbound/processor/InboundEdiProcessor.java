@@ -13,6 +13,7 @@ import com.inttra.mercury.subscription.model.Customization;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
@@ -115,11 +116,20 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
                     metaData.getWorkflowId())
                     : "Unknown workflow";
 
-            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
-            // If validation error, then don't copy to DLQ, delete SQS message
-            // Any other error, then  copy to DLQ, delete SQS message
+            // If provisioning error (ProvisionedThroughputExceededException)
+            //      then don't copy to DLQ, don't delete SQS message - will be reprocessed automatically
+            // If network service outage (NetworkServicesException)
+            //      then don't copy to DLQ, don't delete SQS message - will be reprocessed automatically
+            // If validation error (WebApplicationException) - will not be reprocessed
+            //      then don't copy to DLQ, delete SQS message
+            // Any other error - can be reprocessed by moving messages from DLQ
+            //      then copy to DLQ, delete SQS message
             if (e instanceof ProvisionedThroughputExceededException ) {
-                log.warn("{} - Provisioning error", message);
+                log.warn("{} - Provisioning error occurred. Sending back to SQS for retry", message);
+                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+                sqsMessageHandler.setDoNotDelete(sqsMessage);
+            } else if (e instanceof NetworkServicesException) {
+                log.warn("{} - Network Service error occurred. Sending back to SQS for retry", message, e);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
