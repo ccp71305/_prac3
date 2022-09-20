@@ -79,8 +79,8 @@ public interface ConnectionRuleMapper {
     ConnectionRule getConnectionRuleById(@Param("id") String ruleId);
 
 
-    @Select("SELECT fieldName, customFieldId\n" +
-            "CASE fieldType " +
+    @Select("SELECT fieldName, customFieldId," +
+            " CASE fieldType " +
                 " WHEN 'Custom' THEN ( " +
                         " SELECT SUBSTRING(pa.value, 5) FROM Network.ParticipantAttributes pa " +
                         " WHERE pa.name = 'CARRIER_CONNECTION_RULE_CUSTOM_FIELD' AND pa.id = crdf.customFieldId LIMIT 1) " +
