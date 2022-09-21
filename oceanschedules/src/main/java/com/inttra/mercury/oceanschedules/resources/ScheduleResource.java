@@ -55,7 +55,7 @@ public class ScheduleResource {
      * @throws MercuryUuidException On failures, throws common Mercury Exception
      */
     @GET
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @ApiOperation(value = "Search for port-pairs", response = InttraSchedule.class, responseContainer = "List")
     @ApiImplicitParams({

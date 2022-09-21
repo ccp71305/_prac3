@@ -46,7 +46,7 @@ public class SubscribedCarrierResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
-    @RolesAllowed({"OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get() {

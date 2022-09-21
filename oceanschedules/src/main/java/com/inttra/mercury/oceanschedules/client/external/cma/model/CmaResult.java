@@ -15,6 +15,6 @@ public class CmaResult {
     private Integer transitTime;        // total transit time for a schedule (port to port)
     private String shippingCompany;     // CMA internal code referring to their company
     private Integer solutionNo;         // Unknown -
-    private String specificRoutings;    // Unknown -
+    private List<String> specificRoutings;    // Unknown -
     private List<Leg> routingDetails;   // The port-pairs making up the schedule
 }

@@ -51,7 +51,7 @@ public class CarrierResource {
 
 
     @GET
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get() {
@@ -62,7 +62,7 @@ public class CarrierResource {
 
     @GET
     @Path("/port-pair")
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public List<PortPair> getPortPairs(@QueryParam("scac") String scac,
@@ -80,7 +80,7 @@ public class CarrierResource {
 
     @GET
     @Path("/port-pair/{id}")
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public PortPair getCarrierPortPairById(@PathParam("id") Integer id) {
@@ -96,7 +96,7 @@ public class CarrierResource {
 
     @POST
     @Path("/port-pair")
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public PortPair addPortPair(@Context SecurityContext securityContext,
@@ -123,7 +123,7 @@ public class CarrierResource {
 
     @PUT
     @Path("/port-pair/{id}/{supportedByCarrier}")
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public PortPair updatePortPair(@Context SecurityContext securityContext,
@@ -146,7 +146,7 @@ public class CarrierResource {
 
     @DELETE
     @Path("/port-pair/{id}")
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response deletePortPair(@PathParam("id") Integer id) {
