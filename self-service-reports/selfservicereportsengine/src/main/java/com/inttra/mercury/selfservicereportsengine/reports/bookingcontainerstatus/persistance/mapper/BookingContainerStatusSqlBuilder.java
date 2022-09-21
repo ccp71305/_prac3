@@ -42,6 +42,12 @@ public class BookingContainerStatusSqlBuilder extends SqlBuilder {
             }
             WHERE(SqlUtils.buildDateClause("br.main_pol_etd", oceanStartDateRange, REDSHIFT_DATETIME_FORMAT));
 
+            // add CarrierID
+            List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
+            if(carrierIdList != null && !carrierIdList.isEmpty()) {
+                WHERE(SqlUtils.buildClause("br.carrier_id", carrierIdList));
+            }
+
             // Add requestor Clause
             addPartyClause(this, requestParameters, Parameter.REQUESTOR_ID, null, REQUESTOR_FILTER_CLAUSE);
 
