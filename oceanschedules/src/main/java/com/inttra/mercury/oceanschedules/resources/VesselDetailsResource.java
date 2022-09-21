@@ -6,13 +6,17 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.model.VesselDetails;
 import com.inttra.mercury.oceanschedules.service.VesselDetailsService;
-import java.io.IOException;
-import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
+
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.*;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import lombok.extern.slf4j.Slf4j;
+import java.io.IOException;
+import java.util.Optional;
 
 /**
  * @swaggerNotes 'implicitParam' notation - name|dataType|paramType|required|defaultValue|minValue|maxValue|allowableValues|allowMultiple|description
@@ -44,7 +48,7 @@ public class VesselDetailsResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
-    @RolesAllowed({"OCEANSCHEDULE_USER"})
+    @RolesAllowed({"OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@QueryParam("imoNumber") String imoNumber) {
