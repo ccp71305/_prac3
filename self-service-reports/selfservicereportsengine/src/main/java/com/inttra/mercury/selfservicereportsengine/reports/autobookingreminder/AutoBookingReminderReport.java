@@ -162,6 +162,7 @@ public class AutoBookingReminderReport extends Report {
                 +carrierName
                 +"_ABR_Report_"
                 + region
+                +"."
                 +EmailContants.XLSX;
         emailVariables.put(EmailContants.FILE_NAME, fileName);
         emailVariables.put(Constants.CARRIER_NAME,carrierName);
