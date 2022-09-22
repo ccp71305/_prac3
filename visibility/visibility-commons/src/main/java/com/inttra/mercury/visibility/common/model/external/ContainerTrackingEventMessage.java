@@ -46,6 +46,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.EnumUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -226,7 +227,14 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 eventClassifierCode = EventClassifierCode.fromEventTypeCode(eventTypeCode);
             }
             eventLocation = new Geography();
-            eventLocation.setUnLocode(piEventDetailsType.getEventLocation().getLocationIdentifier().getValue());
+            if (piEventDetailsType.getEventLocation() != null) {
+                if (piEventDetailsType.getEventLocation().getLocationIdentifier() != null &&
+                        StringUtils.isNotBlank(piEventDetailsType.getEventLocation().getLocationIdentifier().getValue())) {
+                    eventLocation.setUnLocode(piEventDetailsType.getEventLocation().getLocationIdentifier().getValue());
+                } else {
+                    eventLocation.setLocationName(piEventDetailsType.getEventLocation().getLocationName());
+                }
+            }
             populateEventDate(piEventDetailsType);
         }
 

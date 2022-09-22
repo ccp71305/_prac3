@@ -175,7 +175,9 @@ public class ExternalContainerTrackingService {
     }
 
     private ContainerTrackingEventMessage enrichStatusLocation(ContainerTrackingEventMessage containerTrackingEventMessage) {
-        String statusLocationCode = containerTrackingEventMessage.getEventLocation().getUnLocode();
+        String statusLocationCode = (containerTrackingEventMessage.getEventLocation() == null)
+                ? null
+                : containerTrackingEventMessage.getEventLocation().getUnLocode();
         if (statusLocationCode != null) {
             Optional<Geography> statusLocation = geographyService.getByLocationCode(statusLocationCode);
             statusLocation.ifPresent(containerTrackingEventMessage::setEventLocation);
