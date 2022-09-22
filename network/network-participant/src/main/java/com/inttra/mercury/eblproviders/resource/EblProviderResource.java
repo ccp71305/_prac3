@@ -87,7 +87,11 @@ public class EblProviderResource {
             .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
             .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode()))
             .build());
-
+        availableEblProviders.add(CarrierEblProvider.builder()
+            .carrierScac("CMDU")
+            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
+            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
+            .build());
         return availableEblProviders;
     }
 }
