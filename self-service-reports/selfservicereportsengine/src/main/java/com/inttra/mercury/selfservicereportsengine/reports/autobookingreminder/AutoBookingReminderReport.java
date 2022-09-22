@@ -2,34 +2,29 @@ package com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder;
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
+import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
-import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
-import com.inttra.mercury.selfservicereportsengine.engine.utils.DateUtils;
 import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.model.AutoBookingReminderDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.persistance.AutoBookingReminderDao;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.InputStream;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ABR_REPORT_FILE_NAME;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REPORT_DATE_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.UI_PARAMETER_SHEET_NAME;
 
 /**
  * Class created to process Auto BK reminder reports.
@@ -58,8 +53,8 @@ public class AutoBookingReminderReport extends Report {
     public AutoBookingReminderReport(ReportRequestService reportRequestService,
                                      AutoBookingReminderDao autoBookingReminderDao,
                                      @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
-                                     ExcelWriter excelWriter) {
-        super(reportRequestService, revisionBatchSize);
+                                     ExcelWriter excelWriter, EmailSender emailSender, BlacklistEmailService blacklistEmailService) {
+        super(reportRequestService, revisionBatchSize,emailSender,blacklistEmailService);
         this.autoBookingReminderDao = autoBookingReminderDao;
         this.excelWriter = excelWriter;
     }
@@ -67,7 +62,7 @@ public class AutoBookingReminderReport extends Report {
     @Override
     protected Report getNewInstance() {
         return new AutoBookingReminderReport(this.reportRequestService,
-                this.autoBookingReminderDao, this.revisionBatchSize, this.excelWriter);
+                this.autoBookingReminderDao, this.revisionBatchSize, this.excelWriter,this.emailSender,this.blacklistEmailService);
 
     }
 
@@ -129,6 +124,11 @@ public class AutoBookingReminderReport extends Report {
         }
     }
 
+    @Override
+    public EmailType getEmailType() {
+        return EmailType.GEN;
+    }
+
     private void loadRegionCountries() {
         locationCodes = new ArrayList<>();
         //input param - region
@@ -162,3 +162,6 @@ public class AutoBookingReminderReport extends Report {
                 .build();
     }
 }
+
+
+

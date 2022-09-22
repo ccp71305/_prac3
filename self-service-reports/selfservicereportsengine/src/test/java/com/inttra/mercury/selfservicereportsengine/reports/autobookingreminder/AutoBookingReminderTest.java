@@ -1,6 +1,8 @@
 package com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
@@ -43,6 +45,10 @@ public class AutoBookingReminderTest {
     private GeographyMapper geographyMapper;
     private ExcelWriter excelWriter;
 
+    private EmailSender emailSender;
+
+    private BlacklistEmailService blacklistEmailService;
+
     @Before
     public void setUp() throws Exception {
         reportRequestService = mock(ReportRequestService.class);
@@ -50,7 +56,9 @@ public class AutoBookingReminderTest {
         geographyMapper = spy(GeographyMapper.class);
         autoBookingReminderDao = new AutoBookingReminderDao(mapper,geographyMapper);
         this.excelWriter = mock(ExcelWriter.class);
-        autoBookingReminderReport = new AutoBookingReminderReport(reportRequestService, autoBookingReminderDao, 50, excelWriter);
+        this.emailSender = mock(EmailSender.class);
+        this.blacklistEmailService = mock(BlacklistEmailService.class);
+        autoBookingReminderReport = new AutoBookingReminderReport(reportRequestService, autoBookingReminderDao, 50, excelWriter,emailSender,blacklistEmailService);
     }
 
     @Test

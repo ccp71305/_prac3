@@ -59,6 +59,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/participant/compliance
   - name: user
     uri: https://api-beta.inttra.com/network/user/create
+  - name: blacklist-email
+    uri: https://api-beta.inttra.com/network/blacklist-email
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
@@ -156,3 +158,6 @@ processorConfiguration:
   deleteFileProcessIntervalInSeconds: 60
 
 tempFileStorageLocation: /temp/ssr
+
+emailSenderConfig:
+  sourceEmail: INTTRA Self Service Reports <no-reply@ssr-beta.inttra.com>

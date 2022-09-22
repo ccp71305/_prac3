@@ -3,6 +3,10 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
+import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
+import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
@@ -47,15 +51,18 @@ public class BookingDetailReport extends Report {
     public BookingDetailReport(ReportRequestService reportRequestService,
                                BookingDetailDao bookingDetailDao,
                                @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
-                               ExcelWriter excelWriter) {
-        super(reportRequestService, revisionBatchSize);
+                               ExcelWriter excelWriter,
+                               EmailSender emailSender, BlacklistEmailService blacklistEmailService) {
+        super(reportRequestService, revisionBatchSize,emailSender,blacklistEmailService);
         this.bookingDetailDao = bookingDetailDao;
         this.excelWriter = excelWriter;
     }
 
     @Override
     protected Report getNewInstance() {
-        return new BookingDetailReport(this.reportRequestService, this.bookingDetailDao, this.revisionBatchSize, this.excelWriter);
+        return new BookingDetailReport(this.reportRequestService,
+                this.bookingDetailDao, this.revisionBatchSize,
+                this.excelWriter,this.emailSender,this.blacklistEmailService);
     }
 
     @Override
@@ -169,5 +176,10 @@ public class BookingDetailReport extends Report {
         if (!geographyIdList.isEmpty()) {
             this.locationCodes = this.bookingDetailDao.getLocationCode(geographyIdList.stream().distinct().collect(Collectors.toList()));
         }
+    }
+
+    @Override
+    public EmailType getEmailType() {
+        return EmailType.GEN;
     }
 }

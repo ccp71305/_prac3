@@ -16,7 +16,7 @@
         <oracle.version>19.14.0.0</oracle.version>
     </properties>
 
-      <dependencies>
+    <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
@@ -30,6 +30,17 @@
                     <groupId>org.mariadb.jdbc</groupId>
                     <artifactId>mariadb-java-client</artifactId>
                 </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>email-sender</artifactId>
+            <version>1.0</version>
+            <exclusions>
+                    <exclusion>
+                        <groupId>com.inttra.mercury</groupId>
+                        <artifactId>commons</artifactId>
+                    </exclusion>
             </exclusions>
         </dependency>
         <dependency>

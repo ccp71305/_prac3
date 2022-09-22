@@ -25,7 +25,6 @@ public class ReportRequestDao {
         if(newRequests != null && !newRequests.isEmpty()) {
             reportMapper.updateRequestToQueued(newRequests);
             return reportMapper.getReportRequestDetails(newRequests.stream().map(ReportRequest::getRequestId).collect(Collectors.toList()));
-
         }
         return Collections.emptyList();
     }
@@ -73,5 +72,9 @@ public class ReportRequestDao {
 
     public void createReportGeneratedNotificationEvent(long requestId) {
         reportMapper.create_ReportGenerated_NotificationEvent(requestId);
+    }
+
+    public String getEmailOverrides(Long requestId) {
+        return reportMapper.getEmailOverrides(requestId);
     }
 }

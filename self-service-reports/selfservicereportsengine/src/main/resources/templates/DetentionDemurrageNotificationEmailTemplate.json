@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "DetentionDemurrageNotificationEmail",
+    "SubjectPart": "{{> templates/email/DetentionDemurrageNotificationEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/email/DetentionDemurrageNotificationEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}

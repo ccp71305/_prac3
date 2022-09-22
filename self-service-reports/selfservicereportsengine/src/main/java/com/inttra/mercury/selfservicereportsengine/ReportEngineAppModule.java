@@ -3,6 +3,9 @@ package com.inttra.mercury.selfservicereportsengine;
 import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.MapBinder;
 import com.google.inject.name.Names;
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
@@ -11,6 +14,7 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatu
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
+import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.DetentionAndDemurrageReport;
 import io.dropwizard.setup.Environment;
 import io.dropwizard.util.Duration;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +22,8 @@ import org.apache.poi.util.DefaultTempFileCreationStrategy;
 import org.apache.poi.util.TempFile;
 
 import java.io.File;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
@@ -33,6 +39,9 @@ public class ReportEngineAppModule extends AbstractModule {
 
     private SelfServiceReportConfig config;
     private Environment environment;
+
+    private final List<String> emailTemplateList = Arrays.asList("AutoBookingReminderEmailTemplate.json",
+            "DetentionDemurrageNotificationEmailTemplate.json");
 
     public ReportEngineAppModule(SelfServiceReportConfig config, Environment environment) {
         this.config = config;
@@ -67,11 +76,27 @@ public class ReportEngineAppModule extends AbstractModule {
 
         //AUTO BK REMINDER
         reportMapBinder.addBinding(Constants.REPORT_AUTO_BK_REMINDER).to(AutoBookingReminderReport.class);
+        reportMapBinder.addBinding(Constants.REPORT_DETENTION_DEMURRAGE).to(DetentionAndDemurrageReport.class);
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
         bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to RedShift
 
         // Apache POI SXSSFWorkbook - Temp file settings.
         TempFile.setTempFileCreationStrategy(new DefaultTempFileCreationStrategy(new File(config.getTempFileStorageLocation(), POIFILES)));
+
+        bind(EmailSenderConfig.class).toInstance(config.getEmailSenderConfig());
+        bind(EmailTemplatesLoader.class).toInstance(new EmailTemplatesLoader(emailTemplateList));
+
+        //black list email service definitions is bound here
+        bindNetworkServices(config.getServiceDefinitions());
+    }
+
+    protected void bindNetworkServices(List<ServiceDefinition> networkServices) {
+        if (networkServices != null) {
+            networkServices
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
     }
 }

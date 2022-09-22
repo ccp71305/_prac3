@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -25,7 +26,12 @@ public final class JsonSupport {
 		S3ARCHIVE_OBJECT_MAPPER = new ObjectMapper();
 		configureS3ArchiveObjectMapper(S3ARCHIVE_OBJECT_MAPPER);
 	}
-	
+
+	public static final String EMPTY_OBJ = "{}";
+	private static final ObjectWriter writer = OBJECT_MAPPER.writer();
+
+	private static final ObjectWriter prettyWriter = OBJECT_MAPPER.writerWithDefaultPrettyPrinter();
+
 	public static final void configureObjectMapper(ObjectMapper om) {
 		om.registerModule(new Jdk8Module());
 		om.registerModule(new JavaTimeModule());
@@ -87,5 +93,23 @@ public final class JsonSupport {
 			throw new UncheckedIOException(e);
 		}
 	}
+
+	/**
+	 * Serialize a given object to JSON string
+	 */
+	public static String toJsonString(Object object) {
+
+		if (Objects.isNull(object)) {
+			return EMPTY_OBJ;
+		}
+
+		try {
+			return writer.writeValueAsString(object);
+		} catch (JsonProcessingException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+
 
 }

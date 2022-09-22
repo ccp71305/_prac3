@@ -1,5 +1,9 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
+import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
+import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
+import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
@@ -9,15 +13,19 @@ import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultShe
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
+import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.DEFAULT_DATE_FORMATTER;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ERROR_TEXT_MAX_LENGTH;
@@ -26,6 +34,7 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_ERROR_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT_WITH_TIME;
+
 
 @Slf4j
 public abstract class Report implements AutoCloseable {
@@ -55,9 +64,18 @@ public abstract class Report implements AutoCloseable {
 
     protected int revisionBatchSize;
 
-    public Report(ReportRequestService reportRequestService, Integer revisionBatchSize) {
+    protected EmailSender emailSender;
+
+    protected BlacklistEmailService blacklistEmailService;
+
+    public Report(ReportRequestService reportRequestService,
+                  Integer revisionBatchSize,
+                  EmailSender emailSender,
+                  BlacklistEmailService blacklistEmailService) {
         this.reportRequestService = reportRequestService;
         this.revisionBatchSize = (revisionBatchSize == null || revisionBatchSize <= 0 ) ? 25 : revisionBatchSize;
+        this.emailSender = emailSender;
+        this.blacklistEmailService = blacklistEmailService;
     }
 
     protected abstract Report getNewInstance();
@@ -85,7 +103,7 @@ public abstract class Report implements AutoCloseable {
             if(this.requestParameters.getRequestParameterList() != null) {
                 this.displayParameterList.addAll(this.requestParameters.getRequestParameterList().stream()
                         // for auto bk reminder two fields dont have display name. they are not used in the param sheet either.
-                                .filter(requestParameter -> StringUtils.isNotBlank(requestParameter.getDisplayName()))
+                        .filter(requestParameter -> StringUtils.isNotBlank(requestParameter.getDisplayName()))
                         .map(requestParameter ->
                                 DisplayParameter.builder().name(requestParameter.getDisplayName())
                                         .value(requestParameter.getDisplayValue()).build())
@@ -112,7 +130,7 @@ public abstract class Report implements AutoCloseable {
 
             persistOutput();
             this.reportRequestService.updateStatusToEndProcessing(this.requestId);
-            this.reportRequestService.sendReportGeneratedNotification(this.requestId);
+            createAndSendEmail(reportRequest);
             log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "Completed & Notification sent.", Duration.between(reportProcessingStart, Instant.now()).toMillis()));
 
         }
@@ -130,13 +148,6 @@ public abstract class Report implements AutoCloseable {
         }
     }
 
-    protected abstract void validateReportDependencies();
-
-    protected abstract void preExecute();
-
-    protected abstract void execute();
-
-    protected abstract void postExecute();
 
     private void persistOutput() {
         if(reportOutput == null || reportOutput.getReportFileList() == null || reportOutput.getReportFileList().isEmpty()) {
@@ -155,8 +166,82 @@ public abstract class Report implements AutoCloseable {
     }
 
     /**
+     * identifies the type of email and builds the variables map required
+     * for creating the email
+     * Triggers the email flow based on email type
+     * @param reportRequest
+     */
+    private void createAndSendEmail(ReportRequest reportRequest) {
+        EmailType emailType = getEmailType();
+        //used to trigger existing flow - BK status, BK container, ABR - will be removed in later releases
+        if(emailType==null || emailType.equals(EmailType.GEN)){
+            this.reportRequestService.sendReportGeneratedNotification(this.requestId);
+        }else {
+            //Currently only for DnD flow
+            //default - email retrieved from report request userid - users contact email
+            List<String> emailAddress = Arrays.asList(reportRequest.getEmailAddress());
+
+            //if the report request is from  scheduled run - created from a template
+            if(reportRequest.getCreatedFromTemplate()!=null){
+                //get the override emails if any
+                String emailOverrides = this.reportRequestService.getEmailOverrides(reportRequest.getCreatedFromTemplate());
+                if(StringUtils.isNotBlank(emailOverrides)) {
+                    emailAddress = Stream.of(emailOverrides.split(","))
+                            .collect(Collectors.toList());
+                }
+            }
+            //email address is either contact email or email override
+            if(CollectionUtils.isNotEmpty(emailAddress)) {
+                //check if the emails are blacklisted or not
+                Set<String> validEmails = blacklistEmailService.validate(emailAddress);
+
+                //if valid emails are present then build the email variables map and send mail
+                if(CollectionUtils.isNotEmpty(validEmails)) {
+                    EmailParams emailParams = EmailParams.builder().
+                            emailType(emailType).
+                            emailAddress(validEmails).
+                            creatorName(reportRequest.getRequestedByCompanyName()).
+                            userId(reportRequest.getUserId()).
+                            attachmentContent(this.reportOutput.getOutput()).
+                            attachmentType(reportOutput.getOutputType()).
+                            requestParams(this.requestParameters).
+                            runDateTime(new SimpleDateFormat("MM/dd/yyyy").format(this.startDateTime).toString()).
+                            reportId(this.requestId).
+                            preferredLanguage("en").build();
+                    emailSender.sendEmail(emailParams);
+                }else{
+                    log.error("No valid emails available.Notification email will not be sent");
+                }
+            }else{
+                log.error("No email address found and no override provided. Notification email will not be sent");
+            }
+        }
+    }
+
+    protected abstract void validateReportDependencies();
+
+    protected abstract void preExecute();
+
+    protected abstract void execute();
+
+    protected abstract void postExecute();
+
+    /**
+     * Implemented in all report implementations
+     * Returns the type of email to be sent
+     * Email variables are built based on this value
+     * @return
+     */
+    public abstract EmailType getEmailType();
+
+    /**
      * Close all the objects generated/populated to store report related details
      * @throws Exception
      */
     public abstract void close() throws Exception;
+
+
+
+
+
 }

@@ -59,6 +59,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participant/compliance
   - name: user
     uri: https://api-alpha.inttra.com/network/user/create
+  - name: blacklist-email
+    uri: https://api-alpha.inttra.com/network/blacklist-email
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
@@ -157,3 +159,6 @@ processorConfiguration:
 
 #tempFileStorageLocation: C:\WorkSpace\temp\ssr\tempFileStorageLocation
 tempFileStorageLocation: /temp/ssr
+
+emailSenderConfig:
+  sourceEmail: INTTRA Self Service Reports <no-reply@ssr-alpha.inttra.com>

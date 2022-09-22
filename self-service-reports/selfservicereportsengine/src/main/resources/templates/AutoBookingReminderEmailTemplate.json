@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "AutoBookingReminderEmail",
+    "SubjectPart": "{{> templates/email/AutoBookingReminderEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/email/AutoBookingReminderEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}

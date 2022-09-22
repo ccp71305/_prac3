@@ -9,7 +9,7 @@ import java.awt.*;
 @Slf4j
 public class FontsModule extends AbstractModule {
 
-    private final String OPEN_SANS_FONT_FILE_PATH = "fonts/OpenSans-VariableFont.ttf";
+    private final String OPEN_SANS_FONT_FILE_PATH = "templates/fonts/OpenSans-VariableFont.ttf";
 
     @Override
     protected void configure() {

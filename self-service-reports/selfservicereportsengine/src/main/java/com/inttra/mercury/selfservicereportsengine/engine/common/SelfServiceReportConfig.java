@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.engine.common;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
 import lombok.Setter;
@@ -40,4 +41,10 @@ public class SelfServiceReportConfig extends ApplicationConfiguration {
     @Setter
     @NotBlank
     private String tempFileStorageLocation;
+
+    @Valid
+    @Getter
+    @Setter
+    @NotNull
+    private EmailSenderConfig emailSenderConfig;
 }

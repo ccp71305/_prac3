@@ -81,4 +81,13 @@ public class ReportRequestService {
     public List<LocationCode> getLocationCodes(List<String> geographyAreaIdList) {
         return geographyDao.getLocationCodes(geographyAreaIdList);
     }
+
+    /**
+     * To fetch email overrides provides during report template scheduling
+     * @param requestId
+     * @return
+     */
+    public String getEmailOverrides(Long requestId) {
+        return reportRequestDao.getEmailOverrides(requestId);
+    }
 }
