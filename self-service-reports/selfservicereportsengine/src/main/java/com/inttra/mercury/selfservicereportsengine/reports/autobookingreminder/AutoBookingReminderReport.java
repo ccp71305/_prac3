@@ -2,12 +2,16 @@ package com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder;
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.email.constants.EmailContants;
+import com.inttra.mercury.email.model.EmailParams;
+import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
-import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
-import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
+import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
+import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
+import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
@@ -18,9 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.InputStream;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ABR_REPORT_FILE_NAME;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
@@ -129,6 +136,41 @@ public class AutoBookingReminderReport extends Report {
         return EmailType.GEN;
     }
 
+    /**
+     * Create the map to be sent to the email sender module
+     * for each email type. (vars)
+     * HAS_ATTACHMENT,ATTACHMENT_TYPE,ATTACHMENT_STREAM,FILENAME are required if an
+     * attchment is to be sent
+     * @param emailParams
+     * @return
+     */
+    @Override
+    public Map<String, Object> buildEmailVariables(EmailParams emailParams) {
+        Map<String, Object> emailVariables = new HashMap<>();
+        emailVariables.put(EmailContants.USER_FULL_NAME,emailParams.getCreatorName());
+        emailVariables.put(EmailContants.HAS_ATTACHMENT,true);
+        emailVariables.put(EmailContants.ATTACHMENT_TYPE,emailParams.getAttachmentType());
+        emailVariables.put(EmailContants.ATTACHMENT_STREAM,emailParams.getAttachmentContent());
+        RequestParameter carrierParam = findParam(Parameter.CARRIER_ID);
+        String carrierName = carrierParam.getDisplayValue();
+        RequestParameter regionParam = findParam(Parameter.P_REGION);
+        String regionId = regionParam.getValue();
+        String region = getRegionAbbr(regionId);
+        String fileName = "INTTRA_"
+                +getRequestId()
+                +"_"
+                +carrierName
+                +"_ABR_Report_"
+                + region
+                +EmailContants.XLSX;
+        emailVariables.put(EmailContants.FILE_NAME, fileName);
+        emailVariables.put(Constants.CARRIER_NAME,carrierName);
+        emailVariables.put(Constants.REGION_NAME,region);
+        emailVariables.put(Constants.RUN_DATE,new SimpleDateFormat("MM/dd/yyyy").format(getStartDateTime()).toString());
+        emailVariables.put(EmailContants.PREFERRED_LANGUAGE, emailParams.getPreferredLanguage());
+        return emailVariables;
+    }
+
     private void loadRegionCountries() {
         locationCodes = new ArrayList<>();
         //input param - region
@@ -160,6 +202,28 @@ public class AutoBookingReminderReport extends Report {
                 .results(Arrays.asList(detailList.toArray()))
                 .headerClass(AutoBookingReminderDetail.class)
                 .build();
+    }
+
+    public String getRegionAbbr(String regionId){
+        String region ;
+        switch (regionId) {
+            case "7":
+                region = "APAC";
+                break;
+            case "8":
+                region = "EMEA";
+                break;
+            case "9":
+                region = "NAM";
+                break;
+            case "10":
+                region = "LAM";
+                break;
+            default:
+                region = "";
+                break;
+        }
+        return region;
     }
 }
 

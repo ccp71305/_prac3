@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.email.enums;
+package com.inttra.mercury.selfservicereportsengine.engine.enums;
 
 import com.google.common.base.Strings;
 import lombok.Getter;

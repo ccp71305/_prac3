@@ -2,11 +2,11 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstat
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.email.model.EmailParams;
+import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
-import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
-import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
-import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
+import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.AdditionalParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
@@ -17,15 +17,13 @@ import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequest
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.model.BookingContainerStatusDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.model.BookingContainerStatusSummary;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.persistance.BookingContainerStatusDao;
-import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -109,6 +107,19 @@ public class BookingContainerStatusReport extends Report {
     @Override
     public EmailType getEmailType() {
         return EmailType.GEN;
+    }
+
+    /**
+     * Create the map to be sent to the email sender module
+     * for each email type. (vars)
+     * HAS_ATTACHMENT,ATTACHMENT_TYPE,ATTACHMENT_STREAM,FILENAME are required if an
+     * attchment is to be sent
+     * @param emailParams
+     * @return
+     */
+    @Override
+    public Map<String, Object> buildEmailVariables(EmailParams emailParams) {
+        return null;
     }
 
     private List<LocationCode> getLocationCodes() {

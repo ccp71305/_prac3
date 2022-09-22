@@ -2,10 +2,12 @@ package com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrag
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.email.constants.EmailContants;
+import com.inttra.mercury.email.model.EmailParams;
+import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
-import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
-import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
+import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
@@ -19,7 +21,9 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -118,6 +122,32 @@ public class DetentionAndDemurrageReport extends Report {
             throw new RuntimeException(ex);
         }
 
+    }
+
+    /**
+     * Create the map to be sent to the email sender module
+     * for each email type. (vars)
+     * HAS_ATTACHMENT,ATTACHMENT_TYPE,ATTACHMENT_STREAM,FILENAME are required if an
+     * attchment is to be sent
+     * @param emailParams
+     * @return
+     */
+    @Override
+    public Map<String, Object> buildEmailVariables(EmailParams emailParams) {
+        Map<String, Object> emailVariables = new HashMap<>();
+        emailVariables.put(EmailContants.HAS_ATTACHMENT,true);
+        emailVariables.put(EmailContants.ATTACHMENT_TYPE,emailParams.getAttachmentType());
+        emailVariables.put(EmailContants.ATTACHMENT_STREAM,emailParams.getAttachmentContent());
+        String fileName = "INTTRA"
+                +getRequestId()
+                +"_DnD_Report_"
+                + requestParameters.getString(Parameter.START_DATE)
+                +"-"
+                +requestParameters.getString(Parameter.END_DATE)
+                + EmailContants.XLSX;
+        emailVariables.put(EmailContants.FILE_NAME, fileName);
+        emailVariables.put(EmailContants.PREFERRED_LANGUAGE, emailParams.getPreferredLanguage());
+        return emailVariables;
     }
 
     @Override

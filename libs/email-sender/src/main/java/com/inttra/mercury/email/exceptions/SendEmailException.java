@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.email.exceptions;
+package com.inttra.mercury.email.exceptions;
 
 public class SendEmailException extends RuntimeException {
     public SendEmailException(String message) {
