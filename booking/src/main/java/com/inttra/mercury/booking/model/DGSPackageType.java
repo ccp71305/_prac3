@@ -24,6 +24,7 @@ public class DGSPackageType {
     private String edifactCode;
     private String x12Code;
     private String xmlCode;
+    private String type;
     private Status statusCode;
     private Date lastModifiedDateUtc;
     private String lastModifiedBy;

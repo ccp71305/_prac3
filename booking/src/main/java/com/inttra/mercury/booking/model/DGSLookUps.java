@@ -15,7 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class gitDGSLookUps {
+public class DGSLookUps {
     private List<DGSPackageType> outerPackages;
     private List<DGSPackageType> innerPackages;
 }
