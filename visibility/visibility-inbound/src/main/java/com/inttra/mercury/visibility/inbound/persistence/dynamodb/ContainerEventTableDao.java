@@ -145,4 +145,8 @@ public class ContainerEventTableDao {
         results.getContainerEventList().addAll(containerEventDao.findAll(ceHashKeys));
         return results;
     }
+
+    public ContainerEvent saveContainerEvent(ContainerEvent containerEvent) {
+        return containerEventDao.save(containerEvent);
+    }
 }

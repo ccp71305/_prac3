@@ -9,7 +9,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventS
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
-import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
@@ -159,7 +158,6 @@ public class ContainerEventValidator {
                     .stream()
                     .filter(Objects::nonNull)
                     .forEach(transportationLocation -> {
-                        LocationType locationType = transportationLocation.getLocationType();
                         Geography validGeo = validateTransportationLocation(transportationLocation, carrier);
                         if (validGeo == null) {
                             transportationLocation.setIgnoreForOutbound(true);

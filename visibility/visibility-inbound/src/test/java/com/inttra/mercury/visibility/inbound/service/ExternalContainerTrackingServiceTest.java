@@ -13,12 +13,11 @@ import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEventMessageConverter;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.external.Container;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
-
 import org.apache.commons.io.IOUtils;
 import org.junit.Assert;
 import org.junit.Before;
@@ -64,7 +63,7 @@ public class ExternalContainerTrackingServiceTest {
     private ContainerTypeService containerTypeService;
 
     @Mock
-    private GeographyService geographyService;
+    private GeographyResolutionService geographyResolutionService;
 
     @Mock
     private NetworkParticipantService networkParticipantService;
@@ -77,7 +76,7 @@ public class ExternalContainerTrackingServiceTest {
     @Before
     public void setup() {
         containerTrackingEventMessageConverter = new ContainerTrackingEventMessageConverter();
-        containerTrackingService = new ExternalContainerTrackingService(containerTypeService, geographyService, networkParticipantService, containerEventTableDao);
+        containerTrackingService = new ExternalContainerTrackingService(containerTypeService, geographyResolutionService, networkParticipantService, containerEventTableDao);
     }
 
     @Test
@@ -114,7 +113,7 @@ public class ExternalContainerTrackingServiceTest {
         ContainerEventTableQueryResults containerEventTableQueryResults = new ContainerEventTableQueryResults();
         containerEventTableQueryResults.setContainerTrackingEventList(containerTrackingEvents);
 
-        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
 
         // test call
@@ -149,7 +148,7 @@ public class ExternalContainerTrackingServiceTest {
         List<ContainerTrackingEvent> containerTrackingEvents = Lists.newArrayList(message1, message2);
         ContainerEventTableQueryResults containerEventTableQueryResults = new ContainerEventTableQueryResults();
         containerEventTableQueryResults.setContainerTrackingEventList(containerTrackingEvents);
-        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
 
         // test call
@@ -193,8 +192,10 @@ public class ExternalContainerTrackingServiceTest {
         containerEventTableQueryResults.setContainerTrackingEventList(Lists.newArrayList(message1, message2));
         containerEventTableQueryResults.setContainerEventList(Lists.newArrayList(ce1, ce2));
 
-        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
+        when(containerEventTableDao.saveContainerEvent(ce1)).thenReturn(ce1);
+        when(containerEventTableDao.saveContainerEvent(ce2)).thenReturn(ce2);
 
         // test call
         List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
