@@ -1,39 +1,107 @@
 package com.inttra.mercury.connections.model.carrierconnections;
 
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.google.common.base.Strings;
+import com.inttra.mercury.connections.model.ObjectComparison;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
+import javax.validation.constraints.Size;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "connections_request")
-public class CarrierConnectionRequest {
+public class CarrierConnectionRequest extends ObjectComparison<CarrierConnectionRequest> {
 
-    private String requestId;
+    private int id;
 
-    private String requestType;
+    @NotNull
+    private ConnectionRequestStatus status;
 
+    @NotNull
+    @Positive
     private int customerNetworkParticipantId;
 
+    private CompanyInfo customerInfo;
+
+    @NotNull
+    @Positive
     private int carrierNetworkParticipantId;
 
+    private CompanyInfo carrierInfo;
+
+    @NotNull
+    @Size(min = 1)
     private List<DataField> fields;
 
+    @NotNull
+    @Size(min = 1)
     private List<ModuleType> modules;
 
     private boolean sendNotification;
 
+    @Size(max = 6)
     private List<String> notificationEmailAddresses;
 
+    private Integer loaId;
+
+    @JsonIgnore
+    private String notificationEmailAddressesAsString;
+
+    private String auditTrailId;
+
+    private boolean active;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date createdDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastModifiedDate;
+
+    @JsonIgnore
+    public String getNotificationEmailAddressesAsString() {
+        return String.join(",", this.notificationEmailAddresses == null ? Collections.emptyList() : this.notificationEmailAddresses);
+    }
+
+    public List<String> getNotificationEmailAddresses() {
+        if((this.notificationEmailAddresses == null || this.notificationEmailAddresses.isEmpty()) &&
+                !Strings.isNullOrEmpty(this.notificationEmailAddressesAsString)) {
+            this.notificationEmailAddresses = Arrays.stream(this.notificationEmailAddressesAsString.split(",")).map(x-> x.trim()).collect(Collectors.toList());
+        }
+        return this.notificationEmailAddresses;
+    }
+
+    @Override
+    public List<Field> getDifference(CarrierConnectionRequest objectToCompare) {
+        List<Field> diffFields = new ArrayList<>();
+        if(objectToCompare != null) {
+            diffFields.addAll(compareDataFields(Collections.singletonList(this.status), Collections.singletonList(objectToCompare.status)));
+            diffFields.addAll(compareDataFields(this.fields, objectToCompare.getFields()));
+            compareField(this.modules, objectToCompare.modules, "serviceModules", "Service Modules").ifPresent(field -> diffFields.add(field));
+            compareField(this.active, objectToCompare.isActive()
+                    , "active", "Is Active").ifPresent(field -> diffFields.add(field));
+            compareField(this.notificationEmailAddresses, objectToCompare.notificationEmailAddresses
+                    , "notificationEmailAddresses", "Notification For New Requests").ifPresent(field -> diffFields.add(field));
+
+        }
+        return diffFields;
+    }
 }

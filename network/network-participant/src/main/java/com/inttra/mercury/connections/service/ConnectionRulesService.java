@@ -465,7 +465,7 @@ public class ConnectionRulesService {
         return ParticipantConnectionRulesStatus.getDefaultInstance(networkParticipantId);
     }
 
-    private ParticipantLOA getParticipantLOA(int networkParticipantId) {
+    public ParticipantLOA getParticipantLOA(int networkParticipantId) {
         NetworkParticipantAttribute enableLOAAttribute = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.RequiresLOA.getDbKey())
                 .stream().findFirst().orElse(null);
         if (enableLOAAttribute != null) {

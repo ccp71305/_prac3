@@ -4,6 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.service.CarrierConnectionService;
@@ -14,12 +16,14 @@ import org.glassfish.jersey.media.multipart.FormDataParam;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
@@ -117,5 +121,38 @@ public class CarrierConnectionsResource {
     public void deleteLOA(@Context SecurityContext securityContext, @Valid @Positive @QueryParam("fileId") Integer fileId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         connectionService.deleteLoaFile(loggedInUser, fileId);
+    }
+
+    @GET
+    @Timed
+    @Path("/requestsbycustomer/{customerNetworkParticipantId}")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public CarrierConnectionRequests getCarrierConnectionRequestsByCustomer(@Context SecurityContext securityContext,
+                                                                 @Valid @Positive @PathParam("customerNetworkParticipantId") int customerNetworkParticipantId,
+                                                                 @Valid @QueryParam("offset") int offset,
+                                                                 @Valid @Positive @QueryParam("batchSize") int batchSize) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        offset = offset < 0 ? 0: offset; // default offset
+        return connectionService.getCarrierConnectionRequestsForCustomer(loggedInUser, customerNetworkParticipantId, offset, batchSize);
+    }
+
+    @GET
+    @Timed
+    @Path("/requestsbyid/{requestId}")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public CarrierConnectionRequest getCarrierConnectionRequestById(@Context SecurityContext securityContext,
+                                                                @Valid @Positive @PathParam("requestId") int requestId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return connectionService.getCarrierConnectionRequestById(loggedInUser, requestId);
+    }
+
+    @POST
+    @Timed
+    @Path("/request")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public CarrierConnectionRequest upsertCarrierConnectionRequest(@Context SecurityContext securityContext,
+                                                                   @Valid @NotNull CarrierConnectionRequest carrierConnectionRequest) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return connectionService.upsertCarrierConnectionRequest(loggedInUser, carrierConnectionRequest);
     }
 }
