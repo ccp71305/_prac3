@@ -26,6 +26,7 @@ import org.apache.logging.log4j.util.Strings;
 
 import javax.inject.Inject;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -131,7 +132,7 @@ public class ITVGPSEventMapper {
             vesselDetail.setImoNumber(upsert.getTransportLeg().getConveyance().getId());
             vesselDetail.setLastKnownCoordinates(vesselCoordinates);
 
-            Set<TransportationLocation> transportationLocations = new HashSet<>();
+            List<TransportationLocation> transportationLocations = new ArrayList<>();
             transportationLocations.add(createStartLocation(upsert.getTransportLeg().getStartLocation()));
             transportationLocations.add(createEmdLocation(upsert.getTransportLeg().getEndLocation()));
 

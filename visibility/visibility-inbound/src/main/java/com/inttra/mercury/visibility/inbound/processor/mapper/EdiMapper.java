@@ -270,7 +270,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                             return transportationLocation;
                         })
                         .filter(Objects::nonNull)
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toList())
         );
     }
 

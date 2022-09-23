@@ -35,10 +35,13 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class TestUtil {
 
@@ -161,6 +164,7 @@ public class TestUtil {
     }
 
     public static LocationType locationType = LocationType.PortOfLoad;
+    public static String transportationLocationId = "id";
     public static TransportationLocation createTransportationLocation() {
         return TransportationLocation.builder()
                 .identifierValue(locationIdentifier)
@@ -176,7 +180,7 @@ public class TestUtil {
         return TransportationDetail.builder()
                 .vesselDetails(createVesselDetail())
                 .voyageNumber(voyageNumber)
-                .transportationLocations(Sets.newHashSet(createTransportationLocation()))
+                .transportationLocations(new ArrayList<>(Collections.singletonList(createTransportationLocation())))
                 .build();
     }
 
@@ -216,10 +220,10 @@ public class TestUtil {
                 .typeCode(equipmentSizeTypeCode)
                 .build();
     }
-    public static Map<LocationType, Geography> createTransportationLocationGeography() {
-        return Map.of(
-                locationType, createGeography()
-        );
+    public static Map<String, Geography> createTransportationLocationGeography(List<TransportationLocation> locations) {
+        return locations
+                .stream()
+                .collect(Collectors.toMap(TransportationLocation::getId,  trasnportLocation -> createGeography()));
     }
 
     public static Set<MatchedBooking> matchedBookings = Sets.newHashSet(MatchedBooking.builder().bookingNumber(carrierRefValue).nonInttraBooking(false).build());
@@ -235,12 +239,13 @@ public class TestUtil {
             );
     public static Set<Subscription> subscriptions = Sets.newHashSet(createSubscription());
 
-    public static ContainerEventEnrichedProperties createContainerEventEnrichedProperties() {
+    public static ContainerEventEnrichedProperties createContainerEventEnrichedProperties(ContainerEventSubmission containerEventSubmission) {
+        Map<String, Geography> resolvedLocations = createTransportationLocationGeography(containerEventSubmission.getTransportationDetails().getTransportationLocations());
         return ContainerEventEnrichedProperties.builder()
                 .carrierNetworkParticipant(createNetworkParticipant())
                 .eventLocationGeography(createGeography())
                 .isoContainerType(createContainerType())
-                .transportationLocationGeography(createTransportationLocationGeography())
+                .transportationLocationGeography(resolvedLocations)
                 .matchedBookings(matchedBookings)
                 .matchedShippingInstructions(null)
                 .matchedBillOfLadings(null)
@@ -270,10 +275,12 @@ public class TestUtil {
     }
 
     public static ContainerEvent createContainerEvent() {
+        ContainerEventSubmission containerEventSubmission = createContainerEventSubmission();
+        ContainerEventEnrichedProperties containerEventEnrichedProperties = createContainerEventEnrichedProperties(containerEventSubmission);
         return ContainerEvent.builder()
                 .hashKey(hashKey)
                 .containerEventSubmission(createContainerEventSubmission())
-                .enrichedProperties(createContainerEventEnrichedProperties())
+                .enrichedProperties(containerEventEnrichedProperties)
                 .expiresOn(createJavaDate())
                 .lastModifiedDateUtc(createOffsetDateTime())
                 .build();

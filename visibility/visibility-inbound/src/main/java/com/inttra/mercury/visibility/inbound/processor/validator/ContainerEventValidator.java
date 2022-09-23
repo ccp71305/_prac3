@@ -79,7 +79,7 @@ public class ContainerEventValidator {
         NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
         Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);
         ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
-        Map<LocationType, Geography> transportationLocations = validateTransportationLocations(containerEventSubmission.getTransportationDetails(), carrier);
+        Map<String, Geography> transportationLocations = validateTransportationLocations(containerEventSubmission.getTransportationDetails(), carrier);
         validateEventDate(containerEventSubmission.getEventDateTime());
         StatusEventCode statusEventCode = validateEventCode(containerEventSubmission.getEventTypeCode());
         validateReferences(containerEventSubmission.getReferences());
@@ -151,8 +151,8 @@ public class ContainerEventValidator {
                 });
     }
 
-    private Map<LocationType, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
-        Map<LocationType, Geography> validGeography = new ConcurrentHashMap<>();
+    private Map<String, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
+        Map<String, Geography> validGeography = new ConcurrentHashMap<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
             transportationDetails
                     .getTransportationLocations()
@@ -164,8 +164,8 @@ public class ContainerEventValidator {
                         if (validGeo == null) {
                             transportationLocation.setIgnoreForOutbound(true);
                         } else {
-                            validGeography.put(locationType, validGeo);
-                            validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
+                            validGeography.put(transportationLocation.getId(), validGeo);
+                            validateTransportationLocationDate(transportationLocation.getId(), transportationLocation.getTransportationDates());
                         }
                     });
         }

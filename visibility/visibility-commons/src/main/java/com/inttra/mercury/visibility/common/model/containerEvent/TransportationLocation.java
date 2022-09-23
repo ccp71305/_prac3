@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.common.model.containerEvent;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -31,4 +32,12 @@ public class TransportationLocation extends Location {
 
     @ApiModelProperty(value = "True - Do not send in outbound. False - Send in outbound", hidden = true)
     private boolean ignoreForOutbound;
+
+    @ApiModelProperty(value = "Unique identifier for this location", hidden = true)
+    @JsonIgnore
+    public String getId() {
+        return ((locationType != null) ? locationType.name() : "null") + " : " +
+                ((this.getIdentifierType() != null) ? this.getIdentifierType().name() : "null") + " : " +
+                this.getIdentifierValue();
+    }
 }

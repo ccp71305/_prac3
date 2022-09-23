@@ -6,47 +6,14 @@
   },
   "basePath" : "/visibility",
   "tags" : [ {
-    "name" : "Visibility API - v1"
-  }, {
-    "name" : "Visibility API - v1.2"
+    "name" : "Visibility API"
   }, {
     "name" : "Visibility Support API"
   } ],
   "paths" : {
-    "/event" : {
-      "post" : {
-        "tags" : [ "Visibility API - v1" ],
-        "summary" : "Submit container status event",
-        "description" : "",
-        "operationId" : "createContainerEvent_v1",
-        "produces" : [ "application/json" ],
-        "parameters" : [ {
-          "in" : "body",
-          "name" : "body",
-          "required" : false,
-          "schema" : {
-            "$ref" : "#/definitions/ContainerEventSubmission_v1"
-          }
-        }, {
-          "name" : "Authorization",
-          "in" : "header",
-          "required" : true,
-          "type" : "string",
-          "x-example" : "Bearer <your-token-here>"
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "successful operation",
-            "schema" : {
-              "$ref" : "#/definitions/ContainerEvent"
-            }
-          }
-        }
-      }
-    },
     "/track" : {
       "get" : {
-        "tags" : [ "Visibility API - v1" ],
+        "tags" : [ "Visibility API" ],
         "summary" : "Search all events that associated with an identifier which can be either inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
         "description" : "Notes: 1. Only one param at a time is supported. 2.Events are grouped by different containers, which contain the latest event information for the container.",
         "operationId" : "getEvents_v1",
@@ -97,7 +64,7 @@
     },
     "/track/{broad_search_key}" : {
       "get" : {
-        "tags" : [ "Visibility API - v1" ],
+        "tags" : [ "Visibility API" ],
         "summary" : "Search events through all indexes. {broad_search_key} can be any type within inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
         "description" : "",
         "operationId" : "broadSearchEvents_v1",
@@ -129,7 +96,7 @@
     },
     "/v1.2/event" : {
       "post" : {
-        "tags" : [ "Visibility API - v1.2" ],
+        "tags" : [ "Visibility API" ],
         "summary" : "Submit container status event",
         "description" : "",
         "operationId" : "createContainerEvent",
@@ -160,10 +127,10 @@
     },
     "/v1.2/track" : {
       "get" : {
-        "tags" : [ "Visibility API - v1.2" ],
+        "tags" : [ "Visibility API" ],
         "summary" : "Search all events that associated with an identifier which can be either inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
         "description" : "Notes: 1. Only one param at a time is supported. 2.Events are grouped by different containers, which contain the latest event information for the container.",
-        "operationId" : "getEvents",
+        "operationId" : "getEvents_v1_2",
         "produces" : [ "application/json" ],
         "parameters" : [ {
           "name" : "inttra_booking_reference",
@@ -211,10 +178,10 @@
     },
     "/v1.2/track/{broad_search_key}" : {
       "get" : {
-        "tags" : [ "Visibility API - v1.2" ],
+        "tags" : [ "Visibility API" ],
         "summary" : "Search events through all indexes. {broad_search_key} can be any type within inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
         "description" : "",
-        "operationId" : "broadSearchEvents",
+        "operationId" : "broadSearchEvents_v_1_2",
         "produces" : [ "application/json" ],
         "parameters" : [ {
           "name" : "broad_search_key",
@@ -338,59 +305,6 @@
         "transportationDetails" : {
           "description" : "Transportation details for equipment.",
           "$ref" : "#/definitions/TransportDetail"
-        },
-        "comments" : {
-          "type" : "array",
-          "description" : "Comments.",
-          "items" : {
-            "type" : "string"
-          }
-        }
-      }
-    },
-    "ContainerEventSubmission_v1" : {
-      "type" : "object",
-      "required" : [ "carrierScac", "equipmentDetails", "eventDateTime", "eventLocation", "eventTypeCode", "references" ],
-      "properties" : {
-        "carrierScac" : {
-          "type" : "string",
-          "description" : "SCAC of the Carrier reporting the event, e.g. HLCU for Hapag Lloyd."
-        },
-        "eventTypeCode" : {
-          "type" : "string",
-          "description" : "Unique identifier for Event Type Code."
-        },
-        "eventDateTime" : {
-          "description" : "Local date or datetime when event occurred",
-          "$ref" : "#/definitions/Date"
-        },
-        "eventLocation" : {
-          "description" : "Location where event occurred.",
-          "$ref" : "#/definitions/Location"
-        },
-        "equipmentDetails" : {
-          "description" : "Equipment Details.",
-          "$ref" : "#/definitions/EquipmentDetail"
-        },
-        "references" : {
-          "type" : "array",
-          "description" : "References used for matching transaction and notifying associated parties.",
-          "uniqueItems" : true,
-          "items" : {
-            "$ref" : "#/definitions/Reference"
-          }
-        },
-        "recipients" : {
-          "type" : "array",
-          "description" : "Additional recipients to receive event notification. Value should be INTTRA Company ID or Company Alias.",
-          "uniqueItems" : true,
-          "items" : {
-            "type" : "string"
-          }
-        },
-        "transportationDetails" : {
-          "description" : "Transportation details for equipment.",
-          "$ref" : "#/definitions/TransportDetail_v1"
         },
         "comments" : {
           "type" : "array",
@@ -733,30 +647,6 @@
         "transportationLocations" : {
           "type" : "array",
           "description" : "List of unique ports include with this transportation plan.",
-          "uniqueItems" : true,
-          "items" : {
-            "$ref" : "#/definitions/TransportLocation"
-          }
-        }
-      }
-    },
-    "TransportDetail_v1" : {
-      "type" : "object",
-      "properties" : {
-        "vesselDetails" : {
-          "description" : "Vessel details.",
-          "$ref" : "#/definitions/VesselDetail_v1"
-        },
-        "voyageNumber" : {
-          "type" : "string",
-          "description" : "Voyage number for this transportation plan.",
-          "minLength" : 0,
-          "maxLength" : 17
-        },
-        "transportationLocations" : {
-          "type" : "array",
-          "description" : "List of unique ports include with this transportation plan.",
-          "uniqueItems" : true,
           "items" : {
             "$ref" : "#/definitions/TransportLocation"
           }
@@ -894,36 +784,6 @@
         },
         "lastKnownCoordinates" : {
           "$ref" : "#/definitions/VesselCoordinates"
-        }
-      }
-    },
-    "VesselDetail_v1" : {
-      "type" : "object",
-      "properties" : {
-        "vesselName" : {
-          "type" : "string",
-          "minLength" : 0,
-          "maxLength" : 35
-        },
-        "imoNumber" : {
-          "type" : "string",
-          "minLength" : 0,
-          "maxLength" : 9
-        },
-        "mmsiNumber" : {
-          "type" : "string",
-          "minLength" : 0,
-          "maxLength" : 9
-        },
-        "vesselOperator" : {
-          "type" : "string",
-          "minLength" : 0,
-          "maxLength" : 17
-        },
-        "vesselCountryFlag" : {
-          "type" : "string",
-          "minLength" : 0,
-          "maxLength" : 3
         }
       }
     }

@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
-import java.util.Set;
+import java.util.List;
 
 @Data
 @Builder
@@ -31,5 +31,5 @@ public class TransportationDetail {
 
     @Valid
     @ApiModelProperty(value = "List of unique ports include with this transportation plan.")
-    Set<TransportationLocation> transportationLocations;
+    private List<TransportationLocation> transportationLocations;
 }
