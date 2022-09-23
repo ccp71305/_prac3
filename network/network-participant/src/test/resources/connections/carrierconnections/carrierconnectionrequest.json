@@ -1,0 +1,40 @@
+{
+  "status": {
+    "type": "SUBMITTED"
+  },
+  "customerNetworkParticipantId": 200,
+  "carrierNetworkParticipantId": 128,
+  "fields": [
+    {
+      "fieldName": "blNumber",
+      "displayName": "B/L Number",
+      "fieldType": "Static",
+      "fieldValue": "BLNUBER001"
+    },
+    {
+      "fieldName": "contractNumber",
+      "displayName": "Contract Number",
+      "fieldType": "Static",
+      "fieldValue": "CN122323"
+    },
+    {
+      "fieldName": "customerNumber",
+      "displayName": "Customer Number",
+      "fieldType": "Static",
+      "fieldValue": "CUSTNUM001291"
+    },
+    {
+      "fieldName": "bookingNumber",
+      "displayName": "Booking Number",
+      "fieldType": "Static",
+      "fieldValue": "BN1212121"
+    }
+  ],
+  "modules": [
+    "Booking"
+  ],
+  "sendNotification": true,
+  "notificationEmailAddresses": [
+    "sandeep.gonthkar@e2open.com"
+  ]
+}

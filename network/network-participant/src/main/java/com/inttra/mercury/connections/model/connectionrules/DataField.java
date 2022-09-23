@@ -1,6 +1,5 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
@@ -50,7 +49,6 @@ public class DataField extends FieldIdentifier<DataField> {
             .build();
 
     @JsonIgnore
-    @DynamoDBIgnore
     public final static DataField TEU_VOLUME = DataField.builder()
             .fieldName("teuVolume")
             .displayName("Annual Shipments in TEU")
@@ -59,7 +57,6 @@ public class DataField extends FieldIdentifier<DataField> {
             .build();
 
     @JsonIgnore
-    @DynamoDBIgnore
     public final static DataField CONTRACT_NUMBER = DataField.builder()
             .fieldName("contractNumber")
             .displayName("Contract Number")
@@ -68,7 +65,6 @@ public class DataField extends FieldIdentifier<DataField> {
             .build();
 
     @JsonIgnore
-    @DynamoDBIgnore
     public final static DataField CUSTOMER_NUMBER = DataField.builder()
             .fieldName("customerNumber")
             .displayName("Customer Number")
@@ -77,7 +73,6 @@ public class DataField extends FieldIdentifier<DataField> {
             .build();
 
     @JsonIgnore
-    @DynamoDBIgnore
     public final static DataField BILL_OF_LADING_NUMBER = DataField.builder()
             .fieldName("blNumber")
             .displayName("B/L Number")
@@ -86,7 +81,6 @@ public class DataField extends FieldIdentifier<DataField> {
             .build();
 
     @JsonIgnore
-    @DynamoDBIgnore
     public static DataField GOVT_TAX_ID = DataField.builder()
             .fieldName("governmentTaxId")
             .displayName("Government Tax Id")
@@ -95,7 +89,6 @@ public class DataField extends FieldIdentifier<DataField> {
             .build();
 
     @JsonIgnore
-    @DynamoDBIgnore
     public final static DataField CUSTOMER_COMMENTS = DataField.builder()
             .fieldName("customerComments")
             .displayName("Comments for carrier")
@@ -104,20 +97,22 @@ public class DataField extends FieldIdentifier<DataField> {
             .build();
 
     @JsonIgnore
-    @DynamoDBIgnore
     @Override
     public boolean hasSameIdentifier(DataField dataFieldToCompare) {
         if(dataFieldToCompare != null) {
             if (DataFieldType.Static.equals(dataFieldToCompare.getFieldType())) {
                 return this.fieldName.equals(dataFieldToCompare.getFieldName())
                         && this.displayName.equals(dataFieldToCompare.getDisplayName())
-                        && this.fieldType == dataFieldToCompare.getFieldType();
+                        && this.fieldType == dataFieldToCompare.getFieldType()
+                        && Strings.nullToEmpty(this.fieldValue).equalsIgnoreCase(Strings.nullToEmpty(dataFieldToCompare.fieldValue));
             }
 
+            // CustomFieldId (Integer) is only available when fieldType is 'Custom'
             if (DataFieldType.Custom.equals(dataFieldToCompare.getFieldType())) {
                 return this.fieldName.equals(dataFieldToCompare.getFieldName())
                         && this.customFieldId.equals(dataFieldToCompare.customFieldId)
-                        && this.fieldType == dataFieldToCompare.getFieldType();
+                        && this.fieldType == dataFieldToCompare.getFieldType()
+                        && Strings.nullToEmpty(this.fieldValue).equalsIgnoreCase(Strings.nullToEmpty(dataFieldToCompare.fieldValue));
             }
         }
         return false;
@@ -125,10 +120,15 @@ public class DataField extends FieldIdentifier<DataField> {
 
     @Override
     @JsonIgnore
-    @DynamoDBIgnore
     public String toString() {
-        return String.format("DisplayName: %s, IsRequired: %s, Order: %s",
-                Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name(), this.order);
+        if(Strings.isNullOrEmpty(this.fieldValue)) {
+            return String.format("DisplayName: %s, IsRequired: %s, Order: %s",
+                    Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name(), this.order);
+        }
+        else {
+            return String.format("DisplayName: %s, IsRequired: %s, Order: %s, FieldValue: %s",
+                    Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name(), this.order, Strings.nullToEmpty(this.fieldValue));
+        }
     }
 
     @JsonIgnore

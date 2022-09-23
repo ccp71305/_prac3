@@ -2,6 +2,7 @@ package com.inttra.mercury.connections.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
@@ -54,5 +55,43 @@ public class CarrierConnectionDao {
         else {
             throw new NotFoundException("No LOA file found for ID: " + fileId);
         }
+    }
+
+    public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(int customerNetworkParticipantId, int offset, int batchSize) {
+        return mapper.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantId, offset, batchSize);
+    }
+
+    public int getCarrierConnectionRequestsCountByCustomer(int customerNetworkParticipantId) {
+        return mapper.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId);
+    }
+
+    public Optional<CarrierConnectionRequest> getCarrierConnectionRequestById(int id) {
+        return Optional.ofNullable(mapper.getCarrierConnectionRequestById(id));
+    }
+
+    public Optional<CarrierConnectionRequest> getCarrierConnectionRequestByPartnership(int customerNetworkParticipantId, int carrierNetworkParticipantId) {
+        return Optional.ofNullable(mapper.getCarrierConnectionRequestByPartnership(customerNetworkParticipantId, carrierNetworkParticipantId));
+    }
+
+    public CarrierConnectionRequest addCarrierConnectionRequest(CarrierConnectionRequest carrierConnectionRequest) {
+        mapper.insertCarrierConnectionRequest(carrierConnectionRequest);
+        mapper.insertCarrierConnectionRequestDataFields(carrierConnectionRequest);
+        mapper.insertCarrierConnectionRequestServiceModules(carrierConnectionRequest);
+        return mapper.getCarrierConnectionRequestById(carrierConnectionRequest.getId());
+    }
+
+    public CarrierConnectionRequest updateCarrierConnectionRequest(CarrierConnectionRequest carrierConnectionRequest) {
+        mapper.updateCarrierConnectionRequest(carrierConnectionRequest);
+
+        // refresh DataFields
+        mapper.deleteDataFieldsForRequest(carrierConnectionRequest.getId());
+        mapper.insertCarrierConnectionRequestDataFields(carrierConnectionRequest);
+
+        // refresh Service Modules
+        mapper.deleteServiceModuleForRequest(carrierConnectionRequest.getId());
+        mapper.insertCarrierConnectionRequestServiceModules(carrierConnectionRequest);
+
+        return mapper.getCarrierConnectionRequestById(carrierConnectionRequest.getId());
+
     }
 }

@@ -5,6 +5,10 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
@@ -33,12 +37,14 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.Arrays;
@@ -48,6 +54,7 @@ import java.util.Random;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -85,10 +92,14 @@ public class CarrierConnectionServiceTest {
         connRulesService = new ConnectionRulesService(networkParticipantService, geographyService, connectionsAuditTrailService, databaseRule.getInstance(ConnectionRuleDao.class));
         connInttraDao = mock(ConnectionInttraRepository.class);
         carrierConnectionDao = databaseRule.getInstance(CarrierConnectionDao.class);
-        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService);
+        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService, connectionsAuditTrailService);
 
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").networkParticipantId(119).build());
+        when(connectionsAuditTrailService.save(any(InttraPrincipal.class), any(Feature.class), any(List.class)))
+                .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
+        when(connectionsAuditTrailService.save(anyString(), any(InttraPrincipal.class), any(Feature.class), any(List.class)))
+                .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
     }
 
     @Test
@@ -254,6 +265,108 @@ public class CarrierConnectionServiceTest {
         Assert.assertNotNull(loaFileFromDB);
         Assert.assertEquals(loaFile.getFileName(), loaFileFromDB.getFileName());
         Assert.assertEquals(loaFile.getId(), loaFileFromDB.getId());
+    }
+
+    @Test
+    public void addNewConnectionRequest() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(200);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(120);
+        CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        Assert.assertNotNull(carrierConnectionRequestFromDB);
+        Assert.assertTrue(carrierConnectionRequestFromDB.getId() > 0);
+        Assert.assertTrue(carrierConnectionRequestFromDB.isActive());
+        Assert.assertEquals(200, carrierConnectionRequestFromDB.getCustomerNetworkParticipantId());
+        Assert.assertEquals(120, carrierConnectionRequestFromDB.getCarrierNetworkParticipantId());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void addNewConnectionRequestDuplicate() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(200);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(121);
+        CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+
+        CarrierConnectionRequest duplicateRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        duplicateRequest.setCustomerNetworkParticipantId(200);
+        duplicateRequest.setCarrierNetworkParticipantId(121);
+
+        carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, duplicateRequest);
+    }
+
+    @Test
+    public void updateConnectionRequest() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(200);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(122);
+        CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.DECLINED).build());
+        carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        Assert.assertNotNull(carrierConnectionRequestFromDB);
+        Assert.assertTrue(carrierConnectionRequestFromDB.getId() > 0);
+        Assert.assertTrue(carrierConnectionRequestFromDB.isActive());
+        Assert.assertEquals(ConnectionRequestStatusType.DECLINED, carrierConnectionRequestFromDB.getStatus().getType());
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void updateConnectionRequestEx() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(200);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(122);
+        carrierConnectionRequest.setId(9999);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+    }
+
+    @Test
+    public void getConnectionRequestById() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(200);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(123);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionService.getCarrierConnectionRequestById(inttraPrincipal, carrierConnectionRequest.getId());
+        Assert.assertNotNull(carrierConnectionRequestFromDB);
+        Assert.assertEquals(carrierConnectionRequestFromDB.getId(), carrierConnectionRequestFromDB.getId());
+        Assert.assertTrue(carrierConnectionRequestFromDB.isActive());
+        Assert.assertEquals(200, carrierConnectionRequestFromDB.getCustomerNetworkParticipantId());
+        Assert.assertEquals(123, carrierConnectionRequestFromDB.getCarrierNetworkParticipantId());
+    }
+
+    @Test
+    public void getConnectionRequestsForCustomer() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(201);
+
+        // Request 01
+        CarrierConnectionRequest carrierConnectionRequest01 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest01.setCarrierNetworkParticipantId(120);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest01);
+
+        // Request 02
+        CarrierConnectionRequest carrierConnectionRequest02 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest02.setCarrierNetworkParticipantId(121);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest02);
+
+        // Request 03
+        CarrierConnectionRequest carrierConnectionRequest03 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest03.setCarrierNetworkParticipantId(122);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest03);
+
+        // Request 04
+        CarrierConnectionRequest carrierConnectionRequest04 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest04.setCarrierNetworkParticipantId(123);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest04);
+
+        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201, 0, 4);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertEquals(4, (int)carrierConnectionRequestsFromDB.getTotal());
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
     }
 
     private byte[] getTestLOAFileAsByteArr() throws IOException {

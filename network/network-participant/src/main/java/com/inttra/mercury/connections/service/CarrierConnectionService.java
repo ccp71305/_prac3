@@ -5,12 +5,20 @@ import com.google.common.base.Supplier;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
+import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
+import com.inttra.mercury.connections.persistence.model.mercury.Feature;
+import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Address;
@@ -18,11 +26,15 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.CommonConstants;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -40,6 +52,7 @@ public class CarrierConnectionService {
     private ConnectionInttraRepository connInttraDao;
     private CarrierConnectionDao carrierConnectionDao;
     private GeographyService geographyService;
+    private ConnectionsAuditTrailService connAuditTrailService;
 
 
     @Inject
@@ -47,13 +60,15 @@ public class CarrierConnectionService {
                                     ConnectionInttraRepository connInttraDao,
                                     ConnectionRulesService connRulesService,
                                     CarrierConnectionDao carrierConnectionDao,
-                                    GeographyService geographyService) {
+                                    GeographyService geographyService,
+                                    ConnectionsAuditTrailService connAuditTrailService) {
 
         this.networkParticipantService = networkParticipantService;
         this.connRulesService = connRulesService;
         this.connInttraDao = connInttraDao;
         this.carrierConnectionDao = carrierConnectionDao;
         this.geographyService = geographyService;
+        this.connAuditTrailService = connAuditTrailService;
 
     }
 
@@ -101,7 +116,6 @@ public class CarrierConnectionService {
 
     public LOAFile updateLOAFile(InttraPrincipal inttraPrincipal, byte[] newFileAsByteArr, String fileName, int fileId) {
         NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
-        // Todo: Validation if LOA belongs to either customer Or Carrier. (Validate from the Carrier Connection Request)
         LOAFile fileInDB = getLOAFile(fileId);
         return carrierConnectionDao.updateLoaFile(LOAFile.builder()
                 .id(fileInDB.getId())
@@ -113,7 +127,6 @@ public class CarrierConnectionService {
 
     public LOAFile addLoaFile(InttraPrincipal inttraPrincipal,  byte[] fileAsByteArr, String fileName) {
         NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
-        // Todo: Validation if LOA belongs to either customer Or Carrier. (Validate from the Carrier Connection Request)
         return carrierConnectionDao.addLoaFile(LOAFile.builder()
                 .file(fileAsByteArr)
                 .fileName(fileName)
@@ -126,6 +139,95 @@ public class CarrierConnectionService {
         NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
         // Todo: Validation if LOA belongs to either customer Or Carrier. (Validate from the Carrier Connection Request)
         return getLOAFile(fileId);
+    }
+
+    public CarrierConnectionRequests getCarrierConnectionRequestsForCustomer(InttraPrincipal inttraPrincipal, int customerNetworkParticipantId, int offset, int batchSize) {
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        int count  = carrierConnectionDao.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId);
+        if(count > 0) {
+            List<CarrierConnectionRequest> carrierConnectionRequests =  carrierConnectionDao.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantId, offset, batchSize);
+            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrConnRequest));
+            return CarrierConnectionRequests.builder()
+                    .requests(carrierConnectionRequests)
+                    .batchSize(carrierConnectionRequests.size())
+                    .offSet(offset)
+                    .total(carrierConnectionDao.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId))
+                    .build();
+        }
+
+        return CarrierConnectionRequests.builder()
+                .total(0)
+                .requests(Collections.emptyList())
+                .offSet(offset)
+                .batchSize(0)
+                .build();
+    }
+
+    public CarrierConnectionRequest getCarrierConnectionRequestById(InttraPrincipal inttraPrincipal, int carrierConnectionRequestId) {
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        CarrierConnectionRequest carrierConnectionRequest = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequestId)
+                .orElseThrow(() -> new NotFoundException("No connection request found for this connection requestId : " + carrierConnectionRequestId));
+        checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        return carrierConnectionRequest;
+    }
+
+    @Transactional
+    public CarrierConnectionRequest upsertCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        checkIfLoggedInUserCanUpsertConnectionRequest(loggedInUserNp, carrierConnectionRequest);
+        return carrierConnectionRequest.getId() > 0 ? updateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest)
+                : addCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+    }
+
+    private CarrierConnectionRequest addCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
+        Optional<CarrierConnectionRequest> carrierConnectionRequestFromDB =
+                carrierConnectionDao.getCarrierConnectionRequestByPartnership(carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId());
+        if (carrierConnectionRequestFromDB.isPresent()) {
+            throw new IllegalArgumentException("Carrier Connection already exists between these partners.");
+        }
+        carrierConnectionRequest.setActive(true);
+        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.SUBMITTED).build());
+        validateIfLOAIsAllowed(carrierConnectionRequest);
+        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, Collections.emptyList());
+    }
+
+    private void validateIfLOAIsAllowed(CarrierConnectionRequest carrierConnectionRequest) {
+        if(carrierConnectionRequest.getLoaId() != null && carrierConnectionRequest.getLoaId() > 0) {
+            ParticipantLOA loaSettings =  connRulesService.getParticipantLOA(carrierConnectionRequest.getCarrierNetworkParticipantId());
+            if(!loaSettings.isLoaRequired()) {
+                throw new IllegalArgumentException("LOA is not required for the given carrier");
+            }
+        }
+    }
+
+    private CarrierConnectionRequest updateCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
+        CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequest.getId())
+                .orElseThrow(() -> new NotFoundException("No Carrier Connection Request found for id: " + carrierConnectionRequest.getId()));
+        validateIfLOAIsAllowed(carrierConnectionRequestFromDB);
+        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest,
+                carrierConnectionRequestFromDB.getDifference(carrierConnectionRequest));
+    }
+
+    private CarrierConnectionRequest persistCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest, List<Field> fieldUpdates) {
+        boolean newConnectionRequest = carrierConnectionRequest.getId() <= 0;
+        ConnectionsAuditTrail auditTrail = null;
+        carrierConnectionRequest.setActive(true);
+        try {
+            auditTrail = newConnectionRequest ?
+                    connAuditTrailService.save(inttraPrincipal, Feature.CONNECTION_RULE_UPDATES, fieldUpdates) :
+                    connAuditTrailService.save(carrierConnectionRequest.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates);
+            carrierConnectionRequest.setAuditTrailId(auditTrail.getAuditTrailId());
+            return newConnectionRequest ? carrierConnectionDao.addCarrierConnectionRequest(carrierConnectionRequest) :
+            carrierConnectionDao.updateCarrierConnectionRequest(carrierConnectionRequest);
+        }
+        catch (Exception ex) {
+            log.error("Error while adding/updating the carrier connection request", ex);
+            if(auditTrail != null) {
+                // Delete audittrail created as part of updates
+                connAuditTrailService.delete(auditTrail);
+            }
+            throw new RuntimeException(ex);
+        }
     }
 
     private LOAFile getLOAFile(int fileId) {
@@ -178,5 +280,37 @@ public class CarrierConnectionService {
             return () -> networkParticipantService.getNetworkParticipantById(inttraPrincipal.getNetworkParticipantId());
         }
         return () -> Optional.ofNullable(networkParticipantService.getNetworkParticipant(inttraPrincipal.getCompanyId().toString()));
+    }
+
+    private Supplier<Optional<NetworkParticipant>> getNetworkParticipantSupplier(int networkParticipantId) {
+        return () -> networkParticipantService.getNetworkParticipantById(networkParticipantId);
+    }
+
+    private void checkIfLoggedInUserCanAccessConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
+        if (inttraPrincipal.getCompanyId().equals(CommonConstants.INTTRA_COMPANY_ID_INTEGER)) {
+            return;
+        }
+
+        if (inttraPrincipal.getNetworkParticipantId().equals(carrierConnectionRequest.getCustomerNetworkParticipantId()) ||
+                inttraPrincipal.getNetworkParticipantId().equals(carrierConnectionRequest.getCarrierNetworkParticipantId())) {
+           return;
+        }
+
+        // TODO: Check for Parent child relationship
+        throw new ForbiddenException(String.format("LoggedIn-user is forbidden from accessing this carrierConnectionRequest (id:%s) ", carrierConnectionRequest.getId()));
+    }
+
+    private void checkIfLoggedInUserCanUpsertConnectionRequest(NetworkParticipant loggedInUserNp, CarrierConnectionRequest carrierConnectionRequest) {
+        if (loggedInUserNp.getInttraCompanyId().equals(CommonConstants.INTTRA_COMPANY_ID_INTEGER)) {
+            return;
+        }
+
+        if (loggedInUserNp.getId() == carrierConnectionRequest.getCustomerNetworkParticipantId() ||
+                loggedInUserNp.getId() == carrierConnectionRequest.getCarrierNetworkParticipantId()) {
+            return;
+        }
+
+        // TODO: Check for Parent child relationship
+        throw new ForbiddenException(String.format("LoggedIn-user is forbidden from creating/modifying the carrierConnectionRequest for the given customer(%s) - carrier(%s) ", carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId()));
     }
 }

@@ -1,12 +1,22 @@
 package com.inttra.mercury.connections.persistence.mapper;
 
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Many;
+import org.apache.ibatis.annotations.One;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -81,5 +91,128 @@ public interface CarrierConnectionMapper {
 
     @Delete("DELETE FROM Network.CarrierConnection_LOAFile WHERE id=#{id, jdbcType=NUMERIC}")
     void deleteLoaFile(@Param("id") int id);
+
+
+    @Select("SELECT id, status, customerNetworkParticipantId, carrierNetworkParticipantId, loaId, sendNotification, " +
+            " notificationEmailAddresses, auditTrailId, active, createdDate, lastModifiedDate FROM Network.CarrierConnection_Request " +
+            " WHERE customerNetworkParticipantId = #{customerNetworkParticipantId} and active = 1 LIMIT #{offset},#{batchSize}")
+    @Results(id = "carrierConnectionRequestResult", value = {
+            @Result(column = "id", property = "id", id = true),
+            @Result(column = "status", property = "status", javaType = ConnectionRequestStatus.class, one = @One(select = "getConnectionRequestStatus")),
+            @Result(column = "customerNetworkParticipantId", property = "customerNetworkParticipantId"),
+            @Result(column = "customerNetworkParticipantId", property = "customerInfo", javaType = CompanyInfo.class, one = @One(select = "getCompanyInfo")),
+            @Result(column = "carrierNetworkParticipantId", property = "carrierNetworkParticipantId"),
+            @Result(column = "carrierNetworkParticipantId", property = "carrierInfo", javaType = CompanyInfo.class, one = @One(select = "getCompanyInfo")),
+            @Result(column = "loaId", property = "loaId"),
+            @Result(column = "sendNotification", property = "sendNotification", javaType = Boolean.class),
+            @Result(column = "notificationEmailAddresses", property = "notificationEmailAddressesAsString"),
+            @Result(column = "id", property = "fields", javaType = List.class, many = @Many(select = "getConnectionRequestDataFields")),
+            @Result(column = "id", property = "modules", javaType = List.class, many = @Many(select = "getConnectionRequestModules")),
+            @Result(column = "createdDate", property = "createdDate"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDate")
+    })
+    List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
+                                                                          @Param("offset") int offset,
+                                                                          @Param("batchSize") int batchSize);
+
+    @Select("SELECT np.Id, np.name, np.inttraCompanyId, a.country , a.city  FROM Network.NetworkParticipant np " +
+            "INNER JOIN Network.Address a ON np.id = a.NetworkParticipantId " +
+            "WHERE np.id = #{id} and a.`type`  = 'Primary' LIMIT 1")
+    @Results(id = "companyInfoResults", value = {
+            @Result(column = "Id", property = "networkParticipantId"),
+            @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
+            @Result(column = "name", property = "companyName"),
+            @Result(column = "country", property = "countryName"),
+            @Result(column = "city", property = "cityName")
+    })
+    CompanyInfo getCompanyInfo(@Param("id") int networkParticipantId);
+
+    @Select("SELECT count(1) FROM Network.CarrierConnection_Request " +
+            " WHERE customerNetworkParticipantId = #{customerNetworkParticipantId} and active = 1 ")
+    int getCarrierConnectionRequestsCountByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId);
+
+    @Select("SELECT id, status, customerNetworkParticipantId, carrierNetworkParticipantId, loaId, sendNotification, " +
+            " notificationEmailAddresses, auditTrailId, active, createdDate, lastModifiedDate FROM Network.CarrierConnection_Request " +
+            " WHERE id = #{id}")
+    @ResultMap("carrierConnectionRequestResult")
+    CarrierConnectionRequest getCarrierConnectionRequestById(@Param("id") int id);
+
+    @Select("SELECT id, status, customerNetworkParticipantId, carrierNetworkParticipantId, loaId, sendNotification, " +
+            " notificationEmailAddresses, auditTrailId, active, createdDate, lastModifiedDate FROM Network.CarrierConnection_Request " +
+            " WHERE customerNetworkParticipantId = #{customerNetworkParticipantId} and " +
+            " carrierNetworkParticipantId = #{carrierNetworkParticipantId} and active = 1 LIMIT 1")
+    @ResultMap("carrierConnectionRequestResult")
+    CarrierConnectionRequest getCarrierConnectionRequestByPartnership(@Param("customerNetworkParticipantId") int customerNetworkParticipantId, @Param("carrierNetworkParticipantId") int carrierNetworkParticipantId);
+
+    @Select("SELECT #{status, jdbcType=VARCHAR} AS status")
+    @Results(id = "connectionRequestStatusResults", value = {
+            @Result(column = "status", property = "type", javaType = ConnectionRequestStatusType.class)
+    })
+    ConnectionRequestStatus getConnectionRequestStatus(@Param("status") String status);
+
+
+    @Select("SELECT distinct module FROM Network.CarrierConnection_Request_ServiceModule WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    List<ModuleType> getConnectionRequestModules(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Select("SELECT fieldName, customFieldId, displayName, fieldType, fieldValue FROM Network.CarrierConnection_Request_DataField" +
+            " WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    @Results(id = "connectionReqDFields", value = {
+            @Result(column = "fieldName", property = "fieldName"),
+            @Result(column = "customFieldId", property = "customFieldId"),
+            @Result(column = "displayName", property = "displayName"),
+            @Result(column = "fieldType", property = "fieldType", javaType = DataFieldType.class),
+            @Result(column = "fieldValue", property = "fieldValue")
+    })
+    List<DataField> getConnectionRequestDataFields(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+
+    @Insert("INSERT INTO Network.CarrierConnection_Request (status, customerNetworkParticipantId, " +
+            " carrierNetworkParticipantId, loaId, sendNotification, notificationEmailAddresses, " +
+            " auditTrailId, active, createdDate, lastModifiedDate) " +
+            " VALUES (#{ccRequest.status.type, jdbcType=VARCHAR}, #{ccRequest.customerNetworkParticipantId, jdbcType=NUMERIC}," +
+            " #{ccRequest.carrierNetworkParticipantId, jdbcType=NUMERIC}, #{ccRequest.loaId, jdbcType=NUMERIC}, #{ccRequest.sendNotification, jdbcType=BOOLEAN}," +
+            " #{ccRequest.notificationEmailAddressesAsString, jdbcType=VARCHAR}, #{ccRequest.auditTrailId, jdbcType=VARCHAR}, " +
+            " #{ccRequest.active, jdbcType=BOOLEAN}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")
+    @Options(useGeneratedKeys = true, keyColumn = "id", keyProperty = "id")
+    int insertCarrierConnectionRequest(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
+
+    @Update("UPDATE Network.CarrierConnection_Request SET status=#{ccRequest.status.type, jdbcType=VARCHAR}, " +
+            " loaId=#{ccRequest.loaId, jdbcType=NUMERIC}, sendNotification=#{ccRequest.sendNotification, jdbcType=BOOLEAN}, " +
+            " notificationEmailAddresses=#{ccRequest.notificationEmailAddressesAsString, jdbcType=VARCHAR}, " +
+            " active=#{ccRequest.active, jdbcType=BOOLEAN}, lastModifiedDate=CURRENT_TIMESTAMP  WHERE id=#{ccRequest.id, jdbcType=NUMERIC}")
+    void updateCarrierConnectionRequest(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
+
+
+    @Insert({
+            "<script>",
+                "INSERT INTO Network.CarrierConnection_Request_DataField (carrierconnection_request_id, fieldName, customFieldId, displayName, fieldType, fieldValue, createdDate) VALUES ",
+                " <foreach item='dField' collection='ccRequest.fields' open='' separator=',' close=''>",
+                    "(",
+                        "#{ccRequest.id, jdbcType=NUMERIC}, #{dField.fieldName, jdbcType=VARCHAR}, " +
+                                "#{dField.customFieldId, jdbcType=NUMERIC}, #{dField.displayName, jdbcType=VARCHAR}, " +
+                                "  #{dField.fieldType, jdbcType=VARCHAR}, #{dField.fieldValue, jdbcType=VARCHAR}, CURRENT_TIMESTAMP " ,
+                    ")",
+                "</foreach>",
+            "</script>",
+    })
+    void insertCarrierConnectionRequestDataFields(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
+
+    @Insert({
+            "<script>",
+            "INSERT INTO Network.CarrierConnection_Request_ServiceModule (carrierconnection_request_id, module, createdDate) VALUES ",
+            " <foreach item='serviceModule' collection='ccRequest.modules' open='' separator=',' close=''>",
+                "(",
+                    "#{ccRequest.id, jdbcType=NUMERIC}, #{serviceModule.name, jdbcType=VARCHAR}, CURRENT_TIMESTAMP " ,
+                ")",
+            "</foreach>",
+            "</script>",
+    })
+    void insertCarrierConnectionRequestServiceModules(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
+
+    @Delete("DELETE FROM Network.CarrierConnection_Request_ServiceModule WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    void deleteServiceModuleForRequest(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Delete("DELETE FROM Network.CarrierConnection_Request_DataField WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    void deleteDataFieldsForRequest(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
 
 }

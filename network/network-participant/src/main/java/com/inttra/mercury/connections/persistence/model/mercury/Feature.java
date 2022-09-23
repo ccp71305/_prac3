@@ -10,8 +10,7 @@ import java.util.stream.Collectors;
 
 public enum Feature {
     CONNECTION_RULE_UPDATES("ConnectionRulesUpdates", "Updates performed on Carrier Connection rules."),
-    CONNECTION_CARRIER_UPDATES("ConnectionCarrierUpdates", "Approvals/Denials/Pending Info updates on the connection requests by carrier"),
-    CONNECTION_CUSTOMER_REQUESTS("ConnectionCustomerRequests", "Customer requests/updates for new carrier connections"),
+    CARRIER_CONNECTIONS_UPDATES("CarrierConnectionUpdates", "Requests/Approvals/Denials/Pending Info updates on the connection requests by customer or carrier"),
     LOA_UPDATES("LOAUpdates", "Updates on LOA requirements for a given Customer"),
     ENABLE_CONNECTION_RULE("EnableConnectionRule", "Updates to enable / disable connection rule for a given carrier");
 
