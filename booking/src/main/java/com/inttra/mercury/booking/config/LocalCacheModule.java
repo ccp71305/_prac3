@@ -8,7 +8,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsServiceImpl;
-import com.inttra.mercury.booking.dgs.DGSServiceImpl;
+import com.inttra.mercury.booking.dgs.service.DGSServiceImpl;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.DGSDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;

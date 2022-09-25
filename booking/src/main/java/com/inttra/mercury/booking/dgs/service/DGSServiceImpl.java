@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.dgs;
+package com.inttra.mercury.booking.dgs.service;
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;

@@ -1,5 +1,6 @@
 package com.inttra.mercury.dgs.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class DGSDetails {
     private String id;
     private String imdgVersion;
@@ -27,7 +29,7 @@ public class DGSDetails {
     private String segregationGroup;
     private String flashPoint;
     private String flashpointTemperatureUOM;
-    
+
     private String controlTemperature;
     private String emergencyTemperature;
 }
