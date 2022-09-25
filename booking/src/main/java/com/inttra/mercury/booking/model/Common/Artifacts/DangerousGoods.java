@@ -75,31 +75,16 @@ public class DangerousGoods {
     private TemperatureType shipmentFlashPointType;
 
     @ApiModelProperty(value = "Temperature at which emergency procedures shall be implemented. ")
-    private String emergencyTemperature;
-
-    @ApiModelProperty(value = "UOM for temperature at which emergency procedures shall be implemented. ")
-    private TemperatureType emergencyTemperatureType;
+    private Temperature emergencyTemperature;
 
     @ApiModelProperty(value = "Maximum temperature ay which certain substance (such as organic peroxides and self reactive and related substances) can be safely transported for a prolonged period of time. ")
-    private String controlTemperature;
-
-    @ApiModelProperty(value = "UOM for maximum temperature ay which certain substance (such as organic peroxides and " +
-            "self reactive and related substances) can be safely transported for a prolonged period of time.")
-    private TemperatureType controlTemperatureType;
+    private Temperature controlTemperature;
 
     @ApiModelProperty(value = "Lowest temperature in which self-accelerating polymerization may occur in a substance. ")
-    private String sadp;
-
-    @ApiModelProperty(value = "UOM for Lowest temperature in which self-accelerating polymerization may occur in a " +
-            "substance. ")
-    private TemperatureType sadpType;
+    private Temperature sadp;
 
     @ApiModelProperty(value = "Lowest temperature in which self-accelerating decomposition may occur in a substance. ")
-    private String sadt;
-
-    @ApiModelProperty(value = "UOM for Lowest temperature in which self-accelerating decomposition may occur in a " +
-            "substance. ")
-    private TemperatureType sadtType;
+    private Temperature sadt;
 
     @ApiModelProperty(value = "Date by when the refrigerated liquid needs to be delivered. ")
     private Date endOfHoldingTime;
@@ -123,7 +108,7 @@ public class DangerousGoods {
     @ApiModelProperty(value = "Type and amount of Fumigant used. ")
     private String fumigationTypeAndAmount;
 
-    @ApiModelProperty(value = "ontract reference for the emergency DG support provided by an external 3rd party " +
+    @ApiModelProperty(value = "contract reference for the emergency DG support provided by an external 3rd party " +
             "vendor. Emergency support is sub-contracted to an external vendor. ")
     private List<BRReference> emergencySupportContractReference;
 
