@@ -12,6 +12,6 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class DGSPackageType  extends PackageType{
-    private String code;
+    private String imoCode;
     private String type;
 }

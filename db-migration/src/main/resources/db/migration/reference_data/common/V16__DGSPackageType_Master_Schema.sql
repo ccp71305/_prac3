@@ -16,7 +16,7 @@ create table `DGSPackageType`
     standardName     varchar(70)                                           null,
     shortName        varchar(35)                                           null,
     description      varchar(256)                                          not null,
-    code             varchar(35)                                           null,
+    imoCode          varchar(35)                                           null,
     edifactCode      varchar(35)                                           null,
     x12Code          varchar(35)                                           null,
     xmlCode          varchar(35)                                           null,
