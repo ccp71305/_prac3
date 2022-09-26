@@ -256,7 +256,7 @@ public class ExternalContainerTrackingService {
         if (resolvedLocations != null &&
                 resolvedLocations.size() > 0 &&
                 EnumUtils.isValidEnum(LocationType.class, resolvedLocations.entrySet().iterator().next().getKey())) {
-            logger.debug("resolving transportation locations");
+            logger.info("Resolving transportation locations for ce id: {}", containerEvent.getHashKey());
             NetworkParticipant carrier = containerEvent.getEnrichedProperties().getCarrierNetworkParticipant();
             resolvedLocations.clear();
             containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()
