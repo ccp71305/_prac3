@@ -19,8 +19,8 @@ import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.dgs.DGSService;
-import com.inttra.mercury.booking.dgs.DGSServiceCacheImpl;
+import com.inttra.mercury.booking.dgs.service.DGSService;
+import com.inttra.mercury.booking.dgs.service.DGSServiceCacheImpl;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
@@ -46,12 +46,10 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.filters.JerseyClientRequestLoggingFilter;
 import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.setup.Environment;
-import org.glassfish.jersey.client.ClientConfig;
 import org.glassfish.jersey.client.ClientProperties;
 
 import javax.inject.Named;
 import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
 
 public class BookingApplicationInjector extends AbstractModule {
 
