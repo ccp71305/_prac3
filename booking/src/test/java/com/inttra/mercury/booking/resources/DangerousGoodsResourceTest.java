@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.resources;
 
-import com.inttra.mercury.booking.dgs.DGSService;
+import com.inttra.mercury.booking.dgs.resource.DangerousGoodsResource;
+import com.inttra.mercury.booking.dgs.service.DGSService;
 import com.inttra.mercury.booking.model.DGSDetails;
 import org.junit.BeforeClass;
 import org.junit.Test;
