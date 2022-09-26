@@ -3,15 +3,17 @@ package com.inttra.mercury.visibility.inbound.service;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.external.Container;
 import com.inttra.mercury.visibility.common.model.external.ContainerTrackingEventMessage;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
+import org.apache.commons.lang3.EnumUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -31,19 +34,19 @@ public class ExternalContainerTrackingService {
     private static final ResourceBundle eventCodeDescription = ResourceBundle.getBundle("i18n/EventCodeDescription");
 
     private final ContainerTypeService containerTypeService;
-    private final GeographyService geographyService;
+    private final GeographyResolutionService geographyResolutionService;
     private final NetworkParticipantService networkParticipantService;
     private final ContainerEventTableDao containerEventTableDao;
 
     @Inject
     public ExternalContainerTrackingService(ContainerTypeService containerTypeService,
-                                            GeographyService geographyService,
+                                            GeographyResolutionService geographyResolutionService,
                                             NetworkParticipantService networkParticipantService,
                                             ContainerEventTableDao containerEventTableDao) {
         this.containerTypeService = containerTypeService;
-        this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
         this.containerEventTableDao = containerEventTableDao;
+        this.geographyResolutionService = geographyResolutionService;
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id) {
@@ -113,6 +116,7 @@ public class ExternalContainerTrackingService {
         return (events != null)
                 ? events.stream()
                 .filter(e -> e.getContainerEventSubmission() != null && e.getEnrichedProperties() != null)
+                .map(this::resolveTransportationLocations)
                 .map(ContainerTrackingEventMessage::new)
                 .collect(Collectors.toList())
                 : Collections.emptyList();
@@ -179,7 +183,7 @@ public class ExternalContainerTrackingService {
                 ? null
                 : containerTrackingEventMessage.getEventLocation().getUnLocode();
         if (statusLocationCode != null) {
-            Optional<Geography> statusLocation = geographyService.getByLocationCode(statusLocationCode);
+            Optional<Geography> statusLocation = geographyResolutionService.getGeographyByUnlocCode(statusLocationCode);
             statusLocation.ifPresent(containerTrackingEventMessage::setEventLocation);
         }
         return containerTrackingEventMessage;
@@ -237,5 +241,57 @@ public class ExternalContainerTrackingService {
                 }
             }
         }
+    }
+
+    /**
+     * A model change impacted the way resolved transportation locations were saved.
+     * The resolved map types changed from Map<LocationType, Geography> to Map<String, Geography>
+     * Instead of fixing the map for all transactions at once, fix them as they are returned in a Search Request.
+     * This method will resolve transportation locations if needed, and save results to container event table.
+     * @param containerEvent Source container event transaction.
+     */
+    private ContainerEvent resolveTransportationLocations(ContainerEvent containerEvent) {
+        Map<String, Geography> resolvedLocations = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
+        // if at least one key of the resolved map is a location type, then resolve all Transportation Locations
+        if (resolvedLocations != null &&
+                resolvedLocations.size() > 0 &&
+                EnumUtils.isValidEnum(LocationType.class, resolvedLocations.entrySet().iterator().next().getKey())) {
+            logger.info("Resolving transportation locations for ce id: {}", containerEvent.getHashKey());
+            NetworkParticipant carrier = containerEvent.getEnrichedProperties().getCarrierNetworkParticipant();
+            resolvedLocations.clear();
+            containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()
+                    .stream()
+                    .filter(transportationLocation -> transportationLocation != null &&
+                            !transportationLocation.isIgnoreForOutbound())
+                    .forEach(transportationLocation -> {
+                        Optional<Geography> geography;
+                        try {
+                            String locationCode = transportationLocation.getIdentifierValue();
+                            switch (transportationLocation.getIdentifierType()) {
+                                case UNLOC:
+                                    geography = geographyResolutionService.getGeographyByUnlocCode(locationCode);
+                                    break;
+                                case Alias:
+                                    geography = geographyResolutionService.getGeographyByAliasAndOwner(locationCode, carrier.getId());
+                                    break;
+                                case UnlocOrAlias:
+                                    geography = geographyResolutionService.getGeographyByAliasAndOwner(locationCode, carrier.getId());
+                                    if (geography.isEmpty()) {
+                                        geography = geographyResolutionService.getGeographyByUnlocCode(locationCode);
+                                    }
+                                    break;
+                                default:
+                                    geography = Optional.empty();
+                                    break;
+                            }
+                        } catch (Exception e) {
+                            geography = Optional.empty();
+                        }
+                        geography.ifPresent(value -> resolvedLocations.put(transportationLocation.getId(), value));
+                    });
+            containerEvent.getEnrichedProperties().setTransportationLocationGeography(resolvedLocations);
+            containerEvent = containerEventTableDao.saveContainerEvent(containerEvent);
+        }
+        return containerEvent;
     }
 }

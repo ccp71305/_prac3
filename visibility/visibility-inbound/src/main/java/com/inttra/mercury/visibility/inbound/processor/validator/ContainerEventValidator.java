@@ -9,7 +9,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventS
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
-import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
@@ -79,7 +78,7 @@ public class ContainerEventValidator {
         NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
         Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);
         ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
-        Map<LocationType, Geography> transportationLocations = validateTransportationLocations(containerEventSubmission.getTransportationDetails(), carrier);
+        Map<String, Geography> transportationLocations = validateTransportationLocations(containerEventSubmission.getTransportationDetails(), carrier);
         validateEventDate(containerEventSubmission.getEventDateTime());
         StatusEventCode statusEventCode = validateEventCode(containerEventSubmission.getEventTypeCode());
         validateReferences(containerEventSubmission.getReferences());
@@ -151,21 +150,20 @@ public class ContainerEventValidator {
                 });
     }
 
-    private Map<LocationType, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
-        Map<LocationType, Geography> validGeography = new ConcurrentHashMap<>();
+    private Map<String, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
+        Map<String, Geography> validGeography = new ConcurrentHashMap<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
             transportationDetails
                     .getTransportationLocations()
                     .stream()
                     .filter(Objects::nonNull)
                     .forEach(transportationLocation -> {
-                        LocationType locationType = transportationLocation.getLocationType();
                         Geography validGeo = validateTransportationLocation(transportationLocation, carrier);
                         if (validGeo == null) {
                             transportationLocation.setIgnoreForOutbound(true);
                         } else {
-                            validGeography.put(locationType, validGeo);
-                            validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
+                            validGeography.put(transportationLocation.getId(), validGeo);
+                            validateTransportationLocationDate(transportationLocation.getId(), transportationLocation.getTransportationDates());
                         }
                     });
         }

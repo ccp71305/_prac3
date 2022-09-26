@@ -31,7 +31,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventE
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
-import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselCoordinates;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
@@ -363,8 +362,8 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             }
         }
 
-        private void populateTransportationDetails(Set<TransportationLocation> transportationLocations,
-                                                   Map<LocationType, Geography> transportationLocationGeography) {
+        private void populateTransportationDetails(List<TransportationLocation> transportationLocations,
+                                                   Map<String, Geography> transportationLocationGeography) {
             if (transportationLocations != null &&
                     !transportationLocations.isEmpty() &&
                     transportationLocationGeography != null &&
@@ -374,9 +373,9 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                         .filter(transportationLocation -> !transportationLocation.isIgnoreForOutbound())
                         .forEach(transportationLocation -> {
                             String locationType = transportationLocation.getLocationType().name();
-                            Geography transportLocation = transportationLocationGeography.get(transportationLocation.getLocationType());
+                            Geography transportLocation = transportationLocationGeography.get(transportationLocation.getId());
                             String unLocationCode =  (transportLocation != null)
-                                    ? transportationLocationGeography.get(transportationLocation.getLocationType()).getUnLocode()
+                                    ? transportLocation.getUnLocode()
                                     : null;
                             List<TransportationDate> transportationDates = populateTransportationDates(transportationLocation.getTransportationDates());
                             transportationDetails.add(new TransportationDetail(locationType, unLocationCode, transportationDates));

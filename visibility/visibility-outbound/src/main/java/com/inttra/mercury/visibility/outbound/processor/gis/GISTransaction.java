@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.outbound.processor.gis;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
@@ -27,6 +26,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Al
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -126,7 +126,7 @@ public class GISTransaction {
     }
 
     private void addLine(String line, StringBuilder sb) {
-        if (!Strings.isNullOrEmpty(line)) {
+        if (!StringUtils.isBlank(line)) {
             sb.append(line).append("\n");
         }
     }
@@ -279,7 +279,7 @@ public class GISTransaction {
         if (containerEventInbound.getContainerEventSubmission().getTransportationDetails() != null &&
                 containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails() != null &&
                 containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates() != null) {
-            if (!Strings.isNullOrEmpty(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLatitude())) {
+            if (!StringUtils.isBlank(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLatitude())) {
                 sb.append(
                         String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
                                 , GISFileSegmentFormat.DSTSREF315.name()
@@ -288,7 +288,7 @@ public class GISTransaction {
                 ).append("\n");
                 maxRefCount--;
             }
-            if (!Strings.isNullOrEmpty(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLongitude())) {
+            if (!StringUtils.isBlank(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLongitude())) {
                 sb.append(
                         String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
                                 , GISFileSegmentFormat.DSTSREF315.name()
@@ -331,7 +331,7 @@ public class GISTransaction {
                 .getSubscription()
                 .getPreferences()
                 .get(ContainerEventPreferences.includeTransactionReferences.name());
-        return (Strings.isNullOrEmpty(referenceList))
+        return (StringUtils.isBlank(referenceList))
                 ? Collections.emptySet()
                 : Arrays.stream(referenceList.split(","))
                 .map(ReferenceType::valueOf)
@@ -420,7 +420,7 @@ public class GISTransaction {
           - name: DSTSDT315_FreeTxt
 */
         List<String> comments = containerEventInbound.getContainerEventSubmission().getComments();
-        return (comments != null && comments.size() > 0 && !Strings.isNullOrEmpty(comments.get(0)))
+        return (comments != null && comments.size() > 0 && !StringUtils.isBlank(comments.get(0)))
                 ? String.format(GISFileSegmentFormat.DSTSTXT315.getStringFormat()
                 , GISFileSegmentFormat.DSTSTXT315.name()
                 , "AAI"
@@ -450,7 +450,7 @@ public class GISTransaction {
                 , alias.orElse(resolvedEventLocation.getUnLocode())
                 , "139"
                 , alias.isEmpty()?"UN":"ZZZ"
-                , (Strings.isNullOrEmpty(eventLocation.getName())) ? resolvedEventLocation.getLocationName() : eventLocation.getName()
+                , (StringUtils.isBlank(eventLocation.getName())) ? resolvedEventLocation.getLocationName() : eventLocation.getName()
                 , ""
                 , "162"
                 , ""
@@ -477,11 +477,11 @@ public class GISTransaction {
         VesselDetail vesselDetail = transportationDetail.getVesselDetails();
         String transportId = "";
         String transportIdQualifier = "";
-        String voyageNumber = Strings.isNullOrEmpty(transportationDetail.getVoyageNumber()) ? "-----" : transportationDetail.getVoyageNumber();
-        if (!Strings.isNullOrEmpty(vesselDetail.getImoNumber())) {
+        String voyageNumber = StringUtils.isBlank(transportationDetail.getVoyageNumber()) ? "-----" : transportationDetail.getVoyageNumber();
+        if (!StringUtils.isBlank(vesselDetail.getImoNumber())) {
             transportId = vesselDetail.getImoNumber();
             transportIdQualifier = "L";
-        } else if (!Strings.isNullOrEmpty(vesselDetail.getMmsiNumber())) {
+        } else if (!StringUtils.isBlank(vesselDetail.getMmsiNumber())) {
             transportId = vesselDetail.getMmsiNumber();
             transportIdQualifier = "C";
         } else {
@@ -493,12 +493,12 @@ public class GISTransaction {
                 , "20"
                 , voyageNumber
                 , ""
-                , Strings.isNullOrEmpty(vesselDetail.getVesselOperator()) ? "": vesselDetail.getVesselOperator()
+                , StringUtils.isBlank(vesselDetail.getVesselOperator()) ? "": vesselDetail.getVesselOperator()
                 , ""
                 , transportId
                 , transportIdQualifier
-                , Strings.isNullOrEmpty(vesselDetail.getVesselName()) ? "" :vesselDetail.getVesselName()
-                , Strings.isNullOrEmpty(vesselDetail.getVesselCountryFlag()) ? "" : vesselDetail.getVesselCountryFlag()
+                , StringUtils.isBlank(vesselDetail.getVesselName()) ? "" :vesselDetail.getVesselName()
+                , StringUtils.isBlank(vesselDetail.getVesselCountryFlag()) ? "" : vesselDetail.getVesselCountryFlag()
         );
     }
 
@@ -550,7 +550,7 @@ public class GISTransaction {
     private String buildTransportationLocation(ContainerEventOutbound containerEventOutbound,
                                                ContainerEvent containerEventInbound,
                                                TransportationLocation transportationLocation) {
-        Geography resolvedLocation = containerEventInbound.getEnrichedProperties().getTransportationLocationGeography().get(transportationLocation.getLocationType());
+        Geography resolvedLocation = containerEventInbound.getEnrichedProperties().getTransportationLocationGeography().get(transportationLocation.getId());
         Optional<String> alias = getLocationAlias(containerEventOutbound, resolvedLocation.getUnLocode());
         return String.format(GISFileSegmentFormat.DTRANLOC315.getStringFormat()
                 , GISFileSegmentFormat.DTRANLOC315.name()
@@ -558,7 +558,7 @@ public class GISTransaction {
                 , alias.orElse(resolvedLocation.getUnLocode())
                 , "139"
                 , alias.isEmpty() ? "UN" : "ZZZ"
-                , (Strings.isNullOrEmpty(transportationLocation.getName()))
+                , (StringUtils.isBlank(transportationLocation.getName()))
                         ? resolvedLocation.getLocationName()
                         : transportationLocation.getName());
     }

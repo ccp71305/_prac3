@@ -24,7 +24,7 @@ public class ContainerEventEnrichedProperties {
     private StatusEventCode statusEventCode;
     private Geography eventLocationGeography;
     private ContainerType isoContainerType;
-    private Map<LocationType, Geography> transportationLocationGeography;
+    private Map<String, Geography> transportationLocationGeography;
     private Set<MatchedBooking> matchedBookings;
     private Set<String> matchedShippingInstructions;
     private Set<String> matchedBillOfLadings;

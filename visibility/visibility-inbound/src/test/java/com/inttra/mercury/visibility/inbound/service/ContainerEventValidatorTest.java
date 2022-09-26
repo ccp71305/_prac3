@@ -34,6 +34,7 @@ import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -794,7 +795,7 @@ public class ContainerEventValidatorTest {
         transportationDate.setDateTime(new Date("202001011111", DateFormat.CCYYMMDDHHMM));
         transportationLocation.setTransportationDates(Set.of(transportationDate));
 
-        transportationDetail.setTransportationLocations(Set.of(transportationLocation));
+        transportationDetail.setTransportationLocations(List.of(transportationLocation));
         containerEventSubmission.setTransportationDetails(transportationDetail);
         containerEventSubmission.setEventDateTime(new Date("20200101", DateFormat.CCYYMMDD));
         containerEventSubmission.setEventTypeCode(EVENT_TYPE_CODE);
