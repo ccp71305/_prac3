@@ -31,7 +31,7 @@ public class DGSDetails {
     private String segregationGroup;
     private String flashPoint;
     private String flashpointTemperatureUOM;
-    
+
     private String controlTemperature;
     private String emergencyTemperature;
 

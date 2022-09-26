@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.dgs;
+package com.inttra.mercury.booking.dgs.service;
 
 import com.inttra.mercury.booking.model.DGSDetails;
 
