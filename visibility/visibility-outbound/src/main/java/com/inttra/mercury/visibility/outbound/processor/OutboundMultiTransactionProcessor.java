@@ -100,7 +100,12 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
                                 outboundThreshold.getIntegrationProfileFormatId(),
                                 new Date(outboundThreshold.getLastExecutionDatetime()),
                                 maxInterval);
-                        throw new ProcessingException(errorMsg);
+                        log.warn("{} - Forcing unlock of OutboundThreshold: {}", errorMsg, outboundThreshold);
+                        containerEventOutboundThresholdDao.unlockThreshold(
+                                outboundThreshold.getIntegrationProfileFormatId(),
+                                0,
+                                Instant.now().toEpochMilli(),
+                                outboundThreshold.getLastTransactionCreationDatetime());
                     } else {
                         log.warn("IPF ID {} is already locked. Could be an issue", outboundThreshold.getIntegrationProfileFormatId());
                     }
