@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.outbound.services;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -37,6 +38,9 @@ public class ServiceHelper {
                 case INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI : 
                     removeNetWeightAndMarksAndNumber(copyOfContract);
                     break;
+                case INCLUDE_LATEST_DGS_IN_EDI:
+                    removeLatestDGSFields(copyOfContract);
+                    break;
                 default : 
                     log.info("No available action for supplied preference : {}", preference.getCode());
             }
@@ -68,6 +72,36 @@ public class ServiceHelper {
                     packageDetails.setGoodsNetWeight(null);
                     packageDetails.setMarksAndNumbers(Collections.emptyList());
                 });
+        }
+    }
+
+    private static void removeLatestDGSFields(Contract copyOfContract) {
+        if (copyOfContract instanceof BookingRequestContract) {
+            BookingRequestContract contract = (BookingRequestContract) copyOfContract;
+            List<PackageDetails> packageDetails = contract.calcPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                packageDetails.forEach(packageDetails1 -> {
+                    List<DangerousGoods> dangerousGoods = packageDetails1.getDangerousGoods();
+                    if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
+                        dangerousGoods.forEach(dangerousGoods1 -> {
+                            dangerousGoods1.setUndgNumberVariant(null);
+                            dangerousGoods1.setWaste(false);
+                            dangerousGoods1.setHot(false);
+                            dangerousGoods1.setEmergencySupportContractReference(null);
+                            dangerousGoods1.setSadp(null);
+                            dangerousGoods1.setSadt(null);
+                            dangerousGoods1.setEmergencyTemperature(null);
+                            dangerousGoods1.setControlTemperature(null);
+                            dangerousGoods1.setEndOfHoldingTime(null);
+                            dangerousGoods1.setExceptedQuantity(null);
+                            dangerousGoods1.setSegregationGroup(null);
+                            dangerousGoods1.setNaNumberApplicable(false);
+                            dangerousGoods1.setReportableQuantity(false);
+                            dangerousGoods1.setEmergencyResponseGuideNumber(null);
+                        });
+                    }
+                });
+            }
         }
     }
 }
