@@ -6,12 +6,15 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.dgs.model.DGSDetails;
 import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
 import com.inttra.mercury.dgs.service.DGSService;
+import com.inttra.mercury.packagetype.persistence.mapper.aurora.DGSPackageTypeMapper;
+import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import javax.ws.rs.WebApplicationException;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -23,7 +26,7 @@ public class DGSDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(DGSMapper.class),
+            Arrays.asList(DGSMapper.class,PackageTypeMapper.class, DGSPackageTypeMapper.class),
             Collections.emptyList(),
             ServiceName.REFERENCE_DATA
     );
