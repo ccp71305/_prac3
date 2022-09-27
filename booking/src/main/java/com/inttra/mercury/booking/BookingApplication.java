@@ -21,7 +21,6 @@ import com.inttra.mercury.booking.dynamodb.DeleteTables;
 import com.inttra.mercury.booking.dynamodb.S3Archive;
 import com.inttra.mercury.booking.elasticsearch.CreateIndex;
 import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
-import com.inttra.mercury.booking.elasticsearch.RebuildIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
@@ -29,9 +28,9 @@ import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.outbound.resources.OutboundResource;
 import com.inttra.mercury.booking.rapidreservation.resource.RapidReservationResource;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
-import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.CarrierBookingResource;
 import com.inttra.mercury.booking.resources.CustomerBookingResource;
+import com.inttra.mercury.booking.dgs.resource.DangerousGoodsResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.template.TemplateResource;
@@ -40,20 +39,8 @@ import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.util.CollectionSupport;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
-import io.dropwizard.assets.AssetsBundle;
-import io.dropwizard.bundles.redirect.PathRedirect;
-import io.dropwizard.bundles.redirect.RedirectBundle;
-import io.dropwizard.forms.MultiPartBundle;
-import io.dropwizard.server.DefaultServerFactory;
 import io.dropwizard.setup.Environment;
-import io.swagger.config.Scanner;
-import io.swagger.config.SwaggerConfig;
-import io.swagger.converter.ModelConverters;
-import io.swagger.jaxrs.config.SwaggerContextService;
-import io.swagger.models.Info;
-import io.swagger.models.Swagger;
 import org.eclipse.jetty.http.HttpStatus;
-import org.glassfish.jersey.server.ResourceConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,11 +50,8 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Queue;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
-import java.util.stream.Collectors;
 
 public class BookingApplication {
 
@@ -197,7 +181,8 @@ public class BookingApplication {
 						OutboundResource.class,
                         RapidReservationResource.class,
                         TemplateResource.class,
-						CarrierSpotRatesResource.class)) // Jersey Resources
+						CarrierSpotRatesResource.class,
+						DangerousGoodsResource.class)) // Jersey Resources
 				.postSetupHook(BookingApplication::configureLifecycle)
 				.postSetupHook(BookingApplication::startListener)
 				.build();

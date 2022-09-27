@@ -54,14 +54,14 @@ public class SearchResource {
 
 	private static final String COMPLIANCE_RISK_ES_FIELD = "complianceRisk";
 
-    private static final MessageSupport messages = new MessageSupport("BookingResource");
+	private static final MessageSupport messages = new MessageSupport("BookingResource");
 
 	private Searcher searcher;
-	
+
 	private Indexer indexer;
-	
+
 	private BookingService bookingService;
-	
+
 	private NetworkParticipantService networkParticipantService;
 
 	private BookingConfig bookingConfig;
@@ -72,8 +72,8 @@ public class SearchResource {
 
 	@Inject
 	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService,
-                          BookingConfig bookingConfig, CargoScreenPreference cargoScreenPreference, UserService userService
-                          ) {
+						  BookingConfig bookingConfig, CargoScreenPreference cargoScreenPreference, UserService userService
+	) {
 		this.searcher = searcher;
 		this.indexer = indexer;
 		this.bookingService = bookingService;
@@ -82,13 +82,13 @@ public class SearchResource {
 		this.cargoScreenPreference = cargoScreenPreference;
 		this.userService = userService;
 	}
-	
+
 	@GET
 	@Path("{inttraReferenceNumber}")
 	@ApiOperation(value = "Fetch a booking reecord by its INTTRA reference number")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public SearchResponse findByInttraReferenceNumber(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber){
-	
+
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 
 		SearchResult result = searcher.findByInttraReferenceNumber(actor, inttraReferenceNumber);
@@ -96,7 +96,7 @@ public class SearchResource {
 		return newSearchResponse(result, 0L);
 
 	}
-	
+
 	@POST
 	@Path("/{inttraReferenceNumber}/reindex")
 	@RolesAllowed({"BOOKING_ADMIN"})
@@ -117,36 +117,36 @@ public class SearchResource {
 
 
 	}
-	
+
 	@POST
 	@Path("/simple")
 	@ApiOperation(value = "Perform a simple search")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	@Timed
 	public SearchResponse simpleSearch(@Context SecurityContext sc, @NotNull SimpleSearchRequest req){
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
-        boolean cargoScreenEnabled = bookingConfig.isCargoScreenTrialPeriod() ||
-                cargoScreenPreference.isCargoScreenBookingAllowed(actor.getCompanyId().toString());
+		boolean cargoScreenEnabled = bookingConfig.isCargoScreenTrialPeriod() ||
+				cargoScreenPreference.isCargoScreenBookingAllowed(actor.getCompanyId().toString());
 
-		SearchResult result = searcher.simpleSearch(actor, 
-				req.getFrom(), 
-				req.getSize(), 
-				Optional.ofNullable(req.getSort()), 
+		SearchResult result = searcher.simpleSearch(actor,
+				req.getFrom(),
+				req.getSize(),
+				Optional.ofNullable(req.getSort()),
 				StringUtils.isBlank(req.getQuery()) ? Optional.empty() : Optional.of(req.getQuery()),
 				Searcher.calcQueryComponents(req.getFilters()),
-                cargoScreenEnabled ? Collections.EMPTY_LIST : Arrays.asList(COMPLIANCE_RISK_ES_FIELD));
-		
+				cargoScreenEnabled ? Collections.EMPTY_LIST : Arrays.asList(COMPLIANCE_RISK_ES_FIELD));
+
 		return newSearchResponse(result, req.getFrom());
 	}
 
 	@Timed
 	SearchResponse newSearchResponse(SearchResult result, long from) {
-		
+
 		if (result != null) {
 
 			SearchResultSummary summary = null;
-			
+
 			long total = result.getTotal() != null ? result.getTotal() : 0L;
 
 			if (total > 0) {
@@ -178,20 +178,20 @@ public class SearchResource {
 							if (StringUtils.isBlank(b.getKeyAsString())) {
 								b.setKeyAsString(a.getKeyAsString());
 							}
-							b.setCount(a.getCount() + b.getCount()); 
-							return b; 
+							b.setCount(a.getCount() + b.getCount());
+							return b;
 						}).get();
 					}
 					else {
 						entry = entries.get(0);
 					}
-					
+
 					// and if there still isn't a carrier name, look it up from network
 					if (StringUtils.isBlank(entry.getKeyAsString())) {
 						String keyAsString = networkParticipantService.getByInttraCompanyId(entry.getKey()).map(x -> x.getName()).orElse(entry.getKey());
 						entry.setKeyAsString(keyAsString);
 					}
-					
+
 					carrierId.add(entry);
 				}
 				summary.setCarrierId(carrierId);
@@ -213,10 +213,10 @@ public class SearchResource {
 			List<String> source = result.getSourceAsStringList() != null ? result.getSourceAsStringList() : Collections.emptyList();
 
 			return new SearchResponse(from, total, source.size(), summary, result.getSourceAsString());
-		
+
 		}
 		else {
-			
+
 			return new SearchResponse(from, 0, 0, null, "[]");
 		}
 	}

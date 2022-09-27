@@ -41,6 +41,8 @@ import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeM
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
+import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
+import com.inttra.mercury.dgs.resources.DGSResource;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.eblproviders.resource.EblProviderResource;
@@ -96,6 +98,7 @@ import com.inttra.mercury.networkparticipant.service.CompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.optionalvalidations.persistance.mapper.OptionalValidationDefinitionMapper;
 import com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource;
+import com.inttra.mercury.packagetype.persistence.mapper.aurora.DGSPackageTypeMapper;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipInttraMapper;
@@ -164,7 +167,10 @@ public class NetworkServices {
                 OptionalValidationDefinitionMapper.class,
                 ModuleReadOnlyMapper.class,
                 CountryMapperReadOnly.class,
-                NetworkParticipantReadOnlyMapper.class));
+                NetworkParticipantReadOnlyMapper.class,
+                DGSMapper.class,
+                DGSPackageTypeMapper.class));
+
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
                 GLVParticipantMapper.class,
@@ -250,7 +256,8 @@ public class NetworkServices {
                 ModuleResource.class,
                 CustomerConnectionsResource.class,
                 ConnectionRulesResource.class,
-                CarrierConnectionsResource.class));
+                CarrierConnectionsResource.class,
+                DGSResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

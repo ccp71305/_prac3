@@ -5,8 +5,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ExceptedQuantity;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
 
 import java.util.List;
@@ -59,6 +62,11 @@ public class DangerousGoods {
     @ApiModelProperty(required = true, value = "UN Number")
     private String undgNumber;
 
+
+    @Pattern(regexp = "\\d{1,4}", message = ERROR_996002, payload = CargoValidations.Error996002MessageGenerator.class)
+    @ApiModelProperty(required = true, value = "UNDG Number Variant")
+    private String undgNumberVariant;
+
     @Size(max = 5, message = ERROR_999990)
     @ApiModelProperty(value = "Flashpoint temperature Up to 1 decimal place. Up to 5 char, including sign and decimal point. Positive or negative. Required if shipmentFlashPointType is provided.")
     private String shipmentFlashpoint;
@@ -66,12 +74,55 @@ public class DangerousGoods {
     @ApiModelProperty(value = "Temperature unit. Required if shipment Flashpoint is provided. ")
     private TemperatureType shipmentFlashPointType;
 
+    @ApiModelProperty(value = "Temperature at which emergency procedures shall be implemented. ")
+    private Temperature emergencyTemperature;
+
+    @ApiModelProperty(value = "Maximum temperature ay which certain substance (such as organic peroxides and self reactive and related substances) can be safely transported for a prolonged period of time. ")
+    private Temperature controlTemperature;
+
+    @ApiModelProperty(value = "Lowest temperature in which self-accelerating polymerization may occur in a substance. ")
+    private Temperature sadp;
+
+    @ApiModelProperty(value = "Lowest temperature in which self-accelerating decomposition may occur in a substance. ")
+    private Temperature sadt;
+
+    @ApiModelProperty(value = "Date by when the refrigerated liquid needs to be delivered. ")
+    private Date endOfHoldingTime;
+
+    @ApiModelProperty(value = "Grouping of Dangerous Goods having certain similar chemical properties. ")
+    private SegregationGroup segregationGroup;
+
+    @ApiModelProperty(value = "Indicated if NA Number is applicable for US shipments. ")
+    private boolean naNumberApplicable;
+
+    @ApiModelProperty(value = "DG per US laws - sailing from/to US. ")
+    private boolean reportableQuantity;
+
+    @ApiModelProperty(value = "US HAZ Substances. Emergency Response Guide Number is a 3-digit code. In some cases, the letter ”P” follows the digits.")
+    @Size(max = 5, message = ERROR_999990)
+    private String emergencyResponseGuideNumber;
+
+    @ApiModelProperty(value = "Date and time when the container was fumigated.")
+    private Date fumigationDateAndTime;
+
+    @ApiModelProperty(value = "Type and amount of Fumigant used. ")
+    private String fumigationTypeAndAmount;
+
+    @ApiModelProperty(value = "contract reference for the emergency DG support provided by an external 3rd party " +
+            "vendor. Emergency support is sub-contracted to an external vendor. ")
+    private List<BRReference> emergencySupportContractReference;
+
+    @ApiModelProperty(value = "Alpha-numeric code for indicating the maximum quantity per inner and outer packing for transporting dangerous good as excepted quantities as per Chapter 3.5. ")
+    private ExceptedQuantity exceptedQuantity;
+
     private DangerType packageDangerType;
 
     @Size(max = 6, message = ERROR_999990)
     private String emsNumber;
 
     @Size(max = 10, message = ERROR_999990)
+    @ApiModelProperty(value = "Number of the card providing details on procedures for emergencies during " +
+            "transportation according to ADR. ")
     private String termCardNumber;
 
     @Size(max = 4, message = ERROR_999990)
@@ -95,7 +146,7 @@ public class DangerousGoods {
     private String regulatoryInformation;
 
     @Size(max = 17, message = ERROR_999990)
-    @ApiModelProperty(value = "IBC Package Code")
+    @ApiModelProperty(value = "Code that refers to the relevant IBC instructions for transportation.")
     private String packagingInformation;
 
     @ApiModelProperty(value = "True for Empty, Uncleaned Receptacle selection")
@@ -110,6 +161,12 @@ public class DangerousGoods {
     @Size(max = 1024, message = ERROR_999990)
     @ApiModelProperty(required = true, value = "Proper Shipper Name")
     private String shippingName;
+
+    @ApiModelProperty(value = "True if waste is being shipped")
+    private boolean waste;
+
+    @ApiModelProperty(value = "True if shipped dangerous good is hot")
+    private boolean hot;
 
     @ApiModelProperty(value = "True if hazardous goods in limited quantities")
     private boolean limitedQuantities;

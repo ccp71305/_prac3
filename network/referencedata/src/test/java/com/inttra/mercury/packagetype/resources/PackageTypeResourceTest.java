@@ -3,7 +3,9 @@ package com.inttra.mercury.packagetype.resources;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
 import com.inttra.mercury.model.Status;
+import com.inttra.mercury.packagetype.persistence.mapper.aurora.DGSPackageTypeMapper;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -11,6 +13,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import java.util.Arrays;
 import java.util.Collections;
 
 @Category(IntegrationTest.class)
@@ -20,7 +23,7 @@ public class PackageTypeResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(PackageTypeMapper.class),
+            Arrays.asList(DGSMapper.class,PackageTypeMapper.class, DGSPackageTypeMapper.class),
             Collections.emptyList(),
             ServiceName.REFERENCE_DATA
     );
