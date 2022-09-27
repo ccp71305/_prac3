@@ -66,11 +66,14 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
                 throw new IllegalArgumentException("Could not retrieve Outbound Threshold from SQS -" + sqsMessage.getBody());
             }
 
-            log.info("Processing IPF ID: {}", outboundThreshold.getIntegrationProfileFormatId());
             int minutesSinceLastProcessed = getMinutesSinceLastProcessed(outboundThreshold.getLastExecutionDatetime());
             boolean crossedTimeThreshold = (minutesSinceLastProcessed >= outboundThreshold.getTimeLimitInMinutes());
             boolean crossedTransactionThreshold = (outboundThreshold.getTransactionCount() >= outboundThreshold.getTransactionsPerFile());
             Date lastCreationDate = new Date(outboundThreshold.getLastTransactionCreationDatetime());
+            log.info("Processing Outbound Threshold: {},  crossedTimeThreshold = {}, crossedTransactionThreshold = {}",
+                    outboundThreshold,
+                    crossedTimeThreshold,
+                    crossedTransactionThreshold);
             log.debug("For IPF ID {}, minutesSinceLastProcessed ({}) >= timeThresholdInMinutes ({}) -> {}",
                     outboundThreshold.getIntegrationProfileFormatId(),
                     minutesSinceLastProcessed,
@@ -88,6 +91,7 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
 
                 // Lock threshold
                 if (containerEventOutboundThresholdDao.lockThreshold(outboundThreshold.getIntegrationProfileFormatId())) {
+                    log.info("Generating outbound file IPF ID: {}", outboundThreshold.getIntegrationProfileFormatId());
                     locked = true;
                     results = gisOutboundGenerator.createAndSendBatchTransactions(
                             outboundThreshold.getIntegrationProfileFormatId(),
@@ -100,13 +104,18 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
                                 outboundThreshold.getIntegrationProfileFormatId(),
                                 new Date(outboundThreshold.getLastExecutionDatetime()),
                                 maxInterval);
-                        throw new ProcessingException(errorMsg);
+                        log.warn("{} - Forcing unlock of OutboundThreshold: {}", errorMsg, outboundThreshold);
+                        containerEventOutboundThresholdDao.unlockThreshold(
+                                outboundThreshold.getIntegrationProfileFormatId(),
+                                0,
+                                Instant.now().toEpochMilli(),
+                                outboundThreshold.getLastTransactionCreationDatetime());
                     } else {
                         log.warn("IPF ID {} is already locked. Could be an issue", outboundThreshold.getIntegrationProfileFormatId());
                     }
                 }
             } else {
-                log.debug("IPF ID {} - Did not reach threshold or no transactions to process. Skipping outbound", outboundThreshold.getIntegrationProfileFormatId());
+                log.info("IPF ID {} - Did not reach threshold or no transactions to process. Skipping outbound", outboundThreshold.getIntegrationProfileFormatId());
             }
         } catch (Exception e) {
             if (outboundThreshold != null) {
@@ -117,7 +126,7 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
             }
             throw new ProcessingException(e);
         } finally {
-            log.debug("Processing finally. Locked status: {}, results: {}", locked, results);
+            log.info("Processing finally. Locked status: {}, results: {}", locked, results);
             try {
                 if (locked) {
                     if (results != null) {

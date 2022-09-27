@@ -21,13 +21,9 @@ import org.junit.Test;
 import org.slf4j.Logger;
 
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
-import java.util.Collections;
 import java.util.Date;
-import java.util.List;
 
 import static org.junit.Assert.assertTrue;
 
@@ -116,7 +112,7 @@ public class OutboundMultiTransactionProcessorTest {
         Message sqsMessage = createMessage(createOutboundThreshold(0,1, 10, 5, lastDateTime, lastDateTime));
         outboundMultiTransactionProcessor.process(sqsMessage);
         new Verifications() {{
-            logger.debug("IPF ID {} - Did not reach threshold or no transactions to process. Skipping outbound", anyInt);
+            logger.info("IPF ID {} - Did not reach threshold or no transactions to process. Skipping outbound", 3);
         }};
     }
 
