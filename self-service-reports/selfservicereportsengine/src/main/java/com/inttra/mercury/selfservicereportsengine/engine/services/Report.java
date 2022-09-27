@@ -1,13 +1,14 @@
 package com.inttra.mercury.selfservicereportsengine.engine.services;
 
+import com.inttra.mercury.email.model.EmailParams;
+import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
-import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
-import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
-import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
+import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DisplayParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
+import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import lombok.Getter;
@@ -16,13 +17,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
-import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -198,17 +199,13 @@ public abstract class Report implements AutoCloseable {
                 //if valid emails are present then build the email variables map and send mail
                 if(CollectionUtils.isNotEmpty(validEmails)) {
                     EmailParams emailParams = EmailParams.builder().
-                            emailType(emailType).
                             emailAddress(validEmails).
                             creatorName(reportRequest.getRequestedByCompanyName()).
                             userId(reportRequest.getUserId()).
                             attachmentContent(this.reportOutput.getOutput()).
                             attachmentType(reportOutput.getOutputType()).
-                            requestParams(this.requestParameters).
-                            runDateTime(new SimpleDateFormat("MM/dd/yyyy").format(this.startDateTime).toString()).
-                            reportId(this.requestId).
                             preferredLanguage("en").build();
-                    emailSender.sendEmail(emailParams);
+                    emailSender.sendEmail(buildEmailVariables(emailParams),emailType.getTemplateName(),new ArrayList<>(validEmails));
                 }else{
                     log.error("No valid emails available.Notification email will not be sent");
                 }
@@ -234,6 +231,8 @@ public abstract class Report implements AutoCloseable {
      */
     public abstract EmailType getEmailType();
 
+    public abstract Map<String, Object> buildEmailVariables(EmailParams emailParams);
+
     /**
      * Close all the objects generated/populated to store report related details
      * @throws Exception
@@ -241,6 +240,17 @@ public abstract class Report implements AutoCloseable {
     public abstract void close() throws Exception;
 
 
+    /**
+     * To find a param from the request parameter list
+     * with the keyname provided
+     * @param key
+     * @return
+     */
+    public RequestParameter findParam(String key) {
+        return this.requestParameters.getRequestParameterList().stream()
+                .filter(requestParameter -> requestParameter.getName().equals(key))
+                .findAny().orElse(RequestParameter.builder().displayValue("").value("").build());
+    }
 
 
 

@@ -3,11 +3,11 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.email.model.EmailParams;
+import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
-import com.inttra.mercury.selfservicereportsengine.email.enums.EmailType;
-import com.inttra.mercury.selfservicereportsengine.email.model.EmailParams;
-import com.inttra.mercury.selfservicereportsengine.email.service.EmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
+import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
@@ -23,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -181,5 +182,18 @@ public class BookingDetailReport extends Report {
     @Override
     public EmailType getEmailType() {
         return EmailType.GEN;
+    }
+
+    /**
+     * Create the map to be sent to the email sender module
+     * for each email type. (vars)
+     * HAS_ATTACHMENT,ATTACHMENT_TYPE,ATTACHMENT_STREAM,FILENAME are required if an
+     * attchment is to be sent
+     * @param emailParams
+     * @return
+     */
+    @Override
+    public Map<String, Object> buildEmailVariables(EmailParams emailParams) {
+        return null;
     }
 }

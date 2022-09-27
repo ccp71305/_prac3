@@ -5,7 +5,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -28,9 +27,6 @@ public final class JsonSupport {
 	}
 
 	public static final String EMPTY_OBJ = "{}";
-	private static final ObjectWriter writer = OBJECT_MAPPER.writer();
-
-	private static final ObjectWriter prettyWriter = OBJECT_MAPPER.writerWithDefaultPrettyPrinter();
 
 	public static final void configureObjectMapper(ObjectMapper om) {
 		om.registerModule(new Jdk8Module());
@@ -104,7 +100,7 @@ public final class JsonSupport {
 		}
 
 		try {
-			return writer.writeValueAsString(object);
+			return OBJECT_MAPPER.writeValueAsString(object);
 		} catch (JsonProcessingException e) {
 			throw new RuntimeException(e);
 		}
