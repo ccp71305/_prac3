@@ -13,11 +13,8 @@ import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequest
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.model.BookingContainerStatusDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.model.BookingContainerStatusSummary;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.persistance.BookingContainerStatusDao;
-import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -102,7 +99,7 @@ public class BookingContainerStatusReport extends Report {
     private List<LocationCode> getLocationCodes() {
         List<String> geographyIdList = new ArrayList<>();
         geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PORT_OF_LOAD_ID));
-        geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PLACE_OF_RECEIPT_ID));
+        geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PORT_OF_DISCHARGE_ID));
         geographyIdList = geographyIdList.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
         if(!geographyIdList.isEmpty()) {
             return this.reportRequestService.getLocationCodes(geographyIdList);
