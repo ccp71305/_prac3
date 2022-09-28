@@ -125,7 +125,7 @@ public class BookingContainerStatusReport extends Report {
     private List<LocationCode> getLocationCodes() {
         List<String> geographyIdList = new ArrayList<>();
         geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PORT_OF_LOAD_ID));
-        geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PLACE_OF_RECEIPT_ID));
+        geographyIdList.addAll(this.requestParameters.getStringCollection(Parameter.PORT_OF_DISCHARGE_ID));
         geographyIdList = geographyIdList.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
         if(!geographyIdList.isEmpty()) {
             return this.reportRequestService.getLocationCodes(geographyIdList);
