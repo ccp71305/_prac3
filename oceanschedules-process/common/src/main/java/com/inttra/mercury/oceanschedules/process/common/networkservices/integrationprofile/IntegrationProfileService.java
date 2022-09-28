@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile;
 
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServicesException;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.model.IntegrationProfile;
 
 import java.util.Optional;
 

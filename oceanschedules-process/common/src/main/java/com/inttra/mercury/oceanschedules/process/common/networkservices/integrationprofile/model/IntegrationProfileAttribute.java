@@ -1,8 +1,9 @@
-package com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat;
+package com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.model;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
@@ -11,9 +12,10 @@ import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Data
-public class IntegrationProfileFormatAttribute {
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class IntegrationProfileAttribute {
 
-    private Integer integrationProfileFormatAttributeId;
+    private Integer integrationProfileAttributeId;
     private String code;
     private String value;
     private String createdBy;

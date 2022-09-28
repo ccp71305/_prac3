@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.message
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.model.RegisterRequest;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;

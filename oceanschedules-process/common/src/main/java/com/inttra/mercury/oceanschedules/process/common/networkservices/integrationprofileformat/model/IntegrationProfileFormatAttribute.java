@@ -1,32 +1,28 @@
-package com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile;
-
+package com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat.model;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.Status;
 import lombok.Data;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Data
-public class IntegrationProfile {
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class IntegrationProfileFormatAttribute {
 
-    private Integer integrationProfileId;
-    private String networkParticipantId;
-    private String name;
-    private String integrationProtocolCode;
-    private List<IntegrationProfileAttribute> integrationProfileAttributes = null;
-    private Status status;
+    private Integer integrationProfileFormatAttributeId;
+    private String code;
+    private String value;
     private String createdBy;
     private String createdDateUtc;
     private String lastModifiedBy;
     private String lastModifiedByDateUtc;
-    private String version;
+
 
     @JsonIgnore
     private Map<String, Object> additionalProperties = new HashMap<>();
