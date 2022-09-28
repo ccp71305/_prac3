@@ -32,7 +32,9 @@ public class ReportsEngineApplication {
                 GeographyMapper.class,
                 com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.GeographyMapper.class);
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailIWHMapper.class);
-        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class, BookingContainerStatusMapper.class,AutoBookingReminderDetailsMapper.class, DetentionAndDemurrageMapper.class);
+        List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class,
+                BookingContainerStatusMapper.class,AutoBookingReminderDetailsMapper.class,
+                DetentionAndDemurrageMapper.class);
         List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
 
 
