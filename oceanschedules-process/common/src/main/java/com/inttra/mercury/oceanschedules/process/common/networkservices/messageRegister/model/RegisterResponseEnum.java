@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister;
+package com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.model;
 
 public enum RegisterResponseEnum {
     CREATED,

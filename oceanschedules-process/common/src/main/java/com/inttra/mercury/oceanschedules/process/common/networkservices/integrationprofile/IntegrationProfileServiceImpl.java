@@ -5,6 +5,8 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.model.IntegrationProfileList;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.MultivaluedHashMap;
