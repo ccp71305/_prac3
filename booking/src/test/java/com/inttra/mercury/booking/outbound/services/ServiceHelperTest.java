@@ -34,5 +34,11 @@ public class ServiceHelperTest {
                 assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencyResponseGuideNumber", null);
             });
         });
+
+        contract.getEquipments().forEach(equipment -> {
+            assertThat(equipment).isNotNull();
+            assertThat(equipment).hasFieldOrPropertyWithValue("fumigationDateAndTime",null);
+            assertThat(equipment).hasFieldOrPropertyWithValue("fumigationTypeAndAmount",null);
+        });
     }
 }

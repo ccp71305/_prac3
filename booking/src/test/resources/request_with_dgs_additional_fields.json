@@ -421,7 +421,12 @@
         "points": [
 
         ]
-      }
+      },
+      "fumigationDateAndTime" : {
+        "dateValue": "202209251316",
+        "dateFormat": "CCYYMMDDHHMM"
+      },
+      "fumigationTypeAndAmount" : "12 units, weekly"
     }
   ],
   "valueAddedServiceOffers": [

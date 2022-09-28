@@ -102,6 +102,13 @@ public class ServiceHelper {
                     }
                 });
             }
+
+            if (contract.getEquipments() != null && !contract.getEquipments().isEmpty()) {
+                contract.getEquipments().forEach(equipment -> {
+                    equipment.setFumigationDateAndTime(null);
+                    equipment.setFumigationTypeAndAmount(null);
+                });
+            }
         }
     }
 }
