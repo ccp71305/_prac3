@@ -52,6 +52,7 @@
   "oceanschedules-process/outbound/": "oceanschedules-process/outbound", 
   "oceanschedules-process/reporter/": "oceanschedules-process/reporter", 
   "oceanschedules-process/staging/": "oceanschedules-process/staging", 
+  "oceanschedules-process/port-pair-reader/": "oceanschedules-process/port-pair-reader", 
   "oceanschedules/": "oceanschedules", 
   "partner-integrator/": "partner-integrator", 
   "partner-integrator/pi-bl-in-processor/": "partner-integrator/pi-bl-in-processor", 

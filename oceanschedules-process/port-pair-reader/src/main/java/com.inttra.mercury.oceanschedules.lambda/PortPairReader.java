@@ -92,6 +92,7 @@ public class PortPairReader {
         LocalDateTime now = LocalDateTime.now();
         try {
             if (enabled) {
+                log.info("Lambda is enabled. Sending port pairs to SQS");
                 List<SendMessageBatchRequestEntry> sqsRequests = getPortPairsFromDB();
                 sendToSqs(sqsRequests);
                 sendSnsMessage();
@@ -191,8 +192,7 @@ public class PortPairReader {
 
 
     private void sendSnsMessage() throws IOException {
-        PublishRequest publishRequest = new PublishRequest();
-        publishRequest.setTopicArn(snsOSCollectorUrl);
+        PublishRequest publishRequest = new PublishRequest(snsOSCollectorUrl, "port-pair-completed");
         snsClient.publish(publishRequest);
     }
 }
