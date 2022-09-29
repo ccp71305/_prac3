@@ -481,7 +481,7 @@
         <module>oceanschedules-process/loader</module>
         <module>oceanschedules-process/staging</module>
         <module>oceanschedules-process/reporter</module>
-        <module>oceanschedules-process/portPairReader</module>
+        <module>oceanschedules-process/port-pair-reader</module>
         <module>oceanschedules-process/collector</module>
         <module>partner-integrator</module>
         <module>network/referencedata</module>

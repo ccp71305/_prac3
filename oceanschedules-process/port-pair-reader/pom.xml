@@ -10,7 +10,7 @@
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
-    <artifactId>port-pair-reader</artifactId>
+    <artifactId>os-port-pair-reader</artifactId>
     <packaging>jar</packaging>
 
     <properties>
