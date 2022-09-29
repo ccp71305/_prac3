@@ -2,6 +2,7 @@ package com.inttra.mercury.email.service;
 
 import com.github.jknack.handlebars.Template;
 import com.google.inject.Singleton;
+import com.inttra.mercury.email.constants.EmailContants;
 import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.model.HandlebarsEmailTemplate;
@@ -84,20 +85,16 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
         String subject = evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars).orElse(null);
         String contentHtml = evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars).orElse(null);
         String contentText = evaluateTemplate(handlebarsEmailTemplate.getContentText(), vars).orElse(null);
+        String replyToAddress = ((String) vars.getOrDefault(EmailContants.REPLY_TO_ADDRESS,null));
         
         EmailResultCollector<EmailSendResult> sendResults = new EmailResultCollectorImpl();
 
         // AWS SES Email recipients list size is up to maximum 50
         List<List<String>> partitionList = splitEmailEqually(toEmails);
         partitionList.forEach(p -> {
-                EmailContent content = new EmailContent(
-                    p.toArray(new String[p.size()]),
-                    source,
-                    subject,
-                    contentHtml,
-                    contentText
-                );
-            sendResults.process(rawEmailSender.sendEmail(content,vars));
+                EmailContent content = new EmailContent(p.toArray(new String[p.size()]),
+                                                        source, subject, contentHtml, contentText, replyToAddress);
+                sendResults.process(rawEmailSender.sendEmail(content,vars));
             });
         return sendResults;
     }
