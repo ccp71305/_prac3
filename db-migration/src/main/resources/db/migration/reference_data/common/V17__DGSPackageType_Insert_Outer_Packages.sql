@@ -1,4 +1,4 @@
-insert into DGSPackageType (code, description, lastModifiedBy, type)
+insert into DGSPackageType (imoCode, description, lastModifiedBy, type)
 values ('1A1', 'STEEL DRUMS, NON-REMOVABLE HEAD', 'admin', 'outer'),
        ('1A2', 'STEEL DRUMS, REMOVABLE HEAD', 'admin', 'outer'),
        ('1B1', 'ALUMINIUM DRUMS, NON-REMOVABLE HEAD', 'admin', 'outer'),
