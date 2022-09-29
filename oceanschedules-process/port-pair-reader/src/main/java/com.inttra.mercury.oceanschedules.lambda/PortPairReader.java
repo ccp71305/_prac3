@@ -12,7 +12,6 @@ import com.google.common.collect.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -89,21 +88,18 @@ public class PortPairReader {
 
     public void handleRequest(ScheduledEvent scheduledEvent) {
         log.info("Start port pair reader");
-        LocalDateTime now = LocalDateTime.now();
         try {
             if (enabled) {
                 log.info("Lambda is enabled. Sending port pairs to SQS");
                 List<SendMessageBatchRequestEntry> sqsRequests = getPortPairsFromDB();
                 sendToSqs(sqsRequests);
                 sendSnsMessage();
-                log.info("SNS notification sent to {} ", snsOSCollectorUrl);
             } else {
                 log.warn("Lambda is disabled. DID NOT SEND PORT PAIRS TO SQS");
             }
         } catch (Exception e) {
-            log.error("Failed to send ANY records to SQS {}", sqsOSCollectorUrl, e);
+            log.error("Failure occurred.", e);
         }
-        log.debug("Finished sending all rows in: {} ms", Duration.between(now, LocalDateTime.now()).toMillis());
     }
 
 
@@ -191,8 +187,9 @@ public class PortPairReader {
     }
 
 
-    private void sendSnsMessage() throws IOException {
+    private void sendSnsMessage() {
         PublishRequest publishRequest = new PublishRequest(snsOSCollectorUrl, "port-pair-completed");
         snsClient.publish(publishRequest);
+        log.info("SNS notification sent to {} ", snsOSCollectorUrl);
     }
 }
