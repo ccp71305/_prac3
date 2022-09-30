@@ -30,9 +30,9 @@ public class PackageTypeDao {
                                                    String imoCode, String type, String edifactCode, String x12Code,
                                                    String xmlCode, Status statusCode) {
         DGSPackageType dgsPackageType =
-                new DGSPackageType(0, standardName, shortName, null, edifactCode,
-                        x12Code, xmlCode, statusCode, null,
-                        null, imoCode, type);
+                DGSPackageType.DGSPackageTypeBuilder().standardName(standardName).shortName(shortName)
+                        .edifactCode(edifactCode).x12Code(x12Code).xmlCode(xmlCode).statusCode(statusCode)
+                        .imoCode(imoCode).type(type).build();
         return dgsPackageTypeMapper.selectDGSPackageTypes(dgsPackageType);
     }
 
