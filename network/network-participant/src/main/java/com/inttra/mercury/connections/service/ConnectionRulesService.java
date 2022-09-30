@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
@@ -365,6 +366,16 @@ public class ConnectionRulesService {
                 .active(true)
                 .build());
         return ParticipantLOA.builderFromAttributes(npAttribute, npAuditAttribute).build();
+    }
+
+    public Optional<ConnectionRule> getConnectionRuleForPartnerShip(CompanyInfo customerCompanyInfo, int carrierNetworkParticipantId) {
+        ParticipantConnectionRulesStatus connectionRulesStatus = getParticipantConnectionRulesStatus(carrierNetworkParticipantId);
+        if(connectionRulesStatus != null && connectionRulesStatus.isStatus()) {
+            return findConnectionRules(carrierNetworkParticipantId, null, true)
+                    .stream().filter(Objects::nonNull).filter(connectionRule -> connectionRule.matchesCustomerRegisteredAddress(customerCompanyInfo))
+                    .findFirst();
+        }
+        return Optional.empty();
     }
 
 

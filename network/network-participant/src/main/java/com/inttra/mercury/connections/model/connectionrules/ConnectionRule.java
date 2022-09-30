@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
 import com.google.common.base.Supplier;
 import com.inttra.mercury.connections.model.ObjectComparison;
+import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.util.CollectionSupport;
@@ -89,5 +90,15 @@ public class ConnectionRule extends ObjectComparison<ConnectionRule> {
         }
         List<Integer> countryIdList = this.countriesWhereRulesApplied.stream().map(ConnectionRuleCountry::getId).collect(Collectors.toList());
         return customerRegisteredAddress.get().map(regCountry -> CollectionSupport.collectionHas(countryIdList, regCountry.getId())).orElse(false);
+    }
+
+    @JsonIgnore
+    public boolean matchesCustomerRegisteredAddress(CompanyInfo customerCompanyInfo) {
+        if(this.countriesWhereRulesApplied == null || this.countriesWhereRulesApplied.isEmpty() || customerCompanyInfo == null) {
+            return false;
+        }
+
+        List<String> countryList = this.countriesWhereRulesApplied.stream().map(ConnectionRuleCountry::getName).collect(Collectors.toList());
+        return CollectionSupport.collectionHas(countryList, customerCompanyInfo.getCountryName());
     }
 }
