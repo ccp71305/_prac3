@@ -82,31 +82,27 @@ public class NetworkParticipant {
     }
 
     @JsonIgnore
-    public boolean hasVesselOperatingCarrierRole() {
+    public boolean hasVesselOperatingCarrierFunction() {
         return CollectionSupport.collectionHas(CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode), NetworkFunctionCodeType.Carrier_VO);
     }
 
     @JsonIgnore
-    public boolean hasNonVesselOperatingCarrierRole() {
+    public boolean hasNonVesselOperatingCarrierFunction() {
         return CollectionSupport.collectionHas(CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode), NetworkFunctionCodeType.Carrier_NVO);
     }
 
     @JsonIgnore
-    public boolean hasCarrierRoles() {
+    public boolean hasCarrierFunctions() {
         return CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode).stream()
                 .filter(Objects::nonNull)
-                .anyMatch(functionCode ->
-                        (functionCode.equals(NetworkFunctionCodeType.Carrier_NVO)
-                                || functionCode.equals(NetworkFunctionCodeType.Carrier_VO)));
+                .anyMatch(functionCode -> NetworkFunctionCodeType.isCarrierFunctionCode(functionCode));
     }
 
     @JsonIgnore
-    public boolean hasCustomerRoles() {
+    public boolean hasCustomerFunctions() {
         return CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode).stream()
                 .filter(Objects::nonNull)
-                .anyMatch(functionCode ->
-                        !(functionCode.equals(NetworkFunctionCodeType.Carrier_NVO)
-                                || functionCode.equals(NetworkFunctionCodeType.Carrier_VO)));
+                .anyMatch(functionCode -> NetworkFunctionCodeType.isCustomerFunctionCode(functionCode));
     }
 
     @JsonIgnore

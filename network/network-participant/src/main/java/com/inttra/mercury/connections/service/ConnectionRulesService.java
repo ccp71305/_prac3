@@ -558,7 +558,7 @@ public class ConnectionRulesService {
     private NetworkParticipant validateAndGetCarrierNetworkParticipant(int networkParticipantId) {
         NetworkParticipant networkParticipant = nParticipantService.getNetworkParticipantById(networkParticipantId)
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: " + networkParticipantId));
-        if(!networkParticipant.hasVesselOperatingCarrierRole() && !networkParticipant.hasNonVesselOperatingCarrierRole()) {
+        if(!networkParticipant.hasVesselOperatingCarrierFunction() && !networkParticipant.hasNonVesselOperatingCarrierFunction()) {
             throw new ForbiddenException("This feature is only available for Vessel Operating (VO) & Non-Vessel Operating (NVO) Carriers");
         }
         return networkParticipant;
