@@ -65,6 +65,12 @@ public class RawEmailSender {
         // define body and attachment
         MimeMessage message = isEmailConfigAndHtmlPreferenceTrue(vars) ? createMessageBodyRemoveNestedTags(content, vars)
                 : createMessageBody(content,vars);
+
+        String replyToAddress = getReplyToAddress(vars);
+        if (!Strings.isNullOrEmpty(replyToAddress)) {
+            message.setReplyTo(new javax.mail.Address[] {new javax.mail.internet.InternetAddress(replyToAddress)});
+        }
+
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         message.writeTo(outputStream);
         return new SendRawEmailRequest()
@@ -239,5 +245,14 @@ public class RawEmailSender {
                 log.error("Error while attaching content to email",e);
             }
         }
+    }
+
+    /**
+     * Get ReplyToAddress
+     * @param vars
+     * @return
+     */
+    private String getReplyToAddress(Map<String, Object> vars) {
+        return vars != null ? (String)vars.getOrDefault(EmailContants.REPLY_TO_ADDRESS,null) : null;
     }
 }
