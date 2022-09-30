@@ -247,7 +247,7 @@
           "type" : "string"
         },
         "latestEventLocation" : {
-          "$ref" : "#/definitions/Geography"
+          "$ref" : "#/definitions/GeographyWithoutSubdivision"
         },
         "latestEventDateTime" : {
           "$ref" : "#/definitions/Date"
@@ -364,7 +364,7 @@
         },
         "eventLocation" : {
           "description" : "The location where the event took place or is scheduled to take place. UN Location Code will be provided. E.g. USNYC for New York.",
-          "$ref" : "#/definitions/Geography"
+          "$ref" : "#/definitions/GeographyWithoutSubdivision"
         },
         "eventClassifierCode" : {
           "type" : "string",
@@ -454,7 +454,7 @@
         },
         "eventLocation" : {
           "description" : "The location where the event took place or is scheduled to take place. UN Location Code will be provided. E.g. USNYC for New York.",
-          "$ref" : "#/definitions/Geography"
+          "$ref" : "#/definitions/GeographyWithoutSubdivision"
         },
         "eventClassifierCode" : {
           "type" : "string",
@@ -528,7 +528,7 @@
           "type" : "string"
         },
         "latestEventLocation" : {
-          "$ref" : "#/definitions/Geography"
+          "$ref" : "#/definitions/GeographyWithoutSubdivision"
         },
         "latestEventDateTime" : {
           "$ref" : "#/definitions/Date"
@@ -576,7 +576,7 @@
         }
       }
     },
-    "Geography" : {
+    "GeographyWithoutSubdivision" : {
       "type" : "object",
       "properties" : {
         "locationName" : {
