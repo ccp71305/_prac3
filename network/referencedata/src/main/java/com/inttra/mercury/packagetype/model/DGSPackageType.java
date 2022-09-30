@@ -18,7 +18,6 @@ import java.util.Date;
 public class DGSPackageType  extends PackageType{
 
     @Builder(builderMethodName = "DGSPackageTypeBuilder")
-
     public DGSPackageType(int id,String standardName,String shortName,String description,String edifactCode,
                           String x12Code,String xmlCode, Status statusCode,Date lastModifiedDateUtc,
                           String lastModifiedBy,String imoCode,String type) {
