@@ -5,6 +5,7 @@ import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.Template;
 import com.github.jknack.handlebars.cache.ConcurrentMapTemplateCache;
+import com.github.jknack.handlebars.helper.EachHelper;
 import com.github.jknack.handlebars.helper.StringHelpers;
 import com.google.common.base.Objects;
 import lombok.Builder;
@@ -72,6 +73,7 @@ public class HandlebarsEmailTemplate {
         }
 
         HANDLEBARS.registerHelpers(StringHelpers.class);
+        HANDLEBARS.registerHelpers(EachHelper.class); // Added Each helper
         HANDLEBARS.registerHelpers(new HandlebarsSelfDefinedExpressionHelpers());
     }
 
