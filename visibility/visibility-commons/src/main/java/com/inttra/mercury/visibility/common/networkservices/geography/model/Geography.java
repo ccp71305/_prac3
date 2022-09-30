@@ -28,6 +28,7 @@ public class Geography implements Comparable<Geography> {
 
     private String countryCode;
 
+    private String subdivisionName;
 
     @Override
     public int compareTo(Geography other) {

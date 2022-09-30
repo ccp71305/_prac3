@@ -5,7 +5,7 @@ import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.EventClassifierCode;
 import com.inttra.mercury.visibility.common.model.FullEmptyIndicatorCode;
 import com.inttra.mercury.visibility.common.model.TransportationDetail;
-import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.GeographyWithoutSubdivision;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -58,7 +58,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private Date eventDateTime;
 
     @ApiModelProperty("The location where the event took place or is scheduled to take place. UN Location Code will be provided. E.g. USNYC for New York.")
-    private Geography eventLocation;
+    private GeographyWithoutSubdivision eventLocation;
 
     @ApiModelProperty("Code indicating if the event is an Actual (\"ACT\")or an Estimated (\"EST\") event.")
     private EventClassifierCode eventClassifierCode;

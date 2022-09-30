@@ -8,6 +8,7 @@ import com.inttra.mercury.visibility.common.model.external.Container;
 import com.inttra.mercury.visibility.common.model.external.ContainerTrackingEventMessage;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.GeographyWithoutSubdivision;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
@@ -184,7 +185,7 @@ public class ExternalContainerTrackingService {
                 : containerTrackingEventMessage.getEventLocation().getUnLocode();
         if (statusLocationCode != null) {
             Optional<Geography> statusLocation = geographyResolutionService.getGeographyByUnlocCode(statusLocationCode);
-            statusLocation.ifPresent(containerTrackingEventMessage::setEventLocation);
+            statusLocation.ifPresent(geo -> containerTrackingEventMessage.setEventLocation(new GeographyWithoutSubdivision(geo)));
         }
         return containerTrackingEventMessage;
     }

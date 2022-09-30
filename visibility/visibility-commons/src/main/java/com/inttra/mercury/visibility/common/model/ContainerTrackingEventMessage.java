@@ -26,6 +26,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorC
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.GeographyWithoutSubdivision;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
@@ -57,7 +58,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private String vesselName;
     private String conveyanceNumber;
     private String fullEmptyIndicatorCode;
-    private Geography statusLocation;
+    private GeographyWithoutSubdivision statusLocation;
     private ContainerType equipmentType;
     private String fullEmptyIndicatorDescription;
     private String statusDescription;
@@ -134,7 +135,14 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 statusCode = piEventType.getEventCode().getValue();
                 statusDescription = piEventType.getDescription();
             }
-            statusLocationCode = piEventDetailsType.getEventLocation().getLocationIdentifier().getValue();
+            if (piEventDetailsType.getEventLocation() != null) {
+                if (piEventDetailsType.getEventLocation().getLocationIdentifier() != null) {
+                    statusLocationCode = piEventDetailsType.getEventLocation().getLocationIdentifier().getValue();
+                } else {
+                    statusLocation = new GeographyWithoutSubdivision();
+                    statusLocation.setLocationName(piEventDetailsType.getEventLocation().getLocationName());
+                }
+            }
             populateEventDate(piEventDetailsType);
         }
 
@@ -253,7 +261,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
 
         private void populateEventLocation(Geography eventLocation) {
             if (eventLocation != null) {
-                statusLocation = eventLocation;
+                statusLocation = new GeographyWithoutSubdivision(eventLocation);
                 statusLocationCode = eventLocation.getUnLocode();
             }
         }
