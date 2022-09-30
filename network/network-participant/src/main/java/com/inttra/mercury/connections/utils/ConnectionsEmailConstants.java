@@ -1,0 +1,27 @@
+package com.inttra.mercury.connections.utils;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class ConnectionsEmailConstants {
+
+    public static final String TEMPLATE_CONNECTION_REQUEST_CARRIER_EMAIL = "ConnectionRequest_CarrierEmail";
+    public static final List<String> CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST = Arrays.asList("ConnectionRequest_CarrierEmail.json");
+
+
+    // Email Parameters
+    public static final String CARRIER_COMPANY_NAME = "carrierCompanyName";
+    public static final String CUSTOMER_COMPANY_NAME = "customerCompanyName";
+    public static final String LOA_ATTACHED = "loaAttached";
+    public static final String DATA_FIELDS = "dataFields";
+    public static final String SERVICE_MODULES = "serviceModules";
+    public static final String CUSTOMER_COUNTRY_NAME = "customerCountryName";
+    public static final String CUSTOMER_COMPANY_ID = "customerInttraCompanyId";
+    public static final String FROM_EMAIL_ADDRESS = "fromEmail";
+    public static final String CUSTOMER_NUMBER = "INTTRA CUSTOMER NUMBER";
+    public static final String COMPANY = "Company";
+    public static final String ADDRESS = "Address";
+    public static final String CONTACT_EMAIL = "Contact email";
+    public static final String CUSTOMER_TYPE = "Customer Type";
+
+}
