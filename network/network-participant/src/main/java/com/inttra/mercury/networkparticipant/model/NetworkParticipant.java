@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.CommonConstants;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,6 +14,7 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -80,12 +82,39 @@ public class NetworkParticipant {
     }
 
     @JsonIgnore
-    public boolean hasVesselOperatingCarrierRole() {
+    public boolean hasVesselOperatingCarrierFunction() {
         return CollectionSupport.collectionHas(CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode), NetworkFunctionCodeType.Carrier_VO);
     }
 
     @JsonIgnore
-    public boolean hasNonVesselOperatingCarrierRole() {
+    public boolean hasNonVesselOperatingCarrierFunction() {
         return CollectionSupport.collectionHas(CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode), NetworkFunctionCodeType.Carrier_NVO);
+    }
+
+    @JsonIgnore
+    public boolean hasCarrierFunctions() {
+        return CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode).stream()
+                .filter(Objects::nonNull)
+                .anyMatch(functionCode -> NetworkFunctionCodeType.isCarrierFunctionCode(functionCode));
+    }
+
+    @JsonIgnore
+    public boolean hasCustomerFunctions() {
+        return CollectionSupport.allOrEmptyList(networkFunction, NetworkFunction::getFunctionCode).stream()
+                .filter(Objects::nonNull)
+                .anyMatch(functionCode -> NetworkFunctionCodeType.isCustomerFunctionCode(functionCode));
+    }
+
+    @JsonIgnore
+    public boolean isINTTRA() {
+        return CommonConstants.INTTRA_COMPANY_ID_INTEGER.equals(this.inttraCompanyId);
+    }
+
+    @JsonIgnore
+    public String getCustomerPrimaryCountry() {
+        if(this.address != null && !this.address.isEmpty()) {
+            this.address.get(0).getCountry();
+        }
+        return null;
     }
 }

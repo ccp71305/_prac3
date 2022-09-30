@@ -30,7 +30,7 @@ public class Utils {
     public static NetworkParticipant validateAndGetNetworkParticipantAsCustomer(Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
         NetworkParticipant networkParticipant = networkParticipantSupplier.get()
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
-        if(networkParticipant.hasVesselOperatingCarrierRole() || networkParticipant.hasNonVesselOperatingCarrierRole()) {
+        if(!networkParticipant.hasCustomerFunctions()) {
             throw new IllegalArgumentException("Invalid roles - Customer NetworkParticipant has Carrier Roles : " + networkParticipant.getId());
         }
         return networkParticipant;
@@ -39,7 +39,7 @@ public class Utils {
     public static NetworkParticipant validateAndGetNetworkParticipantAsCarrier(Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
         NetworkParticipant networkParticipant = networkParticipantSupplier.get()
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
-        if(!(networkParticipant.hasVesselOperatingCarrierRole() || networkParticipant.hasNonVesselOperatingCarrierRole())) {
+        if(!networkParticipant.hasCarrierFunctions()) {
             throw new IllegalArgumentException("Invalid roles - Carrier NetworkParticipant has no Carrier Roles : " + networkParticipant.getId());
         }
         return networkParticipant;
