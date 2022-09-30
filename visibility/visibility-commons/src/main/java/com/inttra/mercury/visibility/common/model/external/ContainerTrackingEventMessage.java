@@ -35,6 +35,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationL
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselCoordinates;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.GeographyWithoutSubdivision;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
@@ -97,7 +98,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private Date eventDateTime;
 
     @ApiModelProperty("The location where the event took place or is scheduled to take place. UN Location Code will be provided. E.g. USNYC for New York.")
-    private Geography eventLocation;
+    private GeographyWithoutSubdivision eventLocation;
 
     @ApiModelProperty("Code indicating if the event is an Actual (\"ACT\")or an Estimated (\"EST\") event.")
     private EventClassifierCode eventClassifierCode;
@@ -225,7 +226,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 eventTypeDescription = piEventType.getDescription();
                 eventClassifierCode = EventClassifierCode.fromEventTypeCode(eventTypeCode);
             }
-            eventLocation = new Geography();
+            eventLocation = new GeographyWithoutSubdivision();
             if (piEventDetailsType.getEventLocation() != null) {
                 if (piEventDetailsType.getEventLocation().getLocationIdentifier() != null &&
                         StringUtils.isNotBlank(piEventDetailsType.getEventLocation().getLocationIdentifier().getValue())) {
@@ -289,7 +290,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 populateSealNumber(containerEventSubmission.getEquipmentDetails());
                 populateEventType(containerEventEnrichedProperties.getStatusEventCode());
                 eventDateTime = containerEventSubmission.getEventDateTime();
-                eventLocation = containerEventEnrichedProperties.getEventLocationGeography();
+                eventLocation = new GeographyWithoutSubdivision(containerEventEnrichedProperties.getEventLocationGeography());
                 populateEquipmentStatus(containerEventSubmission.getEquipmentDetails());
 
                 com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail transportationDetail = containerEvent.getContainerEventSubmission().getTransportationDetails();

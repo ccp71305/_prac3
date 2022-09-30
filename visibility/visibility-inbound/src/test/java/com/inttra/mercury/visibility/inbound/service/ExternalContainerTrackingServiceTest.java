@@ -113,7 +113,7 @@ public class ExternalContainerTrackingServiceTest {
         ContainerEventTableQueryResults containerEventTableQueryResults = new ContainerEventTableQueryResults();
         containerEventTableQueryResults.setContainerTrackingEventList(containerTrackingEvents);
 
-        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null, "Subdivision")));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
 
         // test call
@@ -148,7 +148,7 @@ public class ExternalContainerTrackingServiceTest {
         List<ContainerTrackingEvent> containerTrackingEvents = Lists.newArrayList(message1, message2);
         ContainerEventTableQueryResults containerEventTableQueryResults = new ContainerEventTableQueryResults();
         containerEventTableQueryResults.setContainerTrackingEventList(containerTrackingEvents);
-        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null, "Subdivision")));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
 
         // test call
@@ -192,7 +192,7 @@ public class ExternalContainerTrackingServiceTest {
         containerEventTableQueryResults.setContainerTrackingEventList(Lists.newArrayList(message1, message2));
         containerEventTableQueryResults.setContainerEventList(Lists.newArrayList(ce1, ce2));
 
-        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null, "Subdivision")));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
         when(containerEventTableDao.saveContainerEvent(ce1)).thenReturn(ce1);
         when(containerEventTableDao.saveContainerEvent(ce2)).thenReturn(ce2);
