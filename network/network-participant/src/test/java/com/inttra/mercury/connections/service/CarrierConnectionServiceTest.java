@@ -12,6 +12,7 @@ import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
@@ -46,6 +47,7 @@ import org.junit.Test;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -176,12 +178,13 @@ public class CarrierConnectionServiceTest {
 
         List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
         Assert.assertNotNull(masterDataFieldList);
-        Assert.assertEquals(4, masterDataFieldList.size());
+        Assert.assertEquals(9, masterDataFieldList.size());
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "blNumber".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "bookingNumber".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "customerComments".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName()) && !Strings.isNullOrEmpty(dataField.getValidationRegex())));
+        Assert.assertEquals(2, masterDataFieldList.stream().filter(dField -> dField.getFieldType().equals(DataFieldType.Custom)).count());
     }
 
     @Test
@@ -213,10 +216,15 @@ public class CarrierConnectionServiceTest {
     }
 
     private ConnectionRule getTestConnectionRule(int networkParticipantId) {
+
+        List<DataField> dataFieldList = new ArrayList<>();
+        dataFieldList.addAll(DataField.getDefaultDataFieldsForSelection());
+        dataFieldList.addAll(connRulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), networkParticipantId).getDefinedDataFieldList());
+
         return ConnectionRule.builder()
                 .ruleName("Test Rule Name " + String.valueOf(new Random().nextLong()))
                 .networkParticipantId(networkParticipantId)
-                .fields(Arrays.asList(DataField.BILL_OF_LADING_NUMBER, DataField.BOOKING_NUMBER))
+                .fields(dataFieldList)
                 .countriesWhereRulesApplied(Arrays.asList(ConnectionRuleCountry.builder().id(1947).name("INDIA").code("IN").build()))
                 .sendNotificationForNewRequests(true)
                 .notificationEmailAddresses(Arrays.asList("test1@test.com", "test2@test.com"))
