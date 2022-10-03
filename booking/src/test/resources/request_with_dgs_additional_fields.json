@@ -347,7 +347,7 @@
           "packagingInformation": "12",
           "emptyUncleanedReceptacle": true,
           "substanceType": "test",
-          "inhalantHazard": true,
+          "inhalantHazard": "A",
           "marinePollutant": "SevereMarinePollutant",
           "shippingName": "PSN123",
           "limitedQuantities": true,
