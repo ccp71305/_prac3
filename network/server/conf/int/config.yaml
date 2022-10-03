@@ -140,6 +140,7 @@ securityResources:
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-alpha.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
+  replyToEmailAddress: inttra-registration-alpha@e2open.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/

@@ -28,6 +28,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.CommonConstants;
 import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.validator.JSRValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -53,6 +54,7 @@ public class CarrierConnectionService {
     private CarrierConnectionDao carrierConnectionDao;
     private GeographyService geographyService;
     private ConnectionsAuditTrailService connAuditTrailService;
+    private EmailSender emailSender;
 
 
     @Inject
@@ -61,7 +63,8 @@ public class CarrierConnectionService {
                                     ConnectionRulesService connRulesService,
                                     CarrierConnectionDao carrierConnectionDao,
                                     GeographyService geographyService,
-                                    ConnectionsAuditTrailService connAuditTrailService) {
+                                    ConnectionsAuditTrailService connAuditTrailService,
+                                    EmailSender emailSender) {
 
         this.networkParticipantService = networkParticipantService;
         this.connRulesService = connRulesService;
@@ -69,6 +72,7 @@ public class CarrierConnectionService {
         this.carrierConnectionDao = carrierConnectionDao;
         this.geographyService = geographyService;
         this.connAuditTrailService = connAuditTrailService;
+        this.emailSender = emailSender;
 
     }
 
@@ -175,8 +179,22 @@ public class CarrierConnectionService {
     public CarrierConnectionRequest upsertCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
         NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
         checkIfLoggedInUserCanUpsertConnectionRequest(loggedInUserNp, carrierConnectionRequest);
-        return carrierConnectionRequest.getId() > 0 ? updateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest)
+
+        validateCarrierConnectionRequest(carrierConnectionRequest, loggedInUserNp);
+
+        CarrierConnectionRequest persistedCarrierConnectionRequest = carrierConnectionRequest.getId() > 0 ? updateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest)
                 : addCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+
+        // Send notification to Carrier
+        // Set CustomerInfo before making the following call
+        Optional<ConnectionRule> partnerConnectionRule = getConnectionRuleForPartnerShip(carrierConnectionRequest);
+        partnerConnectionRule.ifPresent(pRule -> {
+                    if(pRule.isActive() && pRule.isSendNotificationForNewRequests()) {
+                        emailSender.sendConnectionRequestCarrierEmail(persistedCarrierConnectionRequest, pRule.getNotificationEmailAddresses());
+                    }
+                });
+        persistedCarrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.PENDING_APPROVAL).build());
+        return updateCarrierConnectionRequest(inttraPrincipal, persistedCarrierConnectionRequest);
     }
 
     private CarrierConnectionRequest addCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
@@ -312,5 +330,41 @@ public class CarrierConnectionService {
 
         // TODO: Check for Parent child relationship
         throw new ForbiddenException(String.format("LoggedIn-user is forbidden from creating/modifying the carrierConnectionRequest for the given customer(%s) - carrier(%s) ", carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId()));
+    }
+
+    private void validateCarrierConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, NetworkParticipant loggedInUserNp) {
+        JSRValidator.validateAndThrow(carrierConnectionRequest, "Carrier Connection Request cannot be null");
+
+        carrierConnectionRequest.setCustomerInfo(carrierConnectionDao.getCompanyInfo(carrierConnectionRequest.getCustomerNetworkParticipantId())
+                                                    .orElseThrow(() -> new NotFoundException("No Customer found with the NetworkParticipantId : "
+                                                            + carrierConnectionRequest.getCustomerNetworkParticipantId())));
+        carrierConnectionRequest.setCarrierInfo(carrierConnectionDao.getCompanyInfo(carrierConnectionRequest.getCarrierNetworkParticipantId())
+                .orElseThrow(() -> new NotFoundException("No Carrier found with the NetworkParticipantId : "
+                        + carrierConnectionRequest.getCarrierNetworkParticipantId())));
+
+        if(carrierConnectionRequest.getId() > 0) {
+            // request for update
+            CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequest.getId())
+                    .orElseThrow(() -> new NotFoundException("No Carrier Connection Request found for id: " + carrierConnectionRequest.getId()));
+
+            if(loggedInUserNp.isINTTRA()) {
+                // do nothing
+            }
+            else if(loggedInUserNp.hasCustomerFunctions() && !carrierConnectionRequestFromDB.getStatus().getType().isAllowCustomerEdit()) {
+                throw new ForbiddenException("Carrier Connections cannot be updated in this state by customer");
+            }
+            else if(loggedInUserNp.hasCarrierFunctions() && !carrierConnectionRequestFromDB.getStatus().getType().isAllowCarrierEdit()) {
+                throw new ForbiddenException("Carrier Connections cannot be updated in this state by carrier");
+            }
+        }
+    }
+
+    private Optional<ConnectionRule> getConnectionRuleForPartnerShip(CarrierConnectionRequest connectionRequest) {
+        if (connectionRequest.getCustomerInfo() == null) {
+            connectionRequest.setCustomerInfo(carrierConnectionDao.getCompanyInfo(connectionRequest.getCustomerNetworkParticipantId())
+                    .orElseThrow(() -> new NotFoundException("No Customer found with the NetworkParticipantId : "
+                            + connectionRequest.getCustomerNetworkParticipantId())));
+        }
+        return connRulesService.getConnectionRuleForPartnerShip(connectionRequest.getCustomerInfo(), connectionRequest.getCarrierNetworkParticipantId());
     }
 }

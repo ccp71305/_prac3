@@ -1,0 +1,91 @@
+{
+  "id": 29,
+  "status": {
+    "type": "PENDING_APPROVAL",
+    "displayValue": "PENDING APPROVAL"
+  },
+  "customerNetworkParticipantId": 1614,
+  "customerInfo": {
+    "networkParticipantId": 1614,
+    "inttraCompanyId": 802330,
+    "companyName": "Capital Mercury Apparel",
+    "address": "1372 Broadway, NEW YORK, NY, UNITED STATES, 10018",
+    "companyFunctions": [
+      "Shipper"
+    ],
+    "contactEmail": null,
+    "countryName": "UNITED STATES",
+    "cityName": "NEW YORK"
+  },
+  "carrierNetworkParticipantId": 120,
+  "carrierInfo": {
+    "networkParticipantId": 120,
+    "inttraCompanyId": 800000,
+    "companyName": "MAERSK LINE",
+    "address": "Esplanaden 50, COPENHAGEN(KOBENHAVN), DENMARK, 1098 K",
+    "companyFunctions": [
+      "Carrier_VO"
+    ],
+    "contactEmail": null,
+    "countryName": "DENMARK",
+    "cityName": "COPENHAGEN(KOBENHAVN)"
+  },
+  "fields": [
+    {
+      "fieldName": "blNumber",
+      "customFieldId": null,
+      "displayName": "B/L Number",
+      "fieldType": "Static",
+      "isRequired": "O",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": "BLNUBER001",
+      "order": 0
+    },
+    {
+      "fieldName": "contractNumber",
+      "customFieldId": null,
+      "displayName": "Contract Number",
+      "fieldType": "Static",
+      "isRequired": "O",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": "CN122323",
+      "order": 0
+    },
+    {
+      "fieldName": "customerNumber",
+      "customFieldId": null,
+      "displayName": "Customer Number",
+      "fieldType": "Static",
+      "isRequired": "O",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": "CUSTNUM001291",
+      "order": 0
+    },
+    {
+      "fieldName": "bookingNumber",
+      "customFieldId": null,
+      "displayName": "Booking Number",
+      "fieldType": "Static",
+      "isRequired": "O",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": "BN1212121",
+      "order": 0
+    }
+  ],
+  "modules": [
+    "Booking"
+  ],
+  "sendNotification": true,
+  "notificationEmailAddresses": [
+    "sandeep.gonthkar@e2open.com"
+  ],
+  "loaId": null,
+  "auditTrailId": "5fbb617b-5433-4cea-aa6e-d1a54c8e9457",
+  "active": true,
+  "createdDate": "2022-09-30 00:49:41",
+  "lastModifiedDate": "2022-09-30 00:49:44"
+}
