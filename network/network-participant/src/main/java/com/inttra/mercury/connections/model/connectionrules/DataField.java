@@ -32,6 +32,7 @@ public class DataField extends FieldIdentifier<DataField> {
     private String errorText;
     private String fieldValue;
     private int order;
+    private DisplayType displayType = DisplayType.TEXT_BOX;
 
     public DataFieldRequiredType getIsRequired() {
         if(this.isRequired == null) {
@@ -45,6 +46,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldName("bookingNumber")
             .displayName("Booking Number")
             .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
             .order(1)
             .build();
 
@@ -53,6 +55,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldName("teuVolume")
             .displayName("Annual Shipments in TEU")
             .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
             .order(2)
             .build();
 
@@ -61,6 +64,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldName("contractNumber")
             .displayName("Contract Number")
             .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
             .order(3)
             .build();
 
@@ -69,6 +73,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldName("customerNumber")
             .displayName("Customer Number")
             .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
             .order(4)
             .build();
 
@@ -77,6 +82,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldName("blNumber")
             .displayName("B/L Number")
             .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
             .order(5)
             .build();
 
@@ -85,6 +91,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldName("governmentTaxId")
             .displayName("Government Tax Id")
             .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
             .order(98)
             .build();
 
@@ -93,6 +100,16 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldName("customerComments")
             .displayName("Comments for carrier")
             .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_AREA)
+            .order(98)
+            .build();
+
+    @JsonIgnore
+    public final static DataField CARRIER_COMMENTS = DataField.builder()
+            .fieldName("carrierComments")
+            .displayName("Comments from carrier to customer")
+            .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_AREA)
             .order(99)
             .build();
 
