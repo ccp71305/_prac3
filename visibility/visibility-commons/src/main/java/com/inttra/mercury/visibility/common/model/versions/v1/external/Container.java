@@ -2,7 +2,7 @@ package com.inttra.mercury.visibility.common.model.versions.v1.external;
 
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.visibility.common.model.Date;
-import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.GeographyWithoutSubdivision;
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,7 +32,7 @@ public class Container implements Comparable<Container> {
     private String sealNumber;
     //todo: Remove once verified
     private String latestEventLocationCode;
-    private Geography latestEventLocation;
+    private GeographyWithoutSubdivision latestEventLocation;
     private Date latestEventDateTime;
 
     public Container(List<ContainerTrackingEventMessage> events) {
@@ -53,7 +53,7 @@ public class Container implements Comparable<Container> {
     @Override
     public int compareTo(Container other) {
         int result = Comparator.nullsFirst(Date::compareTo).compare(latestEventDateTime, other.latestEventDateTime);
-        return result == 0 ? Comparator.nullsFirst(Geography::compareTo).compare(latestEventLocation, other.latestEventLocation) : result;
+        return result == 0 ? Comparator.nullsFirst(GeographyWithoutSubdivision::compareTo).compare(latestEventLocation, other.latestEventLocation) : result;
     }
 }
 

@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.model.connectionrules.CustomField;
@@ -367,6 +368,16 @@ public class ConnectionRulesService {
         return ParticipantLOA.builderFromAttributes(npAttribute, npAuditAttribute).build();
     }
 
+    public Optional<ConnectionRule> getConnectionRuleForPartnerShip(CompanyInfo customerCompanyInfo, int carrierNetworkParticipantId) {
+        ParticipantConnectionRulesStatus connectionRulesStatus = getParticipantConnectionRulesStatus(carrierNetworkParticipantId);
+        if(connectionRulesStatus != null && connectionRulesStatus.isStatus()) {
+            return findConnectionRules(carrierNetworkParticipantId, null, true)
+                    .stream().filter(Objects::nonNull).filter(connectionRule -> connectionRule.matchesCustomerRegisteredAddress(customerCompanyInfo))
+                    .findFirst();
+        }
+        return Optional.empty();
+    }
+
 
     /**
      * Get Participant ConnectionRules Status
@@ -547,7 +558,7 @@ public class ConnectionRulesService {
     private NetworkParticipant validateAndGetCarrierNetworkParticipant(int networkParticipantId) {
         NetworkParticipant networkParticipant = nParticipantService.getNetworkParticipantById(networkParticipantId)
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: " + networkParticipantId));
-        if(!networkParticipant.hasVesselOperatingCarrierRole() && !networkParticipant.hasNonVesselOperatingCarrierRole()) {
+        if(!networkParticipant.hasVesselOperatingCarrierFunction() && !networkParticipant.hasNonVesselOperatingCarrierFunction()) {
             throw new ForbiddenException("This feature is only available for Vessel Operating (VO) & Non-Vessel Operating (NVO) Carriers");
         }
         return networkParticipant;

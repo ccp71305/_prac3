@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
@@ -93,5 +94,9 @@ public class CarrierConnectionDao {
 
         return mapper.getCarrierConnectionRequestById(carrierConnectionRequest.getId());
 
+    }
+
+    public Optional<CompanyInfo> getCompanyInfo(int networkParticipantId) {
+        return Optional.ofNullable(mapper.getCompanyInfo(networkParticipantId));
     }
 }

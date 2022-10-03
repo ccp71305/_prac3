@@ -1,0 +1,16 @@
+equivalent_to_code as container_type,
+container_number,
+carrier_name,
+booking_number,
+current_event_typedesc,
+current_event_city_name||','||current_event_country_name as current_event_location,
+current_event_date,
+'Detention - Destination' as category,
+'Gated Out' as start_event,
+gate_out_full_city_name||','||gate_out_full_country_name as start_event_location,
+gate_out_full_event_date AS start_event_date,
+'Returned' as end_event,
+	   CASE
+         WHEN gate_out_full_event_date IS NOT NULL THEN empty_return_city_name||','||empty_return_country_name
+      END as end_event_location,
+empty_return_event_date as end_event_date

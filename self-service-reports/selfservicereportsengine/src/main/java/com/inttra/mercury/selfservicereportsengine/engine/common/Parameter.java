@@ -32,5 +32,8 @@ public class Parameter {
     public static final String LOCATION_TYPE = "P_PORT_CITY_LOCATION";
     public static final String P_FROM_OCEAN_START_DATE = "P_FROM_OCEAN_START_DATE";
     public static final String P_TO_OCEAN_START_DATE = "P_TO_OCEAN_START_DATE";
+    public static final String P_CATEGORY = "P_CATEGORY";
+    public static final String PARAM_VALUE_STR_ONE = "1";
+    public static final String PARAM_VALUE_STR_TWO = "2";
 
 }

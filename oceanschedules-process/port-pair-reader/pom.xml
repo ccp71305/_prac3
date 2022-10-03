@@ -10,7 +10,7 @@
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
-    <artifactId>port-pair-reader</artifactId>
+    <artifactId>os-port-pair-reader</artifactId>
     <packaging>jar</packaging>
 
     <properties>
@@ -100,6 +100,7 @@
     </dependencies>
 
     <build>
+        <finalName>port-pair-reader-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

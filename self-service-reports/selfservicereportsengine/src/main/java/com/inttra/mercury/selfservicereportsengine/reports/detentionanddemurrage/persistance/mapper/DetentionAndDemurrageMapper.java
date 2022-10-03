@@ -2,12 +2,9 @@ package com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrag
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
-import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.model.AutoBookingReminderDetail;
-import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.persistance.mapper.AutoBookingReminderDetailsSqlBuilder;
-import org.apache.ibatis.annotations.Param;
+import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.model.DetentionDemurrage;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 
 import java.util.List;
@@ -18,31 +15,21 @@ import java.util.List;
 public interface DetentionAndDemurrageMapper {
 
     @SelectProvider(type = DetentionAndDemurrageSqlBuilder.class, method = "buildDnDSqlQuery")
-    @Results(id = "abrDetail", value = {
+    @Results(id = "dndDetails", value = {
+            @Result(property = "equipmentId", column = "container_number"),
+            @Result(property = "equipmentSizeType", column = "container_type"),
             @Result(property = "carrierName", column = "carrier_name"),
-            @Result(property = "bookingStatus", column = "last_status"),
-            @Result(property = "requestAmendDate", column = "last_revision_date"),
-            @Result(property = "bookerName", column = "booker_name"),
-            @Result(property = "bookerId", column = "booker_id"),
-            @Result(property = "bookerCountryName", column = "booker_country_name"),
-            @Result(property = "inttraReferenceNumber", column = "inttra_reference"),
-            @Result(property = "carrierBookingNumber", column = "carrier_booking_number"),
-            @Result(property = "shippersReferenceNumber", column = "shippers_reference"),
-            @Result(property = "originCountryName", column = "plor_country_name"),
-            @Result(property = "loadPortCountryName", column = "main_pol_country"),
-            @Result(property = "loadPortCityName", column = "main_pol_city"),
-            @Result(property = "dischargePortCountryName", column = "main_pod_country"),
-            @Result(property = "destinationCountryName", column = "plod_country_name"),
-            @Result(property = "vesselVoyage", column = "vessel_voyage"),
-            @Result(property = "totalContainerCount", column = "total_container_count"),
-            @Result(property = "channel", column = "channel"),
-            @Result(property = "serviceType", column = "service_type")
+            @Result(property = "bookingNumber", column = "booking_number"),
+            @Result(property = "currentEvent", column = "current_event_typedesc"),
+            @Result(property = "currentEventLocation", column = "current_event_location"),
+            @Result(property = "currentEventDate", column = "current_event_date"),
+            @Result(property = "category", column = "category"),
+            @Result(property = "startEvent", column = "start_event"),
+            @Result(property = "startEventLocation", column = "start_event_location"),
+            @Result(property = "startEventDate", column = "start_event_date"),
+            @Result(property = "endEvent", column = "end_event"),
+            @Result(property = "endEventLocation", column = "end_event_location"),
+            @Result(property = "endEventDate", column = "end_event_date")
     })
-    List<AutoBookingReminderDetail> getABRDetails(@Param("inttraRefIds") List<String> inttraRefList);
-
-    @Select("select max(batch_process_date) as processed_date from edw.edw_booking_report;")
-    @Results(id = "processedDate", value = {
-            @Result(column = "processed_date",javaType = String.class)
-    })
-    String getBatchProcessedUptoDate();
+    List<DetentionDemurrage> getDetentionDemurrageDetails(RequestParameters requestParameters,List<LocationCode> locationCodes,long requestId,boolean isDemurrage);
 }

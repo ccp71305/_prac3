@@ -1,0 +1,22 @@
+equivalent_to_code as container_type,
+       container_number,
+	   carrier_name,
+	   booking_number,
+	   current_event_typedesc,
+	   current_event_city_name||','||current_event_country_name as current_event_location,
+	   current_event_date,
+	   'Demurrage - Destination' as category,
+	   CASE
+         WHEN vsl_arrive_event_date IS NOT NULL THEN 'VESSEL ARRIVAL'
+         WHEN vessel_unload_event_date IS NOT NULL THEN 'Unloaded from Vessel'
+      END as start_event,
+	  CASE
+         WHEN vsl_arrive_event_date IS NOT NULL THEN vsl_arrive_city_name||','||vsl_arrive_country_name
+         WHEN vessel_unload_event_date IS NOT NULL THEN vessel_unload_city_name||','||vessel_unload_country_name
+      END as start_event_location,
+	  COALESCE(vessel_unload_event_date,vsl_arrive_event_date) AS start_event_date,
+	   'Gated Out' as end_event,
+	   CASE
+         WHEN gate_out_full_event_date IS NOT NULL THEN gate_out_full_city_name||','||gate_out_full_country_name
+      END as end_event_location,
+	   gate_out_full_event_date as end_event_date

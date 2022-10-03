@@ -11,12 +11,9 @@ import java.util.List;
 
 public class DGSService {
     private final DGSDao dgsDao;
-    private final PackageTypeDao packageTypeDao;
-    
     @Inject
-    public DGSService(DGSDao dgsDao, PackageTypeDao packageTypeDao){
+    public DGSService(DGSDao dgsDao){
         this.dgsDao = dgsDao;
-        this.packageTypeDao = packageTypeDao;
     }
     
     public List<DGSDetails> searchDGS(String input) {
@@ -24,13 +21,6 @@ public class DGSService {
     }
 
     public DGSDetails getDGSByUndgNumberAndVariant(String undg, String variant) {
-        DGSDetails details = dgsDao.getDGSByUndgNumberAndVariant(undg, variant);
-        if (details != null) {
-            DGSLookUps dgsLookUps = DGSLookUps.builder().build();
-            dgsLookUps.setInnerPackages(packageTypeDao.geAllInnerPackageTypes());
-            dgsLookUps.setOuterPackages(packageTypeDao.geAllOuterPackageTypes());
-            details.setDgsLookUps(dgsLookUps);
-        }
-        return details;
+        return  dgsDao.getDGSByUndgNumberAndVariant(undg, variant);
     }
 }

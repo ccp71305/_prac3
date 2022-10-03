@@ -115,17 +115,25 @@ public interface CarrierConnectionMapper {
                                                                           @Param("offset") int offset,
                                                                           @Param("batchSize") int batchSize);
 
-    @Select("SELECT np.Id, np.name, np.inttraCompanyId, a.country , a.city  FROM Network.NetworkParticipant np " +
-            "INNER JOIN Network.Address a ON np.id = a.NetworkParticipantId " +
-            "WHERE np.id = #{id} and a.`type`  = 'Primary' LIMIT 1")
+    @Select("SELECT np.Id, np.name, np.inttraCompanyId, a.country , a.city, " +
+            " Network.udf_getNetworkParticipantAddressAsString(np.id) address " +
+            " FROM Network.NetworkParticipant np " +
+            " INNER JOIN Network.Address a ON np.id = a.NetworkParticipantId " +
+            " WHERE np.id = #{id} and a.`type`  = 'Primary' LIMIT 1")
     @Results(id = "companyInfoResults", value = {
             @Result(column = "Id", property = "networkParticipantId"),
             @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
             @Result(column = "name", property = "companyName"),
             @Result(column = "country", property = "countryName"),
-            @Result(column = "city", property = "cityName")
+            @Result(column = "city", property = "cityName"),
+            @Result(column = "address", property = "address"),
+            @Result(column = "Id", property = "companyFunctions", javaType = List.class, many = @Many(select = "getNetworkFunction"))
     })
     CompanyInfo getCompanyInfo(@Param("id") int networkParticipantId);
+
+
+    @Select("SELECT functionCode FROM NetworkFunction nf WHERE nf.networkParticipantId = #{networkParticipantId} AND active = 1")
+    List<String> getNetworkFunction(@Param("networkParticipantId") int networkParticipantId);
 
     @Select("SELECT count(1) FROM Network.CarrierConnection_Request " +
             " WHERE customerNetworkParticipantId = #{customerNetworkParticipantId} and active = 1 ")
