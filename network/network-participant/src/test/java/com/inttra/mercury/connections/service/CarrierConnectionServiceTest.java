@@ -366,11 +366,20 @@ public class CarrierConnectionServiceTest {
         carrierConnectionRequest04.setCarrierNetworkParticipantId(123);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest04);
 
-        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201, 0, 4);
+        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201,
+                Collections.emptyList(), null, null, null, null, 0, 4);
         Assert.assertNotNull(carrierConnectionRequestsFromDB);
         Assert.assertEquals(4, (int)carrierConnectionRequestsFromDB.getTotal());
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
         Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // search by mearsk
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201,
+                Arrays.asList("carrier"), "Mae", null, null, "asc", 0, 4);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertEquals(1, (int)carrierConnectionRequestsFromDB.getTotal());
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
     }
 
     private byte[] getTestLOAFileAsByteArr() throws IOException {

@@ -58,12 +58,28 @@ public class CarrierConnectionDao {
         }
     }
 
-    public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(int customerNetworkParticipantId, int offset, int batchSize) {
-        return mapper.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantId, offset, batchSize);
+    public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(int customerNetworkParticipantId,
+                                                                                 List<String> sortByFieldNames,
+                                                                                 String carrierName,
+                                                                                 String status,
+                                                                                 String loaStatus,
+                                                                                 String sortOrder,
+                                                                                 int offset,
+                                                                                 int batchSize) {
+        return mapper.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantId,
+                sortByFieldNames,
+                carrierName,
+                status,
+                loaStatus,
+                sortOrder,
+                offset,
+                batchSize);
     }
 
-    public int getCarrierConnectionRequestsCountByCustomer(int customerNetworkParticipantId) {
-        return mapper.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId);
+    public int getCarrierConnectionRequestsCountByCustomer(int customerNetworkParticipantId, String carrierName,
+                                                           String status,
+                                                           String loaStatus) {
+        return mapper.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId, carrierName, status, loaStatus);
     }
 
     public Optional<CarrierConnectionRequest> getCarrierConnectionRequestById(int id) {
