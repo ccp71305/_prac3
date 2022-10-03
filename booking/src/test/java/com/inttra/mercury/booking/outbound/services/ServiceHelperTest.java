@@ -32,6 +32,7 @@ public class ServiceHelperTest {
                 assertThat(dangerousGoods).hasFieldOrPropertyWithValue("naNumberApplicable", false);
                 assertThat(dangerousGoods).hasFieldOrPropertyWithValue("reportableQuantity", false);
                 assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencyResponseGuideNumber", null);
+                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", null);
             });
         });
 
@@ -39,6 +40,34 @@ public class ServiceHelperTest {
             assertThat(equipment).isNotNull();
             assertThat(equipment).hasFieldOrPropertyWithValue("fumigationDateAndTime",null);
             assertThat(equipment).hasFieldOrPropertyWithValue("fumigationTypeAndAmount",null);
+        });
+
+        contract = TestSupport.getBookingContractFromResource(
+                "request_with_dgs_additional_fields.json", BookingRequestContract.class);
+        contract.getPackageDetails().forEach(packageDetails -> {
+            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
+                dangerousGoods.setInhalantHazard("true");
+            });
+        });
+        ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
+        contract.calcPackageDetails().forEach(packageDetails -> {
+            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
+
+                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "true");
+            });
+        });
+
+        contract.getPackageDetails().forEach(packageDetails -> {
+            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
+                dangerousGoods.setInhalantHazard("false");
+            });
+        });
+        ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
+        contract.calcPackageDetails().forEach(packageDetails -> {
+            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
+
+                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "false");
+            });
         });
     }
 }

@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
 import lombok.extern.slf4j.Slf4j;
+import org.javers.common.collections.Arrays;
 
 import java.util.Collections;
 import java.util.List;
@@ -19,11 +20,14 @@ import java.util.Optional;
 @Slf4j
 public class ServiceHelper {
 
+    protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C"};
+
     public static Optional<TransactionParty> getResolvedPartyByRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
         return resolvedAttributes
             .getTransactionPartyList()
             .stream()
             .filter(
+
                 resolvedParty ->
                     resolvedParty.calcPartyRole() == partyRole)
             .findFirst();
@@ -66,7 +70,7 @@ public class ServiceHelper {
             log.info("Removing NetWeight, MarksAndNumber for the Request/Amend message");
             BookingRequestContract reqAmend = (BookingRequestContract) copyOfContract;
             List<PackageDetails> details = reqAmend.getPackageDetails();
-            details.stream()
+            details
                 .forEach(packageDetails ->  
                 {
                     packageDetails.setGoodsNetWeight(null);
@@ -76,7 +80,7 @@ public class ServiceHelper {
     }
 
     private static void removeLatestDGSFields(Contract copyOfContract) {
-        if (null != copyOfContract && copyOfContract instanceof BookingRequestContract) {
+        if (copyOfContract instanceof BookingRequestContract) {
             BookingRequestContract contract = (BookingRequestContract) copyOfContract;
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
@@ -98,6 +102,10 @@ public class ServiceHelper {
                             dangerousGoods1.setNaNumberApplicable(false);
                             dangerousGoods1.setReportableQuantity(false);
                             dangerousGoods1.setEmergencyResponseGuideNumber(null);
+                            if (dangerousGoods1.getInhalantHazard() != null &&
+                                    Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {
+                                dangerousGoods1.setInhalantHazard(null);
+                            }
                         });
                     }
                 });
