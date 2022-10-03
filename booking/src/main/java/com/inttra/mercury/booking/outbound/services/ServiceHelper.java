@@ -76,7 +76,7 @@ public class ServiceHelper {
     }
 
     private static void removeLatestDGSFields(Contract copyOfContract) {
-        if (copyOfContract instanceof BookingRequestContract) {
+        if (null != copyOfContract && copyOfContract instanceof BookingRequestContract) {
             BookingRequestContract contract = (BookingRequestContract) copyOfContract;
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
