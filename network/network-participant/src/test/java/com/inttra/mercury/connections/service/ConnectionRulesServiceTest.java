@@ -42,6 +42,7 @@ import javax.validation.ValidationException;
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -553,10 +554,14 @@ public class ConnectionRulesServiceTest {
 
 
     private ConnectionRule getTestConnectionRule(int networkParticipantId) {
+        List<DataField> dataFieldList = new ArrayList<>();
+        dataFieldList.addAll(DataField.getDefaultDataFieldsForSelection());
+        dataFieldList.addAll(rulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), networkParticipantId).getDefinedDataFieldList());
+
         return ConnectionRule.builder()
                 .ruleName("Test Rule Name " + String.valueOf(new Random().nextLong()))
                 .networkParticipantId(networkParticipantId)
-                .fields(Arrays.asList(DataField.BILL_OF_LADING_NUMBER, DataField.BOOKING_NUMBER))
+                .fields(dataFieldList)
                 .countriesWhereRulesApplied(Arrays.asList(ConnectionRuleCountry.builder().id(2075).name("UNITED STATES").code("US").build()))
                 .sendNotificationForNewRequests(true)
                 .notificationEmailAddresses(Arrays.asList("test1@test.com", "test2@test.com"))

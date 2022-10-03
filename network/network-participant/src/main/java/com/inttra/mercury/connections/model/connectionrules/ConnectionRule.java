@@ -93,6 +93,18 @@ public class ConnectionRule extends ObjectComparison<ConnectionRule> {
     }
 
     @JsonIgnore
+    public List<DataField> getStaticDataFields() {
+        return this.fields == null ? Collections.emptyList() :
+                this.fields.stream().filter(dField -> DataFieldType.Static.equals(dField.getFieldType())).collect(Collectors.toList());
+    }
+
+    @JsonIgnore
+    public List<DataField> getCustomDataFields() {
+        return this.fields == null ? Collections.emptyList() :
+                this.fields.stream().filter(dField -> DataFieldType.Custom.equals(dField.getFieldType())).collect(Collectors.toList());
+    }
+
+    @JsonIgnore
     public boolean matchesCustomerRegisteredAddress(CompanyInfo customerCompanyInfo) {
         if(this.countriesWhereRulesApplied == null || this.countriesWhereRulesApplied.isEmpty() || customerCompanyInfo == null) {
             return false;

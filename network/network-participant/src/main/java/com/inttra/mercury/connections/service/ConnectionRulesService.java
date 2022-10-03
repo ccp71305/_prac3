@@ -147,7 +147,39 @@ public class ConnectionRulesService {
         if (connectionRuleNameExists(connectionRulesForParticipant, connectionRuleFromDBForUpd, connectionRuleToPersist.getRuleName())) {
             throw new IllegalArgumentException("Same rule name found for the given participant");
         }
+
+        // valiate datafields
+        validateCustomDataFields(connectionRuleToPersist);
+        validateStaticDataFields(connectionRuleToPersist);
+
         return connectionRuleFromDBForUpd;
+    }
+
+    private void validateStaticDataFields(ConnectionRule connectionRuleToPersist) {
+        List<DataField> defaultStaticDataFieldList = DataField.getDefaultDataFieldsForSelection();
+        if (defaultStaticDataFieldList.size() != connectionRuleToPersist.getStaticDataFields().size()) {
+            throw new IllegalArgumentException("Static Fields count does not match");
+        }
+        connectionRuleToPersist.getStaticDataFields().forEach(staticDataFieldFromReq -> {
+           if (!defaultStaticDataFieldList.stream().anyMatch(definedDataField -> definedDataField.hasSameIdentifier(staticDataFieldFromReq))) {
+               throw new IllegalArgumentException("Invalid Static field provided.");
+           }
+        });
+    }
+
+    private void validateCustomDataFields(ConnectionRule connectionRuleToPersist) {
+        ParticipantCustomFields participantCustomFields = getParticipantCustomFields(connectionRuleToPersist.getNetworkParticipantId());
+        if(participantCustomFields == null || participantCustomFields.getDefinedDataFieldList().size() != connectionRuleToPersist.getCustomDataFields().size() ) {
+            throw new IllegalArgumentException("Custom Fields count does not match");
+        }
+        connectionRuleToPersist.getCustomDataFields().forEach(customDataFieldFromReq -> {
+            if (customDataFieldFromReq.getCustomFieldId() == null || customDataFieldFromReq.getCustomFieldId() <= 0) {
+                throw new IllegalArgumentException("Invalid Custom field provided. Custom FieldId has to be a positive number");
+            }
+            if (!participantCustomFields.getDefinedDataFieldList().stream().anyMatch(definedDataField -> definedDataField.hasSameIdentifier(customDataFieldFromReq))) {
+                throw new IllegalArgumentException("Invalid Custom field provided.");
+            }
+        });
     }
 
     private boolean connectionRuleNameExists(List<ConnectionRule> participantConnectionRules, ConnectionRule connectionRuleFromDBForUpd, String newRuleName) {
@@ -264,18 +296,26 @@ public class ConnectionRulesService {
             }
         }
 
-        // Delete that was not present in request.
-        customFieldsAttributeListFromDB.stream().forEach(pAttributeFromDB -> {
-            // No entry of pAttributeFromDB.getId()  found in request -  Hence delete
-            if(!customFieldsAttributeListFromRequest.stream().anyMatch(pAttributeFromRequest -> pAttributeFromDB.getId() == pAttributeFromRequest.getId())) {
-                nParticipantService.deleteParticipantAttribute(inttraPrincipal, pAttributeFromDB.getId());
-            }
-        });
 
+        // Delete that was not present in request. // No entry of pAttributeFromDB.getId()  found in request -  Hence delete
+        List<NetworkParticipantAttribute> customFieldsAttributeListForDelete = customFieldsAttributeListFromDB.stream()
+                .filter(pAttributeFromDB -> !customFieldsAttributeListFromRequest.stream().anyMatch(pAttributeFromRequest -> pAttributeFromDB.getId() == pAttributeFromRequest.getId()))
+                .collect(Collectors.toList());
+        deleteCustomDataFields(inttraPrincipal, carrierNetworkParticipant.getId(), customFieldsAttributeListForDelete);
         return getParticipantCustomFields(networkParticipantId);
     }
 
-
+    private void deleteCustomDataFields(InttraPrincipal inttraPrincipal, int carrierNetworkParticipantId, List<NetworkParticipantAttribute> customFieldsAttributeListForDelete) {
+        if (!customFieldsAttributeListForDelete.isEmpty()) {
+            List<ConnectionRule> connectionRuleListForCarrier = findConnectionRules(carrierNetworkParticipantId, null, true);
+            customFieldsAttributeListForDelete.forEach(pAttributeToDelete -> {
+                connectionRuleListForCarrier.forEach(connectionRule -> {
+                    connRulesDao.deleteCustomFieldFromConnectionRule(connectionRule.getRuleId(), pAttributeToDelete.getId());
+                });
+                nParticipantService.deleteParticipantAttribute(inttraPrincipal, pAttributeToDelete.getId());
+            });
+        }
+    }
 
 
     /**

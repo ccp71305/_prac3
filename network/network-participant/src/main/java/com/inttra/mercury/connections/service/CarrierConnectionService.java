@@ -284,7 +284,7 @@ public class CarrierConnectionService {
         Supplier<Optional<Country>> customerRegAddressCountrySupplier = () -> Optional.ofNullable(geographyService.getCountry(customerRegAddressCountry));
 
         Map<String, DataField> dataFieldMap = carrierConnectionRules.stream().filter(connectionRule -> connectionRule.matchesCustomerRegisteredAddress(customerRegAddressCountrySupplier))
-                .map(ConnectionRule::getFields).findFirst().orElse(DataField.getDefaultDataFields(customerRegAddressCountrySupplier))
+                .map(ConnectionRule::getFields).findFirst().orElse(DataField.getDefaultDataFieldsForSelection())
                 .stream().collect(Collectors.toMap(dField -> dField.getFieldName(), dataField -> dataField));
 
         // Add Gov Tax Id field Id not present
