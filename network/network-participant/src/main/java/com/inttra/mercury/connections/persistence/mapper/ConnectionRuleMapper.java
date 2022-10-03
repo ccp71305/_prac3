@@ -128,4 +128,7 @@ public interface ConnectionRuleMapper {
             " active=#{connRule.active, jdbcType=BOOLEAN}" +
             " WHERE id=#{connRule.ruleId, jdbcType=VARCHAR}")
     int updateConnectionRule(@Param("connRule") ConnectionRule connectionRule);
+
+    @Delete("DELETE FROM ConnectionRule_DataField WHERE connectionRule_id = #{connectionRuleId, jdbcType=VARCHAR} AND customFieldId = #{customFieldId, jdbcType=NUMERIC}")
+    void deleteCustomFieldFromConnectionRule(@Param("connectionRuleId") String connectionRuleId , @Param("customFieldId") Integer customFieldId);
 }

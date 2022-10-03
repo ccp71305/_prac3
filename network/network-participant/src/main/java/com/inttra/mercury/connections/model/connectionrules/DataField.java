@@ -148,11 +148,14 @@ public class DataField extends FieldIdentifier<DataField> {
         }
     }
 
+    /**
+     * Default Static fields for Carrier to choose.
+     * @return
+     */
     @JsonIgnore
-    public static List<DataField> getDefaultDataFields(Supplier<Optional<Country>> customerRegisteredCountry)  {
+    public static List<DataField> getDefaultDataFieldsForSelection()  {
         return Arrays.asList(BOOKING_NUMBER,
-                TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER, BILL_OF_LADING_NUMBER,
-                getGovtTaxId(customerRegisteredCountry), CUSTOMER_COMMENTS);
+                TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER, BILL_OF_LADING_NUMBER);
     }
 
     @JsonIgnore

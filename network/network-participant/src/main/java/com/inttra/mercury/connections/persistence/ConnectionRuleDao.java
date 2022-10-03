@@ -79,4 +79,8 @@ public class ConnectionRuleDao {
     public List<ConnectionRuleCountry> getConnectionRuleCountriesForParticipant(int networkParticipantId) {
         return connectionRuleMapper.getConnectionRuleCountriesForParticipant(networkParticipantId);
     }
+
+    public void deleteCustomFieldFromConnectionRule(String connectionRuleId, Integer customFieldId) {
+        connectionRuleMapper.deleteCustomFieldFromConnectionRule(connectionRuleId, customFieldId);
+    }
 }
