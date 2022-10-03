@@ -350,10 +350,10 @@ public class CarrierConnectionService {
             if(loggedInUserNp.isINTTRA()) {
                 // do nothing
             }
-            else if(loggedInUserNp.hasCustomerRoles() && !carrierConnectionRequestFromDB.getStatus().getType().isAllowCustomerEdit()) {
+            else if(loggedInUserNp.hasCustomerFunctions() && !carrierConnectionRequestFromDB.getStatus().getType().isAllowCustomerEdit()) {
                 throw new ForbiddenException("Carrier Connections cannot be updated in this state by customer");
             }
-            else if(loggedInUserNp.hasCarrierRoles() && !carrierConnectionRequestFromDB.getStatus().getType().isAllowCarrierEdit()) {
+            else if(loggedInUserNp.hasCarrierFunctions() && !carrierConnectionRequestFromDB.getStatus().getType().isAllowCarrierEdit()) {
                 throw new ForbiddenException("Carrier Connections cannot be updated in this state by carrier");
             }
         }
