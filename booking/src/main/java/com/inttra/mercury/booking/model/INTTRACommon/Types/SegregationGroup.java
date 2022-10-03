@@ -1,7 +1,13 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Types;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+@JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum SegregationGroup {
 
+    None(0, "None", "None"),
     ACIDS(1, "SGG1", "Acids"),
     STRONG_ACIDS(1, "SGG1a", "Strong Acids"),
     AMMONIUM_COMPOUNDS(2, "SGG2", "Ammonium Compounds"),
@@ -31,5 +37,20 @@ public enum SegregationGroup {
         this.group = group;
         this.groupCode = groupCode;
         this.description = description;
+    }
+
+    @JsonCreator
+    public static SegregationGroup forValues(@JsonProperty("group") int group, @JsonProperty("groupCode") String groupCode, @JsonProperty("description") String description) {
+        for (SegregationGroup segregationGroup : SegregationGroup.values()) {
+            if (group > 0 && groupCode != null && description != null) {
+                if (segregationGroup.group == group && segregationGroup.groupCode.equals(groupCode) && segregationGroup.description.equals(description)) {
+                    return segregationGroup;
+                }
+            } else if (segregationGroup.description.equals(description)) {
+                return segregationGroup;
+            }
+        }
+
+        return SegregationGroup.None;
     }
 }

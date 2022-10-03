@@ -102,12 +102,6 @@ public class DangerousGoods {
     @Size(max = 5, message = ERROR_999990)
     private String emergencyResponseGuideNumber;
 
-    @ApiModelProperty(value = "Date and time when the container was fumigated.")
-    private Date fumigationDateAndTime;
-
-    @ApiModelProperty(value = "Type and amount of Fumigant used. ")
-    private String fumigationTypeAndAmount;
-
     @ApiModelProperty(value = "contract reference for the emergency DG support provided by an external 3rd party " +
             "vendor. Emergency support is sub-contracted to an external vendor. ")
     private List<BRReference> emergencySupportContractReference;
