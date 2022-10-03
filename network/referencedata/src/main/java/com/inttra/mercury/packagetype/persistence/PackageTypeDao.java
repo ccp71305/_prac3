@@ -7,6 +7,7 @@ import com.inttra.mercury.packagetype.model.PackageType;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.DGSPackageTypeMapper;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 
+import java.util.Date;
 import java.util.List;
 
 public class PackageTypeDao {
@@ -23,6 +24,16 @@ public class PackageTypeDao {
 
     public List<DGSPackageType> geAllOuterPackageTypes() {
         return dgsPackageTypeMapper.selectAllOuterPackageTypes();
+    }
+
+    public List<DGSPackageType> getDGSPackageTypes(String standardName, String shortName,
+                                                   String imoCode, String type, String edifactCode, String x12Code,
+                                                   String xmlCode, Status statusCode) {
+        DGSPackageType dgsPackageType =
+                DGSPackageType.DGSPackageTypeBuilder().standardName(standardName).shortName(shortName)
+                        .edifactCode(edifactCode).x12Code(x12Code).xmlCode(xmlCode).statusCode(statusCode)
+                        .imoCode(imoCode).type(type).build();
+        return dgsPackageTypeMapper.selectDGSPackageTypes(dgsPackageType);
     }
 
     public List<DGSPackageType> geAllInnerPackageTypes() {
