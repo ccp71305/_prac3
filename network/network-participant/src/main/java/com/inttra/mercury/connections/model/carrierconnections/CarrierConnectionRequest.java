@@ -63,6 +63,8 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
 
     private Integer loaId;
 
+    private String loaStatus;
+
     @JsonIgnore
     private String notificationEmailAddressesAsString;
 

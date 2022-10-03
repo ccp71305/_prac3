@@ -141,30 +141,48 @@ public class CarrierConnectionService {
         return getLOAFile(fileId);
     }
 
-    public CarrierConnectionRequests getCarrierConnectionRequestsForCustomer(InttraPrincipal inttraPrincipal, int customerNetworkParticipantId, int offset, int batchSize) {
-        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
-        int count  = carrierConnectionDao.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId);
+    public CarrierConnectionRequests getCarrierConnectionRequestsForCustomer(InttraPrincipal inttraPrincipal, int customerNetworkParticipantId,
+                                                                             List<String> sortByFieldNames,
+                                                                             String carrierName,
+                                                                             String status,
+                                                                             String loaStatus,
+                                                                             String sortOrder,
+                                                                             int offset, int batchSize) {
+        validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        int count = carrierConnectionDao.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId,
+                carrierName,
+                status,
+                loaStatus);
+
         if(count > 0) {
-            List<CarrierConnectionRequest> carrierConnectionRequests =  carrierConnectionDao.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantId, offset, batchSize);
+            List<CarrierConnectionRequest> carrierConnectionRequests =
+                    carrierConnectionDao.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantId,
+                            sortByFieldNames,
+                            carrierName,
+                            status,
+                            loaStatus,
+                            sortOrder,
+                            offset, batchSize);
             carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrConnRequest));
             return CarrierConnectionRequests.builder()
                     .requests(carrierConnectionRequests)
                     .batchSize(carrierConnectionRequests.size())
                     .offSet(offset)
-                    .total(carrierConnectionDao.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId))
+                    .total(count)
                     .build();
         }
-
-        return CarrierConnectionRequests.builder()
-                .total(0)
-                .requests(Collections.emptyList())
-                .offSet(offset)
-                .batchSize(0)
-                .build();
+        else {
+            return CarrierConnectionRequests.builder()
+                    .requests(Collections.emptyList())
+                    .batchSize(count)
+                    .offSet(offset)
+                    .total(count)
+                    .build();
+        }
     }
 
     public CarrierConnectionRequest getCarrierConnectionRequestById(InttraPrincipal inttraPrincipal, int carrierConnectionRequestId) {
-        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
         CarrierConnectionRequest carrierConnectionRequest = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequestId)
                 .orElseThrow(() -> new NotFoundException("No connection request found for this connection requestId : " + carrierConnectionRequestId));
         checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrierConnectionRequest);
