@@ -43,6 +43,7 @@ public class CustomField {
                 .fieldName(fieldName)
                 .displayName(displayName)
                 .fieldType(DataFieldType.Custom)
+                .displayType(DisplayType.TEXT_BOX)
                 .order(order)
                 .build();
     }
