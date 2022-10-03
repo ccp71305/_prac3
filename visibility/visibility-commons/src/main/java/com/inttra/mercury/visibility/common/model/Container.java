@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.common.model;
 
 import com.inttra.mercury.util.CollectionSupport;
-import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.GeographyWithoutSubdivision;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import io.swagger.annotations.ApiModel;
 import lombok.Data;
@@ -30,7 +30,7 @@ public class Container implements Comparable<Container> {
     private ContainerType equipmentType;
     private String sealNumber;
     private String latestStatusLocationCode;
-    private Geography latestStatusLocation;
+    private GeographyWithoutSubdivision latestStatusLocation;
     private Date latestStatusDate;
 
     public Container(List<ContainerTrackingEventMessage> events) {
@@ -53,6 +53,6 @@ public class Container implements Comparable<Container> {
     @Override
     public int compareTo(Container other) {
         int result = Comparator.nullsFirst(Date::compareTo).compare(latestStatusDate, other.latestStatusDate);
-        return result == 0 ? Comparator.nullsFirst(Geography::compareTo).compare(latestStatusLocation, other.latestStatusLocation) : result;
+        return result == 0 ? Comparator.nullsFirst(GeographyWithoutSubdivision::compareTo).compare(latestStatusLocation, other.latestStatusLocation) : result;
     }
 }

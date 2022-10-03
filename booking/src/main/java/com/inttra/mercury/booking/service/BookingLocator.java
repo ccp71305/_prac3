@@ -81,8 +81,7 @@ public class BookingLocator {
                 .values()
                 .stream()
                 .map(details -> new Booking(details))
-                .filter(booking -> booking.calcCarrierReferenceNumber() != null && booking.calcCarrierReferenceNumber().equals(carrierReferenceNumber))
-                .filter(booking -> !booking.isCoreBooking()) // TODO why this filter here ? RAC bookings have migratedparties check. remove to enable SA
+                .filter(booking -> booking.calcCarrierReferenceNumber() != null && booking.calcCarrierReferenceNumber().equals(carrierReferenceNumber))                
                 .collect(Collectors.toList());
 
         return bookings;

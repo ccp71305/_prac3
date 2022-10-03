@@ -373,63 +373,6 @@ public class BookingLocatorTest {
 
     }
 
-    @Test
-    public void testFindByCarrierIdAndCarrierReferenceNumberMultiple() throws Exception {
-
-        String carrierId = TestSupport.genRandomString("CARRIER_");
-
-        String bookerId = TestSupport.genRandomString("SHIPPER_");
-        
-        String shipmentId = TestSupport.genRandomString("SHIPMENT_");
-        
-        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-
-        String bookingId0 = TestSupport.genRandomString("BOOKING_");
-    	
-        String bookingId1 = TestSupport.genRandomString("BOOKING_");
-
-        String inttraReference1= TestSupport.genRandomString("IR_");
-        String inttraReference2 = TestSupport.genRandomString("IR2_");
-
-        InttraPrincipal user = mock(InttraPrincipal.class);
-        Audit audit0 = new Audit(user);
-        Audit audit1 = new Audit(user);
-
-        BookingDetail detail0 = mock(BookingDetail.class);
-        when(detail0.getBookingId()).thenReturn(bookingId0);
-        when(detail0.getBookerId()).thenReturn(bookerId);
-        when(detail0.getShipmentId()).thenReturn(shipmentId);
-        when(detail0.getState()).thenReturn(BookingState.REQUEST);
-        when(detail0.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        when(detail0.getAudit()).thenReturn(audit0);
-        when(detail0.getInttraReferenceNumber()).thenReturn(inttraReference1);
-
-        BookingDetail detail1 = mock(BookingDetail.class);
-        when(detail1.getBookingId()).thenReturn(bookingId1);
-        when(detail1.getBookerId()).thenReturn(bookerId);
-        when(detail1.getShipmentId()).thenReturn(shipmentId);
-        when(detail1.getState()).thenReturn(BookingState.REQUEST);
-        when(detail1.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        when(detail1.getAudit()).thenReturn(audit1);
-        when(detail1.getInttraReferenceNumber()).thenReturn(inttraReference2);
-
-        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
-        when(bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(eq(carrierId), eq(carrierReferenceNumber)))
-            .thenReturn(CollectionSupport.list(detail0, detail1));
-        
-        ConfirmPendingMessage confirmPendingMessage = mock(ConfirmPendingMessage.class);
-        when(confirmPendingMessage.getCarrierId()).thenReturn(carrierId);
-        when(confirmPendingMessage.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
-
-        BookingLocator locator = new BookingLocator(bookingDetailDao);
-
-        Booking booking = locator.getBooking(carrierId, bookerId, confirmPendingMessage);
-
-        // Should return latest booking
-        Assert.assertEquals(booking.getBookingId(), bookingId1);
-    }
-
     @Test(expectedExceptions = ResolutionException.class)
     public void testFindByShipmentIdMultipleAndNoCarRef() throws Exception {
 
@@ -471,4 +414,47 @@ public class BookingLocatorTest {
         locator.getBooking(carrierId, bookerId, bookingRequestContract);
     }
 
+    @Test
+    public void testFindByCarrierIdOriginalCBNCoreBookingTrue() {        
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+        String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        ConfirmPendingMessage input = mock(ConfirmPendingMessage.class);        
+        
+        // stubbing 
+        when(input.getInttraReference()).thenReturn(null);
+        when(input.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        when(input.calcCarrierSourceBookingNumber()).thenReturn(originalCarrierReferenceNumber);
+        when(input.isSplit()).thenReturn(true);
+        when(input.getCarrierId()).thenReturn(carrierId);
+
+        BookingDetail detail = mock(BookingDetail.class);
+        
+        when(detail.isCoreBooking()).thenReturn(true);
+        
+        when(detail.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
+        when(detail.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+        when(bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(
+                eq(carrierId), eq(originalCarrierReferenceNumber))).thenReturn(CollectionSupport.list(detail));
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+        Booking booking = locator.getBooking(carrierId, null, input);
+
+        Assert.assertNotNull(booking);
+
+        verify(input).getInttraReference();
+        verify(input).getBookingStateValue();
+        verify(input).getCarrierReferenceNumber();
+        verify(input).calcCarrierSourceBookingNumber();
+        verify(input).isSplit();
+        verify(bookingDetailDao)
+                .findByCarrierIdAndCarrierReferenceNumber(
+                        eq(carrierId), eq(originalCarrierReferenceNumber));
+        verifyNoMoreInteractions(bookingDetailDao, input);
+    }
 }

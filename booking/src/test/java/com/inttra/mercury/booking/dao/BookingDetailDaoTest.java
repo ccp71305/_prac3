@@ -436,4 +436,33 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         }
         return detail0;
     }
+
+    @Test(groups = {"integration"})
+    public void testFindByCarrierIdAndCBNCoreBookingTrue() {
+        BookingDetailDao dao = getInstance(BookingDetailDao.class);
+
+        BookingDetail confirm = getBookingDetail(
+                getValue(() -> TestSupport.genRandomString(BOOKING_ID.toString()), false, BOOKING_ID), 
+                null, 
+                null,
+                getValue(() -> TestSupport.genRandomString(CARRIER_REFERENCE_NUMBER.toString()), false, CARRIER_REFERENCE_NUMBER),
+                getValue(() -> TestSupport.genRandomString(CARRIER_ID.toString()), false, CARRIER_ID),
+                BookingState.CONFIRM,
+                Optional.empty(),
+                Optional.of(() -> new ConfirmPendingMessage())
+        );
+        confirm.setCoreBooking(true);
+        confirm.setNonInttraBooking(true);
+        
+        String carrierId = confirm.getCarrierId();
+        String cbn = confirm.getCarrierReferenceNumber();
+        
+        dao.save(confirm);
+        
+        // search for the confirm
+        List<BookingDetail> details = dao.findByCarrierIdAndCarrierReferenceNumber(carrierId, cbn);
+        assertThat(details).isNotNull();
+        assertThat(details.size()).isEqualTo(1);
+        assertThat(details.get(0)).isEqualTo(confirm);
+    }
 }

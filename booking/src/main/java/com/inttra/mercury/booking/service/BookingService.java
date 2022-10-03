@@ -4,6 +4,8 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
 import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesService;
+import com.inttra.mercury.booking.common.event.Event;
+import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -348,6 +350,10 @@ public class BookingService {
 
     BookingResult doSplit(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
 
+        // metaData will be null from API call
+        final MetaData aMetaData = (metaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : metaData;
+        Event splitEvent = eventLogger.logStartRunEvent(aMetaData,"-service-doSplit");
+        
     	EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
 
     	if (context.hasValidationError()) {
@@ -393,10 +399,13 @@ public class BookingService {
     				|| bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
     			outboundService.processOutbound(split, metaData, context.getValidationErrors());
     		}
-
+            Map<String, String> tokenAccumalator = calcTokens(bookingResult);
+            eventLogger.logCloseRunEvent(splitEvent, metaData, true, tokenAccumalator);
     		return bookingResult;
 
     	} else {
+            Map<String, String> tokenAccumalator = calcTokens(new BookingResult());
+            eventLogger.logCloseRunEvent(splitEvent, metaData, true, tokenAccumalator);
     		//Ignore non-inttra bookings for now. 
     		return ignore(BookingState.CONFIRM, original);
     	}
@@ -431,7 +440,10 @@ public class BookingService {
     }
     
     BookingResult doConfirm(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
-    	
+        // metaData will be null from API call
+        final MetaData aMetaData = (metaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : metaData;
+        Event confirmEvent = eventLogger.logStartRunEvent(aMetaData,"-service-doConfirm");
+        
         EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
 
         if (context.hasValidationError()) {
@@ -449,6 +461,7 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
+            
             bookingResult =  update(contract, attributes, metaData, context, to.get());
         } else {
             bookingResult =  create(contract, attributes, metaData, context, BookingState.CONFIRM);
@@ -457,6 +470,10 @@ public class BookingService {
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
                 outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
         }
+        
+        Map<String, String> tokenAccumalator = calcTokens(bookingResult);
+        eventLogger.logCloseRunEvent(confirmEvent, metaData, true, tokenAccumalator);
+        
         return bookingResult;
     }
     
@@ -1110,4 +1127,24 @@ public class BookingService {
         }
         return annotation.max();
     }
+    
+    private Map<String, String> calcTokens(BookingResult result) {
+        Map<String, String> tokenAccumulator = new HashMap<>();
+        if(result.getBooking() != null && !result.getBookingDetails().isEmpty()) {            
+            BookingDetail detail = result.getBookingDetails().get(result.getBookingDetails().size() -1);
+            if(detail != null) {
+                tokenAccumulator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, detail.getInttraReferenceNumber());
+                tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_ID, detail.getBookingId());
+                tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_SEQUNCE_NR, detail.getSequenceNumber());
+                tokenAccumulator.put(EventGenerator.TOKEN_SPLIT, String.valueOf(detail.getPayload().isSplit()));                
+                tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_REF, detail.getCarrierReferenceNumber());
+                tokenAccumulator.put(EventGenerator.TOKEN_CHANNEL, detail.getChannel().getDescription());
+                tokenAccumulator.put(EventGenerator.TOKEN_STATE, detail.getState().getDisplayCode());
+                tokenAccumulator.put(EventGenerator.TOKEN_NON_INTTRA_BOOKING, String.valueOf(detail.isNonInttraBooking()));
+            }
+        }else {
+            tokenAccumulator.put(EventGenerator.TOKEN_IGNORED, "true");
+        }
+        return tokenAccumulator;
+    } 
 }

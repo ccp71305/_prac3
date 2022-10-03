@@ -10,6 +10,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.email.constants.EmailContants;
 import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
+import com.inttra.mercury.email.module.EmailAttachmentType;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -64,6 +65,12 @@ public class RawEmailSender {
         // define body and attachment
         MimeMessage message = isEmailConfigAndHtmlPreferenceTrue(vars) ? createMessageBodyRemoveNestedTags(content, vars)
                 : createMessageBody(content,vars);
+
+        String replyToAddress = getReplyToAddress(vars);
+        if (!Strings.isNullOrEmpty(replyToAddress)) {
+            message.setReplyTo(new javax.mail.Address[] {new javax.mail.internet.InternetAddress(replyToAddress)});
+        }
+
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         message.writeTo(outputStream);
         return new SendRawEmailRequest()
@@ -229,24 +236,23 @@ public class RawEmailSender {
             MimeBodyPart attachment = new MimeBodyPart();
             try {
                 String attachmentType = ((String) vars.getOrDefault(EmailContants.ATTACHMENT_TYPE,"txt"));
-                String type = EmailContants.TEXT_PLAIN;
-                String defaultName = EmailContants.ATTACHMENT_TXT;
-                if (attachmentType.equalsIgnoreCase(EmailContants.XLSX)) {
-
-                    type = EmailContants.TYPE_XLSX;
-                    defaultName = EmailContants.ATTACHMENT_XLSX;
-                }
-                else if(attachmentType.equalsIgnoreCase(EmailContants.ZIP)){
-                    type = EmailContants.TYPE_ZIP;
-                   defaultName = EmailContants.ATTACHMENT_ZIP;
-                }
-                DataSource source = new ByteArrayDataSource((byte[]) vars.getOrDefault(EmailContants.ATTACHMENT_STREAM,null),type );
+                EmailAttachmentType emailAttachmentType = EmailAttachmentType.fromValue(attachmentType);
+                DataSource source = new ByteArrayDataSource((byte[]) vars.getOrDefault(EmailContants.ATTACHMENT_STREAM,null),emailAttachmentType.getContentType() );
                 attachment.setDataHandler(new DataHandler(source));
-                attachment.setFileName((String) vars.getOrDefault(EmailContants.FILE_NAME, defaultName));
+                attachment.setFileName((String) vars.getOrDefault(EmailContants.FILE_NAME, emailAttachmentType.getDefaultFileName()));
                 messageBody.addBodyPart(attachment);
             } catch (MessagingException e) {
                 log.error("Error while attaching content to email",e);
             }
         }
+    }
+
+    /**
+     * Get ReplyToAddress
+     * @param vars
+     * @return
+     */
+    private String getReplyToAddress(Map<String, Object> vars) {
+        return vars != null ? (String)vars.getOrDefault(EmailContants.REPLY_TO_ADDRESS,null) : null;
     }
 }
