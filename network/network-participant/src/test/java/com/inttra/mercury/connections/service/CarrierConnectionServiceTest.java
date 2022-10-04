@@ -7,12 +7,12 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
-import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
@@ -47,6 +47,7 @@ import org.junit.Test;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -54,9 +55,12 @@ import java.util.Random;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class CarrierConnectionServiceTest {
@@ -69,6 +73,7 @@ public class CarrierConnectionServiceTest {
     private SecurityContext securityContext;
     private CarrierConnectionService carrierConnectionService;
     private ConnectionsAuditTrailService connectionsAuditTrailService;
+    private EmailSender emailSender;
 
 
     @ClassRule
@@ -92,7 +97,8 @@ public class CarrierConnectionServiceTest {
         connRulesService = new ConnectionRulesService(networkParticipantService, geographyService, connectionsAuditTrailService, databaseRule.getInstance(ConnectionRuleDao.class));
         connInttraDao = mock(ConnectionInttraRepository.class);
         carrierConnectionDao = databaseRule.getInstance(CarrierConnectionDao.class);
-        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService, connectionsAuditTrailService);
+        emailSender = mock(EmailSender.class);
+        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService, connectionsAuditTrailService, emailSender);
 
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").networkParticipantId(119).build());
@@ -172,12 +178,13 @@ public class CarrierConnectionServiceTest {
 
         List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
         Assert.assertNotNull(masterDataFieldList);
-        Assert.assertEquals(4, masterDataFieldList.size());
+        Assert.assertEquals(9, masterDataFieldList.size());
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "blNumber".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "bookingNumber".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "customerComments".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName()) && !Strings.isNullOrEmpty(dataField.getValidationRegex())));
+        Assert.assertEquals(2, masterDataFieldList.stream().filter(dField -> dField.getFieldType().equals(DataFieldType.Custom)).count());
     }
 
     @Test
@@ -209,10 +216,15 @@ public class CarrierConnectionServiceTest {
     }
 
     private ConnectionRule getTestConnectionRule(int networkParticipantId) {
+
+        List<DataField> dataFieldList = new ArrayList<>();
+        dataFieldList.addAll(DataField.getDefaultDataFieldsForSelection());
+        dataFieldList.addAll(connRulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), networkParticipantId).getDefinedDataFieldList());
+
         return ConnectionRule.builder()
                 .ruleName("Test Rule Name " + String.valueOf(new Random().nextLong()))
                 .networkParticipantId(networkParticipantId)
-                .fields(Arrays.asList(DataField.BILL_OF_LADING_NUMBER, DataField.BOOKING_NUMBER))
+                .fields(dataFieldList)
                 .countriesWhereRulesApplied(Arrays.asList(ConnectionRuleCountry.builder().id(1947).name("INDIA").code("IN").build()))
                 .sendNotificationForNewRequests(true)
                 .notificationEmailAddresses(Arrays.asList("test1@test.com", "test2@test.com"))
@@ -279,6 +291,7 @@ public class CarrierConnectionServiceTest {
         Assert.assertTrue(carrierConnectionRequestFromDB.isActive());
         Assert.assertEquals(200, carrierConnectionRequestFromDB.getCustomerNetworkParticipantId());
         Assert.assertEquals(120, carrierConnectionRequestFromDB.getCarrierNetworkParticipantId());
+        verify(emailSender, times(0)).sendConnectionRequestCarrierEmail(any(CarrierConnectionRequest.class), anyList());
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -303,12 +316,11 @@ public class CarrierConnectionServiceTest {
         carrierConnectionRequest.setCustomerNetworkParticipantId(200);
         carrierConnectionRequest.setCarrierNetworkParticipantId(122);
         CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
-        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.DECLINED).build());
         carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
         Assert.assertNotNull(carrierConnectionRequestFromDB);
         Assert.assertTrue(carrierConnectionRequestFromDB.getId() > 0);
         Assert.assertTrue(carrierConnectionRequestFromDB.isActive());
-        Assert.assertEquals(ConnectionRequestStatusType.DECLINED, carrierConnectionRequestFromDB.getStatus().getType());
+        Assert.assertEquals(ConnectionRequestStatusType.PENDING_APPROVAL, carrierConnectionRequestFromDB.getStatus().getType());
     }
 
     @Test(expected = NotFoundException.class)
@@ -362,11 +374,20 @@ public class CarrierConnectionServiceTest {
         carrierConnectionRequest04.setCarrierNetworkParticipantId(123);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest04);
 
-        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201, 0, 4);
+        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201,
+                Collections.emptyList(), null, null, null, null, 0, 4);
         Assert.assertNotNull(carrierConnectionRequestsFromDB);
         Assert.assertEquals(4, (int)carrierConnectionRequestsFromDB.getTotal());
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
         Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // search by mearsk
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201,
+                Arrays.asList("carrier"), "Mae", null, null, "asc", 0, 4);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertEquals(1, (int)carrierConnectionRequestsFromDB.getTotal());
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
     }
 
     private byte[] getTestLOAFileAsByteArr() throws IOException {

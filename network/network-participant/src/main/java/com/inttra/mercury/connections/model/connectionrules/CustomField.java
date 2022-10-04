@@ -40,9 +40,11 @@ public class CustomField {
     @JsonIgnore
     public DataField buildDataField(String fieldName, int order) {
         return DataField.builder()
+                .customFieldId(id)
                 .fieldName(fieldName)
                 .displayName(displayName)
                 .fieldType(DataFieldType.Custom)
+                .displayType(DisplayType.TEXT_BOX)
                 .order(order)
                 .build();
     }

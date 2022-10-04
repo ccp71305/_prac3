@@ -1,0 +1,9 @@
+{
+  "Source": "{{fromEmail}}",
+  "Template": {
+    "TemplateName": "ConnectionRequest_CarrierEmail",
+    "SubjectPart": "{{> templates/ConnectionRequest_CarrierEmail/SubjectPart}}",
+    "HtmlPart": "{{> templates/ConnectionRequest_CarrierEmail/HtmlPart}}",
+    "TextPart": null
+  }
+}

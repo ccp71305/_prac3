@@ -128,12 +128,23 @@ public class CarrierConnectionsResource {
     @Path("/requestsbycustomer/{customerNetworkParticipantId}")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public CarrierConnectionRequests getCarrierConnectionRequestsByCustomer(@Context SecurityContext securityContext,
-                                                                 @Valid @Positive @PathParam("customerNetworkParticipantId") int customerNetworkParticipantId,
-                                                                 @Valid @QueryParam("offset") int offset,
-                                                                 @Valid @Positive @QueryParam("batchSize") int batchSize) {
+                                                                            @Valid @Positive @PathParam("customerNetworkParticipantId") int customerNetworkParticipantId,
+                                                                            @QueryParam("sortByFieldNames") List<String> sortByFieldNames,
+                                                                            @QueryParam("carrier") String carrierName,
+                                                                            @QueryParam("status") String status,
+                                                                            @QueryParam("loaStatus") String loaStatus,
+                                                                            @QueryParam("sortOrder") String sortOrder,
+                                                                            @Valid @QueryParam("offset") int offset,
+                                                                            @Valid @Positive @QueryParam("batchSize") int batchSize) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         offset = offset < 0 ? 0: offset; // default offset
-        return connectionService.getCarrierConnectionRequestsForCustomer(loggedInUser, customerNetworkParticipantId, offset, batchSize);
+        return connectionService.getCarrierConnectionRequestsForCustomer(loggedInUser, customerNetworkParticipantId,
+                sortByFieldNames,
+                carrierName,
+                status,
+                loaStatus,
+                sortOrder,
+                offset, batchSize);
     }
 
     @GET

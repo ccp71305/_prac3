@@ -37,6 +37,7 @@ import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
 import com.inttra.mercury.connections.service.ConnectionInttraService;
 import com.inttra.mercury.connections.service.ConnectionRulesService;
 import com.inttra.mercury.connections.service.ConnectionService;
+import com.inttra.mercury.connections.utils.ConnectionsEmailConstants;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
@@ -290,6 +291,7 @@ public class NetworkServices {
 
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
+        emailTemplatesList.addAll(ConnectionsEmailConstants.CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST);
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)

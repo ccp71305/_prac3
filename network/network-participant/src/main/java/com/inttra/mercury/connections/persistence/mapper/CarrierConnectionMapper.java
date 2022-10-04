@@ -19,6 +19,7 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
@@ -93,9 +94,7 @@ public interface CarrierConnectionMapper {
     void deleteLoaFile(@Param("id") int id);
 
 
-    @Select("SELECT id, status, customerNetworkParticipantId, carrierNetworkParticipantId, loaId, sendNotification, " +
-            " notificationEmailAddresses, auditTrailId, active, createdDate, lastModifiedDate FROM Network.CarrierConnection_Request " +
-            " WHERE customerNetworkParticipantId = #{customerNetworkParticipantId} and active = 1 LIMIT #{offset},#{batchSize}")
+    @SelectProvider(type = CarrierConnectionsSQLBuilder.class, method = "buildGetCarrierConnectionByCustomerQuery")
     @Results(id = "carrierConnectionRequestResult", value = {
             @Result(column = "id", property = "id", id = true),
             @Result(column = "status", property = "status", javaType = ConnectionRequestStatus.class, one = @One(select = "getConnectionRequestStatus")),
@@ -112,6 +111,11 @@ public interface CarrierConnectionMapper {
             @Result(column = "lastModifiedDate", property = "lastModifiedDate")
     })
     List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
+                                                                          @Param("sortByFieldNames") List<String> sortByFieldNames,
+                                                                          @Param("carrierName") String carrierName,
+                                                                          @Param("status") String status,
+                                                                          @Param("loaStatus") String loaStatus,
+                                                                          @Param("sortOrder") String sortOrder,
                                                                           @Param("offset") int offset,
                                                                           @Param("batchSize") int batchSize);
 
@@ -135,9 +139,11 @@ public interface CarrierConnectionMapper {
     @Select("SELECT functionCode FROM NetworkFunction nf WHERE nf.networkParticipantId = #{networkParticipantId} AND active = 1")
     List<String> getNetworkFunction(@Param("networkParticipantId") int networkParticipantId);
 
-    @Select("SELECT count(1) FROM Network.CarrierConnection_Request " +
-            " WHERE customerNetworkParticipantId = #{customerNetworkParticipantId} and active = 1 ")
-    int getCarrierConnectionRequestsCountByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId);
+    @SelectProvider(type = CarrierConnectionsSQLBuilder.class, method = "buildGetCarrierConnectionByCustomerQueryForCount")
+    int getCarrierConnectionRequestsCountByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
+                                                    @Param("carrierName") String carrierName,
+                                                    @Param("status") String status,
+                                                    @Param("loaStatus") String loaStatus);
 
     @Select("SELECT id, status, customerNetworkParticipantId, carrierNetworkParticipantId, loaId, sendNotification, " +
             " notificationEmailAddresses, auditTrailId, active, createdDate, lastModifiedDate FROM Network.CarrierConnection_Request " +

@@ -91,9 +91,10 @@ public class CustomFields implements UniqueElements {
     @JsonIgnore
     public List<DataField> getCustomDataFields(int offsetOrderBy) {
         List<DataField> dataFieldList = new ArrayList<>();
+        int index = 0;
         for (CustomField cField : Arrays.asList(field01, field02, field03, field04, field05)
                 .stream().filter(Objects::nonNull).collect(Collectors.toList())) {
-            dataFieldList.add(cField.buildDataField("customField", ++offsetOrderBy));
+            dataFieldList.add(cField.buildDataField("customField" + String.valueOf(++index), ++offsetOrderBy));
         }
         return dataFieldList;
     }
