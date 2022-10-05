@@ -10,9 +10,11 @@ import com.inttra.mercury.connections.model.ObjectComparison;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
@@ -60,6 +62,7 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     private boolean sendNotification;
 
     @Size(max = 6)
+    @Getter(AccessLevel.NONE)
     private List<String> notificationEmailAddresses;
 
     private Integer loaId;
@@ -67,6 +70,7 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     private LOAFile loaFile;
 
     @JsonIgnore
+    @Getter(AccessLevel.NONE)
     private String notificationEmailAddressesAsString;
 
     private String auditTrailId;
@@ -81,7 +85,8 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
 
     @JsonIgnore
     public String getNotificationEmailAddressesAsString() {
-        return String.join(",", this.notificationEmailAddresses == null ? Collections.emptyList() : this.notificationEmailAddresses);
+        return !Strings.isNullOrEmpty(this.notificationEmailAddressesAsString) ? this.notificationEmailAddressesAsString :
+                String.join(",", this.notificationEmailAddresses == null ? Collections.emptyList() : this.notificationEmailAddresses);
     }
 
     public List<String> getNotificationEmailAddresses() {
