@@ -21,7 +21,6 @@ public class CarrierConnectionsSQLBuilder {
 
         SQL sqlQuery = new SQL() {{
             SELECT("ccr.id, ccr.status, ccr.customerNetworkParticipantId, ccr.carrierNetworkParticipantId, ccr.loaId , " +
-                    " IF(ccr.loaId IS NULL, 'NOT REQUIRED', 'UPLOADED') loaStatus, " +
                     " ccr.sendNotification, ccr.notificationEmailAddresses, ccr.auditTrailId, ccr.active, ccr.createdDate, ccr.lastModifiedDate ")
                     .FROM("Network.CarrierConnection_Request ccr")
                     .INNER_JOIN( "Network.NetworkParticipant carNp on ccr.carrierNetworkParticipantId = carNp.id" )
