@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
+import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.ObjectComparison;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
@@ -63,7 +64,7 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
 
     private Integer loaId;
 
-    private String loaStatus;
+    private LOAFile loaFile;
 
     @JsonIgnore
     private String notificationEmailAddressesAsString;
@@ -102,8 +103,15 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
                     , "active", "Is Active").ifPresent(field -> diffFields.add(field));
             compareField(this.notificationEmailAddresses, objectToCompare.notificationEmailAddresses
                     , "notificationEmailAddresses", "Notification For New Requests").ifPresent(field -> diffFields.add(field));
-
+            compareField(this.loaFile, objectToCompare.loaFile, "loa", "LOA Details").ifPresent(field -> diffFields.add(field));
         }
         return diffFields;
+    }
+
+    public LOAFile getLOAFile() {
+        return this.loaFile != null ? this.loaFile :
+                LOAFile.builder()
+                .loaStatus("NOT REQUIRED")
+                .build();
     }
 }

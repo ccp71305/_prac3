@@ -76,6 +76,21 @@ public interface CarrierConnectionMapper {
     })
     LOAFile getLOAFile(@Param("id") int id);
 
+
+    @Select("SELECT id, fileName, fileSize, createdBy, createdDt, lastModifiedBy, lastModifiedDt " +
+            " FROM Network.CarrierConnection_LOAFile where id = #{id, jdbcType=NUMERIC}")
+    @Results(id = "LOAFileDetail", value = {
+            @Result(column = "id", property = "id"),
+            @Result(column = "file", property = "file"),
+            @Result(column = "fileName", property = "fileName"),
+            @Result(column = "fileSize", property = "fileSize"),
+            @Result(column = "createdBy", property = "createdBy"),
+            @Result(column = "createdDt", property = "createdDate"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "lastModifiedDt", property = "lastModifiedDate")
+    })
+    LOAFile getLOAFileDetail(@Param("id") int id);  // Exclude File Binary Content
+
     @Insert(" INSERT INTO Network.CarrierConnection_LOAFile " +
             " (file, fileName, fileSize, createdBy, lastModifiedBy) " +
             " VALUES " +
@@ -103,6 +118,7 @@ public interface CarrierConnectionMapper {
             @Result(column = "carrierNetworkParticipantId", property = "carrierNetworkParticipantId"),
             @Result(column = "carrierNetworkParticipantId", property = "carrierInfo", javaType = CompanyInfo.class, one = @One(select = "getCompanyInfo")),
             @Result(column = "loaId", property = "loaId"),
+            @Result(column = "loaId", property = "loaFile", javaType = LOAFile.class, one = @One(select = "getLOAFileDetail")),
             @Result(column = "sendNotification", property = "sendNotification", javaType = Boolean.class),
             @Result(column = "notificationEmailAddresses", property = "notificationEmailAddressesAsString"),
             @Result(column = "id", property = "fields", javaType = List.class, many = @Many(select = "getConnectionRequestDataFields")),
