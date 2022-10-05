@@ -39,6 +39,8 @@ public class CargoValidations {
     private static final String ERROR_999990 = "999990";
     private static final String ERROR_215147 = "215147";
     private static final String ERROR_215331 = "215331";
+    public static final String ERROR_215333 = "215333";
+
     public static final String ERROR_333333 = "333333";
     public static final String ERROR_996003 = "996003";
     public static final String ERROR_996004 = "996004";
@@ -140,7 +142,7 @@ public class CargoValidations {
             //DGS Validations
             if(packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() >0 ){
             	checkDgsPackageDetails(packageDetail, errors);
-                dgsValidations(packageDetail.getDangerousGoods(), errors);
+                dgsValidations(packageDetail.getDangerousGoods(), errors, index);
 
             }
 
@@ -236,8 +238,13 @@ public class CargoValidations {
             );
     }
 
-    void dgsValidations(List<DangerousGoods> dangerousGoods, List<ValidationError> errors){
+    void dgsValidations(List<DangerousGoods> dangerousGoods, List<ValidationError> errors, int cargoIndex){
         dangerousGoods.forEach(dangerousGood -> {
+
+            if (StringUtils.isEmpty(dangerousGood.getUndgNumber())) {
+                errors.add(ValidationError.builder(messages, ERROR_215333).cargoLineNumber(cargoIndex).build());
+            }
+
             if(StringUtils.isNotBlank(dangerousGood.getCode())){
                 checkShipperName(dangerousGood, errors);
                 flashPointTemperatureFormatCheck(dangerousGood, errors);

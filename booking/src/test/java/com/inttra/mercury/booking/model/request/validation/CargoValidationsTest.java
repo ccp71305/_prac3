@@ -30,6 +30,7 @@ import org.testng.annotations.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,7 +59,7 @@ public class CargoValidationsTest {
   public void testCheckForGrossWeight_ValidDecimal() {
       String weightValue = "123.123";
       PackageDetails packageDetails = getPackageDetailsForWeightValidation(weightValue);
-      bookingRequestContract.setPackageDetails(Arrays.asList(packageDetails));
+      bookingRequestContract.setPackageDetails(Collections.singletonList(packageDetails));
       rules.add(cargoValidations::executeCargoValidations);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
       Assert.assertNotNull(validationContext);
@@ -69,7 +70,7 @@ public class CargoValidationsTest {
     public void testCheckForGrossWeight_ValidWholeNumber() {
         String weightValue = "12323";
         PackageDetails packageDetails = getPackageDetailsForWeightValidation(weightValue);
-        bookingRequestContract.setPackageDetails(Arrays.asList(packageDetails));
+        bookingRequestContract.setPackageDetails(Collections.singletonList(packageDetails));
         rules.add(cargoValidations::executeCargoValidations);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
         Assert.assertNotNull(validationContext);
@@ -108,15 +109,15 @@ public class CargoValidationsTest {
 
   private void checkForInvalidWeightFormat(String weightValue) {
       PackageDetails packageDetails = getPackageDetailsForWeightValidation(weightValue);
-      bookingRequestContract.setPackageDetails(Arrays.asList(packageDetails));
+      bookingRequestContract.setPackageDetails(Collections.singletonList(packageDetails));
       rules.add(cargoValidations::executeCargoValidations);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
       String errorText = String.format("Gross / Net Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: OUTER", weightValue);
       Assert.assertNotNull(validationContext);
       Assert.assertTrue(validationContext.hasValidationError());
-      Assert.assertEquals(1, validationContext.getValidationErrors().size());
+      Assert.assertEquals(validationContext.getValidationErrors().size(), 1);
       Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
-      Assert.assertEquals("215094", validationContext.getValidationErrors().get(0).getKey());
+      Assert.assertEquals(validationContext.getValidationErrors().get(0).getKey(), "215094");
 
   }
 
@@ -168,7 +169,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isTrue();
 		assertThat(validationContext.getValidationErrors()).isNotEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+		assertThat(validationContext.getValidationErrors()).hasSize(3);
 		
 		List<ValidationError> errors = validationContext.getValidationErrors();
 		assertInvalidNetWeightErrors(errors, netWeightValue);
@@ -203,7 +204,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isTrue();
 		assertThat(validationContext.getValidationErrors()).isNotEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+		assertThat(validationContext.getValidationErrors()).hasSize(3);
 
 		List<ValidationError> errors = validationContext.getValidationErrors();
 		assertInvalidNetWeightErrors(errors, netWeightValue);
@@ -225,7 +226,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isTrue();
 		assertThat(validationContext.getValidationErrors()).isNotEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+		assertThat(validationContext.getValidationErrors()).hasSize(3);
 
 		List<ValidationError> errors = validationContext.getValidationErrors();
 		assertInvalidNetWeightErrors(errors, netWeightValue);
@@ -247,7 +248,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isTrue();
 		assertThat(validationContext.getValidationErrors()).isNotEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+		assertThat(validationContext.getValidationErrors()).hasSize(3);
 
 		List<ValidationError> errors = validationContext.getValidationErrors();
 		assertInvalidNetWeightErrors(errors, netWeightValue);
@@ -269,7 +270,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isTrue();
 		assertThat(validationContext.getValidationErrors()).isNotEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+		assertThat(validationContext.getValidationErrors()).hasSize(3);
 
 		List<ValidationError> errors = validationContext.getValidationErrors();
 		assertInvalidNetWeightErrors(errors, netWeightValue);
@@ -291,7 +292,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isTrue();
 		assertThat(validationContext.getValidationErrors()).isNotEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(3);
+		assertThat(validationContext.getValidationErrors()).hasSize(3);
 
 		List<ValidationError> errors = validationContext.getValidationErrors();
 		assertInvalidNetWeightErrors(errors, netWeightValue);
@@ -307,7 +308,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isFalse();
 		assertThat(validationContext.getValidationErrors()).isEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(0);
+		assertThat(validationContext.getValidationErrors()).isEmpty();
 	}
 	
 	@Test
@@ -324,7 +325,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isTrue();
 		assertThat(validationContext.getValidationErrors()).isNotEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(1);
+		assertThat(validationContext.getValidationErrors()).hasSize(1);
 		
 		List<ValidationError> errors = validationContext.getValidationErrors();
 		assertThat(errors.get(0).getKey()).isEqualTo("215095");
@@ -341,10 +342,10 @@ public class CargoValidationsTest {
 		MarksAndNumber line9 = pd.getMarksAndNumbers().get(8);
 		
 		String fifthElement = TestSupport.genRandomString("MARK_",31);
-		String ninthElement = TestSupport.genRandomString("MARK_",31);;
-		
-		assertThat(fifthElement.length()).isEqualTo(36);
-		assertThat(ninthElement.length()).isEqualTo(36);
+		String ninthElement = TestSupport.genRandomString("MARK_",31);
+
+		assertThat(fifthElement).hasSize(36);
+		assertThat(ninthElement).hasSize(36);
 
 		line5.getMarks().set(4, fifthElement);
 		line9.getMarks().set(8, ninthElement);
@@ -355,7 +356,7 @@ public class CargoValidationsTest {
 
 		assertThat(validationContext.hasValidationError()).isTrue();
 		assertThat(validationContext.getValidationErrors()).isNotEmpty();
-		assertThat(validationContext.getValidationErrors().size()).isEqualTo(2);
+		assertThat(validationContext.getValidationErrors()).hasSize(2);
 
 		List<ValidationError> errors = validationContext.getValidationErrors();
 		assertThat(errors.get(0).getKey()).isEqualTo("215096");
@@ -538,8 +539,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setNetNetWeight(Weight.builder().weightValue("123.4242").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996007);
 	}
@@ -551,8 +552,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setNetNetWeight(Weight.builder().weightValue("123,4").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996008);
 	}
@@ -564,8 +565,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setNetNetWeight(Weight.builder().weightValue("tree fitty").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996007);
 	}
@@ -590,8 +591,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setNetVolume(Volume.builder().volumeValue("123.42425").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996009);
 	}
@@ -603,8 +604,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setNetVolume(Volume.builder().volumeValue("123,4").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996010);
 	}
@@ -616,8 +617,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setNetVolume(Volume.builder().volumeValue("tree fitty").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996009);
 	}
@@ -629,8 +630,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setContacts(CollectionSupport.list(Contact.builder().name("name").build()));
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996011);
 	}
@@ -664,8 +665,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setRadioactivity(RadioactivityMeasure.builder().value("123.4242").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996013);
 	}
@@ -677,8 +678,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setRadioactivity(RadioactivityMeasure.builder().value("123,4").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996012);
 	}
@@ -690,8 +691,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setRadioactivity(RadioactivityMeasure.builder().value("tree fitty").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996013);
 	}
@@ -716,8 +717,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setAcidConcentration(AcidConcentration.builder().value("123.4242").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996015);
 	}
@@ -729,8 +730,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setAcidConcentration(AcidConcentration.builder().value("123,4").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996014);
 	}
@@ -742,8 +743,8 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
     	dangerous0.setAcidConcentration(AcidConcentration.builder().value("tree fitty").build());
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996015);
 	}
@@ -755,10 +756,25 @@ public class CargoValidationsTest {
 		dangerous0.setUndgNumber("2345");
 		dangerous0.setShippingName("shippingName");
 		dangerous0.setShipmentFlashpoint("99");
-		List<ValidationError> errors0 = new ArrayList<ValidationError>();
-		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
 		Assert.assertEquals(errors0.size(), 0);
 		Assert.assertEquals(dangerous0.getShipmentFlashpoint(), "99.0");
+	}
+
+	@Test
+	public void testMandatoryUNNumber() {
+		DangerousGoods dangerous0 = new DangerousGoods();
+		dangerous0.setUndgNumber(null);
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
+		Assert.assertEquals(errors0.size(), 1);
+		Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_215333);
+
+		dangerous0.setUndgNumber("1234");
+		errors0.clear();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
+		Assert.assertEquals(errors0.size(), 0);
 	}
 
 }
