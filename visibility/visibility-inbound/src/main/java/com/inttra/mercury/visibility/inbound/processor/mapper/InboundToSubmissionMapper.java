@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface InboundToSubmissionMapper {
     public Optional<ContainerEventSubmission> map(EdiContainerEvent inboundContainerEvent);
 
+    public void mapTransactionDate(EdiContainerEvent inboundContainerEvent, ContainerEventSubmission containerEventSubmission);
     public void mapCarrier(EdiContainerEvent inboundContainerEvent, ContainerEventSubmission containerEventSubmission);
     public void mapEventTypeCode(EdiContainerEvent inboundContainerEvent, ContainerEventSubmission containerEventSubmission);
     public void mapEventDateTime(EdiContainerEvent inboundContainerEvent, ContainerEventSubmission containerEventSubmission);

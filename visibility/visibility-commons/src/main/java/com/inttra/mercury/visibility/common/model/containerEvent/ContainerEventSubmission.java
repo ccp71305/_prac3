@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.common.model.containerEvent;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.visibility.common.model.Date;
+import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.constraints.StringCollectionPattern;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -11,6 +12,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -21,6 +24,9 @@ import java.util.Set;
 @NoArgsConstructor
 @ApiModel
 public class ContainerEventSubmission {
+    @ApiModelProperty(value = "Datetime the message was created", hidden = true)
+    private Date transactionCreateDate = new Date(DateFormat.CCYYMMDDHHMMSS.toString(LocalDateTime.now(Clock.systemUTC())),DateFormat.CCYYMMDDHHMMSS);
+
     @ApiModelProperty(value = "SCAC of the Carrier reporting the event, e.g. HLCU for Hapag Lloyd.", required = true)
     private String carrierScac;
 
