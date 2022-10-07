@@ -418,6 +418,10 @@ public class ConnectionRulesService {
         return Optional.empty();
     }
 
+    public Optional<ConnectionRule> getConnectionRuleById(String connectionRuleId) {
+        return connRulesDao.findByRuleId(connectionRuleId);
+    }
+
 
     /**
      * Get Participant ConnectionRules Status

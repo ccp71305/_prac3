@@ -24,6 +24,8 @@ import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
+import static com.inttra.mercury.connections.persistence.mapper.CarrierConnectionsSQLBuilder.CARRIER_CONNECTION_REQUEST_COLUMNS;
+
 public interface CarrierConnectionMapper {
 
     // Get Minimal NetworkParticipant Details
@@ -121,6 +123,11 @@ public interface CarrierConnectionMapper {
             @Result(column = "loaId", property = "loaFile", javaType = LOAFile.class, one = @One(select = "getLOAFileDetail")),
             @Result(column = "sendNotification", property = "sendNotification", javaType = Boolean.class),
             @Result(column = "notificationEmailAddresses", property = "notificationEmailAddressesAsString"),
+            @Result(column = "auditTrailId", property = "auditTrailId"),
+            @Result(column = "active", property = "active", javaType = Boolean.class),
+            @Result(column = "connectionRuleId", property = "connectionRuleId"),
+            @Result(column = "notifiedByInstanceId", property = "notifiedByInstanceId"),
+            @Result(column = "timesCarrierNotified", property = "timesCarrierNotified"),
             @Result(column = "id", property = "fields", javaType = List.class, many = @Many(select = "getConnectionRequestDataFields")),
             @Result(column = "id", property = "modules", javaType = List.class, many = @Many(select = "getConnectionRequestModules")),
             @Result(column = "createdDate", property = "createdDate"),
@@ -161,14 +168,12 @@ public interface CarrierConnectionMapper {
                                                     @Param("status") String status,
                                                     @Param("loaStatus") String loaStatus);
 
-    @Select("SELECT id, status, customerNetworkParticipantId, carrierNetworkParticipantId, loaId, sendNotification, " +
-            " notificationEmailAddresses, auditTrailId, active, createdDate, lastModifiedDate FROM Network.CarrierConnection_Request " +
+    @Select("SELECT "+ CARRIER_CONNECTION_REQUEST_COLUMNS +" FROM Network.CarrierConnection_Request ccr " +
             " WHERE id = #{id}")
     @ResultMap("carrierConnectionRequestResult")
     CarrierConnectionRequest getCarrierConnectionRequestById(@Param("id") int id);
 
-    @Select("SELECT id, status, customerNetworkParticipantId, carrierNetworkParticipantId, loaId, sendNotification, " +
-            " notificationEmailAddresses, auditTrailId, active, createdDate, lastModifiedDate FROM Network.CarrierConnection_Request " +
+    @Select("SELECT "+ CARRIER_CONNECTION_REQUEST_COLUMNS + " FROM Network.CarrierConnection_Request ccr " +
             " WHERE customerNetworkParticipantId = #{customerNetworkParticipantId} and " +
             " carrierNetworkParticipantId = #{carrierNetworkParticipantId} and active = 1 LIMIT 1")
     @ResultMap("carrierConnectionRequestResult")
@@ -198,11 +203,11 @@ public interface CarrierConnectionMapper {
 
     @Insert("INSERT INTO Network.CarrierConnection_Request (status, customerNetworkParticipantId, " +
             " carrierNetworkParticipantId, loaId, sendNotification, notificationEmailAddresses, " +
-            " auditTrailId, active, createdDate, lastModifiedDate) " +
+            " auditTrailId, active, connectionRuleId, createdDate, lastModifiedDate) " +
             " VALUES (#{ccRequest.status.type, jdbcType=VARCHAR}, #{ccRequest.customerNetworkParticipantId, jdbcType=NUMERIC}," +
             " #{ccRequest.carrierNetworkParticipantId, jdbcType=NUMERIC}, #{ccRequest.loaId, jdbcType=NUMERIC}, #{ccRequest.sendNotification, jdbcType=BOOLEAN}," +
             " #{ccRequest.notificationEmailAddressesAsString, jdbcType=VARCHAR}, #{ccRequest.auditTrailId, jdbcType=VARCHAR}, " +
-            " #{ccRequest.active, jdbcType=BOOLEAN}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")
+            " #{ccRequest.active, jdbcType=BOOLEAN}, #{ccRequest.connectionRuleId, jdbcType=VARCHAR}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")
     @Options(useGeneratedKeys = true, keyColumn = "id", keyProperty = "id")
     int insertCarrierConnectionRequest(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
 

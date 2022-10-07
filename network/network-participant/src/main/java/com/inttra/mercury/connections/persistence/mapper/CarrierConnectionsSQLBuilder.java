@@ -10,6 +10,10 @@ import java.util.List;
 
 public class CarrierConnectionsSQLBuilder {
 
+    public final static String CARRIER_CONNECTION_REQUEST_COLUMNS = "ccr.id, ccr.status, ccr.customerNetworkParticipantId, " +
+            " ccr.carrierNetworkParticipantId, ccr.loaId , ccr.sendNotification, ccr.notificationEmailAddresses, ccr.auditTrailId, " +
+            " ccr.active, ccr.connectionRuleId, ccr.notifiedByInstanceId, ccr.timesCarrierNotified, ccr.createdDate, ccr.lastModifiedDate ";
+
     public String buildGetCarrierConnectionByCustomerQuery(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                            @Param("sortByFieldNames") List<String> sortByFieldNames,
                                                            @Param("carrierName") String carrierName,
@@ -20,8 +24,7 @@ public class CarrierConnectionsSQLBuilder {
                                                            @Param("batchSize") int batchSize) {
 
         SQL sqlQuery = new SQL() {{
-            SELECT("ccr.id, ccr.status, ccr.customerNetworkParticipantId, ccr.carrierNetworkParticipantId, ccr.loaId , " +
-                    " ccr.sendNotification, ccr.notificationEmailAddresses, ccr.auditTrailId, ccr.active, ccr.createdDate, ccr.lastModifiedDate ")
+            SELECT(CARRIER_CONNECTION_REQUEST_COLUMNS)
                     .FROM("Network.CarrierConnection_Request ccr")
                     .INNER_JOIN( "Network.NetworkParticipant carNp on ccr.carrierNetworkParticipantId = carNp.id" )
                     .WHERE(" customerNetworkParticipantId = #{customerNetworkParticipantId} and active = 1 ");
