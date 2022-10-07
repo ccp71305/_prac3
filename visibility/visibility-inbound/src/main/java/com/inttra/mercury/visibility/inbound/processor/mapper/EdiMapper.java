@@ -56,15 +56,19 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
 
     @Override
     public void mapTransactionDate(EdiContainerEvent inboundContainerEvent, ContainerEventSubmission containerEventSubmission) {
+        String dateFormat;
+        String timeFormat;
         if (StringUtils.isNotBlank(inboundContainerEvent.getInterchangeDate()) &&
-                StringUtils.isNotBlank(inboundContainerEvent.getInterchangeTime()) ) {
-            String dateFormat = getInterchangeDateFormat(inboundContainerEvent.getInterchangeDate());
-            String timeFormat = getInterchangeTimeFormat(inboundContainerEvent.getInterchangeTime());
-            if (dateFormat != null && timeFormat != null) {
-                DateFormat transactionDateFormat = DateFormat.valueOf(dateFormat + timeFormat);
-                String transactionDate = (inboundContainerEvent.getInterchangeDate() + inboundContainerEvent.getInterchangeTime()).substring(0, transactionDateFormat.name().length());
-                containerEventSubmission.setTransactionCreateDate(new com.inttra.mercury.visibility.common.model.Date(transactionDate, transactionDateFormat));
-            }
+                StringUtils.isNotBlank(inboundContainerEvent.getInterchangeTime()) &&
+                (dateFormat = getInterchangeDateFormat(inboundContainerEvent.getInterchangeDate())) != null &&
+                (timeFormat = getInterchangeTimeFormat(inboundContainerEvent.getInterchangeTime())) != null) {
+            DateFormat transactionDateFormat = DateFormat.valueOf(dateFormat + timeFormat);
+            String transactionDate = (inboundContainerEvent.getInterchangeDate() + inboundContainerEvent.getInterchangeTime()).substring(0, transactionDateFormat.name().length());
+            containerEventSubmission.setTransactionCreateDate(new com.inttra.mercury.visibility.common.model.Date(transactionDate, transactionDateFormat));
+        } else {
+            log.warn("Could not set Transaction Create Datetime from interchange date: '{}' and time: '{}' ",
+                    inboundContainerEvent.getInterchangeDate(), inboundContainerEvent.getInterchangeTime());
+            containerEventSubmission.setTransactionCreateDate(null);
         }
     }
 
@@ -74,7 +78,6 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         } else if (interchangeDate.length() == 6) {
             return  "YYMMDD";
         } else {
-            log.warn("Invalid Interchange date {}", interchangeDate);
             return null;
         }
     }
@@ -85,7 +88,6 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         } else if (interchangeTime.length() >= 6) {
             return "HHMMSS";
         } else {
-            log.warn("Invalid Interchange time {}", interchangeTime);
             return null;
         }
     }
