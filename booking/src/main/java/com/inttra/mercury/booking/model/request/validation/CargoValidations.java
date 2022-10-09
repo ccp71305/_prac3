@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -63,8 +64,8 @@ public class CargoValidations {
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
     private static final MessageSupport generalMessages = new MessageSupport("ValidationSupport");
-    private ValidationHelper validationHelper;
-    private ReferenceDataService referenceDataService;
+    private final ValidationHelper validationHelper;
+    private final ReferenceDataService referenceDataService;
 
     @Inject
     public CargoValidations(ValidationHelper validationHelper, ReferenceDataService referenceDataService) {
@@ -90,7 +91,7 @@ public class CargoValidations {
                                 .packageType(packageDetail.getPackageType() != null ? packageDetail.getPackageType().toString() : "OUTER")
                                 .build());
                     }
-                    if (errors.size() == 0  && validationHelper.checkForDecimalPointWithZeroDigit(grossWeightValue)) {
+                    if (errors.isEmpty()  && validationHelper.checkForDecimalPointWithZeroDigit(grossWeightValue)) {
                         packageDetail.getGoodsGrossWeight().setWeightValue("0".concat(grossWeightValue));
                     }
                 }
@@ -106,7 +107,7 @@ public class CargoValidations {
                                 .identifierValue(grossVolumeValue).actualLength(index + 1)
                                 .build());
                     }
-                    if (errors.size() == 0  && validationHelper.checkForDecimalPointWithZeroDigit(grossVolumeValue)) {
+                    if (errors.isEmpty()  && validationHelper.checkForDecimalPointWithZeroDigit(grossVolumeValue)) {
                         packageDetail.getGoodsGrossVolume().setVolumeValue("0".concat(grossVolumeValue));
                     }
                 }
@@ -123,7 +124,7 @@ public class CargoValidations {
                                 .packageType(packageDetail.getPackageType() != null ? packageDetail.getPackageType().toString() : "OUTER")
                                 .build());
                     }
-                    if (errors.size() == 0  && validationHelper.checkForDecimalPointWithZeroDigit(netWeightValue)) {
+                    if (errors.isEmpty()  && validationHelper.checkForDecimalPointWithZeroDigit(netWeightValue)) {
                         packageDetail.getGoodsNetWeight().setWeightValue("0".concat(netWeightValue));
                     }
                 }
@@ -140,14 +141,14 @@ public class CargoValidations {
             }
 
             //DGS Validations
-            if(packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() >0 ){
+            if(packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty() ){
             	checkDgsPackageDetails(packageDetail, errors);
                 dgsValidations(packageDetail.getDangerousGoods(), errors, index);
 
             }
 
             //221063 : SGP Container Number collections
-            if (packageDetail.getSplitGoodsDetailsList() != null && packageDetail.getSplitGoodsDetailsList().size() > 0) {
+            if (packageDetail.getSplitGoodsDetailsList() != null && !packageDetail.getSplitGoodsDetailsList().isEmpty()) {
                 packageDetail.getSplitGoodsDetailsList().forEach(s -> {
                     if (StringUtils.isNotBlank(s.getEquipmentIdentifier())) {
                         splitContainerNumbers.add(s.getEquipmentIdentifier());
@@ -155,9 +156,9 @@ public class CargoValidations {
                 });
             }
 
-            if (packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() > 0) {
+            if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()) {
                 packageDetail.getDangerousGoods().forEach(d -> {
-                    if (d.getSplitGoodsDetails() != null && d.getSplitGoodsDetails().size() > 0) {
+                    if (d.getSplitGoodsDetails() != null && !d.getSplitGoodsDetails().isEmpty()) {
                         d.getSplitGoodsDetails().forEach(s -> {
                             if (StringUtils.isNotBlank(s.getEquipmentIdentifier())) {
                                 splitContainerNumbers.add(s.getEquipmentIdentifier());
@@ -168,7 +169,7 @@ public class CargoValidations {
             }
         }
 
-        if (splitContainerNumbers.size() > 0) {
+        if (!splitContainerNumbers.isEmpty()) {
             matchSplitContainerNumber(splitContainerNumbers, bookingRequestContract, validationContext, errors);
         }
         return errors;
@@ -183,11 +184,11 @@ public class CargoValidations {
             } else {
                 AtomicInteger lineNumber = new AtomicInteger();
                 AtomicInteger elementNumber = new AtomicInteger();
-                packageDetails.getMarksAndNumbers().stream().forEach(marksAndNumber -> {
+                packageDetails.getMarksAndNumbers().forEach(marksAndNumber -> {
                     lineNumber.getAndIncrement();
                     if (marksAndNumber != null && marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
                                                 
-                        marksAndNumber.getMarks().stream().forEach(marks -> {
+                        marksAndNumber.getMarks().forEach(marks -> {
                             int line = lineNumber.get();
                             if (lineNumber.intValue() != line || elementNumber.intValue() == 10) {
                                 elementNumber.set(1);
@@ -289,7 +290,7 @@ public class CargoValidations {
     
     // enforce rules for package details related to DGS cargo
     public void checkDgsPackageDetails(PackageDetails packageDetails, List<ValidationError> errors) {
-        if(!(packageDetails.getCount() == null && packageDetails.getTypeCode() == null && packageDetails.getTypeValue() == null) ) {
+        if (!(packageDetails.getCount() == null && packageDetails.getTypeCode() == null && packageDetails.getTypeValue() == null)) {
             if (packageDetails.getCount() == null) {
                 errors.add(ValidationError.builder(messages, ERROR_996004).build());
             } else if (packageDetails.getCount() < 1 || packageDetails.getCount() > 99999999) {
@@ -298,7 +299,14 @@ public class CargoValidations {
             if (StringUtils.isBlank(packageDetails.getTypeValue()) && StringUtils.isBlank(packageDetails.getTypeDescription())) {
                 errors.add(ValidationError.builder(messages, ERROR_996005).build());
             } else if (StringUtils.isNotBlank(packageDetails.getTypeValue())) {
-                Optional<PackageType> packageType = referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue());
+                Optional<PackageType> packageType;
+                if (PackageTypeCodeType.valueOf(packageDetails.getTypeCode()) == PackageTypeCodeType.IMO) {
+                    packageType = referenceDataService.getDangerousPackageType(packageDetails.calcPackageTypeCodeType(),
+                            packageDetails.getTypeValue());
+                } else {
+                    packageType = referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue());
+                }
+
                 if (!packageType.isPresent()) {
                     errors.add(ValidationError.builder(messages, ERROR_996006).build());
                 }
@@ -399,7 +407,7 @@ public class CargoValidations {
         List<ValidationError> error = new ArrayList<>();
         List<PackageDetails> packageDetailsList = bookingRequestContract.calcPackageDetails();
 
-        if (packageDetailsList.size() == 0) {
+        if (packageDetailsList.isEmpty()) {
             error.add(ValidationError.builder(messages, ERROR_221056).build());
         }
         return error;
@@ -437,11 +445,9 @@ public class CargoValidations {
         splitContainerNumbers.stream()
                 .filter(s -> !containerNumbersInEquipment.contains(s))
                 .collect(Collectors.toList())
-                .forEach(x -> {
-                    errors.add(ValidationError.builder(messages, ERROR_221063)
-                            .identifierValue(x)
-                            .build());
-                });
+                .forEach(x -> errors.add(ValidationError.builder(messages, ERROR_221063)
+                        .identifierValue(x)
+                        .build()));
 
     }
 }
