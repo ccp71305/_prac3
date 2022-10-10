@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class EmailSender {
@@ -45,7 +46,8 @@ public class EmailSender {
                     recipientEmailAddresses, templateVariables);
             if(resultCollector != null && resultCollector.getFailedEmailList() != null && !resultCollector.getFailedEmailList().isEmpty()) {
                 log.error(String.format("Error while sending  %s email : %s", templateName,
-                        resultCollector.getFailedEmailList().get(0).getException().getMessage()));
+                        resultCollector.getFailedEmailList().stream().map(EmailSendResult::getException)
+                                .map(Exception::getMessage).collect(Collectors.joining("|"))));
                 return false;
             }
         }
