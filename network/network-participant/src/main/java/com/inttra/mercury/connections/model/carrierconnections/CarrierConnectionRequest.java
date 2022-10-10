@@ -77,6 +77,15 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
 
     private boolean active;
 
+    @JsonIgnore
+    private String connectionRuleId;
+
+    @JsonIgnore
+    private String notifiedByInstanceId;
+
+    @JsonIgnore
+    private int timesCarrierNotified;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDate;
 
