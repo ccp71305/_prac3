@@ -8,7 +8,8 @@ import java.util.stream.Collectors;
 public enum IdentifierType {
     NetworkParticipantId,
     EdiId,
-    InttraCompanyId;
+    InttraCompanyId,
+    FtpId;
 
     public static void validateIdentifierValue(IdentifierType identifierType, String identifierValue) {
         if(identifierType == null) {
@@ -27,6 +28,9 @@ public enum IdentifierType {
             case InttraCompanyId:
                 validateInttraCompanyId(identifierValue);
                 break;
+            case FtpId:
+                validateFtpId(identifierValue);
+                break;
 
             default:
                 throw new IllegalArgumentException("Invalid IdentifierType, accepted value: " + Arrays.stream(IdentifierType.values()).map(Enum::name).collect(Collectors.joining(", ")));
@@ -38,7 +42,11 @@ public enum IdentifierType {
             throw new IllegalArgumentException("Invalid value for EdiId");
         }
     }
-
+    private static void validateFtpId(String identifierValue) {
+        if(Strings.isNullOrEmpty(identifierValue)) {
+            throw new IllegalArgumentException("Invalid value for FtpId");
+        }
+    }
     private static void validateNetworkParticipantId(String identifierValue) {
         try {
             validateNumericValue(identifierValue);

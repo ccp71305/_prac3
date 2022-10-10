@@ -15,7 +15,9 @@ public enum ModuleType {
     Network("network"),
     Pipeline("pipeline"),
     Rates("rates"),
-    TxReport("tx-report");
+    TxReport("tx-report"),
+    InternalSystems("InternalSystems");
+
 
     @Getter
     private String code;
@@ -51,6 +53,9 @@ public enum ModuleType {
                 return Pipeline;
             case "rates":
                 return Rates;
+            case "InternalSystems":
+                return InternalSystems;
+
             default:
                 try {
                     return valueOf(code);

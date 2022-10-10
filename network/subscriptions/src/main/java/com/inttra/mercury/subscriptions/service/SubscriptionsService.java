@@ -45,7 +45,9 @@ public class SubscriptionsService {
     public List<Subscription> findSubscription(String ediId, ModuleType moduleType, boolean includeInActive) {
         return subscriptionsDao.findByEdiId(moduleType, ediId, includeInActive);
     }
-
+    public List<Subscription> findSubscriptionbyFtpId(String ftpId, ModuleType moduleType, boolean includeInActive) {
+        return subscriptionsDao.findByFtpId(moduleType, ftpId, includeInActive);
+    }
     public void deleteSubscriptionById(String hashKey)
             throws DBRecordNotFoundException {
 

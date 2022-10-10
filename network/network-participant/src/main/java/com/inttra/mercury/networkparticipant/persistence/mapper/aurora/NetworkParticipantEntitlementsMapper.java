@@ -30,5 +30,7 @@ public interface  NetworkParticipantEntitlementsMapper {
     @Select("select m.code as module, m.rootPath as rootPath from Module m where m.code not in ('Shipment') order by m.code")
     @ResultMap("EntitlementResult")
     List<Entitlement> getAllEntitlements();
-
+    @Select("select m.code as module, m.rootPath as rootPath from Module m where m.code  in ('InternalSystems') order by m.code")
+    @ResultMap("EntitlementResult")
+    List<Entitlement> getFtpEntitlements();
 }

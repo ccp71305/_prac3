@@ -9,6 +9,7 @@ import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfiles;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import lombok.extern.java.Log;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
@@ -71,6 +72,22 @@ public class IntegrationProfileResource {
         } else {
             return new IntegrationProfiles(persistenceLayer.getIntegrationProfile(buildIntegrationProfile(networkParticipantId, name, integrationProtocolCode, status, mftId, ediId)));
         }
+    }
+
+    @GET
+    @Timed
+    @Path("/searchEdiFtp")
+    public List<String> searchEdiFtpIds(@QueryParam("ftpId") String ftpId,
+                                                     @QueryParam("ediId") String ediId) {
+
+        if(StringUtils.isNotEmpty(ftpId)|| StringUtils.isNotEmpty(ediId)){
+            if(StringUtils.isNotEmpty(ftpId)){
+                return persistenceLayer.searchEdiIdOrFtpId("mftId",ftpId);
+            } else if (StringUtils.isNotEmpty(ediId)){
+               return persistenceLayer.searchEdiIdOrFtpId("ediId",ediId);
+            }
+        }
+        return Collections.emptyList();
     }
 
     @POST

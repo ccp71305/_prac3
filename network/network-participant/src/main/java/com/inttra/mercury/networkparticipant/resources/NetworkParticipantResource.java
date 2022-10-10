@@ -229,6 +229,8 @@ public class NetworkParticipantResource {
                 return networkParticipantService.getEntitlements(Integer.valueOf(identifierValue));
             case EdiId:
                 return networkParticipantService.getAllEntitlements();
+            case FtpId:
+                return networkParticipantService.getFtpEntitlements();
             default:
                 throw new IllegalArgumentException("Invalid Identifier Type");
         }

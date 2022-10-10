@@ -109,6 +109,27 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .collect(Collectors.toList());
     }
 
+    public List<Subscription> findByFtpId(ModuleType moduleType, String ftpId, boolean includeInActive) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_FTP_ID_INDEX,
+                new AttributeValue().withS(ftpId), null,
+                "ftpId = :hashKeyValue");
+
+        if (includeInActive) {
+            return subscriptions
+                    .stream()
+                    .map(s -> findOne(s).orElse(null))
+                    .filter(s -> s != null && s.getModuleType().equals(moduleType))
+                    .map(this::decryptSubscription)
+                    .collect(Collectors.toList());
+        }
+        return subscriptions
+                .stream()
+                .map(s -> findOne(s).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag() && s.getModuleType().equals(moduleType)) // get only Active Subscriptions.
+                .map(this::decryptSubscription)
+                .collect(Collectors.toList());
+    }
+
     @Override
     public Optional<Subscription> findOne(DynamoHashKey<String> hashKey) {
         return super.findOne(hashKey).map(subscription -> {
