@@ -13,10 +13,14 @@ import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 
+import java.sql.Date;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class EmailSender {
@@ -31,16 +35,26 @@ public class EmailSender {
     }
 
     public boolean sendConnectionRequestCarrierEmail(CarrierConnectionRequest connectionRequest, List<String> recipientEmailAddresses) {
-        if(connectionRequest.getNotificationEmailAddresses() != null && !connectionRequest.getNotificationEmailAddresses().isEmpty()) {
-            EmailResultCollector<EmailSendResult> resultCollector = templateEmailSender.sendTemplateEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CARRIER_EMAIL,
-                    recipientEmailAddresses, buildVariables(connectionRequest));
+        return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CARRIER_EMAIL,
+                recipientEmailAddresses, buildVariables(connectionRequest));
+    }
+
+    private boolean sendEmail(String templateName, List<String> recipientEmailAddresses, Map<String, Object> templateVariables) {
+        if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
+            EmailResultCollector<EmailSendResult> resultCollector = templateEmailSender.sendTemplateEmail(templateName,
+                    recipientEmailAddresses, templateVariables);
             if(resultCollector != null && resultCollector.getFailedEmailList() != null && !resultCollector.getFailedEmailList().isEmpty()) {
-                log.error(String.format("Error while sending ConnectionRequest Email to carrier to %s : %s", connectionRequest.getNotificationEmailAddressesAsString(),
+                log.error(String.format("Error while sending  %s email : %s", templateName,
                         resultCollector.getFailedEmailList().get(0).getException().getMessage()));
                 return false;
             }
         }
         return true;
+    }
+
+    public boolean sendConnectionRequestCarrierReminderEmail(CarrierConnectionRequest connectionRequest, List<String> recipientEmailAddresses) {
+        return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CARRIER_REMINDER_EMAIL,
+                recipientEmailAddresses, buildVariables(connectionRequest));
     }
 
     private Map<String, Object> buildVariables(CarrierConnectionRequest carrierConnectionRequest) {
@@ -79,7 +93,16 @@ public class EmailSender {
             if (carrierConnectionRequest.getCarrierInfo() != null) {
                 variables.put(ConnectionsEmailConstants.CARRIER_COMPANY_NAME, carrierConnectionRequest.getCarrierInfo().getCompanyName());
             }
+
+            int timesCarrierNotified_Reminder =  (carrierConnectionRequest.getTimesCarrierNotified() != null) ? 0 : carrierConnectionRequest.getTimesCarrierNotified();
+            variables.put(ConnectionsEmailConstants.TIMES_CARRIER_NOTIFIED, timesCarrierNotified_Reminder + 1); // add one as the request stores the notifications in the past.
+            variables.put(ConnectionsEmailConstants.TIME_SINCE_SUBMITTED, getDaysSinceSubmitted(carrierConnectionRequest));
         }
         return variables;
+    }
+
+    private long getDaysSinceSubmitted(CarrierConnectionRequest carrierConnectionRequest) {
+        long milliseconds = Date.from(Instant.now(Clock.systemUTC())).getTime() -  carrierConnectionRequest.getLastModifiedDate().getTime();
+        return TimeUnit.DAYS.convert(milliseconds, TimeUnit.MILLISECONDS);
     }
 }
