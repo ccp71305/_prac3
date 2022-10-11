@@ -1,8 +1,10 @@
 package com.inttra.mercury.connections.service;
 
+import com.google.common.io.Files;
 import com.google.inject.Inject;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
@@ -99,6 +101,14 @@ public class EmailSender {
             int timesCarrierNotified_Reminder =  (carrierConnectionRequest.getTimesCarrierNotified() == null) ? 0 : carrierConnectionRequest.getTimesCarrierNotified();
             variables.put(ConnectionsEmailConstants.TIMES_CARRIER_NOTIFIED, timesCarrierNotified_Reminder + 1); // add one as the request stores the notifications in the past.
             variables.put(ConnectionsEmailConstants.TIME_SINCE_SUBMITTED, getDaysSinceSubmitted(carrierConnectionRequest));
+
+            LOAFile loaFile = carrierConnectionRequest.getLOAFile();
+            if(loaFile != null && loaFile.getFile() != null) {
+                variables.put(EmailContants.HAS_ATTACHMENT, true);
+                variables.put(EmailContants.ATTACHMENT_TYPE, Files.getFileExtension(loaFile.getFileName()));
+                variables.put(EmailContants.ATTACHMENT_STREAM, loaFile.getFile());
+                variables.put(EmailContants.FILE_NAME, loaFile.getFileName());
+            }
         }
         return variables;
     }
