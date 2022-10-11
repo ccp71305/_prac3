@@ -143,6 +143,7 @@ securityResources:
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-beta.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
+  replyToEmailAddress: inttra-registration-beta@e2open.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/
@@ -213,3 +214,7 @@ txReportConfig:
   scheduledTime: 1:00:00
   sender: no-reply@developer-beta.inttra.com
   reportBucket: inttra2-qa-tx-tracking-report
+
+connectionNotificationServiceConfig:
+  invokeNotificationTimeIntervalInHours: 1
+  numberOfBatchesToPoll: 10
