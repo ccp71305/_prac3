@@ -58,7 +58,7 @@ public interface ConnectionRuleMapper {
     void insertConnectionRuleCountries(@Param("connRule") ConnectionRule connectionRule);
 
     @Select("SELECT id, networkParticipantId, ruleName, sendNotificationForNewRequests, notificationEmailAddresses, " +
-            " auditTrailId, active FROM Network.ConnectionRule where networkParticipantId = #{networkParticipantId}")
+            " auditTrailId, active FROM Network.ConnectionRule where networkParticipantId = #{networkParticipantId} order by createdDate desc")
     @Results(id = "ConnectionRuleResults", value = {
             @Result(column = "id", property = "ruleId"),
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
@@ -112,6 +112,7 @@ public interface ConnectionRuleMapper {
     @Select("SELECT DISTINCT crc.countryId, crc.name , crc.isoAlpha2code  FROM ConnectionRule cr " +
             "INNER JOIN ConnectionRule_Country crc ON cr.id = crc.connectionRule_id  " +
             "WHERE cr.networkParticipantId = #{networkParticipantId}")
+    @ResultMap("ConnectionRuleCountryResult")
     List<ConnectionRuleCountry> getConnectionRuleCountriesForParticipant(@Param("networkParticipantId") int networkParticipantId);
 
 
