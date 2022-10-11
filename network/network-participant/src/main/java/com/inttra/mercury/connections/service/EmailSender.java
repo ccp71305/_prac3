@@ -96,7 +96,7 @@ public class EmailSender {
                 variables.put(ConnectionsEmailConstants.CARRIER_COMPANY_NAME, carrierConnectionRequest.getCarrierInfo().getCompanyName());
             }
 
-            int timesCarrierNotified_Reminder =  (carrierConnectionRequest.getTimesCarrierNotified() != null) ? 0 : carrierConnectionRequest.getTimesCarrierNotified();
+            int timesCarrierNotified_Reminder =  (carrierConnectionRequest.getTimesCarrierNotified() == null) ? 0 : carrierConnectionRequest.getTimesCarrierNotified();
             variables.put(ConnectionsEmailConstants.TIMES_CARRIER_NOTIFIED, timesCarrierNotified_Reminder + 1); // add one as the request stores the notifications in the past.
             variables.put(ConnectionsEmailConstants.TIME_SINCE_SUBMITTED, getDaysSinceSubmitted(carrierConnectionRequest));
         }
