@@ -58,7 +58,7 @@ public interface ConnectionRuleMapper {
     void insertConnectionRuleCountries(@Param("connRule") ConnectionRule connectionRule);
 
     @Select("SELECT id, networkParticipantId, ruleName, sendNotificationForNewRequests, notificationEmailAddresses, " +
-            " auditTrailId, active FROM Network.ConnectionRule where networkParticipantId = #{networkParticipantId}")
+            " auditTrailId, active FROM Network.ConnectionRule where networkParticipantId = #{networkParticipantId} order by createdDate desc")
     @Results(id = "ConnectionRuleResults", value = {
             @Result(column = "id", property = "ruleId"),
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
