@@ -17,14 +17,14 @@ public interface DGSMapper {
     List<DGSDetails> search(String input);
 
     @Select("SELECT dgs.id, dgs.imdgVersion, dgs.undgNumber, dgs.imoClass1, dgs.imoClass2, dgs.imoClass3, " +
-            "dgs.properShippingName, dgs.variant, dgs.technicalName, " +
+            "dgs.properShippingName, dgs.variant, dgs.technicalName, dgs.technicalNameRequired," +
             "dgs.marinePollutant,  dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
             "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM " +
             "FROM DangerousGoods dgs WHERE dgs.undgNumber = #{undgNumber} and dgs.variant = #{variant}")
     DGSDetails selectByUndgNumberAndVariant(@Param("undgNumber") String undg, @Param("variant") String variant);
 
     @Select("SELECT dgs.id, dgs.imdgVersion, dgs.undgNumber, dgs.imoClass1, dgs.imoClass2, dgs.imoClass3, " +
-            "dgs.properShippingName, dgs.variant, dgs.technicalName, " +
+            "dgs.properShippingName, dgs.variant, dgs.technicalName, dgs.technicalNameRequired," +
             "dgs.marinePollutant,  dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
             "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM " +
             "FROM DangerousGoods dgs WHERE dgs.undgNumber = #{undgNumber}")

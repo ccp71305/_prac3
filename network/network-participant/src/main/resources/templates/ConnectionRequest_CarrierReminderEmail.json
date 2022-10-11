@@ -1,0 +1,9 @@
+{
+  "Source": "{{fromEmail}}",
+  "Template": {
+    "TemplateName": "ConnectionRequest_CarrierReminderEmail",
+    "SubjectPart": "{{> templates/ConnectionRequest_CarrierReminderEmail/SubjectPart}}",
+    "HtmlPart": "{{> templates/ConnectionRequest_CarrierReminderEmail/HtmlPart}}",
+    "TextPart": null
+  }
+}
