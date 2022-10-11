@@ -66,6 +66,7 @@ public class DGSDaoTest {
         assertThat(details).isNotNull();
         assertThat(details).hasFieldOrPropertyWithValue("undgNumber","1120")
                 .hasFieldOrPropertyWithValue("variant","b");
+        assertThat(details).hasFieldOrProperty("technicalNameRequired");
     }
 
     @Test
