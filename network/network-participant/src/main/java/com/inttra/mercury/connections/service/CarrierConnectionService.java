@@ -46,10 +46,10 @@ import static com.inttra.mercury.connections.service.Utils.validateAndGetNetwork
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsAdmin;
 
 @Slf4j
-public class CarrierConnectionService {
+public class CarrierConnectionService implements CarrierConnectionReadService{
 
     private NetworkParticipantService networkParticipantService;
-    private ConnectionRulesService connRulesService;
+    private ConnectionRulesReadService connRulesService;
     private ConnectionInttraRepository connInttraDao;
     private CarrierConnectionDao carrierConnectionDao;
     private GeographyService geographyService;
@@ -60,7 +60,7 @@ public class CarrierConnectionService {
     @Inject
     public CarrierConnectionService(NetworkParticipantService networkParticipantService,
                                     ConnectionInttraRepository connInttraDao,
-                                    ConnectionRulesService connRulesService,
+                                    ConnectionRulesReadService connRulesService,
                                     CarrierConnectionDao carrierConnectionDao,
                                     GeographyService geographyService,
                                     ConnectionsAuditTrailService connAuditTrailService,
@@ -187,10 +187,15 @@ public class CarrierConnectionService {
 
     public CarrierConnectionRequest getCarrierConnectionRequestById(InttraPrincipal inttraPrincipal, int carrierConnectionRequestId) {
         validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
-        CarrierConnectionRequest carrierConnectionRequest = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequestId)
-                .orElseThrow(() -> new NotFoundException("No connection request found for this connection requestId : " + carrierConnectionRequestId));
+        CarrierConnectionRequest carrierConnectionRequest = getCarrierConnectionRequestById(carrierConnectionRequestId);
         checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrierConnectionRequest);
         return carrierConnectionRequest;
+    }
+
+    @Override
+    public CarrierConnectionRequest getCarrierConnectionRequestById(int carrierConnectionRequestId) {
+        return carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequestId)
+                .orElseThrow(() -> new NotFoundException("No connection request found for this connection requestId : " + carrierConnectionRequestId));
     }
 
     @Transactional

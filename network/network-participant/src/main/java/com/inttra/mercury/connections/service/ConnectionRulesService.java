@@ -50,7 +50,7 @@ import static com.inttra.mercury.connections.model.connectionrules.DataField.TEU
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUser;
 
 @Slf4j
-public class ConnectionRulesService {
+public class ConnectionRulesService implements ConnectionRulesReadService {
 
     private final String CUSTOM_FIELD_VALUE_PATTERN = "%s|%s";
 
@@ -408,6 +408,7 @@ public class ConnectionRulesService {
         return ParticipantLOA.builderFromAttributes(npAttribute, npAuditAttribute).build();
     }
 
+    @Override
     public Optional<ConnectionRule> getConnectionRuleForPartnerShip(CompanyInfo customerCompanyInfo, int carrierNetworkParticipantId) {
         ParticipantConnectionRulesStatus connectionRulesStatus = getParticipantConnectionRulesStatus(carrierNetworkParticipantId);
         if(connectionRulesStatus != null && connectionRulesStatus.isStatus()) {
@@ -418,6 +419,7 @@ public class ConnectionRulesService {
         return Optional.empty();
     }
 
+    @Override
     public Optional<ConnectionRule> getConnectionRuleById(String connectionRuleId) {
         return connRulesDao.findByRuleId(connectionRuleId);
     }
