@@ -112,6 +112,7 @@ public interface ConnectionRuleMapper {
     @Select("SELECT DISTINCT crc.countryId, crc.name , crc.isoAlpha2code  FROM ConnectionRule cr " +
             "INNER JOIN ConnectionRule_Country crc ON cr.id = crc.connectionRule_id  " +
             "WHERE cr.networkParticipantId = #{networkParticipantId}")
+    @ResultMap("ConnectionRuleCountryResult")
     List<ConnectionRuleCountry> getConnectionRuleCountriesForParticipant(@Param("networkParticipantId") int networkParticipantId);
 
 

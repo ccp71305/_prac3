@@ -354,7 +354,10 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         List<ConnectionRuleCountry> countriesAlreadyUsedInOtherRulesForParticipant = connRulesDao.getConnectionRuleCountriesForParticipant(networkParticipantId);
         List<Integer> countryIdsTobeExcluded = new ArrayList<>();
         countryIdsTobeExcluded.addAll(Optional.ofNullable(participantExcludedCountries).map(ParticipantExcludedCountries::getExcludedCountries).orElse(Collections.emptyList()));
-        countryIdsTobeExcluded.addAll(countriesAlreadyUsedInOtherRulesForParticipant.stream().map(ConnectionRuleCountry::getId).collect(Collectors.toList()));
+        countryIdsTobeExcluded.addAll(countriesAlreadyUsedInOtherRulesForParticipant.stream()
+                                        .filter(Objects::nonNull)
+                                        .filter(connectionRuleCountry -> connectionRuleCountry.getId() > 0)
+                                        .map(ConnectionRuleCountry::getId).collect(Collectors.toList()));
 
         return geographyService.getAllCountryBasics().stream().filter(Objects::nonNull)
                 .filter(country -> !CollectionSupport.collectionHas(countryIdsTobeExcluded, country.getId()))
