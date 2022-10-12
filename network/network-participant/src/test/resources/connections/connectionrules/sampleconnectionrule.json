@@ -1,0 +1,102 @@
+{
+  "ruleId": "d7e570c5-cacd-4668-a6e4-86a2864f2e19",
+  "networkParticipantId": 120,
+  "ruleName": "TestRule001",
+  "fields": [
+    {
+      "fieldName": "bookingNumber",
+      "customFieldId": null,
+      "displayName": "Booking Number",
+      "fieldType": "Static",
+      "isRequired": "C",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": null,
+      "order": 1,
+      "displayType": "TEXT_BOX"
+    },
+    {
+      "fieldName": "customField1",
+      "customFieldId": 3023,
+      "displayName": "axqdqw",
+      "fieldType": "Custom",
+      "isRequired": "C",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": null,
+      "order": 6,
+      "displayType": "TEXT_BOX"
+    },
+    {
+      "fieldName": "contractNumber",
+      "customFieldId": null,
+      "displayName": "Contract Number",
+      "fieldType": "Static",
+      "isRequired": "R",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": null,
+      "order": 3,
+      "displayType": "TEXT_BOX"
+    },
+    {
+      "fieldName": "customerNumber",
+      "customFieldId": null,
+      "displayName": "Customer Number",
+      "fieldType": "Static",
+      "isRequired": "R",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": null,
+      "order": 4,
+      "displayType": "TEXT_BOX"
+    },
+    {
+      "fieldName": "blNumber",
+      "customFieldId": null,
+      "displayName": "B/L Number",
+      "fieldType": "Static",
+      "isRequired": "C",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": null,
+      "order": 5,
+      "displayType": "TEXT_BOX"
+    },
+    {
+      "fieldName": "teuVolume",
+      "customFieldId": null,
+      "displayName": "Annual Shipments in TEU",
+      "fieldType": "Static",
+      "isRequired": "O",
+      "validationRegex": null,
+      "errorText": null,
+      "fieldValue": null,
+      "order": 2,
+      "displayType": "TEXT_BOX"
+    }
+  ],
+  "countriesWhereRulesApplied": [
+    {
+      "id": 1849,
+      "name": "ALBANIA",
+      "code": "AL"
+    },
+    {
+      "id": 1850,
+      "name": "ARMENIA",
+      "code": "AM"
+    },
+    {
+      "id": 1851,
+      "name": "ANGOLA",
+      "code": "AO"
+    }
+  ],
+  "sendNotificationForNewRequests": true,
+  "notificationEmailAddresses": [
+    "sandeep.gonthkar@e2open.com"
+  ],
+  "auditTrailId": "fc5c9007-3080-4fa6-9aec-51ebd8396325",
+  "active": true
+}

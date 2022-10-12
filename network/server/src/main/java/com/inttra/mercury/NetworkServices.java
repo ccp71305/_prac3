@@ -28,6 +28,7 @@ import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
 import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionNotificationMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.CarrierConnectionsResource;
@@ -197,7 +198,8 @@ public class NetworkServices {
                 ConnectionsMapper.class,
                 IntegrationProfileFormatMapper.class,
                 ConnectionRuleMapper.class,
-                CarrierConnectionMapper.class);
+                CarrierConnectionMapper.class,
+                ConnectionNotificationMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -342,7 +344,9 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
+                .moduleGenerator((c, e) -> new CarrierConnectionsModule(c, e))
                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
+                .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
                 .build();
 
         server.run(args);

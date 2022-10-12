@@ -34,6 +34,7 @@ public class DGSDetails {
 
     private String controlTemperature;
     private String emergencyTemperature;
+    private Boolean technicalNameRequired;
 
     private DGSLookUps dgsLookUps;
 }

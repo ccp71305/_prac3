@@ -6,7 +6,9 @@ import java.util.List;
 public class ConnectionsEmailConstants {
 
     public static final String TEMPLATE_CONNECTION_REQUEST_CARRIER_EMAIL = "ConnectionRequest_CarrierEmail";
-    public static final List<String> CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST = Arrays.asList("ConnectionRequest_CarrierEmail.json");
+    public static final String TEMPLATE_CONNECTION_REQUEST_CARRIER_REMINDER_EMAIL = "ConnectionRequest_CarrierReminderEmail";
+    public static final List<String> CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST = Arrays.asList("ConnectionRequest_CarrierEmail.json",
+            "ConnectionRequest_CarrierReminderEmail.json");
 
 
     // Email Parameters
@@ -23,5 +25,7 @@ public class ConnectionsEmailConstants {
     public static final String ADDRESS = "Address";
     public static final String CONTACT_EMAIL = "Contact email";
     public static final String CUSTOMER_TYPE = "Customer Type";
+    public static final String TIMES_CARRIER_NOTIFIED = "timesCarrierNotified";
+    public static final String TIME_SINCE_SUBMITTED = "timeSinceSubmitted";
 
 }
