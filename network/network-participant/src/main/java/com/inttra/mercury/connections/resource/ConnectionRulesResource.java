@@ -87,7 +87,6 @@ public class ConnectionRulesResource {
     @GET
     @Timed
     @Path("/loa/{networkParticipantId}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public ParticipantLOA getParticipantLOADetails(@Context SecurityContext context, @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.getParticipantLOA(inttraPrincipal, networkParticipantId);
