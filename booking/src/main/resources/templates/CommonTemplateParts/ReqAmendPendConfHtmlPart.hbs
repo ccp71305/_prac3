@@ -1316,6 +1316,18 @@
             {{~#if regulatoryInformation }}
                 Regulatory Information:   {{ regulatoryInformation }}<br/>
             {{~/if}}
+            {{~#if hazardInformation}}
+                Placard Information:  {{ hazardInformation }}<br/>
+            {{~/if~}}
+            {{~#if packagingInformation }}
+                IBC Package Code:  {{ packagingInformation }}<br/>
+            {{~/if~}}
+            {{~#if termCardNumber }}
+                TREM Card Number:  {{ termCardNumber }}<br/>
+            {{~/if~}}
+            {{~#if substanceNumber }}
+                Regulation Page Number:  {{ substanceNumber }}<br/>
+            {{~/if~}}
             </span>
             {{~/each }}
         </td>
