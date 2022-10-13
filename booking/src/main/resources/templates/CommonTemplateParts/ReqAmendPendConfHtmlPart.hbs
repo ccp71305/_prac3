@@ -1215,10 +1215,10 @@
             {{~#if code }}
                 IMO Classification:  {{ code }}<br/>
             {{~/if~}}
-            {{~#if code }}
+            {{~#if imoCode1 }}
                 Sub Risk 1:  {{ imoCode1 }}<br/>
             {{~/if~}}
-            {{~#if code }}
+            {{~#if imoCode2 }}
                 Sub Risk 2:  {{ imoCode2 }}<br/>
             {{~/if~}}
             {{~#if undgNumberVariant }}
@@ -1262,9 +1262,6 @@
             {{~/if~}}
             {{~#if emergencyTemperature.value }}
                 Emergency Temperature:  {{ emergencyTemperature.value }} {{ emergencyTemperature.type.description }}<br/>
-            {{~/if~}}
-            {{~#if segregationGroup }}
-                Segregation Group:  {{ segregationGroup.groupCode }}<br/>
             {{~/if~}}
             {{~#if segregationGroup }}
                 Segregation Group:  {{ segregationGroup.groupCode }}<br/>
