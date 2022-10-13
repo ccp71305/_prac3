@@ -671,6 +671,12 @@ Container Number:  {{#if identifierValue ~}}
 {{> templates/CommonTemplateParts/ReeferTextPart ~}}
 
 {{!-- Clean line break --}}
+{{~#if fumigationDateAndTime }}
+    Fumigation Date & Time: {{ fumigationDateAndTime }}
+{{~/if ~}}
+{{~#if fumigationTypeAndAmount }}
+    Fumigant Amount & Type: {{ fumigationTypeAndAmount }}
+{{~/if ~}}
 
    --------------------------------------------------
    OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
