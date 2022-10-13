@@ -1274,11 +1274,9 @@
                 Contact Phone Number:  {{join phones ", " }}<br/>
                 {{~/isNotEmpty ~}}
             {{~/each~}}
-            {{~#each emergencySupportContractReference }}
-                {{~#if referenceValue }}
-                3rd Party Emergency Support Contract Reference:  {{ referenceValue }}<br/>
-                {{~/if }}
-            {{~/each~}}
+            {{~#if emergencySupportContractReference }}
+                3rd Party Emergency Support Contract Reference:  {{ emergencySupportContractReference }}<br/>
+            {{~/if~}}
             {{~#if emptyUncleanedReceptacle}}
                 Empty, Uncleaned Receptacle<br/>
             {{~/if~}}
