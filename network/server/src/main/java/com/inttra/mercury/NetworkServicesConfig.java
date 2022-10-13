@@ -5,6 +5,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.connections.model.ConnectionNotificationServiceConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
@@ -86,6 +87,12 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Getter
     @Setter
     private CompanyCreationConfig companyCreationConfig;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private ConnectionNotificationServiceConfig connectionNotificationServiceConfig;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {

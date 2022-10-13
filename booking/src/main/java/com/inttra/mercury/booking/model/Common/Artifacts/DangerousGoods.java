@@ -104,7 +104,8 @@ public class DangerousGoods {
 
     @ApiModelProperty(value = "contract reference for the emergency DG support provided by an external 3rd party " +
             "vendor. Emergency support is sub-contracted to an external vendor. ")
-    private List<BRReference> emergencySupportContractReference;
+    @Size(max = 17, message = ERROR_999990)
+    private String emergencySupportContractReference;
 
     @ApiModelProperty(value = "Alpha-numeric code for indicating the maximum quantity per inner and outer packing for transporting dangerous good as excepted quantities as per Chapter 3.5. ")
     private ExceptedQuantity exceptedQuantity;

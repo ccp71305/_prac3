@@ -142,6 +142,7 @@ securityResources:
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-test.inttra.com>
   copyToEmailAddress: customer_service@inttra.com
+  replyToEmailAddress: inttra-registration-test@e2open.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-cv-es-tx-tracker-ajsxfyrhwcufgnixvxllrnf3fu.us-east-1.es.amazonaws.com
@@ -213,3 +214,7 @@ txReportConfig:
   scheduledTime: 1:00:00
   sender: no-reply@developer-test.inttra.com
   reportBucket: inttra2-cv-tx-tracking-report
+
+connectionNotificationServiceConfig:
+  invokeNotificationTimeIntervalInHours: 6
+  numberOfBatchesToPoll: 10
