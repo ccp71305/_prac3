@@ -1,0 +1,35 @@
+package com.inttra.mercury.booking.dgs.validation;
+
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.validation.ValidationError;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+public class DGSApiValidations {
+    
+    public void validate(List<DangerousGoods> dgs, List<ValidationError> errors, Channel channel, List<Equipment> equipmentList) {
+        if (channel == Channel.API || channel == Channel.WEB) {
+            DGSRulesFactory factory = DGSRulesFactory.getInstance();
+            Stream<DGSCargoRule>  dgsCargoRuleList = factory.getDgsRuleList();
+            Stream<DGSEquipmentRule> dgsEquipmentRuleList = factory.getDgsEquipmentRuleList();
+
+            dgs.forEach(dangerousGoods -> {
+                // execute all DGS cargo rules 
+                dgsCargoRuleList.forEach(rule -> {
+                    ValidationError error = rule.evaluateDGSRule(dangerousGoods);
+                    if (error != null) errors.add(error);
+                });
+
+                // execute all DGS equipment rules 
+                dgsEquipmentRuleList.forEach(equipmentRule -> {
+                    ValidationError error = equipmentRule.evaluateDGSEquipmentRule(dangerousGoods, equipmentList);
+                    if (error != null) errors.add(error);
+                });
+                
+            });
+        }
+    }
+}

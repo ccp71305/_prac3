@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.common.validation.TemperatureFormatValidationAndConversion;
+import com.inttra.mercury.booking.dgs.validation.DGSApiValidations;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -63,11 +64,13 @@ public class CargoValidations {
     private static final MessageSupport generalMessages = new MessageSupport("ValidationSupport");
     private ValidationHelper validationHelper;
     private ReferenceDataService referenceDataService;
+    private DGSApiValidations dgsApiValidations;
 
     @Inject
-    public CargoValidations(ValidationHelper validationHelper, ReferenceDataService referenceDataService) {
+    public CargoValidations(ValidationHelper validationHelper, ReferenceDataService referenceDataService, DGSApiValidations dgsApiValidations) {
         this.validationHelper = validationHelper;
         this.referenceDataService = referenceDataService;
+        this.dgsApiValidations = dgsApiValidations;
     }
 
     public List<ValidationError> executeCargoValidations(BookingRequestContract bookingRequestContract,
@@ -141,7 +144,8 @@ public class CargoValidations {
             if(packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() >0 ){
             	checkDgsPackageDetails(packageDetail, errors);
                 dgsValidations(packageDetail.getDangerousGoods(), errors);
-
+                dgsApiValidations.validate(packageDetail.getDangerousGoods(), errors, bookingRequestContract.getChannel(), 
+                        bookingRequestContract.calcEquipment());
             }
 
             //221063 : SGP Container Number collections

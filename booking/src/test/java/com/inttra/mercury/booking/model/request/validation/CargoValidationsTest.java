@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model.request.validation;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.dgs.validation.DGSApiValidations;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -34,6 +35,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 @SuppressWarnings("rawtypes")
 public class CargoValidationsTest {
@@ -42,13 +44,15 @@ public class CargoValidationsTest {
     private BookingRequestContract bookingRequestContract;
     private List<ValidationRule<BookingRequestContract>> rules;
     private ReferenceDataService referenceDataService;
+    private DGSApiValidations dgsApiValidations;
 
   @BeforeMethod
   public void setUp() {
       DateValidations dateValidations = new DateValidations();
       ValidationHelper validationHelper = new ValidationHelper(dateValidations);
-      referenceDataService = Mockito.mock(ReferenceDataService.class);
-      cargoValidations = new CargoValidations(validationHelper, referenceDataService);
+      referenceDataService = mock(ReferenceDataService.class);
+      dgsApiValidations = mock(DGSApiValidations.class);
+      cargoValidations = new CargoValidations(validationHelper, referenceDataService, dgsApiValidations);
       validationContext = new ValidationContext();
       rules = new ArrayList<>();
       bookingRequestContract = new BookingRequestContract();
@@ -383,7 +387,7 @@ public class CargoValidationsTest {
 
 	@Test
     public void testPrimaryImoCodeNull() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setUndgNumber("123"); // don't trigger
     	dangerous0.setShippingName("shippingName");
@@ -396,7 +400,7 @@ public class CargoValidationsTest {
 	
 	@Test
 	public void testUndgNumberNull() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1"); // don't trigger
     	dangerous0.setShippingName("shippingName");
@@ -407,7 +411,7 @@ public class CargoValidationsTest {
 
 	@Test
 	public void testUndgNumberInvalid() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("23455a");
@@ -421,7 +425,7 @@ public class CargoValidationsTest {
 	
 	@Test
 	public void testCheckDgsPackageDetailsNoCount() {
-		ValidationContext context = Mockito.mock(ValidationContext.class);
+		ValidationContext context = mock(ValidationContext.class);
 		Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));
 		PackageDetails packageDetails0 = new PackageDetails();
 		DangerousGoods dangerous0 = new DangerousGoods();
@@ -438,7 +442,7 @@ public class CargoValidationsTest {
 
 	@Test
 	public void testCheckDgsPackageDetailsCountOutOfRange() {
-		ValidationContext context = Mockito.mock(ValidationContext.class);
+		ValidationContext context = mock(ValidationContext.class);
 		Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));
 		PackageDetails packageDetails0 = new PackageDetails();
 		DangerousGoods dangerous0 = new DangerousGoods();
@@ -462,7 +466,7 @@ public class CargoValidationsTest {
 	
 	@Test
 	public void testCheckDgsPackageDetailsNoPackageType() {
-		ValidationContext context = Mockito.mock(ValidationContext.class);
+		ValidationContext context = mock(ValidationContext.class);
 		PackageDetails packageDetails0 = new PackageDetails();
 		DangerousGoods dangerous0 = new DangerousGoods();
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
@@ -477,7 +481,7 @@ public class CargoValidationsTest {
 	
 	@Test
 	public void testCheckDgsPackageDetailsUnknownPackageType() {
-		ValidationContext context = Mockito.mock(ValidationContext.class);
+		ValidationContext context = mock(ValidationContext.class);
 		Mockito.when(referenceDataService.getPackageType(Mockito.any(), Mockito.any())).thenReturn(Optional.empty());
 		PackageDetails packageDetails0 = new PackageDetails();
 		DangerousGoods dangerous0 = new DangerousGoods();
@@ -495,7 +499,7 @@ public class CargoValidationsTest {
 	
 	@Test
 	public void testShippingNameOutOfRange() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
@@ -507,7 +511,7 @@ public class CargoValidationsTest {
 
 	@Test
 	public void testTechnicalNameOutOfRange() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
@@ -520,7 +524,7 @@ public class CargoValidationsTest {
 	
 	@Test
 	public void testNetNetWeightOutOfRange() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
@@ -572,7 +576,7 @@ public class CargoValidationsTest {
 
 	@Test
 	public void testNetVolumeOutOfRange() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
@@ -646,7 +650,7 @@ public class CargoValidationsTest {
 	
 	@Test
 	public void testRadioactivityOutOfRange() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
@@ -698,7 +702,7 @@ public class CargoValidationsTest {
 
 	@Test
 	public void testAcidConcentrationOutOfRange() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	ValidationContext context = mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
