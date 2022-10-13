@@ -4,103 +4,155 @@
    HAZARDOUS DETAILS (OUTER PACK {{@../index_1 }}):
    --------------------------------------------------
 {{~#if shippingName }}
-   PROPER SHIPPING NAME
-   {{ shippingName }}
+   PROPER SHIPPING NAME:  {{ shippingName }}
 {{/if~}}
-
+{{~#if technicalName }}
+   TECHNICAL NAME:  {{ technicalName }}
+{{~/if~}}
 {{~#if undgNumber }}
-   UN Number:  {{ undgNumber }}
+
+   UN Number/NA Number:  {{ undgNumber }}
 {{~/if~}}
-{{~#xif 'or' code imoCode1 imoCode2}}
-   IMO Code:  {{joinMultiString ', ' code imoCode1 imoCode2}}
-{{~/xif~}}
-{{~#if netNetWeight.weightValue }}
-   Net-Net Weight:  {{ netNetWeight.weightValue }} {{ netNetWeight.weightType.description }}
+{{~#if undgNumber }}
+   IMDG Amendment:  {{ versionNumber }}
 {{~/if~}}
-{{~#if netVolume.volumeValue }}
-   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
+{{~#if code }}
+   IMO Classification:  {{ code }}
 {{~/if~}}
-{{~#if substanceNumber }}
-   Regulation Page Number:  {{ substanceNumber }}
+{{~#if imoCode1 }}
+   Sub Risk 1:  {{ imoCode1 }}
 {{~/if~}}
-{{~#if versionNumber }}
-   Regulation Version Number:  {{ versionNumber }}
+{{~#if imoCode2 }}
+   Sub Risk 2:  {{ imoCode2 }}
 {{~/if~}}
-{{~#if shipmentFlashpoint }}
-   Flash Point Temperature:  {{ shipmentFlashpoint }} {{ shipmentFlashPointType.description }}
+{{~#if undgNumberVariant }}
+   Variant:  {{ undgNumberVariant }}
 {{~/if~}}
-{{~#if packageDangerType }}
-   Packing Group:  {{ packageDangerType.description }}
+{{~#if marinePollutant }}
+   {{ marinePollutant.description }}
 {{~/if~}}
 {{~#if emsNumber }}
    EMS:  {{ emsNumber }}
 {{~/if~}}
-{{~#if termCardNumber }}
-   TREM Card Number:  {{ termCardNumber }}
-{{~/if~}}
 {{~#if substanceType }}
    Aggregation State:  {{ substanceType.description }}
 {{~/if~}}
-{{~#if packagingInformation }}
-   IBC Package Code:  {{ packagingInformation }}
-{{~/if~}}
-{{~#if marinePollutant }}
-   Marine Pollutant Status:  {{ marinePollutant.description }}
-{{~/if~}}
-{{~#if radioactivity.value }}
-   Radioactive Measurement:  {{formatDouble radioactivity.value }} {{ radioactivity.type.description}}
-{{~/if~}}
-{{~#if acidConcentration.value }}
-   Acid Concentration:  {{formatDouble acidConcentration.value }} {{ acidConcentration.type.description }}
-{{~/if~}}
 {{~#if limitedQuantities }}
-   Transport of Dangerous Goods in Limited Quantities
+   Limited Quantity{{/if~}}
+{{~#if exceptedQuantity }}
+   Excepted Quantity:  {{ exceptedQuantity }}{{/if~}}
+{{~#if packageDangerType }}
+   Packing Group:  {{ packageDangerType.description }}
 {{~/if~}}
-{{~#if inhalantHazard}}
-   Inhalant Hazard
+{{~#if netNetWeight.weightValue }}
+   Net Explosive Content:  {{ netNetWeight.weightValue }} {{ netNetWeight.weightType.description }}
 {{~/if~}}
-{{~#if emptyUncleanedReceptacle}}
-   Empty, Uncleaned Receptacle
+{{~#if netVolume.volumeValue }}
+   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
 {{~/if~}}
-
+{{~#if shipmentFlashpoint }}
+   Flash Point Temperature:  {{ shipmentFlashpoint }} {{ shipmentFlashPointType.description }}
+{{~/if~}}
+{{~#if sadt.value }}
+   Self-Accelerating Decomposition Temperature:  {{ sadt.value }} {{ sadt.type.description }}
+{{~/if~}}
+{{~#if sadp.value }}
+   Self-Accelerating Polymerizing Temperature:  {{ sadp.value }} {{ sadp.type.description }}
+{{~/if~}}
+{{~#if controlTemperature.value }}
+   Control Temperature:  {{ controlTemperature.value }} {{ controlTemperature.type.description }}
+{{~/if~}}
+{{~#if emergencyTemperature.value }}
+   Emergency Temperature:  {{ emergencyTemperature.value }} {{ emergencyTemperature.type.description }}
+{{~/if~}}
+{{~#if segregationGroup }}
+   Segregation Group:  {{ segregationGroup.groupCode }}
+{{~/if~}}
 {{~#each contacts }}
 
    EMERGENCY CONTACT
 {{~#if name }}
-   Contact Name:  {{ name }}
+
+    Contact Name:  {{ name }}
 {{~/if }}
 {{~#isNotEmpty phones }}
-   Contact Phone Number:  {{join phones ", " }}
+    Contact Phone Number:  {{join phones ", " }}
 {{~/isNotEmpty ~}}
 {{~/each~}}
+{{~#if emergencySupportContractReference }}
+    3rd Party Emergency Support Contract Reference:  {{ emergencySupportContractReference }}
+{{~/if~}}
+{{~#xif 'or' emptyUncleanedReceptacle endOfHoldingTime.dateValue waste hot}}
 
-   {{~#if technicalName }}
+   ADDITIONAL DETAILS
+{{/xif}}
+{{~#if emptyUncleanedReceptacle}}
+    Empty, Uncleaned Receptacle
+{{~/if~}}
+{{~#if endOfHoldingTime.dateValue }}
+    End of Holding Time:  {{ endOfHoldingTime.dateValue }}
+{{~/if~}}
+{{~#if waste}}
+    Waste
+{{~/if~}}
+{{~#if hot}}
+    Hot
+{{~/if~}}
+{{~#xif 'or' naNumberApplicable inhalantHazard reportableQuantity emergencyResponseGuideNumber}}
 
-   TECHNICAL NAME
-   {{ technicalName }}
-   {{~/if~}}
+   US Information (49CFR)
+{{/xif}}
+{{~#if naNumberApplicable}}
+    NA Number
+{{~/if~}}
+{{~#if inhalantHazard}}
+    Inhalant Hazard:  {{ inhalantHazard }}
+{{~/if~}}
+{{~#if reportableQuantity}}
+    Reportable Quantity
+{{~/if~}}
+{{~#if emergencyResponseGuideNumber}}
+    Emergency Response Guide Number:  {{ emergencyResponseGuideNumber }}
+{{~/if~}}
+{{~#xif 'or' radioactivity.value acidConcentration.value additionalInformation radioActiveAdditionalInformation regulatoryInformation}}
 
-   {{~#if additionalInformation }}
+   ADDITIONAL INFORMATION
+{{/xif}}
+{{~#if radioactivity.value }}
+    Radioactive Measurement:  {{formatDouble radioactivity.value }} {{ radioactivity.type.description}}
+{{~/if~}}
+{{~#if acidConcentration.value }}
+    Acid Concentration:  {{formatDouble acidConcentration.value }} {{ acidConcentration.type.description }}
+{{~/if~}}
+{{~#if additionalInformation }}
 
-   GENERAL COMMENTS
-   {{ additionalInformation }}
-   {{~/if~}}
+    General Comments
+    {{ additionalInformation }}
+{{~/if~}}
+{{~#if radioActiveAdditionalInformation }}
 
-   {{~#if radioActiveAdditionalInformation }}
+    Radioactive Goods Information
+    {{ radioActiveAdditionalInformation }}
+{{~/if~}}
+{{~#if regulatoryInformation }}
 
-   RADIOACTIVE GOODS INFORMATION
-   {{ radioActiveAdditionalInformation }}
-   {{~/if~}}
+    Regulatory Information
+    {{ regulatoryInformation }}
+{{~/if}}
 
-   {{~#if hazardInformation}}
+{{~#if hazardInformation}}
 
-   PLACARD INFORMATION
-   {{ hazardInformation }}
-   {{~/if~}}
+    Placard Information
+    {{ hazardInformation }}
+{{~/if~}}
+{{~#if packagingInformation }}
 
-   {{~#if regulatoryInformation }}
-
-   REGULATORY INFORMATION
-   {{ regulatoryInformation }}
-   {{~/if~}}
+    IBC Package Code:  {{ packagingInformation }}
+{{~/if~}}
+{{~#if termCardNumber }}
+    TREM Card Number:  {{ termCardNumber }}
+{{~/if~}}
+{{~#if substanceNumber }}
+    Regulation Page Number:  {{ substanceNumber }}
+{{~/if~}}
 {{~/each ~}}

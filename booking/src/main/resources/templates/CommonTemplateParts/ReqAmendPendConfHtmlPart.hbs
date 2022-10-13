@@ -1234,11 +1234,9 @@
                 Aggregation State:  {{ substanceType.description }}<br/>
             {{~/if~}}
             {{~#if limitedQuantities }}
-                Limited Quantity<br/>
-            {{/if~}}
+                Limited Quantity<br/>{{/if~}}
             {{~#if exceptedQuantity }}
-                Excepted Quantity:  {{ exceptedQuantity }}<br/>
-            {{/if~}}
+                Excepted Quantity:  {{ exceptedQuantity }}<br/>{{/if~}}
             {{~#if packageDangerType }}
                 Packing Group:  {{ packageDangerType.description }}<br/>
             {{~/if~}}
@@ -1274,11 +1272,9 @@
                 Contact Phone Number:  {{join phones ", " }}<br/>
                 {{~/isNotEmpty ~}}
             {{~/each~}}
-            {{~#each emergencySupportContractReference }}
-                {{~#if referenceValue }}
-                3rd Party Emergency Support Contract Reference:  {{ referenceValue }}<br/>
-                {{~/if }}
-            {{~/each~}}
+            {{~#if emergencySupportContractReference }}
+                3rd Party Emergency Support Contract Reference:  {{ emergencySupportContractReference }}<br/>
+            {{~/if~}}
             {{~#if emptyUncleanedReceptacle}}
                 Empty, Uncleaned Receptacle<br/>
             {{~/if~}}
@@ -1318,6 +1314,18 @@
             {{~#if regulatoryInformation }}
                 Regulatory Information:   {{ regulatoryInformation }}<br/>
             {{~/if}}
+            {{~#if hazardInformation}}
+                Placard Information:  {{ hazardInformation }}<br/>
+            {{~/if~}}
+            {{~#if packagingInformation }}
+                IBC Package Code:  {{ packagingInformation }}<br/>
+            {{~/if~}}
+            {{~#if termCardNumber }}
+                TREM Card Number:  {{ termCardNumber }}<br/>
+            {{~/if~}}
+            {{~#if substanceNumber }}
+                Regulation Page Number:  {{ substanceNumber }}<br/>
+            {{~/if~}}
             </span>
             {{~/each }}
         </td>
