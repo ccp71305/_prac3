@@ -7,9 +7,11 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.RadioactivityMeasure;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
@@ -22,6 +24,9 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.util.CollectionSupport;
 import org.apache.commons.lang3.StringUtils;
+
+import java.time.format.DateTimeParseException;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.validation.ConstraintViolation;
@@ -30,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class CargoValidations {
     private static final String ERROR_215094 = "215094";
@@ -56,6 +62,9 @@ public class CargoValidations {
     public static final String ERROR_996013 = "996013";
     public static final String ERROR_996014 = "996014";
     public static final String ERROR_996015 = "996015";
+    public static final String ERROR_996016 = "996016";
+    public static final String ERROR_996017 = "996017";
+    public static final String ERROR_996018 = "996018";
     public static final String ERROR_221056 = "221056";
     public static final String ERROR_221063 = "221063";
 
@@ -142,8 +151,8 @@ public class CargoValidations {
 
             //DGS Validations
             if(packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty() ){
-            	checkDgsPackageDetails(packageDetail, errors);
-                dgsValidations(packageDetail.getDangerousGoods(), errors, index);
+            	checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
+                dgsValidations(packageDetail.getDangerousGoods(), errors, index+1);
 
             }
 
@@ -265,6 +274,14 @@ public class CargoValidations {
             if (dangerousGood.getAcidConcentration() != null) {
             	checkDgsAcidConcentration(dangerousGood.getAcidConcentration(), errors);
             }
+
+            if (dangerousGood.getEndOfHoldingTime() != null) {
+                try{
+                    DateFormat.CCYYMMDD.toLocalDateTime(dangerousGood.getEndOfHoldingTime().getDateValue());
+                }catch(DateTimeParseException dpe) {
+                    errors.add(ValidationError.builder(messages, ERROR_996018).cargoLineNumber(cargoIndex).datevalue(dangerousGood.getEndOfHoldingTime().getDateValue()).build());
+                }
+            }
         });
     }
 
@@ -289,31 +306,69 @@ public class CargoValidations {
 
     
     // enforce rules for package details related to DGS cargo
-    public void checkDgsPackageDetails(PackageDetails packageDetails, List<ValidationError> errors) {
-        if (!(packageDetails.getCount() == null && packageDetails.getTypeCode() == null && packageDetails.getTypeValue() == null)) {
-            if (packageDetails.getCount() == null) {
-                errors.add(ValidationError.builder(messages, ERROR_996004).build());
-            } else if (packageDetails.getCount() < 1 || packageDetails.getCount() > 99999999) {
-                errors.add(ValidationError.builder(messages, ERROR_996003).build());
+    public void checkDgsPackageDetails(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex,
+                                       List<PackageDetails> packageDetails) {
+        if (!(packageDetail.getCount() == null && packageDetail.getTypeCode() == null && packageDetail.getTypeValue() == null)) {
+            if (packageDetail.getCount() == null) {
+                errors.add(ValidationError.builder(messages, ERROR_996004).packageType(packageDetail.getPackageType().toString())
+                        .cargoLineNumber(cargoIndex).build());
+            } else if (packageDetail.getCount() < 1 || packageDetail.getCount() > 99999999) {
+                errors.add(ValidationError.builder(messages, ERROR_996003).packageType(packageDetail.getPackageType().toString())
+                        .cargoLineNumber(cargoIndex).build());
             }
-            if (StringUtils.isBlank(packageDetails.getTypeValue()) && StringUtils.isBlank(packageDetails.getTypeDescription())) {
-                errors.add(ValidationError.builder(messages, ERROR_996005).build());
-            } else if (StringUtils.isNotBlank(packageDetails.getTypeValue())) {
-                Optional<PackageType> packageType;
-                if (PackageTypeCodeType.valueOf(packageDetails.getTypeCode()) == PackageTypeCodeType.IMO) {
-                    packageType = referenceDataService.getDangerousPackageType(packageDetails.calcPackageTypeCodeType(),
-                            packageDetails.getTypeValue());
-                } else {
-                    packageType = referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue());
-                }
+            if (StringUtils.isBlank(packageDetail.getTypeValue()) && StringUtils.isBlank(packageDetail.getTypeDescription())) {
+                errors.add(ValidationError.builder(messages, ERROR_996005).packageType(packageDetail.getPackageType().toString())
+                        .cargoLineNumber(cargoIndex).build());
+            } else if (StringUtils.isNotBlank(packageDetail.getTypeValue())) {
+                validatePackageTypeValue(packageDetail, errors, cargoIndex);
+            }
+        }
 
-                if (!packageType.isPresent()) {
-                    errors.add(ValidationError.builder(messages, ERROR_996006).build());
-                }
+        if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty() &&
+                com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE != packageDetail.getPackageType()){
+            PackageDetails outerPack = getOuterPack(packageDetail, packageDetails);
+            Integer outerPackIndex = packageDetails.indexOf(outerPack) + 1;
+            if (outerPack == null || outerPack.getCount() == null || outerPack.getCount() <=0) {
+                errors.add(ValidationError.builder(messages, ERROR_996016).cargoLineNumber(outerPackIndex).build());
+            }
+
+            if (outerPack == null || (outerPack.getTypeValue() == null && outerPack.getTypeDescription() == null)) {
+                errors.add(ValidationError.builder(messages, ERROR_996017).cargoLineNumber(outerPackIndex).build());
+            } else if (outerPack != null && outerPack.getTypeValue() != null) {
+                validatePackageTypeValue(outerPack, errors, outerPackIndex);
             }
         }
     }
-    
+
+    private void validatePackageTypeValue(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
+        Optional<PackageType> packageType;
+        if (PackageTypeCodeType.valueOf(packageDetail.getTypeCode()) == PackageTypeCodeType.IMO) {
+            packageType = referenceDataService.getDangerousPackageType(packageDetail.calcPackageTypeCodeType(),
+                    packageDetail.getTypeValue());
+        } else {
+            packageType = referenceDataService.getPackageType(packageDetail.calcPackageTypeCodeType(), packageDetail.getTypeValue());
+        }
+
+        if (!packageType.isPresent()) {
+            errors.add(ValidationError.builder(messages, ERROR_996006).cargoLineNumber(cargoIndex)
+                    .identifierValue(packageDetail.getTypeValue()).packageType(packageDetail.getPackageType().toString()).build());
+        }
+    }
+
+    private static PackageDetails getOuterPack(PackageDetails packageDetail, List<PackageDetails> packageDetails) {
+        PackageDetails outerPack = null;
+
+        List<PackageDetails> outerPacks =
+                packageDetails.stream().filter(packageDetails1 -> packageDetails1.getLineNumber().equals(packageDetail.getLineNumber()))
+                        .filter(packageDetails1 -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER == packageDetails1.getPackageType())
+                        .collect(Collectors.toList());
+        if (!outerPacks.isEmpty()) {
+            outerPack = outerPacks.get(0);
+        }
+
+        return outerPack;
+    }
+
     public static void checkDgsNetNetWeight(Weight weight, List<ValidationError> errors) {
     	String weightValue = weight.getWeightValue();
     	if (weightValue != null) {

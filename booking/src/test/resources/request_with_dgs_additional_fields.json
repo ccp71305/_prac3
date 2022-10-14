@@ -336,10 +336,7 @@
           "naNumberApplicable" : true,
           "reportableQuantity" : true,
           "emergencyResponseGuideNumber": "emerResGuiNum",
-          "emergencySupportContractReference": [{
-            "referenceType" : "ContractNumber",
-            "referenceValue" : "9876542"
-          }],
+          "emergencySupportContractReference": "9876542",
           "additionalInformation": "Gen Comments",
           "radioActiveAdditionalInformation": "Radio Info",
           "hazardInformation": "Placard info",

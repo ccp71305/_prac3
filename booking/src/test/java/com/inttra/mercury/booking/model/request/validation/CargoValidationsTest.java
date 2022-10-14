@@ -425,7 +425,9 @@ public class CargoValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));
 		PackageDetails packageDetails0 = new PackageDetails();
+		packageDetails0.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
 		DangerousGoods dangerous0 = new DangerousGoods();
+		dangerous0.setUndgNumber("1224");
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
 		packageDetails0.setTypeCode("EDI");
 		packageDetails0.setTypeValue("FX");
@@ -433,7 +435,7 @@ public class CargoValidationsTest {
 		request.setPackageDetails(CollectionSupport.list(packageDetails0));
 
 		List<ValidationError> errors0 = cargoValidations.executeCargoValidations(request, context);
-		Assert.assertEquals(errors0.size(), 1);
+		Assert.assertEquals(errors0.size(), 2);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996004);
 	}
 
@@ -442,7 +444,9 @@ public class CargoValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));
 		PackageDetails packageDetails0 = new PackageDetails();
+		packageDetails0.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
 		DangerousGoods dangerous0 = new DangerousGoods();
+		dangerous0.setUndgNumber("1224");
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
 		packageDetails0.setTypeCode("EDI");
 		packageDetails0.setTypeValue("FX");
@@ -451,7 +455,7 @@ public class CargoValidationsTest {
 		request.setPackageDetails(CollectionSupport.list(packageDetails0));
 
 		List<ValidationError> errors0 = cargoValidations.executeCargoValidations(request, context);
-		Assert.assertEquals(errors0.size(), 1);
+		Assert.assertEquals(errors0.size(), 2);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996003);
 
     	packageDetails0.setCount(100000000);
@@ -465,14 +469,16 @@ public class CargoValidationsTest {
 	public void testCheckDgsPackageDetailsNoPackageType() {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		PackageDetails packageDetails0 = new PackageDetails();
+		packageDetails0.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
 		DangerousGoods dangerous0 = new DangerousGoods();
+		dangerous0.setUndgNumber("1224");
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
 		packageDetails0.setCount(1);
 		BookingRequestContract request = new BookingRequestContract();
 		request.setPackageDetails(CollectionSupport.list(packageDetails0));
 
 		List<ValidationError> errors0 = cargoValidations.executeCargoValidations(request, context);
-		Assert.assertEquals(errors0.size(), 1);
+		Assert.assertEquals(errors0.size(), 2);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996005);
 	}
 	
@@ -481,7 +487,9 @@ public class CargoValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(referenceDataService.getPackageType(Mockito.any(), Mockito.any())).thenReturn(Optional.empty());
 		PackageDetails packageDetails0 = new PackageDetails();
+		packageDetails0.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
 		DangerousGoods dangerous0 = new DangerousGoods();
+		dangerous0.setUndgNumber("1224");
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
 		packageDetails0.setTypeCode("EDI");
 		packageDetails0.setTypeValue("FlbX");
@@ -768,13 +776,44 @@ public class CargoValidationsTest {
 		dangerous0.setUndgNumber(null);
 		List<ValidationError> errors0 = new ArrayList<>();
 		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-		Assert.assertEquals(errors0.size(), 1);
-		Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_215333);
+		assertThat(errors0).isNotNull().hasSize(1).extracting(ValidationError::getCode).containsExactlyInAnyOrder(CargoValidations.ERROR_215333);
 
 		dangerous0.setUndgNumber("1234");
 		errors0.clear();
 		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-		Assert.assertEquals(errors0.size(), 0);
+		assertThat(errors0).isNotNull().isEmpty();
+	}
+
+	@Test
+	public void testPackageTypeAndCountMandatoryForDG() {
+		PackageDetails outerPackage = new PackageDetails();
+		outerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+		outerPackage.setLineNumber(1);
+		PackageDetails innerPackage = new PackageDetails();
+		innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+		innerPackage.setLineNumber(1);
+		PackageDetails innerInnerPackage = new PackageDetails();
+		innerInnerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+		innerInnerPackage.setLineNumber(1);
+		DangerousGoods dangerous0 = new DangerousGoods();
+		dangerous0.setUndgNumber("1234");
+		innerInnerPackage.setDangerousGoods(Arrays.asList(dangerous0));
+		List<PackageDetails> packages = new ArrayList<>();
+		packages.add(outerPackage);
+		packages.add(innerPackage);
+		packages.add(innerInnerPackage);
+
+		List<ValidationError> errors0 = new ArrayList<>();
+		cargoValidations.checkDgsPackageDetails(innerInnerPackage,errors0,0,packages);
+		assertThat(errors0).isNotNull().hasSize(2).extracting(ValidationError::getCode).containsExactlyInAnyOrder(CargoValidations.ERROR_996016,CargoValidations.ERROR_996017);
+
+
+		errors0.clear();
+		outerPackage.setCount(1);
+		outerPackage.setTypeValue("BG");
+		outerPackage.setTypeDescription("Bag");
+		cargoValidations.checkDgsPackageDetails(innerInnerPackage,errors0,0,packages);
+		assertThat(errors0).isEmpty();
 	}
 
 }
