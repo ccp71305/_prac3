@@ -16,13 +16,15 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class LOAFile {
+public class LOAFile extends FieldIdentifier<LOAFile> {
     private int id;
 
     @JsonIgnore
     private byte[] file;
 
     private String fileName;
+
+    private String loaStatus; // Only meant for Display purposes.
 
     private Double fileSize; // in KB
 
@@ -44,4 +46,25 @@ public class LOAFile {
         return fileSize;
     }
 
+    @Override
+    protected String getFieldName() {
+        return "loa";
+    }
+
+    @Override
+    protected String getDisplayName() {
+        return "LOA Details";
+    }
+
+    @Override
+    protected boolean hasSameIdentifier(LOAFile fieldToCompare) {
+        if(fieldToCompare != null && fieldToCompare.id > 0) {
+            return this.id == fieldToCompare.getId();
+        }
+        return false;
+    }
+
+    public String getLoaStatus() {
+        return (this.id > 0) ? "UPLOADED" : "NOT REQUIRED";
+    }
 }

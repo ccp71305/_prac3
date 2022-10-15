@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.dgs.service.DGSServiceImpl;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.DGSDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantAliasCacheKey;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImp;
@@ -162,7 +163,11 @@ public class LocalCacheModule extends AbstractModule {
             @Override
             public Optional<PackageType> load(final PackageTypeCacheKey key) throws Exception {
                 log.debug("Loading {} with key {}", PACKAGE_TYPE_CACHE, key);
-                return referenceDataService.getPackageType(key.getPackageTypeCodeType(), key.getPackageTypeCodeValue());
+                if (PackageTypeCodeType.IMO != key.getPackageTypeCodeType()) {
+                    return referenceDataService.getPackageType(key.getPackageTypeCodeType(), key.getPackageTypeCodeValue());
+                } else {
+                    return referenceDataService.getDangerousPackageType(key.getPackageTypeCodeType(), key.getPackageTypeCodeValue());
+                }
             }
         };
 

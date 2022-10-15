@@ -11,20 +11,17 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
-
-import java.util.List;
-
-import javax.validation.Payload;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
-
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -98,13 +95,15 @@ public class DangerousGoods {
     @ApiModelProperty(value = "DG per US laws - sailing from/to US. ")
     private boolean reportableQuantity;
 
-    @ApiModelProperty(value = "US HAZ Substances. Emergency Response Guide Number is a 3-digit code. In some cases, the letter ”P” follows the digits.")
+    @ApiModelProperty(value = "US HAZ Substances. Emergency Response Guide Number is a 3-digit code. In some cases, " +
+            "the letter ”P” follows the digits.")
     @Size(max = 5, message = ERROR_999990)
     private String emergencyResponseGuideNumber;
 
     @ApiModelProperty(value = "contract reference for the emergency DG support provided by an external 3rd party " +
             "vendor. Emergency support is sub-contracted to an external vendor. ")
-    private List<BRReference> emergencySupportContractReference;
+    @Size(max = 17, message = ERROR_999990)
+    private String emergencySupportContractReference;
 
     @ApiModelProperty(value = "Alpha-numeric code for indicating the maximum quantity per inner and outer packing for transporting dangerous good as excepted quantities as per Chapter 3.5. ")
     private ExceptedQuantity exceptedQuantity;
