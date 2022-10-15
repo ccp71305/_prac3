@@ -48,9 +48,11 @@ import org.testng.annotations.Test;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.inttra.mercury.booking.service.ValidationService.INTTRA_ALIAS_OWNER;
 import static org.mockito.Mockito.any;
@@ -470,5 +472,47 @@ public class ValidationServiceTest {
         assertThat(actualMarksAndNumbers).isNotNull();
         assertThat(actualMarksAndNumbers.get(0).getMarks()).isEqualTo(firstMarks);
         assertThat(actualMarksAndNumbers.get(1).getMarks()).isEqualTo(secondMarks);
+    }
+
+    @Test
+    public void testEnrichBookerContactWithIMOPackage() throws IOException {
+
+        String source = TestSupport.getResourceAsString("request_with_dgs_additional_fields.json");
+        BookingRequestContract contract = JsonSupport.fromJson(source, BookingRequestContract.class);
+        PartyLocator partyLocator = mock(PartyLocator.class);
+        PartyValidations partyValidations = mock(PartyValidations.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
+        BookingLocator bookingLocator = mock(BookingLocator.class);
+        ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
+        TransactionParty bookerParty =
+                TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId(contract.getBookerId()).build();
+        TransactionParty carrierParty =
+                TransactionParty.builder().partyRole(PartyRole.Carrier.name()).partyINTTRACompanyId(contract.getCarrierId()).build();
+        TransactionParty shipper =
+                TransactionParty.builder().partyRole(PartyRole.Shipper.name()).partyINTTRACompanyId(contract.getShipperId()).build();
+        PackageType packageType =
+                PackageType.builder().description("STEEL DRUMS, NON-REMOVABLE HEAD").imoCode("1A1").build();
+
+
+        doReturn(bookerParty).when(partyLocator).resolveParty(contract.getBooker(), "1000");
+        doReturn(carrierParty).when(partyLocator).resolveCarrier(contract.getCarrier(), contract.getBookerId());
+        doReturn(shipper).when(partyLocator).resolveParty(any(), any(), any());
+        doReturn(Optional.of(packageType)).when(referenceDataService).getDangerousPackageType(any(), any());
+
+        ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
+        ValidationContext context = validationService.buildValidationContext(null, contract);
+        Map<PartyRole, TransactionParty> resolvedParties = context.getResolvedParties();
+
+        TransactionParty actualBookerParty = resolvedParties.get(PartyRole.Booker);
+        assertThat(actualBookerParty).isNotNull().hasFieldOrPropertyWithValue("contacts",
+                contract.getParty(PartyRole.Booker).getContacts());
+
+        TransactionParty actualShipperParty = resolvedParties.get(PartyRole.Shipper);
+        assertThat(actualShipperParty).isNotNull().hasFieldOrPropertyWithValue("contacts",
+                contract.getParty(PartyRole.Shipper).getContacts());
+
+        Set<PackageType> imoPackages = context.getPackageTypeSet();
+        assertThat(imoPackages).isNotEmpty();
+        assertThat(packageType).isIn(imoPackages);
     }
 }
