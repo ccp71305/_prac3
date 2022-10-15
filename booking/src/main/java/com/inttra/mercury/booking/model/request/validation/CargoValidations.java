@@ -325,7 +325,8 @@ public class CargoValidations {
         }
 
         if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty() &&
-                com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE != packageDetail.getPackageType()){
+                com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE != packageDetail.getPackageType() &&
+                com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER != packageDetail.getPackageType()){
             PackageDetails outerPack = getOuterPack(packageDetail, packageDetails);
             Integer outerPackIndex = packageDetails.indexOf(outerPack) + 1;
             if (outerPack == null || outerPack.getCount() == null || outerPack.getCount() <=0) {
@@ -341,12 +342,14 @@ public class CargoValidations {
     }
 
     private void validatePackageTypeValue(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
-        Optional<PackageType> packageType;
-        if (PackageTypeCodeType.valueOf(packageDetail.getTypeCode()) == PackageTypeCodeType.IMO) {
-            packageType = referenceDataService.getDangerousPackageType(packageDetail.calcPackageTypeCodeType(),
-                    packageDetail.getTypeValue());
-        } else {
-            packageType = referenceDataService.getPackageType(packageDetail.calcPackageTypeCodeType(), packageDetail.getTypeValue());
+        Optional<PackageType> packageType = Optional.empty();
+        if (packageDetail.getTypeCode() != null) {
+            if (PackageTypeCodeType.valueOf(packageDetail.getTypeCode()) == PackageTypeCodeType.IMO) {
+                packageType = referenceDataService.getDangerousPackageType(packageDetail.calcPackageTypeCodeType(),
+                        packageDetail.getTypeValue());
+            } else {
+                packageType = referenceDataService.getPackageType(packageDetail.calcPackageTypeCodeType(), packageDetail.getTypeValue());
+            }
         }
 
         if (!packageType.isPresent()) {

@@ -15,6 +15,7 @@ import java.util.Optional;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ReferenceDataServiceTest extends AbstractIntegrationTest {
 
@@ -70,6 +71,14 @@ public class ReferenceDataServiceTest extends AbstractIntegrationTest {
         List<ContainerType> containerTypes = referenceDataService.getContainersByTypeCategory(
         		CollectionSupport.set(TestSupport.genRandomString("CONTAINER_TYPE_CATEGORY_")));
         Assert.assertTrue(containerTypes.isEmpty());
+    }
+
+    @Test(groups = { "integration"})
+    public void testGetDangerousPackageType() {
+        ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
+        Optional<PackageType> packageTypes = referenceDataService.getDangerousPackageType(PackageTypeCodeType.IMO,
+                "1A1");
+        assertThat(packageTypes).isNotEmpty().get().hasFieldOrPropertyWithValue("standardName","STEEL DRUMS, NON-REMOVABLE HEAD");
     }
     
 }
