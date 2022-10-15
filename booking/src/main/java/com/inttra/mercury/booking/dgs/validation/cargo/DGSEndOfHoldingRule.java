@@ -1,6 +1,5 @@
-package com.inttra.mercury.booking.dgs.validation;
+package com.inttra.mercury.booking.dgs.validation.cargo;
 
-import com.inttra.mercury.booking.dgs.validation.DGSCargoRule;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
@@ -18,6 +17,7 @@ public class DGSEndOfHoldingRule extends DGSCargoRule {
     public DGSEndOfHoldingRule(){
         super(RULE_NAME, RULE_DESC);
     }
+    
     @Override
     public ValidationError evaluateDGSRule(DangerousGoods dgs) {
         ValidationError error = null;

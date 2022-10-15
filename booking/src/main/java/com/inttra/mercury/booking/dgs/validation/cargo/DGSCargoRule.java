@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.dgs.validation;
+package com.inttra.mercury.booking.dgs.validation.cargo;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -19,6 +19,6 @@ public abstract class DGSCargoRule {
     
     public abstract ValidationError evaluateDGSRule(DangerousGoods dgs);
     
-    // TODO : add method to be implemented by subclasses to return mapping rules to UI
+    // TODO : add method to be implemented by subclasses to provide mapping rule as needed by UI when UI is ready.
     
 }

@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.dgs.validation;
+package com.inttra.mercury.booking.dgs.validation.equipment;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;

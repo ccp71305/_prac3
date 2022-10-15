@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.dgs.validation;
 
+import com.inttra.mercury.booking.dgs.validation.cargo.DGSCargoRule;
+import com.inttra.mercury.booking.dgs.validation.equipment.DGSEquipmentRule;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;

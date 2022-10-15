@@ -1,11 +1,9 @@
-package com.inttra.mercury.booking.dgs.validation;
+package com.inttra.mercury.booking.dgs.validation.equipment;
 
-import com.inttra.mercury.booking.dgs.validation.DGSEquipmentRule;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.validation.ValidationError;
 import org.apache.commons.lang3.StringUtils;
-
 import java.util.List;
 
 
@@ -33,14 +31,8 @@ public class DGSEquipmentFumigationRule extends DGSEquipmentRule {
         return error;
     }
     
-    private boolean isFumigationDetailPresent(List<Equipment> equipmentList){
-        boolean retValue = false;
-        for(Equipment equipment : equipmentList){
-            if(equipment.getFumigationDateAndTime() != null && !StringUtils.isBlank(equipment.getFumigationTypeAndAmount())){
-                retValue = true;
-                break;
-            }
-        }
-        return retValue;
+    private boolean isFumigationDetailPresent(List<Equipment> equipmentList){        
+        return equipmentList.stream()
+                .anyMatch(eq-> eq.getFumigationDateAndTime() != null && !StringUtils.isBlank(eq.getFumigationTypeAndAmount()));
     }
 }

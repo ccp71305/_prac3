@@ -1,5 +1,6 @@
-package com.inttra.mercury.booking.dgs.validation;
+package com.inttra.mercury.booking.dgs.validation.equipment;
 
+import com.inttra.mercury.booking.dgs.validation.DGSRulesFactory;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -9,7 +10,8 @@ import org.junit.Test;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
-import static com.inttra.mercury.booking.dgs.validation.DGSEquipmentFumigationRule.ERROR_997003;
+import static com.inttra.mercury.booking.dgs.validation.equipment.DGSEquipmentFumigationRule.ERROR_997003;
+import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDG;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class DGSEquipmentFumigationRuleTest {
@@ -19,7 +21,7 @@ public class DGSEquipmentFumigationRuleTest {
     
     @Test
     public void testRule_targetUNDG_SingleEquipment(){
-        DangerousGoods dgs = getDangerousGoodWithTargetUNDG();
+        DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         Equipment equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
 
         DGSEquipmentRule rule = DGSRulesFactory.getInstance().getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
@@ -31,7 +33,7 @@ public class DGSEquipmentFumigationRuleTest {
     
     @Test
     public void testRule_OtherUNDG_SingleEquipment_NoFumigation(){
-        DangerousGoods dgs = getDangerousGoodWithTargetUNDG();
+        DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         dgs.setUndgNumber(OTHER_UNDG_NUMBER);
         Equipment equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
         equipment.setFumigationTypeAndAmount(null);
@@ -46,7 +48,7 @@ public class DGSEquipmentFumigationRuleTest {
     
     @Test
     public void testRule_targetUNDG_SingleEquipment_NoFumigation(){
-        DangerousGoods dgs = getDangerousGoodWithTargetUNDG();
+        DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         Equipment equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
         equipment.setFumigationTypeAndAmount(null);
         equipment.setFumigationTypeAndAmount(null);
@@ -55,13 +57,12 @@ public class DGSEquipmentFumigationRuleTest {
         assertThat(rule).isNotNull().isInstanceOf(DGSEquipmentFumigationRule.class);
 
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(equipment));
-        assertThat(error).isNotNull(); 
-        assertThat(error.getCode()).isEqualTo(ERROR_997003);        
+        assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code",ERROR_997003);
     }
     
     @Test
     public void testRule_targetUNDG_SingleEquipment_incompleteFumigationDetail(){
-        DangerousGoods dgs = getDangerousGoodWithTargetUNDG();
+        DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         Equipment equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
         equipment.setFumigationTypeAndAmount(null);
 
@@ -70,19 +71,18 @@ public class DGSEquipmentFumigationRuleTest {
 
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(equipment));
         assertThat(error).isNotNull();
-        assertThat(error.getCode()).isEqualTo(ERROR_997003);
+        assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code",ERROR_997003);
 
         // reset equipment 
         equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
         equipment.setFumigationDateAndTime(null);
         error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(equipment));
-        assertThat(error).isNotNull();
-        assertThat(error.getCode()).isEqualTo(ERROR_997003);
+        assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code",ERROR_997003);
     }
 
     @Test
     public void testRule_targetUNDG_MultipleEquipment(){
-        DangerousGoods dgs = getDangerousGoodWithTargetUNDG();
+        DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         Equipment eq1 = getEquipmentWithFumigationDateTimeTypeAndAmount();
         Equipment eq2 = getEquipmentWithFumigationDateTimeTypeAndAmount();
 
@@ -95,7 +95,7 @@ public class DGSEquipmentFumigationRuleTest {
     
     @Test
     public void testRule_TargetUNDG_AtleastOneEquipment_WithFumigation() {
-        DangerousGoods dgs = getDangerousGoodWithTargetUNDG();
+        DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         Equipment eq1 = getEquipmentWithFumigationDateTimeTypeAndAmount();
         Equipment eq2 = getEquipmentWithFumigationDateTimeTypeAndAmount();
         eq2.setFumigationDateAndTime(null);
@@ -110,7 +110,7 @@ public class DGSEquipmentFumigationRuleTest {
     
     @Test
     public void testRule_OtherUNDG_MultipleEquipment_NoFumigation(){
-        DangerousGoods dgs = getDangerousGoodWithTargetUNDG();
+        DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         dgs.setUndgNumber(OTHER_UNDG_NUMBER);
         
         Equipment eq1 = getEquipmentWithFumigationDateTimeTypeAndAmount();
@@ -134,14 +134,5 @@ public class DGSEquipmentFumigationRuleTest {
         equipment.setFumigationDateAndTime(new Date(LocalDateTime.parse(LocalDateTime.now().toString())));
         equipment.setFumigationTypeAndAmount("25 ml of Aerosol spray AERO used");
         return equipment;
-    }
-
-    @NotNull
-    private DangerousGoods getDangerousGoodWithTargetUNDG() {
-        DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("11");
-        dgs.setUndgNumber(TARGET_UNDG_NUMBER);
-        dgs.setShippingName("shippingName");
-        return dgs;
     }
 }
