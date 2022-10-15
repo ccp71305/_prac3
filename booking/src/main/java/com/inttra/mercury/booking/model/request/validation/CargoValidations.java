@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.common.validation.TemperatureFormatValidationAndConversion;
+import com.inttra.mercury.booking.dgs.validation.DGSApiValidations;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -73,13 +74,15 @@ public class CargoValidations {
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
     private static final MessageSupport generalMessages = new MessageSupport("ValidationSupport");
-    private final ValidationHelper validationHelper;
-    private final ReferenceDataService referenceDataService;
+    private ValidationHelper validationHelper;
+    private ReferenceDataService referenceDataService;
+    private DGSApiValidations dgsApiValidations;
 
     @Inject
-    public CargoValidations(ValidationHelper validationHelper, ReferenceDataService referenceDataService) {
+    public CargoValidations(ValidationHelper validationHelper, ReferenceDataService referenceDataService, DGSApiValidations dgsApiValidations) {
         this.validationHelper = validationHelper;
         this.referenceDataService = referenceDataService;
+        this.dgsApiValidations = dgsApiValidations;
     }
 
     public List<ValidationError> executeCargoValidations(BookingRequestContract bookingRequestContract,
@@ -150,10 +153,11 @@ public class CargoValidations {
             }
 
             //DGS Validations
-            if(packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty() ){
-            	checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
+            if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()) {
+            	  checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
                 dgsValidations(packageDetail.getDangerousGoods(), errors, index+1);
-
+                dgsApiValidations.validate(packageDetail.getDangerousGoods(), errors, bookingRequestContract.getChannel(), 
+                        bookingRequestContract.calcEquipment());
             }
 
             //221063 : SGP Container Number collections

@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
+import com.inttra.mercury.booking.dgs.validation.DGSApiValidations;
 import com.inttra.mercury.booking.model.request.validation.EquipmentValidations;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -40,14 +41,12 @@ import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-import org.hamcrest.CoreMatchers;
 import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
 import java.time.Clock;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -100,6 +99,7 @@ public class ValidationServiceTest {
         BookingAuthorizer bookingAuthorizer = mock(BookingAuthorizer.class);
         PartyValidations partyValidations = new PartyValidations();
         ValidationHelper validationHelper = new ValidationHelper();
+        DGSApiValidations dgsApiValidations = mock(DGSApiValidations.class);
         ValidationPlanFactory validationPlanFactory = ValidationPlanFactory.builder()
                 .optionalValidations(new OptionalValidations(referenceDataService, Clock.systemUTC()))
                 .partyValidations(partyValidations)
@@ -109,7 +109,7 @@ public class ValidationServiceTest {
                 .requestAmendLocationValidations(new LocationValidations(validationHelper))
                 .bookerValidations(new BookerValidations(bookingLocator))
                 .requestAmendEquipmentValidations(new EquipmentValidations(referenceDataService, validationHelper))
-                .requestAmendCargoValidations(new CargoValidations(validationHelper, referenceDataService))
+                .requestAmendCargoValidations(new CargoValidations(validationHelper, referenceDataService, dgsApiValidations))
                 .optionalValidationsService(optionalValidationsService)
                 .carrierValidations(new CarrierValidations(optionalValidationsService))
                 .build();
