@@ -6,5 +6,6 @@ public enum PackageTypeCodeType {
     ShortName,
     EDI,
     X12,
-    Xml
+    Xml,
+    IMO
 }
