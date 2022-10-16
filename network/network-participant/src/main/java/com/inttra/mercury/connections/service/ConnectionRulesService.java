@@ -37,6 +37,7 @@ import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -344,20 +345,41 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
     }
 
 
-    public List<CountryBasics> getCountries(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+    public List<CountryBasics> getCountries(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
 
-        ParticipantExcludedCountries participantExcludedCountries = getParticipantExcludedCountries(networkParticipantId);
+        List<Integer> countryIdsTobeExcluded = new ArrayList<>();
+
         // Get Already allocated countries to exclude
         List<ConnectionRuleCountry> countriesAlreadyUsedInOtherRulesForParticipant = connRulesDao.getConnectionRuleCountriesForParticipant(networkParticipantId);
-        List<Integer> countryIdsTobeExcluded = new ArrayList<>();
-        countryIdsTobeExcluded.addAll(Optional.ofNullable(participantExcludedCountries).map(ParticipantExcludedCountries::getExcludedCountries).orElse(Collections.emptyList()));
-        countryIdsTobeExcluded.addAll(countriesAlreadyUsedInOtherRulesForParticipant.stream().map(ConnectionRuleCountry::getId).collect(Collectors.toList()));
+        countryIdsTobeExcluded.addAll(countriesAlreadyUsedInOtherRulesForParticipant.stream()
+                .filter(Objects::nonNull)
+                .filter(connectionRuleCountry -> connectionRuleCountry.getId() > 0)
+                .map(ConnectionRuleCountry::getId).collect(Collectors.toList()));
 
-        return geographyService.getAllCountryBasics().stream().filter(Objects::nonNull)
+
+        // Get Carrier Excluded Countries
+        ParticipantExcludedCountries participantExcludedCountries = getParticipantExcludedCountries(networkParticipantId);
+        countryIdsTobeExcluded.addAll(Optional.ofNullable(participantExcludedCountries).map(ParticipantExcludedCountries::getExcludedCountries).orElse(Collections.emptyList()));
+
+        List<CountryBasics> countries = geographyService.getAllCountryBasics();
+
+        // remove 'excluded' and 'already used' countries
+        countries = countries.stream().filter(Objects::nonNull)
                 .filter(country -> !CollectionSupport.collectionHas(countryIdsTobeExcluded, country.getId()))
                 .collect(Collectors.toList());
+
+        // if ruleId is provided, add the countries from the ruleId with Selected - true
+        if (!Strings.isNullOrEmpty(ruleId)) {
+            Optional<ConnectionRule> connectionRule = connRulesDao.findByRuleId(ruleId);
+            if (connectionRule.isPresent()) {
+                final List<CountryBasics> selectedCountries = connectionRule.get().getCountriesWhereRulesApplied().stream()
+                        .map(crCountry -> crCountry.getCountryBasics(true)).collect(Collectors.toList());
+                countries.addAll(selectedCountries);
+            }
+        }
+        return countries;
     }
 
 
@@ -462,7 +484,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         if(participantCustomFields != null && participantCustomFields.getCustomFields() != null && participantCustomFields.getCustomFields().hasFieldsDefined()) {
             dataFieldList.addAll(participantCustomFields.getCustomFields().getCustomDataFields(dataFieldList.size()));
         }
-        return dataFieldList;
+        return dataFieldList.stream().sorted(Comparator.comparingInt(DataField::getOrder)).collect(Collectors.toList());
     }
 
     /**

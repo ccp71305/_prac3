@@ -56,7 +56,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Annual Shipments in TEU")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
-            .order(2)
+            .order(5)
             .build();
 
     @JsonIgnore
@@ -74,7 +74,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Customer Number")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
-            .order(4)
+            .order(2)
             .build();
 
     @JsonIgnore
@@ -83,7 +83,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("B/L Number")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
-            .order(5)
+            .order(4)
             .build();
 
     @JsonIgnore
@@ -92,7 +92,7 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Government Tax Id")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
-            .order(98)
+            .order(90)
             .build();
 
     @JsonIgnore

@@ -30,7 +30,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-//Todo: Consider add warning statements while mapping
 @Slf4j
 public abstract class EdiMapper implements InboundToSubmissionMapper {
 
@@ -40,6 +39,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
 
         if (inboundContainerEvent != null) {
             containerEventSubmission = new ContainerEventSubmission();
+            mapTransactionDate(inboundContainerEvent, containerEventSubmission);
             mapCarrier(inboundContainerEvent, containerEventSubmission);
             mapEventTypeCode(inboundContainerEvent, containerEventSubmission);
             mapEventDateTime(inboundContainerEvent, containerEventSubmission);
@@ -52,6 +52,44 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         }
 
         return Optional.ofNullable(containerEventSubmission);
+    }
+
+    @Override
+    public void mapTransactionDate(EdiContainerEvent inboundContainerEvent, ContainerEventSubmission containerEventSubmission) {
+        String dateFormat;
+        String timeFormat;
+        if (StringUtils.isNotBlank(inboundContainerEvent.getInterchangeDate()) &&
+                StringUtils.isNotBlank(inboundContainerEvent.getInterchangeTime()) &&
+                (dateFormat = getInterchangeDateFormat(inboundContainerEvent.getInterchangeDate())) != null &&
+                (timeFormat = getInterchangeTimeFormat(inboundContainerEvent.getInterchangeTime())) != null) {
+            DateFormat transactionDateFormat = DateFormat.valueOf(dateFormat + timeFormat);
+            String transactionDate = (inboundContainerEvent.getInterchangeDate() + inboundContainerEvent.getInterchangeTime()).substring(0, transactionDateFormat.name().length());
+            containerEventSubmission.setTransactionCreateDate(new com.inttra.mercury.visibility.common.model.Date(transactionDate, transactionDateFormat));
+        } else {
+            log.warn("Could not set Transaction Create Datetime from interchange date: '{}' and time: '{}' ",
+                    inboundContainerEvent.getInterchangeDate(), inboundContainerEvent.getInterchangeTime());
+            containerEventSubmission.setTransactionCreateDate(null);
+        }
+    }
+
+    private String getInterchangeDateFormat(String interchangeDate) {
+        if (interchangeDate.length() == 8) {
+            return "CCYYMMDD";
+        } else if (interchangeDate.length() == 6) {
+            return  "YYMMDD";
+        } else {
+            return null;
+        }
+    }
+
+    private String getInterchangeTimeFormat(String interchangeTime) {
+        if (interchangeTime.length() == 4) {
+            return "HHMM";
+        } else if (interchangeTime.length() >= 6) {
+            return "HHMMSS";
+        } else {
+            return null;
+        }
     }
 
     @Override

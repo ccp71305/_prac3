@@ -87,7 +87,6 @@ public class ConnectionRulesResource {
     @GET
     @Timed
     @Path("/loa/{networkParticipantId}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public ParticipantLOA getParticipantLOADetails(@Context SecurityContext context, @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.getParticipantLOA(inttraPrincipal, networkParticipantId);
@@ -149,9 +148,10 @@ public class ConnectionRulesResource {
     @Path("/countries/{networkParticipantId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<CountryBasics> getCountries(@Context SecurityContext context,
-                                            @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId) {
+                                            @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                            @QueryParam("ruleId") String ruleId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return rulesService.getCountries(inttraPrincipal, networkParticipantId);
+        return rulesService.getCountries(inttraPrincipal, networkParticipantId, ruleId);
     }
 
     @GET

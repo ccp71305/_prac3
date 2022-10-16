@@ -34,10 +34,8 @@ public class ConnectionsNotificationListener implements Listener {
             int batchSize = (serviceConfig != null &&
                              serviceConfig.getNumberOfBatchesToPoll() != null  &&
                              serviceConfig.getNumberOfBatchesToPoll() > 0) ? serviceConfig.getNumberOfBatchesToPoll() : DEFAULT_MAX_BATCH_SIZE;
-            for (int batchIndex = 0; batchIndex < batchSize; batchIndex++) {
-                if (!isStop()) {
-                    processConnectionNotifications();
-                }
+            if (!isStop()) {
+                processConnectionNotifications(batchSize);
             }
         }
         catch (Exception ex) {
@@ -57,27 +55,31 @@ public class ConnectionsNotificationListener implements Listener {
         return Thread.currentThread().isInterrupted() || interrupted;
     }
 
-    private void processConnectionNotifications() {
-        processNotificationServiceForCarriers();
+    private void processConnectionNotifications(int batchSize) {
+        processNotificationServiceForCarriers(batchSize);
     }
 
     /**
-     *  Notification service performes in 3 steps.
+     *  Notification service performs in 3 steps.
      *  1. Identify the transactions for Notifications (Update such transactions with unique instance id - Separate for each task)
      *  2. Fetch identified transaction from above.
      *  3. Send reminder for transaction and update the fields respectively.
      */
-    private void processNotificationServiceForCarriers() {
+    private void processNotificationServiceForCarriers(int batchSize) {
         // Identify and update the requests with the Unique Notification ID
-        try {
-            connectionNotificationService.updateConnectionRequestsForCarrierNotification();
-            List<Integer> carrierConnectionsRequestIdList = connectionNotificationService.getConnectionRequestIdsForCarrierNotification();
-            if(carrierConnectionsRequestIdList != null && !carrierConnectionsRequestIdList.isEmpty()) {
-                carrierConnectionsRequestIdList.forEach(connectionRequestId -> connectionNotificationService.sendRemainderNotificationForCarrier(connectionRequestId));
+        boolean nextRun = true;
+        for (int batchIndex = 0; (batchIndex < batchSize && nextRun); batchIndex++) {
+            try {
+                connectionNotificationService.updateConnectionRequestsForCarrierNotification();
+                List<Integer> carrierConnectionsRequestIdList = connectionNotificationService.getConnectionRequestIdsForCarrierNotification();
+                if(carrierConnectionsRequestIdList != null && !carrierConnectionsRequestIdList.isEmpty()) {
+                    carrierConnectionsRequestIdList.forEach(connectionRequestId -> connectionNotificationService.sendRemainderNotificationForCarrier(connectionRequestId));
+                }
+                nextRun = carrierConnectionsRequestIdList.size() > 0; // Execute the next cycle if the records were found in the current cycle.
             }
-        }
-        catch (Exception ex) {
-            log.error("Error while processing connection notification: ", ex);
+            catch (Exception ex) {
+                log.error("Error while processing connection notification: ", ex);
+            }
         }
     }
 }
