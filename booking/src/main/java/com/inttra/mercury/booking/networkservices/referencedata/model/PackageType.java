@@ -39,5 +39,7 @@ public class PackageType {
 
     private String lastModifiedBy;
 
+    private String imoCode;
 
+    private String type;
 }

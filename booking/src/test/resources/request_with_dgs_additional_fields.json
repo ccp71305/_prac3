@@ -21,7 +21,6 @@
       "111-111-11111"
     ],
     "faxes": [
-
     ],
     "emails": [
       "shahil.rahman@e2open.com"
@@ -40,10 +39,8 @@
   "serviceType": null,
   "complianceDetails": null,
   "generalComments": [
-
   ],
   "customerChangeSummary": [
-
   ],
   "transactionLocations": [
     {
@@ -84,7 +81,6 @@
     }
   ],
   "references": [
-
   ],
   "parties": [
     {
@@ -120,7 +116,6 @@
             "111-111-11111"
           ],
           "faxes": [
-
           ],
           "emails": [
             "shahil.rahman@e2open.com"
@@ -128,10 +123,8 @@
         }
       ],
       "requestedDocuments": [
-
       ],
       "charges": [
-
       ],
       "partyResolvedAlias": "CU21"
     },
@@ -146,13 +139,10 @@
       "passThroughCode": null,
       "address": null,
       "contacts": [
-
       ],
       "requestedDocuments": [
-
       ],
       "charges": [
-
       ],
       "partyResolvedAlias": "CQAE"
     },
@@ -189,7 +179,6 @@
             "111-111-1111"
           ],
           "faxes": [
-
           ],
           "emails": [
             "TESTSHIPPER_EDIF@inttra.com"
@@ -197,12 +186,118 @@
         }
       ],
       "requestedDocuments": [
-
       ],
       "charges": [
-
       ],
       "partyResolvedAlias": "CU21"
+    },
+    {
+      "partyRole": "Shipper",
+      "partyINTTRACompanyId": "999999",
+      "partyAlias": "PARTYALIAS_sHoGxh6",
+      "partyName1": "PARTYNAME_eXVJEU",
+      "dunsNumber": "DUNSNUMBER_lD6cYt",
+      "passThroughCode": "PASSTHROUGHCODE_k24uoIqG2",
+      "address": {
+        "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_YQZls0",
+        "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_QPuHulckj",
+        "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_y0RYk",
+        "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_mRtAJGoPj",
+        "street01": "STREET01_pNiJpbn",
+        "street02": "STREET02_BKDIZk",
+        "city": "CITY_dESFc",
+        "state": "STATE_7ZaGO",
+        "postalCode": "POSTALCODE_y49",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "DE",
+          "countryName": "TEST_CNTRY_NAME"
+        }
+      },
+      "contacts": [
+        {
+          "name": "NAME_UxQNu8bP",
+          "contactType": "InformationContact",
+          "phones": [
+            "_rB4Rz0gNQ",
+            "_zkbqW"
+          ],
+          "faxes": [
+            "_rrZ2Gsso9",
+            "_RMo5iWo"
+          ],
+          "emails": [
+            "_4KszE",
+            "_wFYfc8"
+          ]
+        },
+        {
+          "name": "NAME_XsT0w",
+          "contactType": "NotificationContact",
+          "phones": [
+            "_mYrjm9",
+            "_xj3ycJo"
+          ],
+          "faxes": [
+            "_FYjwR",
+            "_e7Y9F9"
+          ],
+          "emails": [
+            "_6JUMqR3",
+            "_6iHGW"
+          ]
+        }
+      ],
+      "requestedDocuments": [
+        {
+          "blType": "HouseBill",
+          "blStatusType": "Freighted",
+          "quantity": 4603,
+          "houseBillNumber": "HOUSEBILLNUMBER_mvF025N4K"
+        },
+        {
+          "blType": "BillOfLadingCopy",
+          "blStatusType": "NotFreighted",
+          "quantity": 4828,
+          "houseBillNumber": "HOUSEBILLNUMBER_0K5x300vo"
+        }
+      ],
+      "charges": [
+        {
+          "chargeType": "OriginHaulage",
+          "paymentTerm": "Collect",
+          "chargeLocation": {
+            "identifierType": "UNLOC",
+            "identifierValue": "IDENTIFIERVALUE_bSnHVWKNs",
+            "city": "CITY_2Cmlg",
+            "subdivision": "SUBDIVISION_AyWtaM",
+            "country": {
+              "countryCodeType": "ISO",
+              "countryCodeValue": "DE",
+              "countryName": "TEST_CNTRY_NAME"
+            },
+            "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_9Z9uwObJU",
+            "locationType": "PlaceOfPayment"
+          }
+        },
+        {
+          "chargeType": "DestinationHaulage",
+          "paymentTerm": "Collect",
+          "chargeLocation": {
+            "identifierType": "UNLOC",
+            "identifierValue": "IDENTIFIERVALUE_gNmHdX",
+            "city": "CITY_BU3KU",
+            "subdivision": "SUBDIVISION_xN8h5pX",
+            "country": {
+              "countryCodeType": "ISO",
+              "countryCodeValue": "DE",
+              "countryName": "TEST_CNTRY_NAME"
+            },
+            "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_AQXuTJ",
+            "locationType": "PlaceOfPayment"
+          }
+        }
+      ]
     }
   ],
   "transportLegs": [
@@ -258,9 +353,9 @@
       "packageType": "OUTER",
       "lineNumber": 1,
       "count": 12,
-      "typeCode": "EDI",
-      "typeValue": null,
-      "typeDescription": "Ammo Pack",
+      "typeCode": "IMO",
+      "typeValue": "1A1",
+      "typeDescription": "STEEL DRUMS, NON-REMOVABLE HEAD",
       "inCount": null,
       "inTypeCode": null,
       "inTypeValue": null,
@@ -283,17 +378,13 @@
         "volumeValue": "12"
       },
       "goodsReferences": [
-
       ],
       "marks": [
-
       ],
       "marksAndNumbers": [
-
       ],
       "outOfGaugeDetails": null,
       "splitGoodsDetailsList": [
-
       ],
       "dangerousGoods": [
         {
@@ -301,7 +392,7 @@
           "substanceNumber": "12",
           "versionNumber": "12",
           "undgNumber": "1234",
-          "undgNumberVariant" : "1234",
+          "undgNumberVariant": "1234",
           "shipmentFlashpoint": "122",
           "shipmentFlashPointType": "CEL",
           "packageDangerType": "GreatDanger",
@@ -309,17 +400,17 @@
           "termCardNumber": "1212",
           "imoCode1": null,
           "imoCode2": null,
-          "waste" : true,
+          "waste": true,
           "hot": true,
-          "sadp" : {
+          "sadp": {
             "value": "123",
             "type": "CEL"
           },
-          "emergencyTemperature" : {
+          "emergencyTemperature": {
             "value": "345",
             "type": "CEL"
           },
-          "controlTemperature" : {
+          "controlTemperature": {
             "value": "678",
             "type": "CEL"
           },
@@ -327,14 +418,14 @@
             "dateValue": "202209251316",
             "dateFormat": "CCYYMMDDHHMM"
           },
-          "exceptedQuantity" : "E0",
-          "segregationGroup" : {
-            "group" : 1,
+          "exceptedQuantity": "E0",
+          "segregationGroup": {
+            "group": 1,
             "groupCode": "SGG5",
-            "description" : "Chlorites"
+            "description": "Chlorites"
           },
-          "naNumberApplicable" : true,
-          "reportableQuantity" : true,
+          "naNumberApplicable": true,
+          "reportableQuantity": true,
           "emergencyResponseGuideNumber": "emerResGuiNum",
           "emergencySupportContractReference": "9876542",
           "additionalInformation": "Gen Comments",
@@ -357,10 +448,8 @@
                 "123456"
               ],
               "faxes": [
-
               ],
               "emails": [
-
               ]
             }
           ],
@@ -406,28 +495,24 @@
       "temperature": null,
       "reeferHandling": null,
       "references": [
-
       ],
       "comments": [
-
       ],
       "specialServices": null,
       "equipmentOutOfGaugeDetails": null,
       "haulage": {
         "arrangement": "MerchantMerchant",
         "points": [
-
         ]
       },
-      "fumigationDateAndTime" : {
+      "fumigationDateAndTime": {
         "dateValue": "202209251316",
         "dateFormat": "CCYYMMDDHHMM"
       },
-      "fumigationTypeAndAmount" : "12 units, weekly"
+      "fumigationTypeAndAmount": "12 units, weekly"
     }
   ],
   "valueAddedServiceOffers": [
-
   ],
   "perContainerReleaseFlag": false,
   "notifyMe": true
