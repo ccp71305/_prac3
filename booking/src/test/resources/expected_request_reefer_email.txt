@@ -183,34 +183,34 @@ OUTER PACK 1 DETAILS:
 
    TECHNICAL NAME:  technicalName
 
-    UN Number/ NA Number:   undgNumber
-    IMDG Amendment:  versionNumber
-    IMO Classification:  abc
-    Sub Risk 1: imoCode1
-    Sub Risk 2: imoCode2
-    Not Marine Pollutant
-    EMS:  emsNumber
-    Aggregation State:  Gas
-    Limited Quantity
-    Packing Group:  2 (Medium Danger)
-    Net Explosive Content:  123 Pounds
-    Net Volume:  234 Gallons
-    Flash Point Temperature:  shipmentFlashpoint Centigrade
+   UN Number/NA Number:  undgNumber
+   IMDG Amendment:  versionNumber
+   IMO Classification:  abc
+   Sub Risk 1:  imoCode1
+   Sub Risk 2:  imoCode2
+   Not Marine Pollutant
+   EMS:  emsNumber
+   Aggregation State:  Gas
+   Limited Quantity
+   Packing Group:  2 (Medium Danger)
+   Net Explosive Content:  123 Pounds
+   Net Volume:  234 Gallons
+   Flash Point Temperature:  shipmentFlashpoint Centigrade
 
-    EMERGENCY CONTACT
+   EMERGENCY CONTACT
 
     Contact Name:  contact name
     Contact Phone Number:  123, 234
 
-    ADDITIONAL DETAILS
+   ADDITIONAL DETAILS
 
     Empty, Uncleaned Receptacle
 
-    US Information (49CFR)
+   US Information (49CFR)
 
-    Inhalant Hazard: A
+    Inhalant Hazard:  true
 
-    ADDITIONAL INFORMATION
+   ADDITIONAL INFORMATION
 
     Radioactive Measurement:  1.2 Megabecquerels
     Acid Concentration:  2.2 Percent Acid to Water
@@ -224,7 +224,7 @@ OUTER PACK 1 DETAILS:
     Regulatory Information
     regulatoryInformation
 
-    PLACARD INFORMATION
+    Placard Information
     hazardInformation
 
     IBC Package Code:  packageInfo
