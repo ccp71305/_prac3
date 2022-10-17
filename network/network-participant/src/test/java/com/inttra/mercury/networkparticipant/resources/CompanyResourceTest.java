@@ -3,6 +3,7 @@ package com.inttra.mercury.networkparticipant.resources;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.compliance.services.ComplianceScreeningService;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.InttraAddress;
@@ -53,6 +54,8 @@ public class CompanyResourceTest {
 
     private static InttraCompanyService inttraCompanyService;
 
+    private static ComplianceScreeningService complianceScreeningService;
+
     @Mock
     private static EntitlementsDao entitlementsDao;
 
@@ -67,7 +70,7 @@ public class CompanyResourceTest {
         inttraCompanyDao = mock(InttraCompanyDao.class);
         mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
-        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService);
+        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).legacyUserId(123455).build());
