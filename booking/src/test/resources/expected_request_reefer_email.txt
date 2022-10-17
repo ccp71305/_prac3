@@ -179,46 +179,57 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
    HAZARDOUS DETAILS (OUTER PACK 1):
    --------------------------------------------------
-   PROPER SHIPPING NAME
-   shippingName
+   PROPER SHIPPING NAME:  shippingName
 
-   UN Number:  undgNumber
-   IMO Code:  abc, imoCode1, imoCode2
-   Net-Net Weight:  123 Pounds
-   Net Volume:  234 Gallons
-   Regulation Page Number:  substanceNumber
-   Regulation Version Number:  versionNumber
-   Flash Point Temperature:  shipmentFlashpoint Centigrade
-   Packing Group:  2 (Medium Danger)
-   EMS:  emsNumber
-   TREM Card Number:  termCardNumber
-   Aggregation State:  Gas
-   IBC Package Code:  packageInfo
-   Marine Pollutant Status:  Not Marine Pollutant
-   Radioactive Measurement:  1.2 Megabecquerels
-   Acid Concentration:  2.2 Percent Acid to Water
-   Transport of Dangerous Goods in Limited Quantities
-   Inhalant Hazard
-   Empty, Uncleaned Receptacle
+   TECHNICAL NAME:  technicalName
 
-   EMERGENCY CONTACT
-   Contact Name:  contact name
-   Contact Phone Number:  123, 234
+    UN Number/ NA Number:   undgNumber
+    IMDG Amendment:  versionNumber
+    IMO Classification:  abc
+    Sub Risk 1: imoCode1
+    Sub Risk 2: imoCode2
+    Not Marine Pollutant
+    EMS:  emsNumber
+    Aggregation State:  Gas
+    Limited Quantity
+    Packing Group:  2 (Medium Danger)
+    Net Explosive Content:  123 Pounds
+    Net Volume:  234 Gallons
+    Flash Point Temperature:  shipmentFlashpoint Centigrade
 
-   TECHNICAL NAME
-   technicalName
+    EMERGENCY CONTACT
 
-   GENERAL COMMENTS
-   additionalInformation
+    Contact Name:  contact name
+    Contact Phone Number:  123, 234
 
-   RADIOACTIVE GOODS INFORMATION
-   radioActiveAdditionalInformation
+    ADDITIONAL DETAILS
 
-   PLACARD INFORMATION
-   hazardInformation
+    Empty, Uncleaned Receptacle
 
-   REGULATORY INFORMATION
-   regulatoryInformation
+    US Information (49CFR)
+
+    Inhalant Hazard: A
+
+    ADDITIONAL INFORMATION
+
+    Radioactive Measurement:  1.2 Megabecquerels
+    Acid Concentration:  2.2 Percent Acid to Water
+
+    General Comments
+    additionalInformation
+
+    Radioactive Goods Information
+    radioActiveAdditionalInformation
+
+    Regulatory Information
+    regulatoryInformation
+
+    PLACARD INFORMATION
+    hazardInformation
+
+    IBC Package Code:  packageInfo
+    TREM Card Number:  termCardNumber
+    Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
