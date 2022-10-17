@@ -207,10 +207,10 @@ public class CompanyResourceTest {
 
 
 
-    @Test
+    @Test(expected = WebApplicationException.class)
     public void updateCompanyAddressOFACFail() {
         Address address = Address.builder()
-                .id(8200)
+                .id(82000)
                 .type(Address.AddressType.Primary)
                 .street1("1 Upper Pond Rd")
                 .city("Parsippany")
@@ -221,16 +221,12 @@ public class CompanyResourceTest {
                 .build();
         List<Address> addressList = new ArrayList<>();
         addressList.add(address);
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(119).inttraCompanyId(1000)
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(118).inttraCompanyId(1000)
                 .address(addressList).build();
-        InttraAddress inttraAddress = inttraCompanyService.convertMercuryAddressToInttraAddress(address, networkParticipant.getInttraCompanyId());
-        inttraAddress.setGeoArea(12345999);
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
-        when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
-        when(inttraCompanyDao.getNextSequenceNumberForGeographyArea()).thenReturn(Long.valueOf(12345999));
+        when(networkParticipantDao.getNetworkParticipantById(118)).thenReturn(networkParticipant);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().build().builder().rpsStatus(RpsStatus.HOLD).build());
-        instance.updateCompanyAddress(securityContext, address, 119);
+        instance.updateCompanyAddress(securityContext, address, 118);
 
-        verify(networkParticipantDao, times(0)).updateCompanyAddress(address, networkParticipant.getId());
     }
 }
