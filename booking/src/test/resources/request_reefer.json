@@ -452,6 +452,7 @@
         "limitedQuantities": true,
         "technicalName": "technicalName",
         "packagingInformation": "packageInfo",
+        "sadp": null,
         "contacts": [
           {
             "name": "contact name",
