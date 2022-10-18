@@ -1380,8 +1380,8 @@
                 {{~#if equipmentSizeCode.sizeCodeValue }}
                     Size/Type Code: &nbsp;{{ equipmentSizeCode.sizeCodeValue }} &nbsp;({{ equipmentSizeCode.sizeCodeDescription }})<br/>
                 {{~/if ~}}
-                {{~#if fumigationDateAndTime }}
-                    Fumigation Date & Time: &nbsp;{{ fumigationDateAndTime }}<br/>
+                {{~#if fumigationDateAndTime.dateValue }}
+                    Fumigation Date & Time: &nbsp;{{ fumigationDateAndTime.dateValue }}<br/>
                 {{~/if ~}}
                 {{~#if fumigationTypeAndAmount }}
                     Fumigant Amount & Type: &nbsp;{{ fumigationTypeAndAmount }})<br/>

@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.INTTRACommon.Types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
 
 @JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum SegregationGroup {
@@ -30,6 +31,7 @@ public enum SegregationGroup {
 
 
     public int group;
+    @Getter
     public String groupCode;
     public String description;
 
