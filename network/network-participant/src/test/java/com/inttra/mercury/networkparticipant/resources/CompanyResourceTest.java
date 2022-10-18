@@ -103,7 +103,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
-        instance.updateCompanyName(securityContext, networkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant,false);
 
         verify(networkParticipantDao, times(1)).updateNetworkParticipantCompanyName(networkParticipant);
         verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
@@ -120,7 +120,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(null);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
-        instance.updateCompanyName(securityContext, networkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -130,7 +130,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
-        instance.updateCompanyName(securityContext, networkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -142,7 +142,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
-        instance.updateCompanyName(securityContext, networkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -155,7 +155,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(
                 networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
-        instance.updateCompanyName(securityContext, networkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
     @Test
@@ -180,7 +180,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
         when(inttraCompanyDao.getNextSequenceNumberForGeographyArea()).thenReturn(Long.valueOf(12345999));
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().build().builder().rpsStatus(RpsStatus.PASS).build());
-        instance.updateCompanyAddress(securityContext, address, 119);
+        instance.updateCompanyAddress(securityContext, address, 119,false);
 
         verify(networkParticipantDao, times(1)).updateCompanyAddress(address, networkParticipant.getId());
         verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
@@ -202,7 +202,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
         when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
-        instance.updateCompanyAddress(securityContext, address, 119);
+        instance.updateCompanyAddress(securityContext, address, 119,false);
     }
 
 
@@ -226,7 +226,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
         when(networkParticipantDao.getNetworkParticipantById(118)).thenReturn(networkParticipant);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().build().builder().rpsStatus(RpsStatus.HOLD).build());
-        instance.updateCompanyAddress(securityContext, address, 118);
+        instance.updateCompanyAddress(securityContext, address, 118,false);
 
     }
 }

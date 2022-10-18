@@ -7,8 +7,6 @@ import com.inttra.mercury.compliance.services.ComplianceScreeningService;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
@@ -26,8 +24,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.ws.rs.core.SecurityContext;
-import java.util.Date;
 
 @Slf4j
 public class CompanyService {
@@ -98,22 +94,14 @@ public class CompanyService {
     }
 
     @Transactional
-    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal) {
+    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
 
         if (networkParticipant != null && networkParticipant.getId() > 0) {
             validateCompanyName(networkParticipant);
 
             //ION-889
-            NPComplianceRequest npComplianceRequest =
-                    buildNpComplianceRequest(networkParticipant,null,"company");
-            if(null!=npComplianceRequest) {
-                NPComplianceResponse npComplianceResponse =
-                        complianceScreeningService.doCompliance(npComplianceRequest);
+            performOfacCheck(networkParticipant,null,"company", ofacOverride);
 
-                if (npComplianceResponse.getRpsStatus().equals(RpsStatus.HOLD)) {
-                    throw new WebApplicationException("Company Name OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
-                }
-            }
             networkParticipant.setLastModifiedDateUtc(new Date());
             networkParticipant.setLastModifiedBy(inttraPrincipal.getId());
 
@@ -124,7 +112,7 @@ public class CompanyService {
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
 
-    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal) {
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
 
         if (address != null && networkParticipantId != null) {
             NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
@@ -132,16 +120,7 @@ public class CompanyService {
             validateCompanyAddress(address, np);
 
             //ION-889
-            NPComplianceRequest npComplianceRequest =
-                    buildNpComplianceRequest(np,address,"address");
-            if(null!=npComplianceRequest) {
-                NPComplianceResponse npComplianceResponse =
-                        complianceScreeningService.doCompliance(npComplianceRequest);
-
-                if (npComplianceResponse.getRpsStatus().equals(RpsStatus.HOLD)) {
-                    throw new WebApplicationException("Company Address OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
-                }
-            }
+            performOfacCheck(np,address,"address", ofacOverride);
 
             address.setLastModifiedDateUtc(new Date());
             address.setLastModifiedBy(inttraPrincipal.getId());
@@ -153,6 +132,27 @@ public class CompanyService {
         }
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
+
+
+    private void performOfacCheck(NetworkParticipant networkParticipant,Address address,String updateType, boolean ofacOverride) {
+        if(!ofacOverride) {
+            NPComplianceRequest npComplianceRequest =
+                    buildNpComplianceRequest(networkParticipant, address, updateType);
+            if (null != npComplianceRequest) {
+                NPComplianceResponse npComplianceResponse =
+                        complianceScreeningService.doCompliance(npComplianceRequest);
+
+                if (npComplianceResponse.getRpsStatus().equals(RpsStatus.HOLD)) {
+                    if(updateType.equalsIgnoreCase("company")) {
+                        throw new WebApplicationException("Company Name OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+                    }else if(updateType.equalsIgnoreCase("address")){
+                        throw new WebApplicationException("Company Address OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+                    }
+                }
+            }
+        }
+    }
+
 
     private void validateCompanyName(NetworkParticipant networkParticipant) {
         NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
