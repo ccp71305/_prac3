@@ -178,7 +178,6 @@ public abstract class Report implements AutoCloseable {
         if(emailType==null || emailType.equals(EmailType.GEN)){
             this.reportRequestService.sendReportGeneratedNotification(this.requestId);
         }else {
-            //Currently only for DnD flow
             //default - email retrieved from report request userid - users contact email
             List<String> emailAddress = Arrays.asList(reportRequest.getEmailAddress());
 
