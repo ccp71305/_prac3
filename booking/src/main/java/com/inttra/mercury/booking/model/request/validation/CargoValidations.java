@@ -154,7 +154,7 @@ public class CargoValidations {
 
             //DGS Validations
             if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()) {
-            	  checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
+                checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
                 dgsValidations(packageDetail.getDangerousGoods(), errors, index+1);
                 dgsApiValidations.validate(packageDetail.getDangerousGoods(), errors, bookingRequestContract.getChannel(), 
                         bookingRequestContract.calcEquipment());
@@ -328,10 +328,15 @@ public class CargoValidations {
             }
         }
 
-        if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty() &&
-                com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE != packageDetail.getPackageType() &&
-                com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER != packageDetail.getPackageType()){
-            PackageDetails outerPack = getOuterPack(packageDetail, packageDetails);
+        if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()){
+            PackageDetails outerPack;
+            if (com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE != packageDetail.getPackageType() &&
+                    com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER != packageDetail.getPackageType()) {
+                outerPack = getOuterPack(packageDetail, packageDetails);
+            } else {
+                outerPack = packageDetail;
+            }
+
             Integer outerPackIndex = packageDetails.indexOf(outerPack) + 1;
             if (outerPack == null || outerPack.getCount() == null || outerPack.getCount() <=0) {
                 errors.add(ValidationError.builder(messages, ERROR_996016).cargoLineNumber(outerPackIndex).build());
@@ -339,7 +344,9 @@ public class CargoValidations {
 
             if (outerPack == null || (outerPack.getTypeValue() == null && outerPack.getTypeDescription() == null)) {
                 errors.add(ValidationError.builder(messages, ERROR_996017).cargoLineNumber(outerPackIndex).build());
-            } else if (outerPack != null && outerPack.getTypeValue() != null) {
+            } else if (outerPack != null && outerPack.getTypeValue() != null &&
+                    com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE != packageDetail.getPackageType() &&
+                    com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER != packageDetail.getPackageType()) {
                 validatePackageTypeValue(outerPack, errors, outerPackIndex);
             }
         }
