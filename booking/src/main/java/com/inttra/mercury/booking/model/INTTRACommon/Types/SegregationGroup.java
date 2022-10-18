@@ -43,10 +43,10 @@ public enum SegregationGroup {
     public static SegregationGroup forValues(@JsonProperty("group") int group, @JsonProperty("groupCode") String groupCode, @JsonProperty("description") String description) {
         for (SegregationGroup segregationGroup : SegregationGroup.values()) {
             if (group > 0 && groupCode != null && description != null) {
-                if (segregationGroup.group == group && segregationGroup.groupCode.equals(groupCode) && segregationGroup.description.equals(description)) {
+                if (segregationGroup.group == group && segregationGroup.groupCode.equalsIgnoreCase(groupCode) && segregationGroup.description.equalsIgnoreCase(description)) {
                     return segregationGroup;
                 }
-            } else if (segregationGroup.description.equals(description)) {
+            } else if (description != null && segregationGroup.description.equalsIgnoreCase(description)) {
                 return segregationGroup;
             }
         }

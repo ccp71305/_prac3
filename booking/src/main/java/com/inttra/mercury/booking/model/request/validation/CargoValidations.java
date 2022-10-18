@@ -328,10 +328,15 @@ public class CargoValidations {
             }
         }
 
-        if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty() &&
-                com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE != packageDetail.getPackageType() &&
-                com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER != packageDetail.getPackageType()){
-            PackageDetails outerPack = getOuterPack(packageDetail, packageDetails);
+        if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()){
+            PackageDetails outerPack;
+            if (com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE != packageDetail.getPackageType() &&
+                    com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER != packageDetail.getPackageType()) {
+                outerPack = getOuterPack(packageDetail, packageDetails);
+            } else {
+                outerPack = packageDetail;
+            }
+
             Integer outerPackIndex = packageDetails.indexOf(outerPack) + 1;
             if (outerPack == null || outerPack.getCount() == null || outerPack.getCount() <=0) {
                 errors.add(ValidationError.builder(messages, ERROR_996016).cargoLineNumber(outerPackIndex).build());
