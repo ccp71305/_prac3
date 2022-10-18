@@ -441,8 +441,8 @@ public class CargoValidationsTest {
         request.setPackageDetails(CollectionSupport.list(packageDetails0));
 
         List<ValidationError> errors0 = cargoValidations.executeCargoValidations(request, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996004);
+        assertThat(errors0).isNotNull().hasSize(2).extracting(ValidationError::getCode)
+                .containsExactlyInAnyOrder(CargoValidations.ERROR_996004,CargoValidations.ERROR_996016);
     }
 
     @Test
@@ -461,13 +461,13 @@ public class CargoValidationsTest {
         request.setPackageDetails(CollectionSupport.list(packageDetails0));
 
         List<ValidationError> errors0 = cargoValidations.executeCargoValidations(request, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996003);
+        assertThat(errors0).isNotNull().hasSize(2).extracting(ValidationError::getCode)
+                .containsExactlyInAnyOrder(CargoValidations.ERROR_996003,CargoValidations.ERROR_996016);
 
         packageDetails0.setCount(100000000);
         List<ValidationError> errors1 = cargoValidations.executeCargoValidations(request, context);
-        Assert.assertEquals(errors1.size(), 1);
-        Assert.assertEquals(errors1.get(0).getCode(), CargoValidations.ERROR_996003);
+        assertThat(errors0).isNotNull().hasSize(2).extracting(ValidationError::getCode)
+                .containsExactlyInAnyOrder(CargoValidations.ERROR_996003,CargoValidations.ERROR_996016);
 
     }
 
@@ -484,8 +484,8 @@ public class CargoValidationsTest {
         request.setPackageDetails(CollectionSupport.list(packageDetails0));
 
         List<ValidationError> errors0 = cargoValidations.executeCargoValidations(request, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996005);
+        assertThat(errors0).isNotNull().hasSize(2).extracting(ValidationError::getCode)
+                .containsExactlyInAnyOrder(CargoValidations.ERROR_996005,CargoValidations.ERROR_996017);
     }
 
     @Test
