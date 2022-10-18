@@ -668,7 +668,15 @@ Container Number:  {{#if identifierValue ~}}
                         {{~/equals ~}}
 {{~/if ~}}
 
-{{> templates/CommonTemplateParts/ReeferTextPart ~}}
+    {{> templates/CommonTemplateParts/ReeferTextPart ~}}
+
+{{!-- Clean line break --}}
+{{~#if fumigationDateAndTime }}
+    Fumigation Date & Time: {{ fumigationDateAndTime }}
+{{~/if ~}}
+{{~#if fumigationTypeAndAmount }}
+    Fumigant Amount & Type: {{ fumigationTypeAndAmount }}
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 
