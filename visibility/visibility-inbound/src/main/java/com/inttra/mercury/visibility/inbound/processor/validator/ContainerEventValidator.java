@@ -142,12 +142,17 @@ public class ContainerEventValidator {
             );
         }
 
-        // Resolve containerType or return null
-        return containerTypeService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode())
-                .orElseGet(() -> {
-                    log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
-                    return null;
-                });
+        try {
+            // Resolve containerType or return null
+            return containerTypeService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode())
+                    .orElseGet(() -> {
+                        log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
+                        return null;
+                    });
+        } catch (WebApplicationException wae) {
+            log.warn("Container Type API Failure {}", wae.getMessage(), wae);
+            return null;
+        }
     }
 
     private Map<String, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {

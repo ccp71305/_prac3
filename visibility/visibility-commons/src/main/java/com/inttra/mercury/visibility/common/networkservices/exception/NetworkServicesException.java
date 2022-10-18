@@ -1,8 +1,6 @@
 package com.inttra.mercury.visibility.common.networkservices.exception;
 
-import javax.ws.rs.WebApplicationException;
-
-public class NetworkServicesException extends WebApplicationException {
+public class NetworkServicesException extends RuntimeException {
 
     public NetworkServicesException(String message) {
         super(message);

@@ -66,7 +66,7 @@ public class NetworkServiceClient {
                 return response;
             } catch (ProcessingException pe) {
                 if (pe.getCause() instanceof SocketTimeoutException) {
-                    log.info("SocketTimeOutException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                    log.warn("SocketTimeOutException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 } else {
                     //Retry for now.
                     log.warn("ProcessingException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
@@ -75,14 +75,14 @@ public class NetworkServiceClient {
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
-                    log.info("NotAuthorizedException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                    log.warn("NotAuthorizedException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 }
                 authClient.newToken();
             } catch (ServerErrorException wae) {
-                log.info("ServerErrorException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.warn("ServerErrorException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
             } catch (NotFoundException wae) {
-                log.info("NotFoundException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.warn("NotFoundException occurred while calling POST to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
             } catch (WebApplicationException wae) {
                 log.warn("WebApplicationException occurred while calling POST to following service: " + webTarget.getUri().toString(), wae);
@@ -107,7 +107,7 @@ public class NetworkServiceClient {
                 return Optional.ofNullable(response);
             } catch (ProcessingException pe) {
                 if (pe.getCause() instanceof SocketTimeoutException) {
-                    log.info("SocketTimeOutException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                    log.warn("SocketTimeOutException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 } else {
                     //Retry for now.
                     log.warn("ProcessingException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
@@ -116,14 +116,14 @@ public class NetworkServiceClient {
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
-                    log.info("NotAuthorizedException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                    log.warn("NotAuthorizedException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 }
                 authClient.newToken();
             } catch (ServerErrorException wae) {
-                log.info("ServerErrorException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.warn("ServerErrorException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
             } catch (NotFoundException wae) {
-                log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.warn("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 return Optional.empty();
             } catch (WebApplicationException wae) {
                 log.warn("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
