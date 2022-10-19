@@ -57,6 +57,4 @@ public class IntegrationProfileSQLBuilder {
                     " and ipa.integrationProfileId = ip.id)");
         }}.toString();
     }
-
-
 }

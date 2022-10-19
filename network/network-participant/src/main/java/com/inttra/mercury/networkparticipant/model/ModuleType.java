@@ -21,7 +21,7 @@ public enum ModuleType {
     VAS("vas", "", ""),
     Registration("registration", "Registration", ""),
     WebBL("webBL", "WEBBL", "Web B/L"),
-    InternalSystems("InternalSystems", "InternalSystems", "Internal Systems");
+    InternalSystems("internalSystems", "InternalSystems", "Internal Systems");
 
 
     @Getter
@@ -73,7 +73,7 @@ public enum ModuleType {
                 return IOT;
             case "vas":
                 return VAS;
-            case "InternalSystems":
+            case "internalSystems":
                 return InternalSystems;
             default:
                 try {

@@ -16,7 +16,7 @@ public enum ModuleType {
     Pipeline("pipeline"),
     Rates("rates"),
     TxReport("tx-report"),
-    InternalSystems("InternalSystems");
+    InternalSystems("internalSystems");
 
 
     @Getter
@@ -53,7 +53,7 @@ public enum ModuleType {
                 return Pipeline;
             case "rates":
                 return Rates;
-            case "InternalSystems":
+            case "internalSystems":
                 return InternalSystems;
 
             default:

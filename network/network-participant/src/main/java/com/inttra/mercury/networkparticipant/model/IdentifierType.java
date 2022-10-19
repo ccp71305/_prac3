@@ -44,7 +44,7 @@ public enum IdentifierType {
     }
     private static void validateFtpId(String identifierValue) {
         if(Strings.isNullOrEmpty(identifierValue)) {
-            throw new IllegalArgumentException("Invalid value for FtpId");
+            throw new IllegalArgumentException("Empty/Null value not allowed for FTPId");
         }
     }
     private static void validateNetworkParticipantId(String identifierValue) {

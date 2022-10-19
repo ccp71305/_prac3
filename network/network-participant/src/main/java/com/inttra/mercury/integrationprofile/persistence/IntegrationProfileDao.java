@@ -91,7 +91,7 @@ public class IntegrationProfileDao {
     }
 
     public List<String> searchEdiIdOrFtpId(String mftIdOrEdiIdCode,String ftpIdOrEdiId) {
-        return (Strings.isNullOrEmpty(ftpIdOrEdiId) || ftpIdOrEdiId.length() < 3)
+        return Strings.isNullOrEmpty(ftpIdOrEdiId)
                 ? Collections.emptyList()
                 : mapper.searchEdiIdFtpId(mftIdOrEdiIdCode , ftpIdOrEdiId + WILDCARD);
     }
