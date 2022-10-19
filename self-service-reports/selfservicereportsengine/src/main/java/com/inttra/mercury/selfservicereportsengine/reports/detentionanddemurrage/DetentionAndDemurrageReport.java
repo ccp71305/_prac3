@@ -10,7 +10,6 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
-import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
@@ -18,7 +17,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequest
 import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.model.DetentionDemurrage;
 import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.persistance.DetentionAndDemurrageDao;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -101,14 +100,14 @@ public class DetentionAndDemurrageReport extends Report {
 
     private void loadDnDetails() {
 
-        RequestParameter category = findParam(Parameter.P_CATEGORY);
+        List<String> categories = requestParameters.getStringCollection(Parameter.P_CATEGORY);
 
         //fetch either detention or demurrage details or both depending on category parameter
-        if(category!=null && category.getValue()!=null ){
-            if(StringUtils.equalsAnyIgnoreCase(category.getValue(), Parameter.PARAM_VALUE_ANY, Parameter.PARAM_VALUE_STR_ONE)) {
+        if(CollectionUtils.isNotEmpty(categories)){
+            if(CollectionUtils.containsAny( categories,Parameter.PARAM_VALUE_ANY, Parameter.PARAM_VALUE_STR_ONE)) {
                 detentionList = detentionAndDemurrageDao.getDetentionDetails(requestParameters, locationCodes, getRequestId());
             }
-            if(StringUtils.equalsAnyIgnoreCase(category.getValue(),Parameter.PARAM_VALUE_ANY, Parameter.PARAM_VALUE_STR_TWO)) {
+            if(CollectionUtils.containsAny( categories,Parameter.PARAM_VALUE_ANY, Parameter.PARAM_VALUE_STR_TWO)) {
                 demurrageList = detentionAndDemurrageDao.getDemurrageDetails(requestParameters, locationCodes, getRequestId());
             }
         }
