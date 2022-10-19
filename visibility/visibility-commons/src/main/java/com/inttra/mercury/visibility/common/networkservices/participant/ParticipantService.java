@@ -6,8 +6,9 @@ import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
+import javax.ws.rs.WebApplicationException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -34,21 +35,43 @@ public class ParticipantService {
     }
 
     public Optional<NetworkParticipant> getByInntraCompanyId(String inttraCompanyId) {
-        return (StringUtils.isNumeric(inttraCompanyId))
-                ? networkParticipantService.getByInttraCompanyId(inttraCompanyId)
-                : Optional.empty();
+        try {
+            // check for integer value
+            Integer.parseInt(inttraCompanyId);
+            return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+        } catch (NumberFormatException nfe) {
+            return Optional.empty();
+        } catch (WebApplicationException wae) {
+            log.warn("Network Participant API Error: {}", wae.getMessage(), wae);
+            return Optional.empty();
+        }
     }
 
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
-        return networkParticipantService.getByScacCode(scacCode);
+        try {
+            return networkParticipantService.getByScacCode(scacCode);
+        } catch (WebApplicationException wae) {
+            log.warn("Network Participant API Error: {}", wae.getMessage(), wae);
+            return Optional.empty();
+        }
     }
 
     public Optional<NetworkParticipant> getByGlobalId(String globalId) {
-        return networkParticipantService.getByGlobalId(globalId);
+        try {
+            return networkParticipantService.getByGlobalId(globalId);
+        } catch (WebApplicationException wae) {
+            log.warn("Network Participant API Error: {}", wae.getMessage(), wae);
+            return Optional.empty();
+        }
     }
 
     public Optional<NetworkParticipant> getById(int id) {
-        return networkParticipantService.getById(id);
+        try {
+            return networkParticipantService.getById(id);
+        } catch (WebApplicationException wae) {
+            log.warn("Network Participant API Error: {}", wae.getMessage(), wae);
+            return Optional.empty();
+        }
     }
 
     public Optional<NetworkParticipant> resolveInttraOwnedAlias(String aliasValue) {
@@ -56,7 +79,12 @@ public class ParticipantService {
     }
 
     public Alias getAliasForParticipant(int ownerId, int participantId) {
-        return participantAliasService.getByParticipantId(participantId, ownerId);
+        try {
+            return participantAliasService.getByParticipantId(participantId, ownerId);
+        } catch (WebApplicationException wae) {
+            log.warn("Network Participant API Error: {}", wae.getMessage(), wae);
+            return null;
+        }
     }
 
     @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_COMPANY_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30)
@@ -69,10 +97,15 @@ public class ParticipantService {
     public Optional<NetworkParticipant> resolveAliasByOwnerId(int ownerId, String aliasValue) {
         // Get alises by alias name
         // Removed sorting. May need to add it back if results are not as expected
-        List<Alias> npAliases = participantAliasService.getByAliasName(aliasValue, ownerId)
-                .stream()
-                .filter(Alias::isActive)
-                .collect(Collectors.toList());
+        List<Alias> npAliases = new ArrayList<>();
+        try {
+            npAliases.addAll(participantAliasService.getByAliasName(aliasValue, ownerId)
+                    .stream()
+                    .filter(Alias::isActive)
+                    .collect(Collectors.toList()));
+        } catch (WebApplicationException wae) {
+            log.warn("Network Participant API Error: {}", wae.getMessage(), wae);
+        }
 
         // Find first alias with default company set, then by first alias with prime set
         // If nothing is found, then get first entry in the list or null if list is null
