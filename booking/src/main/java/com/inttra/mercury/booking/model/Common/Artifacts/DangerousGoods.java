@@ -18,6 +18,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
@@ -44,6 +45,7 @@ public class DangerousGoods {
 
     @Size(max = 7, message = ERROR_999990)
     @NotNull(message = ERROR_996001, payload = CargoValidations.Error996001MessageGenerator.class)
+    @NotBlank(message = ERROR_996001, payload = CargoValidations.Error996001MessageGenerator.class)
     @ApiModelProperty(required = true, value = "Primary IMO Code")
     private String code;
 

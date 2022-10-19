@@ -392,13 +392,39 @@ public class CargoValidationsTest {
     public void testPrimaryImoCodeNull() {
         ValidationContext context = mock(ValidationContext.class);
         DangerousGoods dangerous0 = new DangerousGoods();
-        dangerous0.setUndgNumber("123"); // don't trigger
+        dangerous0.setUndgNumber("123"); 
         dangerous0.setShippingName("shippingName");
+        dangerous0.setCode(null);
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), DangerousGoods.ERROR_996001);
+        assertThat(errors0).isNotNull().isNotEmpty().hasSize(2).extracting(ValidationError::getCode).containsOnly(DangerousGoods.ERROR_996001);        
         errors0.get(0).calcMessage(dangerous0, context);
-        Assert.assertEquals(errors0.get(0).getMessage(), "Primary IMO Class is required when hazmat details are provided for a cargo item.");
+        assertThat(errors0.get(0).getMessage()).isEqualTo("Primary IMO Class is required when hazmat details are provided for a cargo item.");
+    }
+
+    @Test
+    public void testPrimaryImoCodeNotNullButEmpty() {
+        ValidationContext context = mock(ValidationContext.class);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("123");        
+        dangerous0.setShippingName("shippingName");
+        dangerous0.setCode("");
+        List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
+        assertThat(errors0).isNotNull().isNotEmpty().hasSize(1).extracting(ValidationError::getCode).containsOnly(DangerousGoods.ERROR_996001);
+        errors0.get(0).calcMessage(dangerous0, context);
+        assertThat(errors0.get(0).getMessage()).isEqualTo("Primary IMO Class is required when hazmat details are provided for a cargo item.");
+    }
+
+    @Test
+    public void testPrimaryImoCodeNotNullButBlank() {
+        ValidationContext context = mock(ValidationContext.class);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("123");
+        dangerous0.setShippingName("shippingName");
+        dangerous0.setCode(" ");
+        List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
+        assertThat(errors0).isNotNull().isNotEmpty().hasSize(1).extracting(ValidationError::getCode).containsOnly(DangerousGoods.ERROR_996001);
+        errors0.get(0).calcMessage(dangerous0, context);
+        assertThat(errors0.get(0).getMessage()).isEqualTo("Primary IMO Class is required when hazmat details are provided for a cargo item.");
     }
 
     @Test

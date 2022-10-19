@@ -34,6 +34,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.core.SearchResult;
@@ -53,6 +54,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import static com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods.ERROR_996001;
 import static org.assertj.core.api.Assertions.assertThat;
 
 
@@ -124,6 +126,26 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
         Assert.assertNotNull(res.getBooking().getCarrierId());
         Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+    }
+
+    @Test(groups = {"integration"})
+    public void testRequestDGSAPIWIthBlankIMOCode() {
+
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request_with_dgs_additional_fields.json", BookingRequestContract.class);
+        // modify the contract to for the test 
+        request.setInttraReference(null);
+        request.getPackageDetails().get(0).getDangerousGoods().get(0).setCode("");
+        
+        BookingService bookingService = newBookingService();
+        request.setChannel(Channel.API);
+        try {
+            bookingService.request(booker, request, null);
+        }catch(BookingValidationException bve){
+            assertThat(bve.getMessage()).isEqualTo("Validation errors in request.");
+            // ERROR_996001 = Primary IMO Class is required when hazmat details are provided for a cargo item.
+            assertThat(bve.getErrors()).isNotEmpty().extracting(ValidationError::getCode).contains(ERROR_996001);
+        }
     }
 
     @Test(groups = {"integration"})

@@ -85,7 +85,7 @@
   "parties": [
     {
       "partyRole": "Booker",
-      "partyINTTRACompanyId": "804545",
+      "partyINTTRACompanyId": "999999",
       "partyAlias": null,
       "partyName": "TESTqaFORWARDER EDIF",
       "partyName1": "TESTqaFORWARDER EDIF",
@@ -130,8 +130,8 @@
     },
     {
       "partyRole": "Carrier",
-      "partyINTTRACompanyId": "804546",
-      "partyAlias": "CQAE",
+      "partyINTTRACompanyId": "888999",
+      "partyAlias": "PARTYALIAS_U01kp2",      
       "partyName": "TESTqaCARRIER EDIF",
       "partyName1": "TESTqaCARRIER EDIF",
       "partyName2": null,
