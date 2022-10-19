@@ -103,4 +103,8 @@ public interface IntegrationProfileMapper {
     @ResultMap("IntegrationProfileResult")
     List<IntegrationProfile> search(String nameOrEdiId);
 
+    @Select("Select distinct (ipa.value)  from IntegrationProfileAttribute ipa " +
+            " inner join IntegrationProfile ip  on (ipa.integrationProfileId=ip.Id) " +
+            " where   ipa.integrationProfileAttrTypeCode=#{mftIdOrEdiIdCode} and ipa.value like #{ftpIdOrEdiId}")
+    List<String> searchEdiIdFtpId(@Param("mftIdOrEdiIdCode")String mftIdOrEdiIdCode,@Param("ftpIdOrEdiId")String ftpIdOrEdiId);
 }

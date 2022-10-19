@@ -89,4 +89,10 @@ public class IntegrationProfileDao {
         mapper.deleteIntegrationProfileAttribute(id);
         mapper.delete(id);
     }
+
+    public List<String> searchEdiIdOrFtpId(String mftIdOrEdiIdCode,String ftpIdOrEdiId) {
+        return Strings.isNullOrEmpty(ftpIdOrEdiId)
+                ? Collections.emptyList()
+                : mapper.searchEdiIdFtpId(mftIdOrEdiIdCode , ftpIdOrEdiId + WILDCARD);
+    }
 }

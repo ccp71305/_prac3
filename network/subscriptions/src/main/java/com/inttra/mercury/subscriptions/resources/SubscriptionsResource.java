@@ -39,7 +39,7 @@ import java.util.Optional;
 @Log
 public class SubscriptionsResource {
 
-    private static final String EITHER_INTTRA_COMPANY_ID_OR_EDI_ID_IS_MANDATORY = "Either InttraCompanyId or EDI ID is mandatory";
+    private static final String EITHER_INTTRA_COMPANY_ID_OR_EDI_FTP_ID_ID_IS_MANDATORY = "Either InttraCompanyId or EDI ID or FTP ID is mandatory";
     private SubscriptionsService subscriptionsService;
 
     @Inject
@@ -53,8 +53,8 @@ public class SubscriptionsResource {
 
         if ((subscription.getInttraCompanyId() == null
                 || subscription.getInttraCompanyId() == 0)
-                && StringUtils.isBlank(subscription.getEdiId())) {
-            throw new WebApplicationException(EITHER_INTTRA_COMPANY_ID_OR_EDI_ID_IS_MANDATORY, Response.Status.BAD_REQUEST);
+                && ((StringUtils.isBlank(subscription.getEdiId()) && StringUtils.isBlank(subscription.getFtpId())))) {
+            throw new WebApplicationException(EITHER_INTTRA_COMPANY_ID_OR_EDI_FTP_ID_ID_IS_MANDATORY, Response.Status.BAD_REQUEST);
         }
 
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
@@ -102,6 +102,17 @@ public class SubscriptionsResource {
                                               @QueryParam("includeInactive") Boolean includeInactive) {
         ModuleType moduleType = ModuleType.fromCode(module);
         return subscriptionsService.findSubscription(ediId, moduleType,
+                includeInactive == null ? false : includeInactive);
+    }
+
+    @GET
+    @Timed
+    @Path("/{moduleType}/ftpid/{ftpId}")
+    public List<Subscription> getSubscriptionByFtpId(@PathParam("moduleType") @NotNull String module,
+                                                     @PathParam("ftpId") String ftpId,
+                                                     @QueryParam("includeInactive") Boolean includeInactive) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findSubscriptionbyFtpId(ftpId, moduleType,
                 includeInactive == null ? false : includeInactive);
     }
 
