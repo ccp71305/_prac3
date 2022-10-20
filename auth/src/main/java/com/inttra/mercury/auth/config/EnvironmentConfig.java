@@ -21,6 +21,8 @@ public class EnvironmentConfig {
 
     private String myAdminPortalURL;
 
+    private String myAdminHPortalURL; // endpoint for new My Admin Harmonized url.
+
     private String myAccountPortalURL;
 
     private String authApiURL;

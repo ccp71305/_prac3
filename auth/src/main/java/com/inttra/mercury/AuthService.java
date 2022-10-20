@@ -28,6 +28,7 @@ import com.inttra.mercury.sso.oauth.resources.OAuthResource;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
 import com.inttra.mercury.sso.saml.resources.MetadataResource;
 import com.inttra.mercury.sso.saml.resources.SpServiceResource;
+import com.inttra.mercury.storedconfiguration.persistence.aurora.UIConfigurationReadMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
@@ -60,7 +61,8 @@ public class AuthService {
                 EntitlementsMapper.class,
                 RolesMapper.class,
                 PTUIUserMapperReadOnly.class,
-                UrlDetailMapperReadOnly.class));
+                UrlDetailMapperReadOnly.class,
+                UIConfigurationReadMapper.class));
 
         List<Class<?>> myBatisMapperClassesForPrimaryConnection = Arrays.asList(
                 ClientMapper.class,
