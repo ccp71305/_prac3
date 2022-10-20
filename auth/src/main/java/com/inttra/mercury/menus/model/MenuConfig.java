@@ -28,4 +28,5 @@ public class MenuConfig {
     private Boolean showIntransitvisibilityLink;
     private String intransitvisibilityLink;
     private Boolean showPaycargoPaymentLink;
+    private Boolean carrierConnectionsV2Enabled;
 }
