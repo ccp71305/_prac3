@@ -10,12 +10,16 @@ import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Path("/ui-configuration")
 @Slf4j
 public class UIConfigurationResource {
+
+    private static final String CARRIER_CONNECTIONS_V2_ENABLED = "carrierConnectionsV2Enabled";
 
     private UIConfigurationMapper uiConfigurationMapper;
 
@@ -42,5 +46,19 @@ public class UIConfigurationResource {
                 .collect(Collectors.toMap(UIConfigurationEntry::getName, UIConfigurationEntry::getValue));
         return Response.status(Response.Status.OK).entity(applicationConfigurations).build();
     }
+
+    @GET
+    @Path("/carrierconnections-v2-config")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response carrierConnectionsV2Config() {
+        UIConfigurationEntry configurationEntry = Optional.ofNullable(uiConfigurationMapper.selectSingleConfigurationNamedEntry(CARRIER_CONNECTIONS_V2_ENABLED))
+                .orElse(UIConfigurationEntry.builder().name(CARRIER_CONNECTIONS_V2_ENABLED).value("false").build());
+
+        Map<String, String> applicationConfigurations = new HashMap<String, String>() {{
+            put(configurationEntry.getName(), configurationEntry.getValue());
+        }};
+        return Response.status(Response.Status.OK).entity(applicationConfigurations).build();
+    }
+
 
 }
