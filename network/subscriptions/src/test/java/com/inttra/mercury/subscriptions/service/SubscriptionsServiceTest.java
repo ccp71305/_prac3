@@ -29,8 +29,10 @@ public class SubscriptionsServiceTest {
     private SubscriptionsDao subscriptionsDao;
     private Subscription activeSubscription;
     private Subscription activeEdiIdSubscription;
+    private Subscription activeFtpIdSubscription;
     private Subscription inactiveSubscription;
     private Subscription inactiveEdiIdSubscription;
+    private Subscription inactiveFtpIdSubscription;
     private SubscriptionsService subscriptionsService;
 
     @Before
@@ -56,9 +58,23 @@ public class SubscriptionsServiceTest {
                 .actions(Collections.singletonList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("test@inttra.com").build()))
                 .build();
 
+        activeFtpIdSubscription = Subscription.builder()
+                .hashKey(UUID.randomUUID().toString())
+                .ftpId("TESTFTP").moduleType(ModuleType.InternalSystems).activeFlag(true)
+                .conditions(Collections.singletonList(Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ).valueType(ValueType.CONTEXT_CODE).values(Collections.singletonList(ContextCode.requestBooking.toString())).build()))
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("test@inttra.com").build()))
+                .build();
+
         inactiveEdiIdSubscription = Subscription.builder()
                 .hashKey(UUID.randomUUID().toString())
                 .ediId("TESTEDI").moduleType(ModuleType.Booking).activeFlag(false)
+                .conditions(Collections.singletonList(Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ).valueType(ValueType.CONTEXT_CODE).values(Collections.singletonList(ContextCode.requestBooking.toString())).build()))
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("tesinactivet@inttra.com").build()))
+                .build();
+
+        inactiveFtpIdSubscription=Subscription.builder()
+                .hashKey(UUID.randomUUID().toString())
+                .ftpId("TESTFTP").moduleType(ModuleType.InternalSystems).activeFlag(false)
                 .conditions(Collections.singletonList(Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ).valueType(ValueType.CONTEXT_CODE).values(Collections.singletonList(ContextCode.requestBooking.toString())).build()))
                 .actions(Collections.singletonList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("tesinactivet@inttra.com").build()))
                 .build();
@@ -191,5 +207,28 @@ public class SubscriptionsServiceTest {
                 .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test").build()))
                 .build();
         subscriptionsService.createOrUpdate(user, subscription);
+    }
+
+
+    @Test
+    public void findSubscriptionByFtpId() {
+
+        Mockito.when(subscriptionsDao.findByFtpId(Mockito.eq(ModuleType.InternalSystems), Mockito.eq("TESTFTP"), Mockito.eq(false)))
+                .thenReturn(Arrays.asList(activeFtpIdSubscription));
+
+        Mockito.when(subscriptionsDao.findByFtpId(Mockito.eq(ModuleType.InternalSystems), Mockito.eq("TESTFTP"), Mockito.eq(true)))
+                .thenReturn(Arrays.asList(inactiveFtpIdSubscription));
+
+        // Find Active Subscription.
+        List<Subscription> activeSubscriptionList = subscriptionsService.findSubscriptionbyFtpId("TESTFTP", ModuleType.InternalSystems, false);
+        Assert.assertNotNull(activeSubscriptionList);
+        Assert.assertEquals(1, activeSubscriptionList.size());
+        Assert.assertEquals(activeFtpIdSubscription, activeSubscriptionList.get(0));
+
+        // Find Inactive Subscription.
+        List<Subscription> inactiveSubscriptionList = subscriptionsService.findSubscriptionbyFtpId("TESTFTP", ModuleType.InternalSystems, true);
+        Assert.assertNotNull(inactiveSubscriptionList);
+        Assert.assertEquals(1, inactiveSubscriptionList.size());
+        Assert.assertEquals(inactiveFtpIdSubscription, inactiveSubscriptionList.get(0));
     }
 }

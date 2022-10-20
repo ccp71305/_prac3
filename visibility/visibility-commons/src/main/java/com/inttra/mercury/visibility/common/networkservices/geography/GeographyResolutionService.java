@@ -6,6 +6,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.model.Alia
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.WebApplicationException;
 import java.util.Optional;
 
 @Slf4j
@@ -22,17 +23,32 @@ public class GeographyResolutionService {
 
     @WithLocalCache(cacheName = "ALIAS_TO_GEO_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Geography> getGeographyByAliasAndOwner(String alias, Integer ownerId) {
-        Optional<Alias> geoAlias = geographyAliasService.getByAliasAndOwnerId(alias, ownerId);
-        return geoAlias.isEmpty() ? Optional.empty() : geographyService.getById(geoAlias.get().getRefId());
+        try {
+            Optional<Alias> geoAlias = geographyAliasService.getByAliasAndOwnerId(alias, ownerId);
+            return geoAlias.isEmpty() ? Optional.empty() : geographyService.getById(geoAlias.get().getRefId());
+        } catch (WebApplicationException wae) {
+            log.warn("Geography API Error: {}", wae.getMessage(), wae);
+            return Optional.empty();
+        }
     }
 
     @WithLocalCache(cacheName = "GEO_TO_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
     public Optional<Alias> getAliasByUnlocCodeAndOwner(String unloc, Integer ownerId) {
-        Optional<Geography> geography = geographyService.getByLocationCode(unloc);
-        return geography.isEmpty() ? Optional.empty() : geographyAliasService.getByLocationIdAndOwnerId(geography.get().getLocationId(), ownerId);
+        try {
+            Optional<Geography> geography = geographyService.getByLocationCode(unloc);
+            return geography.isEmpty() ? Optional.empty() : geographyAliasService.getByLocationIdAndOwnerId(geography.get().getLocationId(), ownerId);
+        } catch (WebApplicationException wae) {
+            log.warn("Geography API Error: {}", wae.getMessage(), wae);
+            return Optional.empty();
+        }
     }
 
     public Optional<Geography> getGeographyByUnlocCode(String unloc) {
-        return geographyService.getByLocationCode(unloc);
+        try {
+            return geographyService.getByLocationCode(unloc);
+        } catch (WebApplicationException wae) {
+            log.warn("Geography API Error: {}", wae.getMessage(), wae);
+            return Optional.empty();
+        }
     }
 }

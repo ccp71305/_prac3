@@ -1,12 +1,17 @@
 package com.inttra.mercury.visibility.common.networkservices.participant;
 
+import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
+import org.slf4j.Logger;
 
+import javax.ws.rs.ProcessingException;
+import javax.ws.rs.WebApplicationException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -286,4 +291,48 @@ public class ParticipantServiceTest {
         Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
         assertEquals(company1, result.orElse(null));
 
-    }}
+    }
+
+    @Test
+    public void stringValueForInttraCompanyId() {
+        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId("A");
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void invalidIntegerValueForInttraCompanyId() {
+        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId("8383838383838383");
+        assertTrue(result.isEmpty());
+    }
+
+    @Test(expected = NetworkServicesException.class)
+    public void thrwosNetworkServicesException() {
+        String companyId = "808080";
+        new Expectations() {{
+            networkParticipantService.getByInttraCompanyId(companyId);
+            result = new NetworkServicesException("mocked error");
+        }};
+        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId(companyId);
+    }
+
+    @Test(expected = ProcessingException.class)
+    public void thrwosProcessingException() {
+        String companyId = "808080";
+        new Expectations() {{
+            networkParticipantService.getByInttraCompanyId(companyId);
+            result = new ProcessingException("mocked error");
+        }};
+        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId(companyId);
+    }
+
+    @Test
+    public void throwsWebApplicationException(@Capturing Logger logger) {
+        String companyId = "808080";
+        new Expectations() {{
+            networkParticipantService.getByInttraCompanyId(companyId);
+            result = new WebApplicationException("mocked error");
+        }};
+        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId(companyId);
+        assertTrue(result.isEmpty());
+    }
+}

@@ -4,7 +4,6 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
@@ -15,18 +14,19 @@ import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.util.Date;
 
 @Singleton
 @Path("/company")
@@ -78,9 +78,10 @@ public class CompanyResource {
     @Path("/companyname")
     @RolesAllowed({"NETWORK_ADMIN"})
     public NetworkParticipant updateCompanyName(@Context SecurityContext context,
-                                                @Valid @NotNull NetworkParticipant networkParticipant) {
+                                                @Valid @NotNull NetworkParticipant networkParticipant,
+                                                @DefaultValue("false") @QueryParam("ofacOverride") boolean ofacOverride) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return companyService.updateCompanyName(networkParticipant, inttraPrincipal);
+        return companyService.updateCompanyName(networkParticipant, inttraPrincipal,ofacOverride);
     }
 
     @PUT
@@ -89,9 +90,10 @@ public class CompanyResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public Address updateCompanyAddress(@Context SecurityContext context,
                                         @Valid @NotNull Address address,
-                                        @NotNull @PathParam("networkparticipantid") Integer networkParticipantId) {
+                                        @NotNull @PathParam("networkparticipantid") Integer networkParticipantId,
+                                        @DefaultValue("false") @QueryParam("ofacOverride") boolean ofacOverride)  {
 
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return companyService.updateCompanyAddress(address, networkParticipantId, inttraPrincipal);
+        return companyService.updateCompanyAddress(address, networkParticipantId, inttraPrincipal,ofacOverride);
     }
 }

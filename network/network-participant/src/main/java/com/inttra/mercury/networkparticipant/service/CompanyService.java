@@ -1,15 +1,17 @@
 package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
+import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
+import com.inttra.mercury.compliance.services.ComplianceScreeningService;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
-
+import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
@@ -22,8 +24,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.ws.rs.core.SecurityContext;
-import java.util.Date;
 
 @Slf4j
 public class CompanyService {
@@ -41,10 +41,13 @@ public class CompanyService {
     public static final String STATUS_ACTIVE = "Active";
     public static final String STATUS_INACTIVE = "Inactive";
 
+    protected ComplianceScreeningService complianceScreeningService;
+
     @Inject
-    public CompanyService(InttraCompanyService inttraCompanyService, MercuryCompanyService mercuryCompanyService) {
+    public CompanyService(InttraCompanyService inttraCompanyService, MercuryCompanyService mercuryCompanyService,ComplianceScreeningService  complianceScreeningService) {
         this.inttraCompanyService = inttraCompanyService;
         this.mercuryCompanyService = mercuryCompanyService;
+        this.complianceScreeningService = complianceScreeningService;
     }
 
     public long getNextInttraCompanyId() {
@@ -91,10 +94,13 @@ public class CompanyService {
     }
 
     @Transactional
-    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal) {
+    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
 
         if (networkParticipant != null && networkParticipant.getId() > 0) {
             validateCompanyName(networkParticipant);
+
+            //ION-889
+            performOfacCheck(networkParticipant,null,"company", ofacOverride);
 
             networkParticipant.setLastModifiedDateUtc(new Date());
             networkParticipant.setLastModifiedBy(inttraPrincipal.getId());
@@ -106,12 +112,15 @@ public class CompanyService {
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
 
-    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal) {
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
 
         if (address != null && networkParticipantId != null) {
             NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
 
             validateCompanyAddress(address, np);
+
+            //ION-889
+            performOfacCheck(np,address,"address", ofacOverride);
 
             address.setLastModifiedDateUtc(new Date());
             address.setLastModifiedBy(inttraPrincipal.getId());
@@ -123,6 +132,27 @@ public class CompanyService {
         }
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
+
+
+    private void performOfacCheck(NetworkParticipant networkParticipant,Address address,String updateType, boolean ofacOverride) {
+        if(!ofacOverride) {
+            NPComplianceRequest npComplianceRequest =
+                    buildNpComplianceRequest(networkParticipant, address, updateType);
+            if (null != npComplianceRequest) {
+                NPComplianceResponse npComplianceResponse =
+                        complianceScreeningService.doCompliance(npComplianceRequest);
+
+                if (npComplianceResponse.getRpsStatus().equals(RpsStatus.HOLD)) {
+                    if(updateType.equalsIgnoreCase("company")) {
+                        throw new WebApplicationException("Company Name OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+                    }else if(updateType.equalsIgnoreCase("address")){
+                        throw new WebApplicationException("Company Address OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+                    }
+                }
+            }
+        }
+    }
+
 
     private void validateCompanyName(NetworkParticipant networkParticipant) {
         NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
@@ -169,6 +199,27 @@ public class CompanyService {
             }
         }
         return false;
+    }
+
+    private NPComplianceRequest buildNpComplianceRequest(NetworkParticipant networkParticipant,Address address,String updateType) {
+
+        if(updateType.equalsIgnoreCase("company")) {
+            return NPComplianceRequest.builder()
+                    .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
+                    .companyName(networkParticipant.getName()).build();
+        }else if (updateType.equalsIgnoreCase("address") && address!=null){
+            return NPComplianceRequest.builder()
+                    .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
+                    .address(com.inttra.mercury.compliance.model.Request.Address.builder()
+                            .addressLine1(address.getStreet1())
+                            .addressLine2(address.getStreet2())
+                            .cityName(address.getCity())
+                            .countryCode(address.getCountry())
+                            .postalCode(address.getPostalCode())
+                            .build()).build();
+        }else {
+            return null;
+        }
     }
 
 }

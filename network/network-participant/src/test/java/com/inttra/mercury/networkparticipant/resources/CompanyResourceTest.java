@@ -3,12 +3,12 @@ package com.inttra.mercury.networkparticipant.resources;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
+import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
+import com.inttra.mercury.compliance.services.ComplianceScreeningService;
 import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.InttraAddress;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
-import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -16,6 +16,7 @@ import com.inttra.mercury.networkparticipant.persistence.inttra.InttraCompanyDao
 import com.inttra.mercury.networkparticipant.service.CompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
+import com.inttra.mercury.rps.model.RpsStatus;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -26,11 +27,12 @@ import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Test for Company Resource
@@ -53,6 +55,8 @@ public class CompanyResourceTest {
 
     private static InttraCompanyService inttraCompanyService;
 
+    private static ComplianceScreeningService complianceScreeningService;
+
     @Mock
     private static EntitlementsDao entitlementsDao;
 
@@ -67,7 +71,8 @@ public class CompanyResourceTest {
         inttraCompanyDao = mock(InttraCompanyDao.class);
         mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
-        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService);
+        complianceScreeningService = mock(ComplianceScreeningService.class);
+        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).legacyUserId(123455).build());
@@ -97,7 +102,8 @@ public class CompanyResourceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
-        instance.updateCompanyName(securityContext, networkParticipant);
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
+        instance.updateCompanyName(securityContext, networkParticipant,false);
 
         verify(networkParticipantDao, times(1)).updateNetworkParticipantCompanyName(networkParticipant);
         verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
@@ -113,7 +119,8 @@ public class CompanyResourceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(null);
-        instance.updateCompanyName(securityContext, networkParticipant);
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
+        instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -122,7 +129,8 @@ public class CompanyResourceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
-        instance.updateCompanyName(securityContext, networkParticipant);
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
+        instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -133,7 +141,8 @@ public class CompanyResourceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
-        instance.updateCompanyName(securityContext, networkParticipant);
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
+        instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -146,7 +155,7 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(
                 networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
-        instance.updateCompanyName(securityContext, networkParticipant);
+        instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
     @Test
@@ -170,7 +179,8 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
         when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
         when(inttraCompanyDao.getNextSequenceNumberForGeographyArea()).thenReturn(Long.valueOf(12345999));
-        instance.updateCompanyAddress(securityContext, address, 119);
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().build().builder().rpsStatus(RpsStatus.PASS).build());
+        instance.updateCompanyAddress(securityContext, address, 119,false);
 
         verify(networkParticipantDao, times(1)).updateCompanyAddress(address, networkParticipant.getId());
         verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
@@ -191,6 +201,32 @@ public class CompanyResourceTest {
         Address address = null;
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
         when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
-        instance.updateCompanyAddress(securityContext, address, 119);
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
+        instance.updateCompanyAddress(securityContext, address, 119,false);
+    }
+
+
+
+    @Test(expected = WebApplicationException.class)
+    public void updateCompanyAddressOFACFail() {
+        Address address = Address.builder()
+                .id(82000)
+                .type(Address.AddressType.Primary)
+                .street1("1 Upper Pond Rd")
+                .city("Parsippany")
+                .subdivision("New Jersey")
+                .country("USA")
+                .postalCode("NJ 070543")
+                .geoLocationId("USPPY")
+                .build();
+        List<Address> addressList = new ArrayList<>();
+        addressList.add(address);
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(118).inttraCompanyId(1000)
+                .address(addressList).build();
+        when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
+        when(networkParticipantDao.getNetworkParticipantById(118)).thenReturn(networkParticipant);
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().build().builder().rpsStatus(RpsStatus.HOLD).build());
+        instance.updateCompanyAddress(securityContext, address, 118,false);
+
     }
 }
