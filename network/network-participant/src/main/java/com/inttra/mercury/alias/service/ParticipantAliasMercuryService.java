@@ -52,6 +52,10 @@ public class ParticipantAliasMercuryService {
         return aliasRepository.findByOwnerId(ownerId);
     }
 
+    public List<Alias> searchAliasByOwner(OwnerEntityType ownerType, int ownerId, String alias, boolean shared) {
+        return aliasRepository.searchAliasByOwner(ownerType, ownerId, alias, shared);
+    }
+
     public Optional<Alias> create(Alias alias) {
         List<Alias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
 

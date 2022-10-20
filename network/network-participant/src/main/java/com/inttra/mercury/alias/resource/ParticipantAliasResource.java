@@ -12,7 +12,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -63,6 +65,15 @@ public class ParticipantAliasResource {
                                            @NotNull @QueryParam("participantId") Integer ownerId) {
         List<Alias> aliasList = aliasService.getParticipantAlias(ownerId, alias);
         return aliasList.isEmpty() ? Optional.empty() : Optional.of(aliasList);
+    }
+
+    @GET
+    @Timed
+    @Path("/searchaliases/{ownerNetworkparticipantId}/{alias}")
+    public List<Alias> searchAlias(@NotNull @Positive @PathParam("ownerNetworkparticipantId") Integer ownerId,
+                                   @NotEmpty @QueryParam("alias") String alias,
+                                   @QueryParam("shared") boolean shared) {
+        return aliasService.searchAliasByOwner(ownerId, alias, shared);
     }
 
     @GET
