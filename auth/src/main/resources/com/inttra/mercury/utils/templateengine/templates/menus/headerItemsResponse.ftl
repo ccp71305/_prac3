@@ -21,26 +21,46 @@
     <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006") || roles?contains("3008"))>
           - itemName: customerConnections
             itemLabel: ${langBundle['header.label.customerConnectionsLabel']}
+      <#if carrierConnectionsV2Enabled>
+            itemLinkUrl: ${environmentConfig.myAdminHPortalURL}/customer-connections
+      <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/customerConnections/{ts}
+      </#if>
     </#if>
     <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006"))>
           - itemName: connectionRequests
             itemLabel: ${langBundle['header.label.connectionRequestsLabel']}
+      <#if carrierConnectionsV2Enabled>
+            itemLinkUrl: ${environmentConfig.myAdminHPortalURL}/customer-connections
+      <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/connectionRequests/{ts}
+      </#if>
     </#if>
     <#if (roles?contains("3002") || roles?contains("3006") || roles?contains("3008"))>
           - itemName: connectionRules
             itemLabel: ${langBundle['header.label.connectionRulesLabel']}
+      <#if carrierConnectionsV2Enabled>
+            itemLinkUrl: ${environmentConfig.myAdminHPortalURL}/connection-rules
+      <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/connectionRules/{ts}
+      </#if>
     </#if>
   </#if>
   <#if (!companyFunction?contains("Carrier_VO") && !companyFunction?contains("Carrier_NVO"))>
           - itemName: carrierConnections
             itemLabel: ${langBundle['header.label.adminCarrierConnectionsLabel']}
+    <#if carrierConnectionsV2Enabled>
+            itemLinkUrl: ${environmentConfig.myAdminHPortalURL}/connection-requests
+    <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/carrierConnections/{ts}
+    </#if>
           - itemName: newCarrierConnections
             itemLabel: ${langBundle['header.label.adminNewCarrierConnectionLabel']}
+    <#if carrierConnectionsV2Enabled>
+            itemLinkUrl: ${environmentConfig.myAdminHPortalURL}/connection-requests
+    <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/carrierConnFromDashBoard?searchType=newCarrierConnection&hashValues=/adminAccount/companyAccount/carrierConnections/{ts}
+    </#if>
           - itemName: partnerConnections
             itemLabel: ${langBundle['header.label.partnerConnectionLabel']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/partnerConnections/{ts}
