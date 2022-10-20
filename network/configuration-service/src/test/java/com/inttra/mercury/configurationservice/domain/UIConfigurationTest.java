@@ -42,6 +42,8 @@ public class UIConfigurationTest {
         assert (uiConfigurations.contains(new UIConfigurationEntry("enableOdex", "false")));
         assert (uiConfigurations.contains(new UIConfigurationEntry("integrationProfileEnabled",
                 "false")));
+        assert (uiConfigurations.contains(new UIConfigurationEntry("carrierConnectionsV2Enabled",
+                "false")));
     }
 
 }
