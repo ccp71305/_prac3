@@ -130,6 +130,7 @@ environmentConfig:
   osPortalURL: https://alpha.inttra.com/#/schedules
   bookingPortalURL: https://booking-alpha.inttra.com
   myAdminPortalURL: https://myadmin-alpha.inttra.com
+  myAdminHPortalURL: https://my-admin-alpha.inttra.com
   myAccountPortalURL: https://myaccount-alpha.inttra.com
   authApiURL: https://api-alpha.inttra.com/auth
   visibilityPortalUrl: https://visibility-alpha.inttra.com
