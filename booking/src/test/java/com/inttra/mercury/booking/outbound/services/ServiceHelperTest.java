@@ -15,61 +15,43 @@ public class ServiceHelperTest {
         BookingRequestContract contract = TestSupport.getBookingContractFromResource(
                 "request_with_dgs_additional_fields.json", BookingRequestContract.class);
         ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
-        contract.calcPackageDetails().forEach(packageDetails -> {
-            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
-                assertThat(dangerousGoods).isNotNull();
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadp", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("waste", false);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("hot", false);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencySupportContractReference", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadp", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadt", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencyTemperature", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("controlTemperature", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("endOfHoldingTime", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("exceptedQuantity", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("segregationGroup", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("naNumberApplicable", false);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("reportableQuantity", false);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencyResponseGuideNumber", null);
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", null);
-            });
-        });
+        contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
+            assertThat(dangerousGoods).isNotNull();
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadp", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("waste", false);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("hot", false);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencySupportContractReference", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadp", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadt", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencyTemperature", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("controlTemperature", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("endOfHoldingTime", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("exceptedQuantity", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("segregationGroup", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("naNumberApplicable", false);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("reportableQuantity", false);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencyResponseGuideNumber", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", null);
+        }));
 
         contract.getEquipments().forEach(equipment -> {
             assertThat(equipment).isNotNull();
-            assertThat(equipment).hasFieldOrPropertyWithValue("fumigationDateAndTime",null);
-            assertThat(equipment).hasFieldOrPropertyWithValue("fumigationTypeAndAmount",null);
+            assertThat(equipment).hasFieldOrPropertyWithValue("fumigationDateAndTime", null);
+            assertThat(equipment).hasFieldOrPropertyWithValue("fumigationTypeAndAmount", null);
         });
 
         contract = TestSupport.getBookingContractFromResource(
                 "request_with_dgs_additional_fields.json", BookingRequestContract.class);
-        contract.getPackageDetails().forEach(packageDetails -> {
-            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
-                dangerousGoods.setInhalantHazard("true");
-            });
-        });
+        contract.getPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods
+                -> dangerousGoods.setInhalantHazard("true")));
         ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
-        contract.calcPackageDetails().forEach(packageDetails -> {
-            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
+        contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods
+                -> assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "true")));
 
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "true");
-            });
-        });
-
-        contract.getPackageDetails().forEach(packageDetails -> {
-            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
-                dangerousGoods.setInhalantHazard("false");
-            });
-        });
+        contract.getPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods
+                -> dangerousGoods.setInhalantHazard("false")));
         ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
-        contract.calcPackageDetails().forEach(packageDetails -> {
-            packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
-
-                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "false");
-            });
-        });
+        contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods ->
+                assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "false")));
     }
-
-
 }

@@ -4,12 +4,11 @@ import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.util.JsonSupport;
-import junit.framework.TestCase;
-import static org.assertj.core.api.Assertions.assertThat;
-
 import org.junit.Test;
 
 import java.io.IOException;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class SegregationGroupTest {
 
