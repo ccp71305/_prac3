@@ -38,6 +38,20 @@ public interface ParticipantAliasMapper {
             "alias = #{alias}"})
     List<Alias> findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
 
+    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompany, 0) defaultCompany " +
+            "FROM " + TABLE_NAME +
+            " WHERE " +
+            "ownerType = #{ownerType} AND " +
+            "ownerId = #{ownerId} AND " +
+            "active = true AND " +
+            "alias like #{alias} AND " +
+            "shared = #{shared}"})
+    List<Alias> searchAliasByOwner(@Param("ownerType") OwnerEntityType ownerType,
+                            @Param("ownerId") int ownerId,
+                            @Param("alias") String alias,
+                            @Param("shared") boolean shared);
+
+
     @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, ",
             "active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompany, 0) defaultCompany",
             "FROM " + TABLE_NAME + " WHERE id = #{id}"})
