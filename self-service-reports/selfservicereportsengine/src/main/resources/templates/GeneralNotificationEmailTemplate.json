@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "GeneralNotificationEmail",
+    "SubjectPart": "{{> templates/email/GeneralNotificationEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/email/GeneralNotificationEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}
