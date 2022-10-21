@@ -132,7 +132,7 @@ environmentConfig:
   osPortalURL: https://beta.inttra.com/#/schedules
   bookingPortalURL: https://booking-beta.inttra.com
   myAdminPortalURL: https://myadmin-beta.inttra.com
-  myAdminHPortalURL: https://my-admin-beta.inttra.com
+  myAdminHarmonizedPortalURL: https://my-admin-beta.inttra.com
   myAccountPortalURL: https://myaccount-beta.inttra.com
   authApiURL: https://api-beta.inttra.com/auth
   visibilityPortalUrl: https://visibility-beta.inttra.com

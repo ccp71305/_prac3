@@ -66,7 +66,7 @@ public class MenuResourceTest {
                 .paycargoPayNowUrl("https://paycargo.com/payNow")
                 .paycargoEnabledCountries(Arrays.asList("UNITED STATES"))
                 .paycargoLinkEnabled("true")
-                .myAdminHPortalURL("https://my-admin.inttra.com")
+                .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
                 .build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
