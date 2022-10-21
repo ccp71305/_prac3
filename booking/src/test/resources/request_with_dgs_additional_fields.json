@@ -420,7 +420,7 @@
           },
           "exceptedQuantity": "E0",
           "segregationGroup": {
-            "group": 1,
+            "group": 5,
             "groupCode": "SGG5",
             "description": "Chlorites"
           },
