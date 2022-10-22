@@ -254,10 +254,13 @@ INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) 
 
 INSERT INTO Network.Address (NetworkParticipantId,`type`,street1,street2,street3,city,subdivision,country,latitude,longitude,geoLocationId,url,lastModifiedDate,lastModifiedBy)
 VALUES
-       (200,'Primary','1000 Street 1',NULL,NULL,'Bengaluru','Karnataka','INDIA',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (198,'Primary','1001 Street 1',NULL,NULL,'Bengaluru','Karnataka','INDIA',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (199,'Primary','1001 Street 1',NULL,NULL,'Bengaluru','Karnataka','CHINA',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (200,'Primary','1000 Street 1',NULL,NULL,'Bengaluru','Karnataka','TAIWAN',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
        (201,'Primary','1000 Street 1',NULL,NULL,'Parsippany','New Jersey','UNITED STATES',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
        (120,'Primary','Esplanaden 50',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
        (121,'Primary','Esplanaden 50',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
        (122,'Primary','Esplanaden 50',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
-       (123,'Primary','Esplanaden 50',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292');
+       (123,'Primary','Esplanaden 50',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (170,'Primary','Esplanaden 55',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292');
 
