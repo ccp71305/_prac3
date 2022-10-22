@@ -128,6 +128,7 @@ environmentConfig:
   osPortalURL: https://ship.inttra.com/#/schedules
   bookingPortalURL: https://booking.inttra.com
   myAdminPortalURL: https://myadmin.inttra.com
+  myAdminHarmonizedPortalURL: https://my-admin.inttra.com
   myAccountPortalURL: https://myaccount.inttra.com
   authApiURL: https://api.inttra.com/auth
   visibilityPortalUrl: https://visibility.inttra.com

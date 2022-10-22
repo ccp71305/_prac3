@@ -10,6 +10,7 @@ import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
@@ -34,6 +35,8 @@ public class MenuResourceTest {
     private static PTUIUserMgmtService ptuiUserMgmtService;
     private static AuthServiceConfig applicationConfiguration;
     private static UserService userService;
+    private static UIConfigurationService uiConfigurationService;
+
 
     private static int inttraCompanyId = 1000;
     private static int userId = 100000;
@@ -46,6 +49,7 @@ public class MenuResourceTest {
                 .entityId("itventityid").build();
 
         applicationConfiguration = mock(AuthServiceConfig.class);
+        uiConfigurationService = mock(UIConfigurationService.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         when(applicationConfiguration.getSamlConfig()).thenReturn(SamlConfig.builder().consumerServiceConfigs(Collections.singletonList(consumerServiceConfig)).build());
@@ -62,13 +66,14 @@ public class MenuResourceTest {
                 .paycargoPayNowUrl("https://paycargo.com/payNow")
                 .paycargoEnabledCountries(Arrays.asList("UNITED STATES"))
                 .paycargoLinkEnabled("true")
+                .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
                 .build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
 
         userService = mock(UserService.class);
-        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService());
+        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService(), uiConfigurationService);
 
         securityContext = mock(SecurityContext.class);
         Address address = new Address();
@@ -166,6 +171,7 @@ public class MenuResourceTest {
 
     @Test
     public void getHeaderItems() {
+        when(uiConfigurationService.getCarrierConnectionsV2Config()).thenReturn(false);
         Assert.assertEquals(3, menuResource.getHeaderItems(securityContext, "1", "en").size());
     }
 
@@ -187,9 +193,24 @@ public class MenuResourceTest {
         when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
 
-        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService());
+        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService(), uiConfigurationService);
         List<Menu> menuList = menuResource.getMenuItems(securityContext, String.valueOf(languageId), null);
         Assert.assertNotNull(menuList);
         Assert.assertEquals(5, menuList.size());
+    }
+
+    @Test
+    public void getHeaderItemsForHarmonizedMyAdmin() {
+        when(uiConfigurationService.getCarrierConnectionsV2Config()).thenReturn(true);
+        List<Menu> headerMenus = menuResource.getHeaderItems(securityContext, "1", "en");
+        Menu adminMenu = headerMenus.stream().filter(menu -> menu.getItemName().equalsIgnoreCase("administration")).findFirst().orElse(null);
+        Assert.assertNotNull(adminMenu);
+
+        Menu connectionsMenu = adminMenu.getChildItems().stream().filter(menu -> menu.getItemName().equalsIgnoreCase("connections")).findFirst().orElse(null);
+        Assert.assertNotNull(connectionsMenu);
+
+        Menu carrierConnectionMenu = connectionsMenu.getChildItems().stream().filter(menu -> menu.getItemName().equalsIgnoreCase("carrierConnections")).findFirst().orElse(null);
+        Assert.assertNotNull(carrierConnectionMenu);
+        Assert.assertEquals("https://my-admin.inttra.com/connection-requests", carrierConnectionMenu.getItemLinkUrl());
     }
 }
