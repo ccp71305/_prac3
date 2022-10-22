@@ -9,6 +9,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -80,6 +81,29 @@ public class CarrierConnectionDao {
                                                            String status,
                                                            String loaStatus) {
         return mapper.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId, carrierName, status, loaStatus);
+    }
+
+    public int getCarrierConnectionRequestsCountByCarrier(int carrierNetworkParticipantId,
+                                                          Integer customerNetworkParticipantId,
+                                                          String status,
+                                                          Date fromDate,
+                                                          Date toDate,
+                                                          String customerCountryName) {
+        return mapper.getCarrierConnectionRequestsCountByCarrier(carrierNetworkParticipantId, customerNetworkParticipantId, status, fromDate, toDate, customerCountryName);
+    }
+
+    public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCarrier(int carrierNetworkParticipantId,
+                                                                                Integer customerNetworkParticipantId,
+                                                                                String status,
+                                                                                Date fromDate,
+                                                                                Date toDate,
+                                                                                String customerCountryName,
+                                                                                List<String> sortByFieldNames,
+                                                                                String sortOrder,
+                                                                                int offset,
+                                                                                int batchSize) {
+        return mapper.getCarrierConnectionRequestsCarrier(carrierNetworkParticipantId, customerNetworkParticipantId, status,
+                fromDate, toDate, customerCountryName, sortByFieldNames, sortOrder, offset, batchSize);
     }
 
     public Optional<CarrierConnectionRequest> getCarrierConnectionRequestById(int id) {
