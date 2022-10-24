@@ -430,7 +430,7 @@ public class CarrierConnectionServiceTest {
                 null, null, null, null, null, "INDIA", null, 0, 10);
         Assert.assertNotNull(carrierConnectionRequestsFromDB);
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
-        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+        Assert.assertEquals(2, carrierConnectionRequestsFromDB.getRequests().size());
 
 
         // Search with CustomerID
