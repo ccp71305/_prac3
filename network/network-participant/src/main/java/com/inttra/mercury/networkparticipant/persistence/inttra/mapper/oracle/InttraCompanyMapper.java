@@ -150,4 +150,11 @@ public interface InttraCompanyMapper {
           "(POSTAL_CODE_ID, GEOGRAPHY_AREA_ID) " +
           "VALUES (#{ia.postalCode, jdbcType=VARCHAR}, #{ia.geoArea, jdbcType=NUMERIC})")
   void createPostalCodeAndGeographyAreaIdCombo(@Param("ia")InttraAddress inttraAddress);
+
+
+  @Select("SELECT COUNTRY_UN_CODE" +
+          " FROM INTTRA.ES_GEOGRAPHY_AREA" +
+          " WHERE UPPER (COUNTRY_NAME) = #{country}"+
+          " AND AREA_TYPE_NAME='COUNTRY'")
+  String getCountryCode(@Param("country") String country);
 }
