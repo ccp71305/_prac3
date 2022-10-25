@@ -13,6 +13,8 @@ import com.inttra.mercury.connections.model.PTUI.PTUIConnection;
 import com.inttra.mercury.connections.model.PTUI.Payload;
 import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
+import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
@@ -20,6 +22,8 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.JsonSupport;
+import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
@@ -45,19 +49,23 @@ import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
 import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
+@Slf4j
 public class ConnectionService {
 
     private final ConnectionMercuryService connectionMercuryService;
     private final ConnectionInttraService connectionInttraService;
     private final NetworkParticipantService networkParticipantService;
+    private final CarrierConnectionService carrierConnectionService;
 
     @Inject
     public ConnectionService(ConnectionMercuryService connectionMercuryService,
                              ConnectionInttraService connectionInttraService,
-                             NetworkParticipantService networkParticipantService) {
+                             NetworkParticipantService networkParticipantService,
+                             CarrierConnectionService carrierConnectionService) {
         this.connectionMercuryService = connectionMercuryService;
         this.connectionInttraService = connectionInttraService;
         this.networkParticipantService = networkParticipantService;
+        this.carrierConnectionService = carrierConnectionService;
     }
 
 
@@ -72,6 +80,35 @@ public class ConnectionService {
         }
         connectionMercuryService.approveCustomerConnection(loggedInUser, participantConnections);
         connectionInttraService.bulkApproveConnections(bulkConnectionRequest);
+    }
+
+    /**
+     * Approve Connections in Bulk V2
+     * 1. Create Connections in Networks.
+     * 2. Create ConnectionRequest in Legacy
+     * 3. Approve ConnectionRequest in Legacy
+     * @param bulkApprovalRequest
+     */
+    @Transactional
+    public void approveConnectionsInBulk(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
+        log.info("Bulk Approval Request - " + JsonSupport.toJson(bulkApprovalRequest));
+
+       BulkConnectionRequest bulkConnectionRequest = mapBulkConnectionRequestForApproval(loggedInUser, bulkApprovalRequest);
+       List<ParticipantConnection> participantConnections = getParticipantConnections(bulkConnectionRequest);
+        // Validate request
+        validateUserForConnectionRequest(loggedInUser, participantConnections);
+        if(!getDuplicateConnectionsFromRequest(bulkConnectionRequest).isEmpty()) {
+            throw new DuplicateRequestException("Duplicate Requests Or Already existing request found.");
+        }
+        // create connections in network
+        connectionMercuryService.approveCustomerConnection(loggedInUser, participantConnections);
+
+        // create connection requests
+        createLegacyConnectionRequests(loggedInUser, bulkApprovalRequest);
+
+        // create connections in legacy
+        connectionInttraService.bulkApproveConnections(bulkConnectionRequest);
+
     }
 
     @Transactional
@@ -110,6 +147,41 @@ public class ConnectionService {
                         .carrierSettingsResponse(response)
                         .build())
                 .build();
+    }
+
+    private void createLegacyConnectionRequests(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
+        if (bulkApprovalRequest.getConnectionDetails() != null) {
+            bulkApprovalRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(connectionDetail -> {
+                            CarrierConnectionRequest carrierConnectionRequest = carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId());
+                            connectionInttraService.createOrUpdateBusinessPartnershipForCarrierConnections(loggedInUser, carrierConnectionRequest);
+                    });
+        }
+    }
+
+    private BulkConnectionRequest mapBulkConnectionRequestForApproval(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
+        BulkConnectionRequest bulkConnectionRequest = BulkConnectionRequest.builder()
+                .existingAlias(bulkApprovalRequest.getExistingSharedAlias())
+                .newAlias(bulkApprovalRequest.getNewSharedAlias())
+                .loggedInUserId(Long.valueOf(loggedInUser.getLegacyId()))
+                .loggedInUserName(loggedInUser.getName())
+                .build();
+
+        if (bulkApprovalRequest.getConnectionDetails() != null) {
+            List<CustomerConnection> customerConnections = bulkApprovalRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .map(connectionDetail -> {
+                        CarrierConnectionRequest carrierConnectionRequest = carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId());
+                        return CustomerConnection.builder()
+                                .customerInttraCompanyId(String.valueOf(carrierConnectionRequest.getCustomerINTTRACompanyId()))
+                                .carrierInttraCompanyId(String.valueOf(carrierConnectionRequest.getCarrierINTTRACompanyId()))
+                                .companyAlias(connectionDetail.getCompanyAlias())
+                                .build();
+                    }).collect(Collectors.toList());
+            bulkConnectionRequest.setConnections(customerConnections);
+        }
+        return bulkConnectionRequest;
     }
 
     private void manageMercuryConnections(InttraPrincipal loggedInUser, ConnectionRequest connectionRequest, List<ParticipantConnection> participantConnections) {
