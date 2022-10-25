@@ -28,22 +28,28 @@ public class ContainerEventOutboundThresholdDao {
     }
 
     public List<OutboundThreshold> getOutboundThresholds() {
-        return mapper.getOutboundThreshold();
+        return mapper.getOutboundThresholds();
+    }
+
+    public OutboundThreshold getOutboundThreshold(Integer integrationProfileFormatId) {
+        return mapper.getOutboundThreshold(integrationProfileFormatId);
     }
 
     public boolean unlockThreshold(Integer integrationProfileFormatId,
-                                   Integer outboundTransactionCount,
+                                   Integer processedTransactionCount,
                                    Long lastExecutionDatetime,
                                    Long lastTransactionCreationDatetime) {
-        return (mapper.updateOutboundThreshold(integrationProfileFormatId, outboundTransactionCount, lastExecutionDatetime, lastTransactionCreationDatetime, 0) == 1);
+        return (mapper.updateOutboundThreshold(integrationProfileFormatId, processedTransactionCount, lastExecutionDatetime, lastTransactionCreationDatetime, 0) == 1);
     }
 
-    public boolean unlockThreshold(Integer integrationProfileFormatId) {
-        return  (mapper.unlock(integrationProfileFormatId) == 1);
+    public boolean forcedUnlockThreshold(Integer integrationProfileFormatId,
+                                         Long lastExecutionDatetime,
+                                         Long newExecutionDatetime) {
+        return  (mapper.forcedUnlock(integrationProfileFormatId, lastExecutionDatetime, newExecutionDatetime) == 1);
     }
 
-    public boolean lockThreshold(Integer integrationProfileFormatId) {
-        return  (mapper.lock(integrationProfileFormatId) == 1);
+    public boolean lockThreshold(Integer integrationProfileFormatId, Long newExecutionDatetime) {
+        return  (mapper.lock(integrationProfileFormatId, newExecutionDatetime) == 1);
     }
 
 }

@@ -18,6 +18,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
@@ -59,9 +60,16 @@ public class MenuResource {
 
     private SamlConfig samlConfig;
 
+    private UIConfigurationService uiConfigurationService;
+
     @Inject
-    public MenuResource(AuthServiceConfig authServiceConfig, TemplateEngine templateEngine, UserService userService, I18nService i18nService) {
+    public MenuResource(AuthServiceConfig authServiceConfig,
+                        TemplateEngine templateEngine,
+                        UserService userService,
+                        I18nService i18nService,
+                        UIConfigurationService uiConfigurationService) {
         this.templateEngine = templateEngine;
+        this.uiConfigurationService = uiConfigurationService;
 
         try {
             this.environmentConfig = authServiceConfig.getEnvironmentConfig();
@@ -179,7 +187,6 @@ public class MenuResource {
 
         // Handle special characters such as :, – or ? which would cause YAML file creation to fail
         displayName = "\"" + displayName + "\"";
-
         MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
@@ -190,6 +197,7 @@ public class MenuResource {
                 .langBundle(langBundle)
                 .showSwitchCompanyLink(showSwitchCompanyLink)
                 .switchedContext(switchedContext)
+                .carrierConnectionsV2Enabled(uiConfigurationService.getCarrierConnectionsV2Config())
                 .build();
 
         if (loggedInUser.getAddress() != null) {
