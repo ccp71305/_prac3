@@ -4,6 +4,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
 import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
@@ -14,6 +16,7 @@ import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCom
 import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
@@ -43,11 +46,17 @@ public class CompanyService {
 
     protected ComplianceScreeningService complianceScreeningService;
 
+    protected GeographyService geographyService;
+
     @Inject
-    public CompanyService(InttraCompanyService inttraCompanyService, MercuryCompanyService mercuryCompanyService,ComplianceScreeningService  complianceScreeningService) {
+    public CompanyService(InttraCompanyService inttraCompanyService,
+                          MercuryCompanyService mercuryCompanyService,
+                          ComplianceScreeningService  complianceScreeningService,
+                          GeographyService geographyService) {
         this.inttraCompanyService = inttraCompanyService;
         this.mercuryCompanyService = mercuryCompanyService;
         this.complianceScreeningService = complianceScreeningService;
+        this.geographyService = geographyService;
     }
 
     public long getNextInttraCompanyId() {
@@ -100,7 +109,9 @@ public class CompanyService {
             validateCompanyName(networkParticipant);
 
             //ION-889
-            performOfacCheck(networkParticipant,null,"company", ofacOverride);
+            if(!ofacOverride) {
+                performOfacCheck(networkParticipant, null, "company");
+            }
 
             networkParticipant.setLastModifiedDateUtc(new Date());
             networkParticipant.setLastModifiedBy(inttraPrincipal.getId());
@@ -120,7 +131,9 @@ public class CompanyService {
             validateCompanyAddress(address, np);
 
             //ION-889
-            performOfacCheck(np,address,"address", ofacOverride);
+            if(!ofacOverride) {
+                performOfacCheck(np, address, "address");
+            }
 
             address.setLastModifiedDateUtc(new Date());
             address.setLastModifiedBy(inttraPrincipal.getId());
@@ -134,8 +147,8 @@ public class CompanyService {
     }
 
 
-    private void performOfacCheck(NetworkParticipant networkParticipant,Address address,String updateType, boolean ofacOverride) {
-        if(!ofacOverride) {
+    private void performOfacCheck(NetworkParticipant networkParticipant,Address address,String updateType) {
+
             NPComplianceRequest npComplianceRequest =
                     buildNpComplianceRequest(networkParticipant, address, updateType);
             if (null != npComplianceRequest) {
@@ -150,7 +163,6 @@ public class CompanyService {
                     }
                 }
             }
-        }
     }
 
 
@@ -208,16 +220,24 @@ public class CompanyService {
                     .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
                     .companyName(networkParticipant.getName()).build();
         }else if (updateType.equalsIgnoreCase("address") && address!=null){
-            return NPComplianceRequest.builder()
-                    .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
-                    .companyName(networkParticipant.getName())
-                    .address(com.inttra.mercury.compliance.model.Request.Address.builder()
-                            .addressLine1(address.getStreet1())
-                            .addressLine2(address.getStreet2())
-                            .cityName(address.getCity())
-                            .countryCode(address.getCountry())
-                            .postalCode(address.getPostalCode())
-                            .build()).build();
+            Country paramCountry = new Country();
+            paramCountry.setStandardName(address.getCountry());
+            Country country = geographyService.getCountry(paramCountry);
+            String countryCode = country.getISOAlpha2Code();
+            if(StringUtils.isNotBlank(countryCode)) {
+                return NPComplianceRequest.builder()
+                        .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
+                        .companyName(networkParticipant.getName())
+                        .address(com.inttra.mercury.compliance.model.Request.Address.builder()
+                                .addressLine1(address.getStreet1())
+                                .addressLine2(address.getStreet2())
+                                .cityName(address.getCity())
+                                .countryCode(countryCode)
+                                .postalCode(address.getPostalCode())
+                                .build()).build();
+            }else{
+                throw new WebApplicationException("Invalid companyCode",Response.Status.BAD_REQUEST);
+            }
         }else {
             return null;
         }
