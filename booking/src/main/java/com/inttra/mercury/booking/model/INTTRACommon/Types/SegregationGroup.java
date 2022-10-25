@@ -14,7 +14,7 @@ public enum SegregationGroup {
     ACIDS(1, "SGG1", "Acids"),
     STRONG_ACIDS(1, "SGG1a", "Strong Acids"),
     AMMONIUM_COMPOUNDS(2, "SGG2", "Ammonium Compounds"),
-    BROMATES(3, "SGG3", "Bromotes"),
+    BROMATES(3, "SGG3", "Bromates"),
     CHLORATES(4, "SGG4", "Chlorates"),
     CHLORITES(5, "SGG5", "Chlorites"),
     CYANIDES(6, "SGG6", "Cyanides"),
