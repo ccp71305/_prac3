@@ -186,7 +186,7 @@ public class CarrierConnectionsResource {
 
     @GET
     @Timed
-    @Path("/requests/{requestId}")
+    @Path("/request/{requestId}")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public CarrierConnectionRequest getCarrierConnectionRequestById(@Context SecurityContext securityContext,
                                                                 @Valid @Positive @PathParam("requestId") int requestId) {
