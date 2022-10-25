@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 
 public class CarrierConnectionsSQLBuilder {
@@ -27,7 +28,7 @@ public class CarrierConnectionsSQLBuilder {
             SELECT(CARRIER_CONNECTION_REQUEST_COLUMNS)
                     .FROM("Network.CarrierConnection_Request ccr")
                     .INNER_JOIN( "Network.NetworkParticipant carNp on ccr.carrierNetworkParticipantId = carNp.id" )
-                    .WHERE(" customerNetworkParticipantId = #{customerNetworkParticipantId} and active = 1 ");
+                    .WHERE(" ccr.customerNetworkParticipantId = #{customerNetworkParticipantId} and ccr.active = 1 ");
 
                     if(!Strings.isNullOrEmpty(carrierName)) {
                         WHERE("carNp.name like '%" + carrierName + "%'");
@@ -41,27 +42,13 @@ public class CarrierConnectionsSQLBuilder {
                         WHERE("IF(ccr.loaId IS NULL, 'NOT REQUIRED', 'UPLOADED') = #{loaStatus} ");
                     }
 
-                    if(sortByFieldNames != null && !sortByFieldNames.isEmpty()) {
-                        String sortOrd = "desc".equalsIgnoreCase(sortOrder) ? "desc" : "asc";
-
-                        sortByFieldNames.stream()
-                                .filter(str -> !Strings.isNullOrEmpty(str))
-                                .map(str -> CarrierConnectionSortFieldType.fromValue(str))
-                                .forEach(fieldType -> {
-                                    ORDER_BY(fieldType.getFieldName());
-                                });
-
-                        ORDER_BY(sortOrd); // adding sort order
-                    }
-
                     LIMIT(batchSize);
                     OFFSET(offset);
 
         }};
-        // necessary as the current implementation does not support sorting sequence.(asc/desc)
-        // will be replaced by Dynamic SQL in future
-        return sqlQuery.toString().replace(", asc", " asc").replace(", desc", " desc");
+        return addSortFeatureAndGenerateSQLString(sqlQuery, sortByFieldNames, sortOrder);
     }
+
 
     public String buildGetCarrierConnectionByCustomerQueryForCount(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                                    @Param("carrierName") String carrierName,
@@ -71,7 +58,7 @@ public class CarrierConnectionsSQLBuilder {
             SELECT("count(1) ")
                     .FROM("Network.CarrierConnection_Request ccr")
                     .INNER_JOIN( "Network.NetworkParticipant carNp on ccr.carrierNetworkParticipantId = carNp.id" )
-                    .WHERE(" customerNetworkParticipantId = #{customerNetworkParticipantId} and active = 1 ");
+                    .WHERE(" ccr.customerNetworkParticipantId = #{customerNetworkParticipantId} and ccr.active = 1 ");
 
             if(!Strings.isNullOrEmpty(carrierName)) {
                 WHERE("carNp.name like '%" + carrierName + "%'");
@@ -88,9 +75,106 @@ public class CarrierConnectionsSQLBuilder {
         }}.toString();
     }
 
+    public String buildGetCarrierConnectionByCarrierQueryForCount(@Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
+                                                                  @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                                  @Param("status") String status,
+                                                                  @Param("fromDate") Date fromDate,
+                                                                  @Param("toDate") Date toDate,
+                                                                  @Param("customerCountryName") String customerCountryName) {
+        return new SQL() {{
+            SELECT("COUNT(1) ")
+                    .FROM("Network.CarrierConnection_Request ccr");
+            appendWhereClauseToConnectionByCarrierQuery(this, carrierNetworkParticipantId, customerNetworkParticipantId, status, fromDate, toDate, customerCountryName);
+        }}.toString();
+    }
+
+
+    public String buildGetCarrierConnectionByCarrierQuery(@Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
+                                                                  @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                                  @Param("status") String status,
+                                                                  @Param("fromDate") Date fromDate,
+                                                                  @Param("toDate") Date toDate,
+                                                                  @Param("customerCountryName") String customerCountryName,
+                                                                  @Param("sortByFieldNames") List<String> sortByFieldNames,
+                                                                  @Param("sortOrder") String sortOrder,
+                                                                  @Param("offset") int offset,
+                                                                  @Param("batchSize") int batchSize) {
+        SQL sqlStatement = new SQL() {
+            {
+                SELECT(CARRIER_CONNECTION_REQUEST_COLUMNS)
+                        .FROM("Network.CarrierConnection_Request ccr")
+                        .INNER_JOIN( "Network.NetworkParticipant custNp on ccr.customerNetworkParticipantId = custNp.id" );
+
+                appendWhereClauseToConnectionByCarrierQuery(this, carrierNetworkParticipantId, customerNetworkParticipantId, status, fromDate, toDate, customerCountryName);
+                LIMIT(batchSize);
+                OFFSET(offset);
+
+            }};
+        return addSortFeatureAndGenerateSQLString(sqlStatement, sortByFieldNames, sortOrder);
+    }
+
+
+
+
+    private void appendWhereClauseToConnectionByCarrierQuery(SQL sqlStatement, @Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
+                                                             @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                             @Param("status") String status,
+                                                             @Param("fromDate") Date fromDate,
+                                                             @Param("toDate") Date toDate,
+                                                             @Param("customerCountryName") String customerCountryName) {
+
+        sqlStatement.WHERE(" ccr.carrierNetworkParticipantId =  #{carrierNetworkParticipantId} and ccr.active = 1");
+        if (customerNetworkParticipantId != null && carrierNetworkParticipantId > 0) {
+            sqlStatement.WHERE( " ccr.customerNetworkParticipantId =  #{customerNetworkParticipantId}");
+        }
+
+        if (!Strings.isNullOrEmpty(status)) {
+            sqlStatement.WHERE(" ccr.status = #{status}");
+        }
+
+        if (fromDate != null && toDate != null) {
+            sqlStatement.WHERE(" ccr.createdDate between #{fromDate} and #{toDate} ");
+        }
+
+        if (!Strings.isNullOrEmpty(customerCountryName)) {
+            sqlStatement.WHERE( "EXISTS (SELECT 1 FROM Network.NetworkParticipant np INNER JOIN Network.Address a " +
+                    "ON np.Id = a.NetworkParticipantId WHERE np.Id = ccr.customerNetworkParticipantId AND a.country = #{customerCountryName}) ");
+        }
+    }
+
+
+    /**
+     * Slight prep function required for queries with sort order.
+     * Current SQL implementation does not support adding sort order, here 'asc' or 'desc' is added as sort column at the last
+     * and then "," (comma) is removed.
+     * @param sqlStatement
+     * @return
+     */
+    private String addSortFeatureAndGenerateSQLString(SQL sqlStatement, @Param("sortByFieldNames") List<String> sortByFieldNames, @Param("sortOrder") String sortOrder) {
+        if (sqlStatement == null) {
+            throw new IllegalArgumentException("SQL Statement cannot be null");
+        }
+
+        if(sortByFieldNames != null && !sortByFieldNames.isEmpty()) {
+            String sortOrd = "desc".equalsIgnoreCase(sortOrder) ? "desc" : "asc";
+
+            sortByFieldNames.stream()
+                    .filter(str -> !Strings.isNullOrEmpty(str))
+                    .map(str -> CarrierConnectionSortFieldType.fromValue(str))
+                    .forEach(fieldType -> {
+                        sqlStatement.ORDER_BY(fieldType.getFieldName());
+                    });
+
+            sqlStatement.ORDER_BY(sortOrd); // adding sort order as column
+        }
+
+        return sqlStatement.toString().replace(", asc", " asc").replace(", desc", " desc");
+    }
+
     private static enum CarrierConnectionSortFieldType {
         CONNECTION_STATUS("status", "ccr.status"),
         CARRIER_NAME("carrier", "carNp.name"),
+        CUSTOMER_NAME("customer", "custNp.name"),
         LOA_STATUS("loaStatus", "(IF(ccr.loaId IS NULL, 'NOT REQUIRED', 'UPLOADED'))"),
         REQUESTED_DATE("requestedDate", "ccr.createdDate"),
         LAST_MODIFIED("lastModifiedDate", "ccr.lastModifiedDate");
