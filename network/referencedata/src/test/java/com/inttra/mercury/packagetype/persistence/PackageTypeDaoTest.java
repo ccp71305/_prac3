@@ -2,11 +2,11 @@ package com.inttra.mercury.packagetype.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.packagetype.model.DGSPackageType;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.DGSPackageTypeMapper;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
-import com.inttra.mercury.db.migration.ServiceName;
-import org.apache.commons.lang3.StringUtils;
+import org.assertj.core.api.Assertions;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -15,8 +15,6 @@ import org.junit.experimental.categories.Category;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-
-import static org.junit.Assert.*;
 
 @Category(IntegrationTest.class)
 public class PackageTypeDaoTest {
@@ -36,43 +34,43 @@ public class PackageTypeDaoTest {
     }
 
     @Test
-    public void getAllPackageTypes() throws Exception {
+    public void getAllPackageTypes() {
         int packageTypeCount = persistenceLayer.getPackageTypes(null, null, null, null, null, null).size();
-        assertEquals(472, packageTypeCount);
+        Assertions.assertThat(packageTypeCount).isEqualTo(472);
     }
 
     @Test
-    public void getAllOuterPackageTypes() throws Exception {
+    public void getAllOuterPackageTypes() {
         int packageTypeCount = persistenceLayer.geAllOuterPackageTypes().size();
-        assertEquals(57, packageTypeCount);
+        Assertions.assertThat(packageTypeCount).isEqualTo(57);
     }
 
     @Test
-    public void getAllInnerPackageTypes() throws Exception {
+    public void getAllInnerPackageTypes() {
         int packageTypeCount = persistenceLayer.geAllInnerPackageTypes().size();
-        assertEquals(7, packageTypeCount);
+        Assertions.assertThat(packageTypeCount).isEqualTo(12);
     }
 
     @Test
-    public void getDGSPackageTypes() throws Exception {
+    public void getDGSPackageTypes() {
         List<DGSPackageType> dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,null,null,null,null,null,
                 null);
-        assertEquals(529,dgsPackageTypes.size());
+        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(529);
 
         dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,null,"inner",null,null,null,
                 null);
-        assertEquals(7,dgsPackageTypes.size());
+        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(12);
 
         dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,"1A1",null,null,null,null,
                 null);
-        assertEquals(1,dgsPackageTypes.size());
+        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(1);
 
         dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,null,null,"AM",null,null,
                 null);
-        assertEquals(1,dgsPackageTypes.size());
+        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(1);
 
         dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,null,null,null,"SHW",null,
                 null);
-        assertEquals(1,dgsPackageTypes.size());
+        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(1);
     }
 }
