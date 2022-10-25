@@ -210,6 +210,7 @@ public class CompanyService {
         }else if (updateType.equalsIgnoreCase("address") && address!=null){
             return NPComplianceRequest.builder()
                     .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
+                    .companyName(networkParticipant.getName())
                     .address(com.inttra.mercury.compliance.model.Request.Address.builder()
                             .addressLine1(address.getStreet1())
                             .addressLine2(address.getStreet2())
