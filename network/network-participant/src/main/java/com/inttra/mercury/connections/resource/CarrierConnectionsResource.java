@@ -132,7 +132,7 @@ public class CarrierConnectionsResource {
 
     @GET
     @Timed
-    @Path("/requestsbycustomer/{customerNetworkParticipantId}")
+    @Path("/requests/customer/{customerNetworkParticipantId}")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public CarrierConnectionRequests getCarrierConnectionRequestsByCustomer(@Context SecurityContext securityContext,
                                                                             @Valid @Positive @PathParam("customerNetworkParticipantId") int customerNetworkParticipantId,
@@ -156,7 +156,7 @@ public class CarrierConnectionsResource {
 
     @GET
     @Timed
-    @Path("/requestsbycarrier/{carrierNetworkParticipantId}")
+    @Path("/requests/carrier/{carrierNetworkParticipantId}")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public CarrierConnectionRequests getCarrierConnectionRequestsByCarrier(@Context SecurityContext securityContext,
                                                                             @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
@@ -186,7 +186,7 @@ public class CarrierConnectionsResource {
 
     @GET
     @Timed
-    @Path("/requestsbyid/{requestId}")
+    @Path("/requests/{requestId}")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public CarrierConnectionRequest getCarrierConnectionRequestById(@Context SecurityContext securityContext,
                                                                 @Valid @Positive @PathParam("requestId") int requestId) {
