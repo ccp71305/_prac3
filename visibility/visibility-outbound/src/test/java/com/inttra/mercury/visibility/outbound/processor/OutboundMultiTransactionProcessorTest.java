@@ -7,6 +7,7 @@ import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdReadOnlyDao;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
@@ -32,6 +33,8 @@ public class OutboundMultiTransactionProcessorTest {
 
     @Mocked
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
+    @Mocked
+    private ContainerEventOutboundThresholdReadOnlyDao containerEventOutboundThresholdReadOnlyDao;
 
     @Mocked
     private GISOutboundGenerator gisOutboundGenerator;
@@ -69,6 +72,7 @@ public class OutboundMultiTransactionProcessorTest {
                 sqsClient,
                 config,
                 containerEventOutboundThresholdDao,
+                containerEventOutboundThresholdReadOnlyDao,
                 gisOutboundGenerator
         );
     }
@@ -84,7 +88,7 @@ public class OutboundMultiTransactionProcessorTest {
         OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
         new Expectations() {{
-            containerEventOutboundThresholdDao.getOutboundThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
             result = outboundThreshold;
 
             containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
@@ -103,7 +107,7 @@ public class OutboundMultiTransactionProcessorTest {
         OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
         new Expectations() {{
-            containerEventOutboundThresholdDao.getOutboundThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
             result = outboundThreshold;
 
             containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
@@ -125,7 +129,7 @@ public class OutboundMultiTransactionProcessorTest {
         OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
         new Expectations() {{
-            containerEventOutboundThresholdDao.getOutboundThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
             result = outboundThreshold;
 
             containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
@@ -147,7 +151,7 @@ public class OutboundMultiTransactionProcessorTest {
         OutboundThreshold outboundThreshold = createOutboundThreshold(0,10, 2, 1, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
         new Expectations() {{
-            containerEventOutboundThresholdDao.getOutboundThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
             result = outboundThreshold;
 
             containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
@@ -163,7 +167,7 @@ public class OutboundMultiTransactionProcessorTest {
         OutboundThreshold outboundThreshold = createOutboundThreshold(0,1, 10, 5, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
         new Expectations() {{
-                containerEventOutboundThresholdDao.getOutboundThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
                 result = outboundThreshold;
         }};
 
@@ -184,7 +188,7 @@ public class OutboundMultiTransactionProcessorTest {
                 .build();
 
         new Expectations() {{
-            containerEventOutboundThresholdDao.getOutboundThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
             result = outboundThreshold;
 
             containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
