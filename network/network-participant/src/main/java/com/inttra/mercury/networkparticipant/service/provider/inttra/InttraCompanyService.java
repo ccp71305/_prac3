@@ -240,8 +240,4 @@ public class InttraCompanyService {
     private Long getInttraAddressId(Integer inttraCompanyId) {
         return inttraCompanyDao.getInttraAddressId(inttraCompanyId);
     }
-
-    public String getCountryUnCode(String country){
-        return inttraCompanyDao.getCountryCode(country);
-    }
 }

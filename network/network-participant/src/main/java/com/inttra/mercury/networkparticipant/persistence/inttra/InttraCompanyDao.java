@@ -107,8 +107,4 @@ public class InttraCompanyDao {
     public void createPostalCodeAndGeographyAreaIdCombo(InttraAddress inttraAddress) {
         mapper.createPostalCodeAndGeographyAreaIdCombo(inttraAddress);
     }
-
-    public  String getCountryCode(String address){
-        return mapper.getCountryCode(address);
-    }
 }

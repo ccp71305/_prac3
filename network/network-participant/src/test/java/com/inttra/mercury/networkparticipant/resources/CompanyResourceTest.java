@@ -6,6 +6,8 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
 import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.InttraAddress;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -65,6 +67,8 @@ public class CompanyResourceTest {
 
     private static InttraCompanyDao inttraCompanyDao;
 
+    private static GeographyService geographyService;
+
     @BeforeClass
     public static void before() {
         networkParticipantDao = mock(NetworkParticipantDao.class);
@@ -72,7 +76,8 @@ public class CompanyResourceTest {
         mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
         complianceScreeningService = mock(ComplianceScreeningService.class);
-        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService);
+        geographyService = mock(GeographyService.class);
+        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).legacyUserId(123455).build());
@@ -180,6 +185,9 @@ public class CompanyResourceTest {
         when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
         when(inttraCompanyDao.getNextSequenceNumberForGeographyArea()).thenReturn(Long.valueOf(12345999));
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().build().builder().rpsStatus(RpsStatus.PASS).build());
+        Country country = mock(Country.class);
+        when(geographyService.getCountry(any(Country.class))).thenReturn(country);
+        when(country.getISOAlpha2Code()).thenReturn("US");
         instance.updateCompanyAddress(securityContext, address, 119,false);
 
         verify(networkParticipantDao, times(1)).updateCompanyAddress(address, networkParticipant.getId());
@@ -226,6 +234,9 @@ public class CompanyResourceTest {
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
         when(networkParticipantDao.getNetworkParticipantById(118)).thenReturn(networkParticipant);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().build().builder().rpsStatus(RpsStatus.HOLD).build());
+        Country country = mock(Country.class);
+        when(geographyService.getCountry(any(Country.class))).thenReturn(country);
+        when(country.getISOAlpha2Code()).thenReturn("US");
         instance.updateCompanyAddress(securityContext, address, 118,false);
 
     }

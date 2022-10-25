@@ -4,6 +4,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
 import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
@@ -44,11 +46,17 @@ public class CompanyService {
 
     protected ComplianceScreeningService complianceScreeningService;
 
+    protected GeographyService geographyService;
+
     @Inject
-    public CompanyService(InttraCompanyService inttraCompanyService, MercuryCompanyService mercuryCompanyService,ComplianceScreeningService  complianceScreeningService) {
+    public CompanyService(InttraCompanyService inttraCompanyService,
+                          MercuryCompanyService mercuryCompanyService,
+                          ComplianceScreeningService  complianceScreeningService,
+                          GeographyService geographyService) {
         this.inttraCompanyService = inttraCompanyService;
         this.mercuryCompanyService = mercuryCompanyService;
         this.complianceScreeningService = complianceScreeningService;
+        this.geographyService = geographyService;
     }
 
     public long getNextInttraCompanyId() {
@@ -212,21 +220,24 @@ public class CompanyService {
                     .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
                     .companyName(networkParticipant.getName()).build();
         }else if (updateType.equalsIgnoreCase("address") && address!=null){
-           String countryCode = inttraCompanyService.getCountryUnCode(address.getCountry());
-           if(StringUtils.isNotBlank(countryCode)) {
-               return NPComplianceRequest.builder()
-                       .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
-                       .companyName(networkParticipant.getName())
-                       .address(com.inttra.mercury.compliance.model.Request.Address.builder()
-                               .addressLine1(address.getStreet1())
-                               .addressLine2(address.getStreet2())
-                               .cityName(address.getCity())
-                               .countryCode(countryCode)
-                               .postalCode(address.getPostalCode())
-                               .build()).build();
-           }else{
-               throw new WebApplicationException("Invalid companyCode",Response.Status.BAD_REQUEST);
-           }
+            Country paramCountry = new Country();
+            paramCountry.setStandardName(address.getCountry());
+            Country country = geographyService.getCountry(paramCountry);
+            String countryCode = country.getISOAlpha2Code();
+            if(StringUtils.isNotBlank(countryCode)) {
+                return NPComplianceRequest.builder()
+                        .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
+                        .companyName(networkParticipant.getName())
+                        .address(com.inttra.mercury.compliance.model.Request.Address.builder()
+                                .addressLine1(address.getStreet1())
+                                .addressLine2(address.getStreet2())
+                                .cityName(address.getCity())
+                                .countryCode(countryCode)
+                                .postalCode(address.getPostalCode())
+                                .build()).build();
+            }else{
+                throw new WebApplicationException("Invalid companyCode",Response.Status.BAD_REQUEST);
+            }
         }else {
             return null;
         }
