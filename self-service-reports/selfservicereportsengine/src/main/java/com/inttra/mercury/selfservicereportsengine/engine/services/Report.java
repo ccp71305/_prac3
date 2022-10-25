@@ -174,10 +174,6 @@ public abstract class Report implements AutoCloseable {
      */
     private void createAndSendEmail(ReportRequest reportRequest) {
         EmailType emailType = getEmailType();
-        //used to trigger existing flow - BK status, BK container, ABR - will be removed in later releases
-        if(emailType==null || emailType.equals(EmailType.GEN)){
-            this.reportRequestService.sendReportGeneratedNotification(this.requestId);
-        }else {
             //default - email retrieved from report request userid - users contact email
             List<String> emailAddress = Arrays.asList(reportRequest.getEmailAddress());
 
@@ -211,7 +207,6 @@ public abstract class Report implements AutoCloseable {
             }else{
                 log.error("No email address found and no override provided. Notification email will not be sent");
             }
-        }
     }
 
     protected abstract void validateReportDependencies();
