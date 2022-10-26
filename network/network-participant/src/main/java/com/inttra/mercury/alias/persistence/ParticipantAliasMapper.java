@@ -18,7 +18,7 @@ public interface ParticipantAliasMapper {
 
     String TABLE_NAME = "ParticipantAlias";
 
-    @Results(id = "", value = {
+    @Results(id = "AliasResult", value = {
             @Result(column = "id", property = "id", id = true),
             @Result(column = "ownerId", property = "ownerId"),
             @Result(column = "refId", property = "refId"),
