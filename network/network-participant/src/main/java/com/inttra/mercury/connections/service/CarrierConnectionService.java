@@ -232,8 +232,10 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
     @Override
     public CarrierConnectionRequest getCarrierConnectionRequestById(int carrierConnectionRequestId) {
-        return carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequestId)
+        CarrierConnectionRequest carrierConnectionRequest = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequestId)
                 .orElseThrow(() -> new NotFoundException("No connection request found for this connection requestId : " + carrierConnectionRequestId));
+        prepCarrierConnectionRequest(carrierConnectionRequest);
+        return carrierConnectionRequest;
     }
 
     @Transactional
@@ -291,13 +293,27 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 carrierConnectionRequestFromDB.getDifference(carrierConnectionRequest));
     }
 
+    /**
+     * Carrier Connection Status update
+     * 1. Update the status
+     * 2. Update Audit trail
+     * 3. Send Emails (if applicable)
+     * @param carrierConnectionRequestUpdated
+     */
+    public void updateCarrierConnectionStatus(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequestUpdated) {
+        CarrierConnectionRequest carrierConnectionRequestFromDB = getCarrierConnectionRequestById(carrierConnectionRequestUpdated.getId());
+        carrierConnectionDao.updateCarrierConnectionStatus(carrierConnectionRequestUpdated.getId(), carrierConnectionRequestUpdated.getStatus().getType());
+        connAuditTrailService.save(carrierConnectionRequestUpdated.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES,
+                carrierConnectionRequestUpdated.getDifference(carrierConnectionRequestFromDB));
+    }
+
     private CarrierConnectionRequest persistCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest, List<Field> fieldUpdates) {
         boolean newConnectionRequest = carrierConnectionRequest.getId() <= 0;
         ConnectionsAuditTrail auditTrail = null;
         carrierConnectionRequest.setActive(true);
         try {
             auditTrail = newConnectionRequest ?
-                    connAuditTrailService.save(inttraPrincipal, Feature.CONNECTION_RULE_UPDATES, fieldUpdates) :
+                    connAuditTrailService.save(inttraPrincipal, Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates) :
                     connAuditTrailService.save(carrierConnectionRequest.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates);
             carrierConnectionRequest.setAuditTrailId(auditTrail.getAuditTrailId());
             return newConnectionRequest ? carrierConnectionDao.addCarrierConnectionRequest(carrierConnectionRequest) :
@@ -316,7 +332,6 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     private LOAFile getLOAFile(int fileId) {
         return carrierConnectionDao.getLoaFile(fileId).orElseThrow(() -> new NotFoundException("No LOA File Found with fileID: " + fileId));
     }
-
 
     private List<ModuleType> getModules(Integer customerInttraCompanyId, Integer carrierInttraCompanyId) {
         return connInttraDao.getServiceCode(customerInttraCompanyId, carrierInttraCompanyId)

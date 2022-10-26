@@ -43,9 +43,18 @@ public class ParticipantAliasRepository {
         return Optional.ofNullable(result);
     }
 
+    public Optional<Alias> findInPrimary(OwnerEntityType ownerType, int ownerId, int refId) {
+        Alias result = mapper.findByReferencedId(ownerType, ownerId, refId);
+        return Optional.ofNullable(result);
+    }
+
     public List<Alias> findIfAliasExists(OwnerEntityType ownerType, int ownerId, int refId, String alias) {
-        List<Alias> resultList = readOnlyMapper.findIfAliasExists(ownerType, ownerId, refId, alias);
+        List<Alias> resultList = mapper.findIfAliasExists(ownerType, ownerId, refId, alias);
         return resultList == null ? Collections.emptyList() : resultList;
+    }
+
+    public void updateSharedFlag(Alias alias) {
+        mapper.updateSharedFlag(alias);
     }
 
     public List<Alias> findByOwnerId(int ownerId) {

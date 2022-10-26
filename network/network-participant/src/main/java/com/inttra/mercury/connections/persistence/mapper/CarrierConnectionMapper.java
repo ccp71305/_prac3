@@ -226,6 +226,10 @@ public interface CarrierConnectionMapper {
             " active=#{ccRequest.active, jdbcType=BOOLEAN}, lastModifiedDate=CURRENT_TIMESTAMP  WHERE id=#{ccRequest.id, jdbcType=NUMERIC}")
     void updateCarrierConnectionRequest(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
 
+    @Update(" UPDATE Network.CarrierConnection_Request SET status=#{status, jdbcType=VARCHAR},  lastModifiedDate=CURRENT_TIMESTAMP " +
+            " WHERE id=#{carrierConnectionRequestId, jdbcType=NUMERIC}")
+    void updateCarrierConnectionRequestStatus(@Param("carrierConnectionRequestId") int carrierConnectionRequestId, @Param("status") ConnectionRequestStatusType statusType);
+
 
     @Insert({
             "<script>",
