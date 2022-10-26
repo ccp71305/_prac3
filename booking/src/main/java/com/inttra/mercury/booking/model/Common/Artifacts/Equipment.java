@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSupplierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.util.StringListPattern;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -83,6 +84,13 @@ public class Equipment {
 
     @Valid
     private EquipmentHaulage haulage;
+
+    @ApiModelProperty(value = "Date and time when the container was fumigated.")
+    private Date fumigationDateAndTime;
+
+    @ApiModelProperty(value = "Type and amount of Fumigant used. ")
+    @Size(max = 35, message = ERROR_999990)
+    private String fumigationTypeAndAmount;
 
     @JsonIgnore
     public EquipmentSupplierType calcSupplierType() {
