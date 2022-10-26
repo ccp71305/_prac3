@@ -96,7 +96,7 @@ public interface ConnectionInttraMapper {
 
     @Update("UPDATE INTTRA.BUSINESS_PARTNER SET ACTIVE = #{bp.active, jdbcType=NUMERIC}, MODIFIED_BY_USER_ID = #{bp.modifiedById, jdbcType=NUMERIC}, " +
             " MODIFIED_DATE=SYSDATE, MAPPING_STATUS_ID=#{bp.mappingStatusId, jdbcType=NUMERIC} " +
-            " WHERE COMPANY_ID=#{companyId, jdbcType=NUMERIC} AND PARTNER_COMPANY_ID=#{partnerCompanyId, jdbcType=NUMERIC}")
+            " WHERE COMPANY_ID=#{bp.companyId, jdbcType=NUMERIC} AND PARTNER_COMPANY_ID=#{bp.partnerCompanyId, jdbcType=NUMERIC}")
     int updateBusinessPartner(@Param("bp") BusinessPartner businessPartner);
 
 
