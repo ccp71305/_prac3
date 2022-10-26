@@ -14,7 +14,10 @@ import com.inttra.mercury.connections.model.PTUI.Payload;
 import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
@@ -92,23 +95,33 @@ public class ConnectionService {
     @Transactional
     public void approveConnectionsInBulk(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
         log.info("Bulk Approval Request - " + JsonSupport.toJson(bulkApprovalRequest));
+        try {
+            loadDetails(bulkApprovalRequest);
 
-       BulkConnectionRequest bulkConnectionRequest = mapBulkConnectionRequestForApproval(loggedInUser, bulkApprovalRequest);
-       List<ParticipantConnection> participantConnections = getParticipantConnections(bulkConnectionRequest);
-        // Validate request
-        validateUserForConnectionRequest(loggedInUser, participantConnections);
-        if(!getDuplicateConnectionsFromRequest(bulkConnectionRequest).isEmpty()) {
-            throw new DuplicateRequestException("Duplicate Requests Or Already existing request found.");
+            List<ParticipantConnection> participantConnections = getParticipantConnections(bulkApprovalRequest);
+            // Validate request
+            validateUserForConnectionRequest(loggedInUser, participantConnections);
+
+            BulkConnectionRequest bulkConnectionRequest = mapBulkConnectionRequestForApproval(loggedInUser, bulkApprovalRequest);
+            if(!getDuplicateConnectionsFromRequest(bulkConnectionRequest).isEmpty()) {
+                throw new DuplicateRequestException("Duplicate Requests Or Already existing request found.");
+            }
+            // create connections in network
+            connectionMercuryService.createSharedAlias(loggedInUser, bulkApprovalRequest);
+            connectionMercuryService.approveCustomerConnection(loggedInUser, participantConnections);
+
+            // create connection requests
+            createLegacyConnectionRequests(loggedInUser, bulkApprovalRequest);
+            // create connections in legacy
+            connectionInttraService.bulkApproveConnections(bulkConnectionRequest);
+
+            // Set all connections to approved
+            updateConnectionStatusToApproved(loggedInUser, bulkApprovalRequest);
         }
-        // create connections in network
-        connectionMercuryService.approveCustomerConnection(loggedInUser, participantConnections);
-
-        // create connection requests
-        createLegacyConnectionRequests(loggedInUser, bulkApprovalRequest);
-
-        // create connections in legacy
-        connectionInttraService.bulkApproveConnections(bulkConnectionRequest);
-
+        catch (Exception ex) {
+            log.error(String.format("Exception during bulk approval: %s -  Error: ", JsonSupport.toJson(bulkApprovalRequest)), ex.getMessage());
+            throw ex;
+        }
     }
 
     @Transactional
@@ -149,6 +162,29 @@ public class ConnectionService {
                 .build();
     }
 
+    private void updateConnectionStatusToApproved(InttraPrincipal inttraPrincipal,  BulkApprovalRequest bulkApprovalRequest) {
+        if (bulkApprovalRequest.getConnectionDetails() != null) {
+            bulkApprovalRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(connectionDetail -> {
+                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
+                        if (carrierConnectionRequest == null) {
+                            throw new IllegalStateException("Missing carrier connection request details");
+                        }
+                        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.APPROVED).build());
+                        carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);
+                    });
+        }
+    }
+
+    private void loadDetails(BulkApprovalRequest bulkApprovalRequest) {
+        if (bulkApprovalRequest.getConnectionDetails() != null) {
+            for (CarrierConnectionDetail connectionDetail : bulkApprovalRequest.getConnectionDetails()) {
+                connectionDetail.setCarrierConnectionRequest(carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId()));
+            }
+        }
+    }
+
     private void createLegacyConnectionRequests(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
         if (bulkApprovalRequest.getConnectionDetails() != null) {
             bulkApprovalRequest.getConnectionDetails().stream()
@@ -172,7 +208,10 @@ public class ConnectionService {
             List<CustomerConnection> customerConnections = bulkApprovalRequest.getConnectionDetails().stream()
                     .filter(Objects::nonNull)
                     .map(connectionDetail -> {
-                        CarrierConnectionRequest carrierConnectionRequest = carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId());
+                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
+                        if (carrierConnectionRequest == null) {
+                            throw new IllegalStateException("Missing carrier connection request details");
+                        }
                         return CustomerConnection.builder()
                                 .customerInttraCompanyId(String.valueOf(carrierConnectionRequest.getCustomerINTTRACompanyId()))
                                 .carrierInttraCompanyId(String.valueOf(carrierConnectionRequest.getCarrierINTTRACompanyId()))
@@ -322,7 +361,36 @@ public class ConnectionService {
                 .collect(Collectors.toList());
     }
 
+    private List<ParticipantConnection> getParticipantConnections(BulkApprovalRequest bulkApprovalRequest) {
+        List<ParticipantConnection> participantConnections = new ArrayList<>();
 
+        if (bulkApprovalRequest != null && bulkApprovalRequest.getConnectionDetails() != null) {
+            bulkApprovalRequest.getConnectionDetails().stream().filter(Objects::nonNull)
+                    .forEach(connectionDetail -> {
+                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
+                        if (carrierConnectionRequest == null) {
+                            throw new IllegalStateException("Missing carrier connection request details");
+                        }
+
+                        // Create ParticipantConnection For each module
+                        carrierConnectionRequest.getModules().stream().forEach(moduleType -> {
+                            ParticipantConnection participantConnection = ParticipantConnection.builder()
+                                    .sourceNetworkParticipantId(carrierConnectionRequest.getCustomerNetworkParticipantId())
+                                    .sourceINTTRACompanyId(carrierConnectionRequest.getCustomerINTTRACompanyId())
+                                    .targetNetworkParticipantId(carrierConnectionRequest.getCarrierNetworkParticipantId())
+                                    .targetINTTRACompanyId(carrierConnectionRequest.getCarrierINTTRACompanyId())
+                                    .alias(connectionDetail.getCompanyAlias())
+                                    .module(moduleType)
+                                    .type(ConnectionType.CARRIER)
+                                    .active(true)
+                                    .build();
+                            participantConnections.add(participantConnection);
+                        });
+                    });
+        }
+
+        return participantConnections;
+    }
     private List<ParticipantConnection> getParticipantConnections(BulkConnectionRequest BulkConnectionRequest) {
         List<ParticipantConnection> participantConnections = new ArrayList<>();
 
