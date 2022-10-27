@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.model.carrierconnections;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,7 +9,10 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
@@ -22,4 +26,17 @@ public class BulkApprovalRequest {
     @NotEmpty
     @NotNull
     List<CarrierConnectionDetail> connectionDetails;
+
+    @JsonIgnore
+    public List<Integer> getCarrierINTTRACompanyIdList() {
+        if(connectionDetails != null) {
+            return this.connectionDetails.stream()
+                    .filter(Objects:: nonNull)
+                    .map(CarrierConnectionDetail::getCarrierConnectionRequest)
+                    .filter(Objects::nonNull)
+                    .map(CarrierConnectionRequest::getCarrierINTTRACompanyId)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
 }
