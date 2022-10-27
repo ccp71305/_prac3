@@ -18,7 +18,6 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -371,12 +370,11 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
             dynamoDBQueryExpression.withFilterExpression(filterExpression);
         }
         dynamoDBQueryExpression.setConsistentRead(true);
-        log.debug("dynamoDBQueryExpression {} time: {}", dynamoDBQueryExpression, Clock.systemUTC().millis());
         List<T> rows = new ArrayList<>();
         do {
             QueryResultPage<T> page = this.dynamoDBMapper.queryPage(domainType, dynamoDBQueryExpression);
             rows.addAll(page.getResults());
-            log.debug("added {} results - time: {}", page.getResults().size(), Clock.systemUTC().millis());
+            log.debug("first record {}, last record {} at current time {}", page.getResults().get(0), page.getResults().get(page.getResults().size()-1), System.currentTimeMillis());
             dynamoDBQueryExpression.setExclusiveStartKey(page.getLastEvaluatedKey());
         } while (dynamoDBQueryExpression.getExclusiveStartKey() != null && rows.size() < rowLimit);
         return rows;
