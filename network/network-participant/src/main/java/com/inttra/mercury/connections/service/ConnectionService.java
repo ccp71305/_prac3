@@ -187,7 +187,7 @@ public class ConnectionService {
             bulkApprovalRequest.getConnectionDetails().stream()
                     .filter(Objects::nonNull)
                     .forEach(connectionDetail -> {
-                            connectionInttraService.createOrUpdateBusinessPartnershipForCarrierConnections(loggedInUser, connectionDetail.getCarrierConnectionRequest());
+                            connectionInttraService.createOrUpdateBusinessPartnership(loggedInUser, connectionDetail.getCarrierConnectionRequest());
                     });
         }
     }

@@ -5,13 +5,17 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.ResourceHelper;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.stubbing.Answer;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.core.SecurityContext;
@@ -20,6 +24,7 @@ import java.util.Collections;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -61,12 +66,24 @@ public class ConnectionServiceTest {
                         .carrierConnectionRequestId(123)
                         .build()))
                 .build();
+
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                CarrierConnectionRequest inputParam = invocation.getArgument(1);
+                Assert.assertNotNull(inputParam);
+                Assert.assertEquals(ConnectionRequestStatusType.APPROVED, inputParam.getStatus().getType());
+                return null;
+            }
+        }).when(carrierConnectionService).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
         connectionService.approveConnectionsInBulk(inttraPrincipal, bulkApprovalRequest);
         verify(connectionMercuryService, times(1)).validateBulkApproveConnections(eq(inttraPrincipal), any(BulkApprovalRequest.class));
         verify(connectionInttraService, times(1)).validateBulkApprovalConnections(any(BulkApprovalRequest.class));
         verify(connectionMercuryService, times(1)).bulkApproveConnections(eq(inttraPrincipal), any(BulkApprovalRequest.class));
         verify(connectionInttraService, times(1)).bulkApproveConnections(eq(inttraPrincipal), any(BulkApprovalRequest.class));
         verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
+        verify(connectionInttraService, times(1)).createOrUpdateBusinessPartnership(eq(inttraPrincipal), eq(carrierConnectionRequest));
+        verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
         verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
     }
 
