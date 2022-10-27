@@ -390,6 +390,57 @@ public class CarrierConnectionServiceTest {
         Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
     }
 
+    @Test
+    public void testGetConnectionRequestsByCarrier() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(170);
+
+        // Request 01
+        CarrierConnectionRequest carrierConnectionRequest01 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest01.setCustomerNetworkParticipantId(198);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest01);
+
+        // Request 02
+        CarrierConnectionRequest carrierConnectionRequest02 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest02.setCustomerNetworkParticipantId(199);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest02);
+
+        // Request 03
+        CarrierConnectionRequest carrierConnectionRequest03 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest03.setCustomerNetworkParticipantId(200);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest03);
+
+        // Open Search
+        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
+                null, null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(3, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // Search with CustomerID
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
+                198, null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // Search with CustomerCOuntry
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
+                null, null, null, null, null, "INDIA", null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(2, carrierConnectionRequestsFromDB.getRequests().size());
+
+
+        // Search with CustomerID
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
+                null, null, null, null, null, "CHINA", null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+    }
+
     private byte[] getTestLOAFileAsByteArr() throws IOException {
         return ResourceHelper.getResource("connections/TestPDF.pdf").readAllBytes();
     }

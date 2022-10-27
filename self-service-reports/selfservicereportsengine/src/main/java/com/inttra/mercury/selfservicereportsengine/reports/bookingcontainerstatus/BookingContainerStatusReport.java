@@ -2,9 +2,11 @@ package com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstat
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.email.constants.EmailContants;
 import com.inttra.mercury.email.model.EmailParams;
 import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.AdditionalParameters;
@@ -19,9 +21,11 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatu
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.persistance.BookingContainerStatusDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -119,7 +123,12 @@ public class BookingContainerStatusReport extends Report {
      */
     @Override
     public Map<String, Object> buildEmailVariables(EmailParams emailParams) {
-        return null;
+        Map<String, Object> emailVariables = new HashMap<>();
+        emailVariables.put(Constants.REPORT_ID,this.getRequestId());
+        emailVariables.put(Constants.REPORT_NAME,this.getReportRequest().getReportName());
+        emailVariables.put(Constants.RUN_DATE,new SimpleDateFormat("dd-MMM-yyyy HH:mm:ss").format(getStartDateTime()).toString());
+        emailVariables.put(EmailContants.PREFERRED_LANGUAGE, emailParams.getPreferredLanguage());
+        return emailVariables;
     }
 
     private List<LocationCode> getLocationCodes() {

@@ -30,23 +30,31 @@ public class Utils {
     public static NetworkParticipant validateAndGetNetworkParticipantAsCustomer(Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
         NetworkParticipant networkParticipant = networkParticipantSupplier.get()
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
+        validateNetworkParticipantAsCustomer(networkParticipant);
+        return networkParticipant;
+    }
+
+    public static void validateNetworkParticipantAsCustomer(NetworkParticipant networkParticipant) {
         if(!networkParticipant.hasCustomerFunctions()) {
             throw new IllegalArgumentException("Invalid roles - Customer NetworkParticipant has Carrier Roles : " + networkParticipant.getId());
         }
-        return networkParticipant;
     }
 
     public static NetworkParticipant validateAndGetNetworkParticipantAsCarrier(Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
         NetworkParticipant networkParticipant = networkParticipantSupplier.get()
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
-        if(!networkParticipant.hasCarrierFunctions()) {
-            throw new IllegalArgumentException("Invalid roles - Carrier NetworkParticipant has no Carrier Roles : " + networkParticipant.getId());
-        }
+        validateNetworkParticipantAsCarrier(networkParticipant);
         return networkParticipant;
     }
 
-    public static NetworkParticipant validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> loggedInUserNpSupplier) {
-        NetworkParticipant networkParticipant = loggedInUserNpSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
+    public static void validateNetworkParticipantAsCarrier(NetworkParticipant networkParticipant) {
+        if(!networkParticipant.hasCarrierFunctions()) {
+            throw new IllegalArgumentException("Invalid roles - Carrier NetworkParticipant has no Carrier Roles : " + networkParticipant.getId());
+        }
+    }
+
+    public static NetworkParticipant validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
+        NetworkParticipant networkParticipant = networkParticipantSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
         validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
         return networkParticipant;
     }
@@ -57,6 +65,20 @@ public class Utils {
         rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
         rolesCompanyIdMap.put(COMPANY_USER_ADMIN_ROLE, networkParticipant.getInttraCompanyId().toString());
         AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
+    }
+
+    public static NetworkParticipant validateLoggedInUserAsInttraAdminOrCarrierAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
+        NetworkParticipant networkParticipant = networkParticipantSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
+        validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
+        validateNetworkParticipantAsCarrier(networkParticipant);
+        return networkParticipant;
+    }
+
+    public static NetworkParticipant validateLoggedInUserAsInttraAdminOrCustomerAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
+        NetworkParticipant networkParticipant = networkParticipantSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
+        validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
+        validateNetworkParticipantAsCustomer(networkParticipant);
+        return networkParticipant;
     }
 
 

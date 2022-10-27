@@ -36,6 +36,7 @@ import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -44,6 +45,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.connections.service.Utils.validateAndGetNetworkParticipantAsCarrier;
 import static com.inttra.mercury.connections.service.Utils.validateAndGetNetworkParticipantAsCustomer;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsAdmin;
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsInttraAdminOrCarrierAdmin;
 
 @Slf4j
 public class CarrierConnectionService implements CarrierConnectionReadService{
@@ -167,6 +169,42 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                             loaStatus,
                             sortOrder,
                             offset, batchSize);
+            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrConnRequest));
+            return CarrierConnectionRequests.builder()
+                    .requests(carrierConnectionRequests)
+                    .batchSize(carrierConnectionRequests.size())
+                    .offSet(offset)
+                    .total(count)
+                    .build();
+        }
+        else {
+            return CarrierConnectionRequests.builder()
+                    .requests(Collections.emptyList())
+                    .batchSize(count)
+                    .offSet(offset)
+                    .total(count)
+                    .build();
+        }
+    }
+
+    public CarrierConnectionRequests getCarrierConnectionRequestsForCarrier(InttraPrincipal inttraPrincipal,
+                                                                            int carrierNetworkParticipantId,
+                                                                            Integer customerNetworkParticipantId,
+                                                                            List<String> sortByFieldNames,
+                                                                            String status,
+                                                                            Date fromDate,
+                                                                            Date toDate,
+                                                                            String customerCountryName,
+                                                                            String sortOrder,
+                                                                            int offset,
+                                                                            int batchSize) {
+        validateLoggedInUserAsInttraAdminOrCarrierAdmin(inttraPrincipal, getNetworkParticipantSupplier(carrierNetworkParticipantId));
+        int count = carrierConnectionDao.getCarrierConnectionRequestsCountByCarrier(carrierNetworkParticipantId, customerNetworkParticipantId, status, fromDate, toDate, customerCountryName);
+
+        if (count > 0) {
+            List<CarrierConnectionRequest> carrierConnectionRequests =
+                    carrierConnectionDao.getCarrierConnectionRequestsByCarrier(carrierNetworkParticipantId, customerNetworkParticipantId, status,
+                            fromDate, toDate, customerCountryName, sortByFieldNames, sortOrder, offset, batchSize);
             carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrConnRequest));
             return CarrierConnectionRequests.builder()
                     .requests(carrierConnectionRequests)

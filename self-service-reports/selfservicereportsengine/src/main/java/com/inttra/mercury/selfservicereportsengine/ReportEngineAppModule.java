@@ -41,7 +41,7 @@ public class ReportEngineAppModule extends AbstractModule {
     private Environment environment;
 
     private final List<String> emailTemplateList = Arrays.asList("AutoBookingReminderEmailTemplate.json",
-            "DetentionDemurrageNotificationEmailTemplate.json");
+            "DetentionDemurrageNotificationEmailTemplate.json","GeneralNotificationEmailTemplate.json");
 
     public ReportEngineAppModule(SelfServiceReportConfig config, Environment environment) {
         this.config = config;

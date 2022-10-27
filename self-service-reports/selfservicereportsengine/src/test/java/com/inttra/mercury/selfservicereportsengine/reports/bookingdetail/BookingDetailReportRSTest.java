@@ -1,7 +1,10 @@
 package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.EmailSender;
+import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
@@ -20,10 +23,13 @@ import org.junit.Test;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -43,12 +49,15 @@ public class BookingDetailReportRSTest {
 
     private BlacklistEmailService blacklistEmailService;
 
+    private TemplateEmailSender templateEmailSender;
+
     @Before
     public void setUp() throws Exception {
         bookingDetailDao = mock(BookingDetailRSDao.class);
         reportRequestService = mock(ReportRequestService.class);
         this.excelWriter = mock(ExcelWriter.class);
-        this.emailSender = mock(EmailSender.class);
+        this.templateEmailSender = mock(TemplateEmailSender.class);
+        this.emailSender = new EmailSender(templateEmailSender, mock(EmailSenderConfig.class));
         this.blacklistEmailService = mock(BlacklistEmailService.class);
         bookingDetailReport = new BookingDetailReport(reportRequestService, bookingDetailDao, 50, excelWriter,emailSender,this.blacklistEmailService);
     }
@@ -127,6 +136,10 @@ public class BookingDetailReportRSTest {
 
         when(excelWriter.write(anyList())).thenReturn(new byte[]{});
 
+        when(blacklistEmailService.validate(anyList())).thenReturn(new HashSet<>(Arrays.asList("xyz.@abc.com")));
+
+        when(templateEmailSender.sendTemplateEmail(anyString(),anyList(),anyMap())).thenReturn(any(EmailResultCollector.class));
+
         bookingDetailReport.createReport(request);
         verify(reportRequestService, times(1)).updateStatusToBeginProcessing(eq(requestId));
         verify(reportRequestService, times(1)).getRequestParameters(eq(requestId));
@@ -135,7 +148,6 @@ public class BookingDetailReportRSTest {
         verify(bookingDetailDao, times(1)).getBookingDetails(anyList());
         verify(reportRequestService, times(1)).persistReportResults(eq(requestId), eq("XLSX"), any());
         verify(reportRequestService, times(1)).updateStatusToEndProcessing(eq(requestId));
-        verify(reportRequestService, times(1)).sendReportGeneratedNotification(eq(requestId));
         verifyNoMoreInteractions(reportRequestService, bookingDetailDao);
     }
 

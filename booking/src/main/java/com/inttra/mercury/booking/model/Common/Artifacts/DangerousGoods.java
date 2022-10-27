@@ -36,7 +36,7 @@ public class DangerousGoods {
 
     @JsonIgnore
     private static final String ERROR_666660 = "666660";
-    
+
     @JsonIgnore
     public static final String ERROR_996001 = "996001";
 
@@ -169,6 +169,8 @@ public class DangerousGoods {
     @Size(max = 1024, message = ERROR_999990)
     private String technicalName;
     
+    private boolean technicalNameRequired;
+
     private boolean technicalNameRequired;
 
     @Valid
