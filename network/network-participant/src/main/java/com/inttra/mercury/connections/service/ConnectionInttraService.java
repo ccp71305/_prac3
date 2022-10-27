@@ -92,8 +92,7 @@ public class ConnectionInttraService {
         boolean carrierConnectionRequestNotLoaded = bulkApprovalRequest.getConnectionDetails()
                 .stream().filter(Objects::nonNull)
                 .map(CarrierConnectionDetail::getCarrierConnectionRequest)
-                .filter(Objects::nonNull)
-                .count() > 0;
+                .anyMatch(Objects::isNull);
 
         if (carrierConnectionRequestNotLoaded) {
            throw new IllegalArgumentException("Carrier Connection Request not set.");
