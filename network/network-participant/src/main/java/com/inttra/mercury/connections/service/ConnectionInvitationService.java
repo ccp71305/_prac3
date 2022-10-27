@@ -100,7 +100,7 @@ public class ConnectionInvitationService {
                 throw new IllegalArgumentException("OwnerId Or RefId cannot be zero");
             }
 
-            validateAlias(aliasValue, ownerId);
+            // validation of alias is present in AliasService
             final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, ownerId, refId, aliasValue, true, true, false);
             return aliasService.create(alias);
         } catch (InputValidationException ive) {
@@ -171,14 +171,6 @@ public class ConnectionInvitationService {
         } else {
             throw new ParticipantNotFoundException(participantConnection.getSourceINTTRACompanyId() != null ? 
                     participantConnection.getSourceINTTRACompanyId() : participantConnection.getSourceNetworkParticipantId());
-        }
-    }
-
-    //Todo: Need review.
-    private void validateAlias(String alias, int ownerId) {
-        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias, true);
-        if (aliases != null && !aliases.isEmpty()) {
-            throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));
         }
     }
 
