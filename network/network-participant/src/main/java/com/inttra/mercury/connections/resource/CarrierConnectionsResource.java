@@ -5,11 +5,13 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.service.CarrierConnectionService;
+import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
@@ -39,6 +41,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
+import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
@@ -48,12 +53,14 @@ import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 @Slf4j
 public class CarrierConnectionsResource {
     private CarrierConnectionService connectionService;
+    private ConnectionService connManagementService;
 
     private static final DateFormat QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
 
     @Inject
-    public CarrierConnectionsResource(CarrierConnectionService connectionService) {
+    public CarrierConnectionsResource(CarrierConnectionService connectionService, ConnectionService connManagementService) {
         this.connectionService = connectionService;
+        this.connManagementService = connManagementService;
     }
 
     @GET
@@ -203,6 +210,22 @@ public class CarrierConnectionsResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return connectionService.upsertCarrierConnectionRequest(loggedInUser, carrierConnectionRequest);
     }
+
+    @POST
+    @Timed
+    @Path("/bulkapprove")
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    public void approveBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkApprovalRequest bulkApprovalRequest) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        connManagementService.approveConnectionsInBulk(loggedInUser, bulkApprovalRequest);
+    }
+
+
+
 
     private Date convertToDate(String dateStr) {
         try {

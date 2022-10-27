@@ -13,6 +13,11 @@ import com.inttra.mercury.connections.model.PTUI.PTUIConnection;
 import com.inttra.mercury.connections.model.PTUI.Payload;
 import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
+import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
@@ -20,6 +25,8 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.JsonSupport;
+import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
@@ -38,6 +45,7 @@ import static com.inttra.mercury.connections.service.ConnectionInttraService.DEF
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_APPROVED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_DECLINED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_PENDING_ADD_INFO;
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForLegacyOperations;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
@@ -45,19 +53,23 @@ import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
 import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
+@Slf4j
 public class ConnectionService {
 
     private final ConnectionMercuryService connectionMercuryService;
     private final ConnectionInttraService connectionInttraService;
     private final NetworkParticipantService networkParticipantService;
+    private final CarrierConnectionService carrierConnectionService;
 
     @Inject
     public ConnectionService(ConnectionMercuryService connectionMercuryService,
                              ConnectionInttraService connectionInttraService,
-                             NetworkParticipantService networkParticipantService) {
+                             NetworkParticipantService networkParticipantService,
+                             CarrierConnectionService carrierConnectionService) {
         this.connectionMercuryService = connectionMercuryService;
         this.connectionInttraService = connectionInttraService;
         this.networkParticipantService = networkParticipantService;
+        this.carrierConnectionService = carrierConnectionService;
     }
 
 
@@ -72,6 +84,41 @@ public class ConnectionService {
         }
         connectionMercuryService.approveCustomerConnection(loggedInUser, participantConnections);
         connectionInttraService.bulkApproveConnections(bulkConnectionRequest);
+    }
+
+    /**
+     * Approve Connections in Bulk V2 (new process)
+     * 1. Create Connections in Networks.
+     * 2. Create ConnectionRequest in Legacy
+     * 3. Approve ConnectionRequest in Legacy
+     * 4. Set the ConnectionRequest to Approved
+     * @param bulkApprovalRequest
+     */
+    @Transactional
+    public void approveConnectionsInBulk(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
+        log.info("Bulk Approval Request - " + JsonSupport.toJson(bulkApprovalRequest));
+        try {
+            validateLoggedInUserForLegacyOperations(loggedInUser);
+            loadDetails(bulkApprovalRequest);
+
+            connectionMercuryService.validateBulkApproveConnections(loggedInUser, bulkApprovalRequest);
+            connectionInttraService.validateBulkApprovalConnections(bulkApprovalRequest);
+
+            // create connections in network
+            connectionMercuryService.bulkApproveConnections(loggedInUser, bulkApprovalRequest);
+
+            // create connection requests
+            createLegacyConnectionRequests(loggedInUser, bulkApprovalRequest);
+            // create connections in legacy
+            connectionInttraService.bulkApproveConnections(loggedInUser, bulkApprovalRequest);
+
+            // Set all connections to approved
+            updateConnectionStatusToApproved(loggedInUser, bulkApprovalRequest);
+        }
+        catch (Exception ex) {
+            log.error(String.format("Exception during bulk approval: %s -  Error: ", JsonSupport.toJson(bulkApprovalRequest)), ex.getMessage());
+            throw ex;
+        }
     }
 
     @Transactional
@@ -110,6 +157,39 @@ public class ConnectionService {
                         .carrierSettingsResponse(response)
                         .build())
                 .build();
+    }
+
+    private void updateConnectionStatusToApproved(InttraPrincipal inttraPrincipal,  BulkApprovalRequest bulkApprovalRequest) {
+        if (bulkApprovalRequest.getConnectionDetails() != null) {
+            bulkApprovalRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(connectionDetail -> {
+                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
+                        if (carrierConnectionRequest == null) {
+                            throw new IllegalStateException("Missing carrier connection request details");
+                        }
+                        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.APPROVED).build());
+                        carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);
+                    });
+        }
+    }
+
+    private void loadDetails(BulkApprovalRequest bulkApprovalRequest) {
+        if (bulkApprovalRequest.getConnectionDetails() != null) {
+            for (CarrierConnectionDetail connectionDetail : bulkApprovalRequest.getConnectionDetails()) {
+                connectionDetail.setCarrierConnectionRequest(carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId()));
+            }
+        }
+    }
+
+    private void createLegacyConnectionRequests(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
+        if (bulkApprovalRequest.getConnectionDetails() != null) {
+            bulkApprovalRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(connectionDetail -> {
+                            connectionInttraService.createOrUpdateBusinessPartnership(loggedInUser, connectionDetail.getCarrierConnectionRequest());
+                    });
+        }
     }
 
     private void manageMercuryConnections(InttraPrincipal loggedInUser, ConnectionRequest connectionRequest, List<ParticipantConnection> participantConnections) {
@@ -249,7 +329,6 @@ public class ConnectionService {
                 .filter(conn -> connectionInttraService.aliasMappingExists(conn))
                 .collect(Collectors.toList());
     }
-
 
     private List<ParticipantConnection> getParticipantConnections(BulkConnectionRequest BulkConnectionRequest) {
         List<ParticipantConnection> participantConnections = new ArrayList<>();
