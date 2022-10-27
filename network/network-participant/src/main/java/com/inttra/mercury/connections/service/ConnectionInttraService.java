@@ -5,11 +5,24 @@ import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.ESAlias;
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
 import com.inttra.mercury.alias.service.SharedAliasInttraService;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.BulkConnectionRequest;
 import com.inttra.mercury.connections.model.ConnectionRequest;
 import com.inttra.mercury.connections.model.CustomerConnection;
+import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
+import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartner;
+import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartnerDetail;
+import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartnerService;
+import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartnerType;
+import com.inttra.mercury.connections.persistence.model.inttra.MappingStatusType;
 import com.inttra.mercury.connections.persistence.model.inttra.PartnerMapping;
+import com.inttra.mercury.connections.persistence.model.inttra.PartnershipRequestAttributeType;
+import com.inttra.mercury.connections.persistence.model.inttra.PartnershipRequestConnectionDetail;
 import com.inttra.mercury.connections.persistence.model.inttra.Service;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.util.JsonSupport;
@@ -18,9 +31,11 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -42,6 +57,12 @@ public class ConnectionInttraService {
     private static final int MAPPING_STATUS_REQ_ACCESS_MAPPED = 1;
     private static final int MAPPING_STATUS_REQ_ACCESS_PENDING_INTERNAL_VERIFICATION = 5;
 
+    private static final List<PartnershipRequestAttributeType> CARRIER_CONNECTION_PARTICIPANT_ATTRIBUTES = Arrays.asList(PartnershipRequestAttributeType.BLNumber,
+            PartnershipRequestAttributeType.BookingNumber,
+            PartnershipRequestAttributeType.CustomerNumber,
+            PartnershipRequestAttributeType.ContractNumber,
+            PartnershipRequestAttributeType.AnnualTEUVolume);
+
 
     @Inject
     public ConnectionInttraService(
@@ -55,6 +76,31 @@ public class ConnectionInttraService {
         this.auditTrailService = auditTrailService;
     }
 
+
+    public void bulkApproveConnections(InttraPrincipal loggedInUser,  BulkApprovalRequest bulkApprovalRequest) {
+        bulkApproveConnections(mapBulkConnectionRequestForApproval(loggedInUser, bulkApprovalRequest));
+    }
+
+    /**
+     * Request validation For Bulk Approval.
+     * 1. Validate Connections For Duplicate Company Alias (Legacy does not support Duplicate Company Alias)
+     * 2. Validate if Company Alias is already present.
+     * @param bulkApprovalRequest
+     */
+    public void validateBulkApprovalConnections(BulkApprovalRequest bulkApprovalRequest) {
+        // validate is CarrierConnectionRequest is loaded.
+        boolean carrierConnectionRequestNotLoaded = bulkApprovalRequest.getConnectionDetails()
+                .stream().filter(Objects::nonNull)
+                .map(CarrierConnectionDetail::getCarrierConnectionRequest)
+                .anyMatch(Objects::isNull);
+
+        if (carrierConnectionRequestNotLoaded) {
+           throw new IllegalArgumentException("Carrier Connection Request not set.");
+        }
+
+        validateConnectionsForDuplicateCompanyAlias(bulkApprovalRequest);
+        validateIfCompanyAliasAlreadyExists(bulkApprovalRequest);
+    }
 
     @Transactional
     public void bulkApproveConnections(BulkConnectionRequest bulkConnectionRequest) {
@@ -121,6 +167,151 @@ public class ConnectionInttraService {
         managePartnerMapping(connectionRequest);
 
     }
+
+
+    /**
+     * Creates business partnership (2) between Customer & Carrier.
+     * 1. Partnership 1 -> Customer as Company and Carrier as Partner.
+     * 2. Partnership 2 -> Carrier as Company and Customer as Partner.
+     * 3. Refresh all the participant connection details
+     * 4. Update Govt taxId if present
+     * @param inttraPrincipal
+     * @param carrierConnectionRequest
+     */
+    @Transactional
+    public void createOrUpdateBusinessPartnership(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
+
+        CompanyInfo customerCompanyInfo = Optional.ofNullable(carrierConnectionRequest.getCustomerInfo()).orElseThrow(() -> new IllegalStateException("Customer Info not set"));
+        CompanyInfo carrierCompanyInfo = Optional.ofNullable(carrierConnectionRequest.getCarrierInfo()).orElseThrow(() -> new IllegalStateException("Carrier Info not set"));
+        String customerComments = carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_COMMENTS.getFieldName());
+        boolean sendCarrierResponseAsNotification = carrierConnectionRequest.isSendNotification();
+
+        // Set Partnership with Customer as primary company and carrier as partner company
+        upsertBusinessPartnership(inttraPrincipal, customerCompanyInfo.getInttraCompanyId(), carrierCompanyInfo.getInttraCompanyId(),
+                carrierConnectionRequest.getModules(), customerComments, sendCarrierResponseAsNotification);
+
+
+        // Set Partnership with Carrier as primary company and Customer as PartnerCompany
+        upsertBusinessPartnership(inttraPrincipal, carrierCompanyInfo.getInttraCompanyId(), customerCompanyInfo.getInttraCompanyId(),
+                carrierConnectionRequest.getModules(), customerComments, sendCarrierResponseAsNotification);
+
+        // Refresh DataFields Connection Details
+        refreshPartnershipRequestConnectionDetail(inttraPrincipal, carrierConnectionRequest);
+
+        // Update Government Tax ID
+        String governmentTaxId = carrierConnectionRequest.getNamedDataFieldValue(DataField.GOVT_TAX_ID.getFieldName());
+        if (!Strings.isNullOrEmpty(governmentTaxId)) {
+            connectionInttraRepository.updateCompanyGovernmentTaxId(carrierConnectionRequest.getCustomerINTTRACompanyId(), governmentTaxId);
+        }
+    }
+
+    /**
+     * Refresh all teh participant connection details.
+     * @param inttraPrincipal
+     * @param carrierConnectionRequest
+     */
+    private void refreshPartnershipRequestConnectionDetail(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
+        // Delete the existing details.
+        connectionInttraRepository.deletePartnerRequestConnectionDetail(carrierConnectionRequest.getCustomerINTTRACompanyId(), carrierConnectionRequest.getCarrierINTTRACompanyId());
+
+        // Add all the details
+        CARRIER_CONNECTION_PARTICIPANT_ATTRIBUTES.stream().map(participantAttributeType -> PartnershipRequestConnectionDetail
+                .builderFromConnRequest(inttraPrincipal, carrierConnectionRequest, participantAttributeType))
+                .filter(partnershipRequestConnectionDetail -> !Strings.isNullOrEmpty(partnershipRequestConnectionDetail.getPartnerRequestAttributeValue()))
+                .forEach(partnershipRequestConnectionDetail -> {
+                    connectionInttraRepository.insertPartnerRequestConnectionDetail(partnershipRequestConnectionDetail);
+                });
+    }
+
+    private void upsertBusinessPartnership(InttraPrincipal inttraPrincipal,
+                                           Integer companyINTTRACompanyId,
+                                           Integer partnerINTTRACompanyId,
+                                           List<ModuleType> serviceModules,
+                                           String customerComments,
+                                           boolean sendCarrierResponseAsNotification) {
+        log.info(String.format("Create Business partnership for Primary Company %s & Partner Company %s ", companyINTTRACompanyId, partnerINTTRACompanyId));
+        BusinessPartner businessPartner = upsertBusinessPartner(inttraPrincipal, companyINTTRACompanyId, partnerINTTRACompanyId);
+        upsertBusinessPartnerServices(inttraPrincipal, serviceModules, businessPartner);
+        upsertBusinessPartnerDetail(inttraPrincipal, customerComments, sendCarrierResponseAsNotification, businessPartner.getBusinessPartnerId());
+    }
+
+    private BusinessPartnerDetail upsertBusinessPartnerDetail(InttraPrincipal inttraPrincipal, String customerComments, boolean sendCarrierResponseAsNotification, Long businessPartnerId) {
+        BusinessPartnerDetail businessPartnerDetail = connectionInttraRepository.getBusinessPartnerDetail(businessPartnerId);
+        if (businessPartnerDetail != null) {
+            businessPartnerDetail.setModifiedById(inttraPrincipal.getLegacyId());
+            businessPartnerDetail.setCustomerComments(customerComments);
+            businessPartnerDetail.setNotifyCarrierResponse(sendCarrierResponseAsNotification ? 1 : 0);
+            businessPartnerDetail.setActive(0); // Default to false
+        } else {
+           businessPartnerDetail = BusinessPartnerDetail.builder()
+                   .businessPartnerId(businessPartnerId)
+                   .notifyCarrierResponse(sendCarrierResponseAsNotification ? 1 : 0)
+                   .customerComments(customerComments)
+                   .createdById(inttraPrincipal.getLegacyId())
+                   .modifiedById(inttraPrincipal.getLegacyId())
+                   .active(0) // default to false.
+                   .build();
+        }
+        connectionInttraRepository.upsertBusinessPartnerDetail(businessPartnerDetail);
+        return businessPartnerDetail;
+    }
+
+    private List<BusinessPartnerService> upsertBusinessPartnerServices(InttraPrincipal inttraPrincipal, List<ModuleType> services, BusinessPartner businessPartner) {
+        List<BusinessPartnerService> businessPartnerServiceList = new ArrayList<>();
+        if(services != null && !services.isEmpty()) {
+            for (ModuleType serviceModule : services.stream().filter(Objects::nonNull).collect(Collectors.toList())) {
+                if (serviceModule.getLegacyServiceId() == null || serviceModule.getLegacyServiceId() <= 0) {
+                    throw new IllegalArgumentException("Invalid Service for Carrier Connection (legacy) - " + serviceModule.getDisplayName());
+                }
+
+                BusinessPartnerService businessPartnerService = connectionInttraRepository.getBusinessPartnerService(businessPartner.getCompanyId(),
+                                                                                                                     businessPartner.getPartnerCompanyId(),
+                                                                                                                     serviceModule.getLegacyServiceId());
+                if(businessPartnerService != null) {
+                    businessPartnerService.setActive(1); // selected service
+                    businessPartnerService.setModifiedById(inttraPrincipal.getLegacyId());
+                }
+                else {
+                    businessPartnerService = BusinessPartnerService.builder()
+                            .serviceSubscriptionId(connectionInttraRepository.getServiceSubscriptionOfCompanyByServiceId(businessPartner.getCompanyId(), serviceModule.getLegacyServiceId()))
+                            .businessPartnerId(businessPartner.getBusinessPartnerId())
+                            .serviceId(serviceModule.getLegacyServiceId())
+                            .active(1)
+                            .modifiedById(inttraPrincipal.getLegacyId())
+                            .build();
+                }
+                connectionInttraRepository.upsertBusinessPartnerService(businessPartnerService);
+                businessPartnerServiceList.add(businessPartnerService);
+            }
+        }
+        return businessPartnerServiceList;
+    }
+
+    private BusinessPartner upsertBusinessPartner(InttraPrincipal inttraPrincipal,Integer companyINTTRACompanyId, Integer partnerINTTRACompanyId) {
+        BusinessPartner businessPartner = connectionInttraRepository.getBusinessPartner(companyINTTRACompanyId, partnerINTTRACompanyId);
+        if(businessPartner != null) {
+            // update partnership
+            businessPartner.setModifiedById(Long.valueOf(inttraPrincipal.getLegacyId()));
+            businessPartner.setMappingStatusId(MappingStatusType.PendingApproval.getCode());
+            businessPartner.setActive(0);// inactive by default
+        }
+        else {
+            businessPartner = BusinessPartner.builder()
+                    .companyId(companyINTTRACompanyId)
+                    .partnerCompanyId(partnerINTTRACompanyId)
+                    .active(0) // inactive by default. Activated only during approval
+                    .createdById(Long.valueOf(inttraPrincipal.getLegacyId()))
+                    .modifiedById(Long.valueOf(inttraPrincipal.getLegacyId()))
+                    .mappingStatusId(MappingStatusType.PendingApproval.getCode())
+                    .businessPartnerTypeId(BusinessPartnerType.Default.getCode())
+                    .build();
+        }
+
+        // Upsert businessPartner
+        connectionInttraRepository.upsertBusinessPartner(businessPartner);
+        return businessPartner;
+    }
+
 
     private void managePartnerMapping(ConnectionRequest connectionRequest) {
         if(!USER_ACTION_APPROVED.equalsIgnoreCase(connectionRequest.getCurrentMappingStatus())) {
@@ -449,5 +640,68 @@ public class ConnectionInttraService {
 
     private String prepField(String strValue) {
         return Strings.nullToEmpty(strValue).trim();
+    }
+
+    /**
+     * Legacy Application does not support duplicate company level alias.
+     * @param bulkApprovalRequest
+     */
+    private void validateConnectionsForDuplicateCompanyAlias(BulkApprovalRequest bulkApprovalRequest) {
+        boolean foundDuplicateAliasRequestForSameCompany = bulkApprovalRequest.getConnectionDetails().stream()
+                .filter(Objects::nonNull)
+                .filter(carrierConnectionDetail -> !Strings.isNullOrEmpty(carrierConnectionDetail.getCompanyAlias()))
+                .map(carrierConnectionDetail -> String.format("%s|%s", carrierConnectionDetail.getCompanyAlias(), carrierConnectionDetail.getCarrierConnectionRequest().getCarrierINTTRACompanyId()))
+                .collect(Collectors.groupingBy(str -> str, Collectors.counting()))
+                .entrySet()
+                .stream().anyMatch(entry -> entry.getValue() > 1);
+
+        if(foundDuplicateAliasRequestForSameCompany) {
+            throw new IllegalArgumentException("Duplicate alias request is not allowed.");
+        }
+    }
+
+    private void validateIfCompanyAliasAlreadyExists(BulkApprovalRequest bulkApprovalRequest) {
+        CarrierConnectionDetail carrierConnectionDetailWithExistingAlias = bulkApprovalRequest.getConnectionDetails()
+                .stream().filter(Objects::nonNull)
+                .filter(carrierConnectionDetail -> !Strings.isNullOrEmpty(carrierConnectionDetail.getCompanyAlias()))
+                .filter(carrierConnectionDetail -> {
+                    return participantAliasInttraService.esAliasPresentInDB(ESAlias.builder().companyId(String.valueOf(carrierConnectionDetail.getCarrierConnectionRequest().getCarrierINTTRACompanyId()))
+                            .aliasFor(String.valueOf(carrierConnectionDetail.getCarrierConnectionRequest().getCustomerINTTRACompanyId()))
+                            .aliasType("COMPANY")
+                            .alias(carrierConnectionDetail.getCompanyAlias())
+                            .build());
+                })
+                .findFirst().orElse(null);
+
+        if(carrierConnectionDetailWithExistingAlias != null) {
+            throw new IllegalArgumentException(String.format("Company Alias %s already present for carrier:", carrierConnectionDetailWithExistingAlias.getCompanyAlias(), carrierConnectionDetailWithExistingAlias.getCarrierConnectionRequest().getCarrierINTTRACompanyId()));
+        }
+    }
+
+    private BulkConnectionRequest mapBulkConnectionRequestForApproval(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
+        BulkConnectionRequest bulkConnectionRequest = BulkConnectionRequest.builder()
+                .existingAlias(bulkApprovalRequest.getExistingSharedAlias())
+                .newAlias(bulkApprovalRequest.getNewSharedAlias())
+                .loggedInUserId(Long.valueOf(loggedInUser.getLegacyId()))
+                .loggedInUserName(loggedInUser.getName())
+                .build();
+
+        if (bulkApprovalRequest.getConnectionDetails() != null) {
+            List<CustomerConnection> customerConnections = bulkApprovalRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .map(connectionDetail -> {
+                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
+                        if (carrierConnectionRequest == null) {
+                            throw new IllegalStateException("Missing carrier connection request details");
+                        }
+                        return CustomerConnection.builder()
+                                .customerInttraCompanyId(String.valueOf(carrierConnectionRequest.getCustomerINTTRACompanyId()))
+                                .carrierInttraCompanyId(String.valueOf(carrierConnectionRequest.getCarrierINTTRACompanyId()))
+                                .companyAlias(connectionDetail.getCompanyAlias())
+                                .build();
+                    }).collect(Collectors.toList());
+            bulkConnectionRequest.setConnections(customerConnections);
+        }
+        return bulkConnectionRequest;
     }
 }

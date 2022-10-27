@@ -13,6 +13,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectKey;
 import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.mapping.StatementType;
 
@@ -87,11 +88,11 @@ public interface ConnectionInttraMapper {
     @Insert(" INSERT INTO INTTRA.BUSINESS_PARTNER (BUSINESS_PARTNER_ID, COMPANY_ID, PARTNER_COMPANY_ID, ACTIVE, " +
             " CREATED_BY_USER_ID, CREATED_DATE, MODIFIED_BY_USER_ID, MODIFIED_DATE, BUSINESS_PARTNER_TYPE_ID, " +
             " MAPPING_STATUS_ID) VALUES " +
-            " (INTTRA.BUSINESS_PARTNER_SEQ.nextval, #{bp.companyId, jdbcType=NUMERIC}, #{bp.partnerCompanyId, jdbcType=NUMERIC}" +
-            " , #{bp.active, jdbcType=NUMERIC}, #{bp.createdById, jdbcType=NUMERIC}, SYSDATE, #{bp.modifiedById, jdbcType=NUMERIC}" +
-            " , SYSDATE, #{bp.businessPartnerTypeId, jdbcType=NUMERIC}, #{bp.mappingStatusId, jdbcType=NUMERIC})")
-    @Options(useGeneratedKeys = true, keyProperty = "businessPartnerId")
-    int insertBusinessPartner(@Param("bp") BusinessPartner businessPartner);
+            " (#{businessPartnerId}, #{companyId, jdbcType=NUMERIC}, #{partnerCompanyId, jdbcType=NUMERIC}" +
+            " , #{active, jdbcType=NUMERIC}, #{createdById, jdbcType=NUMERIC}, SYSDATE, #{modifiedById, jdbcType=NUMERIC}" +
+            " , SYSDATE, #{businessPartnerTypeId, jdbcType=NUMERIC}, #{mappingStatusId, jdbcType=NUMERIC})")
+    @SelectKey(statement = "SELECT INTTRA.BUSINESS_PARTNER_SEQ.nextval as businessPartnerId FROM DUAL", keyProperty = "businessPartnerId", before = true, resultType = Long.class)
+    long insertBusinessPartner(BusinessPartner businessPartner);
 
 
     @Update("UPDATE INTTRA.BUSINESS_PARTNER SET ACTIVE = #{bp.active, jdbcType=NUMERIC}, MODIFIED_BY_USER_ID = #{bp.modifiedById, jdbcType=NUMERIC}, " +
@@ -127,10 +128,10 @@ public interface ConnectionInttraMapper {
 
     @Insert("INSERT INTO INTTRA.BUSINESS_PARTNER_SERVICE (BUSINESS_PARTNER_SERVICE_ID, SERVICE_SUBSCRIPTION_ID, " +
             " BUSINESS_PARTNER_ID, SERVICE_ID, ACTIVE, MODIFIED_BY_USER_ID, MODIFIED_DATE) " +
-            " VALUES (INTTRA.BUSINESS_PARTNER_SERVICE_SEQ.nextval, #{bps.serviceSubscriptionId, jdbcType=NUMERIC}, #{bps.businessPartnerId, jdbcType=NUMERIC}, " +
-            " #{bps.serviceId, jdbcType=NUMERIC}, #{bps.active, jdbcType=NUMERIC}, #{bps.modifiedById, jdbcType=NUMERIC}, SYSDATE)")
-    @Options(useGeneratedKeys = true, keyProperty = "businessPartnerServiceId")
-    int insertBusinessPartnerService(@Param("bps") BusinessPartnerService businessPartnerService);
+            " VALUES (#{businessPartnerServiceId} , #{serviceSubscriptionId, jdbcType=NUMERIC}, #{businessPartnerId, jdbcType=NUMERIC}, " +
+            " #{serviceId, jdbcType=NUMERIC}, #{active, jdbcType=NUMERIC}, #{modifiedById, jdbcType=NUMERIC}, SYSDATE)")
+    @SelectKey(statement = "SELECT INTTRA.BUSINESS_PARTNER_SERVICE_SEQ.nextval as businessPartnerServiceId FROM DUAL", keyProperty = "businessPartnerServiceId", keyColumn = "businessPartnerServiceId", before = true, resultType = Long.class)
+    int insertBusinessPartnerService(BusinessPartnerService businessPartnerService);
 
     @Update(" UPDATE INTTRA.BUSINESS_PARTNER_SERVICE SET MODIFIED_BY_USER_ID = #{bps.modifiedById, jdbcType=NUMERIC}, " +
             " MODIFIED_DATE = SYSDATE, ACTIVE = #{bps.active, jdbcType=NUMERIC}" +
@@ -158,11 +159,11 @@ public interface ConnectionInttraMapper {
 
     @Insert(" INSERT INTO INTTRA.BUSINESS_PARTNER_DETAIL (BUSINESS_PARTNER_DETAIL_ID, BUSINESS_PARTNER_ID, NOTIFY_CARRIER_RESPONSE, " +
             " CUSTOMER_COMMENT, PARTNER_REQ_STATUS_REASON_ID, CREATED_BY, CREATED_DATE, MODIFIED_DATE, MODIFIED_BY, ACTIVE) " +
-            " VALUES (INTTRA.BUSINESS_PARTNER_DETAIL_SEQ.nextval, #{bpd.businessPartnerId, jdbcType=NUMERIC}, #{bpd.notifyCarrierResponse, jdbcType=NUMERIC}," +
-            "  #{bdp.customerComments, jdbcType=VARCHAR},  #{bpd.partnerRequestStatusReasonId, jdbcType=NUMERIC}, #{bpd.createdById, jdbcType=NUMERIC}," +
-            " SYSDATE, SYSDATE, #{bpd.modifiedById, jdbcType=NUMERIC}, #{bpd.active, jdbcType=NUMERIC}) ")
-    @Options(useGeneratedKeys = true, keyProperty = "businessPartnerDetailId")
-    int insertBusinessPartnerDetail(@Param("bpd") BusinessPartnerDetail businessPartnerDetail);
+            " VALUES (#{businessPartnerDetailId}, #{businessPartnerId, jdbcType=NUMERIC}, #{notifyCarrierResponse, jdbcType=NUMERIC}," +
+            "  #{customerComments, jdbcType=VARCHAR},  #{partnerRequestStatusReasonId, jdbcType=NUMERIC}, #{createdById, jdbcType=NUMERIC}," +
+            " SYSDATE, SYSDATE, #{modifiedById, jdbcType=NUMERIC}, #{active, jdbcType=NUMERIC}) ")
+    @SelectKey(statement = "SELECT INTTRA.BUSINESS_PARTNER_DETAIL_SEQ.nextval as businessPartnerDetailId FROM DUAL", keyProperty = "businessPartnerDetailId", before = true, resultType = Long.class)
+    int insertBusinessPartnerDetail(BusinessPartnerDetail businessPartnerDetail);
 
 
     @Update("UPDATE INTTRA.BUSINESS_PARTNER_DETAIL SET MODIFIED_BY = #{bpd.modifiedById, jdbcType=NUMERIC}, " +
@@ -172,11 +173,11 @@ public interface ConnectionInttraMapper {
 
     @Insert("INSERT INTO INTTRA.PARTNER_REQ_CONN_DETAIL (PARTNER_REQ_CONN_DETAIL_ID, CUSTOMER_COMPANY_ID, CARRIER_COMPANY_ID, " +
             " PARTNER_REQ_RULE_ATTR_TYPE_ID, PARTNER_REQ_RULE_ATTR_VALUE, CREATED_BY, CREATED_DATE, MODIFIED_DATE, MODIFIED_BY) " +
-            " VALUES(INTTRA.PARTNER_REQ_CONN_DETAIL_SEQ.nextval, #{prcd.customerCompanyId, jdbcType=NUMERIC}, #{prcd.carrierCompanyId, jdbcType=NUMERIC}, " +
-            " #{prcd.partnerRequestAttributeTypeId, jdbcType=NUMERIC}, #{prcd.partnerRequestAttributeValue, jdbcType=VARCHAR}, " +
-            " #{prcd.createdById, jdbcType=NUMERIC}, SYSDATE, SYSDATE, #{prcd.modifiedById, jdbcType=NUMERIC})")
-    @Options(useGeneratedKeys = true, keyProperty = "partnerShipRequestConnectionDetailId")
-    int insertPartnerRequestConnectionDetail(@Param("prcd") PartnershipRequestConnectionDetail partnershipRequestConnectionDetail);
+            " VALUES(#{partnerShipRequestConnectionDetailId}, #{customerCompanyId, jdbcType=NUMERIC}, #{carrierCompanyId, jdbcType=NUMERIC}, " +
+            " #{partnerRequestAttributeTypeId, jdbcType=NUMERIC}, #{partnerRequestAttributeValue, jdbcType=VARCHAR}, " +
+            " #{createdById, jdbcType=NUMERIC}, SYSDATE, SYSDATE, #{modifiedById, jdbcType=NUMERIC})")
+    @SelectKey(statement = "SELECT INTTRA.PARTNER_REQ_CONN_DETAIL_SEQ.nextval FROM DUAL", keyProperty = "partnerShipRequestConnectionDetailId", before = true, resultType = Long.class)
+    int insertPartnerRequestConnectionDetail(PartnershipRequestConnectionDetail partnershipRequestConnectionDetail);
 
     @Delete("DELETE FROM INTTRA.PARTNER_REQ_CONN_DETAIL WHERE CUSTOMER_COMPANY_ID = #{customerCompanyId, jdbcType=NUMERIC} " +
             " AND CARRIER_COMPANY_ID = #{carrierCompanyId, jdbcType=NUMERIC} ")
