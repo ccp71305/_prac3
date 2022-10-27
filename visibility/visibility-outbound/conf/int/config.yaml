@@ -108,6 +108,8 @@ logging:
       level: INFO
     "com.inttra.mercury.visibility":
       level: DEBUG
+    "com.inttra.mercury.dynamo.respository":
+      level: DEBUG
 
   appenders:
     - type: console
