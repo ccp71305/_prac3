@@ -370,7 +370,7 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         if (filterExpression != null) {
             dynamoDBQueryExpression.withFilterExpression(filterExpression);
         }
-
+        dynamoDBQueryExpression.setConsistentRead(true);
         log.debug("dynamoDBQueryExpression {} time: {}", dynamoDBQueryExpression, Clock.systemUTC().millis());
         List<T> rows = new ArrayList<>();
         do {
