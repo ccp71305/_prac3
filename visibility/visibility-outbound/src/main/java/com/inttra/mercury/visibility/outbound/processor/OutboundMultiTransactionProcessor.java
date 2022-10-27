@@ -89,9 +89,7 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
                     crossedTransactionThreshold);
 
             // If ready to be processed
-            if (outboundThreshold.getTransactionCount() > 0 &&
-                    (crossedTimeThreshold || crossedTransactionThreshold)) {
-
+            if (crossedTimeThreshold || crossedTransactionThreshold) {
                 // Lock threshold
                 if (containerEventOutboundThresholdDao.lockThreshold(outboundThreshold.getIntegrationProfileFormatId(), Instant.now().toEpochMilli())) {
                     log.info("Generating outbound file IPF ID: {}", outboundThreshold.getIntegrationProfileFormatId());
