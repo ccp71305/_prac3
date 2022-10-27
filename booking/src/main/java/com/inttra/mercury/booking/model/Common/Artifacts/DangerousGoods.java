@@ -168,8 +168,6 @@ public class DangerousGoods {
 
     @Size(max = 1024, message = ERROR_999990)
     private String technicalName;
-    
-    private boolean technicalNameRequired;
 
     private boolean technicalNameRequired;
 
