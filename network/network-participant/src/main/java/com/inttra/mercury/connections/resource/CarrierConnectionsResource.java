@@ -58,8 +58,9 @@ public class CarrierConnectionsResource {
     private static final DateFormat QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
 
     @Inject
-    public CarrierConnectionsResource(CarrierConnectionService connectionService) {
+    public CarrierConnectionsResource(CarrierConnectionService connectionService, ConnectionService connManagementService) {
         this.connectionService = connectionService;
+        this.connManagementService = connManagementService;
     }
 
     @GET
