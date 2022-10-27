@@ -75,6 +75,11 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
                     null,
                     DYNAMO_READ_BEHAVIOUR.CONSISTENT,
                     RESULT_SIZE_LIMIT);
+            if (results == null || results.isEmpty()) {
+                log.debug("no data found for {}, {}", queryExpression, expressionAttributeValues);
+            } else {
+                log.debug("first transaction id: {} , last transaction id: {}", results.get(0).getSequenceNumber(), results.get(results.size() - 1).getSequenceNumber());
+            }
         } catch (Exception e) {
             log.error("Failed to retrieve ContainerEventOutbound rows ", e);
         }
