@@ -96,7 +96,7 @@ public class VisibilityOutboundPoller {
                     int transactionCount = rs.getInt("transactionCount");
                     long lastExecutionDatetimeMills = rs.getLong("lastExecutionDatetime");
                     boolean locked = rs.getBoolean("locked");
-                    if (!locked && (transactionCount > 0 || exceededExecutionPeriod(lastExecutionDatetimeMills))) {
+                    if (transactionCount > 0 || exceededExecutionPeriod(lastExecutionDatetimeMills)) {
                         OutboundThreshold outboundThreshold = OutboundThreshold
                                 .builder()
                                 .integrationProfileFormatId(ipfId)
