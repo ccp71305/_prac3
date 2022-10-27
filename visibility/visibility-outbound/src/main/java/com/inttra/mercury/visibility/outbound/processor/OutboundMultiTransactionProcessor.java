@@ -129,7 +129,11 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
             }
             throw new ProcessingException(e);
         } finally {
-            log.info("Processing finally. Locked status: {}, results: {}", locked, results);
+            log.info("Processing finally. Locked status: {}, processed transactions: {}, last creating date: {}, as date: {}",
+                    locked,
+                    results != null ? results.getProcessedTransactionCount() : null,
+                    results != null ? results.getLastTransactionCreateTimestamp().getTime() : null,
+                    results != null ? results.getLastTransactionCreateTimestamp() : null);
             try {
                 if (locked) {
                     if (results != null) {
