@@ -14,7 +14,7 @@
     </parent>
 
     <repositories>
-        <repository>
+       <repository>
             <id>booking-model-s3-release</id>
             <name>booking-model-s3-release</name>
             <url>s3://inttra-deployment/Booking/repo/release</url>
@@ -42,7 +42,7 @@
             <version>3.8.0</version>
             <scope>test</scope>
         </dependency>
-    </dependencies>
+     </dependencies>
     <build>
         <plugins>
             <plugin>

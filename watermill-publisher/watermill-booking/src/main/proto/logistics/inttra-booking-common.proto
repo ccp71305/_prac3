@@ -103,7 +103,7 @@ message DangerousGoods {
   MarinePollutantType marine_pollutant = 13;
   //Aggregation State
   HazmatSubstanceType substance_type = 14;
-  bool inhalant_hazard_indicator = 15;
+  string inhalant_hazard_indicator = 15;
   bool empty_uncleaned_receptacle_indicator = 16;
   string technical_name = 17;
   Weight net_weight = 18;
@@ -116,6 +116,23 @@ message DangerousGoods {
   RadioactivityMeasure radioactivity = 25;
   AcidConcentration acid_concentration = 26;
   repeated HazardousGoodsContact contacts = 27;
+  //DGS Field Additions
+  string undg_number_variant = 28;
+  Temperature emergency_temperature = 29;
+  Temperature control_temperature = 30;
+  Temperature sadp = 31;
+  Temperature sadt = 32;
+  LocalDateTime end_of_holding_time = 33;
+  SegregationGroup segregation_group = 34;
+  bool na_number_applicable = 35;
+  bool reportable_quantity = 36;
+  string emergency_response_guide_number = 37;
+  string emergency_support_contract_reference = 38;
+  ExceptedQuantity excepted_quantity = 39;
+  bool waste = 40;
+  bool hot = 41;
+  bool technical_name_required = 42;
+  string shipment_flash_point = 43;
 
   message RadioactivityMeasure {
     RadioactivityMeasureType type = 1;
@@ -192,6 +209,10 @@ message Equipment {
   //Off-Standard dimensions
   OutOfGaugeDetails equipment_out_of_gauge_details = 14;
   EquipmentHaulage haulage = 15;
+  //DGS addition
+  string fumigation_type_and_amount = 16;
+  LocalDateTime fumigation_date_and_time = 17;
+
 
   message EquipmentReference {
     EquipmentReferenceType reference_type = 1;
@@ -328,6 +349,40 @@ message BookingParties {
   string second_additional_notify_party = 12;
 }
 
+enum ExceptedQuantity {
+  // Default
+  EXCEPTED_QUANTITY_UNSPECIFIED = 0;
+  E0 = 1;
+  E1 = 2;
+  E2 = 3;
+  E3 = 4;
+  E4 = 5;
+  E5 = 6;
+}
+
+enum SegregationGroup {
+  // Default
+  SEGGREGATION_GROUP_UNSPECIFIED = 0;
+  ACIDS = 1;
+  STRONG_ACIDS = 2;
+  AMMONIUM_COMPOUNDS = 3;
+  BROMATES = 4;
+  CHLORATES = 5;
+  CHLORITES = 6;
+  CYANIDES = 7;
+  HEAVY_METALS = 8;
+  HYPOCHLORITES = 9;
+  LEAD_AND_ITS_COMPOUNDS = 10;
+  LIQUID_HALOGENATED_HYDROCARBONS = 11;
+  MERCURY_AND_MERCURY_COMPOUNDS = 12;
+  NITRITES_AND_THEIR_MIXTURES = 13;
+  PERCHLORATES = 14;
+  PERMANGANATES = 15;
+  POWDERED_METALS = 16;
+  PEROXIDES = 17;
+  AZIDES = 18;
+  ALKALIS = 19;
+}
 enum Channel {
   // Default
   CHANNEL_UNSPECIFIED = 0;
