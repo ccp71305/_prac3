@@ -74,7 +74,6 @@ public class VisibilityOutboundPoller {
             thresholdList.parallelStream().forEach(threshold -> {
                 try {
                     sqsClient.sendMessage(outboundIpfSqsUrl, objectMapper.writeValueAsString(threshold));
-                    log.info("Sent IPF ID {} to {}", threshold.getIntegrationProfileFormatId(), outboundIpfSqsUrl);
                 } catch (Exception e) {
                     log.error("Did not send record {} to SQS {}", threshold, outboundIpfSqsUrl, e);
                 }
@@ -95,8 +94,8 @@ public class VisibilityOutboundPoller {
                     int ipfId = rs.getInt("integrationProfileFormatId");
                     int transactionCount = rs.getInt("transactionCount");
                     long lastExecutionDatetimeMills = rs.getLong("lastExecutionDatetime");
-                    boolean locked = rs.getBoolean("locked");
-                    if (transactionCount > 0 || exceededExecutionPeriod(lastExecutionDatetimeMills)) {
+                    boolean exceededPeriod =  exceededExecutionPeriod(lastExecutionDatetimeMills);
+                    if (transactionCount > 0 || exceededPeriod) {
                         OutboundThreshold outboundThreshold = OutboundThreshold
                                 .builder()
                                 .integrationProfileFormatId(ipfId)
@@ -107,9 +106,10 @@ public class VisibilityOutboundPoller {
                                 .transactionsPerFile(rs.getInt("transactionsPerFile"))
                                 .timeLimitInMinutes(rs.getInt("timeLimitInMinutes"))
                                 .build();
+                        log.info("Sending IPF ID {} to SQS, transactionCount = {}, lastExecution = {} ( {} ) -> exceed execution period: {}", ipfId, transactionCount, lastExecutionDatetimeMills, new Date(lastExecutionDatetimeMills), exceededPeriod);
                         values.add(outboundThreshold);
                     } else {
-                        log.debug("Skipping IPF ID {} - transactionCount = {}, lastExecution = {}", ipfId, transactionCount, new Date(lastExecutionDatetimeMills));
+                        log.debug("Skipping IPF ID {} - transactionCount = {}, lastExecution = {}, ( {} )", ipfId, transactionCount, lastExecutionDatetimeMills, new Date(lastExecutionDatetimeMills));
                     }
                 }
             } catch (Exception e) {
