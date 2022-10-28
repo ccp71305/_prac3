@@ -348,8 +348,11 @@ public class ValidationService {
     }
 
     private void collectPackageType(Set<PackageType> packageTypes, PackageTypeCodeType code, String value){
-        if (code != null && StringUtils.isNotBlank(value)) {
+        if (code != null && StringUtils.isNotBlank(value) && PackageTypeCodeType.IMO != code) {
             Optional<PackageType> packageType = referenceDataService.getPackageType(code, value);
+            packageType.ifPresent(packageTypes::add);
+        } else if (code != null && StringUtils.isNotBlank(value) && PackageTypeCodeType.IMO == code) {
+            Optional<PackageType> packageType = referenceDataService.getDangerousPackageType(code, value);
             packageType.ifPresent(packageTypes::add);
         }
     }

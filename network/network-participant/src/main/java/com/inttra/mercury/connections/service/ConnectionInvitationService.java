@@ -100,14 +100,21 @@ public class ConnectionInvitationService {
                 throw new IllegalArgumentException("OwnerId Or RefId cannot be zero");
             }
 
-            // validation of alias is present in AliasService
             final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, ownerId, refId, aliasValue, true, true, false);
+            validateAlias(alias);
             return aliasService.create(alias);
         } catch (InputValidationException ive) {
             log.info(aliasValue + " Already Exists");
         }
 
         return Optional.empty();
+    }
+
+    private void validateAlias(Alias alias) {
+        List<Alias> aliasList = aliasService.findIfAliasExists(alias.getOwnerId(), alias.getRefId(), alias.getAlias());
+        if (aliasList != null && !aliasList.isEmpty()) {
+            throw new InputValidationException(Collections.singleton("Alias already exists"));
+        }
     }
 
     private Optional<NetworkParticipant> getNetworkParticipant(Integer networkParticipantId, Integer inttraCompanyId) {

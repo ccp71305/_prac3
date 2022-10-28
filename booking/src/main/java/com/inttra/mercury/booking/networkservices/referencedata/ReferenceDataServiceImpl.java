@@ -26,8 +26,8 @@ import lombok.extern.slf4j.Slf4j;
 @Singleton
 public class ReferenceDataServiceImpl implements ReferenceDataService {
 
-	private final String PACKAGETYPE_SERVICE_KEY = "reference-data-packagetype";
-	private final String CONTAINERTYPE_SERVICE_KEY = "reference-data-containertype";
+	private static final String PACKAGETYPE_SERVICE_KEY = "reference-data-packagetype";
+	private static final String CONTAINERTYPE_SERVICE_KEY = "reference-data-containertype";
 	private final NetworkServiceClient client;
 	private final ServiceDefinition packageTypeDefinition;
 	private final ServiceDefinition containerTypeDefinition;
@@ -45,17 +45,30 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
 	@Override
 	public Optional<PackageType> getPackageType(PackageTypeCodeType packageTypeCodeType,
 			String packageTypeCodeValue) {
+		return invokePackageTypeService(packageTypeCodeType, packageTypeCodeValue, packageTypeDefinition.getUri());
+	}
 
-	    if(packageTypeCodeType == null || Strings.isNullOrEmpty(packageTypeCodeValue)){
-	        return Optional.empty();
-        }
+	@ExternalCall
+	@Override
+	public Optional<PackageType> getDangerousPackageType(PackageTypeCodeType packageTypeCodeType,
+														 String packageTypeCodeValue) {
+		return invokePackageTypeService(packageTypeCodeType, packageTypeCodeValue, packageTypeDefinition.getUri()+
+				"/imo");
+	}
+
+	private Optional<PackageType> invokePackageTypeService(PackageTypeCodeType packageTypeCodeType,
+														   String packageTypeCodeValue, String URL) {
+		if (packageTypeCodeType == null || Strings.isNullOrEmpty(packageTypeCodeValue)) {
+			return Optional.empty();
+		}
 
 		PackageTypeQuery packageTypeQuery = PackageTypeQuery.builder()
 				.packageTypeCodetype(packageTypeCodeType)
 				.packageTypeCodeValue(packageTypeCodeValue)
 				.build();
 		final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>(packageTypeQuery.toMap());
-		Optional<List<PackageType>> packageTypeList = client.get(packageTypeDefinition.getUri(), params, new GenericType<List<PackageType>>(){});
+		Optional<List<PackageType>> packageTypeList = client.get(URL, params, new GenericType<List<PackageType>>() {
+		});
 
 		return packageTypeList.flatMap(ptl -> (ptl.isEmpty() || ptl.get(0) == null) ? Optional.empty() : Optional.of(ptl.get(0)));
 	}

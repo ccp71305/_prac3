@@ -1,0 +1,30 @@
+package com.inttra.mercury.booking.model.INTTRACommon.Types;
+
+import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.util.JsonSupport;
+import org.junit.Test;
+
+import java.io.IOException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+public class SegregationGroupTest {
+
+    @Test(expected = ValueInstantiationException.class)
+    public void testInvalidSegregationGroup() throws IOException {
+        String contractString = TestSupport.getResourceAsString("request_with_dgs_additional_fields.json");
+        contractString = contractString.replace("\"description\": \"Chlorites\"", "\"description\": \"Chlorites123\"");
+        JsonSupport.OBJECT_MAPPER.readValue(contractString, BookingRequestContract.class);
+    }
+
+    @Test
+    public void testValidSegregationGroup() throws IOException {
+        String contractString = TestSupport.getResourceAsString("request_with_dgs_additional_fields.json");
+        BookingRequestContract contract = JsonSupport.OBJECT_MAPPER.readValue(contractString, BookingRequestContract.class);
+        assertThat(contract).isNotNull().extracting(contract1 ->
+                contract1.getPackageDetails().get(0).getDangerousGoods().get(0).getSegregationGroup()).isEqualTo(SegregationGroup.CHLORITES);
+    }
+
+}

@@ -12,6 +12,9 @@ public interface ReferenceDataService {
 
 	Optional<PackageType> getPackageType(PackageTypeCodeType packageTypeCodeType,
                                                 String packageTypeCodeValue);
+
+    Optional<PackageType> getDangerousPackageType(PackageTypeCodeType packageTypeCodeType,
+                                         String packageTypeCodeValue);
     
     Optional<ContainerType> getContainerGroupType(String typeCode);
     

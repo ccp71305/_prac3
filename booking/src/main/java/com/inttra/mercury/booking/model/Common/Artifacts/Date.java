@@ -34,6 +34,11 @@ public class Date {
         dateValue = DateFormat.CCYYMMDDHHMMSS.toString(localDateTime);
         dateFormat = DateFormat.CCYYMMDDHHMMSS;
     }
+    
+    public Date(LocalDateTime localDateTime, DateFormat df){
+        dateFormat = df;
+        dateValue = DateFormat.CCYYMMDD.toString(localDateTime);
+    }
 
     @JsonIgnore
     @DynamoDBIgnore
