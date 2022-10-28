@@ -22,6 +22,7 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -52,8 +53,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -436,16 +439,18 @@ public class CarrierConnectionServiceTest {
         Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void testDataValidation() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCarrierNetworkParticipantId(170);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(200);
 
-        CarrierConnectionRequest carrierConnectionRequestTest = null;
+
+        CarrierConnectionRequest carrierConnectionRequestTest = JsonSupport.deepCopy(carrierConnectionRequest);
+        List<DataField> dataFieldList = List.copyOf(carrierConnectionRequestTest.getFields());
+        List<DataField> dataFields = new ArrayList<>();
         try {
-            carrierConnectionRequestTest = JsonSupport.deepCopy(carrierConnectionRequest);
-            carrierConnectionRequestTest.setCustomerNetworkParticipantId(200);
             carrierConnectionRequestTest.setFields(Collections.emptyList());
             carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
             Assert.fail("No Data Fields");
@@ -455,9 +460,10 @@ public class CarrierConnectionServiceTest {
         }
 
         try {
-            carrierConnectionRequestTest = JsonSupport.deepCopy(carrierConnectionRequest);
-            carrierConnectionRequestTest.setCustomerNetworkParticipantId(200);
-            carrierConnectionRequestTest.getFields().removeIf(df -> df.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()));
+            dataFields = dataFieldList.stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
+                    .collect(Collectors.toList());
+            carrierConnectionRequestTest.setFields(dataFields);
             carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
             Assert.fail("Removed Customer Contact Email");
         }
@@ -466,14 +472,14 @@ public class CarrierConnectionServiceTest {
         }
 
         try {
-            carrierConnectionRequestTest = JsonSupport.deepCopy(carrierConnectionRequest);
-            carrierConnectionRequestTest.setCustomerNetworkParticipantId(200);
-            carrierConnectionRequestTest.getFields().forEach(df -> {
-                if(df.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName())) {
-                    df.setFieldValue(null);
-                }
-            });
 
+            dataFields = dataFieldList.stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName()))
+                    .collect(Collectors.toList());
+            DataField govTaxId = DataField.GOVT_TAX_ID;
+            govTaxId.setFieldValue("");
+            dataFields.add(govTaxId);
+            carrierConnectionRequestTest.setFields(dataFields);
             carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
             Assert.fail("Set the Govt Tax Id to Null");
         }
@@ -482,14 +488,15 @@ public class CarrierConnectionServiceTest {
         }
 
         try {
-            carrierConnectionRequestTest = JsonSupport.deepCopy(carrierConnectionRequest);
-            carrierConnectionRequestTest.setCustomerNetworkParticipantId(200);
-            carrierConnectionRequestTest.getFields().forEach(df -> {
-                if(df.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName())) {
-                    df.setFieldValue("ABC");
-                }
-            });
+            dataFields = dataFieldList.stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName()))
+                    .collect(Collectors.toList());
 
+            Country indiaAsCountry = geographyService.getCountry(Country.builder().standardName("India").build());
+            DataField govTaxId = DataField.getGovtTaxId(() -> Optional.of(indiaAsCountry));
+            govTaxId.setFieldValue("ABC12345");
+            dataFields.add(govTaxId);
+            carrierConnectionRequestTest.setFields(dataFields);
             carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
             Assert.fail("Set the Govt Tax Id to Invalid (non-gst)");
         }
