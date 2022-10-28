@@ -10,6 +10,7 @@ import com.inttra.mercury.connections.model.carrierconnections.CarrierConnection
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
+import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.service.CarrierConnectionService;
 import com.inttra.mercury.connections.service.ConnectionService;
@@ -228,9 +229,9 @@ public class CarrierConnectionsResource {
     @GET
     @Timed
     @Path("/status-reason")
-    public void getStatusReason(@Context SecurityContext securityContext, @Valid @NotNull @QueryParam("status") ConnectionRequestStatusType mappingStatus) {
+    public List<StatusReason> getStatusReason(@Context SecurityContext securityContext, @Valid @NotNull @QueryParam("status") ConnectionRequestStatusType mappingStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        connectionService.getStatusReasonList(mappingStatus);
+        return connectionService.getStatusReasonList(mappingStatus);
     }
 
 
