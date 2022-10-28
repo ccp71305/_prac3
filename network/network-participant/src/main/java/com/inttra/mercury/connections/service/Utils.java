@@ -2,14 +2,20 @@ package com.inttra.mercury.connections.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.validator.AccountValidator;
 
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
 import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
@@ -19,6 +25,24 @@ public class Utils {
     public static final String INDIA_COUNTRY_CODE = "IN";
     public static final String BRAZIL_COUNTRY_CODE = "BR";
     public static final String INDIA_GST_REGULAR_EXPRESSION = "\\d{2}[A-Z]{5}\\d{4}[A-Z]{1}[A-Z\\d]{1}[Z]{1}[A-Z\\d]{1}";
+
+    /**
+     * Validate LoggedIn user for Legacy User(id)
+     * This validation should be added to the operations where legacy DB/Code is invoked.
+     * @param loggedInUser
+     */
+    public static void validateLoggedInUserForLegacyOperations(InttraPrincipal loggedInUser) {
+        if (loggedInUser.getLegacyId() == null || loggedInUser.getLegacyId() <= 0) {
+            throw new ForbiddenException("LoggedIn User does not have Legacy User (id), hence cannot perform this operation");
+        }
+    }
+
+    public static boolean hasCarrierApprovalRoles(InttraPrincipal loggedInUser) {
+        return Arrays.asList(COMPANY_USER_ADMIN_ROLE, CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+                CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE, CARRIER_SUPER_USER_LEGACY_ROLE)
+                .stream()
+                .anyMatch(allowedRole -> CollectionSupport.collectionHas(loggedInUser.getAllRoles(), allowedRole));
+    }
 
     public static void validateLoggedInUser(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
         Map<String, String> rolesCompanyIdMap = new HashMap<>();

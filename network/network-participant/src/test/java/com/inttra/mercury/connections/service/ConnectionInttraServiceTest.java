@@ -2,30 +2,47 @@ package com.inttra.mercury.connections.service;
 
 import com.inttra.mercury.alias.model.ESAlias;
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
-import com.inttra.mercury.connections.model.CustomerConnection;
-import com.inttra.mercury.connections.model.BulkConnectionRequest;
-import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
 import com.inttra.mercury.alias.service.SharedAliasInttraService;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.connections.model.BulkConnectionRequest;
+import com.inttra.mercury.connections.model.CustomerConnection;
+import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
+import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartner;
+import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartnerDetail;
+import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartnerService;
 import com.inttra.mercury.connections.persistence.model.inttra.PartnerMapping;
+import com.inttra.mercury.connections.persistence.model.inttra.PartnershipRequestConnectionDetail;
 import com.inttra.mercury.connections.persistence.model.inttra.Service;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.stubbing.Answer;
 
+import javax.ws.rs.core.SecurityContext;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ConnectionInttraServiceTest {
@@ -47,6 +64,9 @@ public class ConnectionInttraServiceTest {
     @Mock
     private ParticipantAliasInttraService participantAliasInttraService;
 
+    @Mock
+    private SecurityContext securityContext;
+
     @InjectMocks
     private ConnectionInttraService connectionInttraService;
 
@@ -57,6 +77,8 @@ public class ConnectionInttraServiceTest {
     public void setUp() throws Exception {
         initializeCustomerConnection();
         initializeConnectionApproval();
+
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").networkParticipantId(119).legacyUserId(1234).build());
     }
 
     @Test
@@ -118,5 +140,69 @@ public class ConnectionInttraServiceTest {
                             .loggedInUserId(LOGGED_IN_USERID)
                             .loggedInUserName(LOGGED_IN_USER)
                             .build();
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateBulkApprovalConnectionsDuplicateCompanyAliasFound() {
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        BulkApprovalRequest bulkApprovalRequest = BulkApprovalRequest.builder()
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                        .carrierConnectionRequestId(123)
+                        .carrierConnectionRequest(carrierConnectionRequest)
+                        .companyAlias("TESTALIAS")
+                        .build(),
+                        CarrierConnectionDetail.builder()
+                                .carrierConnectionRequestId(234)
+                                .carrierConnectionRequest(carrierConnectionRequest)
+                                .companyAlias("TESTALIAS")
+                                .build()))
+                .build();
+        connectionInttraService.validateBulkApprovalConnections(bulkApprovalRequest);
+        verifyNoMoreInteractions(sharedAliasInttraService, participantAliasInttraService, connectionInttraRepository);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateBulkApprovalConnectionsAliasAlreadyFound() {
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        BulkApprovalRequest bulkApprovalRequest = BulkApprovalRequest.builder()
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                                .carrierConnectionRequestId(123)
+                                .carrierConnectionRequest(carrierConnectionRequest)
+                                .companyAlias("TESTALIAS")
+                                .build()))
+                .build();
+        when(participantAliasInttraService.esAliasPresentInDB(any(ESAlias.class))).thenReturn(true);
+        connectionInttraService.validateBulkApprovalConnections(bulkApprovalRequest);
+        verifyNoMoreInteractions(sharedAliasInttraService, participantAliasInttraService, connectionInttraRepository);
+    }
+
+    @Test
+    public void createOrUpdateBusinessPartnership() {
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        doAnswer(new Answer() {
+            @Override
+            public BusinessPartner answer(InvocationOnMock invocation) throws Throwable {
+                BusinessPartner businessPartner = invocation.getArgument(0);
+                businessPartner.setBusinessPartnerId(101L);
+                return businessPartner;
+            }
+        }).when(connectionInttraRepository).upsertBusinessPartner(any(BusinessPartner.class));
+
+        connectionInttraService.createOrUpdateBusinessPartnership(inttraPrincipal, carrierConnectionRequest);
+        verify(connectionInttraRepository, times(1)).getBusinessPartner(eq(802441), eq(800000));
+        verify(connectionInttraRepository, times(1)).getBusinessPartner(eq(800000), eq(802441));
+        verify(connectionInttraRepository, times(2)).upsertBusinessPartner(any(BusinessPartner.class));
+
+        verify(connectionInttraRepository, times(1)).getBusinessPartnerService(802441, 800000, 20);
+        verify(connectionInttraRepository, times(1)).getBusinessPartnerService(800000, 802441, 20);
+        verify(connectionInttraRepository, times(2)).upsertBusinessPartnerService(any(BusinessPartnerService.class));
+
+        verify(connectionInttraRepository, times(2)).getBusinessPartnerDetail(101L);
+        verify(connectionInttraRepository, times(2)).upsertBusinessPartnerDetail(any(BusinessPartnerDetail.class));
+
+        verify(connectionInttraRepository, times(1)).deletePartnerRequestConnectionDetail(802441, 800000);
+        verify(connectionInttraRepository, times(4)).insertPartnerRequestConnectionDetail(any(PartnershipRequestConnectionDetail.class));
     }
 }

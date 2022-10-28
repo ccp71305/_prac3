@@ -1,6 +1,7 @@
 package com.inttra.mercury.connections.model.carrierconnections;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.AllArgsConstructor;
@@ -26,5 +27,8 @@ public class CarrierConnectionDetail {
     private List<ModuleType> serviceModules;
     private ConnectionRequestStatusType status;
     private List<Integer> statusReasonIds;
+
+    @JsonIgnore
+    private CarrierConnectionRequest carrierConnectionRequest;  // Only used for internal processing.
 
 }
