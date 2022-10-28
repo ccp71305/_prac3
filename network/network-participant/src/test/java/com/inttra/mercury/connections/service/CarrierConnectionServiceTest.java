@@ -505,6 +505,14 @@ public class CarrierConnectionServiceTest {
         }
     }
 
+    @Test
+    public void testStatusReason() {
+        Assert.assertEquals(0, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.APPROVED).size());
+        Assert.assertEquals(10, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO).size());
+        Assert.assertEquals(7, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DECLINED).size());
+        Assert.assertEquals(4, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED).size());
+    }
+
     private byte[] getTestLOAFileAsByteArr() throws IOException {
         return ResourceHelper.getResource("connections/TestPDF.pdf").readAllBytes();
     }
