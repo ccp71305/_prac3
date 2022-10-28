@@ -498,6 +498,15 @@ public class CargoValidations {
 		}
     }
 
+    public static final class Error996019MessageGenerator implements MessageGenerator<Object> {
+        @Override
+        public String generateMessage(Object contract, ValidationContext context,
+                                      ConstraintViolation<?> constraintViolation) {
+            return messages.getString(DangerousGoods.ERROR_996019, context.getLocale() != null ? context.getLocale() :
+                    Locale.getDefault());
+        }
+    }
+
     //221063 : SGP Container Number matches a Container Number in the Equipment Group for the transaction.
     public void matchSplitContainerNumber(List<String> splitContainerNumbers,
                                           BookingRequestContract bookingRequestContract,

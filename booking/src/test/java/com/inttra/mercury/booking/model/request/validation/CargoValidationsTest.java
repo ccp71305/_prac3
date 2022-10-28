@@ -453,6 +453,22 @@ public class CargoValidationsTest {
     }
 
     @Test
+    public void testUndgNumberVariantInvalid() {
+        ValidationContext context = mock(ValidationContext.class);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setCode("1");
+        dangerous0.setUndgNumber("2345");
+        dangerous0.setUndgNumberVariant("a");
+        dangerous0.setShippingName("shippingName");
+        List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
+        assertThat(errors0).isNotNull().isNotEmpty().extracting("code").containsExactly(DangerousGoods.ERROR_996019);
+
+        dangerous0.setUndgNumberVariant("1234");
+        errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
+        assertThat(errors0).isNotNull().isEmpty();
+    }
+
+    @Test
     public void testCheckDgsPackageDetailsNoCount() {
         ValidationContext context = mock(ValidationContext.class);
         Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));

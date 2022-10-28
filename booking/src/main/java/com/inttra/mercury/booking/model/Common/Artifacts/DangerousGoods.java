@@ -43,6 +43,9 @@ public class DangerousGoods {
     @JsonIgnore
     public static final String ERROR_996002 = "996002";
 
+    @JsonIgnore
+    public static final String ERROR_996019 = "996019";
+
     @Size(max = 7, message = ERROR_999990)
     @NotNull(message = ERROR_996001, payload = CargoValidations.Error996001MessageGenerator.class)
     @NotBlank(message = ERROR_996001, payload = CargoValidations.Error996001MessageGenerator.class)
@@ -62,7 +65,7 @@ public class DangerousGoods {
     private String undgNumber;
 
 
-    @Pattern(regexp = "\\d{1,4}", message = ERROR_996002, payload = CargoValidations.Error996002MessageGenerator.class)
+    @Pattern(regexp = "\\d{1,4}", message = ERROR_996019, payload = CargoValidations.Error996019MessageGenerator.class)
     @ApiModelProperty(required = true, value = "UNDG Number Variant")
     private String undgNumberVariant;
 
