@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.lambda;
 
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
 import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.model.SendMessageResult;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
@@ -67,9 +66,6 @@ public class VisibilityOutboundPollerTest  {
             rs.getLong("lastExecutionDatetime");
             result = 0;
 
-            rs.getBoolean("locked");
-            result = false;
-
             rs.getLong("lastTransactionCreationDatetime");
             result = 1;
 
@@ -82,8 +78,6 @@ public class VisibilityOutboundPollerTest  {
             rs.getInt("timeLimitInMinutes");
             result = 1;
 
-            amazonSQS.sendMessage(anyString, anyString);
-            result = new SendMessageResult();
         }};
 
         poller.handleRequest(new ScheduledEvent());
