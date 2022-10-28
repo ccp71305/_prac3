@@ -72,6 +72,9 @@ public class ConnectionService {
         this.carrierConnectionService = carrierConnectionService;
     }
 
+    private final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(ConnectionRequestStatusType.PENDING_APPROVAL,
+            ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
+
 
     @Transactional
     public void bulkApproveConnections(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
@@ -99,7 +102,7 @@ public class ConnectionService {
         log.info("Bulk Approval Request - " + JsonSupport.toJson(bulkApprovalRequest));
         try {
             validateLoggedInUserForLegacyOperations(loggedInUser);
-            loadDetails(bulkApprovalRequest);
+            loadAndValidateDetails(bulkApprovalRequest);
 
             connectionMercuryService.validateBulkApproveConnections(loggedInUser, bulkApprovalRequest);
             connectionInttraService.validateBulkApprovalConnections(bulkApprovalRequest);
@@ -174,12 +177,35 @@ public class ConnectionService {
         }
     }
 
-    private void loadDetails(BulkApprovalRequest bulkApprovalRequest) {
+    private void loadAndValidateDetails(BulkApprovalRequest bulkApprovalRequest) {
         if (bulkApprovalRequest.getConnectionDetails() != null) {
             for (CarrierConnectionDetail connectionDetail : bulkApprovalRequest.getConnectionDetails()) {
-                connectionDetail.setCarrierConnectionRequest(carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId()));
+                CarrierConnectionRequest carrierConnectionRequest = carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId());
+
+                // Validation 1: CarrierConnection Request should be present.
+                if (carrierConnectionRequest == null) {
+                    throw new IllegalArgumentException( "No carrier connection request found for requestId: " + connectionDetail.getCarrierConnectionRequestId());
+                }
+
+                // Validation 2: Only allowed state is "Pending Approval or Pending Info"
+                if (!CollectionSupport.collectionHas(STATUSES_ALLOWED_FOR_APPROVAL, carrierConnectionRequest.getStatus().getType())) {
+                    throw new IllegalArgumentException(String.format("Given Request %s is in %s status, Approval is only allowed for %s",
+                            connectionDetail.getCarrierConnectionRequestId(),
+                            carrierConnectionRequest.getStatus().getType().getDisplayValue(),
+                            String.join(", ", STATUSES_ALLOWED_FOR_APPROVAL.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
+                }
+
+                connectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
+            }
+
+            // Validation 3. Either Existing or Shared Alias has to be present, not both.
+            if (!Strings.isNullOrEmpty(bulkApprovalRequest.getExistingSharedAlias()) && !Strings.isNullOrEmpty(bulkApprovalRequest.getNewSharedAlias())) {
+                throw new IllegalArgumentException("Either Existing SharedAlias Or New SharedAlias can be provided. Both at the same time is not allowed.");
             }
         }
+
+
+
     }
 
     private void createLegacyConnectionRequests(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
