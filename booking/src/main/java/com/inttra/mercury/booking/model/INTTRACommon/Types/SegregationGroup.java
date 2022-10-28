@@ -18,7 +18,7 @@ public enum SegregationGroup {
     CHLORATES(4, "SGG4", "Chlorates"),
     CHLORITES(5, "SGG5", "Chlorites"),
     CYANIDES(6, "SGG6", "Cyanides"),
-    HEAVY_METALS(7, "SGG7", "Heavy Metals and their Salts (Including their Organometallic Compounds"),
+    HEAVY_METALS(7, "SGG7", "Heavy Metals and their Salts (Including their Organometallic Compounds)"),
     HYPOCHLORITES(8, "SGG8", "Hypochlorites"),
     LEAD_AND_ITS_COMPOUNDS(9, "SGG9", "Lead and its Compounds"),
     LIQUID_HALOGENATED_HYDROCARBONS(10, "SGG10", "Liquid Halogenated Hydrocarbons"),
@@ -47,7 +47,7 @@ public enum SegregationGroup {
     @JsonCreator
     public static SegregationGroup forValues(@JsonProperty("group") int group, @JsonProperty("groupCode") String groupCode, @JsonProperty("description") String description) {
         return Arrays.stream(SegregationGroup.values())
-                .filter(segregationGroup->segregationGroup.group == group &&
+                .filter(segregationGroup -> segregationGroup.group == group &&
                         segregationGroup.groupCode.equalsIgnoreCase(groupCode) &&
                         segregationGroup.description.equalsIgnoreCase(description)).findFirst().get();
     }
