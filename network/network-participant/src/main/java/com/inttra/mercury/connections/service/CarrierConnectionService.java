@@ -244,7 +244,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         checkIfLoggedInUserCanUpsertConnectionRequest(loggedInUserNp, carrierConnectionRequest);
 
         prepCarrierConnectionRequest(carrierConnectionRequest);
-        validateCarrierConnectionRequest(carrierConnectionRequest, loggedInUserNp);
+        validateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, loggedInUserNp);
 
         CarrierConnectionRequest persistedCarrierConnectionRequest = carrierConnectionRequest.getId() > 0 ? updateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest)
                 : addCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
@@ -358,6 +358,10 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
             dataFieldMap.put(DataField.CUSTOMER_COMMENTS.getFieldName(), DataField.CUSTOMER_COMMENTS);
         }
 
+        if(!dataFieldMap.containsKey(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName())) {
+            dataFieldMap.put(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), DataField.CUSTOMER_CONTACT_EMAIL);
+        }
+
         return dataFieldMap.values().stream().map(dataField -> {
             if(dataField.getIsRequired() == null) {
                 dataField.setIsRequired(DataFieldRequiredType.O);
@@ -412,7 +416,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         throw new ForbiddenException(String.format("LoggedIn-user is forbidden from creating/modifying the carrierConnectionRequest for the given customer(%s) - carrier(%s) ", carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId()));
     }
 
-    private void validateCarrierConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, NetworkParticipant loggedInUserNp) {
+    private void validateCarrierConnectionRequest(InttraPrincipal loggedInUser, CarrierConnectionRequest carrierConnectionRequest, NetworkParticipant loggedInUserNp) {
         JSRValidator.validateAndThrow(carrierConnectionRequest, "Carrier Connection Request cannot be null");
         if(carrierConnectionRequest.getId() > 0) {
             // request for update
@@ -427,6 +431,18 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
             }
             else if(loggedInUserNp.hasCarrierFunctions() && !carrierConnectionRequestFromDB.getStatus().getType().isAllowCarrierEdit()) {
                 throw new ForbiddenException("Carrier Connections cannot be updated in this state by carrier");
+            }
+        }
+        // Validate DataFields
+        List<DataField> dataFieldListFromDB = getDataFields(loggedInUser, carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId());
+        if (dataFieldListFromDB != null) {
+            dataFieldListFromDB.forEach(dataFieldFromDB -> {
+                dataFieldFromDB.setFieldValue(carrierConnectionRequest.getNamedDataFieldValue(dataFieldFromDB.getFieldName()));
+            });
+
+            if (dataFieldListFromDB.stream().anyMatch(dataField -> !dataField.isValid())) {
+                throw new IllegalArgumentException("Invalid data field value found: " + dataFieldListFromDB.stream()
+                        .filter(df -> !df.isValid()).map(DataField::getErrorText).collect(Collectors.joining(", ")));
             }
         }
     }
