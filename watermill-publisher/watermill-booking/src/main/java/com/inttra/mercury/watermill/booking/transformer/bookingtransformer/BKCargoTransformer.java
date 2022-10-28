@@ -377,11 +377,6 @@ public class BKCargoTransformer {
             dangerousBuilder.setWaste(dangerousGood.isWaste());
             dangerousBuilder.setHot(dangerousGood.isHot());
             dangerousBuilder.setTechnicalNameRequired(dangerousGood.isTechnicalNameRequired());
-            if (dangerousGood.getShipmentFlashpoint() != null){
-                dangerousBuilder.setShipmentFlashPoint(dangerousGood.getShipmentFlashpoint());
-            }
-
-
             packageDetailBuilder.addDangerousGoods(dangerousBuilder.build());
         }
     }
