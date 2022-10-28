@@ -59,6 +59,7 @@ public class ConnectionServiceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         int carrierConnectionRequestId = 123;
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_APPROVAL);
         when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
         BulkApprovalRequest bulkApprovalRequest = BulkApprovalRequest.builder()
                 .existingSharedAlias("ExistingAlias")
@@ -92,6 +93,21 @@ public class ConnectionServiceTest {
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").networkParticipantId(119).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         connectionService.approveConnectionsInBulk(inttraPrincipal, BulkApprovalRequest.builder().build());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateStatusAllowedForApproval() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        BulkApprovalRequest bulkApprovalRequest = BulkApprovalRequest.builder()
+                .existingSharedAlias("ExistingAlias")
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                        .carrierConnectionRequestId(123)
+                        .build()))
+                .build();
+        connectionService.approveConnectionsInBulk(inttraPrincipal, bulkApprovalRequest);
     }
 
 }
