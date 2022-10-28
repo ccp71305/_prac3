@@ -225,7 +225,7 @@ public class CarrierConnectionsResource {
         connManagementService.approveConnectionsInBulk(loggedInUser, bulkApprovalRequest);
     }
 
-    @POST
+    @GET
     @Timed
     @Path("/status-reason")
     public void getStatusReason(@Context SecurityContext securityContext, @Valid @NotNull @QueryParam("status") ConnectionRequestStatusType mappingStatus) {
