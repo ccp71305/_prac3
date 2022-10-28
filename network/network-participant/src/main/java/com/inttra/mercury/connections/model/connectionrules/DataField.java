@@ -92,7 +92,17 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Government Tax Id")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
-            .order(90)
+            .order(80)
+            .build();
+
+    @JsonIgnore
+    public static DataField CUSTOMER_CONTACT_EMAIL = DataField.builder()
+            .fieldName("customerContactEmail")
+            .displayName("Contact Email")
+            .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
+            .isRequired(DataFieldRequiredType.R)
+            .order(81)
             .build();
 
     @JsonIgnore
@@ -180,5 +190,19 @@ public class DataField extends FieldIdentifier<DataField> {
                     }
                     return taxIdField;
                 }).orElse(GOVT_TAX_ID);
+    }
+
+    @JsonIgnore
+    public boolean isValid() {
+        if(DataFieldRequiredType.R == this.isRequired && Strings.isNullOrEmpty(this.fieldValue)) {
+            this.errorText =  String.format("Data Field %s is defined as 'Required' by carrier. Please assign the value", this.displayName);
+            return false;
+        }
+
+        if(!Strings.isNullOrEmpty(this.getValidationRegex())) {
+            // Error text is set if Regex is provided.
+            return Strings.nullToEmpty(this.fieldValue).matches(this.validationRegex);
+        }
+        return true;
     }
 }
