@@ -10,6 +10,7 @@ import com.inttra.mercury.connections.model.carrierconnections.CarrierConnection
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
+import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
@@ -305,6 +306,10 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         carrierConnectionDao.updateCarrierConnectionStatus(carrierConnectionRequestUpdated.getId(), carrierConnectionRequestUpdated.getStatus().getType());
         connAuditTrailService.save(carrierConnectionRequestUpdated.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES,
                 carrierConnectionRequestUpdated.getDifference(carrierConnectionRequestFromDB));
+    }
+
+    public List<StatusReason> getStatusReasonList(ConnectionRequestStatusType mappingStatus) {
+        return carrierConnectionDao.getStatusReasonList(mappingStatus);
     }
 
     private CarrierConnectionRequest persistCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest, List<Field> fieldUpdates) {

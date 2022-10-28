@@ -5,6 +5,7 @@ import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
+import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
@@ -143,5 +144,9 @@ public class CarrierConnectionDao {
 
     public Optional<CompanyInfo> getCompanyInfo(int networkParticipantId) {
         return Optional.ofNullable(mapper.getCompanyInfo(networkParticipantId));
+    }
+
+    public List<StatusReason> getStatusReasonList(ConnectionRequestStatusType mappingStatus) {
+        return mapper.getStatusReasonList(mappingStatus.name());
     }
 }

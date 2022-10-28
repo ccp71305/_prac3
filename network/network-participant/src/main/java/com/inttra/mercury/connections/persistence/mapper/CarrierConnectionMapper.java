@@ -5,6 +5,7 @@ import com.inttra.mercury.connections.model.carrierconnections.CarrierConnection
 import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
+import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -262,5 +263,10 @@ public interface CarrierConnectionMapper {
 
     @Delete("DELETE FROM Network.CarrierConnection_Request_DataField WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
     void deleteDataFieldsForRequest(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Select("SELECT ccms.status mappingStatus, ccms.legacy_status_id mappingStatusId, ccmsr.legacy_status_reason_id reasonId," +
+            " ccmsr.reason_description reasonDescription FROM Network.CarrierConnection_Mapping_Status ccms INNER JOIN " +
+            " Network.CarrierConnection_Mapping_Status_Reason ccmsr ON ccms.id  = ccmsr.status_id WHERE ccms.status = #{mappingStatus, jdbcType=VARCHAR}")
+    List<StatusReason> getStatusReasonList(@Param("mappingStatus") String mappingStatus);
 
 }
