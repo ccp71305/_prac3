@@ -458,13 +458,15 @@ public class CargoValidationsTest {
         DangerousGoods dangerous0 = new DangerousGoods();
         dangerous0.setCode("1");
         dangerous0.setUndgNumber("2345");
-        dangerous0.setUndgNumberVariant("a");
+        dangerous0.setUndgNumberVariant("abcde");
         dangerous0.setShippingName("shippingName");
-        List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        assertThat(errors0).isNotNull().isNotEmpty().extracting("code").containsExactly(DangerousGoods.ERROR_996019);
+        List<ValidationError> errors0 = new ArrayList<>();
+        cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
+        assertThat(errors0).isNotNull().isNotEmpty().extracting("code").containsExactly(CargoValidations.ERROR_996019);
 
+        errors0.clear();
         dangerous0.setUndgNumberVariant("1234");
-        errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
+        cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
         assertThat(errors0).isNotNull().isEmpty();
     }
 

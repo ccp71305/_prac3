@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.request.validation;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.common.validation.TemperatureFormatValidationAndConversion;
@@ -68,6 +69,7 @@ public class CargoValidations {
     public static final String ERROR_996018 = "996018";
     public static final String ERROR_221056 = "221056";
     public static final String ERROR_221063 = "221063";
+    public static final String ERROR_996019 = "996019";
 
     public static final List<String> PACKING_GROUPS = CollectionSupport.list("1", "2", "3");
 
@@ -259,7 +261,13 @@ public class CargoValidations {
                 errors.add(ValidationError.builder(messages, ERROR_215333).cargoLineNumber(cargoIndex).build());
             }
 
-            if(StringUtils.isNotBlank(dangerousGood.getCode())){
+            if (StringUtils.isNotBlank(dangerousGood.getUndgNumberVariant()) &&
+                    dangerousGood.getUndgNumberVariant().length() > 4) {
+                errors.add(ValidationError.builder(messages, ERROR_996019)
+                        .identifierValue(dangerousGood.getUndgNumberVariant()).cargoLineNumber(cargoIndex).build());
+            }
+
+            if (StringUtils.isNotBlank(dangerousGood.getCode())){
                 checkShipperName(dangerousGood, errors);
                 flashPointTemperatureFormatCheck(dangerousGood, errors);
             }
@@ -496,15 +504,6 @@ public class CargoValidations {
 				ConstraintViolation<?> constraintViolation) {
 			return messages.getString(DangerousGoods.ERROR_996002, context.getLocale() != null ? context.getLocale() : Locale.getDefault());
 		}
-    }
-
-    public static final class Error996019MessageGenerator implements MessageGenerator<Object> {
-        @Override
-        public String generateMessage(Object contract, ValidationContext context,
-                                      ConstraintViolation<?> constraintViolation) {
-            return messages.getString(DangerousGoods.ERROR_996019, context.getLocale() != null ? context.getLocale() :
-                    Locale.getDefault());
-        }
     }
 
     //221063 : SGP Container Number matches a Container Number in the Equipment Group for the transaction.
