@@ -352,7 +352,7 @@ message BookingParties {
 enum ExceptedQuantity {
   // Default
   EXCEPTED_QUANTITY_UNSPECIFIED = 0;
-  EO = 1;
+  E0 = 1;
   E1 = 2;
   E2 = 3;
   E3 = 4;

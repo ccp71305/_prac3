@@ -5,7 +5,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 
 public enum ExceptedQuantityMap {
 
-    EO(ExceptedQuantity.EO,com.e2open.watermill.proto.logistics.ExceptedQuantity.EO),
+    E0(ExceptedQuantity.E0,com.e2open.watermill.proto.logistics.ExceptedQuantity.E0),
     E1(ExceptedQuantity.E1,com.e2open.watermill.proto.logistics.ExceptedQuantity.E1),
     E2(ExceptedQuantity.E2,com.e2open.watermill.proto.logistics.ExceptedQuantity.E2),
     E3(ExceptedQuantity.E3,com.e2open.watermill.proto.logistics.ExceptedQuantity.E3),
