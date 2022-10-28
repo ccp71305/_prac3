@@ -66,7 +66,8 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
         // The delay will prevent potentially skipping rows
         // Matcher can update two inbound transactions at the same millisecond
         // Outbound processor can read at that same millisecond, there could be a potential that the read does not get all data.
-        String queryExpression = "integrationProfileFormatId = :hashKeyValue and sequenceNumber BETWEEN :srtKeyLower and :srtKeyUpper";
+        String queryExpression = "integrationProfileFormatId = :hashKeyValue and sequenceNumber > :srtKeyLower and sequenceNumber <= :srtKeyUpper";
+        log.debug("sequenceNumber > {} and sequenceNumber <= {}", sortKeyLowerLimit, sortKeyUpperLimit);
         List<ContainerEventOutbound> results = null;
         try {
             results = queryWithSizeLimit(null,
