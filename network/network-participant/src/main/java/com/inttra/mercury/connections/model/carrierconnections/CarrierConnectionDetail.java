@@ -39,7 +39,7 @@ public class CarrierConnectionDetail {
 
     @JsonIgnore
     public void validateForManageOperation() {
-        if (this.serviceModules == null && this.serviceModules.isEmpty()) {
+        if (this.serviceModules == null || this.serviceModules.isEmpty()) {
             throw new IllegalArgumentException("At least one service module must be provided");
         }
 
