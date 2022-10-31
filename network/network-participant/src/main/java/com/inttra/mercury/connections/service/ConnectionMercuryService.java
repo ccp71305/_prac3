@@ -208,15 +208,14 @@ public class ConnectionMercuryService {
     }
 
     private List<ParticipantConnection> getParticipantConnections(CarrierConnectionDetail connectionDetail) {
-        List<ParticipantConnection> participantConnections = new ArrayList<>();
         CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
         if (carrierConnectionRequest == null) {
             throw new IllegalStateException("Missing carrier connection request details");
         }
 
         // Create ParticipantConnection For each module
-        carrierConnectionRequest.getModules().stream().forEach(moduleType -> {
-            ParticipantConnection participantConnection = ParticipantConnection.builder()
+        return carrierConnectionRequest.getModules().stream().map(moduleType -> {
+            return ParticipantConnection.builder()
                     .sourceNetworkParticipantId(carrierConnectionRequest.getCustomerNetworkParticipantId())
                     .sourceINTTRACompanyId(carrierConnectionRequest.getCustomerINTTRACompanyId())
                     .targetNetworkParticipantId(carrierConnectionRequest.getCarrierNetworkParticipantId())
@@ -226,9 +225,8 @@ public class ConnectionMercuryService {
                     .type(ConnectionType.CARRIER)
                     .active(true)
                     .build();
-            participantConnections.add(participantConnection);
-        });
-        return participantConnections;
+        }).collect(Collectors.toList());
+
     }
 
 }

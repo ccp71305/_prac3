@@ -155,6 +155,7 @@ public class ConnectionService {
             switch (carrierConnectionDetail.getStatus()) {
                 case APPROVED:
                     approveConnection(loggedInUser, carrierConnectionDetail);
+                    break;
 
                     //TODO: to be implemented.
                 case PENDING_ADDITIONAL_INFO:
@@ -347,6 +348,8 @@ public class ConnectionService {
                 }
             }
 
+            // override modules for manage operations
+            carrierConnectionRequest.setModules(carrierConnectionDetail.getServiceModules());
             carrierConnectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
         }
     }

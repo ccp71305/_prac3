@@ -749,7 +749,7 @@ public class ConnectionInttraService {
                 .existingSharedAlias(carrierConnectionDetail.getExistingSharedAlias())
                 .newSharedAlias(carrierConnectionDetail.getNewSharedAlias())
                 .newCompanyAlias(carrierConnectionDetail.getCompanyAlias())
-                .currentMappingStatus(carrierConnectionDetail.getStatus().name())
+                .currentMappingStatus(carrierConnectionRequest.getStatus().getType().name())
                 .sharedAliasOperation(DEFAULT)
                 .approvalAction(USER_ACTION_APPROVED)
                 .businessPartnerId(businessPartner != null ? businessPartner.getBusinessPartnerId().toString(): "")
