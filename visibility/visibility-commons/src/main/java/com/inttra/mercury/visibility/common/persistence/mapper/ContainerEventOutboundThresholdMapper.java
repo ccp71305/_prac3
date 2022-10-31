@@ -13,19 +13,20 @@ import java.util.List;
 
 
 public interface ContainerEventOutboundThresholdMapper {
-    // Execute insert or update statement
+    // Insert (add new IPF) defaulting create time to 10 minutes in the past from current time, and 0 for last execution time
     @Options(useCache=false, flushCache= Options.FlushCachePolicy.TRUE)
     @Insert({"INSERT INTO ContainerEvent.OutboundThreshold",
             "(integrationProfileFormatId, transactionCount, lastExecutionDatetime, lastTransactionCreationDatetime, ",
             "locked, transactionsPerFile, timeLimitInMinutes) ",
-            "VALUES (#{integrationProfileFormatId}, 1, 0, 0, 0, #{transactionsPerFile}, #{timeLimitInMinutes})",
+            "VALUES (#{integrationProfileFormatId}, 1, 0, (ROUND(UNIX_TIMESTAMP(NOW(3))*1000) - 120000), ",
+            "0, #{transactionsPerFile}, #{timeLimitInMinutes})",
             "ON DUPLICATE KEY UPDATE transactionCount = transactionCount + 1"
     })
     int addOutboundThreshold(@Param("integrationProfileFormatId") Integer integrationProfileFormatId,
                              @Param("transactionsPerFile") Integer transactionsPerFile,
                              @Param("timeLimitInMinutes") Integer timeLimitInMinutes);
 
-    // Update counter
+    // Update counter (increment by 1)
     @Options(useCache=false, flushCache= Options.FlushCachePolicy.TRUE)
     @Update({"UPDATE ContainerEvent.OutboundThreshold",
             "SET transactionCount = transactionCount + 1, ",

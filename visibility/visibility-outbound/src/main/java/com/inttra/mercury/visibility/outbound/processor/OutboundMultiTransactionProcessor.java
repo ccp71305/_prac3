@@ -6,6 +6,7 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdReadOnlyDao;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
@@ -27,18 +28,21 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
     private final OutboundProcessorConfig config;
     private final SqsMessageHandler sqsMessageHandler;
     private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
+    private final ContainerEventOutboundThresholdReadOnlyDao containerEventOutboundThresholdReadOnlyDao;
     private final GISOutboundGenerator gisOutboundGenerator;
 
     @Inject
     public OutboundMultiTransactionProcessor(SQSClient sqsClient,
                                              OutboundProcessorConfig config,
                                              ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
+                                             ContainerEventOutboundThresholdReadOnlyDao containerEventOutboundThresholdReadOnlyDao,
                                              GISOutboundGenerator gisOutboundGenerator) {
         this.config = config;
         SqsProcessConfig sqsProcessConfig = config.getMultiTransactionSqsProcessConfig();
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsProcessConfig.getSqsConfig(), sqsProcessConfig.getSqsThreadPoolConfig(), this::process);
         this.containerEventOutboundThresholdDao = containerEventOutboundThresholdDao;
         this.gisOutboundGenerator = gisOutboundGenerator;
+        this.containerEventOutboundThresholdReadOnlyDao = containerEventOutboundThresholdReadOnlyDao;
     }
 
     @Override
@@ -63,7 +67,7 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
         boolean locked = false;
         try {
             Integer integrationProfileFormatId = getIntegrationProfileFormatIdFromSqs(sqsMessage);
-            outboundThreshold = containerEventOutboundThresholdDao.getOutboundThreshold(integrationProfileFormatId);
+            outboundThreshold = containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(integrationProfileFormatId);
 
             int minutesSinceLastProcessed = getMinutesSinceLastProcessed(outboundThreshold.getLastExecutionDatetime());
             boolean crossedTimeThreshold = (minutesSinceLastProcessed >= outboundThreshold.getTimeLimitInMinutes());
@@ -85,9 +89,7 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
                     crossedTransactionThreshold);
 
             // If ready to be processed
-            if (outboundThreshold.getTransactionCount() > 0 &&
-                    (crossedTimeThreshold || crossedTransactionThreshold)) {
-
+            if (crossedTimeThreshold || crossedTransactionThreshold) {
                 // Lock threshold
                 if (containerEventOutboundThresholdDao.lockThreshold(outboundThreshold.getIntegrationProfileFormatId(), Instant.now().toEpochMilli())) {
                     log.info("Generating outbound file IPF ID: {}", outboundThreshold.getIntegrationProfileFormatId());
@@ -125,7 +127,11 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
             }
             throw new ProcessingException(e);
         } finally {
-            log.info("Processing finally. Locked status: {}, results: {}", locked, results);
+            log.info("Processing finally. Locked status: {}, processed transactions: {}, last creating date: {}, as date: {}",
+                    locked,
+                    results != null ? results.getProcessedTransactionCount() : null,
+                    results != null ? results.getLastTransactionCreateTimestamp().getTime() : null,
+                    results != null ? results.getLastTransactionCreateTimestamp() : null);
             try {
                 if (locked) {
                     if (results != null) {
