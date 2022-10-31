@@ -218,6 +218,108 @@ public class ConnectionServiceTest {
         verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
     }
 
+    @Test
+    public void manageConnections_RequestForAdditionalInfo() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_APPROVAL);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        CarrierConnectionDetail manageConnectionRequest =  CarrierConnectionDetail.builder()
+                .carrierConnectionRequestId(123)
+                .companyAlias("CompAlias01")
+                .existingSharedAlias("ExistingAlias02")
+                .status(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO)
+                .serviceModules(Arrays.asList(ModuleType.Booking, ModuleType.ContainerEvent))
+                .statusReasonIds(Arrays.asList(9, 10))
+                .build();
+
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                CarrierConnectionRequest inputParam = invocation.getArgument(1);
+                Assert.assertNotNull(inputParam);
+                Assert.assertEquals(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO, inputParam.getStatus().getType());
+                return null;
+            }
+        }).when(carrierConnectionService).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+
+        connectionService.manageConnections(inttraPrincipal, manageConnectionRequest);
+        verify(carrierConnectionService, times(1)).getStatusReasonList(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
+        verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
+        verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
+    }
+
+    @Test
+    public void manageConnections_Decline() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_APPROVAL);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        CarrierConnectionDetail manageConnectionRequest =  CarrierConnectionDetail.builder()
+                .carrierConnectionRequestId(123)
+                .companyAlias("CompAlias01")
+                .existingSharedAlias("ExistingAlias02")
+                .status(ConnectionRequestStatusType.DECLINED)
+                .serviceModules(Arrays.asList(ModuleType.Booking, ModuleType.ContainerEvent))
+                .statusReasonIds(Arrays.asList(2, 3, 4))
+                .build();
+
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                CarrierConnectionRequest inputParam = invocation.getArgument(1);
+                Assert.assertNotNull(inputParam);
+                Assert.assertEquals(ConnectionRequestStatusType.DECLINED, inputParam.getStatus().getType());
+                return null;
+            }
+        }).when(carrierConnectionService).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+
+        connectionService.manageConnections(inttraPrincipal, manageConnectionRequest);
+        verify(carrierConnectionService, times(1)).getStatusReasonList(ConnectionRequestStatusType.DECLINED);
+        verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
+        verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
+    }
+
+
+    @Test(expected = IllegalArgumentException.class)
+    public void manageConnections_RequiresReasonId() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_APPROVAL);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        CarrierConnectionDetail manageConnectionRequest =  CarrierConnectionDetail.builder()
+                .carrierConnectionRequestId(123)
+                .companyAlias("CompAlias01")
+                .existingSharedAlias("ExistingAlias02")
+                .status(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO)
+                .serviceModules(Arrays.asList(ModuleType.Booking, ModuleType.ContainerEvent))
+                .build();
+        connectionService.manageConnections(inttraPrincipal, manageConnectionRequest);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void manageConnections_InvalidStatusReasonId() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_APPROVAL);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        CarrierConnectionDetail manageConnectionRequest =  CarrierConnectionDetail.builder()
+                .carrierConnectionRequestId(123)
+                .companyAlias("CompAlias01")
+                .existingSharedAlias("ExistingAlias02")
+                .status(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO)
+                .serviceModules(Arrays.asList(ModuleType.Booking, ModuleType.ContainerEvent))
+                .statusReasonIds(Arrays.asList(100))
+                .build();
+        connectionService.manageConnections(inttraPrincipal, manageConnectionRequest);
+    }
+
     private CarrierConnectionRequest getSampleCarrierConnectionRequest() {
         return ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
     }
