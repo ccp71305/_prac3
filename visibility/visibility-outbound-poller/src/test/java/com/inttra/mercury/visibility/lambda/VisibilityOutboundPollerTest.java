@@ -69,9 +69,6 @@ public class VisibilityOutboundPollerTest  {
             rs.getLong("lastTransactionCreationDatetime");
             result = 1;
 
-            rs.getInt("locked");
-            result = 0;
-
             rs.getInt("transactionsPerFile");
             result = 1;
 
