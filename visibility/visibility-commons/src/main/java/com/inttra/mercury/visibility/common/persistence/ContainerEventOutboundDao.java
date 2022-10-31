@@ -66,7 +66,7 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
         // The delay will prevent potentially skipping rows
         // Matcher can update two inbound transactions at the same millisecond
         // Outbound processor can read at that same millisecond, there could be a potential that the read does not get all data.
-        String queryExpression = "integrationProfileFormatId = :hashKeyValue and sequenceNumber between :srtKeyLower and :srtKeyUpper";
+        String queryExpression = "integrationProfileFormatId = :hashKeyValue AND sequenceNumber BETWEEN :srtKeyLower AND :srtKeyUpper";
         log.debug("sequenceNumber between {} and {}", sortKeyLowerLimit, sortKeyUpperLimit);
         List<ContainerEventOutbound> results = null;
         try {
@@ -76,6 +76,25 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
                     null,
                     DYNAMO_READ_BEHAVIOUR.CONSISTENT,
                     RESULT_SIZE_LIMIT);
+
+            // Found condition where transactions are skipped
+            // Assume there are three transactions with the same timestamp in the sort_key
+            // If the first transactions causes the RESULT_SIZE_LIMIT to be reached the other
+            // two transactions are not returned.
+            // On the next request for transactions, the process thinks this timestamp was processed,
+            // and will skip the remaining two transactions.
+            // This can be corrected by removing the last transaction with the same timestamp
+            if (results.size() >= RESULT_SIZE_LIMIT) {
+                ContainerEventOutbound containerEventOutbound = results.remove(results.size()-1);
+                String timestamp = containerEventOutbound.getSortKey().split("_")[0];
+                for (int i = results.size()-1; i>=0; i--) {
+                    if (results.get(i).getSortKey().startsWith(timestamp)) {
+                        results.remove(i);
+                    } else {
+                        break;
+                    }
+                }
+            }
         } catch (Exception e) {
             log.error("Failed to retrieve ContainerEventOutbound rows ", e);
         }

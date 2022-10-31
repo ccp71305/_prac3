@@ -369,12 +369,11 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         if (filterExpression != null) {
             dynamoDBQueryExpression.withFilterExpression(filterExpression);
         }
-        dynamoDBQueryExpression.setConsistentRead(true);
+
         List<T> rows = new ArrayList<>();
         do {
             QueryResultPage<T> page = this.dynamoDBMapper.queryPage(domainType, dynamoDBQueryExpression);
             rows.addAll(page.getResults());
-            log.debug("first record {}, last record {} at current time {}", page.getResults().get(0), page.getResults().get(page.getResults().size()-1), System.currentTimeMillis());
             dynamoDBQueryExpression.setExclusiveStartKey(page.getLastEvaluatedKey());
         } while (dynamoDBQueryExpression.getExclusiveStartKey() != null && rows.size() < rowLimit);
         return rows;
