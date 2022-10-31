@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
@@ -121,6 +122,10 @@ public class ConnectionMercuryService {
 
     public void validateBulkApproveConnections(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
         validateUserForConnectionRequest(loggedInUser, bulkApprovalRequest.getCarrierINTTRACompanyIdList());
+    }
+
+    public void validateBulkDeclineConnections(InttraPrincipal loggedInUser, BulkDeclineRequest bulkDeclineRequest) {
+        validateUserForConnectionRequest(loggedInUser, bulkDeclineRequest.getCarrierINTTRACompanyIdList());
     }
 
     /**

@@ -93,6 +93,8 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDate;
 
+    private List<Integer> reasonIds;
+
     @JsonIgnore
     public String getNotificationEmailAddressesAsString() {
         return !Strings.isNullOrEmpty(this.notificationEmailAddressesAsString) ? this.notificationEmailAddressesAsString :

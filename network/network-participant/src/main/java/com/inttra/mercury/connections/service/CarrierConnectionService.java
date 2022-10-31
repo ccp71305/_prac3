@@ -303,7 +303,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
      */
     public void updateCarrierConnectionStatus(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequestUpdated) {
         CarrierConnectionRequest carrierConnectionRequestFromDB = getCarrierConnectionRequestById(carrierConnectionRequestUpdated.getId());
-        carrierConnectionDao.updateCarrierConnectionStatus(carrierConnectionRequestUpdated.getId(), carrierConnectionRequestUpdated.getStatus().getType());
+        carrierConnectionDao.updateCarrierConnectionStatus(carrierConnectionRequestUpdated);
         connAuditTrailService.save(carrierConnectionRequestUpdated.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES,
                 carrierConnectionRequestUpdated.getDifference(carrierConnectionRequestFromDB));
     }
