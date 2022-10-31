@@ -1,11 +1,20 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Types;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+
+import java.util.Arrays;
+
+@JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum SegregationGroup {
 
+    None(0, "None", "None"),
     ACIDS(1, "SGG1", "Acids"),
     STRONG_ACIDS(1, "SGG1a", "Strong Acids"),
     AMMONIUM_COMPOUNDS(2, "SGG2", "Ammonium Compounds"),
-    BROMATES(3, "SGG3", "Bromotes"),
+    BROMATES(3, "SGG3", "Bromates"),
     CHLORATES(4, "SGG4", "Chlorates"),
     CHLORITES(5, "SGG5", "Chlorites"),
     CYANIDES(6, "SGG6", "Cyanides"),
@@ -22,14 +31,24 @@ public enum SegregationGroup {
     AZIDES(17, "SGG17", "Azides"),
     ALKALIS(18, "SGG18", "Alkalis");
 
-
-    public int group;
-    public String groupCode;
-    public String description;
+    @Getter
+    private final int group;
+    @Getter
+    private final String groupCode;
+    @Getter
+    private final String description;
 
     SegregationGroup(int group, String groupCode, String description) {
         this.group = group;
         this.groupCode = groupCode;
         this.description = description;
+    }
+
+    @JsonCreator
+    public static SegregationGroup forValues(@JsonProperty("group") int group, @JsonProperty("groupCode") String groupCode, @JsonProperty("description") String description) {
+        return Arrays.stream(SegregationGroup.values())
+                .filter(segregationGroup->segregationGroup.group == group &&
+                        segregationGroup.groupCode.equalsIgnoreCase(groupCode) &&
+                        segregationGroup.description.equalsIgnoreCase(description)).findFirst().get();
     }
 }

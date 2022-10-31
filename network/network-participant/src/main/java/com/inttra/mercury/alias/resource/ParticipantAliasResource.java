@@ -69,9 +69,9 @@ public class ParticipantAliasResource {
 
     @GET
     @Timed
-    @Path("/searchaliases/{ownerNetworkparticipantId}/{alias}")
+    @Path("/aliases/{ownerNetworkparticipantId}/{alias}")
     public List<Alias> searchAlias(@NotNull @Positive @PathParam("ownerNetworkparticipantId") Integer ownerId,
-                                   @NotEmpty @QueryParam("alias") String alias,
+                                   @NotEmpty @PathParam("alias") String alias,
                                    @QueryParam("shared") boolean shared) {
         return aliasService.searchAliasByOwner(ownerId, alias, shared);
     }

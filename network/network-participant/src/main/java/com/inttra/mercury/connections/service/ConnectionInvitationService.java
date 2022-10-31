@@ -100,14 +100,21 @@ public class ConnectionInvitationService {
                 throw new IllegalArgumentException("OwnerId Or RefId cannot be zero");
             }
 
-            validateAlias(aliasValue, ownerId);
             final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, ownerId, refId, aliasValue, true, true, false);
+            validateAlias(alias);
             return aliasService.create(alias);
         } catch (InputValidationException ive) {
             log.info(aliasValue + " Already Exists");
         }
 
         return Optional.empty();
+    }
+
+    private void validateAlias(Alias alias) {
+        List<Alias> aliasList = aliasService.findIfAliasExists(alias.getOwnerId(), alias.getRefId(), alias.getAlias());
+        if (aliasList != null && !aliasList.isEmpty()) {
+            throw new InputValidationException(Collections.singleton("Alias already exists"));
+        }
     }
 
     private Optional<NetworkParticipant> getNetworkParticipant(Integer networkParticipantId, Integer inttraCompanyId) {
@@ -171,14 +178,6 @@ public class ConnectionInvitationService {
         } else {
             throw new ParticipantNotFoundException(participantConnection.getSourceINTTRACompanyId() != null ? 
                     participantConnection.getSourceINTTRACompanyId() : participantConnection.getSourceNetworkParticipantId());
-        }
-    }
-
-    //Todo: Need review.
-    private void validateAlias(String alias, int ownerId) {
-        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias, true);
-        if (aliases != null && !aliases.isEmpty()) {
-            throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));
         }
     }
 

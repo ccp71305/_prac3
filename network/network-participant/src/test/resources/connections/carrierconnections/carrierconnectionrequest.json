@@ -3,13 +3,49 @@
     "type": "SUBMITTED"
   },
   "customerNetworkParticipantId": 200,
+  "customerInfo": {
+    "networkParticipantId": 200,
+    "inttraCompanyId": 802441,
+    "companyName": "Osma",
+    "address": "1000 Street 1, SINGAPORE, , ANGUILLA, 07302",
+    "companyFunctions": [
+      "Shipper"
+    ],
+    "contactEmail": null,
+    "countryName": "ANGUILLA",
+    "cityName": "SINGAPORE"
+  },
   "carrierNetworkParticipantId": 128,
+  "carrierInfo": {
+    "networkParticipantId": 128,
+    "inttraCompanyId": 800000,
+    "companyName": "MAERSK LINE",
+    "address": "Esplanaden 50, COPENHAGEN(KOBENHAVN), DENMARK, 1098 K",
+    "companyFunctions": [
+      "Carrier_VO"
+    ],
+    "contactEmail": null,
+    "countryName": "DENMARK",
+    "cityName": "COPENHAGEN(KOBENHAVN)"
+  },
   "fields": [
     {
       "fieldName": "blNumber",
       "displayName": "B/L Number",
       "fieldType": "Static",
       "fieldValue": "BLNUBER001"
+    },
+    {
+      "fieldName": "customerContactEmail",
+      "displayName": "Contact Email",
+      "fieldType": "Static",
+      "fieldValue": "testCustomer@e2open.com"
+    },
+    {
+      "fieldName": "governmentTaxId",
+      "displayName": "Government Tax Id",
+      "fieldType": "Static",
+      "fieldValue": "22AAAAA0000A1Z5"
     },
     {
       "fieldName": "contractNumber",
