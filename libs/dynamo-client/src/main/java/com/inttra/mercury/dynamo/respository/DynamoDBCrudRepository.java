@@ -7,7 +7,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
-import com.amazonaws.services.dynamodbv2.datamodeling.QueryResultPage;
 import com.amazonaws.services.dynamodbv2.datamodeling.ScanResultPage;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.common.base.Strings;
@@ -370,12 +369,12 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
             dynamoDBQueryExpression.withFilterExpression(filterExpression);
         }
 
+        PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
         List<T> rows = new ArrayList<>();
-        do {
-            QueryResultPage<T> page = this.dynamoDBMapper.queryPage(domainType, dynamoDBQueryExpression);
-            rows.addAll(page.getResults());
-            dynamoDBQueryExpression.setExclusiveStartKey(page.getLastEvaluatedKey());
-        } while (dynamoDBQueryExpression.getExclusiveStartKey() != null && rows.size() < rowLimit);
+        Iterator<T> iterator = results.iterator();
+        while (iterator.hasNext() && rows.size() < rowLimit) {
+            rows.add(iterator.next());
+        }
         return rows;
     }
 
