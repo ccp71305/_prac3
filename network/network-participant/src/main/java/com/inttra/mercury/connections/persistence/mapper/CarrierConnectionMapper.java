@@ -269,4 +269,19 @@ public interface CarrierConnectionMapper {
             " Network.CarrierConnection_Mapping_Status_Reason ccmsr ON ccms.id  = ccmsr.status_id WHERE ccms.status = #{mappingStatus, jdbcType=VARCHAR}")
     List<StatusReason> getStatusReasonList(@Param("mappingStatus") String mappingStatus);
 
+    @Delete("DELETE FROM Network.CarrierConnection_Request_Status_Reason WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    void deleteStatusReasonForRequest(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Insert({
+            "<script>",
+                " INSERT INTO Network.CarrierConnection_Request_Status_Reason (carrierconnection_request_id, reason_id, createdDate) VALUES ",
+                " <foreach item='reasonId' collection='ccRequest.reasonIds' open='' separator=',' close=''>",
+                    "(",
+                        "#{ccRequest.id, jdbcType=NUMERIC}, #{reasonId, jdbcType=NUMERIC}, CURRENT_TIMESTAMP " ,
+                    ")",
+                "</foreach>",
+            "</script>",
+    })
+    void insertCarrierConnectionRequestStatusReasons(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
+
 }

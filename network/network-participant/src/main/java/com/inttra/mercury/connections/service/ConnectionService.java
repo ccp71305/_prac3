@@ -14,10 +14,12 @@ import com.inttra.mercury.connections.model.PTUI.Payload;
 import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
+import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
@@ -74,6 +76,8 @@ public class ConnectionService {
 
     private final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(ConnectionRequestStatusType.PENDING_APPROVAL,
             ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
+    private final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(ConnectionRequestStatusType.PENDING_APPROVAL,
+            ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
 
 
     @Transactional
@@ -120,6 +124,22 @@ public class ConnectionService {
         }
         catch (Exception ex) {
             log.error(String.format("Exception during bulk approval: %s -  Error: ", JsonSupport.toJson(bulkApprovalRequest)), ex.getMessage());
+            throw ex;
+        }
+    }
+
+
+    @Transactional
+    public void declineConnectionsInBulk(InttraPrincipal loggedInUser, BulkDeclineRequest bulkDeclineRequest) {
+        log.info("Bulk Decline Request - " + JsonSupport.toJson(bulkDeclineRequest));
+        try {
+            validateLoggedInUserForLegacyOperations(loggedInUser);
+            loadAndValidateDetails(bulkDeclineRequest);
+            connectionMercuryService.validateBulkDeclineConnections(loggedInUser, bulkDeclineRequest);
+            updateConnectionStatusToDeclined(loggedInUser, bulkDeclineRequest);
+        }
+        catch (Exception ex) {
+            log.error(String.format("Exception during bulk decline: %s -  Error: ", JsonSupport.toJson(bulkDeclineRequest)), ex.getMessage());
             throw ex;
         }
     }
@@ -177,6 +197,22 @@ public class ConnectionService {
         }
     }
 
+    private void updateConnectionStatusToDeclined(InttraPrincipal inttraPrincipal, BulkDeclineRequest bulkDeclineRequest) {
+        if (bulkDeclineRequest.getConnectionDetails() != null) {
+            bulkDeclineRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(connectionDetail -> {
+                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
+                        if (carrierConnectionRequest == null) {
+                            throw new IllegalStateException("Missing carrier connection request details");
+                        }
+                        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.DECLINED).build());
+                        carrierConnectionRequest.setReasonIds(bulkDeclineRequest.getDeclineReasonIds());
+                        carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);
+                    });
+        }
+    }
+
     private void loadAndValidateDetails(BulkApprovalRequest bulkApprovalRequest) {
         if (bulkApprovalRequest.getConnectionDetails() != null) {
             for (CarrierConnectionDetail connectionDetail : bulkApprovalRequest.getConnectionDetails()) {
@@ -206,6 +242,47 @@ public class ConnectionService {
 
 
 
+    }
+
+    private void loadAndValidateDetails(BulkDeclineRequest bulkDeclineRequest) {
+        if(bulkDeclineRequest != null) {
+            List<Integer> declineReasonIds = new ArrayList<>();
+            if(bulkDeclineRequest.getDeclineReasonIds() != null) {
+                declineReasonIds = bulkDeclineRequest.getDeclineReasonIds().stream().filter(Objects::nonNull).collect(Collectors.toList());
+            }
+
+            // Validation 1: Atleast 1 decline reason id is must
+            if(declineReasonIds == null || declineReasonIds.isEmpty()) {
+                throw new IllegalArgumentException("Must provide at least one reasonId");
+            }
+
+            List<Integer> declinedMasterReasonIdList = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DECLINED).stream().map(StatusReason::getReasonId).collect(Collectors.toList());
+
+            // Validation 2: Must be a valid reason id
+            if(declineReasonIds.stream().anyMatch(declineRequestReasonId -> !CollectionSupport.collectionHas(declinedMasterReasonIdList, declineRequestReasonId))) {
+                throw new IllegalArgumentException(String.format("Invalid requestId found: Allowed reasonIds are : %s",
+                        declinedMasterReasonIdList.stream().map(x -> x.toString()).collect(Collectors.joining(", "))));
+            }
+
+            for (CarrierConnectionDetail connectionDetail : bulkDeclineRequest.getConnectionDetails()) {
+                CarrierConnectionRequest carrierConnectionRequest = carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId());
+
+                // Validation 3: CarrierConnection Request should be present.
+                if (connectionDetail == null) {
+                    throw new IllegalArgumentException( "No carrier connection request found for requestId: " + connectionDetail.getCarrierConnectionRequestId());
+                }
+
+                // Validation 4: Only allowed state is "Pending Approval or Pending Info"
+                if (!CollectionSupport.collectionHas(STATUSES_ALLOWED_FOR_DECLINE, carrierConnectionRequest.getStatus().getType())) {
+                    throw new IllegalArgumentException(String.format("Given Request %s is in %s status, Decline is only allowed for %s",
+                            connectionDetail.getCarrierConnectionRequestId(),
+                            carrierConnectionRequest.getStatus().getType().getDisplayValue(),
+                            String.join(", ", STATUSES_ALLOWED_FOR_DECLINE.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
+                }
+
+                connectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
+            }
+        }
     }
 
     private void createLegacyConnectionRequests(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {

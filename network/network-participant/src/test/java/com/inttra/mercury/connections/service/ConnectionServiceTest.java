@@ -3,9 +3,11 @@ package com.inttra.mercury.connections.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
+import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
@@ -21,6 +23,7 @@ import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -110,4 +113,93 @@ public class ConnectionServiceTest {
         connectionService.approveConnectionsInBulk(inttraPrincipal, bulkApprovalRequest);
     }
 
+    @Test
+    public void declineConnectionsInBulk() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        List<StatusReason> declineStatusReasons = Arrays.asList(
+                StatusReason.builder().reasonId(1).build(),
+                StatusReason.builder().reasonId(2).build(),
+                StatusReason.builder().reasonId(3).build(),
+                StatusReason.builder().reasonId(4).build(),
+                StatusReason.builder().reasonId(5).build(),
+                StatusReason.builder().reasonId(6).build(),
+                StatusReason.builder().reasonId(7).build()
+        );
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_APPROVAL);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        when(carrierConnectionService.getStatusReasonList(eq(ConnectionRequestStatusType.DECLINED))).thenReturn(declineStatusReasons);
+        BulkDeclineRequest bulkDeclineRequest = BulkDeclineRequest.builder()
+                .declineReasonIds(Arrays.asList(1, 2, 3))
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                        .carrierConnectionRequestId(123)
+                        .build()))
+                .build();
+
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                CarrierConnectionRequest inputParam = invocation.getArgument(1);
+                Assert.assertNotNull(inputParam);
+                Assert.assertEquals(ConnectionRequestStatusType.DECLINED, inputParam.getStatus().getType());
+                Assert.assertEquals(Arrays.asList(1, 2, 3), inputParam.getReasonIds());
+                return null;
+            }
+        }).when(carrierConnectionService).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        connectionService.declineConnectionsInBulk(inttraPrincipal, bulkDeclineRequest);
+        verify(connectionMercuryService, times(1)).validateBulkDeclineConnections(eq(inttraPrincipal), any(BulkDeclineRequest.class));
+        verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        verify(carrierConnectionService, times(1)).getStatusReasonList(eq(ConnectionRequestStatusType.DECLINED));
+        verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
+        verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testBulkDeclineRequestWithNoReasonId() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        List<StatusReason> declineStatusReasons = Arrays.asList(
+                StatusReason.builder().reasonId(1).build(),
+                StatusReason.builder().reasonId(2).build(),
+                StatusReason.builder().reasonId(3).build(),
+                StatusReason.builder().reasonId(4).build(),
+                StatusReason.builder().reasonId(5).build(),
+                StatusReason.builder().reasonId(6).build(),
+                StatusReason.builder().reasonId(7).build()
+        );
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_APPROVAL);
+        when(carrierConnectionService.getStatusReasonList(eq(ConnectionRequestStatusType.DECLINED))).thenReturn(declineStatusReasons);
+        BulkDeclineRequest bulkDeclineRequest = BulkDeclineRequest.builder()
+                .declineReasonIds(Collections.emptyList())
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                        .carrierConnectionRequestId(123)
+                        .build()))
+                .build();
+        connectionService.declineConnectionsInBulk(inttraPrincipal, bulkDeclineRequest);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testBulkDeclineRequestWithInvalidReasonId() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        List<StatusReason> declineStatusReasons = Arrays.asList(
+                StatusReason.builder().reasonId(1).build(),
+                StatusReason.builder().reasonId(2).build(),
+                StatusReason.builder().reasonId(3).build(),
+                StatusReason.builder().reasonId(4).build(),
+                StatusReason.builder().reasonId(5).build(),
+                StatusReason.builder().reasonId(6).build(),
+                StatusReason.builder().reasonId(7).build()
+        );
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_APPROVAL);
+        when(carrierConnectionService.getStatusReasonList(eq(ConnectionRequestStatusType.DECLINED))).thenReturn(declineStatusReasons);
+        BulkDeclineRequest bulkDeclineRequest = BulkDeclineRequest.builder()
+                .declineReasonIds(Arrays.asList(100))
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                        .carrierConnectionRequestId(123)
+                        .build()))
+                .build();
+        connectionService.declineConnectionsInBulk(inttraPrincipal, bulkDeclineRequest);
+    }
 }
