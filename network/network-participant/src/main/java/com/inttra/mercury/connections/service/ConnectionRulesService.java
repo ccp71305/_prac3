@@ -35,7 +35,6 @@ import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -43,11 +42,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.connections.model.connectionrules.DataField.BILL_OF_LADING_NUMBER;
-import static com.inttra.mercury.connections.model.connectionrules.DataField.BOOKING_NUMBER;
-import static com.inttra.mercury.connections.model.connectionrules.DataField.CONTRACT_NUMBER;
-import static com.inttra.mercury.connections.model.connectionrules.DataField.CUSTOMER_NUMBER;
-import static com.inttra.mercury.connections.model.connectionrules.DataField.TEU_VOLUME;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUser;
 
 @Slf4j
@@ -477,7 +471,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         List<DataField> dataFieldList = new ArrayList<>();
 
         // Add static list
-        dataFieldList.addAll(Arrays.asList(BOOKING_NUMBER, TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER, BILL_OF_LADING_NUMBER));
+        dataFieldList.addAll(DataField.getDefaultDataFieldsForSelection());
 
         // Add custom fields list
         ParticipantCustomFields participantCustomFields = getParticipantCustomFields(networkParticipantId);

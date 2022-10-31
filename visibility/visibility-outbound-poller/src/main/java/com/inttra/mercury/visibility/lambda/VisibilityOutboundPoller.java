@@ -74,7 +74,6 @@ public class VisibilityOutboundPoller {
             thresholdList.parallelStream().forEach(threshold -> {
                 try {
                     sqsClient.sendMessage(outboundIpfSqsUrl, objectMapper.writeValueAsString(threshold));
-                    log.info("Sent IPF ID {} to {}", threshold.getIntegrationProfileFormatId(), outboundIpfSqsUrl);
                 } catch (Exception e) {
                     log.error("Did not send record {} to SQS {}", threshold, outboundIpfSqsUrl, e);
                 }
@@ -96,7 +95,7 @@ public class VisibilityOutboundPoller {
                     int transactionCount = rs.getInt("transactionCount");
                     long lastExecutionDatetimeMills = rs.getLong("lastExecutionDatetime");
                     boolean locked = rs.getBoolean("locked");
-                    if (transactionCount > 0 && (!locked || exceededExecutionPeriod(lastExecutionDatetimeMills))) {
+                    if (transactionCount > 0 || exceededExecutionPeriod(lastExecutionDatetimeMills)) {
                         OutboundThreshold outboundThreshold = OutboundThreshold
                                 .builder()
                                 .integrationProfileFormatId(ipfId)
@@ -108,8 +107,9 @@ public class VisibilityOutboundPoller {
                                 .timeLimitInMinutes(rs.getInt("timeLimitInMinutes"))
                                 .build();
                         values.add(outboundThreshold);
+                        log.debug("Processing IPF ID {} - transactionCount = {}, lastExecution = {} ({})", ipfId, transactionCount, lastExecutionDatetimeMills, new Date(lastExecutionDatetimeMills));
                     } else {
-                        log.debug("Skipping IPF ID {} - transactionCount = {}, lastExecution = {}", ipfId, transactionCount, new Date(lastExecutionDatetimeMills));
+                        log.debug("Skipping IPF ID {} - transactionCount = {}, lastExecution = {} ({})", ipfId, transactionCount, lastExecutionDatetimeMills, new Date(lastExecutionDatetimeMills));
                     }
                 }
             } catch (Exception e) {

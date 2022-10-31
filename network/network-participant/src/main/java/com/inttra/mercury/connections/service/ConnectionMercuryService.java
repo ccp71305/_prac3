@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.ConnectionType;
@@ -77,6 +78,7 @@ public class ConnectionMercuryService {
                 else{
 
                     Optional<Alias> alias = participantAliasMercuryService.create(Alias.builder()
+                            .ownerType(OwnerEntityType.PARTICIPANT)
                             .ownerId(carrierConnectionRequest.getCarrierNetworkParticipantId())
                             .refId(carrierConnectionRequest.getCustomerNetworkParticipantId())
                             .alias(sharedAlias)

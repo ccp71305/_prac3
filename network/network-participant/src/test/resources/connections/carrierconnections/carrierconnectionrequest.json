@@ -36,6 +36,18 @@
       "fieldValue": "BLNUBER001"
     },
     {
+      "fieldName": "customerContactEmail",
+      "displayName": "Contact Email",
+      "fieldType": "Static",
+      "fieldValue": "testCustomer@e2open.com"
+    },
+    {
+      "fieldName": "governmentTaxId",
+      "displayName": "Government Tax Id",
+      "fieldType": "Static",
+      "fieldValue": "22AAAAA0000A1Z5"
+    },
+    {
       "fieldName": "contractNumber",
       "displayName": "Contract Number",
       "fieldType": "Static",

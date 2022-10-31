@@ -6,7 +6,7 @@ public enum ModuleType {
 
     // Todo: Change legacy code from description to service_code
     BillOfLading("bill-of-lading", "BL", "Bill Of Lading", 21),
-    Booking("booking", "BOOKING", "BOOKING2", 20),
+    Booking("booking", "BOOKING2", "Booking", 20),
     ContainerAllocationManagement("cfast", "ICM", "", 22),
     ContainerEvent("container-event", "TRACK", "Track and Trace", 6),
     eInvoice("e-invoice","EIPP_LINK", "Freight Invoice Payment", 26),

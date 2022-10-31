@@ -7,7 +7,9 @@ public enum ConnectionRequestStatusType {
     PENDING_APPROVAL("PENDING APPROVAL", false, true),
     APPROVED("APPROVED", false, false),
     DECLINED("DECLINED", true, true),
-    PENDING_ADDITIONAL_INFO("PENDING ADDL INFO", true, true);
+    PENDING_ADDITIONAL_INFO("PENDING ADDL INFO", true, true),
+    PENDING_DECLINE("PENDING DECLINE", false, false),
+    DE_MAPPED("DECLINED", false,false);
 
     private ConnectionRequestStatusType(String displayValue, boolean allowCustomerEdit, boolean allowCarrierEdit) {
         this.displayValue = displayValue;
