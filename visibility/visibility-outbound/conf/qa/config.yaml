@@ -183,8 +183,8 @@ outboundProcessorConfig:
   outboundS3path: app/ob/315_IFTSTA_STAGE
   singleTransactionSqsProcessConfig:
     sqsThreadPoolConfig:
-      threads: 20
-      maximumTasks: 20
+      threads: 15
+      maximumTasks: 15
     sqsConfig:
       messagesPerRead: 10
       waitInSeconds: 10
@@ -192,8 +192,8 @@ outboundProcessorConfig:
       dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_outbound_dlq
   multiTransactionSqsProcessConfig:
     sqsThreadPoolConfig:
-      threads: 20
-      maximumTasks: 20
+      threads: 15
+      maximumTasks: 15
     sqsConfig:
       messagesPerRead: 10
       waitInSeconds: 10
