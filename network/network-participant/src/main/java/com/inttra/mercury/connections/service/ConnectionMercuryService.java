@@ -136,6 +136,10 @@ public class ConnectionMercuryService {
         });
     }
 
+    public void deMapConnections(CarrierConnectionDetail carrierConnectionDetail) {
+        deleteCustomerConnection(getParticipantConnections(carrierConnectionDetail));
+    }
+
     public void validateBulkApproveConnections(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
         validateUserForConnectionRequest(loggedInUser, bulkApprovalRequest.getCarrierINTTRACompanyIdList());
     }

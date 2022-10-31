@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.APPROVED;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_APPROVAL;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
@@ -33,6 +34,7 @@ public class Utils {
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(PENDING_APPROVAL);
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DE_MAP = Arrays.asList(APPROVED);
 
     /**
      * Validate LoggedIn user for Legacy User(id)

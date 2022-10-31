@@ -7,6 +7,7 @@ import java.util.List;
 
 import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_APPROVAL;
 import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_DECLINE;
+import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_DE_MAP;
 import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_PENDING_ADD_INFO;
 
 public enum ConnectionRequestStatusType {
@@ -47,6 +48,9 @@ public enum ConnectionRequestStatusType {
 
             case PENDING_ADDITIONAL_INFO:
                 return STATUSES_ALLOWED_FOR_PENDING_ADD_INFO;
+
+            case DE_MAPPED:
+                return STATUSES_ALLOWED_FOR_DE_MAP;
 
             default:
                 return Collections.emptyList();
