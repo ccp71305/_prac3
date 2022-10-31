@@ -2,6 +2,13 @@ package com.inttra.mercury.connections.model.carrierconnections;
 
 import lombok.Getter;
 
+import java.util.Collections;
+import java.util.List;
+
+import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_APPROVAL;
+import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_DECLINE;
+import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_PENDING_ADD_INFO;
+
 public enum ConnectionRequestStatusType {
     SUBMITTED("SUBMITTED", false, false, false),
     PENDING_APPROVAL("PENDING APPROVAL", false, true, false),
@@ -29,4 +36,20 @@ public enum ConnectionRequestStatusType {
 
     @Getter
     private boolean hasReasons;
+
+    public static List<ConnectionRequestStatusType> getAllowedTransitionStatusesFor(ConnectionRequestStatusType statusType) {
+        switch (statusType) {
+            case APPROVED:
+                return STATUSES_ALLOWED_FOR_APPROVAL;
+
+            case DECLINED:
+                return STATUSES_ALLOWED_FOR_DECLINE;
+
+            case PENDING_ADDITIONAL_INFO:
+                return STATUSES_ALLOWED_FOR_PENDING_ADD_INFO;
+
+            default:
+                return Collections.emptyList();
+        }
+    }
 }

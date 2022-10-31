@@ -43,6 +43,8 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.APPROVED;
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.DECLINED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.DEFAULT;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_APPROVED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_DECLINED;
@@ -73,13 +75,6 @@ public class ConnectionService {
         this.networkParticipantService = networkParticipantService;
         this.carrierConnectionService = carrierConnectionService;
     }
-
-    private final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(ConnectionRequestStatusType.PENDING_APPROVAL,
-            ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
-    private final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(ConnectionRequestStatusType.PENDING_APPROVAL,
-            ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
-    private final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(ConnectionRequestStatusType.PENDING_APPROVAL);
-
 
     @Transactional
     public void bulkApproveConnections(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
@@ -121,7 +116,12 @@ public class ConnectionService {
             connectionInttraService.bulkApproveConnections(loggedInUser, bulkApprovalRequest);
 
             // Set all connections to approved
-            updateConnectionStatusToApproved(loggedInUser, bulkApprovalRequest);
+            bulkApprovalRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(connectionDetail -> {
+                        connectionDetail.setStatus(APPROVED);
+                        updateConnectionStatus(loggedInUser, connectionDetail);
+                    });
         }
         catch (Exception ex) {
             log.error(String.format("Exception during bulk approval: %s -  Error: ", JsonSupport.toJson(bulkApprovalRequest)), ex.getMessage());
@@ -137,7 +137,15 @@ public class ConnectionService {
             validateLoggedInUserForLegacyOperations(loggedInUser);
             loadAndValidateDetails(bulkDeclineRequest);
             connectionMercuryService.validateBulkDeclineConnections(loggedInUser, bulkDeclineRequest);
-            updateConnectionStatusToDeclined(loggedInUser, bulkDeclineRequest);
+
+            // decline status update
+            bulkDeclineRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(connectionDetail -> {
+                        connectionDetail.setStatus(DECLINED);
+                        connectionDetail.setStatusReasonIds(bulkDeclineRequest.getDeclineReasonIds());
+                        updateConnectionStatus(loggedInUser, connectionDetail);
+                    });
         }
         catch (Exception ex) {
             log.error(String.format("Exception during bulk decline: %s -  Error: ", JsonSupport.toJson(bulkDeclineRequest)), ex.getMessage());
@@ -157,15 +165,20 @@ public class ConnectionService {
                     approveConnection(loggedInUser, carrierConnectionDetail);
                     break;
 
-                    //TODO: to be implemented.
                 case PENDING_ADDITIONAL_INFO:
+                    requestForAdditionalInfo(loggedInUser, carrierConnectionDetail);
+                    break;
+
                 case DECLINED:
+                    declineConnection(loggedInUser, carrierConnectionDetail);
+                    break;
+
+                    //TODO: to be implemented.
                 case DE_MAPPED:
                     throw new IllegalStateException("Not yet implemented");
 
                 default:
                     throw new IllegalStateException("Invalid state");
-
             }
         }
         catch (Exception ex) {
@@ -174,18 +187,42 @@ public class ConnectionService {
         }
     }
 
+    /**
+     * Approves Connection (Single)
+     * 1. validate the request in both Mercury & INTTRA
+     * 2. Approve the connection (mercury)
+     * 3. Approve the connection (create request and approve in INTTRA)
+     * 4. Update status.
+     * @param loggedInUser
+     * @param carrierConnectionDetail
+     */
     private void approveConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        // Validation
         connectionMercuryService.validateManageConnections(loggedInUser, carrierConnectionDetail);
         connectionInttraService.validateApproveConnection(carrierConnectionDetail);
 
+        // approve in mercury
         connectionMercuryService.approveConnection(loggedInUser, carrierConnectionDetail);
 
+        // create request in INTTRA and Approve the connection.
         connectionInttraService.createOrUpdateBusinessPartnership(loggedInUser, carrierConnectionDetail.getCarrierConnectionRequest());
         connectionInttraService.approveConnection(loggedInUser, carrierConnectionDetail);
 
         // update connection request
-        updateConnectionStatusToApproved(loggedInUser, carrierConnectionDetail);
+        updateConnectionStatus(loggedInUser, carrierConnectionDetail);
     }
+
+
+    private void requestForAdditionalInfo(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        // update connection request
+        updateConnectionStatus(loggedInUser, carrierConnectionDetail);
+    }
+
+    private void declineConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        // update connection request
+        updateConnectionStatus(loggedInUser, carrierConnectionDetail);
+    }
+
 
     @Transactional
     public void bulkDeclineConnections(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
@@ -225,20 +262,19 @@ public class ConnectionService {
                 .build();
     }
 
-    private void updateConnectionStatusToApproved(InttraPrincipal inttraPrincipal,  BulkApprovalRequest bulkApprovalRequest) {
-        if (bulkApprovalRequest.getConnectionDetails() != null) {
-            bulkApprovalRequest.getConnectionDetails().stream()
-                    .filter(Objects::nonNull)
-                    .forEach(connectionDetail -> updateConnectionStatusToApproved(inttraPrincipal, connectionDetail));
-        }
-    }
-
-    private void updateConnectionStatusToApproved(InttraPrincipal inttraPrincipal, CarrierConnectionDetail connectionDetail) {
+    private void updateConnectionStatus(InttraPrincipal inttraPrincipal, CarrierConnectionDetail connectionDetail) {
         CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
         if (carrierConnectionRequest == null) {
             throw new IllegalStateException("Missing carrier connection request details");
         }
-        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.APPROVED).build());
+        if (connectionDetail.getStatus() != null) {
+            carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(connectionDetail.getStatus()).build());
+        }
+
+        if (connectionDetail.getStatusReasonIds() != null && !connectionDetail.getStatusReasonIds().isEmpty()) {
+            carrierConnectionRequest.setReasonIds(connectionDetail.getStatusReasonIds());
+        }
+
         carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);
     }
 
@@ -269,11 +305,12 @@ public class ConnectionService {
                 }
 
                 // Validation 2: Only allowed state is "Pending Approval or Pending Info"
-                if (!CollectionSupport.collectionHas(STATUSES_ALLOWED_FOR_APPROVAL, carrierConnectionRequest.getStatus().getType())) {
+                List<ConnectionRequestStatusType> statusesAllowedForApproval = ConnectionRequestStatusType.getAllowedTransitionStatusesFor(APPROVED);
+                if (!CollectionSupport.collectionHas(statusesAllowedForApproval, carrierConnectionRequest.getStatus().getType())) {
                     throw new IllegalArgumentException(String.format("Given Request %s is in %s status, Approval is only allowed for %s",
                             connectionDetail.getCarrierConnectionRequestId(),
                             carrierConnectionRequest.getStatus().getType().getDisplayValue(),
-                            String.join(", ", STATUSES_ALLOWED_FOR_APPROVAL.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
+                            String.join(", ", statusesAllowedForApproval.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
                 }
 
                 connectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
@@ -315,11 +352,12 @@ public class ConnectionService {
                 }
 
                 // Validation 4: Only allowed state is "Pending Approval or Pending Info"
-                if (!CollectionSupport.collectionHas(STATUSES_ALLOWED_FOR_DECLINE, carrierConnectionRequest.getStatus().getType())) {
+                List<ConnectionRequestStatusType> statusesAllowedForDecline = ConnectionRequestStatusType.getAllowedTransitionStatusesFor(DECLINED);
+                if (!CollectionSupport.collectionHas(statusesAllowedForDecline, carrierConnectionRequest.getStatus().getType())) {
                     throw new IllegalArgumentException(String.format("Given Request %s is in %s status, Decline is only allowed for %s",
                             connectionDetail.getCarrierConnectionRequestId(),
                             carrierConnectionRequest.getStatus().getType().getDisplayValue(),
-                            String.join(", ", STATUSES_ALLOWED_FOR_DECLINE.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
+                            String.join(", ", statusesAllowedForDecline.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
                 }
 
                 connectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
@@ -346,6 +384,16 @@ public class ConnectionService {
                     throw new IllegalArgumentException(String.format("Invalid requestId found: Allowed reasonIds are : %s",
                             statusReasonIdsFromDB.stream().map(x -> x.toString()).collect(Collectors.joining(", "))));
                 }
+            }
+
+
+            // Validation 4: Allowed Status validation
+            List<ConnectionRequestStatusType> statusAllowed = ConnectionRequestStatusType.getAllowedTransitionStatusesFor(carrierConnectionDetail.getStatus());
+            if (!CollectionSupport.collectionHas(statusAllowed, carrierConnectionRequest.getStatus().getType())) {
+                throw new IllegalArgumentException(String.format("Given Request %s is in %s status, %s is only allowed for %s",
+                        carrierConnectionDetail.getCarrierConnectionRequestId(),
+                        carrierConnectionDetail.getStatus().getDisplayValue(),
+                        String.join(", ", statusAllowed.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
             }
 
             // override modules for manage operations
