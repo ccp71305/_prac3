@@ -102,6 +102,10 @@ public class ConnectionInttraService {
         validateIfCompanyAliasAlreadyExists(bulkApprovalRequest);
     }
 
+    public void validateApproveConnection(CarrierConnectionDetail connectionDetail) {
+        validateIfCompanyAliasAlreadyExists(connectionDetail);
+    }
+
     @Transactional
     public void bulkApproveConnections(BulkConnectionRequest bulkConnectionRequest) {
         Boolean isDefaultSharedAlias = !Strings.isNullOrEmpty(bulkConnectionRequest.getNewAlias());
@@ -148,6 +152,11 @@ public class ConnectionInttraService {
         if(bulkConnectionRequest.getConnections() != null && !bulkConnectionRequest.getConnections().isEmpty()) {
             declinedPartnerMapping(bulkConnectionRequest);
         }
+    }
+
+    @Transactional
+    public void approveConnection(InttraPrincipal inttraPrincipal, CarrierConnectionDetail carrierConnectionDetail) {
+        manageCustomerConnectionRequest(mapConnectionRequestForApproval(inttraPrincipal, carrierConnectionDetail));
     }
 
     @Transactional
@@ -678,6 +687,20 @@ public class ConnectionInttraService {
         }
     }
 
+    private void validateIfCompanyAliasAlreadyExists(CarrierConnectionDetail carrierConnectionDetail) {
+        if (!Strings.isNullOrEmpty(carrierConnectionDetail.getCompanyAlias())) {
+            boolean aliasAlreadyExists = participantAliasInttraService.esAliasPresentInDB(ESAlias.builder().companyId(String.valueOf(carrierConnectionDetail.getCarrierConnectionRequest().getCarrierINTTRACompanyId()))
+                    .aliasFor(String.valueOf(carrierConnectionDetail.getCarrierConnectionRequest().getCustomerINTTRACompanyId()))
+                    .aliasType("COMPANY")
+                    .alias(carrierConnectionDetail.getCompanyAlias())
+                    .build());
+
+            if (aliasAlreadyExists) {
+                throw new IllegalArgumentException(String.format("Company Alias %s already present for carrier:", carrierConnectionDetail.getCompanyAlias(), carrierConnectionDetail.getCarrierConnectionRequest().getCarrierINTTRACompanyId()));
+            }
+        }
+    }
+
     private BulkConnectionRequest mapBulkConnectionRequestForApproval(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
         BulkConnectionRequest bulkConnectionRequest = BulkConnectionRequest.builder()
                 .existingAlias(bulkApprovalRequest.getExistingSharedAlias())
@@ -703,5 +726,34 @@ public class ConnectionInttraService {
             bulkConnectionRequest.setConnections(customerConnections);
         }
         return bulkConnectionRequest;
+    }
+
+    private ConnectionRequest mapConnectionRequestForApproval(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        CarrierConnectionRequest carrierConnectionRequest =  carrierConnectionDetail.getCarrierConnectionRequest();
+        if (carrierConnectionRequest == null) {
+            throw new IllegalStateException("Missing carrier connection request details");
+        }
+        BusinessPartner businessPartner = connectionInttraRepository.getBusinessPartner(carrierConnectionRequest.getCarrierINTTRACompanyId(),
+                carrierConnectionRequest.getCustomerINTTRACompanyId());
+        String serviceIdStr = carrierConnectionDetail.getServiceModules().stream()
+                .map(ModuleType::getLegacyServiceId)
+                .filter(Objects::nonNull)
+                .map(x -> x.toString())
+                .collect(Collectors.joining(","));
+
+        return ConnectionRequest.builder()
+                .carrierId(carrierConnectionRequest.getCarrierINTTRACompanyId().toString())
+                .userId(loggedInUser.getLegacyId().toString())
+                .userLoginName(loggedInUser.getName())
+                .partnerCompanyId(carrierConnectionRequest.getCustomerINTTRACompanyId().toString())
+                .existingSharedAlias(carrierConnectionDetail.getExistingSharedAlias())
+                .newSharedAlias(carrierConnectionDetail.getNewSharedAlias())
+                .newCompanyAlias(carrierConnectionDetail.getCompanyAlias())
+                .currentMappingStatus(carrierConnectionRequest.getStatus().getType().name())
+                .sharedAliasOperation(DEFAULT)
+                .approvalAction(USER_ACTION_APPROVED)
+                .businessPartnerId(businessPartner != null ? businessPartner.getBusinessPartnerId().toString(): "")
+                .busServiceCheckBox(serviceIdStr)
+                .build();
     }
 }
