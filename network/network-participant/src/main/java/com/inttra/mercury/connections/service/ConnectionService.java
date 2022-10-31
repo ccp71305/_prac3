@@ -78,6 +78,7 @@ public class ConnectionService {
             ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
     private final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(ConnectionRequestStatusType.PENDING_APPROVAL,
             ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
+    private final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(ConnectionRequestStatusType.PENDING_APPROVAL);
 
 
     @Transactional
@@ -145,6 +146,47 @@ public class ConnectionService {
     }
 
     @Transactional
+    public void manageConnections(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        log.info("Manage connection request - " + JsonSupport.toJson(carrierConnectionDetail));
+        try {
+            validateLoggedInUserForLegacyOperations(loggedInUser);
+            loadAndValidateDetails(carrierConnectionDetail);
+
+            switch (carrierConnectionDetail.getStatus()) {
+                case APPROVED:
+                    approveConnection(loggedInUser, carrierConnectionDetail);
+
+                    //TODO: to be implemented.
+                case PENDING_ADDITIONAL_INFO:
+                case DECLINED:
+                case DE_MAPPED:
+                    throw new IllegalStateException("Not yet implemented");
+
+                default:
+                    throw new IllegalStateException("Invalid state");
+
+            }
+        }
+        catch (Exception ex) {
+            log.error(String.format("Exception during manage: %s -  Error: ", JsonSupport.toJson(carrierConnectionDetail)), ex.getMessage());
+            throw ex;
+        }
+    }
+
+    private void approveConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        connectionMercuryService.validateManageConnections(loggedInUser, carrierConnectionDetail);
+        connectionInttraService.validateApproveConnection(carrierConnectionDetail);
+
+        connectionMercuryService.approveConnection(loggedInUser, carrierConnectionDetail);
+
+        connectionInttraService.createOrUpdateBusinessPartnership(loggedInUser, carrierConnectionDetail.getCarrierConnectionRequest());
+        connectionInttraService.approveConnection(loggedInUser, carrierConnectionDetail);
+
+        // update connection request
+        updateConnectionStatusToApproved(loggedInUser, carrierConnectionDetail);
+    }
+
+    @Transactional
     public void bulkDeclineConnections(InttraPrincipal loggedInUser, BulkConnectionRequest bulkConnectionRequest) {
         List<ParticipantConnection> participantConnections = getParticipantConnections(bulkConnectionRequest);
         validateUserForConnectionRequest(loggedInUser, participantConnections);
@@ -186,15 +228,17 @@ public class ConnectionService {
         if (bulkApprovalRequest.getConnectionDetails() != null) {
             bulkApprovalRequest.getConnectionDetails().stream()
                     .filter(Objects::nonNull)
-                    .forEach(connectionDetail -> {
-                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
-                        if (carrierConnectionRequest == null) {
-                            throw new IllegalStateException("Missing carrier connection request details");
-                        }
-                        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.APPROVED).build());
-                        carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);
-                    });
+                    .forEach(connectionDetail -> updateConnectionStatusToApproved(inttraPrincipal, connectionDetail));
         }
+    }
+
+    private void updateConnectionStatusToApproved(InttraPrincipal inttraPrincipal, CarrierConnectionDetail connectionDetail) {
+        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
+        if (carrierConnectionRequest == null) {
+            throw new IllegalStateException("Missing carrier connection request details");
+        }
+        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.APPROVED).build());
+        carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);
     }
 
     private void updateConnectionStatusToDeclined(InttraPrincipal inttraPrincipal, BulkDeclineRequest bulkDeclineRequest) {
@@ -239,9 +283,6 @@ public class ConnectionService {
                 throw new IllegalArgumentException("Either Existing SharedAlias Or New SharedAlias can be provided. Both at the same time is not allowed.");
             }
         }
-
-
-
     }
 
     private void loadAndValidateDetails(BulkDeclineRequest bulkDeclineRequest) {
@@ -282,6 +323,31 @@ public class ConnectionService {
 
                 connectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
             }
+        }
+    }
+
+    private void loadAndValidateDetails(CarrierConnectionDetail carrierConnectionDetail) {
+
+        if (carrierConnectionDetail != null) {
+            CarrierConnectionRequest carrierConnectionRequest = carrierConnectionService.getCarrierConnectionRequestById(carrierConnectionDetail.getCarrierConnectionRequestId());
+
+            // Validation 1: CarrierConnection Request should be present.
+            if (carrierConnectionDetail == null) {
+                throw new IllegalArgumentException("No carrier connection request found for requestId: " + carrierConnectionDetail.getCarrierConnectionRequestId());
+            }
+
+            carrierConnectionDetail.validateForManageOperation();
+
+            List<Integer> statusReasonIdsFromDB = carrierConnectionService.getStatusReasonList(carrierConnectionDetail.getStatus()).stream().map(StatusReason::getReasonId).collect(Collectors.toList());;
+            if(statusReasonIdsFromDB != null && !statusReasonIdsFromDB.isEmpty()
+                    && carrierConnectionDetail.getStatusReasonIds() != null && !carrierConnectionDetail.getStatusReasonIds().isEmpty()) {
+                if(carrierConnectionDetail.getStatusReasonIds().stream().anyMatch(statusReasonId -> !CollectionSupport.collectionHas(statusReasonIdsFromDB, statusReasonId))) {
+                    throw new IllegalArgumentException(String.format("Invalid requestId found: Allowed reasonIds are : %s",
+                            statusReasonIdsFromDB.stream().map(x -> x.toString()).collect(Collectors.joining(", "))));
+                }
+            }
+
+            carrierConnectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
         }
     }
 

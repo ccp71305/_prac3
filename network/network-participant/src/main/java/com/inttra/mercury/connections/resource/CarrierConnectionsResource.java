@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
 import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
@@ -238,6 +239,19 @@ public class CarrierConnectionsResource {
     public void declineBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkDeclineRequest bulkDeclineRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         connManagementService.declineConnectionsInBulk(loggedInUser, bulkDeclineRequest);
+    }
+
+    @POST
+    @Timed
+    @Path("/manage")
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    public void manageConnections(@Context SecurityContext securityContext, @Valid @NotNull CarrierConnectionDetail connectionDetail) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        connManagementService.manageConnections(loggedInUser, connectionDetail);
     }
 
     @GET
