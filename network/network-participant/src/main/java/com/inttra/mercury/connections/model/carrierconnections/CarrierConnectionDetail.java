@@ -39,8 +39,11 @@ public class CarrierConnectionDetail {
 
     @JsonIgnore
     public void validateForManageOperation() {
-        if (this.serviceModules == null || this.serviceModules.isEmpty()) {
-            throw new IllegalArgumentException("At least one service module must be provided");
+            // service module is optional for Pending Add info, Decline and Demap
+        if (!CollectionSupport.collectionHas(Arrays.asList(PENDING_ADDITIONAL_INFO, DECLINED, DE_MAPPED), this.status)) {
+            if (this.serviceModules == null || this.serviceModules.isEmpty()) {
+                throw new IllegalArgumentException("At least one service module must be provided");
+            }
         }
 
         if (this.status == null) {
