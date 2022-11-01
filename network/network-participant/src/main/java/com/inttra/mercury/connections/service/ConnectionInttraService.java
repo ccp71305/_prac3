@@ -159,7 +159,8 @@ public class ConnectionInttraService {
         manageCustomerConnectionRequest(mapConnectionRequestForApproval(inttraPrincipal, carrierConnectionDetail));
     }
 
-    @Transactional void deMapConnection(InttraPrincipal inttraPrincipal, CarrierConnectionDetail carrierConnectionDetail) {
+    @Transactional
+    public void deMapConnection(InttraPrincipal inttraPrincipal, CarrierConnectionDetail carrierConnectionDetail) {
         managePartnerMapping(mapConnectionRequestForDemap(inttraPrincipal, carrierConnectionDetail));
     }
 
@@ -342,6 +343,10 @@ public class ConnectionInttraService {
                     throw new IllegalArgumentException("Invalid user action");
 
             }
+        }
+        // Decline(Demap) is allowed on Approved Connections
+        else if (USER_ACTION_DECLINED.equalsIgnoreCase(connectionRequest.getApprovalAction())){
+            rejectedPartnerMapping(connectionRequest);
         }
     }
 
