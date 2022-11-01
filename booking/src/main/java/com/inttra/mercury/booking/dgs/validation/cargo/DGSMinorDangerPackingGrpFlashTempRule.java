@@ -29,7 +29,12 @@ public class DGSMinorDangerPackingGrpFlashTempRule extends DGSCargoRule {
             {
                 if(dgs.getShipmentFlashPointType() == TemperatureType.CEL
                         && (StringUtils.isBlank(dgs.getShipmentFlashpoint()) || 
-                        (Integer.parseInt(dgs.getShipmentFlashpoint()) <= 23 || Integer.parseInt(dgs.getShipmentFlashpoint()) >= 60) )){
+                        (Float.parseFloat(dgs.getShipmentFlashpoint()) <= 23 || Float.parseFloat(dgs.getShipmentFlashpoint()) >= 60) )){
+                    error = ValidationError.builder(messages, ERROR_997006) .build();
+                }
+                if(dgs.getShipmentFlashPointType() == TemperatureType.FAH
+                        && (StringUtils.isBlank(dgs.getShipmentFlashpoint()) ||
+                        (toCelsius(dgs.getShipmentFlashpoint()) <= 23 || toCelsius(dgs.getShipmentFlashpoint()) >= 60) )){
                     error = ValidationError.builder(messages, ERROR_997006) .build();
                 }
             }

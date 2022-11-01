@@ -19,6 +19,10 @@ public abstract class DGSCargoRule {
     
     public abstract ValidationError evaluateDGSRule(DangerousGoods dgs);
     
+    protected float toCelsius(String temp) {
+        return (float)((Float.parseFloat(temp) -32)/1.8);
+    }
+    
     // TODO : add method to be implemented by subclasses to provide mapping rule as needed by UI when UI is ready.
     
 }
