@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeMapRequest;
 import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
@@ -350,6 +351,70 @@ public class ConnectionServiceTest {
         verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
         verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
         verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
+    }
+
+    @Test
+    public void bulkdemap() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.APPROVED);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        BulkDeMapRequest bulkDeMapRequest = BulkDeMapRequest.builder()
+                .demapReasonIds(Arrays.asList(20, 21))
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                        .carrierConnectionRequestId(123)
+                        .build()))
+                .build();
+
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                CarrierConnectionRequest inputParam = invocation.getArgument(1);
+                Assert.assertNotNull(inputParam);
+                Assert.assertEquals(ConnectionRequestStatusType.DE_MAPPED, inputParam.getStatus().getType());
+                return null;
+            }
+        }).when(carrierConnectionService).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        connectionService.deMapConnectionsInBulk(inttraPrincipal, bulkDeMapRequest);
+        verify(carrierConnectionService, times(1)).getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED);
+        verify(connectionMercuryService, times(1)).deMapConnections(any(CarrierConnectionDetail.class));
+        verify(connectionInttraService, times(1)).deMapConnection(eq(inttraPrincipal), any(CarrierConnectionDetail.class));
+        verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
+        verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void bulkdemapValidationDelineNotAllowedForStatus() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        BulkDeMapRequest bulkDeMapRequest = BulkDeMapRequest.builder()
+                .demapReasonIds(Arrays.asList(20, 21))
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                        .carrierConnectionRequestId(123)
+                        .build()))
+                .build();
+        connectionService.deMapConnectionsInBulk(inttraPrincipal, bulkDeMapRequest);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void bulkdemapValidationInvalidDemapReasons() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.APPROVED);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        BulkDeMapRequest bulkDeMapRequest = BulkDeMapRequest.builder()
+                .demapReasonIds(Arrays.asList(1,2,3))
+                .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()
+                        .carrierConnectionRequestId(123)
+                        .build()))
+                .build();
+        connectionService.deMapConnectionsInBulk(inttraPrincipal, bulkDeMapRequest);
     }
 
     private CarrierConnectionRequest getSampleCarrierConnectionRequest() {

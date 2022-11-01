@@ -126,7 +126,7 @@ public class ConnectionService {
                     });
         }
         catch (Exception ex) {
-            log.error(String.format("Exception during bulk approval: %s -  Error: ", JsonSupport.toJson(bulkApprovalRequest)), ex.getMessage());
+            log.error(String.format("Exception during bulk approval: %s -  Error: %s", JsonSupport.toJson(bulkApprovalRequest), ex.getMessage()), ex);
             throw ex;
         }
     }
@@ -150,7 +150,7 @@ public class ConnectionService {
                     });
         }
         catch (Exception ex) {
-            log.error(String.format("Exception during bulk decline: %s -  Error: ", JsonSupport.toJson(bulkDeclineRequest)), ex.getMessage());
+            log.error(String.format("Exception during bulk decline: %s -  Error: %S", JsonSupport.toJson(bulkDeclineRequest), ex.getMessage()), ex);
             throw ex;
         }
     }
@@ -184,7 +184,7 @@ public class ConnectionService {
             }
         }
         catch (Exception ex) {
-            log.error(String.format("Exception during manage: %s -  Error: ", JsonSupport.toJson(carrierConnectionDetail)), ex.getMessage());
+            log.error(String.format("Exception during manage: %s -  Error: %s", JsonSupport.toJson(carrierConnectionDetail), ex.getMessage()), ex);
             throw ex;
         }
     }
@@ -206,7 +206,7 @@ public class ConnectionService {
                     .forEach(connectionDetail -> de_mapConnection(loggedInUser, connectionDetail));
         }
         catch (Exception ex) {
-            log.error(String.format("Exception during bulk demap: %s -  Error: ", JsonSupport.toJson(bulkDemapRequest)), ex.getMessage());
+            log.error(String.format("Exception during bulk demap: %s -  Error: %s", JsonSupport.toJson(bulkDemapRequest), ex.getMessage()), ex);
             throw ex;
         }
     }

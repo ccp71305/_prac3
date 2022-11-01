@@ -773,7 +773,7 @@ public class ConnectionInttraService {
         }
         BusinessPartner businessPartner = connectionInttraRepository.getBusinessPartner(carrierConnectionRequest.getCarrierINTTRACompanyId(),
                 carrierConnectionRequest.getCustomerINTTRACompanyId());
-        String serviceIdStr = carrierConnectionDetail.getServiceModules().stream()
+        String serviceIdStr = carrierConnectionRequest.getModules().stream()
                 .map(ModuleType::getLegacyServiceId)
                 .filter(Objects::nonNull)
                 .map(x -> x.toString())
