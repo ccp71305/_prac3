@@ -320,6 +320,38 @@ public class ConnectionServiceTest {
         connectionService.manageConnections(inttraPrincipal, manageConnectionRequest);
     }
 
+    @Test
+    public void manageConnections_Demap() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        int carrierConnectionRequestId = 123;
+        CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
+        carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.APPROVED);
+        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
+        CarrierConnectionDetail manageConnectionRequest =  CarrierConnectionDetail.builder()
+                .carrierConnectionRequestId(123)
+                .status(ConnectionRequestStatusType.DE_MAPPED)
+                .serviceModules(Arrays.asList(ModuleType.Booking, ModuleType.ContainerEvent))
+                .statusReasonIds(Arrays.asList(20, 21))
+                .build();
+
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                CarrierConnectionRequest inputParam = invocation.getArgument(1);
+                Assert.assertNotNull(inputParam);
+                Assert.assertEquals(ConnectionRequestStatusType.DE_MAPPED, inputParam.getStatus().getType());
+                return null;
+            }
+        }).when(carrierConnectionService).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        connectionService.manageConnections(inttraPrincipal, manageConnectionRequest);
+        verify(carrierConnectionService, times(1)).getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED);
+        verify(connectionMercuryService, times(1)).deMapConnections(any(CarrierConnectionDetail.class));
+        verify(connectionInttraService, times(1)).deMapConnection(eq(inttraPrincipal), any(CarrierConnectionDetail.class));
+        verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
+        verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
+    }
+
     private CarrierConnectionRequest getSampleCarrierConnectionRequest() {
         return ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
     }

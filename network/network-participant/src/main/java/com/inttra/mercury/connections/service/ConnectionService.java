@@ -173,9 +173,9 @@ public class ConnectionService {
                     declineConnection(loggedInUser, carrierConnectionDetail);
                     break;
 
-                    //TODO: to be implemented.
                 case DE_MAPPED:
-                    throw new IllegalStateException("Not yet implemented");
+                    de_mapConnection(loggedInUser, carrierConnectionDetail);
+                    break;
 
                 default:
                     throw new IllegalStateException("Invalid state");
@@ -219,6 +219,21 @@ public class ConnectionService {
     }
 
     private void declineConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        // update connection request
+        updateConnectionStatus(loggedInUser, carrierConnectionDetail);
+    }
+
+    /**
+     * Demap Carrier connections previously approved.
+     * @param loggedInUser
+     * @param carrierConnectionDetail
+     */
+    private void de_mapConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+
+        connectionMercuryService.deMapConnections(carrierConnectionDetail);
+
+        connectionInttraService.deMapConnection(loggedInUser, carrierConnectionDetail);
+
         // update connection request
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
     }
@@ -392,6 +407,7 @@ public class ConnectionService {
             if (!CollectionSupport.collectionHas(statusAllowed, carrierConnectionRequest.getStatus().getType())) {
                 throw new IllegalArgumentException(String.format("Given Request %s is in %s status, %s is only allowed for %s",
                         carrierConnectionDetail.getCarrierConnectionRequestId(),
+                        carrierConnectionDetail.getStatus().getDisplayValue(),
                         carrierConnectionDetail.getStatus().getDisplayValue(),
                         String.join(", ", statusAllowed.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
             }

@@ -159,6 +159,10 @@ public class ConnectionInttraService {
         manageCustomerConnectionRequest(mapConnectionRequestForApproval(inttraPrincipal, carrierConnectionDetail));
     }
 
+    @Transactional void deMapConnection(InttraPrincipal inttraPrincipal, CarrierConnectionDetail carrierConnectionDetail) {
+        managePartnerMapping(mapConnectionRequestForDemap(inttraPrincipal, carrierConnectionDetail));
+    }
+
     @Transactional
     public void manageCustomerConnectionRequest(ConnectionRequest connectionRequest) {
 
@@ -754,6 +758,32 @@ public class ConnectionInttraService {
                 .approvalAction(USER_ACTION_APPROVED)
                 .businessPartnerId(businessPartner != null ? businessPartner.getBusinessPartnerId().toString(): "")
                 .busServiceCheckBox(serviceIdStr)
+                .build();
+    }
+
+    private ConnectionRequest mapConnectionRequestForDemap(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        CarrierConnectionRequest carrierConnectionRequest =  carrierConnectionDetail.getCarrierConnectionRequest();
+        if (carrierConnectionRequest == null) {
+            throw new IllegalStateException("Missing carrier connection request details");
+        }
+        BusinessPartner businessPartner = connectionInttraRepository.getBusinessPartner(carrierConnectionRequest.getCarrierINTTRACompanyId(),
+                carrierConnectionRequest.getCustomerINTTRACompanyId());
+        String serviceIdStr = carrierConnectionDetail.getServiceModules().stream()
+                .map(ModuleType::getLegacyServiceId)
+                .filter(Objects::nonNull)
+                .map(x -> x.toString())
+                .collect(Collectors.joining(","));
+
+        return ConnectionRequest.builder()
+                .carrierId(carrierConnectionRequest.getCarrierINTTRACompanyId().toString())
+                .userId(loggedInUser.getLegacyId().toString())
+                .userLoginName(loggedInUser.getName())
+                .partnerCompanyId(carrierConnectionRequest.getCustomerINTTRACompanyId().toString())
+                .currentMappingStatus(carrierConnectionRequest.getStatus().getType().name())
+                .approvalAction(USER_ACTION_DECLINED)
+                .businessPartnerId(businessPartner != null ? businessPartner.getBusinessPartnerId().toString(): "")
+                .busServiceCheckBox(serviceIdStr)
+                .reasonStatusDeclinedVal(carrierConnectionDetail.getStatusReasonIds().stream().findFirst().orElse(0).toString())
                 .build();
     }
 }
