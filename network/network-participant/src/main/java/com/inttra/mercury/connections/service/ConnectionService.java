@@ -15,6 +15,7 @@ import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
 import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeMapRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
@@ -45,6 +46,7 @@ import java.util.stream.Stream;
 
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.APPROVED;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.DECLINED;
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.DE_MAPPED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.DEFAULT;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_APPROVED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_DECLINED;
@@ -188,6 +190,28 @@ public class ConnectionService {
     }
 
     /**
+     * Demap connections already approved.
+     * @param loggedInUser
+     * @param bulkDemapRequest
+     */
+    public void deMapConnectionsInBulk(InttraPrincipal loggedInUser, BulkDeMapRequest bulkDemapRequest) {
+        log.info("Bulk Demap Request - " + JsonSupport.toJson(bulkDemapRequest));
+        try {
+            validateLoggedInUserForLegacyOperations(loggedInUser);
+            loadAndValidateDetails(bulkDemapRequest);
+
+            // decline status update
+            bulkDemapRequest.getConnectionDetails().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(connectionDetail -> de_mapConnection(loggedInUser, connectionDetail));
+        }
+        catch (Exception ex) {
+            log.error(String.format("Exception during bulk demap: %s -  Error: ", JsonSupport.toJson(bulkDemapRequest)), ex.getMessage());
+            throw ex;
+        }
+    }
+
+    /**
      * Approves Connection (Single)
      * 1. validate the request in both Mercury & INTTRA
      * 2. Approve the connection (mercury)
@@ -291,22 +315,6 @@ public class ConnectionService {
         }
 
         carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);
-    }
-
-    private void updateConnectionStatusToDeclined(InttraPrincipal inttraPrincipal, BulkDeclineRequest bulkDeclineRequest) {
-        if (bulkDeclineRequest.getConnectionDetails() != null) {
-            bulkDeclineRequest.getConnectionDetails().stream()
-                    .filter(Objects::nonNull)
-                    .forEach(connectionDetail -> {
-                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
-                        if (carrierConnectionRequest == null) {
-                            throw new IllegalStateException("Missing carrier connection request details");
-                        }
-                        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.DECLINED).build());
-                        carrierConnectionRequest.setReasonIds(bulkDeclineRequest.getDeclineReasonIds());
-                        carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);
-                    });
-        }
     }
 
     private void loadAndValidateDetails(BulkApprovalRequest bulkApprovalRequest) {
@@ -415,6 +423,51 @@ public class ConnectionService {
             // override modules for manage operations
             carrierConnectionRequest.setModules(carrierConnectionDetail.getServiceModules());
             carrierConnectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
+        }
+    }
+
+    private void loadAndValidateDetails(BulkDeMapRequest bulkDeMapRequest) {
+        if(bulkDeMapRequest != null) {
+            List<Integer> demapReasonIds = new ArrayList<>();
+            if(bulkDeMapRequest.getDemapReasonIds() != null) {
+                demapReasonIds = bulkDeMapRequest.getDemapReasonIds().stream().filter(Objects::nonNull).collect(Collectors.toList());
+            }
+
+            // Validation 1: Atleast 1 demap reason id is must
+            if(demapReasonIds == null || demapReasonIds.isEmpty()) {
+                throw new IllegalArgumentException("Must provide at least one reasonId");
+            }
+
+            List<Integer> demapMasterReasonIds = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED).stream().map(StatusReason::getReasonId).collect(Collectors.toList());
+
+            // Validation 2: Must be a valid reason id
+            if(demapReasonIds.stream().anyMatch(demapRequestReasonId -> !CollectionSupport.collectionHas(demapMasterReasonIds, demapRequestReasonId))) {
+                throw new IllegalArgumentException(String.format("Invalid requestId found: Allowed reasonIds are : %s",
+                        demapMasterReasonIds.stream().map(x -> x.toString()).collect(Collectors.joining(", "))));
+            }
+
+            for (CarrierConnectionDetail connectionDetail : bulkDeMapRequest.getConnectionDetails()) {
+                CarrierConnectionRequest carrierConnectionRequest = carrierConnectionService.getCarrierConnectionRequestById(connectionDetail.getCarrierConnectionRequestId());
+
+                // Validation 3: CarrierConnection Request should be present.
+                if (connectionDetail == null) {
+                    throw new IllegalArgumentException( "No carrier connection request found for requestId: " + connectionDetail.getCarrierConnectionRequestId());
+                }
+
+                // Validation 4: Only allowed state is "Approved"
+                List<ConnectionRequestStatusType> statusesAllowedForDecline = ConnectionRequestStatusType.getAllowedTransitionStatusesFor(DE_MAPPED);
+                if (!CollectionSupport.collectionHas(statusesAllowedForDecline, carrierConnectionRequest.getStatus().getType())) {
+                    throw new IllegalArgumentException(String.format("Given Request %s is in %s status, Decline is only allowed for %s",
+                            connectionDetail.getCarrierConnectionRequestId(),
+                            carrierConnectionRequest.getStatus().getType().getDisplayValue(),
+                            String.join(", ", statusesAllowedForDecline.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
+                }
+
+                connectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
+                connectionDetail.setServiceModules(carrierConnectionRequest.getModules());
+                connectionDetail.setStatusReasonIds(demapReasonIds);
+                connectionDetail.setStatus(DE_MAPPED);
+            }
         }
     }
 
