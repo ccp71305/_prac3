@@ -20,7 +20,10 @@ public class ContainerEventOutboundThresholdReadOnlyDao {
     }
 
     public List<OutboundThreshold> getOutboundThresholds() {
-        return mapper.getOutboundThreshold();
+        return mapper.getOutboundThresholds();
+    }
+    public OutboundThreshold getOutboundThreshold(Integer integrationProfileFormatId) {
+        return mapper.getOutboundThreshold(integrationProfileFormatId);
     }
 
 }

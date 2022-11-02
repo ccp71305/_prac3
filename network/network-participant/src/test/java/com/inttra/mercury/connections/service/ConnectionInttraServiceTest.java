@@ -10,6 +10,8 @@ import com.inttra.mercury.connections.model.CustomerConnection;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
 import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartner;
 import com.inttra.mercury.connections.persistence.model.inttra.BusinessPartnerDetail;
@@ -21,7 +23,6 @@ import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -65,9 +66,11 @@ public class ConnectionInttraServiceTest {
     private ParticipantAliasInttraService participantAliasInttraService;
 
     @Mock
+    private AuditTrailService auditTrailService;
+
+    @Mock
     private SecurityContext securityContext;
 
-    @InjectMocks
     private ConnectionInttraService connectionInttraService;
 
     private BulkConnectionRequest connectionApproval;
@@ -75,6 +78,9 @@ public class ConnectionInttraServiceTest {
 
     @Before
     public void setUp() throws Exception {
+
+        connectionInttraService = new ConnectionInttraService(connectionInttraRepository, sharedAliasInttraService, participantAliasInttraService, auditTrailService);
+
         initializeCustomerConnection();
         initializeConnectionApproval();
 
@@ -174,6 +180,24 @@ public class ConnectionInttraServiceTest {
         when(participantAliasInttraService.esAliasPresentInDB(any(ESAlias.class))).thenReturn(true);
         connectionInttraService.validateBulkApprovalConnections(bulkApprovalRequest);
         verifyNoMoreInteractions(sharedAliasInttraService, participantAliasInttraService, connectionInttraRepository);
+    }
+
+    @Test
+    public void testDemapConnection() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.APPROVED).build());
+        CarrierConnectionDetail connectionDetail = CarrierConnectionDetail.builder()
+                .carrierConnectionRequestId(123)
+                .carrierConnectionRequest(carrierConnectionRequest)
+                .status(ConnectionRequestStatusType.DE_MAPPED)
+                .statusReasonIds(Arrays.asList(20, 21))
+                .build();
+        connectionInttraService.deMapConnection(inttraPrincipal, connectionDetail);
+        verify(connectionInttraRepository, times(1)).getBusinessPartner(eq(800000), eq(802441));
+        verify(connectionInttraRepository, times(1)).updatePartnerMapping(any(PartnerMapping.class));
+        verify(auditTrailService, times(1)).updateBusinessPartnerAudit(eq("800000"), eq("802441"), any(BigDecimal.class));
+        verifyNoMoreInteractions(connectionInttraRepository, sharedAliasInttraService, participantAliasInttraService, auditTrailService);
     }
 
     @Test

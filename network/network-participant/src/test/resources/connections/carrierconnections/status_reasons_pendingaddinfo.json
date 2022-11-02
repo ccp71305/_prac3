@@ -1,0 +1,62 @@
+[
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 8,
+    "reasonDescription": "Provide Government ID And Resubmit"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 9,
+    "reasonDescription": "Provide Missing Address Information"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 10,
+    "reasonDescription": "Address Could Not Be Verified"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 11,
+    "reasonDescription": "Provide Anticipated Annual Shipment Volume"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 12,
+    "reasonDescription": "Booking Number Invalid,Please Resubmit"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 13,
+    "reasonDescription": "BL Reference Number Invalid,Please Resubmit"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 14,
+    "reasonDescription": "Carrier Contract Number Invalid,Please Resubmit"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 15,
+    "reasonDescription": "Booking Number,BL Number Or Contract Number Required"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 16,
+    "reasonDescription": "Please Contact Local Carrier Office And Resubmit With Contract Number"
+  },
+  {
+    "mappingStatus": "PENDING_ADDITIONAL_INFO",
+    "mappingStatusId": 5,
+    "reasonId": 17,
+    "reasonDescription": "Phone Number Invalid,Please Update And Resubmit"
+  }
+]

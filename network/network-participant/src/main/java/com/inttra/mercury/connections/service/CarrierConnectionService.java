@@ -2,6 +2,7 @@ package com.inttra.mercury.connections.service;
 
 import com.google.common.base.Strings;
 import com.google.common.base.Supplier;
+import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
@@ -297,15 +298,23 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     /**
      * Carrier Connection Status update
      * 1. Update the status
-     * 2. Update Audit trail
-     * 3. Send Emails (if applicable)
+     * 2. Upate service list if changed
+     * 3. Update Audit trail
+     * 4. Send Emails (if applicable)
      * @param carrierConnectionRequestUpdated
      */
     public void updateCarrierConnectionStatus(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequestUpdated) {
         CarrierConnectionRequest carrierConnectionRequestFromDB = getCarrierConnectionRequestById(carrierConnectionRequestUpdated.getId());
-        carrierConnectionDao.updateCarrierConnectionStatus(carrierConnectionRequestUpdated.getId(), carrierConnectionRequestUpdated.getStatus().getType());
+        carrierConnectionDao.updateCarrierConnectionStatus(carrierConnectionRequestUpdated);
+        if (hasServiceListChanged(carrierConnectionRequestFromDB.getModules(), carrierConnectionRequestUpdated.getModules())) {
+            carrierConnectionDao.refreshServiceModules(carrierConnectionRequestUpdated);
+        }
         connAuditTrailService.save(carrierConnectionRequestUpdated.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES,
                 carrierConnectionRequestUpdated.getDifference(carrierConnectionRequestFromDB));
+    }
+
+    private boolean hasServiceListChanged(List<ModuleType> serviceListFromDB, List<ModuleType> serviceListFromRequest) {
+        return !Sets.difference(Sets.newHashSet(serviceListFromDB), Sets.newHashSet(serviceListFromRequest)).isEmpty();
     }
 
     public List<StatusReason> getStatusReasonList(ConnectionRequestStatusType mappingStatus) {

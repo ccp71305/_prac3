@@ -131,15 +131,26 @@ public class CarrierConnectionDao {
         mapper.insertCarrierConnectionRequestDataFields(carrierConnectionRequest);
 
         // refresh Service Modules
-        mapper.deleteServiceModuleForRequest(carrierConnectionRequest.getId());
-        mapper.insertCarrierConnectionRequestServiceModules(carrierConnectionRequest);
+        refreshServiceModules(carrierConnectionRequest);
 
         return mapper.getCarrierConnectionRequestById(carrierConnectionRequest.getId());
 
     }
 
-    public void updateCarrierConnectionStatus(int carrierConnectionRequestId, ConnectionRequestStatusType status) {
-        mapper.updateCarrierConnectionRequestStatus(carrierConnectionRequestId, status);
+    public void refreshServiceModules(CarrierConnectionRequest carrierConnectionRequest) {
+        mapper.deleteServiceModuleForRequest(carrierConnectionRequest.getId());
+        mapper.insertCarrierConnectionRequestServiceModules(carrierConnectionRequest);
+    }
+
+    public void updateCarrierConnectionStatus(CarrierConnectionRequest carrierConnectionRequest) {
+        mapper.updateCarrierConnectionRequestStatus(carrierConnectionRequest.getId(), carrierConnectionRequest.getStatus().getType());
+
+        if(carrierConnectionRequest.getStatus().getType().isHasReasons()
+                && carrierConnectionRequest.getReasonIds() != null
+                && !carrierConnectionRequest.getReasonIds().isEmpty()) {
+            mapper.deleteStatusReasonForRequest(carrierConnectionRequest.getId());
+            mapper.insertCarrierConnectionRequestStatusReasons(carrierConnectionRequest);
+        }
     }
 
     public Optional<CompanyInfo> getCompanyInfo(int networkParticipantId) {

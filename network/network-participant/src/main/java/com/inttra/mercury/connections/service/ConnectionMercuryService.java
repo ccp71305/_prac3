@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
@@ -54,15 +55,10 @@ public class ConnectionMercuryService {
     }
 
 
-    /**
-     * Create shared Alias for bulk Approval requests.
-     * @param loggedInUser
-     * @param bulkApprovalRequest
-     */
-    public void createSharedAlias(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
-        String sharedAlias = !Strings.isNullOrEmpty(bulkApprovalRequest.getExistingSharedAlias()) ? bulkApprovalRequest.getExistingSharedAlias() : bulkApprovalRequest.getNewSharedAlias();
-        if(bulkApprovalRequest.getConnectionDetails() != null && !Strings.isNullOrEmpty(sharedAlias)) {
-            for (CarrierConnectionDetail connectionDetail : bulkApprovalRequest.getConnectionDetails()) {
+
+    private void createSharedAlias(InttraPrincipal loggedInUser, String sharedAlias, List<CarrierConnectionDetail> connectionDetailList) {
+        if(connectionDetailList != null && !Strings.isNullOrEmpty(sharedAlias)) {
+            for (CarrierConnectionDetail connectionDetail : connectionDetailList) {
                 CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
                 if (carrierConnectionRequest == null) {
                     throw new IllegalStateException("Missing carrier connection request details");
@@ -94,12 +90,33 @@ public class ConnectionMercuryService {
         }
     }
 
+    /**
+     * Create shared Alias for bulk Approval requests.
+     * @param loggedInUser
+     * @param bulkApprovalRequest
+     */
+    public void createSharedAlias(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
+        String sharedAlias = !Strings.isNullOrEmpty(bulkApprovalRequest.getExistingSharedAlias()) ? bulkApprovalRequest.getExistingSharedAlias() : bulkApprovalRequest.getNewSharedAlias();
+        if (!Strings.isNullOrEmpty(sharedAlias)) {
+            createSharedAlias(loggedInUser, sharedAlias, bulkApprovalRequest.getConnectionDetails());
+        }
+    }
+
     public void bulkApproveConnections(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
         // Create Shared Alias is mercury
         if(!Strings.isNullOrEmpty(bulkApprovalRequest.getExistingSharedAlias()) || !Strings.isNullOrEmpty(bulkApprovalRequest.getNewSharedAlias())) {
             createSharedAlias(loggedInUser, bulkApprovalRequest);
         }
         approveCustomerConnection(loggedInUser, getParticipantConnections(bulkApprovalRequest));
+    }
+
+    // Manage connection
+    public void approveConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail connectionDetail) {
+        String sharedAlias =  !Strings.isNullOrEmpty(connectionDetail.getExistingSharedAlias()) ? connectionDetail.getExistingSharedAlias() : connectionDetail.getNewSharedAlias();
+        if (!Strings.isNullOrEmpty(sharedAlias)) {
+            createSharedAlias(loggedInUser, sharedAlias, Collections.singletonList(connectionDetail));
+        }
+        approveCustomerConnection(loggedInUser, getParticipantConnections(connectionDetail));
     }
 
     public void approveCustomerConnection(InttraPrincipal loggedInUser, List<ParticipantConnection> participantConnections) {
@@ -119,8 +136,20 @@ public class ConnectionMercuryService {
         });
     }
 
+    public void deMapConnections(CarrierConnectionDetail carrierConnectionDetail) {
+        deleteCustomerConnection(getParticipantConnections(carrierConnectionDetail));
+    }
+
     public void validateBulkApproveConnections(InttraPrincipal loggedInUser, BulkApprovalRequest bulkApprovalRequest) {
         validateUserForConnectionRequest(loggedInUser, bulkApprovalRequest.getCarrierINTTRACompanyIdList());
+    }
+
+    public void validateManageConnections(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
+        validateUserForConnectionRequest(loggedInUser, Collections.singletonList(carrierConnectionDetail.getCarrierConnectionRequest().getCarrierINTTRACompanyId()));
+    }
+
+    public void validateBulkDeclineConnections(InttraPrincipal loggedInUser, BulkDeclineRequest bulkDeclineRequest) {
+        validateUserForConnectionRequest(loggedInUser, bulkDeclineRequest.getCarrierINTTRACompanyIdList());
     }
 
     /**
@@ -173,34 +202,35 @@ public class ConnectionMercuryService {
     }
 
     private List<ParticipantConnection> getParticipantConnections(BulkApprovalRequest bulkApprovalRequest) {
-        List<ParticipantConnection> participantConnections = new ArrayList<>();
-
         if (bulkApprovalRequest != null && bulkApprovalRequest.getConnectionDetails() != null) {
-            bulkApprovalRequest.getConnectionDetails().stream().filter(Objects::nonNull)
-                    .forEach(connectionDetail -> {
-                        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
-                        if (carrierConnectionRequest == null) {
-                            throw new IllegalStateException("Missing carrier connection request details");
-                        }
+            return bulkApprovalRequest.getConnectionDetails().stream().filter(Objects::nonNull)
+                    .map(this::getParticipantConnections)
+                    .flatMap(List::stream)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
 
-                        // Create ParticipantConnection For each module
-                        carrierConnectionRequest.getModules().stream().forEach(moduleType -> {
-                            ParticipantConnection participantConnection = ParticipantConnection.builder()
-                                    .sourceNetworkParticipantId(carrierConnectionRequest.getCustomerNetworkParticipantId())
-                                    .sourceINTTRACompanyId(carrierConnectionRequest.getCustomerINTTRACompanyId())
-                                    .targetNetworkParticipantId(carrierConnectionRequest.getCarrierNetworkParticipantId())
-                                    .targetINTTRACompanyId(carrierConnectionRequest.getCarrierINTTRACompanyId())
-                                    .alias(connectionDetail.getCompanyAlias())
-                                    .module(moduleType)
-                                    .type(ConnectionType.CARRIER)
-                                    .active(true)
-                                    .build();
-                            participantConnections.add(participantConnection);
-                        });
-                    });
+    private List<ParticipantConnection> getParticipantConnections(CarrierConnectionDetail connectionDetail) {
+        CarrierConnectionRequest carrierConnectionRequest = connectionDetail.getCarrierConnectionRequest();
+        if (carrierConnectionRequest == null) {
+            throw new IllegalStateException("Missing carrier connection request details");
         }
 
-        return participantConnections;
+        // Create ParticipantConnection For each module
+        return carrierConnectionRequest.getModules().stream().map(moduleType -> {
+            return ParticipantConnection.builder()
+                    .sourceNetworkParticipantId(carrierConnectionRequest.getCustomerNetworkParticipantId())
+                    .sourceINTTRACompanyId(carrierConnectionRequest.getCustomerINTTRACompanyId())
+                    .targetNetworkParticipantId(carrierConnectionRequest.getCarrierNetworkParticipantId())
+                    .targetINTTRACompanyId(carrierConnectionRequest.getCarrierINTTRACompanyId())
+                    .alias(connectionDetail.getCompanyAlias())
+                    .module(moduleType)
+                    .type(ConnectionType.CARRIER)
+                    .active(true)
+                    .build();
+        }).collect(Collectors.toList());
+
     }
 
 }
