@@ -1,6 +1,7 @@
 package com.inttra.mercury.connections.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -10,6 +11,7 @@ import com.inttra.mercury.connections.model.carrierconnections.BulkDeMapRequest;
 import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequestExport;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
@@ -34,18 +36,27 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import javax.ws.rs.core.StreamingOutput;
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
+import static com.inttra.mercury.connections.service.Utils.getCsvObjectWriter;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
@@ -57,6 +68,11 @@ import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class CarrierConnectionsResource {
+
+    private static final int BATCH_SIZE_FOR_EXPORTS = 500;
+    private static final int MAX_ITERATIONS_FOR_EXPORTS = 40; // 500 X 40 = 20000
+    private static final String CONNECTION_REQUESTS_EXPORT_FILE_NAME = "connection_requests.csv";
+
     private CarrierConnectionService connectionService;
     private ConnectionService connManagementService;
 
@@ -193,6 +209,68 @@ public class CarrierConnectionsResource {
                 sortOrder,
                 offset,
                 batchSize);
+    }
+
+    @GET
+    @Timed
+    @Path("/requests/carrier/{carrierNetworkParticipantId}/export")
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response getCarrierConnectionRequestsByCarrierExport(@Context SecurityContext securityContext,
+                                                                           @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
+                                                                           @QueryParam("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                                           @QueryParam("status") String status,
+                                                                           @QueryParam("fromDate") String fromDateStr,
+                                                                           @QueryParam("toDate") String toDateStr,
+                                                                           @QueryParam("customerCountryName") String customerCountryName
+                                                                           ) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        StreamingOutput streamingOutput = new StreamingOutput() {
+            @Override
+            public void write(OutputStream output) throws IOException, WebApplicationException {
+                boolean firstBatch = true;
+                ObjectWriter writer = null;
+
+                int offset = 0;
+                int counter = 0;
+                Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output));
+                while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+                    counter++;
+                    firstBatch = false;
+
+                    CarrierConnectionRequests carrierConnectionRequests = connectionService.getCarrierConnectionRequestsForCarrier(loggedInUser, carrierNetworkParticipantId,
+                            customerNetworkParticipantId,
+                            Collections.emptyList(),
+                            status,
+                            convertToDate(fromDateStr),
+                            convertToDate(toDateStr),
+                            customerCountryName,
+                            null,
+                            offset,
+                            BATCH_SIZE_FOR_EXPORTS);
+
+                    if(carrierConnectionRequests.getBatchSize() <= 0) {
+                        // No new transactions found. so break the loop
+                        break;
+                    }
+                    offset = offset + carrierConnectionRequests.getBatchSize();
+                    writer = firstBatch ? getCsvObjectWriter(CarrierConnectionRequestExport.class, true) :
+                            getCsvObjectWriter(CarrierConnectionRequestExport.class, false);
+                    writer.writeValues(bufferedWriter).writeAll(carrierConnectionRequests.getRequests()
+                            .stream().filter(Objects::nonNull).map(CarrierConnectionRequest::buildCarrierConnectionRequestForExport).toArray());
+                    bufferedWriter.flush();
+                }
+            }
+        };
+
+        return Response.ok(streamingOutput)
+                .header("Content-Disposition",String.format("attachment; filename=\"%s\"", CONNECTION_REQUESTS_EXPORT_FILE_NAME))
+                .build();
+
     }
 
 
