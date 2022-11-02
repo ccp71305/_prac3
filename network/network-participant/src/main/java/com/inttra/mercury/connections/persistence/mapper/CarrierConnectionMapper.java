@@ -284,4 +284,9 @@ public interface CarrierConnectionMapper {
     })
     void insertCarrierConnectionRequestStatusReasons(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
 
+
+    @Select("SELECT DISTINCT ccr.carrierNetworkParticipantId  FROM Network.CarrierConnection_Request ccr " +
+            " WHERE ccr.customerNetworkParticipantId = #{customerNetworkParticipantId, jdbcType=NUMERIC}")
+    List<Integer> getExistingAssociatedCarrierNpIdList(@Param("customerNetworkParticipantId") int customerNetworkParticipantId);
+
 }

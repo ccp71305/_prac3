@@ -160,4 +160,8 @@ public class CarrierConnectionDao {
     public List<StatusReason> getStatusReasonList(ConnectionRequestStatusType mappingStatus) {
         return mapper.getStatusReasonList(mappingStatus.name());
     }
+
+    public List<Integer> getExistingAssociatedCarrierNpIdList(int customerNetworkParticipantId) {
+        return mapper.getExistingAssociatedCarrierNpIdList(customerNetworkParticipantId);
+    }
 }
