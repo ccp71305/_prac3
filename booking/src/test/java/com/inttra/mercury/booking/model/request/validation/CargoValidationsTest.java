@@ -388,7 +388,7 @@ public class CargoValidationsTest {
     	dangerous0.setUndgNumber("123"); // don't trigger
     	dangerous0.setShippingName("shippingName");
     	List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-    	Assert.assertEquals(errors0.size(), 1);
+    	Assert.assertEquals(errors0.size(), 2);
     	Assert.assertEquals(errors0.get(0).getCode(), DangerousGoods.ERROR_996001);
     	errors0.get(0).calcMessage(dangerous0, context);
     	Assert.assertEquals(errors0.get(0).getMessage(), "Primary IMO Class is required when hazmat details are provided for a cargo item.");

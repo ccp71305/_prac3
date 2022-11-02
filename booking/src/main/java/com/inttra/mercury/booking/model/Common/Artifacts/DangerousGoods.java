@@ -149,7 +149,7 @@ public class DangerousGoods {
 
     private HazMatSubstanceType substanceType;
 
-    private String inhalantHazard;
+    private boolean inhalantHazard;
 
     private MarinePollutantType marinePollutant;
 
