@@ -123,6 +123,23 @@ public class DataField extends FieldIdentifier<DataField> {
             .order(99)
             .build();
 
+
+    @JsonIgnore
+    public final static DataField SHARED_ALIAS = DataField.builder()
+            .fieldName("sharedAlias")
+            .displayName("Shared Alias")
+            .fieldType(DataFieldType.Static)
+            .order(82)
+            .build();
+
+    @JsonIgnore
+    public final static DataField COMPANY_ALIAS = DataField.builder()
+            .fieldName("companyAlias")
+            .displayName("Company Alias")
+            .fieldType(DataFieldType.Static)
+            .order(83)
+            .build();
+
     @JsonIgnore
     @Override
     public boolean hasSameIdentifier(DataField dataFieldToCompare) {

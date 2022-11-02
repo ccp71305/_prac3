@@ -24,6 +24,7 @@ public class BulkDeclineRequest {
     @NotEmpty
     @NotNull
     private List<Integer> declineReasonIds;
+    private String carrierComments;
 
     @NotEmpty
     @NotNull

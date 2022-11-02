@@ -309,6 +309,11 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         if (hasServiceListChanged(carrierConnectionRequestFromDB.getModules(), carrierConnectionRequestUpdated.getModules())) {
             carrierConnectionDao.refreshServiceModules(carrierConnectionRequestUpdated);
         }
+
+        if(carrierConnectionRequestFromDB.hasDataFieldsChanged(carrierConnectionRequestUpdated)) {
+            carrierConnectionDao.refreshDataFields(carrierConnectionRequestUpdated);
+        }
+
         connAuditTrailService.save(carrierConnectionRequestUpdated.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES,
                 carrierConnectionRequestUpdated.getDifference(carrierConnectionRequestFromDB));
     }
