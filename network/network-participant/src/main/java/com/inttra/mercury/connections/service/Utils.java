@@ -1,5 +1,8 @@
 package com.inttra.mercury.connections.service;
 
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.ObjectWriter;
+import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
@@ -164,5 +167,12 @@ public class Utils {
             dataFieldList.removeIf(df ->  dataField.getFieldName().equalsIgnoreCase(df.getFieldName()));
             carrierConnectionRequest.getFields().add(dataField);
         }
+    }
+
+    public static ObjectWriter getCsvObjectWriter(Class clazz, boolean withHeader) {
+        CsvMapper csvMapper = CsvMapper.csvBuilder()
+                .configure(JsonGenerator.Feature.IGNORE_UNKNOWN, true)
+                .build();
+        return withHeader ? csvMapper.writerFor(clazz).with(csvMapper.schemaFor(clazz).withHeader()) : csvMapper.writerFor(clazz).with(csvMapper.schemaFor(clazz).withoutHeader());
     }
 }
