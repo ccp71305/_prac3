@@ -7,6 +7,7 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
@@ -58,6 +59,9 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.connections.service.Utils.addCarrierCommentsDataFieldToConnectionRequest;
+import static com.inttra.mercury.connections.service.Utils.addCompanyAliasDataFieldToConnectionRequest;
+import static com.inttra.mercury.connections.service.Utils.addSharedAliasDataFieldToConnectionRequest;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -511,6 +515,28 @@ public class CarrierConnectionServiceTest {
         Assert.assertEquals(10, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO).size());
         Assert.assertEquals(7, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DECLINED).size());
         Assert.assertEquals(4, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED).size());
+    }
+
+    @Test
+    public void testUpdateConnectionStatus() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(200);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(198);
+        CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        carrierConnectionRequestFromDB.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.APPROVED).build());
+
+        addCarrierCommentsDataFieldToConnectionRequest(carrierConnectionRequestFromDB, "CarrierComments");
+        addCompanyAliasDataFieldToConnectionRequest(carrierConnectionRequestFromDB, "COMPANY_ALIAS");
+        addSharedAliasDataFieldToConnectionRequest(carrierConnectionRequestFromDB, "SHAREDALIAS");
+        carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequestFromDB);
+
+        CarrierConnectionRequest updatedCarrierConnectionRequest = carrierConnectionService.getCarrierConnectionRequestById(carrierConnectionRequestFromDB.getId());
+        Assert.assertNotNull(updatedCarrierConnectionRequest);
+        Assert.assertEquals(ConnectionRequestStatusType.APPROVED, updatedCarrierConnectionRequest.getStatus().getType());
+        Assert.assertTrue(updatedCarrierConnectionRequest.getFields().stream().anyMatch(field -> field.getFieldName().equalsIgnoreCase(DataField.CARRIER_COMMENTS.getFieldName())));
+        Assert.assertTrue(updatedCarrierConnectionRequest.getFields().stream().anyMatch(field -> field.getFieldName().equalsIgnoreCase(DataField.SHARED_ALIAS.getFieldName())));
+        Assert.assertTrue(updatedCarrierConnectionRequest.getFields().stream().anyMatch(field -> field.getFieldName().equalsIgnoreCase(DataField.COMPANY_ALIAS.getFieldName())));
     }
 
     private byte[] getTestLOAFileAsByteArr() throws IOException {

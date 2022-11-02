@@ -407,7 +407,6 @@ public class ConnectionServiceTest {
         int carrierConnectionRequestId = 123;
         CarrierConnectionRequest carrierConnectionRequest = getSampleCarrierConnectionRequest();
         carrierConnectionRequest.getStatus().setType(ConnectionRequestStatusType.APPROVED);
-        when(carrierConnectionService.getCarrierConnectionRequestById(eq(carrierConnectionRequestId))).thenReturn(carrierConnectionRequest);
         BulkDeMapRequest bulkDeMapRequest = BulkDeMapRequest.builder()
                 .demapReasonIds(Arrays.asList(1,2,3))
                 .connectionDetails(Arrays.asList(CarrierConnectionDetail.builder()

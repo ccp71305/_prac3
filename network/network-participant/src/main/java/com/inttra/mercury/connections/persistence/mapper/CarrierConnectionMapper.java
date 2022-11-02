@@ -144,7 +144,7 @@ public interface CarrierConnectionMapper {
                                                                        @Param("offset") int offset,
                                                                        @Param("batchSize") int batchSize);
 
-    @Select("SELECT np.Id, np.name, np.inttraCompanyId, a.country , a.city, " +
+    @Select("SELECT np.Id, np.name, np.inttraCompanyId, a.country , a.city, a.postalCode, a.subdivision, " +
             " Network.udf_getNetworkParticipantAddressAsString(np.id) address " +
             " FROM Network.NetworkParticipant np " +
             " INNER JOIN Network.Address a ON np.id = a.NetworkParticipantId " +
@@ -155,6 +155,8 @@ public interface CarrierConnectionMapper {
             @Result(column = "name", property = "companyName"),
             @Result(column = "country", property = "countryName"),
             @Result(column = "city", property = "cityName"),
+            @Result(column = "postalCode", property = "postCode"),
+            @Result(column = "subdivision", property = "subDivision"),
             @Result(column = "address", property = "address"),
             @Result(column = "Id", property = "companyFunctions", javaType = List.class, many = @Many(select = "getNetworkFunction"))
     })
