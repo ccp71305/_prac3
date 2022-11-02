@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 import org.apache.commons.lang3.StringUtils;
+
 import java.util.List;
 
 public class DGSMedDangerPackingGrpFlashTempRule extends DGSCargoRule{
@@ -28,8 +29,12 @@ public class DGSMedDangerPackingGrpFlashTempRule extends DGSCargoRule{
                     && (StringUtils.isNotBlank(dgs.getUndgNumber()) && !undgListExclusionList.contains(dgs.getUndgNumber())))
             {
                 if(dgs.getShipmentFlashPointType() == TemperatureType.CEL 
-                        && (StringUtils.isBlank(dgs.getShipmentFlashpoint()) || Integer.parseInt(dgs.getShipmentFlashpoint()) > 23)){
+                        && (StringUtils.isBlank(dgs.getShipmentFlashpoint()) || Float.parseFloat(dgs.getShipmentFlashpoint()) > 23)) {
                     error = ValidationError.builder(messages, ERROR_997005) .build();
+                }
+                if (dgs.getShipmentFlashPointType() == TemperatureType.FAH
+                        && (StringUtils.isBlank(dgs.getShipmentFlashpoint()) || toCelsius(dgs.getShipmentFlashpoint()) > 23)) {
+                    error = ValidationError.builder(messages, ERROR_997005).build();
                 }
             }
         }
