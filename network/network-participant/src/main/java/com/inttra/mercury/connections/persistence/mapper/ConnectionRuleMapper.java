@@ -132,4 +132,13 @@ public interface ConnectionRuleMapper {
 
     @Delete("DELETE FROM ConnectionRule_DataField WHERE connectionRule_id = #{connectionRuleId, jdbcType=VARCHAR} AND customFieldId = #{customFieldId, jdbcType=NUMERIC}")
     void deleteCustomFieldFromConnectionRule(@Param("connectionRuleId") String connectionRuleId , @Param("customFieldId") Integer customFieldId);
+
+    @Delete("DELETE FROM Network.ConnectionRule_DataField WHERE connectionRule_id = #{connectionRuleId, jdbcType=VARCHAR}")
+    void deleteDataFieldsForConnectionRule(@Param("connectionRuleId") String connectionRuleId);
+
+    @Delete("DELETE FROM Network.ConnectionRule_Country WHERE connectionRule_id = #{connectionRuleId, jdbcType=VARCHAR}")
+    void deleteRuleCountryForConnectionRule(@Param("connectionRuleId") String connectionRuleId);
+
+    @Delete("DELETE FROM Network.ConnectionRule WHERE id = #{connectionRuleId, jdbcType=VARCHAR}")
+    void deleteConnectionRule(@Param("connectionRuleId") String connectionRuleId);
 }
