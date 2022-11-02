@@ -119,7 +119,7 @@ public class CarrierConnectionServiceTest {
     @Test
     public void getAvailableCarriers() {
         int customerNetworkParticipantId = 200;
-        int testCarrierNetworkParticipantId = 120;
+        int testCarrierNetworkParticipantId = 199;
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         List<NetworkParticipant> availableCarriers = carrierConnectionService.getAvailableCarriers(inttraPrincipal, customerNetworkParticipantId);
         Assert.assertNotNull(availableCarriers);
@@ -299,6 +299,11 @@ public class CarrierConnectionServiceTest {
         Assert.assertEquals(200, carrierConnectionRequestFromDB.getCustomerNetworkParticipantId());
         Assert.assertEquals(120, carrierConnectionRequestFromDB.getCarrierNetworkParticipantId());
         verify(emailSender, times(0)).sendConnectionRequestCarrierEmail(any(CarrierConnectionRequest.class), anyList());
+
+
+        List<NetworkParticipant> carriersList = carrierConnectionService.getAvailableCarriers(inttraPrincipal, 200);
+        Assert.assertNotNull(carriersList);
+        Assert.assertFalse(carriersList.stream().anyMatch(np -> np.getId() == 120));  // Carrier 120 already has connections created. hence it will be omitted.
     }
 
     @Test(expected = IllegalArgumentException.class)
