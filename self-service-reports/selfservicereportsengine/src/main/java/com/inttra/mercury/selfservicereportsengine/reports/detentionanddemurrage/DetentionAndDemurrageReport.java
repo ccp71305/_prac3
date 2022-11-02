@@ -103,13 +103,11 @@ public class DetentionAndDemurrageReport extends Report {
         List<String> categories = requestParameters.getStringCollection(Parameter.P_CATEGORY);
 
         //fetch either detention or demurrage details or both depending on category parameter
-        if(CollectionUtils.isNotEmpty(categories)){
-            if(CollectionUtils.containsAny( categories,Parameter.PARAM_VALUE_ANY, Parameter.PARAM_VALUE_STR_ONE)) {
-                detentionList = detentionAndDemurrageDao.getDetentionDetails(requestParameters, locationCodes, getRequestId());
-            }
-            if(CollectionUtils.containsAny( categories,Parameter.PARAM_VALUE_ANY, Parameter.PARAM_VALUE_STR_TWO)) {
-                demurrageList = detentionAndDemurrageDao.getDemurrageDetails(requestParameters, locationCodes, getRequestId());
-            }
+        if(categories.isEmpty() || categories.contains(Parameter.PARAM_VALUE_STR_ONE)) {
+            detentionList = detentionAndDemurrageDao.getDetentionDetails(requestParameters, locationCodes, getRequestId());
+        }
+        if(categories.isEmpty() || categories.contains(Parameter.PARAM_VALUE_STR_TWO)) {
+            demurrageList = detentionAndDemurrageDao.getDemurrageDetails(requestParameters, locationCodes, getRequestId());
         }
     }
 
