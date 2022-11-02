@@ -16,7 +16,6 @@
     <properties>
         <slf4j-api.version>1.7.25</slf4j-api.version>
     </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.google.inject</groupId>
