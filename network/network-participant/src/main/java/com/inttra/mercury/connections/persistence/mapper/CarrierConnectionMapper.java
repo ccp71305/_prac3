@@ -5,6 +5,7 @@ import com.inttra.mercury.connections.model.carrierconnections.CarrierConnection
 import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
+import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -22,6 +23,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.Date;
 import java.util.List;
 
 import static com.inttra.mercury.connections.persistence.mapper.CarrierConnectionsSQLBuilder.CARRIER_CONNECTION_REQUEST_COLUMNS;
@@ -78,21 +80,6 @@ public interface CarrierConnectionMapper {
     })
     LOAFile getLOAFile(@Param("id") int id);
 
-
-    @Select("SELECT id, fileName, fileSize, createdBy, createdDt, lastModifiedBy, lastModifiedDt " +
-            " FROM Network.CarrierConnection_LOAFile where id = #{id, jdbcType=NUMERIC}")
-    @Results(id = "LOAFileDetail", value = {
-            @Result(column = "id", property = "id"),
-            @Result(column = "file", property = "file"),
-            @Result(column = "fileName", property = "fileName"),
-            @Result(column = "fileSize", property = "fileSize"),
-            @Result(column = "createdBy", property = "createdBy"),
-            @Result(column = "createdDt", property = "createdDate"),
-            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
-            @Result(column = "lastModifiedDt", property = "lastModifiedDate")
-    })
-    LOAFile getLOAFileDetail(@Param("id") int id);  // Exclude File Binary Content
-
     @Insert(" INSERT INTO Network.CarrierConnection_LOAFile " +
             " (file, fileName, fileSize, createdBy, lastModifiedBy) " +
             " VALUES " +
@@ -120,7 +107,7 @@ public interface CarrierConnectionMapper {
             @Result(column = "carrierNetworkParticipantId", property = "carrierNetworkParticipantId"),
             @Result(column = "carrierNetworkParticipantId", property = "carrierInfo", javaType = CompanyInfo.class, one = @One(select = "getCompanyInfo")),
             @Result(column = "loaId", property = "loaId"),
-            @Result(column = "loaId", property = "loaFile", javaType = LOAFile.class, one = @One(select = "getLOAFileDetail")),
+            @Result(column = "loaId", property = "loaFile", javaType = LOAFile.class, one = @One(select = "getLOAFile")),
             @Result(column = "sendNotification", property = "sendNotification", javaType = Boolean.class),
             @Result(column = "notificationEmailAddresses", property = "notificationEmailAddressesAsString"),
             @Result(column = "auditTrailId", property = "auditTrailId"),
@@ -141,6 +128,21 @@ public interface CarrierConnectionMapper {
                                                                           @Param("sortOrder") String sortOrder,
                                                                           @Param("offset") int offset,
                                                                           @Param("batchSize") int batchSize);
+
+
+
+    @SelectProvider(type = CarrierConnectionsSQLBuilder.class, method = "buildGetCarrierConnectionByCarrierQuery")
+    @ResultMap("carrierConnectionRequestResult")
+    List<CarrierConnectionRequest> getCarrierConnectionRequestsCarrier(@Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
+                                                                       @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                                       @Param("status") String status,
+                                                                       @Param("fromDate") Date fromDate,
+                                                                       @Param("toDate") Date toDate,
+                                                                       @Param("customerCountryName") String customerCountryName,
+                                                                       @Param("sortByFieldNames") List<String> sortByFieldNames,
+                                                                       @Param("sortOrder") String sortOrder,
+                                                                       @Param("offset") int offset,
+                                                                       @Param("batchSize") int batchSize);
 
     @Select("SELECT np.Id, np.name, np.inttraCompanyId, a.country , a.city, " +
             " Network.udf_getNetworkParticipantAddressAsString(np.id) address " +
@@ -167,6 +169,14 @@ public interface CarrierConnectionMapper {
                                                     @Param("carrierName") String carrierName,
                                                     @Param("status") String status,
                                                     @Param("loaStatus") String loaStatus);
+
+    @SelectProvider(type = CarrierConnectionsSQLBuilder.class, method = "buildGetCarrierConnectionByCarrierQueryForCount")
+    int getCarrierConnectionRequestsCountByCarrier(@Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
+                                                   @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                   @Param("status") String status,
+                                                   @Param("fromDate") Date fromDate,
+                                                   @Param("toDate") Date toDate,
+                                                   @Param("customerCountryName") String customerCountryName);
 
     @Select("SELECT "+ CARRIER_CONNECTION_REQUEST_COLUMNS +" FROM Network.CarrierConnection_Request ccr " +
             " WHERE id = #{id}")
@@ -217,6 +227,10 @@ public interface CarrierConnectionMapper {
             " active=#{ccRequest.active, jdbcType=BOOLEAN}, lastModifiedDate=CURRENT_TIMESTAMP  WHERE id=#{ccRequest.id, jdbcType=NUMERIC}")
     void updateCarrierConnectionRequest(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
 
+    @Update(" UPDATE Network.CarrierConnection_Request SET status=#{status, jdbcType=VARCHAR},  lastModifiedDate=CURRENT_TIMESTAMP " +
+            " WHERE id=#{carrierConnectionRequestId, jdbcType=NUMERIC}")
+    void updateCarrierConnectionRequestStatus(@Param("carrierConnectionRequestId") int carrierConnectionRequestId, @Param("status") ConnectionRequestStatusType statusType);
+
 
     @Insert({
             "<script>",
@@ -249,5 +263,25 @@ public interface CarrierConnectionMapper {
 
     @Delete("DELETE FROM Network.CarrierConnection_Request_DataField WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
     void deleteDataFieldsForRequest(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Select("SELECT ccms.status mappingStatus, ccms.legacy_status_id mappingStatusId, ccmsr.legacy_status_reason_id reasonId," +
+            " ccmsr.reason_description reasonDescription FROM Network.CarrierConnection_Mapping_Status ccms INNER JOIN " +
+            " Network.CarrierConnection_Mapping_Status_Reason ccmsr ON ccms.id  = ccmsr.status_id WHERE ccms.status = #{mappingStatus, jdbcType=VARCHAR}")
+    List<StatusReason> getStatusReasonList(@Param("mappingStatus") String mappingStatus);
+
+    @Delete("DELETE FROM Network.CarrierConnection_Request_Status_Reason WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    void deleteStatusReasonForRequest(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Insert({
+            "<script>",
+                " INSERT INTO Network.CarrierConnection_Request_Status_Reason (carrierconnection_request_id, reason_id, createdDate) VALUES ",
+                " <foreach item='reasonId' collection='ccRequest.reasonIds' open='' separator=',' close=''>",
+                    "(",
+                        "#{ccRequest.id, jdbcType=NUMERIC}, #{reasonId, jdbcType=NUMERIC}, CURRENT_TIMESTAMP " ,
+                    ")",
+                "</foreach>",
+            "</script>",
+    })
+    void insertCarrierConnectionRequestStatusReasons(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
 
 }

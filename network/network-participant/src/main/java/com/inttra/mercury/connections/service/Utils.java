@@ -1,15 +1,26 @@
 package com.inttra.mercury.connections.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.validator.AccountValidator;
 
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.APPROVED;
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO;
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_APPROVAL;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
 import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
@@ -19,6 +30,29 @@ public class Utils {
     public static final String INDIA_COUNTRY_CODE = "IN";
     public static final String BRAZIL_COUNTRY_CODE = "BR";
     public static final String INDIA_GST_REGULAR_EXPRESSION = "\\d{2}[A-Z]{5}\\d{4}[A-Z]{1}[A-Z\\d]{1}[Z]{1}[A-Z\\d]{1}";
+
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(PENDING_APPROVAL);
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DE_MAP = Arrays.asList(APPROVED);
+
+    /**
+     * Validate LoggedIn user for Legacy User(id)
+     * This validation should be added to the operations where legacy DB/Code is invoked.
+     * @param loggedInUser
+     */
+    public static void validateLoggedInUserForLegacyOperations(InttraPrincipal loggedInUser) {
+        if (loggedInUser.getLegacyId() == null || loggedInUser.getLegacyId() <= 0) {
+            throw new ForbiddenException("LoggedIn User does not have Legacy User (id), hence cannot perform this operation");
+        }
+    }
+
+    public static boolean hasCarrierApprovalRoles(InttraPrincipal loggedInUser) {
+        return Arrays.asList(COMPANY_USER_ADMIN_ROLE, CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+                CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE, CARRIER_SUPER_USER_LEGACY_ROLE)
+                .stream()
+                .anyMatch(allowedRole -> CollectionSupport.collectionHas(loggedInUser.getAllRoles(), allowedRole));
+    }
 
     public static void validateLoggedInUser(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
         Map<String, String> rolesCompanyIdMap = new HashMap<>();
@@ -30,23 +64,31 @@ public class Utils {
     public static NetworkParticipant validateAndGetNetworkParticipantAsCustomer(Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
         NetworkParticipant networkParticipant = networkParticipantSupplier.get()
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
+        validateNetworkParticipantAsCustomer(networkParticipant);
+        return networkParticipant;
+    }
+
+    public static void validateNetworkParticipantAsCustomer(NetworkParticipant networkParticipant) {
         if(!networkParticipant.hasCustomerFunctions()) {
             throw new IllegalArgumentException("Invalid roles - Customer NetworkParticipant has Carrier Roles : " + networkParticipant.getId());
         }
-        return networkParticipant;
     }
 
     public static NetworkParticipant validateAndGetNetworkParticipantAsCarrier(Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
         NetworkParticipant networkParticipant = networkParticipantSupplier.get()
                 .orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
-        if(!networkParticipant.hasCarrierFunctions()) {
-            throw new IllegalArgumentException("Invalid roles - Carrier NetworkParticipant has no Carrier Roles : " + networkParticipant.getId());
-        }
+        validateNetworkParticipantAsCarrier(networkParticipant);
         return networkParticipant;
     }
 
-    public static NetworkParticipant validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> loggedInUserNpSupplier) {
-        NetworkParticipant networkParticipant = loggedInUserNpSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found for the id: "));
+    public static void validateNetworkParticipantAsCarrier(NetworkParticipant networkParticipant) {
+        if(!networkParticipant.hasCarrierFunctions()) {
+            throw new IllegalArgumentException("Invalid roles - Carrier NetworkParticipant has no Carrier Roles : " + networkParticipant.getId());
+        }
+    }
+
+    public static NetworkParticipant validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
+        NetworkParticipant networkParticipant = networkParticipantSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
         validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
         return networkParticipant;
     }
@@ -57,6 +99,20 @@ public class Utils {
         rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
         rolesCompanyIdMap.put(COMPANY_USER_ADMIN_ROLE, networkParticipant.getInttraCompanyId().toString());
         AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
+    }
+
+    public static NetworkParticipant validateLoggedInUserAsInttraAdminOrCarrierAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
+        NetworkParticipant networkParticipant = networkParticipantSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
+        validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
+        validateNetworkParticipantAsCarrier(networkParticipant);
+        return networkParticipant;
+    }
+
+    public static NetworkParticipant validateLoggedInUserAsInttraAdminOrCustomerAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
+        NetworkParticipant networkParticipant = networkParticipantSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
+        validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
+        validateNetworkParticipantAsCustomer(networkParticipant);
+        return networkParticipant;
     }
 
 

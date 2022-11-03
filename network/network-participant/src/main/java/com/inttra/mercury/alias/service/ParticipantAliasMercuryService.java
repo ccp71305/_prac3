@@ -52,6 +52,14 @@ public class ParticipantAliasMercuryService {
         return aliasRepository.findByOwnerId(ownerId);
     }
 
+    public List<Alias> searchAliasByOwner(OwnerEntityType ownerType, int ownerId, String alias, boolean shared) {
+        return aliasRepository.searchAliasByOwner(ownerType, ownerId, alias, shared);
+    }
+
+    public List<Alias> findIfAliasExists(int ownerId, int refId, String alias) {
+        return aliasRepository.findIfAliasExists(OwnerEntityType.PARTICIPANT, ownerId, refId, alias);
+    }
+
     public Optional<Alias> create(Alias alias) {
         List<Alias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
 
@@ -62,6 +70,10 @@ public class ParticipantAliasMercuryService {
             ensureSingleDefaultCompany(alias);
             return aliasRepository.create(alias);
         }
+    }
+
+    public void updateAliasAsShared(Alias alias) {
+        aliasRepository.updateSharedFlag(alias);
     }
 
     public Optional<Alias> update(Alias alias) {
@@ -96,7 +108,7 @@ public class ParticipantAliasMercuryService {
 
     private void ensureSinglePrime(Alias updatedAlias) {
         if (updatedAlias.isPrime()) {
-            final Optional<Alias> primeAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getRefId());
+            final Optional<Alias> primeAlias = aliasRepository.findInPrimary(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getRefId());
             primeAlias.filter(existingAlias -> areNotSame(updatedAlias, existingAlias))
                     .ifPresent(this::removePrimaryFlag);
         }
@@ -104,7 +116,7 @@ public class ParticipantAliasMercuryService {
 
     private void ensureSingleDefaultCompany(Alias alias) {
         if (alias.isDefaultCompany()) {
-            List<Alias> aliasList = aliasRepository.find(alias.getOwnerType(), alias.getOwnerId(), alias.getAlias());
+            List<Alias> aliasList = aliasRepository.find(alias.getOwnerType(), alias.getOwnerId(), alias.getAlias(), true);
             aliasList.stream()
                     .filter(Objects::nonNull)
                     .filter(aliasFromDB -> areNotSame(alias, aliasFromDB))

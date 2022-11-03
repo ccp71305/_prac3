@@ -383,4 +383,8 @@ public class NetworkParticipantService {
     public boolean doesNetworkParticipantExists(String inttraCompanyId) {
         return networkParticipantDao.doesNetworkParticipantExist(inttraCompanyId);
     }
+
+    public List<Entitlement> getFtpEntitlements() {
+        return entitlementsDao.getFtpEntitlements();
+    }
 }

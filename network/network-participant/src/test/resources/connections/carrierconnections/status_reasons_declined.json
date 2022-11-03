@@ -1,0 +1,44 @@
+[
+  {
+    "mappingStatus": "DECLINED",
+    "mappingStatusId": 2,
+    "reasonId": 1,
+    "reasonDescription": "Already Direct EDI Customer"
+  },
+  {
+    "mappingStatus": "DECLINED",
+    "mappingStatusId": 2,
+    "reasonId": 2,
+    "reasonDescription": "Already Using Another Portal"
+  },
+  {
+    "mappingStatus": "DECLINED",
+    "mappingStatusId": 2,
+    "reasonId": 3,
+    "reasonDescription": "Not An Exsisting Customer"
+  },
+  {
+    "mappingStatus": "DECLINED",
+    "mappingStatusId": 2,
+    "reasonId": 4,
+    "reasonDescription": "Duplicate Request/Office Already Connected"
+  },
+  {
+    "mappingStatus": "DECLINED",
+    "mappingStatusId": 2,
+    "reasonId": 5,
+    "reasonDescription": "No Response From Customer"
+  },
+  {
+    "mappingStatus": "DECLINED",
+    "mappingStatusId": 2,
+    "reasonId": 6,
+    "reasonDescription": "Customer Submitted In Error"
+  },
+  {
+    "mappingStatus": "DECLINED",
+    "mappingStatusId": 2,
+    "reasonId": 7,
+    "reasonDescription": "Country or Region Not Supported By Carrier"
+  }
+]

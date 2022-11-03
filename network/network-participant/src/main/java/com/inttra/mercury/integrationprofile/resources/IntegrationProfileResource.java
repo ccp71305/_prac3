@@ -9,9 +9,19 @@ import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfiles;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import lombok.extern.java.Log;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
@@ -71,6 +81,21 @@ public class IntegrationProfileResource {
         } else {
             return new IntegrationProfiles(persistenceLayer.getIntegrationProfile(buildIntegrationProfile(networkParticipantId, name, integrationProtocolCode, status, mftId, ediId)));
         }
+    }
+
+    @GET
+    @Timed
+    @Path("/searchEdiFtp")
+    public List<String> searchEdiFtpIds(@QueryParam("ftpId") String ftpId,
+                                        @QueryParam("ediId") String ediId) {
+
+        if (StringUtils.isNotEmpty(ftpId)) {
+            return persistenceLayer.searchEdiIdOrFtpId("mftId", ftpId);
+        } else if (StringUtils.isNotEmpty(ediId)) {
+            return persistenceLayer.searchEdiIdOrFtpId("ediId", ediId);
+        }
+
+        return Collections.emptyList();
     }
 
     @POST

@@ -3,11 +3,11 @@ package com.inttra.mercury.booking.outbound.enrichment;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,12 +16,13 @@ import java.util.stream.Stream;
 public class PackageEnrichment {
 
     @Inject
-    public PackageEnrichment(){}
+    public PackageEnrichment() {
+    }
 
     public void enrichPackageLines(Contract contract, EnrichedAttributes enrichedAttributes,
                                    PackageTypeCodeType packageTypeCodeType) {
 
-        if(contract.calcPackageDetails().size() > 0) {
+        if (!contract.calcPackageDetails().isEmpty()) {
             contract.calcPackageDetails().forEach(packageDetail -> {
                 resolvePackageDetails(packageDetail, enrichedAttributes.getPackageTypeList(), packageTypeCodeType);
                 resolveInnerPackageDetails(packageDetail, enrichedAttributes.getPackageTypeList(), packageTypeCodeType);
@@ -30,19 +31,8 @@ public class PackageEnrichment {
         }
     }
 
-
-    private void enrichCargoLineOuterPackage(CargoLine cargoLine, List<PackageType> packageTypeList,
-                                    PackageTypeCodeType packageTypeCodeType) {
-        if(cargoLine.getOuterPackage() != null &&
-            cargoLine.getOuterPackage().getPackageDetails() != null) {
-            PackageDetails packageDetails = resolvePackageDetails(cargoLine.getOuterPackage().getPackageDetails()
-                ,packageTypeList,packageTypeCodeType);
-            cargoLine.getOuterPackage().setPackageDetails(packageDetails);
-        }
-    }
-
-    private PackageDetails resolvePackageDetails(PackageDetails packageDetails,
-        List<PackageType> packageTypeList,PackageTypeCodeType packageTypeCodeType) {
+    private void resolvePackageDetails(PackageDetails packageDetails,
+                                       List<PackageType> packageTypeList, PackageTypeCodeType packageTypeCodeType) {
         // resolve only if Both Typecode and TypeValue is present and Type code is not EDI.
         // Outbound is always assumed to be EDI
         if (!Strings.isNullOrEmpty(packageDetails.getTypeCode())
@@ -51,7 +41,11 @@ public class PackageEnrichment {
                     PackageTypeCodeType.valueOf(packageDetails.getTypeCode()), packageDetails.getTypeValue());
             packageType.ifPresent(pckageType -> {
                 packageDetails.setTypeCode(packageTypeCodeType.toString());
-                packageDetails.setTypeValue(pckageType.getEdifactCode());
+                if (pckageType.getImoCode() == null) {
+                    packageDetails.setTypeValue(pckageType.getEdifactCode());
+                } else {
+                    packageDetails.setTypeValue(pckageType.getImoCode());
+                }
 
                 // Package Literal Supplementation. Only if description is missing.
                 if (Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
@@ -59,20 +53,23 @@ public class PackageEnrichment {
                 }
             });
         }
-        return packageDetails;
     }
 
 
     //Inner Package Enrichment
     private void resolveInnerPackageDetails(PackageDetails packageDetails,
-                                                      List<PackageType> packageTypeList, PackageTypeCodeType packageTypeCodeType) {
+                                            List<PackageType> packageTypeList, PackageTypeCodeType packageTypeCodeType) {
         if (!Strings.isNullOrEmpty(packageDetails.getInTypeCode())
                 && !Strings.isNullOrEmpty(packageDetails.getInTypeValue())) {
             Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
                     PackageTypeCodeType.valueOf(packageDetails.getInTypeCode()), packageDetails.getInTypeValue());
             packageType.ifPresent(pckageType -> {
                 packageDetails.setInTypeCode(packageTypeCodeType.toString());
-                packageDetails.setInTypeValue(pckageType.getEdifactCode());
+                if (pckageType.getImoCode() == null) {
+                    packageDetails.setInTypeValue(pckageType.getEdifactCode());
+                } else {
+                    packageDetails.setInTypeValue(pckageType.getImoCode());
+                }
 
                 // Package Literal Supplementation. Only if description is missing.
                 if (Strings.isNullOrEmpty(packageDetails.getInTypeDescription())) {
@@ -84,14 +81,18 @@ public class PackageEnrichment {
 
     //Inner Inner Package Enrichment
     private void resolveInnerInnerPackageDetails(PackageDetails packageDetails,
-                                                           List<PackageType> packageTypeList, PackageTypeCodeType packageTypeCodeType) {
+                                                 List<PackageType> packageTypeList, PackageTypeCodeType packageTypeCodeType) {
         if (!Strings.isNullOrEmpty(packageDetails.getInInTypeCode())
                 && !Strings.isNullOrEmpty(packageDetails.getInInTypeValue())) {
             Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
                     PackageTypeCodeType.valueOf(packageDetails.getInInTypeCode()), packageDetails.getInInTypeValue());
             packageType.ifPresent(pckageType -> {
                 packageDetails.setInInTypeCode(packageTypeCodeType.toString());
-                packageDetails.setInInTypeValue(pckageType.getEdifactCode());
+                if (pckageType.getImoCode() == null) {
+                    packageDetails.setInInTypeValue(pckageType.getEdifactCode());
+                } else {
+                    packageDetails.setInInTypeValue(pckageType.getImoCode());
+                }
 
                 // Package Literal Supplementation. Only if description is missing.
                 if (Strings.isNullOrEmpty(packageDetails.getInInTypeDescription())) {
@@ -102,34 +103,34 @@ public class PackageEnrichment {
     }
 
     private Optional<PackageType> getPackageType(Stream<PackageType> packageTypeStream,
-        PackageTypeCodeType packageTypeCodeType,String packageCodeValue) {
+                                                 PackageTypeCodeType packageTypeCodeType, String packageCodeValue) {
         switch (packageTypeCodeType) {
             case StandardName:
                 return packageTypeStream
-                    .filter(packageType -> compareStrings(packageType.getStandardName(), packageCodeValue))
-                    .findFirst();
+                        .filter(packageType -> StringUtils.equals(packageType.getStandardName(), packageCodeValue))
+                        .findFirst();
             case ShortName:
                 return packageTypeStream
-                    .filter(packageType -> compareStrings(packageType.getShortName(), packageCodeValue))
-                    .findFirst();
+                        .filter(packageType -> StringUtils.equals(packageType.getShortName(), packageCodeValue))
+                        .findFirst();
             case EDI:
                 return packageTypeStream
-                    .filter(packageType -> compareStrings(packageType.getEdifactCode(), packageCodeValue))
-                    .findFirst();
+                        .filter(packageType -> StringUtils.equals(packageType.getEdifactCode(), packageCodeValue))
+                        .findFirst();
             case X12:
                 return packageTypeStream
-                    .filter(packageType -> compareStrings(packageType.getX12Code(), packageCodeValue))
-                    .findFirst();
+                        .filter(packageType -> StringUtils.equals(packageType.getX12Code(), packageCodeValue))
+                        .findFirst();
             case Xml:
                 return packageTypeStream
-                    .filter(packageType -> compareStrings(packageType.getXmlCode(), packageCodeValue))
-                    .findFirst();
+                        .filter(packageType -> StringUtils.equals(packageType.getXmlCode(), packageCodeValue))
+                        .findFirst();
+            case IMO:
+                return packageTypeStream
+                        .filter(packageType -> StringUtils.equals(packageType.getImoCode(), packageCodeValue))
+                        .findFirst();
             default:
                 return Optional.empty();
         }
-    }
-
-    private Boolean compareStrings(String strOne, String strTwo) {
-        return (Strings.isNullOrEmpty(strOne) || Strings.isNullOrEmpty(strTwo)) ? false : strTwo.equalsIgnoreCase(strOne);
     }
 }

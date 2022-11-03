@@ -1,0 +1,26 @@
+[
+  {
+    "mappingStatus": "DE_MAPPED",
+    "mappingStatusId": 3,
+    "reasonId": 18,
+    "reasonDescription": "Duplicate account"
+  },
+  {
+    "mappingStatus": "DE_MAPPED",
+    "mappingStatusId": 3,
+    "reasonId": 19,
+    "reasonDescription": "Company closed"
+  },
+  {
+    "mappingStatus": "DE_MAPPED",
+    "mappingStatusId": 3,
+    "reasonId": 20,
+    "reasonDescription": "Company merged with another company"
+  },
+  {
+    "mappingStatus": "DE_MAPPED",
+    "mappingStatusId": 3,
+    "reasonId": 21,
+    "reasonDescription": "Other reason - specify in comments"
+  }
+]

@@ -25,4 +25,6 @@ public class CountryBasics {
     @Length(min = 2, max = 2)
     @NotBlank
     private String isoAlpha2Code;
+
+    private boolean selected = false; // defaulted to false
 }

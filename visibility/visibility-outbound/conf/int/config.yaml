@@ -187,13 +187,13 @@ securityResources:
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 outboundProcessorConfig:
-  enabled: true
+  enabled: false
   outboundS3Bucket: inttra-int-gis-delivery
   outboundS3path: app/ob/315_IFTSTA_STAGE
   singleTransactionSqsProcessConfig:
     sqsThreadPoolConfig:
-      threads: 6
-      maximumTasks: 10
+      threads: 15
+      maximumTasks: 15
     sqsConfig:
       messagesPerRead: 10
       waitInSeconds: 10
@@ -201,8 +201,8 @@ outboundProcessorConfig:
       dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_outbound_dlq
   multiTransactionSqsProcessConfig:
     sqsThreadPoolConfig:
-      threads: 6
-      maximumTasks: 10
+      threads: 15
+      maximumTasks: 15
     sqsConfig:
       messagesPerRead: 10
       waitInSeconds: 10

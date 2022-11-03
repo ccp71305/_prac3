@@ -7,6 +7,7 @@ import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdReadOnlyDao;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
@@ -32,6 +33,8 @@ public class OutboundMultiTransactionProcessorTest {
 
     @Mocked
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
+    @Mocked
+    private ContainerEventOutboundThresholdReadOnlyDao containerEventOutboundThresholdReadOnlyDao;
 
     @Mocked
     private GISOutboundGenerator gisOutboundGenerator;
@@ -69,6 +72,7 @@ public class OutboundMultiTransactionProcessorTest {
                 sqsClient,
                 config,
                 containerEventOutboundThresholdDao,
+                containerEventOutboundThresholdReadOnlyDao,
                 gisOutboundGenerator
         );
     }
@@ -79,27 +83,78 @@ public class OutboundMultiTransactionProcessorTest {
     }
 
     @Test
-    public void lockedIPF(@Capturing Logger logger) {
+    public void alreadyLockedIPF(@Capturing Logger logger) {
         long lastDateTime = dateTimeToEpochMills(NOW, 5);
-        Message sqsMessage = createMessage(createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime));
+        OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
+        Message sqsMessage = createMessage(outboundThreshold);
         new Expectations() {{
-            containerEventOutboundThresholdDao.lockThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
+            result = outboundThreshold;
+
+            containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
             result = false;
         }};
 
         outboundMultiTransactionProcessor.process(sqsMessage);
         new Verifications() {{
-            logger.warn("IPF ID {} is already locked. Could be an issue", anyInt);
+            logger.warn("IPF ID {} is already locked for {} minutes. Could be an issue", anyInt, anyInt);
+        }};
+    }
+
+    @Test
+    public void forcedUnlockPass(@Capturing Logger logger) {
+        long lastDateTime = dateTimeToEpochMills(NOW, 305);
+        OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
+        Message sqsMessage = createMessage(outboundThreshold);
+        new Expectations() {{
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
+            result = outboundThreshold;
+
+            containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
+            result = false;
+
+            containerEventOutboundThresholdDao.forcedUnlockThreshold(anyInt, anyLong, anyLong);
+            result = true;
+        }};
+
+        outboundMultiTransactionProcessor.process(sqsMessage);
+        new Verifications() {{
+            logger.warn("{} - Forcing unlock of OutboundThreshold: {}", anyString, "Was needed and was unlocked");
+        }};
+    }
+
+    @Test
+    public void forcedUnlockFailed(@Capturing Logger logger) {
+        long lastDateTime = dateTimeToEpochMills(NOW, 305);
+        OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
+        Message sqsMessage = createMessage(outboundThreshold);
+        new Expectations() {{
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
+            result = outboundThreshold;
+
+            containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
+            result = false;
+
+            containerEventOutboundThresholdDao.forcedUnlockThreshold(anyInt, anyLong, anyLong);
+            result = false;
+        }};
+
+        outboundMultiTransactionProcessor.process(sqsMessage);
+        new Verifications() {{
+            logger.warn("{} - Forcing unlock of OutboundThreshold: {}", anyString, "Was not needed and not unlocked");
         }};
     }
 
     @Test(expected = ProcessingException.class)
     public void failedToLockIPF(@Capturing Logger logger) {
         long lastDateTime = dateTimeToEpochMills(NOW, 5);
-        Message sqsMessage = createMessage(createOutboundThreshold(0,10, 2, 1, lastDateTime, lastDateTime));
-
+        OutboundThreshold outboundThreshold = createOutboundThreshold(0,10, 2, 1, lastDateTime, lastDateTime);
+        Message sqsMessage = createMessage(outboundThreshold);
         new Expectations() {{
-            containerEventOutboundThresholdDao.lockThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
+            result = outboundThreshold;
+
+            containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
             result = new Exception("mocked error");
         }};
 
@@ -109,7 +164,13 @@ public class OutboundMultiTransactionProcessorTest {
     @Test
     public void notReady(@Capturing Logger logger) {
         long lastDateTime = dateTimeToEpochMills(NOW, 1);
-        Message sqsMessage = createMessage(createOutboundThreshold(0,1, 10, 5, lastDateTime, lastDateTime));
+        OutboundThreshold outboundThreshold = createOutboundThreshold(0,1, 10, 5, lastDateTime, lastDateTime);
+        Message sqsMessage = createMessage(outboundThreshold);
+        new Expectations() {{
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
+                result = outboundThreshold;
+        }};
+
         outboundMultiTransactionProcessor.process(sqsMessage);
         new Verifications() {{
             logger.info("IPF ID {} - Did not reach threshold or no transactions to process. Skipping outbound", 3);
@@ -119,14 +180,18 @@ public class OutboundMultiTransactionProcessorTest {
     @Test
     public void noOutputGenerated(@Capturing Logger logger) {
         long lastDateTime = dateTimeToEpochMills(NOW, 10);
-        Message sqsMessage = createMessage(createOutboundThreshold(0,10, 1, 5, lastDateTime, lastDateTime));
+        OutboundThreshold outboundThreshold = createOutboundThreshold(0,10, 1, 5, lastDateTime, lastDateTime);
+        Message sqsMessage = createMessage(outboundThreshold);
         OutboundTransactionResults outboundTransactionResults = OutboundTransactionResults.builder()
                 .processedTransactionCount(0)
                 .lastTransactionCreateTimestamp(new Date(lastDateTime))
                 .build();
 
         new Expectations() {{
-            containerEventOutboundThresholdDao.lockThreshold(anyInt);
+            containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(anyInt);
+            result = outboundThreshold;
+
+            containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
             result = true;
             gisOutboundGenerator.createAndSendBatchTransactions(anyInt, anyInt, (Date)any);
             result = outboundTransactionResults;

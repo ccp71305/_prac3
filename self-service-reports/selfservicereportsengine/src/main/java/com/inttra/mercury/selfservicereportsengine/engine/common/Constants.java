@@ -49,11 +49,8 @@ public class Constants {
 
     public static final String REPORT_AUTO_BK_REMINDER = "AUTO_BK_REMINDER";
 
-    public static final String REPORT_DATE_FORMAT = "MM/dd/yyyy hh:mm:ss";
-
     public static final String ABR_REPORT_FILE_NAME = "AutoBKReminderReport";
 
-    public static final String UI_PARAMETER_SHEET_NAME = "UI Parameters";
     public static final String REPORT_DETENTION_DEMURRAGE = "DETENTION_DEMURRAGE";
 
     public static final String CARRIER_NAME = "carrierName";
@@ -62,5 +59,8 @@ public class Constants {
 
     public static final String RUN_DATE = "runDate";
 
+    public static final String REPORT_ID = "reportId";
+
+    public static final String REPORT_NAME = "reportName";
 
 }

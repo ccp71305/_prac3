@@ -23,4 +23,8 @@ public class EntitlementsDao {
         return mapper.getAllEntitlements();
     }
 
+    public List<Entitlement> getFtpEntitlements() {
+        return mapper.getFtpEntitlements();
+
+    }
 }

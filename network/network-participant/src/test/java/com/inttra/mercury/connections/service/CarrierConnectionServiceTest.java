@@ -22,6 +22,7 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -44,6 +45,7 @@ import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
+import javax.validation.ConstraintViolationException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
@@ -51,8 +53,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -178,7 +182,7 @@ public class CarrierConnectionServiceTest {
 
         List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
         Assert.assertNotNull(masterDataFieldList);
-        Assert.assertEquals(9, masterDataFieldList.size());
+        Assert.assertEquals(10, masterDataFieldList.size());
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "blNumber".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "bookingNumber".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName())));
@@ -202,8 +206,7 @@ public class CarrierConnectionServiceTest {
 
         List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
         Assert.assertNotNull(masterDataFieldList);
-        Assert.assertEquals(7, masterDataFieldList.size());
-        Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName()) && Strings.isNullOrEmpty(dataField.getValidationRegex())));
+        Assert.assertEquals(8, masterDataFieldList.size());
     }
 
     private void refreshCountryExclusion(int testCarrierNetworkParticipantId, List<Integer> countryIdList) {
@@ -388,6 +391,126 @@ public class CarrierConnectionServiceTest {
         Assert.assertEquals(1, (int)carrierConnectionRequestsFromDB.getTotal());
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
         Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+    }
+
+    @Test
+    public void testGetConnectionRequestsByCarrier() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(170);
+
+        // Request 01
+        CarrierConnectionRequest carrierConnectionRequest01 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest01.setCustomerNetworkParticipantId(200);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest01);
+
+        // Request 02
+        CarrierConnectionRequest carrierConnectionRequest02 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest02.setCustomerNetworkParticipantId(201);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest02);
+
+        // Open Search
+        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
+                null, null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(2, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // Search with CustomerID
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
+                200, null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // Search with CustomerCOuntry
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
+                null, null, null, null, null, "INDIA", null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+
+
+        // Search with CustomerID
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
+                null, null, null, null, null, "UNITED STATES", null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+    }
+
+    @Test
+    public void testDataValidation() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(170);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(200);
+
+
+        CarrierConnectionRequest carrierConnectionRequestTest = JsonSupport.deepCopy(carrierConnectionRequest);
+        List<DataField> dataFieldList = List.copyOf(carrierConnectionRequestTest.getFields());
+        List<DataField> dataFields = new ArrayList<>();
+        try {
+            carrierConnectionRequestTest.setFields(Collections.emptyList());
+            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
+            Assert.fail("No Data Fields");
+        }
+        catch (ConstraintViolationException ex1) {
+
+        }
+
+        try {
+            dataFields = dataFieldList.stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
+                    .collect(Collectors.toList());
+            carrierConnectionRequestTest.setFields(dataFields);
+            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
+            Assert.fail("Removed Customer Contact Email");
+        }
+        catch (IllegalArgumentException ex) {
+
+        }
+
+        try {
+
+            dataFields = dataFieldList.stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName()))
+                    .collect(Collectors.toList());
+            DataField govTaxId = DataField.GOVT_TAX_ID;
+            govTaxId.setFieldValue("");
+            dataFields.add(govTaxId);
+            carrierConnectionRequestTest.setFields(dataFields);
+            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
+            Assert.fail("Set the Govt Tax Id to Null");
+        }
+        catch (IllegalArgumentException ex1) {
+
+        }
+
+        try {
+            dataFields = dataFieldList.stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName()))
+                    .collect(Collectors.toList());
+
+            Country indiaAsCountry = geographyService.getCountry(Country.builder().standardName("India").build());
+            DataField govTaxId = DataField.getGovtTaxId(() -> Optional.of(indiaAsCountry));
+            govTaxId.setFieldValue("ABC12345");
+            dataFields.add(govTaxId);
+            carrierConnectionRequestTest.setFields(dataFields);
+            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
+            Assert.fail("Set the Govt Tax Id to Invalid (non-gst)");
+        }
+        catch (IllegalArgumentException ex1) {
+
+        }
+    }
+
+    @Test
+    public void testStatusReason() {
+        Assert.assertEquals(0, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.APPROVED).size());
+        Assert.assertEquals(10, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO).size());
+        Assert.assertEquals(7, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DECLINED).size());
+        Assert.assertEquals(4, carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED).size());
     }
 
     private byte[] getTestLOAFileAsByteArr() throws IOException {

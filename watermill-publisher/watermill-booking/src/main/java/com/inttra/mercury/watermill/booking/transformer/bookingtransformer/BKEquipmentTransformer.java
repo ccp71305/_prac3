@@ -35,74 +35,85 @@ public class BKEquipmentTransformer {
     public void transform(BookingTransaction.Builder bookingBuilder,
                           List<Equipment> equipments) {
         for (Equipment equipment : equipments) {
-            com.e2open.watermill.proto.logistics.Equipment.Builder equipmentBuilder =
-                    com.e2open.watermill.proto.logistics.Equipment.newBuilder()
-                            .setEquipmentCount(equipment.getCount())
-                            .setIdentifierIsActual(equipment.isIdentifierIsActual());
-            if (equipment.getIdentifierValue() != null) {
-                equipmentBuilder.setIdentifier(equipment.getIdentifierValue());
-            }
-            if (equipment.getEquipmentSizeCode() != null) {
-                com.e2open.watermill.proto.logistics.Equipment.EquipmentSizeCode.Builder equipmentSizeCodeBuilder = com.e2open.watermill.proto.logistics.Equipment.EquipmentSizeCode.newBuilder();
-                if (equipment.getEquipmentSizeCode().getSizeCodeDescription() != null) {
-                    equipmentSizeCodeBuilder.setDescription(equipment.getEquipmentSizeCode().getSizeCodeDescription());
+            if (equipment != null) {
+                com.e2open.watermill.proto.logistics.Equipment.Builder equipmentBuilder =
+                        com.e2open.watermill.proto.logistics.Equipment.newBuilder();
+                if(equipment.getCount()!=null){
+                    equipmentBuilder.setEquipmentCount(equipment.getCount());
                 }
-                if (equipment.getEquipmentSizeCode().getSizeCodeValue() != null) {
-                    equipmentSizeCodeBuilder.setValue(equipment.getEquipmentSizeCode().getSizeCodeValue());
+                equipmentBuilder.setIdentifierIsActual(equipment.isIdentifierIsActual());
+                if (equipment.getIdentifierValue() != null) {
+                    equipmentBuilder.setIdentifier(equipment.getIdentifierValue());
                 }
-                equipmentBuilder.setEquipmentSizeCode(equipmentSizeCodeBuilder.build());
+                if (equipment.getEquipmentSizeCode() != null) {
+                    com.e2open.watermill.proto.logistics.Equipment.EquipmentSizeCode.Builder equipmentSizeCodeBuilder = com.e2open.watermill.proto.logistics.Equipment.EquipmentSizeCode.newBuilder();
+                    if (equipment.getEquipmentSizeCode().getSizeCodeDescription() != null) {
+                        equipmentSizeCodeBuilder.setDescription(equipment.getEquipmentSizeCode().getSizeCodeDescription());
+                    }
+                    if (equipment.getEquipmentSizeCode().getSizeCodeValue() != null) {
+                        equipmentSizeCodeBuilder.setValue(equipment.getEquipmentSizeCode().getSizeCodeValue());
+                    }
+                    equipmentBuilder.setEquipmentSizeCode(equipmentSizeCodeBuilder.build());
+                }
+
+                if (equipment.getSupplierType() != null)
+                    equipmentBuilder.setSupplierType(equipment.getSupplierType());
+                if (equipment.getServiceType() != null)
+                    equipmentBuilder.setServiceType(equipment.getServiceType());
+                if (equipment.getFullIndicator() != null)
+                    equipmentBuilder.setFullIndicator(equipment.getFullIndicator());
+
+                if (equipment.getNetWeight() != null) {
+                    com.e2open.watermill.proto.logistics.Weight weight = com.e2open.watermill.proto.logistics.Weight.newBuilder()
+                            .setType(WeightTypeMap.resolve(equipment.getNetWeight().getWeightType()))
+                            .setValue(Double.parseDouble(equipment.getNetWeight().getWeightValue()))
+                            .build();
+                    equipmentBuilder.setNetWeight(weight);
+                }
+
+                if (equipment.getNetVolume() != null) {
+                    com.e2open.watermill.proto.logistics.Volume volume = com.e2open.watermill.proto.logistics.Volume.newBuilder()
+                            .setType(VolumeTypeMap.resolve(equipment.getNetVolume().getVolumeType()))
+                            .setValue(Double.parseDouble(equipment.getNetVolume().getVolumeValue()))
+                            .build();
+                    equipmentBuilder.setNetVolume(volume);
+                }
+
+                List<EquipmentReference> equipmentReferences = equipment.getReferences();
+                if (equipmentReferences != null) {
+                    transformEquipmentReference(equipmentBuilder, equipmentReferences);
+                }
+
+                List<String> equipmentComments = equipment.getComments();
+                if (equipmentComments != null) {
+                    equipmentBuilder.addAllComments(equipmentComments);
+                }
+
+                ReeferHandling reeferHandling = equipment.getReeferHandling();
+                transformReeferHandling(equipmentBuilder, equipment, reeferHandling);
+
+                if (equipment.getSpecialServices() != null) {
+                    transformSpecialServices(equipmentBuilder, equipment);
+                }
+
+                OutOfGaugeDetails outOfGaugeDetails = equipment.getEquipmentOutOfGaugeDetails();
+                if (outOfGaugeDetails != null) {
+                    transformOutOfGauge(equipmentBuilder, outOfGaugeDetails);
+                }
+
+                EquipmentHaulage equipmentHaulage = equipment.getHaulage();
+                if (equipmentHaulage != null) {
+                    transformEquipmentHaulage(equipmentBuilder, equipmentHaulage);
+                }
+                //DGS Addition
+                if (equipment.getFumigationDateAndTime() != null && equipment.getFumigationDateAndTime().getLocalDateTime() != null) {
+                    equipmentBuilder.setFumigationDateAndTime(buildDateTime(equipment.getFumigationDateAndTime().getLocalDateTime()));
+                }
+                if (equipment.getFumigationTypeAndAmount() != null) {
+                    equipmentBuilder.setFumigationTypeAndAmount(equipment.getFumigationTypeAndAmount());
+                }
+                bookingBuilder.addEquipments(equipmentBuilder.build());
             }
-
-            if (equipment.getSupplierType() != null)
-                equipmentBuilder.setSupplierType(equipment.getSupplierType());
-            if (equipment.getServiceType() != null)
-                equipmentBuilder.setServiceType(equipment.getServiceType());
-            if (equipment.getFullIndicator() != null)
-                equipmentBuilder.setFullIndicator(equipment.getFullIndicator());
-
-            if (equipment.getNetWeight() != null) {
-                com.e2open.watermill.proto.logistics.Weight weight = com.e2open.watermill.proto.logistics.Weight.newBuilder()
-                        .setType(WeightTypeMap.resolve(equipment.getNetWeight().getWeightType()))
-                        .setValue(Double.parseDouble(equipment.getNetWeight().getWeightValue()))
-                        .build();
-                equipmentBuilder.setNetWeight(weight);
-            }
-
-            if (equipment.getNetVolume() != null) {
-                com.e2open.watermill.proto.logistics.Volume volume = com.e2open.watermill.proto.logistics.Volume.newBuilder()
-                        .setType(VolumeTypeMap.resolve(equipment.getNetVolume().getVolumeType()))
-                        .setValue(Double.parseDouble(equipment.getNetVolume().getVolumeValue()))
-                        .build();
-                equipmentBuilder.setNetVolume(volume);
-            }
-
-            List<EquipmentReference> equipmentReferences = equipment.getReferences();
-            if (equipmentReferences != null) {
-                transformEquipmentReference(equipmentBuilder, equipmentReferences);
-            }
-
-            List<String> equipmentComments = equipment.getComments();
-            if (equipmentComments != null) {
-                equipmentBuilder.addAllComments(equipmentComments);
-            }
-
-            ReeferHandling reeferHandling = equipment.getReeferHandling();
-            transformReeferHandling(equipmentBuilder, equipment, reeferHandling);
-
-            if (equipment.getSpecialServices() != null) {
-                transformSpecialServices(equipmentBuilder, equipment);
-            }
-
-            OutOfGaugeDetails outOfGaugeDetails = equipment.getEquipmentOutOfGaugeDetails();
-            if (outOfGaugeDetails != null) {
-                transformOutOfGauge(equipmentBuilder, outOfGaugeDetails);
-            }
-
-            EquipmentHaulage equipmentHaulage = equipment.getHaulage();
-            if (equipmentHaulage != null) {
-                transformEquipmentHaulage(equipmentBuilder, equipmentHaulage);
-            }
-            bookingBuilder.addEquipments(equipmentBuilder.build());
         }
     }
 

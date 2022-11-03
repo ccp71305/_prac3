@@ -369,6 +369,25 @@ public class NetworkParticipantResourceTest {
         Assert.assertFalse(entitlementListForEDI.isEmpty());
     }
 
+    @Test
+    public void getEntitlementsByFTP() {
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
+
+        final int networkParticipantId = networkParticipant.getId();
+
+        Entitlement entitlement1 = Entitlement.builder().networkParticipantId(networkParticipantId)
+                .module(ModuleType.InternalSystems)
+                .effectiveEndDateUtc(new java.util.Date())
+                .build();
+
+        instance.addEntitlement(entitlement1);
+
+        List<Entitlement> entitlementListForFtp = instance.getEntitlementsByIdentifier(IdentifierType.FtpId, "ftpId");
+        Assert.assertNotNull(entitlementListForFtp);
+        Assert.assertFalse(entitlementListForFtp.isEmpty());
+    }
+
     @Test()
     public void getEntitlementsByIdentifierEx() {
         getEntitlementsByIdentifierException(IdentifierType.NetworkParticipantId, "");

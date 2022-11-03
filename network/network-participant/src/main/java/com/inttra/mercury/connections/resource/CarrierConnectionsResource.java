@@ -1,14 +1,22 @@
 package com.inttra.mercury.connections.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeMapRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
+import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.service.CarrierConnectionService;
+import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
@@ -32,8 +40,15 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.io.InputStream;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
+import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
@@ -43,10 +58,14 @@ import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 @Slf4j
 public class CarrierConnectionsResource {
     private CarrierConnectionService connectionService;
+    private ConnectionService connManagementService;
+
+    private static final DateFormat QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
 
     @Inject
-    public CarrierConnectionsResource(CarrierConnectionService connectionService) {
+    public CarrierConnectionsResource(CarrierConnectionService connectionService, ConnectionService connManagementService) {
         this.connectionService = connectionService;
+        this.connManagementService = connManagementService;
     }
 
     @GET
@@ -125,7 +144,7 @@ public class CarrierConnectionsResource {
 
     @GET
     @Timed
-    @Path("/requestsbycustomer/{customerNetworkParticipantId}")
+    @Path("/requests/customer/{customerNetworkParticipantId}")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public CarrierConnectionRequests getCarrierConnectionRequestsByCustomer(@Context SecurityContext securityContext,
                                                                             @Valid @Positive @PathParam("customerNetworkParticipantId") int customerNetworkParticipantId,
@@ -149,7 +168,37 @@ public class CarrierConnectionsResource {
 
     @GET
     @Timed
-    @Path("/requestsbyid/{requestId}")
+    @Path("/requests/carrier/{carrierNetworkParticipantId}")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public CarrierConnectionRequests getCarrierConnectionRequestsByCarrier(@Context SecurityContext securityContext,
+                                                                            @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
+                                                                            @QueryParam("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                                            @QueryParam("sortByFieldNames") List<String> sortByFieldNames,
+                                                                            @QueryParam("status") String status,
+                                                                            @QueryParam("fromDate") String fromDateStr,
+                                                                            @QueryParam("toDate") String toDateStr,
+                                                                            @QueryParam("customerCountryName") String customerCountryName,
+                                                                            @QueryParam("sortOrder") String sortOrder,
+                                                                            @Valid @QueryParam("offset") int offset,
+                                                                            @Valid @Positive @QueryParam("batchSize") int batchSize) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        offset = offset < 0 ? 0: offset; // default offset
+        return connectionService.getCarrierConnectionRequestsForCarrier(loggedInUser, carrierNetworkParticipantId,
+                customerNetworkParticipantId,
+                sortByFieldNames,
+                status,
+                convertToDate(fromDateStr),
+                convertToDate(toDateStr),
+                customerCountryName,
+                sortOrder,
+                offset,
+                batchSize);
+    }
+
+
+    @GET
+    @Timed
+    @Path("/request/{requestId}")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public CarrierConnectionRequest getCarrierConnectionRequestById(@Context SecurityContext securityContext,
                                                                 @Valid @Positive @PathParam("requestId") int requestId) {
@@ -166,4 +215,75 @@ public class CarrierConnectionsResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return connectionService.upsertCarrierConnectionRequest(loggedInUser, carrierConnectionRequest);
     }
+
+    @POST
+    @Timed
+    @Path("/bulkapprove")
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    public void approveBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkApprovalRequest bulkApprovalRequest) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        connManagementService.approveConnectionsInBulk(loggedInUser, bulkApprovalRequest);
+    }
+
+    @POST
+    @Timed
+    @Path("/bulkdecline")
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    public void declineBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkDeclineRequest bulkDeclineRequest) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        connManagementService.declineConnectionsInBulk(loggedInUser, bulkDeclineRequest);
+    }
+
+    @POST
+    @Timed
+    @Path("/bulkdemap")
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    public void demapBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkDeMapRequest bulkDeMapRequest) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        connManagementService.deMapConnectionsInBulk(loggedInUser, bulkDeMapRequest);
+    }
+
+    @POST
+    @Timed
+    @Path("/manage")
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
+    public void manageConnections(@Context SecurityContext securityContext, @Valid @NotNull CarrierConnectionDetail connectionDetail) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        connManagementService.manageConnections(loggedInUser, connectionDetail);
+    }
+
+    @GET
+    @Timed
+    @Path("/status-reason")
+    public List<StatusReason> getStatusReason(@Context SecurityContext securityContext, @Valid @NotNull @QueryParam("status") ConnectionRequestStatusType mappingStatus) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return connectionService.getStatusReasonList(mappingStatus);
+    }
+
+
+
+    private Date convertToDate(String dateStr) {
+        try {
+            return !Strings.isNullOrEmpty(dateStr) ? QUERY_PARAM_DATE_FORMAT.parse(dateStr) : null;
+        } catch (ParseException e) {
+            throw new IllegalArgumentException("Invalid Date format");
+        }
+    }
+
 }

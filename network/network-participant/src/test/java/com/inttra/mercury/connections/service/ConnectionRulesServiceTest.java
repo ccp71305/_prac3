@@ -465,7 +465,7 @@ public class ConnectionRulesServiceTest {
                 .build());
 
         // Search for United States
-        List<CountryBasics> countryList = rulesService.getCountries(inttraPrincipal, 120);
+        List<CountryBasics> countryList = rulesService.getCountries(inttraPrincipal, 120, null);
         assertNotNull(countryList);
         assertFalse(countryList.stream().anyMatch(country ->  country.getId() == 2075));
 
@@ -475,7 +475,7 @@ public class ConnectionRulesServiceTest {
                 .excludedCountries(Collections.emptyList())
                 .build());
 
-        countryList = rulesService.getCountries(inttraPrincipal, 120);
+        countryList = rulesService.getCountries(inttraPrincipal, 120, null);
         assertNotNull(countryList);
         assertTrue(countryList.stream().anyMatch(country ->  country.getId() == 2075));
     }

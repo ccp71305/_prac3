@@ -1,6 +1,7 @@
 package com.inttra.mercury.configurationservice.persistence.aurora;
 
 import com.inttra.mercury.configurationservice.domain.UIConfigurationEntry;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
@@ -22,4 +23,7 @@ public interface UIConfigurationMapper {
             @Result(property = "value", column = "value")
     })
     List<UIConfigurationEntry> selectChatbotConfig();
+
+    @Select("SELECT `name`, `value` FROM `Network`.`UIConfiguration` where name = #{name} ORDER BY lastModifiedTimestamp DESC LIMIT 1")
+    UIConfigurationEntry selectSingleConfigurationNamedEntry(@Param("name") String name);
 }

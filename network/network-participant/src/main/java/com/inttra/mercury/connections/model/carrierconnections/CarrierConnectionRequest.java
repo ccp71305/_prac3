@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Data
@@ -92,6 +93,8 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDate;
 
+    private List<Integer> reasonIds;
+
     @JsonIgnore
     public String getNotificationEmailAddressesAsString() {
         return !Strings.isNullOrEmpty(this.notificationEmailAddressesAsString) ? this.notificationEmailAddressesAsString :
@@ -127,5 +130,30 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
                 LOAFile.builder()
                 .loaStatus("NOT REQUIRED")
                 .build();
+    }
+
+    @JsonIgnore
+    public DataField getNamedDataField(String fieldName) {
+        return this.fields == null ? null :
+                this.fields.stream().filter(dField -> dField.getFieldName().equalsIgnoreCase(fieldName))
+                .findFirst().orElse(null);
+    }
+
+    @JsonIgnore
+    public String getNamedDataFieldValue(String fieldName) {
+        return this.fields == null ? null :
+                this.fields.stream().filter(dField -> dField.getFieldName().equalsIgnoreCase(fieldName))
+                        .map(DataField::getFieldValue)
+                        .findFirst().orElse(null);
+    }
+
+    @JsonIgnore
+    public Integer getCustomerINTTRACompanyId() {
+        return Optional.ofNullable(this.customerInfo).map(CompanyInfo::getInttraCompanyId).orElse(null);
+    }
+
+    @JsonIgnore
+    public Integer getCarrierINTTRACompanyId() {
+        return Optional.ofNullable(this.carrierInfo).map(CompanyInfo::getInttraCompanyId).orElse(null);
     }
 }

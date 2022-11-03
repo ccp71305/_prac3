@@ -66,6 +66,10 @@ public class ParticipantAliasService {
         return aliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT,ownerId, alias);
     }
 
+    public List<Alias> searchAliasByOwner(Integer ownerId, String alias, boolean shared) {
+        return aliasMercuryService.searchAliasByOwner(OwnerEntityType.PARTICIPANT, ownerId, alias, shared);
+    }
+
     public List<Alias> getParticipantAliasByOwner(Integer ownerId) {
         return aliasMercuryService.getAlias(ownerId);
     }

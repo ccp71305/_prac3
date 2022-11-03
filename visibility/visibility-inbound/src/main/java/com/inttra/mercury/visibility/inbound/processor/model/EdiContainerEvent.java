@@ -15,6 +15,8 @@ public class EdiContainerEvent {
     private String ediId;
     private DataSourceType dataSourceType;
     private String transactionControlNumber;
+    private String interchangeDate;
+    private String interchangeTime;
     private String messageIdentifier;
     private String messageFunction;
     private Date messageDate;

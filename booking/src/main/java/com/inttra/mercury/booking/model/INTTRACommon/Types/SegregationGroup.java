@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
+import java.util.Arrays;
+
 @JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum SegregationGroup {
 
@@ -12,11 +14,11 @@ public enum SegregationGroup {
     ACIDS(1, "SGG1", "Acids"),
     STRONG_ACIDS(1, "SGG1a", "Strong Acids"),
     AMMONIUM_COMPOUNDS(2, "SGG2", "Ammonium Compounds"),
-    BROMATES(3, "SGG3", "Bromotes"),
+    BROMATES(3, "SGG3", "Bromates"),
     CHLORATES(4, "SGG4", "Chlorates"),
     CHLORITES(5, "SGG5", "Chlorites"),
     CYANIDES(6, "SGG6", "Cyanides"),
-    HEAVY_METALS(7, "SGG7", "Heavy Metals and their Salts (Including their Organometallic Compounds"),
+    HEAVY_METALS(7, "SGG7", "Heavy Metals and their Salts (Including their Organometallic Compounds)"),
     HYPOCHLORITES(8, "SGG8", "Hypochlorites"),
     LEAD_AND_ITS_COMPOUNDS(9, "SGG9", "Lead and its Compounds"),
     LIQUID_HALOGENATED_HYDROCARBONS(10, "SGG10", "Liquid Halogenated Hydrocarbons"),
@@ -29,11 +31,12 @@ public enum SegregationGroup {
     AZIDES(17, "SGG17", "Azides"),
     ALKALIS(18, "SGG18", "Alkalis");
 
-
-    public int group;
     @Getter
-    public String groupCode;
-    public String description;
+    private final int group;
+    @Getter
+    private final String groupCode;
+    @Getter
+    private final String description;
 
     SegregationGroup(int group, String groupCode, String description) {
         this.group = group;
@@ -43,16 +46,9 @@ public enum SegregationGroup {
 
     @JsonCreator
     public static SegregationGroup forValues(@JsonProperty("group") int group, @JsonProperty("groupCode") String groupCode, @JsonProperty("description") String description) {
-        for (SegregationGroup segregationGroup : SegregationGroup.values()) {
-            if (group > 0 && groupCode != null && description != null) {
-                if (segregationGroup.group == group && segregationGroup.groupCode.equals(groupCode) && segregationGroup.description.equals(description)) {
-                    return segregationGroup;
-                }
-            } else if (segregationGroup.description.equals(description)) {
-                return segregationGroup;
-            }
-        }
-
-        return SegregationGroup.None;
+        return Arrays.stream(SegregationGroup.values())
+                .filter(segregationGroup -> segregationGroup.group == group &&
+                        segregationGroup.groupCode.equalsIgnoreCase(groupCode) &&
+                        segregationGroup.description.equalsIgnoreCase(description)).findFirst().get();
     }
 }

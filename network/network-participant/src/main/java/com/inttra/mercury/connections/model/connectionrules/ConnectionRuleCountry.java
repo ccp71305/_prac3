@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.connections.model.FieldIdentifier;
+import com.inttra.mercury.geography.model.CountryBasics;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -60,5 +61,15 @@ public class ConnectionRuleCountry extends FieldIdentifier<ConnectionRuleCountry
     public boolean hasSameIdentifier(ConnectionRuleCountry fieldToCompare) {
         return fieldToCompare == null ? false :
                 this.id == fieldToCompare.id;
+    }
+
+    @JsonIgnore
+    public CountryBasics getCountryBasics(boolean selected) {
+        return CountryBasics.builder()
+                .id(this.id)
+                .name(this.name)
+                .isoAlpha2Code(this.code)
+                .selected(selected)
+                .build();
     }
 }

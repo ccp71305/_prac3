@@ -11,20 +11,18 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
-
-import java.util.List;
-
-import javax.validation.Payload;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
-
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -38,7 +36,7 @@ public class DangerousGoods {
 
     @JsonIgnore
     private static final String ERROR_666660 = "666660";
-    
+
     @JsonIgnore
     public static final String ERROR_996001 = "996001";
 
@@ -47,6 +45,7 @@ public class DangerousGoods {
 
     @Size(max = 7, message = ERROR_999990)
     @NotNull(message = ERROR_996001, payload = CargoValidations.Error996001MessageGenerator.class)
+    @NotBlank(message = ERROR_996001, payload = CargoValidations.Error996001MessageGenerator.class)
     @ApiModelProperty(required = true, value = "Primary IMO Code")
     private String code;
 
@@ -62,9 +61,7 @@ public class DangerousGoods {
     @ApiModelProperty(required = true, value = "UN Number")
     private String undgNumber;
 
-
-    @Pattern(regexp = "\\d{1,4}", message = ERROR_996002, payload = CargoValidations.Error996002MessageGenerator.class)
-    @ApiModelProperty(required = true, value = "UNDG Number Variant")
+    @ApiModelProperty(value = "UNDG Number Variant")
     private String undgNumberVariant;
 
     @Size(max = 5, message = ERROR_999990)
@@ -98,7 +95,8 @@ public class DangerousGoods {
     @ApiModelProperty(value = "DG per US laws - sailing from/to US. ")
     private boolean reportableQuantity;
 
-    @ApiModelProperty(value = "US HAZ Substances. Emergency Response Guide Number is a 3-digit code. In some cases, the letter ”P” follows the digits.")
+    @ApiModelProperty(value = "US HAZ Substances. Emergency Response Guide Number is a 3-digit code. In some cases, " +
+            "the letter ”P” follows the digits.")
     @Size(max = 5, message = ERROR_999990)
     private String emergencyResponseGuideNumber;
 
@@ -168,6 +166,8 @@ public class DangerousGoods {
 
     @Size(max = 1024, message = ERROR_999990)
     private String technicalName;
+
+    private boolean technicalNameRequired;
 
     @Valid
     @ApiModelProperty(value = "Could be required for Carrier.")

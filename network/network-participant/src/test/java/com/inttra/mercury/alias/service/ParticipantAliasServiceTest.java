@@ -34,14 +34,14 @@ public class ParticipantAliasServiceTest {
         // given
         Alias primeAlias1 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true, false);
         primeAlias1.setId(100);
-        given(aliasRepositoryMock.find(OwnerEntityType.PARTICIPANT, 1, 2))
+        given(aliasRepositoryMock.findInPrimary(OwnerEntityType.PARTICIPANT, 1, 2))
                 .willReturn(Optional.of(primeAlias1));
 
         // when
         Alias primeAlias2 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias B", true, true, false);
         aliasesService.create(primeAlias2);
 
-        verify(aliasRepositoryMock).find(OwnerEntityType.PARTICIPANT, 1, 2);
+        verify(aliasRepositoryMock).findInPrimary(OwnerEntityType.PARTICIPANT, 1, 2);
         verify(aliasRepositoryMock).update(aliasArgumentCaptor.capture());
         verify(aliasRepositoryMock).create(aliasArgumentCaptor.capture());
 
@@ -61,7 +61,7 @@ public class ParticipantAliasServiceTest {
         Alias aliasWithOutDefaulCompany = Alias.builder()
                 .id(101).ownerType(OwnerEntityType.PARTICIPANT).ownerId(1).refId(3).alias("Alias A").defaultCompany(false).active(true)
                 .build();
-        given(aliasRepositoryMock.find(OwnerEntityType.PARTICIPANT, 1, "Alias A"))
+        given(aliasRepositoryMock.find(OwnerEntityType.PARTICIPANT, 1, "Alias A", true))
             .willReturn(Arrays.asList(aliasWithDefaulCompany, aliasWithOutDefaulCompany));
 
         // when
@@ -70,7 +70,7 @@ public class ParticipantAliasServiceTest {
                 .build();
         aliasesService.create(newAliasWithDefaultCompany);
 
-        verify(aliasRepositoryMock, times(1)).find(OwnerEntityType.PARTICIPANT, 1, "Alias A");
+        verify(aliasRepositoryMock, times(1)).find(OwnerEntityType.PARTICIPANT, 1, "Alias A", true);
         verify(aliasRepositoryMock, times(1)).update(aliasArgumentCaptor.capture());
         verify(aliasRepositoryMock).create(aliasArgumentCaptor.capture());
 

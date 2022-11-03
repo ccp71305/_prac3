@@ -1,5 +1,6 @@
 package com.inttra.mercury.alias.persistence;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
@@ -42,9 +43,18 @@ public class ParticipantAliasRepository {
         return Optional.ofNullable(result);
     }
 
+    public Optional<Alias> findInPrimary(OwnerEntityType ownerType, int ownerId, int refId) {
+        Alias result = mapper.findByReferencedId(ownerType, ownerId, refId);
+        return Optional.ofNullable(result);
+    }
+
     public List<Alias> findIfAliasExists(OwnerEntityType ownerType, int ownerId, int refId, String alias) {
-        List<Alias> resultList = readOnlyMapper.findIfAliasExists(ownerType, ownerId, refId, alias);
+        List<Alias> resultList = mapper.findIfAliasExists(ownerType, ownerId, refId, alias);
         return resultList == null ? Collections.emptyList() : resultList;
+    }
+
+    public void updateSharedFlag(Alias alias) {
+        mapper.updateSharedFlag(alias);
     }
 
     public List<Alias> findByOwnerId(int ownerId) {
@@ -68,5 +78,17 @@ public class ParticipantAliasRepository {
 
     public void delete(int id) {
         mapper.delete(id);
+    }
+
+    public List<Alias> searchAliasByOwner(OwnerEntityType ownerType, int ownerId, String alias, boolean shared) {
+        return mapper.searchAliasByOwner(ownerType, ownerId, padWildcard(alias), shared);
+    }
+
+    private String padWildcard(String string) {
+        if (Strings.isNullOrEmpty(string)) {
+            return string;
+        } else {
+            return "%" + string + "%";
+        }
     }
 }

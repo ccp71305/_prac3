@@ -5,22 +5,24 @@ import lombok.Getter;
 public enum ModuleType {
 
     // Todo: Change legacy code from description to service_code
-    BillOfLading("bill-of-lading", "Bill Of Lading 1.0", "Bill Of Lading"),
-    Booking("booking", "BOOKING", "Booking"),
-    ContainerAllocationManagement("cfast", "Idle Container Management", ""),
-    ContainerEvent("container-event", "TRACK", "Track and Trace"),
-    eInvoice("e-invoice","EIPP_LINK", "Freight Invoice Payment"),
-    OceanSchedule("ocean-schedules", "Ocean Schedules 3.0", "Ocean Schedules"),
-    ShippingInstruction("shipping-instruction","Shipping Instruction", "Shipping Instructions"),
-    Network("network", "", ""),
-    Pipeline("pipeline", "", ""),
-    Rates("rates", "", "Rates"),
-    Uploads("uploads", "", ""),
-    AIS("ais", "", ""),
-    IOT("iot", "", ""),
-    VAS("vas", "", ""),
-    Registration("registration", "Registration", ""),
-    WebBL("webBL", "WEBBL", "Web B/L");
+    BillOfLading("bill-of-lading", "BL", "Bill Of Lading", 21),
+    Booking("booking", "BOOKING2", "Booking", 20),
+    ContainerAllocationManagement("cfast", "ICM", "", 22),
+    ContainerEvent("container-event", "TRACK", "Track and Trace", 6),
+    eInvoice("e-invoice","EIPP_LINK", "Freight Invoice Payment", 26),
+    OceanSchedule("ocean-schedules", "OSWebService", "Ocean Schedules", 24),
+    ShippingInstruction("shipping-instruction","SI", "Shipping Instructions", 2),
+    Network("network", "", "", null),
+    Pipeline("pipeline", "", "", null),
+    Rates("rates", "", "Rates", null),
+    Uploads("uploads", "", "", null),
+    AIS("ais", "", "", null),
+    IOT("iot", "", "", null),
+    VAS("vas", "", "", null),
+    Registration("registration", "Registration", "", 31),
+    WebBL("webBL", "WEBBL", "Web B/L", 3),
+    InternalSystems("internalSystems", "InternalSystems", "Internal Systems", null);
+
 
     @Getter
     private String code;
@@ -31,10 +33,14 @@ public enum ModuleType {
     @Getter
     private String displayName;
 
-    private ModuleType(String code, String legacyCode, String displayName) {
+    @Getter
+    private Integer legacyServiceId;
+
+    private ModuleType(String code, String legacyCode, String displayName, Integer legacyServiceId) {
         this.code = code;
         this.legacyCode = legacyCode;
         this.displayName = displayName;
+        this.legacyServiceId = legacyServiceId;
     }
 
     public static ModuleType fromCode(String code) {
@@ -71,6 +77,8 @@ public enum ModuleType {
                 return IOT;
             case "vas":
                 return VAS;
+            case "internalSystems":
+                return InternalSystems;
             default:
                 try {
                     return valueOf(code);

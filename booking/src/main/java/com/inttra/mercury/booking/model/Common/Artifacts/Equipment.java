@@ -89,6 +89,7 @@ public class Equipment {
     private Date fumigationDateAndTime;
 
     @ApiModelProperty(value = "Type and amount of Fumigant used. ")
+    @Size(max = 35, message = ERROR_999990)
     private String fumigationTypeAndAmount;
 
     @JsonIgnore
