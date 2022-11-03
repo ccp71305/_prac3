@@ -253,7 +253,7 @@
             </activation>
             <properties>
                 <java.version>11</java.version>
-                <dropwizard.version>2.0.32</dropwizard.version>
+                <dropwizard.version>2.0.34</dropwizard.version>
                 <jackson.databind.version>2.13.3</jackson.databind.version>
                 <jackson.annotations.version>2.13.3</jackson.annotations.version>
                 <guice.version>4.1.0</guice.version>
@@ -299,7 +299,7 @@
             </activation>
             <properties>
                 <java.version>11</java.version>
-                <dropwizard.version>2.0.32</dropwizard.version>
+                <dropwizard.version>2.0.34</dropwizard.version>
                 <jackson.databind.version>2.13.3</jackson.databind.version>
                 <jackson.annotations.version>2.13.3</jackson.annotations.version>
                 <guice.version>4.1.0</guice.version>
@@ -340,7 +340,7 @@
             <!-- meant for smaller apps like registration, self-service-report, dbmigration etc -->
             <properties>
                 <java.version>11</java.version>
-                <dropwizard.version>2.1.1</dropwizard.version>
+                <dropwizard.version>2.1.4</dropwizard.version>
                 <jackson.annotations.version>2.13.3</jackson.annotations.version>
                 <guice.version>4.1.0</guice.version>
                 <lombok.version>1.18.6</lombok.version>
