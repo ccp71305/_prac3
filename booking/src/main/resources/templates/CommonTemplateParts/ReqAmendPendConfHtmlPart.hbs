@@ -1238,7 +1238,7 @@
             {{~#if exceptedQuantity }}
                 Excepted Quantity:  {{ exceptedQuantity }}<br/>{{/if~}}
             {{~#if packageDangerType }}
-                Packing Group:  {{ packageDangerType.description }}<br/>
+                Packing Group:  {{#equals '1 (Great Danger)' packageDangerType.description ~}}l{{~ else equals '2 (Medium Danger)' packageDangerType.description ~}}ll{{~ else equals '3 (Minor Danger)' packageDangerType.description ~}}lll{{~/equals }}<br/>
             {{~/if~}}
             {{~#if netNetWeight.weightValue }}
                 Net Explosive Content:  {{ netNetWeight.weightValue }} {{ netNetWeight.weightType.description }}<br/>
@@ -1279,13 +1279,13 @@
                 Empty, Uncleaned Receptacle<br/>
             {{~/if~}}
             {{~#if endOfHoldingTime.dateValue }}
-                End of Holding Time:  {{ endOfHoldingTime.dateValue }}<br/>
+                End of Holding Time:  {{ endOfHoldingTime.formattedDate }}<br/>
             {{~/if~}}
             {{~#if waste}}
                 Waste<br/>
             {{~/if~}}
             {{~#if hot}}
-                Hot<br/>
+                HOT<br/>
             {{~/if~}}
             {{~#if naNumberApplicable}}
                 NA Number<br/>
@@ -1381,7 +1381,7 @@
                     Size/Type Code: &nbsp;{{ equipmentSizeCode.sizeCodeValue }} &nbsp;({{ equipmentSizeCode.sizeCodeDescription }})<br/>
                 {{~/if ~}}
                 {{~#if fumigationDateAndTime.dateValue }}
-                    Fumigation Date & Time: &nbsp;{{ fumigationDateAndTime.dateValue }}<br/>
+                    Fumigation Date & Time: &nbsp;{{ fumigationDateAndTime.formattedDateWithTime }}<br/>
                 {{~/if ~}}
                 {{~#if fumigationTypeAndAmount }}
                     Fumigant Amount & Type: &nbsp;{{ fumigationTypeAndAmount }})<br/>
