@@ -72,6 +72,8 @@ public class WatermillBKTask implements Task {
                 String fileContent = workspaceService.getContent(metaData.getBucket(), metaData.getFileName(),
                         StandardCharsets.ISO_8859_1);
 
+                log.info("workflowId: {} s3Payload: {}",metaData.getWorkflowId(),fileContent);
+
                 try {
                     BookingStateModel bookingStateModel = Json.fromJsonString(fileContent, BookingStateModel.class);
                     tokens.put("inttraRef",bookingStateModel.getInttraReference());

@@ -33,6 +33,7 @@ import com.inttra.mercury.watermill.booking.type.ServiceTypeMap;
 import com.inttra.mercury.watermill.booking.type.SplitReasonTypeMap;
 import com.inttra.mercury.watermill.commons.support.Json;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.UUID;
@@ -75,7 +76,6 @@ public class BKProtobufTransformer {
         BookingTransaction.Builder bookingTransactionBuilder = BookingTransaction.newBuilder()
                 .setBookingState(BookingStateMap.resolve(bookingStateModel.getBookingStateValue()))
                 .setInttraReferenceNumber(bookingStateModel.getInttraReference());
-        log.info(fileContent);
         if(bookingStateModel.getBookingStateValue().isCarrierStatus()){
             ConfirmPendingMessage confirm = Json.fromJsonString(fileContent, ConfirmPendingMessage.class);
             buildBookingConfirmTransaction(confirm,bookingTransactionBuilder);
@@ -109,8 +109,12 @@ public class BKProtobufTransformer {
         if (bookingRequest.getTransactionContact() != null) {
             setTransactionContact(bookingTransactionBuilder, bookingRequest.getTransactionContact());
         }
-        if (bookingRequest.getGeneralComments() != null) {
-            bookingTransactionBuilder.addAllGeneralComments(bookingRequest.getGeneralComments());
+        if (bookingRequest.getGeneralComments() != null && !bookingRequest.getGeneralComments().isEmpty() ) {
+            for(String generalComment:bookingRequest.getGeneralComments()){
+                if(StringUtils.isNotBlank(generalComment)){
+                    bookingTransactionBuilder.addGeneralComments(generalComment);
+                }
+            }
         }
 
         List<TransactionParty> parties = bookingRequest.getParties();

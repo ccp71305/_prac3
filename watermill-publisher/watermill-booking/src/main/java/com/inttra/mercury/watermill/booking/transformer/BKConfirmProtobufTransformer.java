@@ -26,6 +26,7 @@ import com.inttra.mercury.watermill.booking.type.PendingReasonTypeMap;
 import com.inttra.mercury.watermill.booking.type.ReferenceTypeMap;
 import com.inttra.mercury.watermill.booking.type.ServiceTypeMap;
 import com.inttra.mercury.watermill.booking.type.SplitReasonTypeMap;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.UUID;
@@ -93,8 +94,12 @@ public class BKConfirmProtobufTransformer {
         if (confirm.getTransactionContact() != null) {
             setTransactionContact(confirmBuilder, confirm.getTransactionContact());
         }
-        if (confirm.getGeneralComments() != null) {
-            confirmBuilder.addAllGeneralComments(confirm.getGeneralComments());
+        if (confirm.getGeneralComments() != null && !confirm.getGeneralComments().isEmpty() ) {
+            for(String generalComment:confirm.getGeneralComments()){
+                if(StringUtils.isNotBlank(generalComment)){
+                    confirmBuilder.addGeneralComments(generalComment);
+                }
+            }
         }
         if (confirm.getCarrierCommoditySummary() != null) {
             confirmBuilder.addAllCarrierCommoditySummary(confirm.getCarrierCommoditySummary());
