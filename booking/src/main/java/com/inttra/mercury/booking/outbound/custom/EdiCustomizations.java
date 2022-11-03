@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -447,4 +448,40 @@ public class EdiCustomizations {
             log.info("Bayer transport after customization : "+JsonSupport.toJson(confirmPendingMessage.getTransportLegs()));
         }
     }
+
+    public boolean zimTransportCustomzation(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        transportLegCustomization(contract);
+        return true;
+    }
+
+    public boolean goldStarTransportCustomzation(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        transportLegCustomization(contract);
+        return true;
+    }
+    public void transportLegCustomization(Contract contract) {
+        BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
+        List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
+        log.info("ZIM/GSL transport before customization : "+JsonSupport.toJson(transportLegs));
+        Optional<Leg> firstMaritimeOrInLandWaterLeg = getFirstMaritimeOrInLandWaterLeg(transportLegs);
+        Optional<Leg> lastMaritimeOrInLandWaterLeg = getLastMaritimeOrInLandWaterLeg(transportLegs);
+        int maritimeOrInLandWaterLegCount = getMaritimeOrInLandWaterLegsCount(transportLegs);
+        bookingRequestContract.setTransportLegs(new ArrayList<>());
+        Leg mainCarriage = null;
+        if (firstMaritimeOrInLandWaterLeg.isPresent()) {
+            mainCarriage = firstMaritimeOrInLandWaterLeg.get();
+            mainCarriage.setStage(TransportStageType.MainCarriage);
+        }
+
+        if(maritimeOrInLandWaterLegCount > 1 && lastMaritimeOrInLandWaterLeg.isPresent()) {
+            Leg lastOceanLeg = lastMaritimeOrInLandWaterLeg.get();
+            mainCarriage.setEndLocation(lastOceanLeg.getEndLocation());
+        }
+
+        if (mainCarriage != null) {
+            bookingRequestContract.getTransportLegs().add(mainCarriage);
+        }
+
+        log.info("ZIM/GSL transport after customization : "+JsonSupport.toJson(bookingRequestContract.getTransportLegs()));
+    }
+
 }
