@@ -185,11 +185,30 @@ public class EdiCustomizations {
 
                         String carrierSentAddress = getCarrierSentAddress(fullDropOff);
                         if (StringUtils.isNotBlank(fullDropOff.getPassThroughCode())) {
-                            heinekenCustomization = carrierData.stream()
+
+                            //this may return multiple results. eg 3811 and 42184
+                            List<HeinekenCustomization> passThroughCodeMatches = carrierData.stream()
                                     .filter(c -> StringUtils.isNotBlank(c.getCarrierNADCodeToInttra())
                                             && c.getCarrierNADCodeToInttra().equalsIgnoreCase(fullDropOff.getPassThroughCode()))
-                                    .findFirst()
-                                    .orElse(null);
+                                    .collect(Collectors.toList());
+
+                            if(passThroughCodeMatches!=null && !passThroughCodeMatches.isEmpty()
+                                    && StringUtils.isNotBlank(carrierSentAddress)){
+                                /**more than 1 result for the pass through code was found - hence equate with the carrier sent address
+                                to get the correct value**/
+                                if(passThroughCodeMatches.size()>1) {
+                                    passThroughCodeMatches.stream()
+                                            .filter(m -> StringUtils.isNotBlank(m.getCarrierNADAddressToInttra())
+                                    && m.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
+                                            .findFirst().orElse(null);
+
+                                }else{
+                                    //direct single match found
+                                    heinekenCustomization = passThroughCodeMatches.get(0);
+                                }
+                            }
+
+
                         } else {
 
                             if (StringUtils.isNotBlank(carrierSentAddress)) {
