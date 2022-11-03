@@ -42,7 +42,7 @@
 {{~#if exceptedQuantity }}
    Excepted Quantity:  {{ exceptedQuantity }}{{/if~}}
 {{~#if packageDangerType }}
-   Packing Group:  {{ packageDangerType.description }}
+   Packing Group:  {{#equals '1 (Great Danger)' packageDangerType.description ~}}l{{~ else equals '2 (Medium Danger)' packageDangerType.description ~}}ll{{~ else equals '3 (Minor Danger)' packageDangerType.description ~}}lll{{~/equals }}
 {{~/if~}}
 {{~#if netNetWeight.weightValue }}
    Net Explosive Content:  {{ netNetWeight.weightValue }} {{ netNetWeight.weightType.description }}
@@ -90,13 +90,13 @@
     Empty, Uncleaned Receptacle
 {{~/if~}}
 {{~#if endOfHoldingTime.dateValue }}
-    End of Holding Time:  {{ endOfHoldingTime.dateValue }}
+    End of Holding Time:  {{ endOfHoldingTime.formattedDate }}
 {{~/if~}}
 {{~#if waste}}
-    Waste
+    WASTE
 {{~/if~}}
 {{~#if hot}}
-    Hot
+    HOT
 {{~/if~}}
 {{~#xif 'or' naNumberApplicable inhalantHazard reportableQuantity emergencyResponseGuideNumber}}
 

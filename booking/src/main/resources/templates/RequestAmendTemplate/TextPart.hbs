@@ -672,7 +672,7 @@ Container Number:  {{#if identifierValue ~}}
 
 {{!-- Clean line break --}}
 {{~#if fumigationDateAndTime.dateValue }}
-    Fumigation Date & Time: {{ fumigationDateAndTime.dateValue }}
+    Fumigation Date & Time: {{ fumigationDateAndTime.formattedDateWithTime }}
 {{~/if ~}}
 {{~#if fumigationTypeAndAmount }}
     Fumigant Amount & Type: {{ fumigationTypeAndAmount }}
