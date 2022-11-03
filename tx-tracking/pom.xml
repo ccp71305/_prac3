@@ -7,6 +7,13 @@
     <artifactId>tx-tracking</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
+
+    <parent>
+        <artifactId>mercury-services</artifactId>
+        <groupId>com.inttra.mercury</groupId>
+        <version>1.0</version>
+    </parent>
+    
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
@@ -145,10 +152,12 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
+            <version>${jackson.databind.version}</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
+            <version>${jackson.annotations.version}</version>
         </dependency>
         <dependency>
             <groupId>org.glassfish.jersey.media</groupId>
