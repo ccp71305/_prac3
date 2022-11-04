@@ -27,7 +27,7 @@ public class CarrierServiceResourceTest {
     private static GeographyDao geographyDao;
 
     private static CarrierServiceResource carrierServiceResource;
-
+    private static int carrierNetworkParticipantId = 120;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -44,57 +44,69 @@ public class CarrierServiceResourceTest {
     }
 
     @Test
-    public void shouldAcceptOptionallyTradeLane() throws IOException {
-        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, 120, null, null);
+    public void shouldAcceptOptionallyTradeLane() {
+        // TL is pass as Null
+        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, carrierNetworkParticipantId, null, null);
         assertThat(carrierServiceList != null);
         assertThat(carrierServiceList.isEmpty());
     }
 
     @Test
-    public void shouldAcceptValidTradeLaneParameter() throws IOException {
-        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, 120, "AS-AS", null);
+    public void shouldAcceptValidTradeLaneParameter() {
+        String tradeLane = "AS-AS";
+        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, carrierNetworkParticipantId, tradeLane, null);
         assertThat(carrierServiceList != null);
         assertThat(carrierServiceList.isEmpty());
     }
 
     @Test
-    public void shouldReturnPortsByService() throws IOException {
-        List<ServicePort> servicePortList = carrierServiceResource.getServicePorts(150, "AS-AS");
+    public void shouldReturnPortsByService() {
+        int serviceId = 150;
+        String tradeLane = "AS-AS";
+        List<ServicePort> servicePortList = carrierServiceResource.getServicePorts(serviceId, tradeLane);
         assertThat(servicePortList != null);
         assertThat(servicePortList.isEmpty());
     }
 
     @Test
     public void shouldReturnServicesByName() throws IOException {
-        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, 120, null, "RANDOM");
+        // Pass random servicename
+        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, carrierNetworkParticipantId, null, "RANDOM");
         assertThat(carrierServiceList != null);
         assertThat(carrierServiceList.isEmpty());
     }
 
     @Test
     public void shouldReturnServicesByPorts() throws IOException {
-        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(24522, 22339, 120, null, null);
+        int loadLocationId = 24522;
+        int dischargeLocationId = 22339;
+        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(loadLocationId, dischargeLocationId, carrierNetworkParticipantId, null, null);
         assertThat(carrierServiceList != null);
         assertThat(carrierServiceList.isEmpty());
     }
 
     @Test(expected = WebApplicationException.class)
     public void shouldFailOnTradelaneParameterWithExtras() throws IOException {
-        carrierServiceResource.getServices(24522, null, 120, "AS-AS", null);
+        int loadLocationId = 24522;
+        String tradeLane = "AS-AS";
+        carrierServiceResource.getServices(loadLocationId, null, carrierNetworkParticipantId, tradeLane, null);
     }
 
     @Test(expected = WebApplicationException.class)
     public void shouldFailOnNameParameterWithExtras() throws IOException {
-        carrierServiceResource.getServices(24522, null, 120, null, "AS-AS");
+        int loadLocationId = 24522;
+        carrierServiceResource.getServices(loadLocationId, null, carrierNetworkParticipantId, null, "AS-AS");
     }
 
     @Test(expected = WebApplicationException.class)
     public void shouldFailOnLoadParameterWithoutDischarge() throws IOException {
-        carrierServiceResource.getServices(14525, null, 120, null, null);
+        int loadLocationId = 24522;
+        carrierServiceResource.getServices(loadLocationId, null, carrierNetworkParticipantId, null, null);
     }
 
     @Test(expected = WebApplicationException.class)
     public void shouldFailOnDischargeParameterWithoutLoad() throws IOException {
-        carrierServiceResource.getServices(null, 14525, 120, null, null);
+        int dischargeLocationId = 24522;
+        carrierServiceResource.getServices(null, dischargeLocationId, carrierNetworkParticipantId, null, null);
     }
 }
