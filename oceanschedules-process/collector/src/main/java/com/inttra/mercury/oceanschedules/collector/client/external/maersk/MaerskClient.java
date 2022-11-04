@@ -171,6 +171,8 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
                         inttraSchedule = new InttraSchedule();
                         inttraSchedule.setScac(carrier.getScacCode());
                         inttraSchedule.setCarrierName(carrier.getName());
+                        inttraSchedule.setNetworkParticipantId(carrier.getId());
+                        inttraSchedule.setCarrierId(carrier.getCarrierId());
                         InttraLeg firstLiner = inttraLegs.stream().filter(leg -> SharedUtil.LINER.equalsIgnoreCase(leg.getTransportType())).findFirst().orElse(null);
                         if (firstLiner != null) {
                             inttraSchedule.setImoNumber(firstLiner.getTransportID());
@@ -250,6 +252,7 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
         String departureUnloc = transportLeg.getFacilities().getStartLocation().getUnLocationCode();
         Geography legOrigin = getGeographyFromUnLocationCode(departureUnloc, "Could not find Departure Location From Maersk Leg: ");
         inttraLeg.setDepartureUnloc(legOrigin.getUnLocode());
+        inttraLeg.setDepartureLocationId(legOrigin.getLocationId());
         inttraLeg.setDepartureCityName(legOrigin.getLocationName());
         inttraLeg.setDepartureSubdivision(legOrigin.getSubdivisionName());
         inttraLeg.setDepartureCountry(legOrigin.getCountryName());
@@ -258,6 +261,7 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
         String arrivalUnloc = transportLeg.getFacilities().getEndLocation().getUnLocationCode();
         Geography legDestination = getGeographyFromUnLocationCode(arrivalUnloc, "Could not find Arrival Location From Maersk Leg: ");
         inttraLeg.setArrivalUnloc(legDestination.getUnLocode());
+        inttraLeg.setArrivalLocationId(legDestination.getLocationId());
         inttraLeg.setArrivalCityName(legDestination.getLocationName());
         inttraLeg.setArrivalSubdivision(legDestination.getSubdivisionName());
         inttraLeg.setArrivalCountry(legDestination.getCountryName());
