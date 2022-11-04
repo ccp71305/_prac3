@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.collector.model;
+package com.inttra.mercury.oceanschedules.process.common.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.collector.model;
+package com.inttra.mercury.oceanschedules.process.common.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
@@ -26,11 +26,13 @@ public class InttraSchedule {
     private String voyageNumber;
     private String imoNumber;
     private String originUnloc;
+    private Integer originLocationId;
     private String originCountry;
     private String originCityName;
     private String originSubdivision;
     private String originTerminal;
     private String destinationUnloc;
+    private Integer destinationLocationId;
     private String destinationCountry;
     private String destinationSubdivision;
     private String destinationCityName;

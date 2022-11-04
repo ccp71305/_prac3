@@ -20,8 +20,8 @@ import com.inttra.mercury.oceanschedules.collector.client.networkservices.geogra
 import com.inttra.mercury.oceanschedules.collector.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.collector.client.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
-import com.inttra.mercury.oceanschedules.collector.model.InttraLeg;
-import com.inttra.mercury.oceanschedules.collector.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.InttraLeg;
+import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.collector.util.SharedUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
 import lombok.extern.slf4j.Slf4j;
