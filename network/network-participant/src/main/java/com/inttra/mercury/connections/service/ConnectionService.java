@@ -14,8 +14,8 @@ import com.inttra.mercury.connections.model.PTUI.Payload;
 import com.inttra.mercury.connections.model.PTUI.ServiceResponse;
 import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.model.carrierconnections.BulkApprovalRequest;
-import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
 import com.inttra.mercury.connections.model.carrierconnections.BulkDeMapRequest;
+import com.inttra.mercury.connections.model.carrierconnections.BulkDeclineRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionDetail;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
@@ -51,6 +51,9 @@ import static com.inttra.mercury.connections.service.ConnectionInttraService.DEF
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_APPROVED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_DECLINED;
 import static com.inttra.mercury.connections.service.ConnectionInttraService.USER_ACTION_PENDING_ADD_INFO;
+import static com.inttra.mercury.connections.service.Utils.addCarrierCommentsDataFieldToConnectionRequest;
+import static com.inttra.mercury.connections.service.Utils.addCompanyAliasDataFieldToConnectionRequest;
+import static com.inttra.mercury.connections.service.Utils.addSharedAliasDataFieldToConnectionRequest;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForLegacyOperations;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
@@ -122,6 +125,9 @@ public class ConnectionService {
                     .filter(Objects::nonNull)
                     .forEach(connectionDetail -> {
                         connectionDetail.setStatus(APPROVED);
+                        connectionDetail.setNewSharedAlias(bulkApprovalRequest.getNewSharedAlias());
+                        connectionDetail.setExistingSharedAlias(bulkApprovalRequest.getExistingSharedAlias());
+                        connectionDetail.setCarrierComments(bulkApprovalRequest.getCarrierComments());
                         updateConnectionStatus(loggedInUser, connectionDetail);
                     });
         }
@@ -146,6 +152,7 @@ public class ConnectionService {
                     .forEach(connectionDetail -> {
                         connectionDetail.setStatus(DECLINED);
                         connectionDetail.setStatusReasonIds(bulkDeclineRequest.getDeclineReasonIds());
+                        connectionDetail.setCarrierComments(bulkDeclineRequest.getCarrierComments());
                         updateConnectionStatus(loggedInUser, connectionDetail);
                     });
         }
@@ -203,7 +210,10 @@ public class ConnectionService {
             // decline status update
             bulkDemapRequest.getConnectionDetails().stream()
                     .filter(Objects::nonNull)
-                    .forEach(connectionDetail -> de_mapConnection(loggedInUser, connectionDetail));
+                    .forEach(connectionDetail -> {
+                        connectionDetail.setCarrierComments(bulkDemapRequest.getCarrierComments());
+                        de_mapConnection(loggedInUser, connectionDetail);
+                    });
         }
         catch (Exception ex) {
             log.error(String.format("Exception during bulk demap: %s -  Error: %s", JsonSupport.toJson(bulkDemapRequest), ex.getMessage()), ex);
@@ -312,6 +322,21 @@ public class ConnectionService {
 
         if (connectionDetail.getStatusReasonIds() != null && !connectionDetail.getStatusReasonIds().isEmpty()) {
             carrierConnectionRequest.setReasonIds(connectionDetail.getStatusReasonIds());
+        }
+        if(!Strings.isNullOrEmpty(connectionDetail.getCarrierComments())) {
+            addCarrierCommentsDataFieldToConnectionRequest(carrierConnectionRequest, connectionDetail.getCarrierComments());
+        }
+
+        // Aliases are created or persisted only during Approvals.
+        if(APPROVED.equals(connectionDetail.getStatus())) {
+            String sharedAlias = !Strings.isNullOrEmpty(connectionDetail.getNewSharedAlias()) ? connectionDetail.getNewSharedAlias() : connectionDetail.getExistingSharedAlias();
+            if(!Strings.isNullOrEmpty(sharedAlias)) {
+                addSharedAliasDataFieldToConnectionRequest(carrierConnectionRequest, sharedAlias);
+            }
+
+            if(!Strings.isNullOrEmpty(connectionDetail.getCompanyAlias())) {
+                addCompanyAliasDataFieldToConnectionRequest(carrierConnectionRequest, connectionDetail.getCompanyAlias());
+            }
         }
 
         carrierConnectionService.updateCarrierConnectionStatus(inttraPrincipal, carrierConnectionRequest);

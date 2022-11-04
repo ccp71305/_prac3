@@ -127,8 +127,7 @@ public class CarrierConnectionDao {
         mapper.updateCarrierConnectionRequest(carrierConnectionRequest);
 
         // refresh DataFields
-        mapper.deleteDataFieldsForRequest(carrierConnectionRequest.getId());
-        mapper.insertCarrierConnectionRequestDataFields(carrierConnectionRequest);
+        refreshDataFields(carrierConnectionRequest);
 
         // refresh Service Modules
         refreshServiceModules(carrierConnectionRequest);
@@ -140,6 +139,11 @@ public class CarrierConnectionDao {
     public void refreshServiceModules(CarrierConnectionRequest carrierConnectionRequest) {
         mapper.deleteServiceModuleForRequest(carrierConnectionRequest.getId());
         mapper.insertCarrierConnectionRequestServiceModules(carrierConnectionRequest);
+    }
+
+    public void refreshDataFields(CarrierConnectionRequest carrierConnectionRequest) {
+        mapper.deleteDataFieldsForRequest(carrierConnectionRequest.getId());
+        mapper.insertCarrierConnectionRequestDataFields(carrierConnectionRequest);
     }
 
     public void updateCarrierConnectionStatus(CarrierConnectionRequest carrierConnectionRequest) {
@@ -159,5 +163,9 @@ public class CarrierConnectionDao {
 
     public List<StatusReason> getStatusReasonList(ConnectionRequestStatusType mappingStatus) {
         return mapper.getStatusReasonList(mappingStatus.name());
+    }
+
+    public List<Integer> getExistingAssociatedCarrierNpIdList(int customerNetworkParticipantId) {
+        return mapper.getExistingAssociatedCarrierNpIdList(customerNetworkParticipantId);
     }
 }

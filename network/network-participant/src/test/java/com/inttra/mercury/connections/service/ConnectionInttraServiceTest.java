@@ -221,7 +221,7 @@ public class ConnectionInttraServiceTest {
 
         verify(connectionInttraRepository, times(1)).getBusinessPartnerService(802441, 800000, 20);
         verify(connectionInttraRepository, times(1)).getBusinessPartnerService(800000, 802441, 20);
-        verify(connectionInttraRepository, times(2)).upsertBusinessPartnerService(any(BusinessPartnerService.class));
+        verify(connectionInttraRepository, times(4)).upsertBusinessPartnerService(any(BusinessPartnerService.class));
 
         verify(connectionInttraRepository, times(2)).getBusinessPartnerDetail(101L);
         verify(connectionInttraRepository, times(2)).upsertBusinessPartnerDetail(any(BusinessPartnerDetail.class));

@@ -1,7 +1,14 @@
 package com.inttra.mercury.connections.service;
 
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.ObjectWriter;
+import com.fasterxml.jackson.dataformat.csv.CsvMapper;
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.validator.AccountValidator;
@@ -16,6 +23,8 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.APPROVED;
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.DECLINED;
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.DE_MAPPED;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_APPROVAL;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
@@ -31,7 +40,7 @@ public class Utils {
     public static final String BRAZIL_COUNTRY_CODE = "BR";
     public static final String INDIA_GST_REGULAR_EXPRESSION = "\\d{2}[A-Z]{5}\\d{4}[A-Z]{1}[A-Z\\d]{1}[Z]{1}[A-Z\\d]{1}";
 
-    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO, DE_MAPPED, DECLINED);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(PENDING_APPROVAL);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DE_MAP = Arrays.asList(APPROVED);
@@ -115,5 +124,55 @@ public class Utils {
         return networkParticipant;
     }
 
+    public static void addSharedAliasDataFieldToConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, String sharedAlias) {
+        if (!Strings.isNullOrEmpty(sharedAlias)) {
+            DataField dataField = DataField.builder()
+                    .fieldName(DataField.SHARED_ALIAS.getFieldName())
+                    .displayName(DataField.SHARED_ALIAS.getDisplayName())
+                    .fieldType(DataFieldType.Static)
+                    .fieldValue(sharedAlias)
+                    .build();
+            addDataFieldToCarrierConnectionRequest(carrierConnectionRequest, dataField);
+        }
+    }
 
+    public static void addCompanyAliasDataFieldToConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, String companyAlias) {
+        if (!Strings.isNullOrEmpty(companyAlias)) {
+            DataField dataField = DataField.builder()
+                    .fieldName(DataField.COMPANY_ALIAS.getFieldName())
+                    .displayName(DataField.COMPANY_ALIAS.getDisplayName())
+                    .fieldType(DataFieldType.Static)
+                    .fieldValue(companyAlias)
+                    .build();
+            addDataFieldToCarrierConnectionRequest(carrierConnectionRequest, dataField);
+        }
+    }
+
+    public static void addCarrierCommentsDataFieldToConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, String carrierComments) {
+        if (!Strings.isNullOrEmpty(carrierComments)) {
+            DataField dataField = DataField.builder()
+                    .fieldName(DataField.CARRIER_COMMENTS.getFieldName())
+                    .displayName(DataField.CARRIER_COMMENTS.getDisplayName())
+                    .fieldType(DataFieldType.Static)
+                    .fieldValue(carrierComments)
+                    .build();
+            addDataFieldToCarrierConnectionRequest(carrierConnectionRequest, dataField);
+        }
+    }
+
+    private static void addDataFieldToCarrierConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, DataField dataField) {
+        if(carrierConnectionRequest != null && dataField != null) {
+            List<DataField> dataFieldList = carrierConnectionRequest.getFields();
+            // remove old ones.
+            dataFieldList.removeIf(df ->  dataField.getFieldName().equalsIgnoreCase(df.getFieldName()));
+            carrierConnectionRequest.getFields().add(dataField);
+        }
+    }
+
+    public static ObjectWriter getCsvObjectWriter(Class clazz, boolean withHeader) {
+        CsvMapper csvMapper = CsvMapper.csvBuilder()
+                .configure(JsonGenerator.Feature.IGNORE_UNKNOWN, true)
+                .build();
+        return withHeader ? csvMapper.writerFor(clazz).with(csvMapper.schemaFor(clazz).withHeader()) : csvMapper.writerFor(clazz).with(csvMapper.schemaFor(clazz).withoutHeader());
+    }
 }

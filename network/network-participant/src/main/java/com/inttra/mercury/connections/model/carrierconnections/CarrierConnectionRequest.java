@@ -20,12 +20,15 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
 import javax.validation.constraints.Size;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Data
@@ -125,6 +128,14 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
         return diffFields;
     }
 
+    @JsonIgnore
+    public boolean hasDataFieldsChanged(CarrierConnectionRequest objectToCompare) {
+        if(objectToCompare != null) {
+            return !compareDataFields(this.fields, objectToCompare.getFields()).isEmpty();
+        }
+        return false;
+    }
+
     public LOAFile getLOAFile() {
         return this.loaFile != null ? this.loaFile :
                 LOAFile.builder()
@@ -155,5 +166,40 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     @JsonIgnore
     public Integer getCarrierINTTRACompanyId() {
         return Optional.ofNullable(this.carrierInfo).map(CompanyInfo::getInttraCompanyId).orElse(null);
+    }
+
+    @JsonIgnore
+    public CarrierConnectionRequestExport buildCarrierConnectionRequestForExport() {
+        return CarrierConnectionRequestExport.builder()
+                .accountName(Optional.ofNullable(this.customerInfo).map(CompanyInfo::getCompanyName).orElse(""))
+                .companyId(getCustomerINTTRACompanyId())
+                .requestStatus(Optional.ofNullable(this.status).map(ConnectionRequestStatus::getDisplayValue).orElse(""))
+                .lastUpdated(this.lastModifiedDate)
+                .daysPending(getDaysPending())
+                .govtTaxId(getNamedDataFieldValue(DataField.GOVT_TAX_ID.getFieldName()))
+                .countryName(Optional.ofNullable(this.customerInfo).map(CompanyInfo::getCountryName).orElse(""))
+                .subDivision(Optional.ofNullable(this.customerInfo).map(CompanyInfo::getSubDivision).orElse(""))
+                .address(Optional.ofNullable(this.customerInfo).map(CompanyInfo::getAddress).orElse(""))
+                .cityName(Optional.ofNullable(this.customerInfo).map(CompanyInfo::getCityName).orElse(""))
+                .postalCode(Optional.ofNullable(this.customerInfo).map(CompanyInfo::getPostCode).orElse(""))
+                .carrierName(Optional.ofNullable(this.carrierInfo).map(CompanyInfo::getCompanyName).orElse(""))
+                .requestProducts(this.modules.stream().filter(Objects::nonNull).map(ModuleType::getDisplayName).collect(Collectors.toList()))
+                .bookingNumber(getNamedDataFieldValue(DataField.BOOKING_NUMBER.getFieldName()))
+                .blNumber(getNamedDataFieldValue(DataField.BILL_OF_LADING_NUMBER.getFieldName()))
+                .customerNumber(getNamedDataFieldValue(DataField.CUSTOMER_NUMBER.getFieldName()))
+                .contractNumber(getNamedDataFieldValue(DataField.CONTRACT_NUMBER.getFieldName()))
+                .annualVolume(getNamedDataFieldValue(DataField.TEU_VOLUME.getFieldName()))
+                .sharedAlias(getNamedDataFieldValue(DataField.SHARED_ALIAS.getFieldName()))
+                .companyAlias(getNamedDataFieldValue(DataField.COMPANY_ALIAS.getFieldName()))
+                .contactEmail(getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getDisplayName()))
+                .build();
+    }
+
+    @JsonIgnore
+    public Long getDaysPending() {
+        if (ConnectionRequestStatusType.PENDING_APPROVAL.equals(this.status.getType()) && this.lastModifiedDate != null) {
+            return TimeUnit.MILLISECONDS.toDays(Date.from(Instant.now()).getTime() - lastModifiedDate.getTime());
+        }
+        return null;
     }
 }

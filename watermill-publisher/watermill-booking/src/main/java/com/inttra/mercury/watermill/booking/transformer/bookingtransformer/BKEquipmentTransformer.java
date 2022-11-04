@@ -38,7 +38,7 @@ public class BKEquipmentTransformer {
             if (equipment != null) {
                 com.e2open.watermill.proto.logistics.Equipment.Builder equipmentBuilder =
                         com.e2open.watermill.proto.logistics.Equipment.newBuilder();
-                if(equipment.getCount()!=null){
+                if (equipment.getCount() != null) {
                     equipmentBuilder.setEquipmentCount(equipment.getCount());
                 }
                 equipmentBuilder.setIdentifierIsActual(equipment.isIdentifierIsActual());
@@ -104,13 +104,6 @@ public class BKEquipmentTransformer {
                 EquipmentHaulage equipmentHaulage = equipment.getHaulage();
                 if (equipmentHaulage != null) {
                     transformEquipmentHaulage(equipmentBuilder, equipmentHaulage);
-                }
-                //DGS Addition
-                if (equipment.getFumigationDateAndTime() != null && equipment.getFumigationDateAndTime().getLocalDateTime() != null) {
-                    equipmentBuilder.setFumigationDateAndTime(buildDateTime(equipment.getFumigationDateAndTime().getLocalDateTime()));
-                }
-                if (equipment.getFumigationTypeAndAmount() != null) {
-                    equipmentBuilder.setFumigationTypeAndAmount(equipment.getFumigationTypeAndAmount());
                 }
                 bookingBuilder.addEquipments(equipmentBuilder.build());
             }

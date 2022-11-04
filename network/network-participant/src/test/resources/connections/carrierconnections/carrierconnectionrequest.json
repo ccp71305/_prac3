@@ -67,10 +67,11 @@
     }
   ],
   "modules": [
-    "Booking"
+    "Booking", "ShippingInstruction"
   ],
   "sendNotification": true,
   "notificationEmailAddresses": [
     "sandeep.gonthkar@e2open.com"
-  ]
+  ],
+  "lastModifiedDate": "2022-10-10 10:10:10"
 }

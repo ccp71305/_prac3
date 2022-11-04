@@ -33,6 +33,7 @@ public class CarrierConnectionDetail {
     private List<ModuleType> serviceModules;
     private ConnectionRequestStatusType status;
     private List<Integer> statusReasonIds;
+    private String carrierComments;
 
     @JsonIgnore
     private CarrierConnectionRequest carrierConnectionRequest;  // Only used for internal processing.

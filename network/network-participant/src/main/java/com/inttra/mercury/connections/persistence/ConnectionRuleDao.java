@@ -83,4 +83,11 @@ public class ConnectionRuleDao {
     public void deleteCustomFieldFromConnectionRule(String connectionRuleId, Integer customFieldId) {
         connectionRuleMapper.deleteCustomFieldFromConnectionRule(connectionRuleId, customFieldId);
     }
+
+    @Transactional
+    public void deleteConnectionRule(String connectionRuleId) {
+        connectionRuleMapper.deleteDataFieldsForConnectionRule(connectionRuleId);
+        connectionRuleMapper.deleteRuleCountryForConnectionRule(connectionRuleId);
+        connectionRuleMapper.deleteConnectionRule(connectionRuleId);
+    }
 }

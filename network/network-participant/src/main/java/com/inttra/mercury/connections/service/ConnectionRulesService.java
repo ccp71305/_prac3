@@ -127,6 +127,10 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         return persistConnectionRule(inttraPrincipal, connectionRuleToPersist, updatedFields, newConnectionRule);
     }
 
+    public void deleteConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId) {
+        ConnectionRule connectionRuleFromDB = getConnectionRuleById(inttraPrincipal, networkParticipantId, ruleId); // Already does the validation
+        connRulesDao.deleteConnectionRule(connectionRuleFromDB.getRuleId());
+    }
 
     private ConnectionRule validateAndGetConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist) {
         ConnectionRule connectionRuleFromDBForUpd = null;

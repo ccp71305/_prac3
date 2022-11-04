@@ -25,11 +25,11 @@ public class CompanyInfo {
 
     private List<String> companyFunctions;
 
-    private String contactEmail;
-
     private String countryName;
 
     private String cityName;
 
+    private String subDivision;
 
+    private String postCode;
 }

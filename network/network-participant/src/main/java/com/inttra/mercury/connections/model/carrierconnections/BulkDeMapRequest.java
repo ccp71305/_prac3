@@ -24,6 +24,7 @@ public class BulkDeMapRequest {
     @NotEmpty
     @NotNull
     private List<Integer> demapReasonIds;
+    private String carrierComments;
 
     @NotEmpty
     @NotNull
