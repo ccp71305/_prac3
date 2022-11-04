@@ -23,7 +23,7 @@ public class OceanSchedulesPortPairGeneratorApplication {
      * @throws Exception if something goes wrong.
      */
     public static void main(final String[] args) throws Exception {
-        log.info("Starting OS Collector application ...");
+        log.info("Starting OS Port-Pair application ...");
 
         InttraServer<OceanSchedulesPortPairGeneratorConfig> server = InttraServer.<OceanSchedulesPortPairGeneratorConfig>builder()
                 .configurationClass(OceanSchedulesPortPairGeneratorConfig.class)
