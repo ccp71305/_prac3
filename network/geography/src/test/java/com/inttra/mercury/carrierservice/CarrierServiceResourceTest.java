@@ -1,219 +1,100 @@
 package com.inttra.mercury.carrierservice;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.carrierservice.model.CarrierService;
+import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
+import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
+import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
-import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.persistence.GeographyDao;
-import io.dropwizard.testing.junit.ResourceTestRule;
-import org.apache.commons.io.IOUtils;
-import org.junit.Rule;
+import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
 
-import javax.ws.rs.client.Invocation;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.WebApplicationException;
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 
 public class CarrierServiceResourceTest {
-    private final CarrierServiceDao carrierServiceDao = mock(CarrierServiceDao.class);
-    private final GeographyDao geographyDao = mock(GeographyDao.class);
+    private static CarrierServiceDao carrierServiceDao;
+    private static GeographyDao geographyDao;
 
-    @Rule
-    public final ResourceTestRule resources = ResourceTestRule.builder()
-            .addResource(new CarrierServiceResource(carrierServiceDao, geographyDao))
-            .build();
+    private static CarrierServiceResource carrierServiceResource;
+
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Arrays.asList(CarrierServiceMapper.class, GeographyMapper.class, CountryToContinentMapper.class),
+            Collections.emptyList(),
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.GEOGRAPHY
+    );
+
+    @BeforeClass
+    public static void setUp() {
+        carrierServiceDao = databaseRule.getInstance(CarrierServiceDao.class);
+        geographyDao = databaseRule.getInstance(GeographyDao.class);
+        carrierServiceResource = new CarrierServiceResource(carrierServiceDao, geographyDao);
+    }
 
     @Test
     public void shouldAcceptOptionallyTradeLane() throws IOException {
-        //given
-        Invocation.Builder request = resources.client().target("/carrier/service?participantid=120")
-                .request();
-        // when
-        Response response = request.get();
-
-        //then
-        // then
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(readResponseBody(response)).contains("[]");
+        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, 120, null, null);
+        assertThat(carrierServiceList != null);
+        assertThat(carrierServiceList.isEmpty());
     }
 
     @Test
     public void shouldAcceptValidTradeLaneParameter() throws IOException {
-        //given
-        Invocation.Builder request = resources.client().target("/carrier/service?participantid=120&tradelane=AS-AS")
-                .request();
-        // when
-        Response response = request.get();
-
-        //then
-        // then
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(readResponseBody(response)).contains("[]");
-    }
-
-    @Test
-    public void shouldValidateTradeLaneParameter() throws IOException {
-        //given
-        Invocation.Builder request = resources.client().target("/carrier/service?participantid=120&tradelane=AF-XT")
-                .request();
-        // when
-        Response response = request.get();
-
-        //then
-        // then
-        assertThat(response.getStatus()).isEqualTo(400);
-        assertThat(readResponseBody(response)).contains("{\"errors\":[\"query param tradelane is invalid, should consist of 2 continent codes separated by dash: AF-EU\"]}");
+        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, 120, "AS-AS", null);
+        assertThat(carrierServiceList != null);
+        assertThat(carrierServiceList.isEmpty());
     }
 
     @Test
     public void shouldReturnPortsByService() throws IOException {
-        //given
-        Invocation.Builder request = resources.client().target("/carrier/service/150/ports?polByTradeLane=AS-AS")
-                .request();
-        // when
-        Response response = request.get();
-
-        //then
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(readResponseBody(response)).contains("[]");
+        List<ServicePort> servicePortList = carrierServiceResource.getServicePorts(150, "AS-AS");
+        assertThat(servicePortList != null);
+        assertThat(servicePortList.isEmpty());
     }
 
     @Test
     public void shouldReturnServicesByName() throws IOException {
-        //given
-        final Invocation.Builder request = resources
-                .client()
-                .target("/carrier/service?participantid=120&name=RANDOM")
-                .request();
-
-        //when
-        Response response = request.get();
-
-        //then
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(readResponseBody(response)).contains("[]");
+        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(null, null, 120, null, "RANDOM");
+        assertThat(carrierServiceList != null);
+        assertThat(carrierServiceList.isEmpty());
     }
 
     @Test
     public void shouldReturnServicesByPorts() throws IOException {
-        //given
-        final Invocation.Builder request = resources
-                .client()
-                .target("/carrier/service?participantid=120&load=24522&discharge=22339")
-                .request();
-
-        //when
-        Response response = request.get();
-
-        //then
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(readResponseBody(response)).contains("[]");
+        List<CarrierService> carrierServiceList = carrierServiceResource.getServices(24522, 22339, 120, null, null);
+        assertThat(carrierServiceList != null);
+        assertThat(carrierServiceList.isEmpty());
     }
 
-    @Test
-    public void shouldReturnServicesByPortsOfEquivalence() throws IOException {
-        //given
-        final int portOfLoad = 24522;
-        final int portOfEq = 24533;
-        final int portOfDischarge = 22339;
-        given(geographyDao.getById(portOfLoad)).willReturn(Optional.of(
-                Geography.builder()
-                        .locationId(portOfLoad)
-                        .portsOfEquivalence(ImmutableList.of(Geography.builder()
-                                .locationId(portOfEq)
-                                .build()))
-                        .build()));
-        final Invocation.Builder request = resources
-                .client()
-                .target("/carrier/service?participantid=120&load=" + portOfLoad + "&discharge=" + portOfDischarge)
-                .request();
-
-        //when
-        Response response = request.get();
-
-        //then
-        verify(geographyDao).getById(portOfLoad);
-        verify(geographyDao).getById(portOfDischarge);
-        verify(carrierServiceDao).getCarrierServicesByPorts(eq(ImmutableSet.of(portOfLoad, portOfEq)), eq(ImmutableSet.of(portOfDischarge)), eq(120));
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(readResponseBody(response)).contains("[]");
-    }
-
-    @Test
+    @Test(expected = WebApplicationException.class)
     public void shouldFailOnTradelaneParameterWithExtras() throws IOException {
-        //given
-        final Invocation.Builder request = resources
-                .client()
-                .target("/carrier/service?participantid=120&tradelane=AS-AS&load=2555")
-                .request();
-
-        //when
-        Response response = request.get();
-
-        //then
-        assertThat(response.getStatus()).isEqualTo(400);
-        assertThat(readResponseBody(response)).contains("tradelane cannot be used with name, load, discharge");
+        carrierServiceResource.getServices(24522, null, 120, "AS-AS", null);
     }
 
-    @Test
+    @Test(expected = WebApplicationException.class)
     public void shouldFailOnNameParameterWithExtras() throws IOException {
-        //given
-        final Invocation.Builder request = resources
-                .client()
-                .target("/carrier/service?participantid=120&name=AS-AS&load=2555")
-                .request();
-
-        //when
-        Response response = request.get();
-
-        //then
-        assertThat(response.getStatus()).isEqualTo(400);
-        assertThat(readResponseBody(response)).contains("name cannot be used with tradelane, load, discharge");
+        carrierServiceResource.getServices(24522, null, 120, null, "AS-AS");
     }
 
-    @Test
+    @Test(expected = WebApplicationException.class)
     public void shouldFailOnLoadParameterWithoutDischarge() throws IOException {
-        //given
-        final Invocation.Builder request = resources
-                .client()
-                .target("/carrier/service?participantid=120&load=14525")
-                .request();
-
-        //when
-        Response response = request.get();
-
-        //then
-        assertThat(response.getStatus()).isEqualTo(400);
-        assertThat(readResponseBody(response)).contains("load cannot be used without discharge");
+        carrierServiceResource.getServices(14525, null, 120, null, null);
     }
 
-    @Test
+    @Test(expected = WebApplicationException.class)
     public void shouldFailOnDischargeParameterWithoutLoad() throws IOException {
-        //given
-        final Invocation.Builder request = resources
-                .client()
-                .target("/carrier/service?participantid=120&discharge=14525")
-                .request();
-
-        //when
-        Response response = request.get();
-
-        //then
-        assertThat(response.getStatus()).isEqualTo(400);
-        assertThat(readResponseBody(response)).contains("discharge cannot be used without load");
-    }
-
-    private String readResponseBody(Response response) throws IOException {
-        return IOUtils.readLines((InputStream) response.getEntity()).stream().collect(Collectors.joining());
+        carrierServiceResource.getServices(null, 14525, 120, null, null);
     }
 }
