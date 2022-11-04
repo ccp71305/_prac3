@@ -24,20 +24,30 @@ public class InttraLeg {
     private String conveyanceNumber;    // Voyage Number
     private String departureUnloc;
     private Integer departureLocationId;
+    private PortType departurePortType;
     private String departureCityName;
     private String departureCountry;
     private String departureSubdivision;
     private String departureTerminal;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime departureDate;
+    private LocalDateTime departureDepartureDate;
+    private Boolean departureDepartureDateActual;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime departureArrivalDate;
+    private Boolean departureArrivalDateActual;
     private String arrivalUnloc;
     private Integer arrivalLocationId;
+    private PortType arrivalPortType;
     private String arrivalCityName;
     private String arrivalCountry;
     private String arrivalSubdivision;
     private String arrivalTerminal;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime arrivalDate;
+    private LocalDateTime arrivalArrivalDate;
+    private Boolean arrivalArrivalDateActual;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime arrivalDepartureDate;
+    private Boolean arrivalDepartureDateActual;
     private Boolean transshipmentIndicator;
     private Integer transitDuration;    // in days
 }

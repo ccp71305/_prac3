@@ -27,20 +27,33 @@ public class InttraSchedule {
     private String imoNumber;
     private String originUnloc;
     private Integer originLocationId;
+    private PortType originPortType;
     private String originCountry;
     private String originCityName;
     private String originSubdivision;
     private String originTerminal;
     private String destinationUnloc;
     private Integer destinationLocationId;
+    private PortType destinationPortType;
     private String destinationCountry;
     private String destinationSubdivision;
     private String destinationCityName;
     private String destinationTerminal;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime originDepartureDate;
+    private Boolean originDepartureDateActual;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime originArrivalDate;
+    private Boolean originArrivalDateActual;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime destinationArrivalDate;
+    private Boolean destinationArrivalDateActual;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime destinationDepartureDate;
+    private Boolean destinationDepartureDateActual;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime estimatedTerminalCutoff;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

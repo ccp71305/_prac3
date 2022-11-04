@@ -541,6 +541,7 @@
         <module>oceanschedules-process/reporter</module>
         <module>oceanschedules-process/port-pair-reader</module>
         <module>oceanschedules-process/collector</module>
+        <module>oceanschedules-process/port-pair-generator</module>
         <module>partner-integrator</module>
         <module>network/referencedata</module>
         <module>shipment</module>
