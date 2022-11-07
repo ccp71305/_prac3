@@ -102,6 +102,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
             .isRequired(DataFieldRequiredType.R)
+            .validationRegex(Utils.CONTACT_EMAIL_FORMAT_REG_EX)
+            .errorText("Invalid email format")
             .order(81)
             .build();
 
