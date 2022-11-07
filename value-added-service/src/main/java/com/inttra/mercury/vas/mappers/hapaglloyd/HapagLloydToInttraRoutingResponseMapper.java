@@ -27,8 +27,7 @@ public class HapagLloydToInttraRoutingResponseMapper {
 
     public RoutingsResponse mapResponse(HapagLloydRoutingResponse hapagLloydResponse, Response response) {
         RoutingsResponse routingsResponse = null;
-        if (null != response && null != hapagLloydResponse && null != hapagLloydResponse.getRoutings()
-                && !hapagLloydResponse.getRoutings().isEmpty()) {
+        if (null != response && null != hapagLloydResponse && null != hapagLloydResponse.getRoutings()) {
 
             List<RoutingDetail> routings = new ArrayList<>();
             routingsResponse = RoutingsResponse.builder()
