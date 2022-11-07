@@ -198,7 +198,8 @@ public class EdiCustomizations {
                                 if(passThroughCodeMatches.size()>1 && StringUtils.isNotBlank(carrierSentAddress)) {
                                     heinekenCustomization = passThroughCodeMatches.stream()
                                             .filter(m -> StringUtils.isNotBlank(m.getCarrierNADAddressToInttra())
-                                    && m.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress.trim()))
+                                    && (m.getCarrierNADAddressToInttra().length() > 70 ?m.getCarrierNADAddressToInttra().substring(0, 70)
+                                                    :m.getCarrierNADAddressToInttra()).equalsIgnoreCase(carrierSentAddress))
                                             .findFirst().orElse(null);
 
                                 }else{
@@ -211,7 +212,7 @@ public class EdiCustomizations {
                             if (StringUtils.isNotBlank(carrierSentAddress)) {
                                 heinekenCustomization = carrierData.stream()
                                         .filter(c -> StringUtils.isNotBlank(c.getCarrierNADAddressToInttra())
-                                                && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress.trim()))
+                                                && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
                                         .findFirst()
                                         .orElse(null);
                             }
@@ -261,7 +262,7 @@ public class EdiCustomizations {
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getCity());
         }
 
-        String address = carrierSentAddress.toString();
+        String address = carrierSentAddress.toString().trim();
         return address.length() > 70 ? address.substring(0, 70) : address;
     }
 

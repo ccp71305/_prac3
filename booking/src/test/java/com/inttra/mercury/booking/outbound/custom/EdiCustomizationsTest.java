@@ -284,7 +284,57 @@ public class EdiCustomizationsTest {
 
         assertThat(mcLocationCountry).isNotNull();
         assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0S913");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo(" 0000003811 160 ZZZ+PSA HNN 913 SCHELDELAAN 601  Q913 ANTWERPEN 2040");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("0000003811 160 ZZZ+PSA HNN 913 SCHELDELAAN 601  Q913 ANTWERPEN 2040");
+
+    }
+
+    @Test
+    public void testHeinekenTerminalCodeMultiMatch_42184(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("CMDU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .passThroughCode("0000042184")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("0000042184 DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASV")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00DDE");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("0000042184 DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASV");
 
     }
 
