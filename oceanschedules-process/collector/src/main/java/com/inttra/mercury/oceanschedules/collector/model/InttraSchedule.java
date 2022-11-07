@@ -19,6 +19,8 @@ import java.util.List;
 public class InttraSchedule {
     private String scac;
     private String carrierName;
+    private Integer carrierId;
+    private Integer networkParticipantId;
     private String serviceName;
     private String vesselName;
     private String voyageNumber;

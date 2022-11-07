@@ -23,6 +23,7 @@ public class InttraLeg {
     private String transportName;       // Vessel name
     private String conveyanceNumber;    // Voyage Number
     private String departureUnloc;
+    private Integer departureLocationId;
     private String departureCityName;
     private String departureCountry;
     private String departureSubdivision;
@@ -30,6 +31,7 @@ public class InttraLeg {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime departureDate;
     private String arrivalUnloc;
+    private Integer arrivalLocationId;
     private String arrivalCityName;
     private String arrivalCountry;
     private String arrivalSubdivision;
