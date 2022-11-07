@@ -23,6 +23,7 @@ public class BulkApprovalRequest {
 
     private String existingSharedAlias;
     private String newSharedAlias;
+    private String carrierComments;
     @NotEmpty
     @NotNull
     List<CarrierConnectionDetail> connectionDetails;

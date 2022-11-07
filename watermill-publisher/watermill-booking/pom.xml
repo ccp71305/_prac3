@@ -14,10 +14,25 @@
     </parent>
 
     <repositories>
-       <repository>
+       <!--<repository>
             <id>booking-model-s3-release</id>
             <name>booking-model-s3-release</name>
             <url>s3://inttra-deployment/Booking/repo/release</url>
+        </repository>-->
+        <repository>
+            <id>watermill-local-repo</id>
+            <name>watermill-local-repo</name>
+            <url>file:${project.basedir}/lib</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </snapshots>
         </repository>
     </repositories>
     <dependencies>

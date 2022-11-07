@@ -142,7 +142,7 @@ CMDU:
   - inttraAddressToHeineken: PSA Noordzee K913 Scheldelaan 601 2040 Antwerpen BE
     inttraCodeToHeineken: 0S913
     carrierNADCodeToInttra: 0000003811
-    carrierNADAddressToInttra: 0000003811 160 192+PSA HNN 913 SCHELDELAAN 601  Q913 ANTWERPEN 2040
+    carrierNADAddressToInttra: 0000003811 160 ZZZ+PSA HNN 913 SCHELDELAAN 601  Q913 ANTWERPEN 2040
   - inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
     inttraCodeToHeineken: 01700
     carrierNADCodeToInttra: 0001059931
@@ -159,6 +159,14 @@ CMDU:
     inttraCodeToHeineken: Not used
     carrierNADCodeToInttra: 0000408364
     carrierNADAddressToInttra: 0000408364 KATOENNATIE KAAI 1227 kaai 1227 antwerpen ANTWERP 9130
+  - inttraAddressToHeineken: MPET 1718 Sint-Antoniusweg   9130 Antwerpen BE
+    inttraCodeToHeineken: 01718
+    carrierNADCodeToInttra: 0000003811
+    carrierNADAddressToInttra: 0000003811 MPET 1718 SINT ANTONIUSWEG KAAI 1718 ANTWERPEN 9130
+  - inttraAddressToHeineken: Antwerp Container Terminal Q730 Antwerpsebaan 57 2040 Antwerpen BE
+    inttraCodeToHeineken: 00730
+    carrierNADCodeToInttra: 0003316033
+    carrierNADAddressToInttra: 0003316033 Antwerp Container Terminal Q730 Antwerpsebaan 57 2040 Antwerpen BE
 EGLV:
   - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
     inttraCodeToHeineken: 00DDE

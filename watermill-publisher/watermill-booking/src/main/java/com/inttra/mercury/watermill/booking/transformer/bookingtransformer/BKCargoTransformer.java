@@ -1,6 +1,5 @@
 package com.inttra.mercury.watermill.booking.transformer.bookingtransformer;
 
-import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
 import com.e2open.watermill.proto.logistics.BookingTransaction;
 import com.e2open.watermill.proto.logistics.CargoLine;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
@@ -270,8 +269,17 @@ public class BKCargoTransformer {
             }
             dangerousBuilder.setLimitedQuantitiesIndicator(dangerousGood.isLimitedQuantities());
             if(StringUtils.isNotEmpty(dangerousGood.getInhalantHazard())){
-                dangerousBuilder.setInhalantHazardIndicator(dangerousGood.getInhalantHazard());
-
+                if ("Y".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                        || "true".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                        || "A".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                        || "B".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                        || "C".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                ){
+                    dangerousBuilder.setInhalantHazardIndicator(true);
+                } else {
+                    dangerousBuilder.setInhalantHazardIndicator(false);
+                }
+                dangerousBuilder.setInhalantHazardIndicatorCode(dangerousGood.getInhalantHazard());
             }
             dangerousBuilder.setEmptyUncleanedReceptacleIndicator(dangerousGood.isEmptyUncleanedReceptacle());
 

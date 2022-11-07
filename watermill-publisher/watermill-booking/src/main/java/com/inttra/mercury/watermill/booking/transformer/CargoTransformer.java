@@ -22,6 +22,8 @@ import com.inttra.mercury.watermill.booking.type.SegregationGroupMap;
 import com.inttra.mercury.watermill.booking.type.TemperatureTypeMap;
 import com.inttra.mercury.watermill.booking.type.VolumeTypeMap;
 import com.inttra.mercury.watermill.booking.type.WeightTypeMap;
+import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 
@@ -264,7 +266,23 @@ public class CargoTransformer {
                 dangerousBuilder.setSubstanceType(HazmatSubstanceTypeMap.resolve(dangerousGood.getSubstanceType()));
             }
             dangerousBuilder.setLimitedQuantitiesIndicator(dangerousGood.isLimitedQuantities());
-            dangerousBuilder.setInhalantHazardIndicator(dangerousGood.getInhalantHazard());
+            if(dangerousGood.getInhalantHazard()!=null){
+          
+                if(StringUtils.isNotEmpty(dangerousGood.getInhalantHazard())){
+                    if ("Y".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                            || "true".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                            || "A".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                            || "B".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                            || "C".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                    ){
+                        dangerousBuilder.setInhalantHazardIndicator(true);
+                    } else {
+                        dangerousBuilder.setInhalantHazardIndicator(false);
+                    }
+                    dangerousBuilder.setInhalantHazardIndicatorCode(dangerousGood.getInhalantHazard());
+                }
+
+            }
             dangerousBuilder.setEmptyUncleanedReceptacleIndicator(dangerousGood.isEmptyUncleanedReceptacle());
 
             if (dangerousGood.getTechnicalName() != null)
@@ -368,6 +386,9 @@ public class CargoTransformer {
             dangerousBuilder.setWaste(dangerousGood.isWaste());
             dangerousBuilder.setHot(dangerousGood.isHot());
             dangerousBuilder.setTechnicalNameRequired(dangerousGood.isTechnicalNameRequired());
+            if (dangerousGood.getShipmentFlashpoint() != null){
+                dangerousBuilder.setShipmentFlashPoint(dangerousGood.getShipmentFlashpoint());
+            }
             packageDetailBuilder.addDangerousGoods(dangerousBuilder.build());
         }
     }

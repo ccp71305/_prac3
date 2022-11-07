@@ -38,7 +38,7 @@ public class BKEquipmentTransformer {
             if (equipment != null) {
                 com.e2open.watermill.proto.logistics.Equipment.Builder equipmentBuilder =
                         com.e2open.watermill.proto.logistics.Equipment.newBuilder();
-                if(equipment.getCount()!=null){
+                if (equipment.getCount() != null) {
                     equipmentBuilder.setEquipmentCount(equipment.getCount());
                 }
                 equipmentBuilder.setIdentifierIsActual(equipment.isIdentifierIsActual());

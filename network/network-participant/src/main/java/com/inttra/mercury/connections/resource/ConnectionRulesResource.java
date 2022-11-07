@@ -22,6 +22,7 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Positive;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -160,11 +161,9 @@ public class ConnectionRulesResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public ParticipantConnectionRules getParticipantConnectionRules(@Context SecurityContext context,
                                                                     @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
-                                                                    @QueryParam("ruleName") String ruleName,
-                                                                    @QueryParam("status") Boolean status) {
+                                                                    @QueryParam("ruleName") String ruleName) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        boolean statusValue = status == null ? true : status.booleanValue();
-        List<ConnectionRule> results = rulesService.getParticipantConnectionRules(inttraPrincipal, networkParticipantId, ruleName, statusValue);
+        List<ConnectionRule> results = rulesService.getParticipantConnectionRules(inttraPrincipal, networkParticipantId, ruleName, true);
         return ParticipantConnectionRules.builder()
                 .rules(results)
                 .totalCount(results.size())
@@ -192,6 +191,18 @@ public class ConnectionRulesResource {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return rulesService.upsertConnectionRule(inttraPrincipal, networkParticipantId, connectionRule);
     }
+
+    @DELETE
+    @Timed
+    @Path("/rule/{networkParticipantId}/{ruleId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void deleteConnectionRule(@Context SecurityContext context,
+                                               @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                               @Valid @PathParam("ruleId") String ruleId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        rulesService.deleteConnectionRule(inttraPrincipal, networkParticipantId, ruleId);
+    }
+
 
     @POST
     @Timed

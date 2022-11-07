@@ -392,11 +392,11 @@ public class CargoValidationsTest {
     public void testPrimaryImoCodeNull() {
         ValidationContext context = mock(ValidationContext.class);
         DangerousGoods dangerous0 = new DangerousGoods();
-        dangerous0.setUndgNumber("123"); 
+        dangerous0.setUndgNumber("123");
         dangerous0.setShippingName("shippingName");
         dangerous0.setCode(null);
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        assertThat(errors0).isNotNull().isNotEmpty().hasSize(2).extracting(ValidationError::getCode).containsOnly(DangerousGoods.ERROR_996001);        
+        assertThat(errors0).isNotNull().isNotEmpty().hasSize(2).extracting(ValidationError::getCode).containsOnly(DangerousGoods.ERROR_996001);
         errors0.get(0).calcMessage(dangerous0, context);
         assertThat(errors0.get(0).getMessage()).isEqualTo("Primary IMO Class is required when hazmat details are provided for a cargo item.");
     }
@@ -405,7 +405,7 @@ public class CargoValidationsTest {
     public void testPrimaryImoCodeNotNullButEmpty() {
         ValidationContext context = mock(ValidationContext.class);
         DangerousGoods dangerous0 = new DangerousGoods();
-        dangerous0.setUndgNumber("123");        
+        dangerous0.setUndgNumber("123");
         dangerous0.setShippingName("shippingName");
         dangerous0.setCode("");
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);

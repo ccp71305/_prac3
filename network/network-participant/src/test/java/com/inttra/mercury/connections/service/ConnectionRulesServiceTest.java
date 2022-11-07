@@ -530,6 +530,29 @@ public class ConnectionRulesServiceTest {
         verifyZeroInteractions(connRulesDao, connAuditTrailService);
     }
 
+    @Test
+    public void testDeleteConnectionRule() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        String ruleId = UUID.randomUUID().toString();
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setRuleId(ruleId);
+
+        when((connRulesDao.findByRuleId(eq(ruleId)))).thenReturn(Optional.empty());
+        when(connRulesDao.add(any(ConnectionRule.class))).thenReturn(connRule1);
+        when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class))).thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
+
+        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, getTestConnectionRule(120));
+        assertNotNull(connectionRuleResult);
+        when((connRulesDao.findByRuleId(eq(ruleId)))).thenReturn(Optional.of(connectionRuleResult));
+        rulesService.deleteConnectionRule(inttraPrincipal, 120, connectionRuleResult.getRuleId());
+        verify(connRulesDao, times(1)).find(eq(120), eq(null), eq(true));
+        verify(connRulesDao, times(1)).add(any(ConnectionRule.class));
+        verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
+        verify(connRulesDao, times(1)).deleteConnectionRule(eq(connectionRuleResult.getRuleId()));
+        verify(connRulesDao, times(1)).findByRuleId(eq(ruleId));
+        verifyZeroInteractions(connRulesDao, connAuditTrailService);
+
+    }
 
     @Test
     public void updateConnectionRule() {
