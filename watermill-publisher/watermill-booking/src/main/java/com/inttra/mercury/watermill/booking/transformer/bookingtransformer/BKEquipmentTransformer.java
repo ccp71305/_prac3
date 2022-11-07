@@ -105,6 +105,13 @@ public class BKEquipmentTransformer {
                 if (equipmentHaulage != null) {
                     transformEquipmentHaulage(equipmentBuilder, equipmentHaulage);
                 }
+                //DGS Addition
+                if (equipment.getFumigationDateAndTime() != null && equipment.getFumigationDateAndTime().getLocalDateTime() != null) {
+                    equipmentBuilder.setFumigationDateAndTime(buildDateTime(equipment.getFumigationDateAndTime().getLocalDateTime()));
+                }
+                if (equipment.getFumigationTypeAndAmount() != null) {
+                    equipmentBuilder.setFumigationTypeAndAmount(equipment.getFumigationTypeAndAmount());
+                }
                 bookingBuilder.addEquipments(equipmentBuilder.build());
             }
         }

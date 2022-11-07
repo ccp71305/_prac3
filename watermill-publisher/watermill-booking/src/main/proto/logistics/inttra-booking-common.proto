@@ -103,7 +103,7 @@ message DangerousGoods {
   MarinePollutantType marine_pollutant = 13;
   //Aggregation State
   HazmatSubstanceType substance_type = 14;
-  string inhalant_hazard_indicator = 15;
+  bool inhalant_hazard_indicator = 15;
   bool empty_uncleaned_receptacle_indicator = 16;
   string technical_name = 17;
   Weight net_weight = 18;
@@ -133,6 +133,8 @@ message DangerousGoods {
   bool hot = 41;
   bool technical_name_required = 42;
   string shipment_flash_point = 43;
+  string inhalant_hazard_indicator_code = 44;
+
 
   message RadioactivityMeasure {
     RadioactivityMeasureType type = 1;
