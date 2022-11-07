@@ -192,14 +192,13 @@ public class EdiCustomizations {
                                             && c.getCarrierNADCodeToInttra().equalsIgnoreCase(fullDropOff.getPassThroughCode()))
                                     .collect(Collectors.toList());
 
-                            if(passThroughCodeMatches!=null && !passThroughCodeMatches.isEmpty()
-                                    && StringUtils.isNotBlank(carrierSentAddress)){
+                            if(passThroughCodeMatches!=null && !passThroughCodeMatches.isEmpty()){
                                 /**more than 1 result for the pass through code was found - hence equate with the carrier sent address
                                 to get the correct value**/
-                                if(passThroughCodeMatches.size()>1) {
-                                    passThroughCodeMatches.stream()
+                                if(passThroughCodeMatches.size()>1 && StringUtils.isNotBlank(carrierSentAddress)) {
+                                    heinekenCustomization = passThroughCodeMatches.stream()
                                             .filter(m -> StringUtils.isNotBlank(m.getCarrierNADAddressToInttra())
-                                    && m.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
+                                    && m.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress.trim()))
                                             .findFirst().orElse(null);
 
                                 }else{
@@ -207,14 +206,12 @@ public class EdiCustomizations {
                                     heinekenCustomization = passThroughCodeMatches.get(0);
                                 }
                             }
-
-
                         } else {
 
                             if (StringUtils.isNotBlank(carrierSentAddress)) {
                                 heinekenCustomization = carrierData.stream()
                                         .filter(c -> StringUtils.isNotBlank(c.getCarrierNADAddressToInttra())
-                                                && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
+                                                && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress.trim()))
                                         .findFirst()
                                         .orElse(null);
                             }
