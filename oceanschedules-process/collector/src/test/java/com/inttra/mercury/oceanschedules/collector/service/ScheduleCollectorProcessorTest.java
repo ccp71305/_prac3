@@ -4,7 +4,7 @@ import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollectorConfig;
 import com.inttra.mercury.oceanschedules.collector.config.ScheduleCollectorConfig;
-import com.inttra.mercury.oceanschedules.collector.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SQSConfig;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
