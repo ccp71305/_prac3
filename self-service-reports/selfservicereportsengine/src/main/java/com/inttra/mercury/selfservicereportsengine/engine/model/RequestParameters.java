@@ -4,11 +4,14 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
+import java.text.SimpleDateFormat;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -116,8 +119,11 @@ public class RequestParameters {
 
     private DateTime getDateTime(String key, DateTime defaultValue) {
         String dateTimeStr = getString(key);
-        if(Strings.isNullOrEmpty(dateTimeStr)) {
+        if (Strings.isNullOrEmpty(dateTimeStr)) {
             return defaultValue;
+            //FOR ION-2051 End date Issue in SSR Templates
+        } else if(dateTimeStr.equalsIgnoreCase(Parameter.PARAM_VALUE_ANY)){
+            return DateTime.now();
         }
 
         return dateTimeStr.contains(":") ? PARAM_DATE_TIME_FORMATTER.parseDateTime(dateTimeStr)
@@ -157,5 +163,13 @@ public class RequestParameters {
         if(this.requestParameterList == null) {
             throw new IllegalStateException("Request parameters are not yet fetched.");
         }
+    }
+
+    public String getStringDate(String key){
+            String val = getString(key, null);
+            if(StringUtils.isNotBlank(val) && Parameter.PARAM_VALUE_ANY.equals(val)){
+                val = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+            }
+            return val;
     }
 }
