@@ -16,8 +16,6 @@
     
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <lombok.version>1.18.6</lombok.version>
-        <dropwizard.version>2.0.21</dropwizard.version>
     </properties>
     <dependencies>
         <dependency>
