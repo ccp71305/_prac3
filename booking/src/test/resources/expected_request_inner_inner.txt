@@ -138,7 +138,7 @@ MAIN CARRIAGE:
 --------------------------------------------------
 
 --------------------------------------------------
-OUTER PACK 2314 DETAILS:
+OUTER PACK 2314&nbsp;DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
@@ -233,7 +233,7 @@ OUTER PACK 2314 DETAILS:
     Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
-OUTER PACK 2214 DETAILS:
+OUTER PACK 2214&nbsp;DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
@@ -272,7 +272,7 @@ OUTER PACK 2214 DETAILS:
       Gross Volume:  506.9144 Cubic Feet
 
 --------------------------------------------------
-INNER PACK 2214 DETAILS:
+INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
 --------------------------------------------------
    Cargo Item:  3
    Number of Packages:  2888
@@ -280,7 +280,7 @@ INNER PACK 2214 DETAILS:
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
-   CARGO DESCRIPTION (INNER PACK 2214):
+   CARGO DESCRIPTION (INNER PACK):
    --------------------------------------------------
    GOODSDESCRIPTION_kh4oRzSpo
 
@@ -298,20 +298,20 @@ INNER PACK 2214 DETAILS:
       Cargo Height:  348.72886982739 Feet
 
    --------------------------------------------------
-   EQUIPMENTIDENT (INNER PACK 2214):
+   EQUIPMENTIDENT (INNER PACK):
    --------------------------------------------------
       Number of Packages:  4601
       Cargo Weight (Excluding Tare):  669.526 Pounds
       Gross Volume:  45.3454 Cubic Feet
    --------------------------------------------------
-   EQUIPMENTIDENT (INNER PACK 2214):
+   EQUIPMENTIDENT (INNER PACK):
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.234 Pounds
       Gross Volume:  489.6932 Cubic Feet
 
    --------------------------------------------------
-   HAZARDOUS DETAILS (INNER PACK 2214):
+   HAZARDOUS DETAILS (INNER PACK):
    --------------------------------------------------
    PROPER SHIPPING NAME:  shippingName
 
