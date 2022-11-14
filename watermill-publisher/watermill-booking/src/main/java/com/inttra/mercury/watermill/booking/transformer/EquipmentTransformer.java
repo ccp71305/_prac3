@@ -25,7 +25,9 @@ import com.inttra.mercury.watermill.booking.type.VolumeTypeMap;
 import com.inttra.mercury.watermill.booking.type.WeightTypeMap;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.GasType.HUMIDITY;
 import static com.inttra.mercury.watermill.booking.transformer.TransformerHelper.buildDateTime;
@@ -85,7 +87,7 @@ public class EquipmentTransformer {
 
                 List<String> equipmentComments = equipment.getComments();
                 if (equipmentComments != null) {
-                    equipmentBuilder.addAllComments(equipmentComments);
+                    equipmentBuilder.addAllComments(equipmentComments.stream().filter(Objects::nonNull).collect(Collectors.toList()));
                 }
 
                 ReeferHandling reeferHandling = equipment.getReeferHandling();
