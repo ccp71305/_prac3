@@ -192,7 +192,7 @@ OUTER PACK 1 DETAILS:
    EMS:  emsNumber
    Aggregation State:  Gas
    Limited Quantity
-   Packing Group:  2 (Medium Danger)
+   Packing Group:  ll (Medium Danger)
    Net Explosive Content:  123 Pounds
    Net Volume:  234 Gallons
    Flash Point Temperature:  shipmentFlashpoint Centigrade

@@ -1139,7 +1139,7 @@
     {{~#each Contract.packageDetails }}
     <tr valign="top">
         <td>
-            <span class="data_nopad">({{ @index_1 }})&nbsp;Outer</span>
+            <span class="data_nopad">({{ lineNumber }})&nbsp;{{#equals 'OUTER' packageType ~}}Outer{{~ else equals 'INNER' packageType ~}}Inner{{~ else equals 'INNERINNER' packageType ~}}Inner-Inner{{~/equals }}</span>
         </td>
         <td>
             <span class="data_nopad">

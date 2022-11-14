@@ -1,7 +1,7 @@
 {{~#each this.dangerousGoods }}
 
    --------------------------------------------------
-   HAZARDOUS DETAILS (OUTER PACK {{@../index_1 }}):
+   HAZARDOUS DETAILS ({{@../this.packageType}} PACK {{@../this.lineNumber }}):
    --------------------------------------------------
 {{~#if shippingName }}
    PROPER SHIPPING NAME:  {{ shippingName }}
