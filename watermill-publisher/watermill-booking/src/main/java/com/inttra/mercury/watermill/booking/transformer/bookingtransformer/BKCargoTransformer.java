@@ -273,7 +273,7 @@ public class BKCargoTransformer {
             if (dangerousGood.getTechnicalName() != null)
                 dangerousBuilder.setTechnicalName(dangerousGood.getTechnicalName());
 
-            if (dangerousGood.getNetNetWeight() != null)
+            if (dangerousGood.getNetNetWeight() != null && dangerousGood.getNetNetWeight().getWeightType()!=null && dangerousGood.getNetNetWeight().getWeightValue()!=null)
                 dangerousBuilder.setNetWeight(com.e2open.watermill.proto.logistics.Weight.newBuilder()
                         .setType(WeightTypeMap.resolve(dangerousGood.getNetNetWeight().getWeightType()))
                         .setValue(Double.parseDouble(dangerousGood.getNetNetWeight().getWeightValue()))

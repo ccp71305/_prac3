@@ -73,7 +73,7 @@ public class BKEquipmentTransformer {
                     equipmentBuilder.setNetWeight(weight);
                 }
 
-                if (equipment.getNetVolume() != null) {
+                if (equipment.getNetVolume() != null && equipment.getNetVolume().getVolumeValue()!=null && equipment.getNetVolume().getVolumeType()!=null) {
                     com.e2open.watermill.proto.logistics.Volume volume = com.e2open.watermill.proto.logistics.Volume.newBuilder()
                             .setType(VolumeTypeMap.resolve(equipment.getNetVolume().getVolumeType()))
                             .setValue(Double.parseDouble(equipment.getNetVolume().getVolumeValue()))
