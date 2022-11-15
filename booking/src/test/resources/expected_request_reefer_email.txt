@@ -179,6 +179,7 @@ OUTER PACK 3160&nbsp;DETAILS:
    --------------------------------------------------
    HAZARDOUS DETAILS (OUTER PACK 3160):
    --------------------------------------------------
+
    PROPER SHIPPING NAME:  shippingName
 
    TECHNICAL NAME:  technicalName

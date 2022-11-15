@@ -181,5 +181,15 @@ public class HandlebarsEmailTemplate {
                 return !Objects.equal(obj1, obj2) ? options.fn() : options.inverse();
             }
         }
+
+        public CharSequence equalsEither(Object val1,Object val2, Options options) throws IOException {
+            Object obj2 = options.param(0);
+            if (obj2 != null && obj2.getClass().isEnum()) {
+                Enum<?> e = (Enum) obj2;
+                return (Objects.equal(val1, e.name()) || Objects.equal(val2, e.name())) ? options.fn() : options.inverse();
+            } else {
+                return (Objects.equal(val1, obj2) || Objects.equal(val2, obj2)) ? options.fn() : options.inverse();
+            }
+        }
     }
 }

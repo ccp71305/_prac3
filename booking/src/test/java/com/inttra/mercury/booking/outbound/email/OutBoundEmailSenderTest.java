@@ -988,14 +988,36 @@ public class OutBoundEmailSenderTest {
 
 
     @Test
-    public void testRequestInnerInner() throws Exception {
+    public void testRequestInner() throws Exception {
         // expected
         Channel channel = Channel.WEB;
-        String expectedEmailContent = loadExpectedEmailContent("expected_request_inner_inner.txt");
-        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_inner_inner.html");
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_inner.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_inner.html");
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_inner_inner.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        Map<String,Object> vars = new HashMap<String,Object>();
+        vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
+        vars.put("IsIncludeHTMLAttachment",false);
+        vars.put("InttraReference",requestContract.getInttraReference());
+        vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+        vars.put(REMOVE_NESTED_EMAIL_TAG, false);
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+                "no-reply@booking-alpha.inttra.com", "Hazmat Booking Request, IR=null, REV=3, CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_e...", expectedEmailHtmlContent, expectedEmailContent),vars);
+    }
+
+    @Test
+    public void testRequestsSingleLine() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_req_singleline_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_req_singleline_email.html");
+
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_packageType_singleline.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());

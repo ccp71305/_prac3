@@ -506,7 +506,7 @@ REQUESTED TRANSSHIPMENT PORT
 {{~#each Contract.packageDetails }}
 
 --------------------------------------------------
-{{packageType}} PACK {{~#equals 'OUTER' packageType}} {{ lineNumber }} {{~/equals ~}}&nbsp;DETAILS{{~#notEquals 'OUTER' packageType}} (OUTER PACK {{ lineNumber }}){{~/notEquals ~}}:
+{{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{ lineNumber }} {{~/equals ~}}&nbsp;DETAILS{{~#notEquals 'OUTER' packageType.description}} (OUTER PACK {{ lineNumber }}){{~/notEquals ~}}:
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
 {{~#if count }}
@@ -526,13 +526,41 @@ REQUESTED TRANSSHIPMENT PORT
 {{!-- Clean line break --}}
 
    --------------------------------------------------
-   CARGO DESCRIPTION ({{packageType}} PACK {{~#equals 'OUTER' packageType}} {{ lineNumber }}{{~/equals ~}}):
+   CARGO DESCRIPTION ({{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{ lineNumber }}{{~/equals ~}}):
    --------------------------------------------------
 {{~#if goodsDescription }}
    {{ goodsDescription }}
 {{~else }}
    Not Provided
 {{~/if ~}}
+{{~#equals 'SINGLELINE' packageType}}
+   {{~#xif 'or' inTypeDescription inCount}}
+
+--------------------------------------------------
+INNER PACK {{ lineNumber }} DETAILS:
+--------------------------------------------------
+   Cargo Item:  {{ @index_1 }}
+   {{~#if count }}
+   Number of Packages:  {{ inCount }}
+   {{~/if ~}}
+   {{~#if typeDescription }}
+   Package Type:  {{ inTypeDescription }}
+   {{~/if ~}}
+   {{/xif}}
+   {{~#xif 'or' inInCount inInTypeDescription}}
+
+--------------------------------------------------
+INNER INNER PACK {{ lineNumber }} DETAILS:
+--------------------------------------------------
+   Cargo Item:  {{ @index_1 }}
+   {{~#if count }}
+   Number of Packages:  {{ inInCount }}
+   {{~/if ~}}
+   {{~#if typeDescription }}
+   Package Type:  {{ inInTypeDescription }}
+   {{~/if ~}}
+   {{/xif}}
+{{~/equals ~}}
 {{~#if marksAndNumbers }}
     --------------------------------------------------
     MARKS AND NUMBERS
@@ -598,7 +626,7 @@ REQUESTED TRANSSHIPMENT PORT
 {{!-- TODO: additional cargo demensions?? --}}
 {{#each splitGoodsDetailsList }}
    --------------------------------------------------
-   {{upper equipmentIdentifier }} ({{packageType}} PACK {{~#equals 'OUTER' packageType}} {{ lineNumber }}{{~/equals ~}}):
+   {{upper equipmentIdentifier }} ({{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{ lineNumber }}{{~/equals ~}}):
    --------------------------------------------------
       Number of Packages:  {{ packageCount }}
 {{~#if grossWeight.weightValue }}

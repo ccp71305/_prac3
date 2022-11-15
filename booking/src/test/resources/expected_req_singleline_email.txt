@@ -138,7 +138,7 @@ MAIN CARRIAGE:
 --------------------------------------------------
 
 --------------------------------------------------
-OUTER PACK 2314&nbsp;DETAILS:
+OUTER PACK 3160&nbsp;DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
@@ -146,9 +146,23 @@ OUTER PACK 2314&nbsp;DETAILS:
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
-   CARGO DESCRIPTION (OUTER PACK 2314):
+   CARGO DESCRIPTION (OUTER PACK 3160):
    --------------------------------------------------
    GOODSDESCRIPTION_kh4oRzSpo
+
+--------------------------------------------------
+INNER PACK 3160 DETAILS:
+--------------------------------------------------
+   Cargo Item:  1
+   Number of Packages:  4
+   Package Type:  IN-TYPEVALUE_Sy12345
+
+--------------------------------------------------
+INNER INNER PACK 3160 DETAILS:
+--------------------------------------------------
+   Cargo Item:  1
+   Number of Packages:  5
+   Package Type:  ININ-TYPEVALUE_Sy12345
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  617.094 Pounds
@@ -164,20 +178,20 @@ OUTER PACK 2314&nbsp;DETAILS:
       Cargo Height:  348.72886982739 Feet
 
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 2314):
+   EQUIPMENTIDENT (OUTER PACK 3160):
    --------------------------------------------------
       Number of Packages:  4601
       Cargo Weight (Excluding Tare):  669.526 Pounds
       Gross Volume:  45.3454 Cubic Feet
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 2314):
+   EQUIPMENTIDENT (OUTER PACK 3160):
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.234 Pounds
       Gross Volume:  489.6932 Cubic Feet
 
    --------------------------------------------------
-   HAZARDOUS DETAILS (OUTER PACK 2314):
+   HAZARDOUS DETAILS (INNER INNER PACK):
    --------------------------------------------------
    PROPER SHIPPING NAME:  shippingName
 
@@ -233,7 +247,7 @@ OUTER PACK 2314&nbsp;DETAILS:
     Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
-OUTER PACK 2214&nbsp;DETAILS:
+OUTER PACK 3159&nbsp;DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
@@ -241,7 +255,7 @@ OUTER PACK 2214&nbsp;DETAILS:
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
-   CARGO DESCRIPTION (OUTER PACK 2214):
+   CARGO DESCRIPTION (OUTER PACK 3159):
    --------------------------------------------------
    GOODSDESCRIPTION_myKOrRPX
 
@@ -259,112 +273,17 @@ OUTER PACK 2214&nbsp;DETAILS:
       Cargo Height:  334.12309783238 Meter
 
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 2214):
+   EQUIPMENTIDENT (OUTER PACK 3159):
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.436 Kilograms
       Gross Volume:  216.7213 Cubic Meters
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 2214):
+   EQUIPMENTIDENT (OUTER PACK 3159):
    --------------------------------------------------
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.785 Pounds
       Gross Volume:  506.9144 Cubic Feet
-
---------------------------------------------------
-INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
---------------------------------------------------
-   Cargo Item:  3
-   Number of Packages:  2888
-   Package Type:  TYPEVALUE_Sy12345
-   Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
-
-   --------------------------------------------------
-   CARGO DESCRIPTION (INNER PACK):
-   --------------------------------------------------
-   GOODSDESCRIPTION_kh4oRzSpo
-
-   --------------------------------------------------
-   Cargo Weight (Excluding Tare):  617.094 Pounds
-   Gross Volume:  504.3678 Cubic Feet
-   Export License Number:  VALUE_aY2lPWm
-      Issue Date:  2019-05-04
-      Expiry Date:  2019-10-14
-   SKU Number:  VALUE_KBwOD9uFR
-
-   LCL CARGO DIMENSIONS
-      Cargo Length:  863.61046897852 Feet
-      Cargo Width:  545.76940348122 Feet
-      Cargo Height:  348.72886982739 Feet
-
-   --------------------------------------------------
-   EQUIPMENTIDENT (INNER PACK):
-   --------------------------------------------------
-      Number of Packages:  4601
-      Cargo Weight (Excluding Tare):  669.526 Pounds
-      Gross Volume:  45.3454 Cubic Feet
-   --------------------------------------------------
-   EQUIPMENTIDENT (INNER PACK):
-   --------------------------------------------------
-      Number of Packages:  3334
-      Cargo Weight (Excluding Tare):  752.234 Pounds
-      Gross Volume:  489.6932 Cubic Feet
-
-   --------------------------------------------------
-   HAZARDOUS DETAILS (INNER PACK):
-   --------------------------------------------------
-   PROPER SHIPPING NAME:  shippingName
-
-   TECHNICAL NAME:  technicalName
-
-   UN Number/NA Number:  undgNumber
-   IMDG Amendment:  versionNumber
-   IMO Classification:  abc
-   Sub Risk 1:  imoCode1
-   Sub Risk 2:  imoCode2
-   Not Marine Pollutant
-   EMS:  emsNumber
-   Aggregation State:  Gas
-   Limited Quantity
-   Packing Group:  ll (Medium Danger)
-   Net Explosive Content:  123 Pounds
-   Net Volume:  234 Gallons
-   Flash Point Temperature:  shipmentFlashpoint Centigrade
-   Segregation Group:  SGG5
-
-   EMERGENCY CONTACT
-
-    Contact Name:  contact name
-    Contact Phone Number:  123, 234
-
-   ADDITIONAL DETAILS
-
-    Empty, Uncleaned Receptacle
-
-   US Information (49CFR)
-
-    Inhalant Hazard:  true
-
-   ADDITIONAL INFORMATION
-
-    Radioactive Measurement:  1.2 Megabecquerels
-    Acid Concentration:  2.2 Percent Acid to Water
-
-    General Comments
-    additionalInformation
-
-    Radioactive Goods Information
-    radioActiveAdditionalInformation
-
-    Regulatory Information
-    regulatoryInformation
-
-    Placard Information
-    hazardInformation
-
-    IBC Package Code:  packageInfo
-    TREM Card Number:  termCardNumber
-    Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
 6. CONTAINER DETAILS:

@@ -1,8 +1,22 @@
 {{~#each this.dangerousGoods }}
+    {{~#xif 'or'  inTypedescription inCount }}
+        {{~#xif 'or'  inInTypedescription inInCount }}
 
    --------------------------------------------------
-   HAZARDOUS DETAILS ({{@../this.packageType}} PACK {{~#equals 'OUTER' @../this.packageType}} {{@../this.lineNumber }}{{~/equals ~}}):
+   HAZARDOUS DETAILS (INNER INNER PACK):
    --------------------------------------------------
+        {{~else }}
+
+   --------------------------------------------------
+   HAZARDOUS DETAILS (INNER PACK):
+   --------------------------------------------------
+        {{/xif~}}
+    {{~else }}
+
+   --------------------------------------------------
+   HAZARDOUS DETAILS ({{@../this.packageType.description}} PACK {{~#equals 'OUTER' @../this.packageType}} {{@../this.lineNumber }}{{~/equals ~}}):
+   --------------------------------------------------
+{{/xif~}}
 {{~#if shippingName }}
    PROPER SHIPPING NAME:  {{ shippingName }}
 {{/if~}}
