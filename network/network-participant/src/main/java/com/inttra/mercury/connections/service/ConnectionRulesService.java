@@ -240,9 +240,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
      */
     @Transactional
     public ParticipantExcludedCountries refreshParticipantExcludedCountries(InttraPrincipal inttraPrincipal,  ParticipantExcludedCountries pExcludedCountries) {
-
         log.info("Refresh Participant Excluded Countries: " + JsonSupport.toJson(pExcludedCountries));
-
         // Validations
         JSRValidator.validateAndThrow(pExcludedCountries, "Participant Excluded Countries cannot be null"); // request validation
         int networkParticipantId = pExcludedCountries.getNetworkParticipantId();
@@ -250,66 +248,34 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
         validateCountryIdList(pExcludedCountries.getExcludedCountries());
 
-
         List<NetworkParticipantAttribute> excludedCountryForConnRulesAttListFromDB = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
         log.info("Existing Attributes count (Exclude country List) : " + excludedCountryForConnRulesAttListFromDB.size());
 
-        // delete the existing attributeList
-        if (!excludedCountryForConnRulesAttListFromDB.isEmpty()) {
-             nParticipantService.deleteParticipantAttributes(excludedCountryForConnRulesAttListFromDB.stream().map(NetworkParticipantAttribute::getId).collect(Collectors.toList()));
-        }
+        Set<Integer> excludedCountriesFromRequest = pExcludedCountries.getExcludedCountries() == null ? Collections.emptySet() : Sets.newHashSet(pExcludedCountries.getExcludedCountries());
 
-        // add new entries
-        final List<NetworkParticipantAttribute> updatedNetworkParticipantAttributeList = new ArrayList<>();
-        if (pExcludedCountries.getExcludedCountries() != null && !pExcludedCountries.getExcludedCountries().isEmpty()) {
-            pExcludedCountries.getExcludedCountries().stream()
-                    .filter(Objects::nonNull)
-                    .map(countryId -> {
-                        NetworkParticipantAttribute attribute = NetworkParticipantAttribute.builder()
-                                .networkParticipantId(networkParticipantId)
-                                .name(NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey())
-                                .value(countryId.toString())
-                                .active(true)
-                                .build();
-                        attribute.addAudit(inttraPrincipal, true);
-                        return attribute;
-                    })
-                    .forEach(pAttribute -> updatedNetworkParticipantAttributeList.add(nParticipantService.addParticipantAttribute(pAttribute)));
-        }
-        return buildParticipantExcludedCountries(networkParticipantId, updatedNetworkParticipantAttributeList);
+        // Remove the ones not found in db
+        removeParticipantExcludedCountriesIfAny(excludedCountriesFromRequest, excludedCountryForConnRulesAttListFromDB);
+
+        // Add the ones not found in DB
+        addParticipantExcludedCountriesIfAny(inttraPrincipal, networkParticipantId, excludedCountriesFromRequest, excludedCountryForConnRulesAttListFromDB);
+
+        // refresh the connection rules.
+        refreshConnectionRulesForExclusionCountryUpdate(inttraPrincipal, networkParticipantId);
+
+        return getParticipantExcludedCountries(networkParticipantId);
     }
 
-    public ParticipantExcludedCountries refreshParticipantExcludedCountries2(InttraPrincipal inttraPrincipal,  ParticipantExcludedCountries pExcludedCountries) {
-        log.info("Refresh Participant Excluded Countries: " + JsonSupport.toJson(pExcludedCountries));
-        // Validations
-        JSRValidator.validateAndThrow(pExcludedCountries, "Participant Excluded Countries cannot be null"); // request validation
-        int networkParticipantId = pExcludedCountries.getNetworkParticipantId();
-        NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
-        validateCountryIdList(pExcludedCountries.getExcludedCountries());
-
-        List<NetworkParticipantAttribute> excludedCountryForConnRulesAttListFromDB = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
-        log.info("Existing Attributes count (Exclude country List) : " + excludedCountryForConnRulesAttListFromDB.size());
-
-
-        // Sets.difference - The returned set contains all elements that are contained by countryIdListFromDB
-        // and not contained by pExcludedCountries.getExcludedCountries(). -  The removed elements
-        Set<Integer> countryListTobeRemoved = Sets.difference(countryIdListFromDB, Sets.newHashSet(pExcludedCountries.getExcludedCountries()));
+    private void addParticipantExcludedCountriesIfAny(InttraPrincipal inttraPrincipal, int networkParticipantId,
+                                                      Set<Integer> excludedCountriesFromRequest,
+                                                      List<NetworkParticipantAttribute> excludedCountryForConnRulesAttListFromDB) {
+        Set<Integer> countryIdListFromDB = excludedCountryForConnRulesAttListFromDB.stream()
+                .filter(Objects::nonNull)
+                .map(attribute -> Integer.valueOf(attribute.getValue()))
+                .collect(Collectors.toSet());
 
         // Returns the set of items contained in request and not in DB.
-        Set<Integer> countryListTobeAdded = Sets.difference(Sets.newHashSet(pExcludedCountries.getExcludedCountries()), countryIdListFromDB);
+        Set<Integer> countryListTobeAdded = Sets.difference(excludedCountriesFromRequest, countryIdListFromDB);
 
-
-        if(countryListTobeRemoved != null && !countryListTobeRemoved.isEmpty()) {
-            List<Integer> networkParticipantAttributeListToDelete = excludedCountryForConnRulesAttListFromDB.stream()
-                    .filter(Objects::nonNull)
-                    .filter(attribute -> StringUtils.isNumeric(attribute.getValue()))
-                    .filter(attribute -> countryListTobeRemoved.contains(Integer.valueOf(attribute.getValue())))
-                    .map(NetworkParticipantAttribute::getId)
-                    .collect(Collectors.toList());
-
-            nParticipantService.deleteParticipantAttributes(networkParticipantAttributeListToDelete);
-        }
 
         if(countryListTobeAdded != null && !countryListTobeAdded.isEmpty()) {
             countryListTobeAdded.stream().map(countryId -> {
@@ -323,16 +289,11 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
                 return attribute;
             }).forEach(pAttribute -> nParticipantService.addParticipantAttribute(pAttribute));
         }
-        return getParticipantExcludedCountries(networkParticipantId);
-
     }
 
-    private void removeParticipantExcludedCountriesIfAny(int networkParticipantId,  Set<Integer> excludedCountriesFromRequest, List<NetworkParticipantAttribute> excludedCountryForConnRulesAttListFromDB) {
+    private void removeParticipantExcludedCountriesIfAny(Set<Integer> excludedCountriesFromRequest, List<NetworkParticipantAttribute> excludedCountryForConnRulesAttListFromDB) {
         Set<Integer> countryIdListFromDB = excludedCountryForConnRulesAttListFromDB.stream()
                 .filter(Objects::nonNull)
-                .filter(attribute -> networkParticipantId == attribute.getNetworkParticipantId())
-                .filter(attribute -> NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey().equalsIgnoreCase(attribute.getName()))
-                .filter(attribute -> StringUtils.isNumeric(attribute.getValue()))
                 .map(attribute -> Integer.valueOf(attribute.getValue()))
                 .collect(Collectors.toSet());
 
@@ -352,23 +313,41 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         }
     }
 
-    private void removeCountryIdFromConnectionRules(List<Integer> countryIdListTobeRemoved, int networkParticipantId) {
+    /**
+     * Refresh the connection rule when exclusion country list is updated.
+     * 1. Get the new Excluded Country List.
+     * 2. Check the countryId for each rule. Remove countryId from the rule if it is been found in the exclusion list.
+     * 3. If the rule contains no country, remove the connection rule.
+     * @param inttraPrincipal
+     * @param networkParticipantId
+     */
+    private void refreshConnectionRulesForExclusionCountryUpdate(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+
+        List<NetworkParticipantAttribute> excludedCountryForConnRulesAttListFromDB = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
+        Set<Integer> excludedCountryIdListFromDB = excludedCountryForConnRulesAttListFromDB.stream()
+                .filter(Objects::nonNull)
+                .map(attribute -> Integer.valueOf(attribute.getValue()))
+                .collect(Collectors.toSet());
+
         List<ConnectionRule> connectionRules = connRulesDao.find(networkParticipantId);
         if(connectionRules != null && !connectionRules.isEmpty()) {
-            connectionRules.stream().filter(Objects::nonNull)
-                    .filter(connectionRule -> {
-                        List<ConnectionRuleCountry> connectionRuleCountryList = connectionRule.getCountriesWhereRulesApplied();
-                        connectionRuleCountryList.removeIf(connectionRuleCountry -> countryIdListTobeRemoved.contains(connectionRuleCountry.getId()));
-                        if(connectionRuleCountryList.isEmpty()) {
-                            // delete the connection rules as all the countries are removed.
-                        }
-                        else {
-                            connectionRule.setCountriesWhereRulesApplied(connectionRuleCountryList);
+            for (ConnectionRule connectionRule : connectionRules) {
+                if(connectionRule.getCountriesWhereRulesApplied().stream().anyMatch(country -> CollectionSupport.collectionHas(excludedCountryIdListFromDB, country.getId()))) {
+                    // this rule has a country (excluded) that needs to be removed.
 
-                            // update it back.
-                            updateConnectionRuleStatus();
-                        }
-                    })
+                    List<ConnectionRuleCountry> connectionRuleCountryList = new ArrayList<>(connectionRule.getCountriesWhereRulesApplied());
+                    connectionRuleCountryList.removeIf(country -> CollectionSupport.collectionHas(excludedCountryIdListFromDB, country.getId()));
+
+                    if(connectionRuleCountryList.isEmpty()) {
+                        // all the countries in the rule is removed. Hence deleting the rule.
+                        deleteConnectionRule(inttraPrincipal, networkParticipantId, connectionRule.getRuleId());
+                    }
+                    else {
+                        connectionRule.setCountriesWhereRulesApplied(connectionRuleCountryList); // set the updated list
+                        upsertConnectionRule(inttraPrincipal, networkParticipantId, connectionRule);
+                    }
+                }
+            }
         }
     }
 
@@ -757,7 +736,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
     }
 
     private List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId) {
-        return connRulesDao.find(networkParticipantId, null, true);
+        return connRulesDao.find(networkParticipantId);
     }
 
     private ConnectionRule findConnectionRuleById(String ruleId) {
