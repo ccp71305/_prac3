@@ -138,6 +138,12 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         connRulesDao.deleteConnectionRule(connectionRuleFromDB.getRuleId());
     }
 
+    @Transactional
+    public void deleteConnectionRules(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> ruleIdList) {
+        Set<String> connectionRuleIdSet = ruleIdList != null ? ruleIdList.stream().filter(id -> !Strings.isNullOrEmpty(id)).collect(Collectors.toSet()) : Collections.emptySet();
+        connectionRuleIdSet.stream().forEach(ruleId -> deleteConnectionRule(inttraPrincipal, networkParticipantId, ruleId));
+    }
+
     private ConnectionRule validateAndGetConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist) {
         ConnectionRule connectionRuleFromDBForUpd = null;
         List<ConnectionRule> connectionRulesForParticipant = findConnectionRulesByNetworkParticipantId(networkParticipantId);

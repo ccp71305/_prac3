@@ -18,6 +18,7 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Positive;
@@ -201,6 +202,17 @@ public class ConnectionRulesResource {
                                                @Valid @PathParam("ruleId") String ruleId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         rulesService.deleteConnectionRule(inttraPrincipal, networkParticipantId, ruleId);
+    }
+
+    @DELETE
+    @Timed
+    @Path("/rule/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void deleteConnectionRules(@Context SecurityContext context,
+                                     @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                     @Valid @NotEmpty List<String> ruleIds) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        rulesService.deleteConnectionRules(inttraPrincipal, networkParticipantId, ruleIds);
     }
 
 
