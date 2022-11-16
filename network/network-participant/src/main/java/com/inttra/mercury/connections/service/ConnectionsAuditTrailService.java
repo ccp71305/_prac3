@@ -39,7 +39,11 @@ public class ConnectionsAuditTrailService {
     }
 
     private ConnectionsAuditTrail save(ConnectionsAuditTrail connectionsAuditTrail) {
-        return dao.save(connectionsAuditTrail);
+        if (connectionsAuditTrail.getUpdates() != null && !connectionsAuditTrail.getUpdates().isEmpty()) {
+            // Add to details only when updates are present.
+            return dao.save(connectionsAuditTrail);
+        }
+        return connectionsAuditTrail;
     }
 
     public ConnectionsAuditTrail save(InttraPrincipal inttraPrincipal, ConnectionsAuditTrail connectionsAuditTrail) {
