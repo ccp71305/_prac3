@@ -14,6 +14,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,6 +35,7 @@ public class ConnectionRule extends ObjectComparison<ConnectionRule> {
 
     private int networkParticipantId;
 
+    @NotBlank
     private String ruleName;
 
     @Size(min = 1)
