@@ -138,7 +138,7 @@ MAIN CARRIAGE:
 --------------------------------------------------
 
 --------------------------------------------------
-OUTER PACK 2314&nbsp;DETAILS:
+OUTER PACK 2314 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
@@ -234,7 +234,7 @@ OUTER PACK 2314&nbsp;DETAILS:
     Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
-OUTER PACK 2214&nbsp;DETAILS:
+OUTER PACK 2214 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
@@ -273,7 +273,7 @@ OUTER PACK 2214&nbsp;DETAILS:
       Gross Volume:  506.9144 Cubic Feet
 
 --------------------------------------------------
-INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
+INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
    Cargo Item:  3
    Number of Packages:  45
@@ -369,7 +369,7 @@ INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
     Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
-INNER INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
+INNER INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
    Cargo Item:  4
    Number of Packages:  32
@@ -465,7 +465,7 @@ INNER INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
     Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
-INNER INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
+INNER INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
    Cargo Item:  5
    Number of Packages:  33
@@ -504,7 +504,7 @@ INNER INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
       Gross Volume:  489.6932 Cubic Feet
 
 --------------------------------------------------
-OUTER PACK 1409&nbsp;DETAILS:
+OUTER PACK 1409 DETAILS:
 --------------------------------------------------
    Cargo Item:  6
    Number of Packages:  41
@@ -543,7 +543,7 @@ OUTER PACK 1409&nbsp;DETAILS:
       Gross Volume:  489.6932 Cubic Feet
 
 --------------------------------------------------
-INNER PACK&nbsp;DETAILS (OUTER PACK 1409):
+INNER PACK DETAILS (OUTER PACK 1409):
 --------------------------------------------------
    Cargo Item:  7
    Number of Packages:  50

@@ -138,7 +138,7 @@ MAIN CARRIAGE:
 --------------------------------------------------
 
 --------------------------------------------------
-OUTER PACK 2314&nbsp;DETAILS:
+OUTER PACK 2314 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
@@ -234,7 +234,7 @@ OUTER PACK 2314&nbsp;DETAILS:
     Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
-OUTER PACK 2214&nbsp;DETAILS:
+OUTER PACK 2214 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
@@ -273,7 +273,7 @@ OUTER PACK 2214&nbsp;DETAILS:
       Gross Volume:  506.9144 Cubic Feet
 
 --------------------------------------------------
-INNER PACK&nbsp;DETAILS (OUTER PACK 2214):
+INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
    Cargo Item:  3
    Number of Packages:  2888

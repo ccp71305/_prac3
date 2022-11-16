@@ -138,7 +138,7 @@ MAIN CARRIAGE:
 --------------------------------------------------
 
 --------------------------------------------------
-OUTER PACK 687&nbsp;DETAILS:
+OUTER PACK 687 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
@@ -177,7 +177,7 @@ OUTER PACK 687&nbsp;DETAILS:
       Gross Volume:  489.6932 Cubic Feet
 
 --------------------------------------------------
-OUTER PACK 3159&nbsp;DETAILS:
+OUTER PACK 3159 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
