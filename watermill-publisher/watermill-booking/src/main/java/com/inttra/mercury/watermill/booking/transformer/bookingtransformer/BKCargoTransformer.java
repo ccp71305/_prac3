@@ -23,6 +23,8 @@ import com.inttra.mercury.watermill.booking.type.VolumeTypeMap;
 import com.inttra.mercury.watermill.booking.type.WeightTypeMap;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.watermill.booking.transformer.TransformerHelper.buildDateTime;
 
@@ -271,7 +273,7 @@ public class BKCargoTransformer {
             if (dangerousGood.getTechnicalName() != null)
                 dangerousBuilder.setTechnicalName(dangerousGood.getTechnicalName());
 
-            if (dangerousGood.getNetNetWeight() != null)
+            if (dangerousGood.getNetNetWeight() != null && dangerousGood.getNetNetWeight().getWeightType()!=null && dangerousGood.getNetNetWeight().getWeightValue()!=null)
                 dangerousBuilder.setNetWeight(com.e2open.watermill.proto.logistics.Weight.newBuilder()
                         .setType(WeightTypeMap.resolve(dangerousGood.getNetNetWeight().getWeightType()))
                         .setValue(Double.parseDouble(dangerousGood.getNetNetWeight().getWeightValue()))
@@ -314,11 +316,11 @@ public class BKCargoTransformer {
                     com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.Builder builder =
                             com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.newBuilder().setName(dangContact.getName());
                     if (dangContact.getEmails() != null)
-                        builder.addAllEmails(dangContact.getEmails());
+                        builder.addAllEmails(dangContact.getEmails().stream().filter(Objects::nonNull).collect(Collectors.toList()));
                     if (dangContact.getFaxes() != null)
-                        builder.addAllFaxes(dangContact.getFaxes());
+                        builder.addAllFaxes(dangContact.getFaxes().stream().filter(Objects::nonNull).collect(Collectors.toList()));
                     if (dangContact.getPhones() != null)
-                        builder.addAllPhones(dangContact.getPhones());
+                        builder.addAllPhones(dangContact.getPhones().stream().filter(Objects::nonNull).collect(Collectors.toList()));
                     dangerousBuilder.addContacts(builder.build());
                 }
             }
