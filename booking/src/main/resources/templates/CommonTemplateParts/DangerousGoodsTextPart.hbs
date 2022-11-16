@@ -1,8 +1,22 @@
 {{~#each this.dangerousGoods }}
+    {{~#xif 'or'  inTypedescription inCount }}
+        {{~#xif 'or'  inInTypedescription inInCount }}
 
    --------------------------------------------------
-   HAZARDOUS DETAILS (OUTER PACK {{@../index_1 }}):
+   HAZARDOUS DETAILS (INNER INNER PACK):
    --------------------------------------------------
+        {{~else }}
+
+   --------------------------------------------------
+   HAZARDOUS DETAILS (INNER PACK):
+   --------------------------------------------------
+        {{/xif~}}
+    {{~else }}
+
+   --------------------------------------------------
+   HAZARDOUS DETAILS ({{@../this.packageType.description}} PACK {{~#equals 'OUTER' @../this.packageType}} {{@../this.lineNumber }}{{~/equals ~}}):
+   --------------------------------------------------
+{{/xif~}}
 {{~#if shippingName }}
    PROPER SHIPPING NAME:  {{ shippingName }}
 {{/if~}}
@@ -13,7 +27,7 @@
 
    UN Number/NA Number:  {{ undgNumber }}
 {{~/if~}}
-{{~#if undgNumber }}
+{{~#if versionNumber }}
    IMDG Amendment:  {{ versionNumber }}
 {{~/if~}}
 {{~#if code }}

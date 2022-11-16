@@ -145,7 +145,7 @@ MAIN CARRIAGE:
 --------------------------------------------------
 
 --------------------------------------------------
-OUTER PACK 1 DETAILS:
+OUTER PACK 687&nbsp;DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
@@ -153,7 +153,7 @@ OUTER PACK 1 DETAILS:
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
-   CARGO DESCRIPTION (OUTER PACK 1):
+   CARGO DESCRIPTION (OUTER PACK 687):
    --------------------------------------------------
    GOODSDESCRIPTION_kh4oRzSpo
 
@@ -171,20 +171,20 @@ OUTER PACK 1 DETAILS:
       Cargo Height:  348.72886982739 Feet
 
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 1):
+   EQUIPMENTIDENT (OUTER PACK 687):
    --------------------------------------------------
       Number of Packages:  4601
       Cargo Weight (Excluding Tare):  669.526 Pounds
       Gross Volume:  45.3454 Cubic Feet
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 1):
+   EQUIPMENTIDENT (OUTER PACK 687):
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.234 Pounds
       Gross Volume:  489.6932 Cubic Feet
 
 --------------------------------------------------
-OUTER PACK 2 DETAILS:
+OUTER PACK 3159&nbsp;DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
@@ -192,7 +192,7 @@ OUTER PACK 2 DETAILS:
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
-   CARGO DESCRIPTION (OUTER PACK 2):
+   CARGO DESCRIPTION (OUTER PACK 3159):
    --------------------------------------------------
    GOODSDESCRIPTION_myKOrRPX
 
@@ -210,13 +210,13 @@ OUTER PACK 2 DETAILS:
       Cargo Height:  334.12309783238 Meter
 
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 2):
+   EQUIPMENTIDENT (OUTER PACK 3159):
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.436 Kilograms
       Gross Volume:  216.7213 Cubic Meters
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 2):
+   EQUIPMENTIDENT (OUTER PACK 3159):
    --------------------------------------------------
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.785 Pounds

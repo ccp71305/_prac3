@@ -1139,7 +1139,7 @@
     {{~#each Contract.packageDetails }}
     <tr valign="top">
         <td>
-            <span class="data_nopad">({{ @index_1 }})&nbsp;Outer</span>
+            <span class="data_nopad">{{#equals 'OUTER' packageType.description ~}}({{ lineNumber }}) Outer{{~ else equals 'INNER' packageType ~}}Inner{{~ else equals 'INNERINNER' packageType ~}}Inner-Inner{{~/equals }}</span>
         </td>
         <td>
             <span class="data_nopad">
@@ -1193,141 +1193,11 @@
                 {{~#if outOfGaugeDetails.numberOfTransportableUnits }}
                     Number of Transportable Units : {{ outOfGaugeDetails.numberOfTransportableUnits }}
                 {{/if}}
-            </span>
-            {{~/if }}
-
-            {{~#each dangerousGoods }}
-            <br/>
-            <strong>({{ @index_1 }}) HAZARDOUS DETAILS</strong><br/>
-            <span class="data_nopad">
-            {{~#if shippingName }}
-                Proper Shipping Name:  {{ shippingName }}<br/>
-            {{~/if~}}
-            {{~#if technicalName }}
-                Technical Name:   {{ technicalName }}<br/>
-            {{~/if~}}
-            {{~#if undgNumber }}
-                UN Number/NA Number:  {{ undgNumber }}<br/>
-            {{~/if~}}
-            {{~#if undgNumber }}
-                IMDG Amendment:  {{ versionNumber }}<br/>
-            {{~/if~}}
-            {{~#if code }}
-                IMO Classification:  {{ code }}<br/>
-            {{~/if~}}
-            {{~#if imoCode1 }}
-                Sub Risk 1:  {{ imoCode1 }}<br/>
-            {{~/if~}}
-            {{~#if imoCode2 }}
-                Sub Risk 2:  {{ imoCode2 }}<br/>
-            {{~/if~}}
-            {{~#if undgNumberVariant }}
-                Variant:  {{ undgNumberVariant }}<br/>
-            {{~/if~}}
-            {{~#if marinePollutant }}
-                {{ marinePollutant.description }}<br/>
-            {{~/if~}}
-            {{~#if emsNumber }}
-                EMS:  {{ emsNumber }}<br/>
-            {{~/if~}}
-            {{~#if substanceType }}
-                Aggregation State:  {{ substanceType.description }}<br/>
-            {{~/if~}}
-            {{~#if limitedQuantities }}
-                Limited Quantity<br/>{{/if~}}
-            {{~#if exceptedQuantity }}
-                Excepted Quantity:  {{ exceptedQuantity }}<br/>{{/if~}}
-            {{~#if packageDangerType }}
-                Packing Group:  {{#equals '1 (Great Danger)' packageDangerType.description ~}}l (Great Danger){{~ else equals '2 (Medium Danger)' packageDangerType.description ~}}ll (Medium Danger){{~ else equals '3 (Minor Danger)' packageDangerType.description ~}}lll (Minor Danger){{~/equals }}<br/>
-            {{~/if~}}
-            {{~#if netNetWeight.weightValue }}
-                Net Explosive Content:  {{ netNetWeight.weightValue }} {{ netNetWeight.weightType.description }}<br/>
-            {{~/if~}}
-            {{~#if netVolume.volumeValue }}
-                Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}<br/>
-            {{~/if~}}
-            {{~#if shipmentFlashpoint }}
-                Flash Point Temperature:  {{ shipmentFlashpoint }} {{ shipmentFlashPointType.description }}<br/>
-            {{~/if~}}
-            {{~#if sadt.value }}
-                Self-Accelerating Decomposition Temperature:  {{ sadt.value }} {{ sadt.type.description }}<br/>
-            {{~/if~}}
-            {{~#if sadp.value }}
-                Self-Accelerating Polymerizing Temperature:  {{ sadp.value }} {{ sadp.type.description }}<br/>
-            {{~/if~}}
-            {{~#if controlTemperature.value }}
-                Control Temperature:  {{ controlTemperature.value }} {{ controlTemperature.type.description }}<br/>
-            {{~/if~}}
-            {{~#if emergencyTemperature.value }}
-                Emergency Temperature:  {{ emergencyTemperature.value }} {{ emergencyTemperature.type.description }}<br/>
-            {{~/if~}}
-            {{~#if segregationGroup }}
-                Segregation Group:  {{ segregationGroup.groupCode }}<br/>
-            {{~/if~}}
-            {{~#each contacts }}
-                {{~#if name }}
-                Contact Name:  {{ name }}<br/>
-                {{~/if }}
-                {{~#isNotEmpty phones }}
-                Contact Phone Number:  {{join phones ", " }}<br/>
-                {{~/isNotEmpty ~}}
-            {{~/each~}}
-            {{~#if emergencySupportContractReference }}
-                3rd Party Emergency Support Contract Reference:  {{ emergencySupportContractReference }}<br/>
-            {{~/if~}}
-            {{~#if emptyUncleanedReceptacle}}
-                Empty, Uncleaned Receptacle<br/>
-            {{~/if~}}
-            {{~#if endOfHoldingTime.dateValue }}
-                End of Holding Time:  {{ endOfHoldingTime.formattedDate }}<br/>
-            {{~/if~}}
-            {{~#if waste}}
-                Waste<br/>
-            {{~/if~}}
-            {{~#if hot}}
-                HOT<br/>
-            {{~/if~}}
-            {{~#if naNumberApplicable}}
-                NA Number<br/>
-            {{~/if~}}
-            {{~#if inhalantHazard}}
-                Inhalant Hazard:  {{ inhalantHazard }}<br/>
-            {{~/if~}}
-            {{~#if reportableQuantity}}
-                Reportable Quantity<br/>
-            {{~/if~}}
-            {{~#if emergencyResponseGuideNumber}}
-                Emergency Response Guide Number:  {{ emergencyResponseGuideNumber }}<br/>
-            {{~/if~}}
-            {{~#if radioactivity.value }}
-                Radioactive Measurement:  {{formatDouble radioactivity.value }} {{ radioactivity.type.description}}<br/>
-            {{~/if~}}
-            {{~#if acidConcentration.value }}
-                Acid Concentration:  {{formatDouble acidConcentration.value }} {{ acidConcentration.type.description }}<br/>
-            {{~/if~}}
-            {{~#if additionalInformation }}
-                General Comments:   {{ additionalInformation }}<br/>
-            {{~/if~}}
-            {{~#if radioActiveAdditionalInformation }}
-                Radioactive Goods Information:   {{ radioActiveAdditionalInformation }}<br/>
-            {{~/if~}}
-            {{~#if regulatoryInformation }}
-                Regulatory Information:   {{ regulatoryInformation }}<br/>
-            {{~/if}}
-            {{~#if hazardInformation}}
-                Placard Information:  {{ hazardInformation }}<br/>
-            {{~/if~}}
-            {{~#if packagingInformation }}
-                IBC Package Code:  {{ packagingInformation }}<br/>
-            {{~/if~}}
-            {{~#if termCardNumber }}
-                TREM Card Number:  {{ termCardNumber }}<br/>
-            {{~/if~}}
-            {{~#if substanceNumber }}
-                Regulation Page Number:  {{ substanceNumber }}<br/>
-            {{~/if~}}
-            </span>
-            {{~/each }}
+            </span>{{~/if }}
+{{~#xif 'or'  inTypedescription inCount inInTypedescription inInCount }}
+{{~else }}
+        {{> templates/CommonTemplateParts/DangerousGoodsHtmlPart ~}}
+{{/xif~}}
         </td>
         <td>
            {{~#each marksAndNumbers}}
@@ -1348,6 +1218,58 @@
             <span class="data_nopad">{{ goodsGrossVolume.volumeValue }} {{ goodsGrossVolume.volumeType.description }}</span><br/>
         </td>
     </tr>
+   {{~#equals 'SINGLELINE' packageType}}
+   {{~#xif 'or'  inTypedescription inCount }}
+    <tr valign="top">
+       <td>
+           <span class="data_nopad">({{ lineNumber }}) Inner</span>
+       </td>
+       <td>
+            <span class="data_nopad">
+                {{ inCount }}&nbsp;
+                {{ inTypeDescription }}
+            </span>
+       </td>
+       <td>
+           {{~#xif 'or' inInTypedescription inInCount }}
+            {{~else }}{{> templates/CommonTemplateParts/DangerousGoodsHtmlPart ~}}
+            {{/xif~}}
+       </td>
+       <td>
+       </td>
+       <td>
+       </td>
+       <td>
+       </td>
+       <td>
+       </td>
+    </tr>
+    {{/xif~}}
+    {{~#xif 'or'  inInTypedescription inInCount }}
+    <tr valign="top">
+       <td>
+           <span class="data_nopad">({{ lineNumber }}) Inner-Inner</span>
+       </td>
+       <td>
+            <span class="data_nopad">
+                {{ inInCount }}&nbsp;
+                {{ inInTypeDescription }}
+            </span>
+       </td>
+       <td>
+           {{> templates/CommonTemplateParts/DangerousGoodsHtmlPart ~}}
+       </td>
+       <td>
+       </td>
+       <td>
+       </td>
+       <td>
+       </td>
+       <td>
+       </td>
+    </tr>
+    {{/xif~}}
+        {{~/equals ~}}
     {{~/each ~}}
 </table>
 {{~/isNotEmpty ~}}
