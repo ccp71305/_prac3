@@ -574,6 +574,25 @@ public class ConnectionRulesServiceTest {
         verifyZeroInteractions(connRulesDao, connAuditTrailService);
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void testConnectionRuleNotificationValidation1() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setNotificationEmailAddresses(Collections.emptyList());
+        connRule1.setSendNotificationForNewRequests(true);
+        rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
+
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testConnectionRuleNotificationValidation2() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setNotificationEmailAddresses(Arrays.asList("a", "b@c"));
+        connRule1.setSendNotificationForNewRequests(true);
+        rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
+    }
+
 
 
     private ConnectionRule getTestConnectionRule(int networkParticipantId) {
