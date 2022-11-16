@@ -40,8 +40,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.connections.service.Utils.BASIC_REGEX_VALIDATION;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUser;
 
 @Slf4j
@@ -150,6 +152,22 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         // valiate datafields
         validateCustomDataFields(connectionRuleToPersist);
         validateStaticDataFields(connectionRuleToPersist);
+
+        // valid notification
+        // if notification is enabled , at least one email address should be provided.
+        if(connectionRuleToPersist.isSendNotificationForNewRequests() &&
+                (Optional.ofNullable(connectionRuleToPersist.getNotificationEmailAddresses()).orElse(Collections.emptyList()).stream()
+                .filter(email -> !Strings.isNullOrEmpty(email)).count() <= 0)) {
+            throw new IllegalArgumentException("Notification is enabled, At least one email address must be provided.");
+        }
+
+        if(connectionRuleToPersist.getNotificationEmailAddresses() != null && !connectionRuleToPersist.getNotificationEmailAddresses().isEmpty()) {
+            Set<String> invalidEmailAddresses =  connectionRuleToPersist.getNotificationEmailAddresses().stream().filter(str -> !Strings.nullToEmpty(str).matches(BASIC_REGEX_VALIDATION))
+                    .collect(Collectors.toSet());
+            if(!invalidEmailAddresses.isEmpty()) {
+                throw new IllegalArgumentException("Invalid Email Addresses: " + String.join(", ", invalidEmailAddresses));
+            }
+        }
 
         return connectionRuleFromDBForUpd;
     }
