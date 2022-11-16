@@ -280,7 +280,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         carrierConnectionRequest.setActive(true);
         carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.SUBMITTED).build());
         validateIfLOAIsAllowed(carrierConnectionRequest);
-        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, Collections.emptyList());
+        List<Field> fieldList = Collections.singletonList(Field.builder().name("carrierConnectionRequest").displayName("New Request").build());
+        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, fieldList);
     }
 
     private void validateIfLOAIsAllowed(CarrierConnectionRequest carrierConnectionRequest) {

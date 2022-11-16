@@ -126,6 +126,10 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
             updatedFields = connectionRuleFromDB.getDifference(connectionRuleToPersist);
             newConnectionRule = false;
         }
+        else {
+            // new creation.
+            updatedFields.add(Field.builder().name("ruleName").displayName("New Rule").newValue(connectionRuleToPersist.getRuleName()).build());
+        }
         return persistConnectionRule(inttraPrincipal, connectionRuleToPersist, updatedFields, newConnectionRule);
     }
 
