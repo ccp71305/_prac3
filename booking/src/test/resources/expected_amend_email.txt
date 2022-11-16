@@ -109,7 +109,7 @@ Not Provided
 --------------------------------------------------
 
 --------------------------------------------------
-OUTER PACK 3160&nbsp;DETAILS:
+OUTER PACK 3160 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
@@ -148,7 +148,7 @@ OUTER PACK 3160&nbsp;DETAILS:
       Gross Volume:  489.6932 Cubic Feet
 
 --------------------------------------------------
-OUTER PACK 3159&nbsp;DETAILS:
+OUTER PACK 3159 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690

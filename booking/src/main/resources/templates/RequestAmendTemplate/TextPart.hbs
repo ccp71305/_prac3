@@ -506,7 +506,7 @@ REQUESTED TRANSSHIPMENT PORT
 {{~#each Contract.packageDetails }}
 
 --------------------------------------------------
-{{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{ lineNumber }} {{~/equals ~}}&nbsp;DETAILS{{~#notEquals 'OUTER' packageType.description}} (OUTER PACK {{ lineNumber }}){{~/notEquals ~}}:
+{{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{lineNumber}}{{~/equals}} DETAILS{{~#notEquals 'OUTER' packageType.description}} (OUTER PACK {{ lineNumber }}){{~/notEquals ~}}:
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
 {{~#if count }}

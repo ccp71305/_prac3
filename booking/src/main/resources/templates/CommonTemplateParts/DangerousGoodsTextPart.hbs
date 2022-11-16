@@ -1,6 +1,7 @@
 {{~#each this.dangerousGoods }}
-    {{~#xif 'or'  inTypedescription inCount }}
-        {{~#xif 'or'  inInTypedescription inInCount }}
+    {{~#equals 'SINGLELINE' @../this.packageType}}
+    {{~#xif 'or'  @../this.inTypedescription @../this.inCount }}
+        {{~#xif 'or'  @../this.inInTypedescription @../this.inInCount }}
 
    --------------------------------------------------
    HAZARDOUS DETAILS (INNER INNER PACK):
@@ -11,12 +12,13 @@
    HAZARDOUS DETAILS (INNER PACK):
    --------------------------------------------------
         {{/xif~}}
+    {{/xif}}
     {{~else }}
 
    --------------------------------------------------
    HAZARDOUS DETAILS ({{@../this.packageType.description}} PACK {{~#equals 'OUTER' @../this.packageType}} {{@../this.lineNumber }}{{~/equals ~}}):
    --------------------------------------------------
-{{/xif~}}
+{{/equals}}
 {{~#if shippingName }}
    PROPER SHIPPING NAME:  {{ shippingName }}
 {{/if~}}
