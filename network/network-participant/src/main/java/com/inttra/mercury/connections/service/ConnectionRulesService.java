@@ -139,6 +139,12 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         connRulesDao.deleteConnectionRule(connectionRuleFromDB.getRuleId());
     }
 
+    @Transactional
+    public void deleteConnectionRules(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> ruleIdList) {
+        Set<String> connectionRuleIdSet = ruleIdList != null ? ruleIdList.stream().filter(id -> !Strings.isNullOrEmpty(id)).collect(Collectors.toSet()) : Collections.emptySet();
+        connectionRuleIdSet.stream().forEach(ruleId -> deleteConnectionRule(inttraPrincipal, networkParticipantId, ruleId));
+    }
+
     private ConnectionRule validateAndGetConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist) {
         ConnectionRule connectionRuleFromDBForUpd = null;
         List<ConnectionRule> connectionRulesForParticipant = findConnectionRulesByNetworkParticipantId(networkParticipantId);
@@ -160,19 +166,23 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
 
         // valid notification
         // if notification is enabled , at least one email address should be provided.
-        if(connectionRuleToPersist.isSendNotificationForNewRequests() &&
-                (Optional.ofNullable(connectionRuleToPersist.getNotificationEmailAddresses()).orElse(Collections.emptyList()).stream()
-                .filter(email -> !Strings.isNullOrEmpty(email)).count() <= 0)) {
-            throw new IllegalArgumentException("Notification is enabled, At least one email address must be provided.");
-        }
+        if (connectionRuleToPersist.isSendNotificationForNewRequests()) {
+            if(Optional.ofNullable(connectionRuleToPersist.getNotificationEmailAddresses()).orElse(Collections.emptyList()).stream()
+                    .filter(email -> !Strings.isNullOrEmpty(email)).count() <= 0) {
+                throw new IllegalArgumentException("Notification is enabled, At least one email address must be provided.");
+            }
 
-        if(connectionRuleToPersist.getNotificationEmailAddresses() != null && !connectionRuleToPersist.getNotificationEmailAddresses().isEmpty()) {
-            Set<String> invalidEmailAddresses =  connectionRuleToPersist.getNotificationEmailAddresses().stream().filter(str -> !Strings.nullToEmpty(str).matches(BASIC_REGEX_VALIDATION))
-                    .collect(Collectors.toSet());
-            if(!invalidEmailAddresses.isEmpty()) {
-                throw new IllegalArgumentException("Invalid Email Addresses: " + String.join(", ", invalidEmailAddresses));
+            if(connectionRuleToPersist.getNotificationEmailAddresses() != null && !connectionRuleToPersist.getNotificationEmailAddresses().isEmpty()) {
+                Set<String> invalidEmailAddresses =  connectionRuleToPersist.getNotificationEmailAddresses().stream().filter(str -> !Strings.nullToEmpty(str).matches(BASIC_REGEX_VALIDATION))
+                        .collect(Collectors.toSet());
+                if(!invalidEmailAddresses.isEmpty()) {
+                    throw new IllegalArgumentException("Invalid Email Addresses: " + String.join(", ", invalidEmailAddresses));
+                }
             }
         }
+
+
+
 
         return connectionRuleFromDBForUpd;
     }
