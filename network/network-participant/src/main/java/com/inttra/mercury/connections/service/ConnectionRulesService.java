@@ -165,19 +165,23 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
 
         // valid notification
         // if notification is enabled , at least one email address should be provided.
-        if(connectionRuleToPersist.isSendNotificationForNewRequests() &&
-                (Optional.ofNullable(connectionRuleToPersist.getNotificationEmailAddresses()).orElse(Collections.emptyList()).stream()
-                .filter(email -> !Strings.isNullOrEmpty(email)).count() <= 0)) {
-            throw new IllegalArgumentException("Notification is enabled, At least one email address must be provided.");
-        }
+        if (connectionRuleToPersist.isSendNotificationForNewRequests()) {
+            if(Optional.ofNullable(connectionRuleToPersist.getNotificationEmailAddresses()).orElse(Collections.emptyList()).stream()
+                    .filter(email -> !Strings.isNullOrEmpty(email)).count() <= 0) {
+                throw new IllegalArgumentException("Notification is enabled, At least one email address must be provided.");
+            }
 
-        if(connectionRuleToPersist.getNotificationEmailAddresses() != null && !connectionRuleToPersist.getNotificationEmailAddresses().isEmpty()) {
-            Set<String> invalidEmailAddresses =  connectionRuleToPersist.getNotificationEmailAddresses().stream().filter(str -> !Strings.nullToEmpty(str).matches(BASIC_REGEX_VALIDATION))
-                    .collect(Collectors.toSet());
-            if(!invalidEmailAddresses.isEmpty()) {
-                throw new IllegalArgumentException("Invalid Email Addresses: " + String.join(", ", invalidEmailAddresses));
+            if(connectionRuleToPersist.getNotificationEmailAddresses() != null && !connectionRuleToPersist.getNotificationEmailAddresses().isEmpty()) {
+                Set<String> invalidEmailAddresses =  connectionRuleToPersist.getNotificationEmailAddresses().stream().filter(str -> !Strings.nullToEmpty(str).matches(BASIC_REGEX_VALIDATION))
+                        .collect(Collectors.toSet());
+                if(!invalidEmailAddresses.isEmpty()) {
+                    throw new IllegalArgumentException("Invalid Email Addresses: " + String.join(", ", invalidEmailAddresses));
+                }
             }
         }
+
+
+
 
         return connectionRuleFromDBForUpd;
     }
