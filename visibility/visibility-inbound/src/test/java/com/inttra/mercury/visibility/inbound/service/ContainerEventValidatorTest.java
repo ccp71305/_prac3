@@ -117,7 +117,7 @@ public class ContainerEventValidatorTest {
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
-            assertEquals(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", CARRIER_SCAC), e.getMessage());
+            assertEquals(String.format("Carrier Identifier '%s' not found. Provide a valid carrier identifier.", CARRIER_SCAC), e.getMessage());
         }
     }
 
