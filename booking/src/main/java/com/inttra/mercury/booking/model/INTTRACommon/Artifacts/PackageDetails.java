@@ -157,6 +157,22 @@ public class PackageDetails {
         }
     }
 
+    public PackageTypeCodeType calcInPackageTypeCodeType() {
+        try {
+            return PackageTypeCodeType.valueOf(inTypeCode);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    public PackageTypeCodeType calcInInPackageTypeCodeType() {
+        try {
+            return PackageTypeCodeType.valueOf(inInTypeCode);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     public PackageTypeCodeType calcPackageTypeCodeType(String code) {
         try {
             return PackageTypeCodeType.valueOf(code);

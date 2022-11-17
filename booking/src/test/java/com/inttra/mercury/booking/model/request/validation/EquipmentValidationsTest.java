@@ -326,6 +326,12 @@ public class EquipmentValidationsTest {
         assertThat(errors).isNotNull().isNotEmpty().extracting(ValidationError::getCode)
                 .containsExactlyInAnyOrder("997009");
 
+        errors.clear();
+        equipment.setFumigationDateAndTime(Date.builder().dateFormat(DateFormat.CCYYMMDD).dateValue("202211170358").build());
+        errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        assertThat(errors).isNotNull().isNotEmpty().extracting(ValidationError::getCode)
+                .containsExactlyInAnyOrder("997009");
+
         equipment.setFumigationDateAndTime(Date.builder().dateFormat(DateFormat.CCYYMMDDHHMM).dateValue("202211021452").build());
         errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         assertThat(errors).isEmpty();

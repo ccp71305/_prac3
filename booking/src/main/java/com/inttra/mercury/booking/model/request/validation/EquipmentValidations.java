@@ -192,7 +192,8 @@ public class EquipmentValidations {
                 // Fumigation date should always be in CCYYMMDDHHMM format
                 Date date =Date.builder().dateValue(equipment.getFumigationDateAndTime().getDateValue())
                         .dateFormat(DateFormat.CCYYMMDDHHMM).build();
-                if (!validationHelper.getDateValidations().isValidDateValue(date)) {
+                if (!validationHelper.getDateValidations().isValidDateValue(date)
+                        || DateFormat.CCYYMMDDHHMM != equipment.getFumigationDateAndTime().getDateFormat()) {
                     errors.add(ValidationError.builder(messages, ERROR_997009)
                             .identifierValue(equipment.getFumigationDateAndTime().getDateValue())
                             .actualLength(i + 1).build());
