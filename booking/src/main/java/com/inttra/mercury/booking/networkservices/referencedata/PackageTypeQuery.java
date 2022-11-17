@@ -21,6 +21,7 @@ public class PackageTypeQuery {
     private static final String EDIFACT_CODE = "edifactCode";
     private static final String X12_CODE = "x12Code";
     private static final String XML_CODE = "xmlCode";
+    private static final String IMO = "imoCode";
 
     private PackageTypeCodeType packageTypeCodetype;
     private String packageTypeCodeValue;
@@ -47,6 +48,10 @@ public class PackageTypeQuery {
 
             case Xml:
                 mapBuilder.put(XML_CODE, packageTypeCodeValue);
+                break;
+
+            case IMO:
+                mapBuilder.put(IMO, packageTypeCodeValue);
                 break;
 
             default:

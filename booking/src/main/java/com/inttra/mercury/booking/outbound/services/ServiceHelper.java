@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.outbound.services;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -10,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
 import lombok.extern.slf4j.Slf4j;
+import org.javers.common.collections.Arrays;
 
 import java.util.Collections;
 import java.util.List;
@@ -18,11 +20,14 @@ import java.util.Optional;
 @Slf4j
 public class ServiceHelper {
 
+    protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C"};
+
     public static Optional<TransactionParty> getResolvedPartyByRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
         return resolvedAttributes
             .getTransactionPartyList()
             .stream()
             .filter(
+
                 resolvedParty ->
                     resolvedParty.calcPartyRole() == partyRole)
             .findFirst();
@@ -36,6 +41,9 @@ public class ServiceHelper {
                     break;
                 case INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI : 
                     removeNetWeightAndMarksAndNumber(copyOfContract);
+                    break;
+                case INCLUDE_LATEST_DGS_IN_EDI:
+                    removeLatestDGSFields(copyOfContract);
                     break;
                 default : 
                     log.info("No available action for supplied preference : {}", preference.getCode());
@@ -62,12 +70,53 @@ public class ServiceHelper {
             log.info("Removing NetWeight, MarksAndNumber for the Request/Amend message");
             BookingRequestContract reqAmend = (BookingRequestContract) copyOfContract;
             List<PackageDetails> details = reqAmend.getPackageDetails();
-            details.stream()
+            details
                 .forEach(packageDetails ->  
                 {
                     packageDetails.setGoodsNetWeight(null);
                     packageDetails.setMarksAndNumbers(Collections.emptyList());
                 });
+        }
+    }
+
+    private static void removeLatestDGSFields(Contract copyOfContract) {
+        if (copyOfContract instanceof BookingRequestContract) {
+            BookingRequestContract contract = (BookingRequestContract) copyOfContract;
+            List<PackageDetails> packageDetails = contract.calcPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                packageDetails.forEach(packageDetails1 -> {
+                    List<DangerousGoods> dangerousGoods = packageDetails1.getDangerousGoods();
+                    if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
+                        dangerousGoods.forEach(dangerousGoods1 -> {
+                            dangerousGoods1.setUndgNumberVariant(null);
+                            dangerousGoods1.setWaste(false);
+                            dangerousGoods1.setHot(false);
+                            dangerousGoods1.setEmergencySupportContractReference(null);
+                            dangerousGoods1.setSadp(null);
+                            dangerousGoods1.setSadt(null);
+                            dangerousGoods1.setEmergencyTemperature(null);
+                            dangerousGoods1.setControlTemperature(null);
+                            dangerousGoods1.setEndOfHoldingTime(null);
+                            dangerousGoods1.setExceptedQuantity(null);
+                            dangerousGoods1.setSegregationGroup(null);
+                            dangerousGoods1.setNaNumberApplicable(false);
+                            dangerousGoods1.setReportableQuantity(false);
+                            dangerousGoods1.setEmergencyResponseGuideNumber(null);
+                            if (dangerousGoods1.getInhalantHazard() != null &&
+                                    Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {
+                                dangerousGoods1.setInhalantHazard(null);
+                            }
+                        });
+                    }
+                });
+            }
+
+            if (contract.getEquipments() != null && !contract.getEquipments().isEmpty()) {
+                contract.getEquipments().forEach(equipment -> {
+                    equipment.setFumigationDateAndTime(null);
+                    equipment.setFumigationTypeAndAmount(null);
+                });
+            }
         }
     }
 }

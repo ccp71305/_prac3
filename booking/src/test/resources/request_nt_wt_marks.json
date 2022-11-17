@@ -343,6 +343,8 @@
     "lineNumber": 687,
     "outerPackage": {
       "packageDetails": {
+        "packageType": "OUTER",
+        "lineNumber": 687,
         "count": 2888,
         "typeCode": "ShortName",
         "typeValue": "Aerosol",
@@ -433,6 +435,8 @@
     "lineNumber": 3159,
     "outerPackage": {
       "packageDetails": {
+        "packageType": "OUTER",
+        "lineNumber": 3159,
         "count": 5690,
         "typeCode": "ShortName",
         "typeValue": "Aerosol",

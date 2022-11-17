@@ -61,9 +61,7 @@ public class DangerousGoods {
     @ApiModelProperty(required = true, value = "UN Number")
     private String undgNumber;
 
-
-    @Pattern(regexp = "\\d{1,4}", message = ERROR_996002, payload = CargoValidations.Error996002MessageGenerator.class)
-    @ApiModelProperty(required = true, value = "UNDG Number Variant")
+    @ApiModelProperty(value = "UNDG Number Variant")
     private String undgNumberVariant;
 
     @Size(max = 5, message = ERROR_999990)
@@ -149,7 +147,7 @@ public class DangerousGoods {
 
     private HazMatSubstanceType substanceType;
 
-    private boolean inhalantHazard;
+    private String inhalantHazard;
 
     private MarinePollutantType marinePollutant;
 

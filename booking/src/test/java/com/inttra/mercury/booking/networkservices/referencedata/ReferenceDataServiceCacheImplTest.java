@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.networkservices.referencedata;
 import com.codahale.metrics.MetricRegistry;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.LocalCacheModule;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -17,6 +18,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 @SuppressWarnings("unchecked")
@@ -176,4 +178,30 @@ public class ReferenceDataServiceCacheImplTest {
     		Mockito.verifyNoMoreInteractions(containerTypeCache, packageTypeCache, containerTypeByCategoryCache);
 
     }
+
+	@Test
+	public void testGetDangerousPackageType() {
+		Environment environment = Mockito.mock(Environment.class);
+		when(environment.metrics()).thenReturn(Mockito.mock(MetricRegistry.class));
+		PackageType packageType = PackageType.builder().standardName("STEEL DRUMS, NON-REMOVABLE HEAD").build();
+
+		ReferenceDataServiceImpl service = Mockito.mock(ReferenceDataServiceImpl.class);
+		when(service.getDangerousPackageType(Mockito.eq(PackageTypeCodeType.IMO),Mockito.eq("1A1"))).thenReturn(Optional.of(packageType));
+
+		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
+
+		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = new LocalCacheModule(environment).providePackageTypeCache(service);
+
+		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
+		for (int i = 0, len = 2; i < len; i++) {
+			Optional<PackageType> packageType1 = cachingService.getDangerousPackageType(PackageTypeCodeType.IMO, "1A1");
+			assertThat(packageType1).isNotEmpty().get().hasFieldOrPropertyWithValue("standardName","STEEL DRUMS, " +
+					"NON-REMOVABLE HEAD");
+		}
+
+		// 2 calls made, one served from cache, only one from network
+		Mockito.verify(service).getDangerousPackageType(Mockito.eq(PackageTypeCodeType.IMO),Mockito.eq("1A1"));
+		Mockito.verifyNoMoreInteractions(service, containerTypeByCategoryCache, containerTypeCache);
+	}
 }

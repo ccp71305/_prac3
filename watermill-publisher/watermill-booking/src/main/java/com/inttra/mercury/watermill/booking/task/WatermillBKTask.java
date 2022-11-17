@@ -88,7 +88,7 @@ public class WatermillBKTask implements Task {
 
 
                 } catch (Exception ex) {
-                   // sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
+                    sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
                     ex.printStackTrace();
                     log.error("Transformation Error -> MetaData: " + metaData, ex);
                     eventLogHandler.logEvent(metaData, com.inttra.mercury.messaging.util.Json.toJsonString(metaData),
