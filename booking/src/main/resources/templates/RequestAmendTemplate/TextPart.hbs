@@ -537,7 +537,7 @@ REQUESTED TRANSSHIPMENT PORT
    {{~#xif 'or' inTypeDescription inCount}}
 
 --------------------------------------------------
-INNER PACK {{ lineNumber }} DETAILS:
+INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
    {{~#if count }}
@@ -550,7 +550,7 @@ INNER PACK {{ lineNumber }} DETAILS:
    {{~#xif 'or' inInCount inInTypeDescription}}
 
 --------------------------------------------------
-INNER INNER PACK {{ lineNumber }} DETAILS:
+INNER INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
    {{~#if count }}
