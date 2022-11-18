@@ -20,18 +20,16 @@ public class DGSMinorDangerPackingGrpFlashTempViscousRule extends DGSCargoRule{
     public ValidationError evaluateDGSRule(DangerousGoods dgs) {
         ValidationError error = null;        
         if(dgs != null) {
-            if(StringUtils.isNotBlank(dgs.getImoCode2())
-                    && dgs.getPackageDangerType() == DangerType.MinorDanger
+            if (dgs.getPackageDangerType() == DangerType.MinorDanger
                     && dgs.getShipmentFlashPointType() == TemperatureType.CEL
                     && (StringUtils.isBlank(dgs.getShipmentFlashpoint()) || Float.parseFloat(dgs.getShipmentFlashpoint()) < 23)
-                    )
+            )
             {
                 if(StringUtils.isBlank(dgs.getAdditionalInformation())){
                     error = ValidationError.builder(messages, ERROR_997007) .build();
                 }
             }
-            if(StringUtils.isNotBlank(dgs.getImoCode2())
-                    && dgs.getPackageDangerType() == DangerType.MinorDanger
+            if (dgs.getPackageDangerType() == DangerType.MinorDanger
                     && dgs.getShipmentFlashPointType() == TemperatureType.FAH
                     && (StringUtils.isBlank(dgs.getShipmentFlashpoint()) || toCelsius(dgs.getShipmentFlashpoint()) < 23)
             )
