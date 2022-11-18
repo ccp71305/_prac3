@@ -131,7 +131,12 @@ public abstract class Report implements AutoCloseable {
 
             persistOutput();
             this.reportRequestService.updateStatusToEndProcessing(this.requestId);
-            createAndSendEmail(reportRequest);
+            //ION-2207 - FOR REPORT TO BE AVAILABLE EVEN WHEN MAIL SEND FACES ANY ISSUE.
+            try {
+                createAndSendEmail(reportRequest);
+            }catch (Exception e){
+                log.error("Email send failed for reportId "+this.requestId+ " with error ",e);
+            }
             log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "Completed & Notification sent.", Duration.between(reportProcessingStart, Instant.now()).toMillis()));
 
         }
