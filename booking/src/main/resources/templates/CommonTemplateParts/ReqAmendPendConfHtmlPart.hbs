@@ -1143,8 +1143,8 @@
         </td>
         <td>
             <span class="data_nopad">
-                {{ count }}&nbsp;
-                {{ typeDescription }}
+                {{#equals 'INNER' packageType}}{{ inCount }}{{else equals 'INNERINNER' packageType}}{{ inInCount }}{{else}}{{ count }}{{/equals}}
+                {{#equals 'INNER' packageType}}{{ inTypeDescription }}{{else equals 'INNERINNER' packageType}}{{ inInTypeDescription }}{{else}}{{ typeDescription }}{{/equals}}
             </span>
         </td>
         <td>
@@ -1194,10 +1194,14 @@
                     Number of Transportable Units : {{ outOfGaugeDetails.numberOfTransportableUnits }}
                 {{/if}}
             </span>{{~/if }}
+{{~#equals 'SINGLELINE' packageType}}
 {{~#xif 'or'  inTypedescription inCount inInTypedescription inInCount }}
 {{~else }}
         {{> templates/CommonTemplateParts/DangerousGoodsHtmlPart ~}}
 {{/xif~}}
+{{else}}
+        {{> templates/CommonTemplateParts/DangerousGoodsHtmlPart ~}}
+{{/equals~}}
         </td>
         <td>
            {{~#each marksAndNumbers}}
@@ -1226,7 +1230,7 @@
        </td>
        <td>
             <span class="data_nopad">
-                {{ inCount }}&nbsp;
+                {{ inCount }}
                 {{ inTypeDescription }}
             </span>
        </td>
@@ -1252,7 +1256,7 @@
        </td>
        <td>
             <span class="data_nopad">
-                {{ inInCount }}&nbsp;
+                {{ inInCount }}
                 {{ inInTypeDescription }}
             </span>
        </td>
