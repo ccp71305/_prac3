@@ -540,10 +540,10 @@ REQUESTED TRANSSHIPMENT PORT
 INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
-   {{~#if count }}
+   {{~#if inCount }}
    Number of Packages:  {{ inCount }}
    {{~/if ~}}
-   {{~#if typeDescription }}
+   {{~#if inTypeDescription }}
    Package Type:  {{ inTypeDescription }}
    {{~/if ~}}
    {{/xif}}
@@ -553,10 +553,10 @@ INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
 INNER INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
-   {{~#if count }}
+   {{~#if inInCount }}
    Number of Packages:  {{ inInCount }}
    {{~/if ~}}
-   {{~#if typeDescription }}
+   {{~#if inInTypeDescription }}
    Package Type:  {{ inInTypeDescription }}
    {{~/if ~}}
    {{/xif}}
