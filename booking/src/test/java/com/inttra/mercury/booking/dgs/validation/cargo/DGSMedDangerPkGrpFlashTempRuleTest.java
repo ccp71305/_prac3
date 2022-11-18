@@ -22,10 +22,10 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     public static final String OTHER_UNDG_NUMBER = "1000";
     
     @Test
-    public void testRule_undgNotInExclusionList_medDangerPkGrp_imoCode2_tempLesserThan23C(){
+    public void testRule_undgNotInExclusionList_medDangerPkGrp_imoClass3_tempLesserThan23C(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MediumDanger);
-        assertThat(dgs.getImoCode2()).isNotNull().isNotEmpty();
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         assertThat(dgs.getShipmentFlashpoint()).isNotNull().isNotEmpty();
         
         DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMedDangerPackingGrpFlashTempRule.class.getCanonicalName());
@@ -41,10 +41,10 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
     
     @Test
-    public void testRule_undgNotInExclusionList_medDangerPkGrp_imoCode2_tempLesseerThan23C_decimal(){
+    public void testRule_undgNotInExclusionList_medDangerPkGrp_imoClass3_tempLesseerThan23C_decimal(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MediumDanger);
-        assertThat(dgs.getImoCode2()).isNotNull().isNotEmpty();
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         assertThat(dgs.getShipmentFlashpoint()).isNotNull().isNotEmpty();
         dgs.setShipmentFlashpoint("22.9");
 
@@ -61,10 +61,10 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
     
     @Test
-    public void testRule_unDGNotInExclusionList_medDangerPkGrp_imoCode2_tempGreaterThan23C(){
+    public void testRule_unDGNotInExclusionList_medDangerPkGrp_imoClass3_tempGreaterThan23C(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MediumDanger);
-        assertThat(dgs.getImoCode2()).isNotNull().isNotEmpty();
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("24");
 
         DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMedDangerPackingGrpFlashTempRule.class.getCanonicalName());
@@ -80,10 +80,10 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
 
     @Test
-    public void testRule_unDGNotInExclusionList_medDangerPkGrp_imoCode2_tempGreaterThan23C_decimal(){
+    public void testRule_unDGNotInExclusionList_medDangerPkGrp_imoClass3_tempGreaterThan23C_decimal(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MediumDanger);
-        assertThat(dgs.getImoCode2()).isNotNull().isNotEmpty();
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("40.1");
 
         DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMedDangerPackingGrpFlashTempRule.class.getCanonicalName());
@@ -100,11 +100,11 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
     
     @Test
-    public void testRule_unDGInExclusionList_medDangerPkGrp_imoCode2_tempGreaterThan23C(){
+    public void testRule_unDGInExclusionList_medDangerPkGrp_imoClass3_tempGreaterThan23C(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST.get((new Random().nextInt(FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST.size()))));
         assertThat(FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST).contains(dgs.getUndgNumber());
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MediumDanger);
-        assertThat(dgs.getImoCode2()).isNotNull().isNotEmpty();
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("24");
 
         DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMedDangerPackingGrpFlashTempRule.class.getCanonicalName());
@@ -120,11 +120,11 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
 
     @Test
-    public void testRule_unDGInExclusionList_medDangerPkGrp_imoCode2_tempGreaterThan23C_decimal(){
+    public void testRule_unDGInExclusionList_medDangerPkGrp_imoClass3_tempGreaterThan23C_decimal(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST.get((new Random().nextInt(FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST.size()))));
         assertThat(FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST).contains(dgs.getUndgNumber());
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MediumDanger);
-        assertThat(dgs.getImoCode2()).isNotNull().isNotEmpty();
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("40.1");
 
         DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMedDangerPackingGrpFlashTempRule.class.getCanonicalName());
@@ -140,9 +140,9 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
 
     @Test
-    public void testRule_unDGNotInExclusionList_notMedDangerPkGrp_imoCode2_tempGreaterThan23C(){
-        DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);        
-        assertThat(dgs.getImoCode2()).isNotNull().isNotEmpty();
+    public void testRule_unDGNotInExclusionList_notMedDangerPkGrp_imoClass3_tempGreaterThan23C(){
+        DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("24");
         dgs.setPackageDangerType(DangerType.MinorDanger);
 
@@ -159,9 +159,9 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
 
     @Test
-    public void testRule_unDGNotInExclusionList_notMedDangerPkGrp_imoCode2_tempGreaterThan23C_decimal(){
+    public void testRule_unDGNotInExclusionList_notMedDangerPkGrp_imoClass3_tempGreaterThan23C_decimal(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
-        assertThat(dgs.getImoCode2()).isNotNull().isNotEmpty();
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("40.11");
         dgs.setPackageDangerType(DangerType.MinorDanger);
 
@@ -178,10 +178,10 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
 
     @Test
-    public void testRule_unDGNotInExclusionList_medDangerPkGrp_notIMOCode2_tempGreaterThan23C(){
+    public void testRule_unDGNotInExclusionList_medDangerPkGrp_notImoClass3_tempGreaterThan23C(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MediumDanger);        
-        dgs.setImoCode2(null);
+        dgs.setCode("2");
         dgs.setShipmentFlashpoint("24");
 
         DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMedDangerPackingGrpFlashTempRule.class.getCanonicalName());
@@ -197,10 +197,10 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
     }
 
     @Test
-    public void testRule_unDGNotInExclusionList_medDangerPkGrp_notIMOCode2_tempGreaterThan23C_decimal(){
+    public void testRule_unDGNotInExclusionList_medDangerPkGrp_notImoClass3_tempGreaterThan23C_decimal(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MediumDanger);
-        dgs.setImoCode2(null);
+        dgs.setCode("2");
         dgs.setShipmentFlashpoint("90.1");
 
         DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMedDangerPackingGrpFlashTempRule.class.getCanonicalName());

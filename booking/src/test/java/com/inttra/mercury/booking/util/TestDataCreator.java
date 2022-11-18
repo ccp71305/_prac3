@@ -45,7 +45,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDangerousGoodWithSpecificUNDGAndGeneralComments(String undg) {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
+        dgs.setCode("3");
         dgs.setUndgNumber(undg);
         dgs.setShippingName("shippingName");
         dgs.setAdditionalInformation("General comments entered");
@@ -55,8 +55,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(String undg) {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
-        dgs.setImoCode2("1234");
+        dgs.setCode("3");
         dgs.setUndgNumber(undg);
         dgs.setShippingName("shippingName");
         dgs.setPackageDangerType(DangerType.MediumDanger);
@@ -68,8 +67,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDGSWithSpecificUNDGAndMinorDangerPkGrpAndFlashpointTemp(String undg) {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
-        dgs.setImoCode2("1234");
+        dgs.setCode("3");
         dgs.setUndgNumber(undg);
         dgs.setShippingName("shippingName");
         dgs.setPackageDangerType(DangerType.MinorDanger);
@@ -81,8 +79,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDGSWithMinorDangerPkGrpAndFlashpointTempAndViscousInfo() {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
-        dgs.setImoCode2("1234");
+        dgs.setCode("3");        
         dgs.setUndgNumber("1212");
         dgs.setShippingName("shippingName");
         dgs.setPackageDangerType(DangerType.MinorDanger);
@@ -95,7 +92,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDangerousGoodWithTechnicalNameRequired() {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
+        dgs.setCode("3");
         dgs.setUndgNumber("2345");
         dgs.setShippingName("shippingName");
         dgs.setTechnicalName("Technical Name present");
