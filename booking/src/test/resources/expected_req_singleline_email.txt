@@ -151,14 +151,14 @@ OUTER PACK 3160 DETAILS:
    GOODSDESCRIPTION_kh4oRzSpo
 
 --------------------------------------------------
-INNER PACK 3160 DETAILS:
+INNER PACK DETAILS (OUTER PACK 3160):
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  4
    Package Type:  IN-TYPEVALUE_Sy12345
 
 --------------------------------------------------
-INNER INNER PACK 3160 DETAILS:
+INNER INNER PACK DETAILS (OUTER PACK 3160):
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  5

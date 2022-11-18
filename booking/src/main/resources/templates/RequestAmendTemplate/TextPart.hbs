@@ -509,13 +509,13 @@ REQUESTED TRANSSHIPMENT PORT
 {{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{lineNumber}}{{~/equals}} DETAILS{{~#notEquals 'OUTER' packageType.description}} (OUTER PACK {{ lineNumber }}){{~/notEquals ~}}:
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
-{{~#if count }}
-   Number of Packages:  {{ count }}
-{{~/if ~}}
+{{~#xif 'or' count inCount inInCount}}
+   Number of Packages:  {{#equals 'INNER' packageType}}{{ inCount }}{{else equals 'INNERINNER' packageType}}{{ inInCount }}{{else}}{{ count }}{{/equals}}
+{{~/xif ~}}
 
-{{~#if typeDescription }}
-   Package Type:  {{ typeDescription }}
-{{~/if ~}}
+{{~#xif 'or' typeDescription inTypeDescription inInTypeDescription}}
+   Package Type:  {{#equals 'INNER' packageType}}{{ inTypeDescription }}{{else equals 'INNERINNER' packageType}}{{ inInTypeDescription }}{{else}}{{ typeDescription }}{{/equals}}
+{{~/xif ~}}
 
 {{~#if goodsClassificationValue }}
    {{#equals 'SchedB' goodsClassificationType }}Schedule B Number:
@@ -537,26 +537,26 @@ REQUESTED TRANSSHIPMENT PORT
    {{~#xif 'or' inTypeDescription inCount}}
 
 --------------------------------------------------
-INNER PACK {{ lineNumber }} DETAILS:
+INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
-   {{~#if count }}
+   {{~#if inCount }}
    Number of Packages:  {{ inCount }}
    {{~/if ~}}
-   {{~#if typeDescription }}
+   {{~#if inTypeDescription }}
    Package Type:  {{ inTypeDescription }}
    {{~/if ~}}
    {{/xif}}
    {{~#xif 'or' inInCount inInTypeDescription}}
 
 --------------------------------------------------
-INNER INNER PACK {{ lineNumber }} DETAILS:
+INNER INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
-   {{~#if count }}
+   {{~#if inInCount }}
    Number of Packages:  {{ inInCount }}
    {{~/if ~}}
-   {{~#if typeDescription }}
+   {{~#if inInTypeDescription }}
    Package Type:  {{ inInTypeDescription }}
    {{~/if ~}}
    {{/xif}}

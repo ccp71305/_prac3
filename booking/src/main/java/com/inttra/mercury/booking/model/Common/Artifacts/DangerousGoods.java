@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ExceptedQuantity;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
-import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -78,7 +77,7 @@ public class DangerousGoods {
     private Temperature controlTemperature;
 
     @ApiModelProperty(value = "Lowest temperature in which self-accelerating polymerization may occur in a substance. ")
-    private Temperature sadp;
+    private Temperature sadp;//sapt
 
     @ApiModelProperty(value = "Lowest temperature in which self-accelerating decomposition may occur in a substance. ")
     private Temperature sadt;
