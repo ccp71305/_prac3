@@ -887,4 +887,32 @@ public class CargoValidationsTest {
         assertThat(errors0).isNotNull().hasSize(1).extracting(ValidationError::getCode, ValidationError::getCargoLineNumber)
                 .containsExactly(tuple(CargoValidations.ERROR_996018, 1L));
     }
+
+    @Test
+    public void testInnerPacksForDGS() {
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE);
+        packageDetails.setLineNumber(1);
+        packageDetails.setCount(1);
+        packageDetails.setTypeDescription("Outer Pck desc");
+        packageDetails.setInCount(1);
+        packageDetails.setInInCount(2);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        packageDetails.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(packageDetails);
+        List<ValidationError> errors = new ArrayList<>();
+
+        cargoValidations.checkDgsPackageDetails(packageDetails, errors, 1,packages);
+        assertThat(errors).isNotNull().isNotEmpty().extracting(ValidationError::getCode,
+                ValidationError::getCargoLineNumber)
+                .containsExactly(tuple(CargoValidations.ERROR_996005, 1L),
+                        tuple(CargoValidations.ERROR_996005, 1L));
+
+        errors.clear();
+        packageDetails.setInTypeDescription("InTypeDescription");
+        packageDetails.setInInTypeDescription("InTypeDescription");
+        assertThat(errors).isEmpty();
+    }
 }
