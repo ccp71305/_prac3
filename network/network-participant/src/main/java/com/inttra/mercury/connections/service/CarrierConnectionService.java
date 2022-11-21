@@ -463,6 +463,10 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         if (dataFieldListFromDB != null) {
             dataFieldListFromDB.forEach(dataFieldFromDB -> {
                 dataFieldFromDB.setFieldValue(carrierConnectionRequest.getNamedDataFieldValue(dataFieldFromDB.getFieldName()));
+                DataField.getNamedField(dataFieldFromDB.getFieldName()).ifPresent(dfieldFromConfiguration -> {
+                    dataFieldFromDB.setMaxSize(dfieldFromConfiguration.getMaxSize());
+                    dataFieldFromDB.setErrorText(Strings.isNullOrEmpty(dataFieldFromDB.getErrorText()) ? dfieldFromConfiguration.getErrorText() : dataFieldFromDB.getErrorText());
+                });
             });
 
             if (dataFieldListFromDB.stream().anyMatch(dataField -> !dataField.isValid())) {
