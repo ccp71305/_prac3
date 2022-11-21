@@ -39,6 +39,10 @@ public class ConnectionRuleDao {
        return connectionRuleList;
     }
 
+    public List<ConnectionRule> find(int networkParticipantId) {
+        return connectionRuleMapper.getParticipantConnectionRule(networkParticipantId);
+    }
+
 
     public Optional<ConnectionRule> findByRuleId(String ruleId) {
         return Optional.ofNullable(connectionRuleMapper.getConnectionRuleById(ruleId));
@@ -82,5 +86,12 @@ public class ConnectionRuleDao {
 
     public void deleteCustomFieldFromConnectionRule(String connectionRuleId, Integer customFieldId) {
         connectionRuleMapper.deleteCustomFieldFromConnectionRule(connectionRuleId, customFieldId);
+    }
+
+    @Transactional
+    public void deleteConnectionRule(String connectionRuleId) {
+        connectionRuleMapper.deleteDataFieldsForConnectionRule(connectionRuleId);
+        connectionRuleMapper.deleteRuleCountryForConnectionRule(connectionRuleId);
+        connectionRuleMapper.deleteConnectionRule(connectionRuleId);
     }
 }

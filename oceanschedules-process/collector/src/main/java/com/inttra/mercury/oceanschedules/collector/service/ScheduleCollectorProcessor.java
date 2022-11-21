@@ -5,7 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollectorConfig;
-import com.inttra.mercury.oceanschedules.collector.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;

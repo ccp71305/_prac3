@@ -74,13 +74,13 @@ public class EmailSender {
                 emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.COMPANY).fieldValue(customerInfo.getCompanyName()).build());
                 emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.ADDRESS).fieldValue(customerInfo.getAddress()).build());
                 emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.CUSTOMER_COUNTRY_NAME).fieldValue(customerInfo.getCountryName()).build());
-                emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.CONTACT_EMAIL).fieldValue(customerInfo.getContactEmail()).build());
                 if(customerInfo.getCompanyFunctions() != null && !customerInfo.getCompanyFunctions().isEmpty()) {
                     emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.CUSTOMER_TYPE)
                             .fieldValue(customerInfo.getCompanyFunctions().stream().findFirst().orElse("")).build());
                 }
             }
 
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.CONTACT_EMAIL).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getDisplayName())).build());
             emailDataFieldList.addAll(carrierConnectionRequest.getFields()); // Add existing fields
 
             variables.put(ConnectionsEmailConstants.DATA_FIELDS, emailDataFieldList);

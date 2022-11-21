@@ -20,10 +20,11 @@ import com.inttra.mercury.oceanschedules.collector.client.networkservices.geogra
 import com.inttra.mercury.oceanschedules.collector.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.collector.client.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
-import com.inttra.mercury.oceanschedules.collector.model.InttraLeg;
-import com.inttra.mercury.oceanschedules.collector.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.InttraLeg;
+import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.collector.util.SharedUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
+import com.inttra.mercury.oceanschedules.process.common.model.PortType;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -171,6 +172,8 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
                         inttraSchedule = new InttraSchedule();
                         inttraSchedule.setScac(carrier.getScacCode());
                         inttraSchedule.setCarrierName(carrier.getName());
+                        inttraSchedule.setNetworkParticipantId(carrier.getId());
+                        inttraSchedule.setCarrierId(carrier.getCarrierId());
                         InttraLeg firstLiner = inttraLegs.stream().filter(leg -> SharedUtil.LINER.equalsIgnoreCase(leg.getTransportType())).findFirst().orElse(null);
                         if (firstLiner != null) {
                             inttraSchedule.setImoNumber(firstLiner.getTransportID());
@@ -184,6 +187,8 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
                         inttraSchedule.setOriginSubdivision(firstLeg.getDepartureSubdivision());
                         inttraSchedule.setOriginCountry(firstLeg.getDepartureCountry());
                         inttraSchedule.setOriginTerminal(firstLeg.getDepartureTerminal());
+                        inttraSchedule.setOriginLocationId(firstLeg.getDepartureLocationId());
+                        inttraSchedule.setOriginPortType(firstLeg.getDeparturePortType());
 
                         InttraLeg lastLeg = inttraLegs.get(inttraLegs.size()-1);
                         inttraSchedule.setDestinationUnloc(lastLeg.getArrivalUnloc());
@@ -191,9 +196,15 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
                         inttraSchedule.setDestinationSubdivision(lastLeg.getArrivalSubdivision());
                         inttraSchedule.setDestinationCountry(lastLeg.getArrivalCountry());
                         inttraSchedule.setDestinationTerminal(lastLeg.getArrivalTerminal());
+                        inttraSchedule.setDestinationLocationId(lastLeg.getArrivalLocationId());
+                        inttraSchedule.setDestinationPortType(firstLeg.getArrivalPortType());
 
                         inttraSchedule.setOriginDepartureDate(parseDate(transportSchedule.getDepartureDateTime()));
+                        inttraSchedule.setOriginDepartureDateActual(false);
+
                         inttraSchedule.setDestinationArrivalDate(parseDate(transportSchedule.getArrivalDateTime()));
+                        inttraSchedule.setDestinationArrivalDateActual(false);
+
                         inttraSchedule.setTotalDuration(SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
                         if (inttraLegs.size() <= 1) {
                             inttraSchedule.setLegs(null);
@@ -250,6 +261,8 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
         String departureUnloc = transportLeg.getFacilities().getStartLocation().getUnLocationCode();
         Geography legOrigin = getGeographyFromUnLocationCode(departureUnloc, "Could not find Departure Location From Maersk Leg: ");
         inttraLeg.setDepartureUnloc(legOrigin.getUnLocode());
+        inttraLeg.setDepartureLocationId(legOrigin.getLocationId());
+        inttraLeg.setDeparturePortType(PortType.PORT_OF_LOAD);
         inttraLeg.setDepartureCityName(legOrigin.getLocationName());
         inttraLeg.setDepartureSubdivision(legOrigin.getSubdivisionName());
         inttraLeg.setDepartureCountry(legOrigin.getCountryName());
@@ -258,14 +271,20 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
         String arrivalUnloc = transportLeg.getFacilities().getEndLocation().getUnLocationCode();
         Geography legDestination = getGeographyFromUnLocationCode(arrivalUnloc, "Could not find Arrival Location From Maersk Leg: ");
         inttraLeg.setArrivalUnloc(legDestination.getUnLocode());
+        inttraLeg.setArrivalLocationId(legDestination.getLocationId());
+        inttraLeg.setArrivalPortType(PortType.PORT_OF_DISCHARGE);
         inttraLeg.setArrivalCityName(legDestination.getLocationName());
         inttraLeg.setArrivalSubdivision(legDestination.getSubdivisionName());
         inttraLeg.setArrivalCountry(legDestination.getCountryName());
         inttraLeg.setArrivalTerminal(transportLeg.getFacilities().getEndLocation().getLocationName());
 
-        inttraLeg.setDepartureDate(parseDate(transportLeg.getDepartureDateTime()));
-        inttraLeg.setArrivalDate(parseDate(transportLeg.getArrivalDateTime()));
-        inttraLeg.setTransitDuration(SharedUtil.durationInDays(inttraLeg.getDepartureDate(), inttraLeg.getArrivalDate()));
+        inttraLeg.setDepartureDepartureDate(parseDate(transportLeg.getDepartureDateTime()));
+        inttraLeg.setDepartureArrivalDateActual(false);
+
+        inttraLeg.setArrivalArrivalDate(parseDate(transportLeg.getArrivalDateTime()));
+        inttraLeg.setArrivalArrivalDateActual(false);
+
+        inttraLeg.setTransitDuration(SharedUtil.durationInDays(inttraLeg.getDepartureDepartureDate(), inttraLeg.getArrivalArrivalDate()));
         return inttraLeg;
     }
 

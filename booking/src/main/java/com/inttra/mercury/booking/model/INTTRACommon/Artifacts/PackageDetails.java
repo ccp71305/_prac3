@@ -44,7 +44,8 @@ public class PackageDetails {
     private Integer count;
 
     @Size(max = 17, message = ERROR_999990)
-    @ApiModelProperty(value = "Code for outer package type. Enum: StandardName, ShortName, EDI, X12, Xml") //TODO: why not enum?
+    @ApiModelProperty(value = "Code for outer package type. Enum: StandardName, ShortName, EDI, X12, Xml, IMO ")
+    //TODO: why not enum?
     private String typeCode;
 
     @Size(max = 17, message = ERROR_999990)
@@ -151,6 +152,22 @@ public class PackageDetails {
     public PackageTypeCodeType calcPackageTypeCodeType() {
         try {
             return PackageTypeCodeType.valueOf(typeCode);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    public PackageTypeCodeType calcInPackageTypeCodeType() {
+        try {
+            return PackageTypeCodeType.valueOf(inTypeCode);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    public PackageTypeCodeType calcInInPackageTypeCodeType() {
+        try {
+            return PackageTypeCodeType.valueOf(inInTypeCode);
         } catch (RuntimeException e) {
             return null;
         }

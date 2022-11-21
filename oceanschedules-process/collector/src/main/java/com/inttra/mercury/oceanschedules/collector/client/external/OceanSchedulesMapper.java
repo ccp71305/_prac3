@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.collector.client.external;
 
-import com.inttra.mercury.oceanschedules.collector.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
 
 import java.util.List;

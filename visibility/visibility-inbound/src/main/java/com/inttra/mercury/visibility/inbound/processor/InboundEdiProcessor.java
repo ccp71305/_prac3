@@ -125,7 +125,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             // Any other error - can be reprocessed by moving messages from DLQ
             //      then copy to DLQ, delete SQS message
             if (e instanceof ProvisionedThroughputExceededException ) {
-                log.warn("{} - Provisioning error occurred. Sending back to SQS for retry", message);
+                log.warn("{} - Provisioning error occurred. Sending back to SQS for retry - {}", message, e.getMessage());
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else if (e instanceof NetworkServicesException) {
@@ -135,7 +135,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             } else {
                 if (e instanceof WebApplicationException) {
                     sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
-                    log.warn("{} - Failed business validations",message);
+                    log.warn("{} - Failed business validations - {}",message, e.getMessage(), e);
                 } else {
                     log.error("{} - Failed inbound EDI processing", message, e);
                 }

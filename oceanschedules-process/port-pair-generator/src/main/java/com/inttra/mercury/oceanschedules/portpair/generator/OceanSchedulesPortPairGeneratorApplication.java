@@ -1,0 +1,48 @@
+package com.inttra.mercury.oceanschedules.portpair.generator;
+
+import com.google.inject.Injector;
+import com.google.inject.Key;
+import com.google.inject.name.Names;
+import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorConfig;
+import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorModule;
+import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+
+/**
+ * Represents a DropWizard web service that operates on {@link OceanSchedulesPortPairGeneratorApplication} resources.
+ */
+@Slf4j
+public class OceanSchedulesPortPairGeneratorApplication {
+    /**
+     * Main entry point to the service application.
+     *
+     * @param args program argument, passed along as-is to the service.
+     * @throws Exception if something goes wrong.
+     */
+    public static void main(final String[] args) throws Exception {
+        log.info("Starting OS Port-Pair application ...");
+
+        InttraServer<OceanSchedulesPortPairGeneratorConfig> server = InttraServer.<OceanSchedulesPortPairGeneratorConfig>builder()
+                .configurationClass(OceanSchedulesPortPairGeneratorConfig.class)
+                .moduleGenerator(OceanSchedulesPortPairGeneratorModule::new)
+                .build();
+
+        server.run(args);
+        startListeners(server);
+        System.exit(0);
+    }
+
+    private static void startListeners(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) throws Exception {
+        Injector injector = server.getInjector();
+        List<SqsThreadPoolListener> listeners = List.of(
+                injector.getInstance(Key.get(SqsThreadPoolListener.class, Names.named("portPairGeneratorHandler")))
+        );
+        ListenerExecutor listenerExecutor = new ListenerExecutor(listeners);
+        listenerExecutor.startListening();
+        listenerExecutor.waitForCompletion();
+    }
+
+}

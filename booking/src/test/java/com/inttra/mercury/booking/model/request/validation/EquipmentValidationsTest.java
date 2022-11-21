@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
@@ -309,5 +310,30 @@ public class EquipmentValidationsTest {
         Assert.assertEquals(1, errors.size());
     }
 
+    @Test
+    public void testFumigationDateTime() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentSizeCode equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
+                .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
+        equipment.setEquipmentSizeCode(equipmentSizeCode);
+        equipment.setFumigationDateAndTime(Date.builder().dateFormat(DateFormat.CCYYMMDD).dateValue("1234567").build());
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+        ContainerType containerType = ContainerType.builder().typeCategory(ContainerType.TYPE_CATEGORY_NOT_CONTROLLED).build();
+        Mockito.when(referenceDataService.getContainerGroupType(Mockito.anyString())).thenReturn(Optional.of(containerType));
 
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        assertThat(errors).isNotNull().isNotEmpty().extracting(ValidationError::getCode)
+                .containsExactlyInAnyOrder("997009");
+
+        errors.clear();
+        equipment.setFumigationDateAndTime(Date.builder().dateFormat(DateFormat.CCYYMMDD).dateValue("202211170358").build());
+        errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        assertThat(errors).isNotNull().isNotEmpty().extracting(ValidationError::getCode)
+                .containsExactlyInAnyOrder("997009");
+
+        equipment.setFumigationDateAndTime(Date.builder().dateFormat(DateFormat.CCYYMMDDHHMM).dateValue("202211021452").build());
+        errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        assertThat(errors).isEmpty();
+    }
 }

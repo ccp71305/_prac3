@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.collector.client.APIClient;
 import com.inttra.mercury.oceanschedules.collector.client.APIRequest;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
-import com.inttra.mercury.oceanschedules.collector.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
 import lombok.extern.slf4j.Slf4j;
 

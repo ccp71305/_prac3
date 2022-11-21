@@ -20,7 +20,7 @@ import static com.inttra.mercury.booking.model.request.validation.CargoValidatio
 
 public class CargoValidations {
 
-    private ReferenceDataService referenceDataService;
+    private final ReferenceDataService referenceDataService;
     private static final String ERROR_215094 = "215094";
     private static final String ERROR_215079 = "215079";
     private static final String ERROR_999990 = "999990";
@@ -47,7 +47,7 @@ public class CargoValidations {
             checkGrossWeight(packageDetails.get(i), i, errors);
             checkReferenceLength(packageDetails.get(i), errors);
             checkForCargoPackageCount(packageDetails.get(i), i, errors);
-            if(packageDetails.get(i).getDangerousGoods() != null && packageDetails.get(i).getDangerousGoods().size() >0 ) {
+            if(packageDetails.get(i).getDangerousGoods() != null && !packageDetails.get(i).getDangerousGoods().isEmpty() ) {
                 dgsValidations(packageDetails.get(i).getDangerousGoods(), errors);
             }
         }
@@ -64,15 +64,15 @@ public class CargoValidations {
         }
     }
 
-    public List<ValidationError> checkGrossWeight(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
+    public void checkGrossWeight(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
         double doubleWeightValue;
         Weight weight = packageDetails.getGoodsGrossWeight();
         if (weight != null  && StringUtils.isNotBlank(weight.getWeightValue())) {
             String stringWeightValue = weight.getWeightValue();
-            Boolean isError = false;
+            boolean isError = false;
             try {
                 doubleWeightValue = Double.parseDouble(stringWeightValue);
-                if (doubleWeightValue < 0 || weight.isInvalidWeight(stringWeightValue)) {
+                if (doubleWeightValue < 0 || Weight.isInvalidWeight(stringWeightValue)) {
                     isError = true;
                 }
             } catch (Exception ex) {
@@ -86,7 +86,6 @@ public class CargoValidations {
                         .build());
             }
         }
-        return errors;
     }
 
     public void checkPackageType(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
@@ -101,9 +100,9 @@ public class CargoValidations {
         }
     }
 
-    public List<ValidationError> checkReferenceLength(PackageDetails packageDetails, List<ValidationError> errors) {
+    public void checkReferenceLength(PackageDetails packageDetails, List<ValidationError> errors) {
         if (packageDetails.getGoodsReferences() != null) {
-            packageDetails.getGoodsReferences().stream().forEach(reference -> {
+            packageDetails.getGoodsReferences().forEach(reference -> {
                         switch (reference.getType().toString()) {
                             case "UniqueConsignmentNumber":
                             case "CanadianCargoControlNumber":
@@ -124,12 +123,10 @@ public class CargoValidations {
                                             .build());
                                 }
                                 break;
-
                         }
                     }
             );
         }
-        return errors;
     }
 
     private void dgsValidations(List<DangerousGoods> dangerousGoods, List<ValidationError> errors){

@@ -41,6 +41,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -84,8 +85,12 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         NetworkParticipant customerNetworkParticipant = validateAndGetNetworkParticipantAsCustomer(() -> networkParticipantService.getNetworkParticipantById(customerNetworkParticipantId));
         validateLoggedInUserAsAdmin(inttraPrincipal, customerNetworkParticipant);
 
-        // TODO: Exclude Carriers with already connection requests.
-        return carrierConnectionDao.getAvailableCarrier(getNetworkParticipantAddressCountry(customerNetworkParticipant));
+        List<Integer> existingAssociatedCarrierNpIdList = carrierConnectionDao.getExistingAssociatedCarrierNpIdList(customerNetworkParticipantId);
+        return carrierConnectionDao
+                .getAvailableCarrier(getNetworkParticipantAddressCountry(customerNetworkParticipant))
+                .stream().filter(Objects::nonNull)
+                .filter(np -> !CollectionSupport.collectionHas(existingAssociatedCarrierNpIdList, Integer.valueOf(np.getId())))
+                .collect(Collectors.toList());
     }
 
     public List<ServiceModule> getModules(InttraPrincipal inttraPrincipal, int customerNetworkParticipantId, int carrierNetworkParticipantId) {
@@ -275,7 +280,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         carrierConnectionRequest.setActive(true);
         carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.SUBMITTED).build());
         validateIfLOAIsAllowed(carrierConnectionRequest);
-        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, Collections.emptyList());
+        List<Field> fieldList = Collections.singletonList(Field.builder().name("carrierConnectionRequest").displayName("New Request").build());
+        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, fieldList);
     }
 
     private void validateIfLOAIsAllowed(CarrierConnectionRequest carrierConnectionRequest) {
@@ -309,6 +315,11 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         if (hasServiceListChanged(carrierConnectionRequestFromDB.getModules(), carrierConnectionRequestUpdated.getModules())) {
             carrierConnectionDao.refreshServiceModules(carrierConnectionRequestUpdated);
         }
+
+        if(carrierConnectionRequestFromDB.hasDataFieldsChanged(carrierConnectionRequestUpdated)) {
+            carrierConnectionDao.refreshDataFields(carrierConnectionRequestUpdated);
+        }
+
         connAuditTrailService.save(carrierConnectionRequestUpdated.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES,
                 carrierConnectionRequestUpdated.getDifference(carrierConnectionRequestFromDB));
     }

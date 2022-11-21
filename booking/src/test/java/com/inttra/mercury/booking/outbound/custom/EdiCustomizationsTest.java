@@ -27,6 +27,7 @@ import org.testng.annotations.Test;
 import java.util.Arrays;
 import java.util.Collections;
 
+import static org.assertj.core.api.Assertions.*;
 
 public class EdiCustomizationsTest {
 
@@ -199,5 +200,69 @@ public class EdiCustomizationsTest {
         Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(1).getStartLocation().getLocationDates().size(), 1);
         Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(2).getStartLocation().getLocationDates().size(), 0);
         Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(3).getStartLocation().getLocationDates().size(), 0);
+    }
+
+    @Test
+    public void testHeinekenTerminalCodeMapping_CMDU_PassThrough(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("CMDU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off HP with passthrough code 0003316033
+        Equipment equipment = getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode("CarrierCarrier", "0003316033");
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country firstStartLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(firstStartLocationCountry).isNotNull();
+        assertThat(firstStartLocationCountry.getCountryCodeValue()).isEqualTo("00730");
+        assertThat(firstStartLocationCountry.getCountryName()).isEqualTo("Antwerp Container Terminal Q730 Antwerpsebaan 57 2040 Antwerpen BE");
+    }
+
+    private Equipment getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode(String haulageArrangement, String passThroughCode) {
+        return Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement(haulageArrangement)
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .passThroughCode(passThroughCode)
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+    }
+
+    private Leg getLeg(TransportStageType transportStageType, String countryName, String countryCode) {
+        return Leg.builder()
+                .stage(transportStageType)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName(countryName)
+                                .countryCodeValue(countryCode)
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .build();
     }
 }
