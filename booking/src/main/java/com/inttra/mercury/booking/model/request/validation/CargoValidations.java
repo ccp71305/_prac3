@@ -443,7 +443,7 @@ public class CargoValidations {
                         packageDetail.getInInTypeValue());
             } else {
                 packageType = referenceDataService.getPackageType(packageDetail.calcInInPackageTypeCodeType(),
-                        packageDetail.getInTypeValue());
+                        packageDetail.getInInTypeValue());
             }
         }
 
