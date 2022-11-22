@@ -20,6 +20,8 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
@@ -1053,6 +1055,33 @@ public class OutBoundEmailSenderTest {
                 "no-reply@booking-alpha.inttra.com", "Hazmat Booking Request, IR=null, REV=3, CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_e...", expectedEmailHtmlContent, expectedEmailContent),vars);
     }
 
+    @Test
+    public void testAssignCargoItemNumber() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_inner_inner.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_inner_inner.html");
 
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_inner_inner.json", BookingRequestContract.class);
+        Map<String,Object> vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
+
+        List<PackageDetails> packageDetails = requestContract.getPackageDetails();
+        assertThat(packageDetails.get(0).getCargoItemNumber()).isEqualTo(1);
+        assertThat(packageDetails.get(0).getPackageType()).isEqualTo(PackageType.OUTER);
+        assertThat(packageDetails.get(1).getCargoItemNumber()).isEqualTo(2);
+        assertThat(packageDetails.get(1).getPackageType()).isEqualTo(PackageType.OUTER);
+        assertThat(packageDetails.get(2).getCargoItemNumber()).isEqualTo(2);
+        assertThat(packageDetails.get(2).getPackageType()).isEqualTo(PackageType.INNER);
+        assertThat(packageDetails.get(3).getCargoItemNumber()).isEqualTo(2);
+        assertThat(packageDetails.get(3).getPackageType()).isEqualTo(PackageType.INNERINNER);
+        assertThat(packageDetails.get(4).getCargoItemNumber()).isEqualTo(2);
+        assertThat(packageDetails.get(4).getPackageType()).isEqualTo(PackageType.INNERINNER);
+        assertThat(packageDetails.get(5).getCargoItemNumber()).isEqualTo(3);
+        assertThat(packageDetails.get(5).getPackageType()).isEqualTo(PackageType.OUTER);
+        assertThat(packageDetails.get(6).getCargoItemNumber()).isEqualTo(3);
+        assertThat(packageDetails.get(6).getPackageType()).isEqualTo(PackageType.INNER);
+
+    }
 
 }
