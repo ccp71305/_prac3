@@ -31,7 +31,6 @@ public class DataField extends FieldIdentifier<DataField> {
     private String validationRegex;
     private String errorText;
     private String fieldValue;
-    @JsonIgnore
     private int maxSize;
     private int order;
     private DisplayType displayType = DisplayType.TEXT_BOX;
