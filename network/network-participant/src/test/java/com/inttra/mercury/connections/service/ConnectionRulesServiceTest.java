@@ -444,8 +444,8 @@ public class ConnectionRulesServiceTest {
 
         List<DataField> dataFieldList = rulesService.getParticipantMasterDataFields(inttraPrincipal, 120);
         assertNotNull(dataFieldList);
-        assertEquals(8, dataFieldList.size());
-        assertEquals(5, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
+        assertEquals(10, dataFieldList.size());
+        assertEquals(7, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
         assertEquals(3, dataFieldList.stream().filter(field -> DataFieldType.Custom.equals(field.getFieldType())).count());
     }
 
@@ -454,8 +454,8 @@ public class ConnectionRulesServiceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         List<DataField> dataFieldList = rulesService.getParticipantMasterDataFields(inttraPrincipal, 123);
         assertNotNull(dataFieldList);
-        assertEquals(5, dataFieldList.size());
-        assertEquals(5, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
+        assertEquals(7, dataFieldList.size());
+        assertEquals(7, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
         assertEquals(0, dataFieldList.stream().filter(field -> DataFieldType.Custom.equals(field.getFieldType())).count());
     }
 

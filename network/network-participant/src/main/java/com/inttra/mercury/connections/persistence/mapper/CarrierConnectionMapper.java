@@ -47,7 +47,7 @@ public interface CarrierConnectionMapper {
                 // Filter out only Carriers
             "    EXISTS (SELECT 1 FROM NetworkFunction nf WHERE nf.networkParticipantId = np.Id AND nf.functionCode " +
             "           IN ('Carrier_VO', 'Carrier_NVO')" +
-            "           ) ORDER BY 1")
+            "           ) ORDER BY np.name")
     @Results(id = "MinimalNetworkParticipantResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
