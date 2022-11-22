@@ -275,7 +275,7 @@ OUTER PACK 2214 DETAILS:
 --------------------------------------------------
 INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
-   Cargo Item:  3
+   Cargo Item:  2
    Number of Packages:  2888
    Package Type:  TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS

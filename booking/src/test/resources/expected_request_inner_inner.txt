@@ -275,7 +275,7 @@ OUTER PACK 2214 DETAILS:
 --------------------------------------------------
 INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
-   Cargo Item:  3
+   Cargo Item:  2
    Number of Packages:  45
    Package Type:  2IN-TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
@@ -371,7 +371,7 @@ INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
 INNER INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
-   Cargo Item:  4
+   Cargo Item:  2
    Number of Packages:  32
    Package Type:  2ININ-TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
@@ -467,7 +467,7 @@ INNER INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
 INNER INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
-   Cargo Item:  5
+   Cargo Item:  2
    Number of Packages:  33
    Package Type:  2INN2-TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
@@ -506,7 +506,7 @@ INNER INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
 OUTER PACK 1409 DETAILS:
 --------------------------------------------------
-   Cargo Item:  6
+   Cargo Item:  3
    Number of Packages:  41
    Package Type:  3O-OTYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
@@ -545,7 +545,7 @@ OUTER PACK 1409 DETAILS:
 --------------------------------------------------
 INNER PACK DETAILS (OUTER PACK 1409):
 --------------------------------------------------
-   Cargo Item:  7
+   Cargo Item:  3
    Number of Packages:  50
    Package Type:  3IN-TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS

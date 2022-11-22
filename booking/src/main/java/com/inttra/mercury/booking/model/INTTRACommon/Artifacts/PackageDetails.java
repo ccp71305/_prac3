@@ -126,6 +126,8 @@ public class PackageDetails {
     @Valid
     private List<DangerousGoods> dangerousGoods;
 
+    @JsonIgnore
+    private Integer cargoItemNumber;
 
     public void addSplitGoodsDetail(SplitGoodsDetails splitGoodsDetails) {
         if (this.splitGoodsDetailsList == null) {
