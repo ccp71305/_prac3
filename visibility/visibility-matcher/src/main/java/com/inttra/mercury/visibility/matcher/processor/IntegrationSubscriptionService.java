@@ -184,8 +184,8 @@ public class IntegrationSubscriptionService {
         List<Subscription> subscriptions = subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
         if (subscriptions.isEmpty()) {
             NetworkParticipant participant = getParticipant(inttraCompanyId, networkParticipantService::getByInttraCompanyId);
-            if (participant != null && StringUtils.isNotBlank(participant.getGlobalId())) {
-                NetworkParticipant globalParent = getParticipant(inttraCompanyId, networkParticipantService::getByGlobalId);
+            if (participant != null && participant.getGlobalParentId() != null) {
+                NetworkParticipant globalParent = getParticipant(participant.getGlobalParentId(), networkParticipantService::getById);
                 if (globalParent != null) {
                     subscriptions = getSubscriptionsByInttraCompanyId(globalParent.getInttraCompanyId());
                 }
@@ -193,7 +193,7 @@ public class IntegrationSubscriptionService {
         }
         return subscriptions;
     }
-    private NetworkParticipant getParticipant(String searchId, Function<String, Optional<NetworkParticipant>> request) {
+    private <T> NetworkParticipant getParticipant(T searchId, Function<T, Optional<NetworkParticipant>> request) {
         Optional<NetworkParticipant> networkParticipant = request.apply(searchId);
         return networkParticipant.orElse(null);
     }
