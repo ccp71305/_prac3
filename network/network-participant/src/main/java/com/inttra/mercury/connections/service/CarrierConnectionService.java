@@ -279,24 +279,30 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         }
         carrierConnectionRequest.setActive(true);
         carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.SUBMITTED).build());
-        validateIfLOAIsAllowed(carrierConnectionRequest);
         List<Field> fieldList = Collections.singletonList(Field.builder().name("carrierConnectionRequest").displayName("New Request").build());
         return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, fieldList);
     }
 
-    private void validateIfLOAIsAllowed(CarrierConnectionRequest carrierConnectionRequest) {
-        if(carrierConnectionRequest.getLoaId() != null && carrierConnectionRequest.getLoaId() > 0) {
-            ParticipantLOA loaSettings =  connRulesService.getParticipantLOA(carrierConnectionRequest.getCarrierNetworkParticipantId());
-            if(!loaSettings.isLoaRequired()) {
-                throw new IllegalArgumentException("LOA is not required for the given carrier");
-            }
+    /**
+     * Validate
+     *      if LOA is required but not uploaded.
+     *      if LOA is not required but uploaded.
+     *
+     * @param carrierConnectionRequest
+     */
+    private void validateLOA(CarrierConnectionRequest carrierConnectionRequest) {
+        ParticipantLOA loaSettings =  connRulesService.getParticipantLOA(carrierConnectionRequest.getCarrierNetworkParticipantId());
+        if (loaSettings.isLoaRequired() && !carrierConnectionRequest.isLoaUploaded()) {
+            throw new IllegalArgumentException("LOA is required for this carrier. Please configure.");
+        }
+        if(!loaSettings.isLoaRequired() && carrierConnectionRequest.isLoaUploaded()) {
+            throw new IllegalArgumentException("LOA is not required for the given carrier");
         }
     }
 
     private CarrierConnectionRequest updateCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
         CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequest.getId())
                 .orElseThrow(() -> new NotFoundException("No Carrier Connection Request found for id: " + carrierConnectionRequest.getId()));
-        validateIfLOAIsAllowed(carrierConnectionRequestFromDB);
         return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest,
                 carrierConnectionRequestFromDB.getDifference(carrierConnectionRequest));
     }
@@ -455,10 +461,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
 
         // check if loa is required and provided.
-        ParticipantLOA participantLOA = connRulesService.getParticipantLOA(carrierConnectionRequest.getCarrierNetworkParticipantId());
-        if(participantLOA != null && participantLOA.isLoaRequired() && !carrierConnectionRequest.isLoaUploaded()) {
-            throw new IllegalArgumentException("LOA is required for this carrier. Please configure.");
-        }
+        validateLOA(carrierConnectionRequest);
 
         // Validate DataFields
         List<DataField> dataFieldListFromDB = getDataFields(loggedInUser, carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId());

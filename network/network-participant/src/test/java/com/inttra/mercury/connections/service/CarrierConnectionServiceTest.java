@@ -84,6 +84,7 @@ public class CarrierConnectionServiceTest {
     private CarrierConnectionService carrierConnectionService;
     private ConnectionsAuditTrailService connectionsAuditTrailService;
     private EmailSender emailSender;
+    private int loaId;
 
 
     @ClassRule
@@ -116,6 +117,11 @@ public class CarrierConnectionServiceTest {
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
         when(connectionsAuditTrailService.save(anyString(), any(InttraPrincipal.class), any(Feature.class), any(List.class)))
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
+        LOAFile loaFile = carrierConnectionDao.addLoaFile(LOAFile.builder()
+                .file("Test File".getBytes())
+                .fileName("TestFile.json")
+                .build());
+        loaId = loaFile.getId();
     }
 
     @Test
@@ -294,6 +300,7 @@ public class CarrierConnectionServiceTest {
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(200);
         carrierConnectionRequest.setCarrierNetworkParticipantId(120);
+        carrierConnectionRequest.setLoaId(loaId);
         CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
         Assert.assertNotNull(carrierConnectionRequestFromDB);
         Assert.assertTrue(carrierConnectionRequestFromDB.getId() > 0);
@@ -371,6 +378,7 @@ public class CarrierConnectionServiceTest {
         // Request 01
         CarrierConnectionRequest carrierConnectionRequest01 = JsonSupport.deepCopy(carrierConnectionRequest);
         carrierConnectionRequest01.setCarrierNetworkParticipantId(120);
+        carrierConnectionRequest01.setLoaId(loaId);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest01);
 
         // Request 02
