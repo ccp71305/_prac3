@@ -38,6 +38,16 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         dgs.setShipmentFlashpoint("122");
         error = rule.evaluateDGSRule(dgs);
         assertThat(error).isNull();
+
+        dgs.setShipmentFlashPointType(TemperatureType.CEL);
+        dgs.setShipmentFlashpoint("23");
+        error = rule.evaluateDGSRule(dgs);
+        assertThat(error).isNull();
+
+        dgs.setShipmentFlashPointType(TemperatureType.CEL);
+        dgs.setShipmentFlashpoint("60");
+        error = rule.evaluateDGSRule(dgs);
+        assertThat(error).isNull();
     }
 
     @Test
