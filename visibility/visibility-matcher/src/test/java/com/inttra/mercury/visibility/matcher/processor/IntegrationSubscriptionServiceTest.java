@@ -170,9 +170,11 @@ public class IntegrationSubscriptionServiceTest {
     @Test
     public void findSubscriptionByGlobalId() {
         NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(1);
         networkParticipant.setGlobalId("1");
+        networkParticipant.setGlobalParentId(2);
         NetworkParticipant parent = new NetworkParticipant();
-        networkParticipant.setInttraCompanyId("2");
+        parent.setId(2);
 
         List<Subscription> subscriptions = List.of(
                 Subscription
@@ -206,7 +208,7 @@ public class IntegrationSubscriptionServiceTest {
             returns(Collections.emptyList(), subscriptions);
             networkParticipantService.getByInttraCompanyId(anyString);
             result = Optional.of(networkParticipant);
-            networkParticipantService.getByGlobalId(anyString);
+            networkParticipantService.getById(anyInt);
             result = Optional.of(parent);
             integrationProfileFormatService.getIntegrationProfileFormat("1");
             result = ipf1;
