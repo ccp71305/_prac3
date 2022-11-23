@@ -202,4 +202,11 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
         }
         return null;
     }
+
+    // Used by UI to for display purposes
+    public List<String> getDisplayModules() {
+        return this.modules != null && !this.modules.isEmpty() ?
+                this.modules.stream().map(ModuleType::getDisplayName).collect(Collectors.toList())
+                : Collections.emptyList();
+    }
 }
