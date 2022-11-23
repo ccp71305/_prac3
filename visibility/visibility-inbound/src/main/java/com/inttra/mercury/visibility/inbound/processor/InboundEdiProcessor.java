@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.inbound.processor;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Strings;
+import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.messaging.logging.EventGenerator;
@@ -88,6 +89,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
 
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
+        long start = System.nanoTime();
         MetaData metaData = null;
         ContainerEvent containerEvent = null;
         ContainerEventSubmission containerEventSubmission = null;
@@ -128,7 +130,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
                 log.warn("{} - Provisioning error occurred. Sending back to SQS for retry - {}", message, e.getMessage());
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
-            } else if (e instanceof NetworkServicesException) {
+            } else if (e instanceof NetworkServicesException || e instanceof UncheckedExecutionException) {
                 log.warn("{} - Network Service error occurred. Sending back to SQS for retry", message, e);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
@@ -146,6 +148,19 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
                 }
             }
             throw new ProcessingException(e);
+        } finally {
+            long end = System.nanoTime();
+            String message = "Completed ";
+            if (sqsMessage != null) {
+                message += "SQS ID : " + sqsMessage.getMessageId();
+            }
+            if (metaData != null) {
+                message += "Workflow ID : " + metaData.getWorkflowId();
+            }
+            if (containerEvent != null) {
+                message += "Container Event ID : " + containerEvent.getHashKey();
+            }
+            log.info("{} - Duration: {} ms", message, String.format("%.2f", (end - start)/1000000.0));
         }
     }
 

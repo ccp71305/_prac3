@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededExce
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
+import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -135,6 +136,10 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 log.warn("{} - Provisioning error occurred. Sending back to SQS for retry", ceId);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
+            } else if (e instanceof UncheckedExecutionException) {
+                log.warn("{} - Network Service error occurred. Sending back to SQS for retry", ceId, e);
+                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+                sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
                 log.error("{} - Failed Matching Processor", ceId, e);
                 try {
@@ -156,11 +161,11 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             if (sqsMessage != null) {
                 message += "SQS ID : " + sqsMessage.getMessageId();
             }
-            if (containerEvent != null) {
-                message += "Container Event ID : " + containerEvent.getHashKey();
-            }
             if (metaData != null) {
                 message += "Workflow ID : " + metaData.getWorkflowId();
+            }
+            if (containerEvent != null) {
+                message += "Container Event ID : " + containerEvent.getHashKey();
             }
             log.info("{} - Duration: {} ms", message, String.format("%.2f", (end - start)/1000000.0));
         }
