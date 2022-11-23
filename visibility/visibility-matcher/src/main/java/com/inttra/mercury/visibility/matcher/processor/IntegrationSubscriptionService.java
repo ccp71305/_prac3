@@ -92,7 +92,7 @@ public class IntegrationSubscriptionService {
      *  - Invalid IPF ID
      *  - Format is not for Outbound Container Event
      */
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 60, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 50000, expireAfterWriteInMinutes = 60, enableMetrics = true)
     private List<Subscription> getOutboundSubscriptionsByCompany(String inttraCompanyId) {
         return getSubscriptionsByInttraCompanyId(inttraCompanyId)
                 .stream()
