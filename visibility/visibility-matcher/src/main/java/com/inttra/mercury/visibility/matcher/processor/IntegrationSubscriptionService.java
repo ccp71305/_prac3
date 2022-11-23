@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.matcher.processor;
 
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
  * selecting one subscription per Integration profile
  */
 @Slf4j
+@Singleton
 public class IntegrationSubscriptionService {
     public static final String OUTBOUND_FORMAT_DIRECTION = "outbound";
     private final NetworkParticipantService networkParticipantService;
@@ -90,7 +92,7 @@ public class IntegrationSubscriptionService {
      *  - Invalid IPF ID
      *  - Format is not for Outbound Container Event
      */
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 15000, expireAfterWriteInMinutes = 60, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 60, enableMetrics = true)
     private List<Subscription> getOutboundSubscriptionsByCompany(String inttraCompanyId) {
         return getSubscriptionsByInttraCompanyId(inttraCompanyId)
                 .stream()
