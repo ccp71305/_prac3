@@ -202,7 +202,7 @@ public class DataField extends FieldIdentifier<DataField> {
     @JsonIgnore
     public static List<DataField> getDefaultDataFieldsForSelection()  {
         return Arrays.asList(BOOKING_NUMBER,
-                TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER, BILL_OF_LADING_NUMBER, GOVT_TAX_ID, CUSTOMER_CONTACT_EMAIL);
+                TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER, BILL_OF_LADING_NUMBER);
     }
 
     @JsonIgnore
