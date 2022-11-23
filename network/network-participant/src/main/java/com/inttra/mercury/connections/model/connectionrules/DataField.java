@@ -238,11 +238,12 @@ public class DataField extends FieldIdentifier<DataField> {
 
         if(!Strings.isNullOrEmpty(this.getValidationRegex()) &&
                 !Strings.nullToEmpty(this.fieldValue).matches(this.validationRegex)) {
-            // Error text is set if Regex is provided.
+            this.errorText =  String.format("Data Field %s has invalid format", this.displayName);
             return false;
         }
 
         if(maxSize > 0 && Strings.nullToEmpty(this.fieldValue).length() > maxSize) {
+            this.errorText =  String.format("Data Field %s exceeded max length of %s characters.", this.displayName, maxSize);
             return false;
         }
         return true;
