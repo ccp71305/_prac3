@@ -6,7 +6,6 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededExce
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
-import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -134,10 +133,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             //TODO: Consider adding auto-retry for network service outage
             if (e instanceof ProvisionedThroughputExceededException ) {
                 log.warn("{} - Provisioning error occurred. Sending back to SQS for retry", ceId);
-                sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
-                sqsMessageHandler.setDoNotDelete(sqsMessage);
-            } else if (e instanceof UncheckedExecutionException) {
-                log.warn("{} - Network Service error occurred. Sending back to SQS for retry", ceId, e);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
