@@ -1,0 +1,41 @@
+<div>
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Dear {{customerCompanyName}},</p>
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {Carrier Name} has been added to your INTTRA Account</p>
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    For reference, please find the details given below:</p>
+    <br/>
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Please find the customer mapping request detail below:</p>
+
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    INTTRA Account ID: {{customerInttraCompanyId}} <br/>    Account Name: {{customerCompanyName}}
+        <br/>    Account Address: {{Address}} <br/>    Carrier Comments: {{carrierComments}}</p>
+
+
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Approved Product Access: <br/>
+    {{#each serviceModules}}
+        {{this.displayName}} <br/>
+    {{/each}}
+    </p>
+
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    To  manage  products,  log  into  your  INTTRA  Account  and  navigate  to  Administration->Carrier Connections. You can view the services listed next to {{carrierCompanyName}}</p>
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    You can now use INTTRA to manage your shipments with as per the details below:</p>
+    <br/>
+
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">   1.   <b>WEB / ONLINE ACCESS</b> - <a href="https://login.inttra.com/">Log into your account</a> and you will now see {{carrierCompanyName}} in your carrier selection list(s). </p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">
+            2.   <b>DESKTOP APPLICATION ACCESS -</b> <br/>
+                I. If you do not see {{carrierCompanyName}} in your drop-down list, please contact our <a href="https://www.inttra.com/contact-us/">Customer Service Center</a>  to obtain a new Desktop Key. <br/>
+               II. When requesting your Desktop Key, please reference your INTTRA Account ID: {{customerInttraCompanyId}}
+              III. Once you install the key, you can submit Bookings and Shipping Instructions to {{carrierCompanyName}}
+        </p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">
+            3.   <b>DIRECT CONNECT / LINK ACCESS</b> <br/>
+             I. Ask your Software Application Department or Software Provider to update your SCAC code list to include {{carrierCompanyName}}.
+            II. Click <a href="https://img.en25.com/Web/INTTRAInc/%7B54ebfa2f-63aa-4a5d-bcf5-9e7e52a69651%7D_SCAC_Code_List.pdf">here</a> to download the SCAC codes for each carrier.
+        </p>
+    </p>
+
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">If you have any questions or need help, please contact our <a href="https://www.inttra.com/contact-us/">Customer Service Center</a> </p> <br/>
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Thank you for choosing INTTRA and we look forward to helping you grow your business!</p> <br/>
+    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">INTTRA Customer Service</p>
+
+</div>
