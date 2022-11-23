@@ -127,8 +127,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Comments for carrier")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_AREA)
-            .maxSize(2000)
-            .errorText("Exceeded max size limit - 2000 for customer comments field")
+            .maxSize(4000)
+            .errorText("Exceeded max size limit - 4000 for customer comments field")
             .order(98)
             .build();
 
@@ -138,8 +138,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Comments from carrier to customer")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_AREA)
-            .maxSize(2000)
-            .errorText("Exceeded max size limit - 2000 for carrier comments field")
+            .maxSize(4000)
+            .errorText("Exceeded max size limit - 4000 for carrier comments field")
             .order(99)
             .build();
 
