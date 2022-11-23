@@ -209,4 +209,9 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
                 this.modules.stream().map(ModuleType::getDisplayName).collect(Collectors.toList())
                 : Collections.emptyList();
     }
+
+    @JsonIgnore
+    public boolean isLoaUploaded() {
+        return this.loaId != null && this.loaId > 0;
+    }
 }

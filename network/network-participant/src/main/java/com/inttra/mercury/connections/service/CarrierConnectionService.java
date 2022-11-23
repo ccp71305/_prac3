@@ -452,6 +452,14 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 throw new ForbiddenException("Carrier Connections cannot be updated in this state by carrier");
             }
         }
+
+
+        // check if loa is required and provided.
+        ParticipantLOA participantLOA = connRulesService.getParticipantLOA(carrierConnectionRequest.getCarrierNetworkParticipantId());
+        if(participantLOA != null && participantLOA.isLoaRequired() && !carrierConnectionRequest.isLoaUploaded()) {
+            throw new IllegalArgumentException("LOA is required for this carrier. Please configure.");
+        }
+
         // Validate DataFields
         List<DataField> dataFieldListFromDB = getDataFields(loggedInUser, carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId());
         if (dataFieldListFromDB != null) {
