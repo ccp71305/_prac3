@@ -43,7 +43,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>booking</artifactId>
-            <version>1.0.M</version>
+            <version>1.0.1.M</version>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
@@ -131,7 +131,7 @@
                             <goal>get</goal>
                         </goals>
                         <configuration>
-                            <artifact>com.inttra.mercury:booking:1.0.M</artifact>
+                            <artifact>com.inttra.mercury:booking:1.0.1.M</artifact>
                         </configuration>
                     </execution>
                 </executions>
