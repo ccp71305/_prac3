@@ -374,18 +374,12 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 .map(ConnectionRule::getFields).findFirst().orElse(DataField.getDefaultDataFieldsForSelection())
                 .stream().collect(Collectors.toMap(dField -> dField.getFieldName(), dataField -> dataField));
 
+
         // Add Gov Tax Id field Id not present
-        if(!dataFieldMap.containsKey(DataField.GOVT_TAX_ID.getFieldName())) {
-            dataFieldMap.put(DataField.GOVT_TAX_ID.getFieldName(), DataField.getGovtTaxId(customerRegAddressCountrySupplier));
-        }
+        dataFieldMap.put(DataField.GOVT_TAX_ID.getFieldName(), DataField.getGovtTaxId(customerRegAddressCountrySupplier));
+        dataFieldMap.put(DataField.CUSTOMER_COMMENTS.getFieldName(), DataField.CUSTOMER_COMMENTS);
+        dataFieldMap.put(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), DataField.CUSTOMER_CONTACT_EMAIL);
 
-        if(!dataFieldMap.containsKey(DataField.CUSTOMER_COMMENTS.getFieldName())) {
-            dataFieldMap.put(DataField.CUSTOMER_COMMENTS.getFieldName(), DataField.CUSTOMER_COMMENTS);
-        }
-
-        if(!dataFieldMap.containsKey(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName())) {
-            dataFieldMap.put(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), DataField.CUSTOMER_CONTACT_EMAIL);
-        }
 
         return dataFieldMap.values().stream().map(dataField -> {
             if(dataField.getIsRequired() == null) {
@@ -463,6 +457,10 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         if (dataFieldListFromDB != null) {
             dataFieldListFromDB.forEach(dataFieldFromDB -> {
                 dataFieldFromDB.setFieldValue(carrierConnectionRequest.getNamedDataFieldValue(dataFieldFromDB.getFieldName()));
+                DataField.getNamedField(dataFieldFromDB.getFieldName()).ifPresent(dfieldFromConfiguration -> {
+                    dataFieldFromDB.setMaxSize(dfieldFromConfiguration.getMaxSize());
+                    dataFieldFromDB.setErrorText(Strings.isNullOrEmpty(dataFieldFromDB.getErrorText()) ? dfieldFromConfiguration.getErrorText() : dataFieldFromDB.getErrorText());
+                });
             });
 
             if (dataFieldListFromDB.stream().anyMatch(dataField -> !dataField.isValid())) {

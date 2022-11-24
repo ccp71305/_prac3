@@ -195,7 +195,8 @@ public class EquipmentValidations {
                 if (!validationHelper.getDateValidations().isValidDateValue(date)
                         || DateFormat.CCYYMMDDHHMM != equipment.getFumigationDateAndTime().getDateFormat()) {
                     errors.add(ValidationError.builder(messages, ERROR_997009)
-                            .identifierValue(equipment.getFumigationDateAndTime().getDateValue())
+                            .datevalue(equipment.getFumigationDateAndTime().getDateValue())
+                            .identifierValue(String.valueOf(equipment.getFumigationDateAndTime().getDateFormat()))
                             .actualLength(i + 1).build());
                 }
             }

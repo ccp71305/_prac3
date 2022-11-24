@@ -38,6 +38,16 @@ public class DGSMedDangerPkGrpFlashTempRuleTest {
         dgs.setShipmentFlashpoint("71");
         error = rule.evaluateDGSRule(dgs);
         assertThat(error).isNull();
+
+        dgs.setShipmentFlashPointType(TemperatureType.CEL);
+        dgs.setShipmentFlashpoint("23");
+        error = rule.evaluateDGSRule(dgs);
+        assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code", ERROR_997005);
+
+        dgs.setShipmentFlashPointType(TemperatureType.FAH);
+        dgs.setShipmentFlashpoint("73.4");
+        error = rule.evaluateDGSRule(dgs);
+        assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code", ERROR_997005);
     }
     
     @Test
