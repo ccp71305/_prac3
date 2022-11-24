@@ -11,17 +11,23 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.watermill.booking.type.AcidConcentrationTypeMap;
 import com.inttra.mercury.watermill.booking.type.DimentionTypeMap;
+import com.inttra.mercury.watermill.booking.type.ExceptedQuantityMap;
 import com.inttra.mercury.watermill.booking.type.GoodsClassificationTypeMap;
 import com.inttra.mercury.watermill.booking.type.GoodsReferenceTypeMap;
 import com.inttra.mercury.watermill.booking.type.HazmatSubstanceTypeMap;
 import com.inttra.mercury.watermill.booking.type.MarinePollutantTypeMap;
 import com.inttra.mercury.watermill.booking.type.PackageDangerTypeMap;
 import com.inttra.mercury.watermill.booking.type.RadioactivityMeasureTypeMap;
+import com.inttra.mercury.watermill.booking.type.SegregationGroupMap;
 import com.inttra.mercury.watermill.booking.type.TemperatureTypeMap;
 import com.inttra.mercury.watermill.booking.type.VolumeTypeMap;
 import com.inttra.mercury.watermill.booking.type.WeightTypeMap;
+import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.watermill.booking.transformer.TransformerHelper.buildDateTime;
 
@@ -67,12 +73,12 @@ public class CargoTransformer {
                         packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
                 innerPackageBuilder.setPackageDetails(packageDetailsPB);
 
-                if (packageDetail.getTypeCode() != null) {
+                if (packageDetail.getTypeCode() != null || packageDetail.getTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
                     outerPackageBuilder.setPackageDetails(packageMinDetails);
                 }
-                if (packageDetail.getInInTypeCode() != null) {
+                if (packageDetail.getInInTypeCode() != null || packageDetail.getInInTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getInInCount(), packageDetail.getInInTypeValue(), packageDetail.getInInTypeDescription());
                     CargoLine.OuterPackage.InnerPackage.InnerInnerPackage innerInnerPackage =
@@ -89,13 +95,13 @@ public class CargoTransformer {
                         CargoLine.OuterPackage.InnerPackage.InnerInnerPackage.newBuilder().setPackageDetails(packageDetailsPB).build();
                 innerPackageBuilder.addInnerInnerPackage(innerInnerPackage);
 
-                if (packageDetail.getTypeCode() != null) {
+                if (packageDetail.getTypeCode() != null || packageDetail.getTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
                     outerPackageBuilder.setPackageDetails(packageMinDetails);
 
                 }
-                if (packageDetail.getInTypeCode() != null) {
+                if (packageDetail.getInTypeCode() != null || packageDetail.getInTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
                     innerPackageBuilder.setPackageDetails(packageMinDetails);
@@ -262,19 +268,35 @@ public class CargoTransformer {
                 dangerousBuilder.setSubstanceType(HazmatSubstanceTypeMap.resolve(dangerousGood.getSubstanceType()));
             }
             dangerousBuilder.setLimitedQuantitiesIndicator(dangerousGood.isLimitedQuantities());
-            dangerousBuilder.setInhalantHazardIndicator(dangerousGood.isInhalantHazard());
+            if(dangerousGood.getInhalantHazard()!=null){
+          
+                if(StringUtils.isNotEmpty(dangerousGood.getInhalantHazard())){
+                    if ("Y".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                            || "true".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                            || "A".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                            || "B".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                            || "C".equalsIgnoreCase(dangerousGood.getInhalantHazard())
+                    ){
+                        dangerousBuilder.setInhalantHazardIndicator(true);
+                    } else {
+                        dangerousBuilder.setInhalantHazardIndicator(false);
+                    }
+                    dangerousBuilder.setInhalantHazardIndicatorCode(dangerousGood.getInhalantHazard());
+                }
+
+            }
             dangerousBuilder.setEmptyUncleanedReceptacleIndicator(dangerousGood.isEmptyUncleanedReceptacle());
 
             if (dangerousGood.getTechnicalName() != null)
                 dangerousBuilder.setTechnicalName(dangerousGood.getTechnicalName());
 
-            if (dangerousGood.getNetNetWeight() != null)
+            if (dangerousGood.getNetNetWeight() != null && dangerousGood.getNetNetWeight().getWeightType()!=null && dangerousGood.getNetNetWeight().getWeightValue()!=null )
                 dangerousBuilder.setNetWeight(com.e2open.watermill.proto.logistics.Weight.newBuilder()
                         .setType(WeightTypeMap.resolve(dangerousGood.getNetNetWeight().getWeightType()))
                         .setValue(Double.parseDouble(dangerousGood.getNetNetWeight().getWeightValue()))
                         .build());
 
-            if (dangerousGood.getNetVolume() != null)
+            if (dangerousGood.getNetVolume() != null && dangerousGood.getNetVolume().getVolumeType() !=null &&  dangerousGood.getNetVolume().getVolumeValue()!=null )
                 dangerousBuilder.setNetVolume(com.e2open.watermill.proto.logistics.Volume.newBuilder()
                         .setType(VolumeTypeMap.resolve(dangerousGood.getNetVolume().getVolumeType()))
                         .setValue(Double.parseDouble(dangerousGood.getNetVolume().getVolumeValue()))
@@ -311,14 +333,61 @@ public class CargoTransformer {
                     com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.Builder builder =
                             com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.newBuilder().setName(dangContact.getName());
                     if (dangContact.getEmails() != null)
-                        builder.addAllEmails(dangContact.getEmails());
+                        builder.addAllEmails(dangContact.getEmails().stream().filter(Objects::nonNull).collect(Collectors.toList()));
                     if (dangContact.getFaxes() != null)
-                        builder.addAllFaxes(dangContact.getFaxes());
+                        builder.addAllFaxes(dangContact.getFaxes().stream().filter(Objects::nonNull).collect(Collectors.toList()));
                     if (dangContact.getPhones() != null)
-                        builder.addAllPhones(dangContact.getPhones());
+                        builder.addAllPhones(dangContact.getPhones().stream().filter(Objects::nonNull).collect(Collectors.toList()));
                     dangerousBuilder.addContacts(builder.build());
                 }
             }
+            //DGS Additions
+            if (dangerousGood.getUndgNumberVariant() != null){
+                dangerousBuilder.setUndgNumberVariant(dangerousGood.getUndgNumberVariant());
+            }
+            if(dangerousGood.getEmergencyTemperature()!=null){
+                dangerousBuilder.setEmergencyTemperature(com.e2open.watermill.proto.logistics.Temperature.newBuilder()
+                        .setType(TemperatureTypeMap.resolve(dangerousGood.getEmergencyTemperature().getType()))
+                        .setValue(Double.parseDouble(dangerousGood.getEmergencyTemperature().getValue())));
+            }
+
+            if(dangerousGood.getControlTemperature()!=null){
+                dangerousBuilder.setControlTemperature(com.e2open.watermill.proto.logistics.Temperature.newBuilder()
+                        .setType(TemperatureTypeMap.resolve(dangerousGood.getControlTemperature().getType()))
+                        .setValue(Double.parseDouble(dangerousGood.getControlTemperature().getValue())));
+            }
+            if(dangerousGood.getSadp()!=null){
+                dangerousBuilder.setSadp(com.e2open.watermill.proto.logistics.Temperature.newBuilder()
+                        .setType(TemperatureTypeMap.resolve(dangerousGood.getSadp().getType()))
+                        .setValue(Double.parseDouble(dangerousGood.getSadp().getValue())));
+            }
+            if(dangerousGood.getSadt()!=null){
+                dangerousBuilder.setSadt(com.e2open.watermill.proto.logistics.Temperature.newBuilder()
+                        .setType(TemperatureTypeMap.resolve(dangerousGood.getSadt().getType()))
+                        .setValue(Double.parseDouble(dangerousGood.getSadt().getValue())));
+            }
+
+            if (dangerousGood.getEndOfHoldingTime() != null &&  dangerousGood.getEndOfHoldingTime().getLocalDateTime() != null) {
+                dangerousBuilder.setEndOfHoldingTime(TransformerHelper.buildDateTime(dangerousGood.getEndOfHoldingTime().getLocalDateTime()));
+            }
+            if(dangerousGood.getSegregationGroup()!=null){
+
+                dangerousBuilder.setSegregationGroup(SegregationGroupMap.resolve(dangerousGood.getSegregationGroup()));
+            }
+            dangerousBuilder.setNaNumberApplicable(dangerousGood.isNaNumberApplicable());
+            dangerousBuilder.setReportableQuantity(dangerousGood.isReportableQuantity());
+            if (dangerousGood.getEmergencyResponseGuideNumber() != null){
+                dangerousBuilder.setEmergencyResponseGuideNumber(dangerousGood.getEmergencyResponseGuideNumber());
+            }
+            if (dangerousGood.getEmergencySupportContractReference() != null){
+                dangerousBuilder.setEmergencySupportContractReference(dangerousGood.getEmergencySupportContractReference());
+            }
+            if (dangerousGood.getExceptedQuantity() != null){
+                dangerousBuilder.setExceptedQuantity(ExceptedQuantityMap.resolve(dangerousGood.getExceptedQuantity()));
+            }
+            dangerousBuilder.setWaste(dangerousGood.isWaste());
+            dangerousBuilder.setHot(dangerousGood.isHot());
+            dangerousBuilder.setTechnicalNameRequired(dangerousGood.isTechnicalNameRequired());
             packageDetailBuilder.addDangerousGoods(dangerousBuilder.build());
         }
     }

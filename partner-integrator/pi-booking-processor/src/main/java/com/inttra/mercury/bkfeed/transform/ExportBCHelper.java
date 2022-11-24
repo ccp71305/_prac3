@@ -397,7 +397,7 @@ public class ExportBCHelper {
             dangerousGoods.setSubstanceType(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getAggregationState()));
 
             if(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()) != null) {
-                dangerousGoods.setInhalantHazard(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()));
+                dangerousGoods.setInhalantHazard(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()).toString());
             }
 
             dangerousGoods.setMarinePollutant(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getMarinePollutantStatus()));

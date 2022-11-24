@@ -506,16 +506,16 @@ REQUESTED TRANSSHIPMENT PORT
 {{~#each Contract.packageDetails }}
 
 --------------------------------------------------
-OUTER PACK {{ @index_1 }} DETAILS:
+{{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{lineNumber}}{{~/equals}} DETAILS{{~#notEquals 'OUTER' packageType.description}} (OUTER PACK {{ lineNumber }}){{~/notEquals ~}}:
 --------------------------------------------------
-   Cargo Item:  {{ @index_1 }}
-{{~#if count }}
-   Number of Packages:  {{ count }}
-{{~/if ~}}
+   Cargo Item:  {{ cargoItemNumber }}
+{{~#xif 'or' count inCount inInCount}}
+   Number of Packages:  {{#equals 'INNER' packageType}}{{ inCount }}{{else equals 'INNERINNER' packageType}}{{ inInCount }}{{else}}{{ count }}{{/equals}}
+{{~/xif ~}}
 
-{{~#if typeDescription }}
-   Package Type:  {{ typeDescription }}
-{{~/if ~}}
+{{~#xif 'or' typeDescription inTypeDescription inInTypeDescription}}
+   Package Type:  {{#equals 'INNER' packageType}}{{ inTypeDescription }}{{else equals 'INNERINNER' packageType}}{{ inInTypeDescription }}{{else}}{{ typeDescription }}{{/equals}}
+{{~/xif ~}}
 
 {{~#if goodsClassificationValue }}
    {{#equals 'SchedB' goodsClassificationType }}Schedule B Number:
@@ -526,13 +526,41 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{!-- Clean line break --}}
 
    --------------------------------------------------
-   CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
+   CARGO DESCRIPTION ({{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{ lineNumber }}{{~/equals ~}}):
    --------------------------------------------------
 {{~#if goodsDescription }}
    {{ goodsDescription }}
 {{~else }}
    Not Provided
 {{~/if ~}}
+{{~#equals 'SINGLELINE' packageType}}
+   {{~#xif 'or' inTypeDescription inCount}}
+
+--------------------------------------------------
+INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
+--------------------------------------------------
+   Cargo Item:  {{ @index_1 }}
+   {{~#if inCount }}
+   Number of Packages:  {{ inCount }}
+   {{~/if ~}}
+   {{~#if inTypeDescription }}
+   Package Type:  {{ inTypeDescription }}
+   {{~/if ~}}
+   {{/xif}}
+   {{~#xif 'or' inInCount inInTypeDescription}}
+
+--------------------------------------------------
+INNER INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
+--------------------------------------------------
+   Cargo Item:  {{ @index_1 }}
+   {{~#if inInCount }}
+   Number of Packages:  {{ inInCount }}
+   {{~/if ~}}
+   {{~#if inInTypeDescription }}
+   Package Type:  {{ inInTypeDescription }}
+   {{~/if ~}}
+   {{/xif}}
+{{~/equals ~}}
 {{~#if marksAndNumbers }}
     --------------------------------------------------
     MARKS AND NUMBERS
@@ -598,7 +626,7 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{!-- TODO: additional cargo demensions?? --}}
 {{#each splitGoodsDetailsList }}
    --------------------------------------------------
-   {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
+   {{upper equipmentIdentifier }} ({{packageType.description}} PACK {{~#equals 'OUTER' packageType.description}} {{ lineNumber }}{{~/equals ~}}):
    --------------------------------------------------
       Number of Packages:  {{ packageCount }}
 {{~#if grossWeight.weightValue }}
@@ -668,7 +696,15 @@ Container Number:  {{#if identifierValue ~}}
                         {{~/equals ~}}
 {{~/if ~}}
 
-{{> templates/CommonTemplateParts/ReeferTextPart ~}}
+    {{> templates/CommonTemplateParts/ReeferTextPart ~}}
+
+{{!-- Clean line break --}}
+{{~#if fumigationDateAndTime.dateValue }}
+    Fumigation Date & Time: {{ fumigationDateAndTime.formattedDateWithTime }}
+{{~/if ~}}
+{{~#if fumigationTypeAndAmount }}
+    Fumigant Amount & Type: {{ fumigationTypeAndAmount }}
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 

@@ -13,6 +13,7 @@ import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
@@ -41,6 +42,7 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -469,7 +471,7 @@ public class CarrierConnectionServiceTest {
         }
 
         try {
-            dataFields = dataFieldList.stream()
+            dataFields = List.copyOf(dataFieldList).stream()
                     .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
                     .collect(Collectors.toList());
             carrierConnectionRequestTest.setFields(dataFields);
@@ -481,11 +483,42 @@ public class CarrierConnectionServiceTest {
         }
 
         try {
+            dataFields = List.copyOf(dataFieldList).stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
+                    .collect(Collectors.toList());
+            DataField emailDataField = DataField.CUSTOMER_CONTACT_EMAIL;
+            emailDataField.setFieldValue("ABDCS");
+            dataFields.add(emailDataField);
+            carrierConnectionRequestTest.setFields(dataFields);
+            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
+            Assert.fail("Invalid Email Address");
+        }
+        catch (IllegalArgumentException ex) {
 
-            dataFields = dataFieldList.stream()
+        }
+
+        try {
+            dataFields = List.copyOf(dataFieldList).stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
+                    .collect(Collectors.toList());
+            DataField emailDataField = DataField.CUSTOMER_CONTACT_EMAIL;
+            emailDataField.setFieldValue("LOOOOOOOOOOOONNNNNNNNNNNNNGGGGGGGGGGGGGGGG@EMMMMMMMMMMMMMMMMMMMMAAAAAAAAAAAIIIIIIIIIIILLLLLLLLLLLL.CCCCCCCCCCOOOOOOOMMMM");
+            dataFields.add(emailDataField);
+            carrierConnectionRequestTest.setFields(dataFields);
+            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
+            Assert.fail("Invalid (long) email address");
+        }
+        catch (IllegalArgumentException ex) {
+
+        }
+
+        try {
+
+            dataFields = List.copyOf(dataFieldList).stream()
                     .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName()))
                     .collect(Collectors.toList());
             DataField govTaxId = DataField.GOVT_TAX_ID;
+            govTaxId.setIsRequired(DataFieldRequiredType.R);
             govTaxId.setFieldValue("");
             dataFields.add(govTaxId);
             carrierConnectionRequestTest.setFields(dataFields);
@@ -497,7 +530,7 @@ public class CarrierConnectionServiceTest {
         }
 
         try {
-            dataFields = dataFieldList.stream()
+            dataFields = List.copyOf(dataFieldList).stream()
                     .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName()))
                     .collect(Collectors.toList());
 
@@ -511,6 +544,48 @@ public class CarrierConnectionServiceTest {
         }
         catch (IllegalArgumentException ex1) {
 
+        }
+
+        try {
+
+            dataFields = List.copyOf(dataFieldList).stream()
+                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName()))
+                    .collect(Collectors.toList());
+            DataField govTaxId = DataField.GOVT_TAX_ID;
+            govTaxId.setFieldValue("");
+            dataFields.add(govTaxId);
+            carrierConnectionRequestTest.setFields(dataFields);
+            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
+            Assert.fail("Set the Govt Tax Id to Null");
+        }
+        catch (IllegalArgumentException ex1) {
+
+        }
+
+
+        // Check for max length
+        for (DataField dField: Arrays.asList(DataField.BOOKING_NUMBER,
+                DataField.TEU_VOLUME,
+                DataField.CONTRACT_NUMBER,
+                DataField.CUSTOMER_NUMBER,
+                DataField.BILL_OF_LADING_NUMBER,
+                DataField.GOVT_TAX_ID,
+                DataField.CUSTOMER_CONTACT_EMAIL)) {
+            try {
+                // remove if field exists
+                dataFields = List.copyOf(dataFieldList).stream()
+                        .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(dField.getFieldName()))
+                        .collect(Collectors.toList());
+                DataField dtempField = JsonSupport.deepCopy(dField);
+                dtempField.setFieldValue(RandomStringUtils.randomAlphanumeric(150));
+                dataFields.add(dtempField);
+                carrierConnectionRequestTest.setFields(dataFields);
+                carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
+                Assert.fail("Invalid field value (max size exceeded) : " + dField.getFieldName());
+            }
+            catch (IllegalArgumentException ex1) {
+
+            }
         }
     }
 

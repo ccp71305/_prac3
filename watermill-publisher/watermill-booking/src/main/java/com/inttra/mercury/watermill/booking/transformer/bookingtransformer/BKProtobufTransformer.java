@@ -35,8 +35,11 @@ import com.inttra.mercury.watermill.commons.support.Json;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class BKProtobufTransformer {
@@ -197,22 +200,22 @@ public class BKProtobufTransformer {
             setTransactionContact(bookingTransactionBuilder, confirm.getTransactionContact());
         }
         if (confirm.getGeneralComments() != null) {
-            bookingTransactionBuilder.addAllGeneralComments(confirm.getGeneralComments());
+            bookingTransactionBuilder.addAllGeneralComments(confirm.getGeneralComments().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getCarrierCommoditySummary() != null) {
-            bookingTransactionBuilder.addAllCarrierCommoditySummary(confirm.getCarrierCommoditySummary());
+            bookingTransactionBuilder.addAllCarrierCommoditySummary(confirm.getCarrierCommoditySummary().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getCarrierHazardousSummary() != null) {
-            bookingTransactionBuilder.addAllCarrierHazardousSummary(confirm.getCarrierHazardousSummary());
+            bookingTransactionBuilder.addAllCarrierHazardousSummary(confirm.getCarrierHazardousSummary().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getVesselRateOfExchange() != null) {
-            bookingTransactionBuilder.addAllVesselRateOfExchange(confirm.getVesselRateOfExchange());
+            bookingTransactionBuilder.addAllVesselRateOfExchange(confirm.getVesselRateOfExchange().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getCarrierTermsAndConditions() != null) {
-            bookingTransactionBuilder.addAllCarrierTermsAndConditions(confirm.getCarrierTermsAndConditions());
+            bookingTransactionBuilder.addAllCarrierTermsAndConditions(confirm.getCarrierTermsAndConditions().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getCarrierReasonForChange() != null) {
-            bookingTransactionBuilder.addAllCarrierReasonForChange(confirm.getCarrierReasonForChange());
+            bookingTransactionBuilder.addAllCarrierReasonForChange(confirm.getCarrierReasonForChange().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
 
         List<TransactionParty> parties = confirm.getParties();

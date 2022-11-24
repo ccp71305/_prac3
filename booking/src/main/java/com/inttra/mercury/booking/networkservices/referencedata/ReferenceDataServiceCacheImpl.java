@@ -37,6 +37,15 @@ public class ReferenceDataServiceCacheImpl implements ReferenceDataService {
 
 	@Override
 	public Optional<PackageType> getPackageType(PackageTypeCodeType packageTypeCodeType, String packageTypeCodeValue) {
+		return getCachedPackageType(packageTypeCodeType, packageTypeCodeValue);
+	}
+
+	@Override
+	public Optional<PackageType> getDangerousPackageType(PackageTypeCodeType packageTypeCodeType, String packageTypeCodeValue) {
+		return getCachedPackageType(packageTypeCodeType, packageTypeCodeValue);
+	}
+
+	private Optional<PackageType> getCachedPackageType(PackageTypeCodeType packageTypeCodeType, String packageTypeCodeValue) {
 		if (StringUtils.isBlank(packageTypeCodeValue)) {
 			return Optional.empty();
 		}

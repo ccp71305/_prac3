@@ -62,7 +62,12 @@ public class SuccessSubjectGenerator {
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
 
-        subjectDetails.add((String)vars.get("SubjectTitle"));
+        //AS PART OF ION-820 - to check for DGS PRESENCE AND APPEND Hazmat TO EMAIL SUBJECT
+        if (showDangerousGoodsSubject(vars)) {
+            subjectDetails.add("Hazmat " + vars.get("SubjectTitle"));
+        } else {
+            subjectDetails.add((String)vars.get("SubjectTitle"));
+        }
         subjectDetails.add("IR=" + contract.getInttraReference());
         subjectDetails.add("REV=" + vars.get("Version"));
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");

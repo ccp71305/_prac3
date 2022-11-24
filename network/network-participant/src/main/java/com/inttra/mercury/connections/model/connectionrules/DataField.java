@@ -31,6 +31,7 @@ public class DataField extends FieldIdentifier<DataField> {
     private String validationRegex;
     private String errorText;
     private String fieldValue;
+    private int maxSize;
     private int order;
     private DisplayType displayType = DisplayType.TEXT_BOX;
 
@@ -47,6 +48,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Booking Number")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
+            .maxSize(100)
+            .errorText("Invalid booking number")
             .order(1)
             .build();
 
@@ -56,6 +59,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Annual Shipments in TEU")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
+            .maxSize(100)
+            .errorText("Invalid TEU volume")
             .order(5)
             .build();
 
@@ -65,6 +70,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Contract Number")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
+            .maxSize(100)
+            .errorText("Invalid contract number")
             .order(3)
             .build();
 
@@ -74,6 +81,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Customer Number")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
+            .maxSize(100)
+            .errorText("Invalid Customer number")
             .order(2)
             .build();
 
@@ -83,6 +92,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("B/L Number")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
+            .maxSize(100)
+            .errorText("Invalid Bill Of Lading number")
             .order(4)
             .build();
 
@@ -92,6 +103,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Government Tax Id")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
+            .maxSize(100)
+            .errorText("Invalid Govt Tax Id")
             .order(80)
             .build();
 
@@ -102,6 +115,9 @@ public class DataField extends FieldIdentifier<DataField> {
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
             .isRequired(DataFieldRequiredType.R)
+            .validationRegex(Utils.CONTACT_EMAIL_FORMAT_REG_EX)
+            .errorText("Invalid email format")
+            .maxSize(50)
             .order(81)
             .build();
 
@@ -111,6 +127,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Comments for carrier")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_AREA)
+            .maxSize(2000)
+            .errorText("Exceeded max size limit - 2000 for customer comments field")
             .order(98)
             .build();
 
@@ -120,6 +138,8 @@ public class DataField extends FieldIdentifier<DataField> {
             .displayName("Comments from carrier to customer")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_AREA)
+            .maxSize(2000)
+            .errorText("Exceeded max size limit - 2000 for carrier comments field")
             .order(99)
             .build();
 
@@ -216,10 +236,29 @@ public class DataField extends FieldIdentifier<DataField> {
             return false;
         }
 
-        if(!Strings.isNullOrEmpty(this.getValidationRegex())) {
+        if(!Strings.isNullOrEmpty(this.getValidationRegex()) &&
+                !Strings.nullToEmpty(this.fieldValue).matches(this.validationRegex)) {
             // Error text is set if Regex is provided.
-            return Strings.nullToEmpty(this.fieldValue).matches(this.validationRegex);
+            return false;
+        }
+
+        if(maxSize > 0 && Strings.nullToEmpty(this.fieldValue).length() > maxSize) {
+            return false;
         }
         return true;
+    }
+
+    @JsonIgnore
+    public static List<DataField> getAllFields() {
+        return Arrays.asList(BOOKING_NUMBER,
+                TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER,
+                BILL_OF_LADING_NUMBER,
+                CUSTOMER_COMMENTS,
+                CARRIER_COMMENTS);
+    }
+
+    @JsonIgnore
+    public static Optional<DataField> getNamedField(String fieldName) {
+        return getAllFields().stream().filter(dataField -> dataField.getFieldName().equalsIgnoreCase(fieldName)).findFirst();
     }
 }

@@ -357,6 +357,7 @@
   }
   ],
   "packageDetails": [ {
+    "packageType": "OUTER",
     "lineNumber": 3160,
     "count": 2888,
     "typeCode": "ShortName",
@@ -452,6 +453,12 @@
         "limitedQuantities": true,
         "technicalName": "technicalName",
         "packagingInformation": "packageInfo",
+        "sadp": null,
+        "segregationGroup": {
+          "group": 5,
+          "groupCode": "SGG5",
+          "description": "Chlorites"
+        },
         "contacts": [
           {
             "name": "contact name",
@@ -478,6 +485,7 @@
       }
     ]
   } , {
+    "packageType": "OUTER",
     "lineNumber": 3159,
     "count": 5690,
     "typeCode": "ShortName",

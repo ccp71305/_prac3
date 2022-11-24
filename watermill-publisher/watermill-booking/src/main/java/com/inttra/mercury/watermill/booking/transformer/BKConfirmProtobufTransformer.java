@@ -29,7 +29,9 @@ import com.inttra.mercury.watermill.booking.type.SplitReasonTypeMap;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class BKConfirmProtobufTransformer {
 
@@ -102,19 +104,19 @@ public class BKConfirmProtobufTransformer {
             }
         }
         if (confirm.getCarrierCommoditySummary() != null) {
-            confirmBuilder.addAllCarrierCommoditySummary(confirm.getCarrierCommoditySummary());
+            confirmBuilder.addAllCarrierCommoditySummary(confirm.getCarrierCommoditySummary().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getCarrierHazardousSummary() != null) {
-            confirmBuilder.addAllCarrierHazardousSummary(confirm.getCarrierHazardousSummary());
+            confirmBuilder.addAllCarrierHazardousSummary(confirm.getCarrierHazardousSummary().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getVesselRateOfExchange() != null) {
-            confirmBuilder.addAllVesselRateOfExchange(confirm.getVesselRateOfExchange());
+            confirmBuilder.addAllVesselRateOfExchange(confirm.getVesselRateOfExchange().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getCarrierTermsAndConditions() != null) {
-            confirmBuilder.addAllCarrierTermsAndConditions(confirm.getCarrierTermsAndConditions());
+            confirmBuilder.addAllCarrierTermsAndConditions(confirm.getCarrierTermsAndConditions().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (confirm.getCarrierReasonForChange() != null) {
-            confirmBuilder.addAllCarrierReasonForChange(confirm.getCarrierReasonForChange());
+            confirmBuilder.addAllCarrierReasonForChange(confirm.getCarrierReasonForChange().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
 
         List<TransactionParty> parties = confirm.getParties();

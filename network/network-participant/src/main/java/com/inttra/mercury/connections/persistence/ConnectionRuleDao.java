@@ -39,6 +39,10 @@ public class ConnectionRuleDao {
        return connectionRuleList;
     }
 
+    public List<ConnectionRule> find(int networkParticipantId) {
+        return connectionRuleMapper.getParticipantConnectionRule(networkParticipantId);
+    }
+
 
     public Optional<ConnectionRule> findByRuleId(String ruleId) {
         return Optional.ofNullable(connectionRuleMapper.getConnectionRuleById(ruleId));

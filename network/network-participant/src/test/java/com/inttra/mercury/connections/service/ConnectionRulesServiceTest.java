@@ -37,6 +37,8 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 
 import javax.validation.ValidationException;
 import javax.ws.rs.ForbiddenException;
@@ -55,10 +57,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.verifyZeroInteractions;
 import static org.mockito.Mockito.when;
 
@@ -524,10 +529,95 @@ public class ConnectionRulesServiceTest {
         assertNotNull(connectionRuleResult);
         assertEquals(ruleId, connectionRuleResult.getRuleId());
 
-        verify(connRulesDao, times(1)).find(eq(120), eq(null), eq(true));
+        verify(connRulesDao, times(1)).find(eq(120));
         verify(connRulesDao, times(1)).add(any(ConnectionRule.class));
         verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
         verifyZeroInteractions(connRulesDao, connAuditTrailService);
+    }
+
+    @Test
+    public void testRefreshExcludedCountryWithConnectionRuleValidation_UpdateConnectionRule() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        String ruleId = UUID.randomUUID().toString();
+        String auditTrailId = UUID.randomUUID().toString();
+        ConnectionRule connRule1 = getTestConnectionRule(122);
+        connRule1.setRuleId(ruleId);
+        connRule1.setAuditTrailId(auditTrailId);
+        connRule1.setCountriesWhereRulesApplied(Arrays.asList(ConnectionRuleCountry.builder().id(1947).build(), ConnectionRuleCountry.builder().id(2075).build()));
+
+        when(connRulesDao.findByRuleId(ruleId)).thenReturn(Optional.of(connRule1));
+        when(connRulesDao.find(122)).thenReturn(Arrays.asList(connRule1));
+        when(connRulesDao.update(any(ConnectionRule.class))).thenAnswer(new Answer<Object>() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                ConnectionRule connectionRuleToUpdate = invocation.getArgument(0);
+                Assert.assertNotNull(connectionRuleToUpdate);
+                Assert.assertNotNull(connectionRuleToUpdate.getCountriesWhereRulesApplied());
+                Assert.assertEquals(1, connectionRuleToUpdate.getCountriesWhereRulesApplied().size());
+                return null;
+            }
+        });
+        when(connAuditTrailService.save(anyString(), any(InttraPrincipal.class), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class)))
+                .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(auditTrailId).build());
+
+
+        ParticipantExcludedCountries participantExcludedCountries = rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), ParticipantExcludedCountries.builder()
+                .networkParticipantId(122)
+                .excludedCountries(Arrays.asList(2075))
+                .build());
+        assertNotNull(participantExcludedCountries);
+        Assert.assertEquals(122, participantExcludedCountries.getNetworkParticipantId());
+        Assert.assertEquals(1, participantExcludedCountries.getExcludedCountries().size());
+        Assert.assertTrue(CollectionSupport.collectionHas(participantExcludedCountries.getExcludedCountries(), 2075));
+
+        verify(connRulesDao, times(1)).findByRuleId(eq(ruleId));
+        verify(connRulesDao, times(2)).find(eq(122));
+        verify(connRulesDao, times(1)).update(any(ConnectionRule.class));
+        verify(connAuditTrailService, times(1)).save(anyString(), eq(inttraPrincipal), any(Feature.class), anyList());
+        verifyNoMoreInteractions(connRulesDao, connAuditTrailService);
+    }
+
+    @Test
+    public void testRefreshExcludedCountryWithConnectionRuleValidation_DeleteConnectionRule() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        String ruleId = UUID.randomUUID().toString();
+        String auditTrailId = UUID.randomUUID().toString();
+        ConnectionRule connRule1 = getTestConnectionRule(122);
+        connRule1.setRuleId(ruleId);
+        connRule1.setAuditTrailId(auditTrailId);
+        connRule1.setCountriesWhereRulesApplied(Arrays.asList(ConnectionRuleCountry.builder().id(1947).build(), ConnectionRuleCountry.builder().id(2075).build()));
+
+        when(connRulesDao.findByRuleId(ruleId)).thenReturn(Optional.of(connRule1));
+        when(connRulesDao.find(122)).thenReturn(Arrays.asList(connRule1));
+        when(connRulesDao.update(any(ConnectionRule.class))).thenAnswer(new Answer<Object>() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                ConnectionRule connectionRuleToUpdate = invocation.getArgument(0);
+                Assert.assertNotNull(connectionRuleToUpdate);
+                Assert.assertNotNull(connectionRuleToUpdate.getCountriesWhereRulesApplied());
+                Assert.assertEquals(1, connectionRuleToUpdate.getCountriesWhereRulesApplied().size());
+                return null;
+            }
+        });
+        when(connAuditTrailService.save(anyString(), any(InttraPrincipal.class), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class)))
+                .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(auditTrailId).build());
+
+
+        ParticipantExcludedCountries participantExcludedCountries = rulesService.refreshParticipantExcludedCountries(inttraPrincipal, ParticipantExcludedCountries.builder()
+                .networkParticipantId(122)
+                .excludedCountries(Arrays.asList(2075, 1947))
+                .build());
+        assertNotNull(participantExcludedCountries);
+        Assert.assertEquals(122, participantExcludedCountries.getNetworkParticipantId());
+        Assert.assertEquals(2, participantExcludedCountries.getExcludedCountries().size());
+        Assert.assertTrue(CollectionSupport.collectionHas(participantExcludedCountries.getExcludedCountries(), 2075));
+        Assert.assertTrue(CollectionSupport.collectionHas(participantExcludedCountries.getExcludedCountries(), 1947));
+
+
+        verify(connRulesDao, times(1)).findByRuleId(eq(ruleId));
+        verify(connRulesDao, times(1)).find(eq(122));
+        verify(connRulesDao, times(1)).deleteConnectionRule(eq(ruleId));
+        verifyNoMoreInteractions(connRulesDao, connAuditTrailService);
     }
 
     @Test
@@ -545,7 +635,7 @@ public class ConnectionRulesServiceTest {
         assertNotNull(connectionRuleResult);
         when((connRulesDao.findByRuleId(eq(ruleId)))).thenReturn(Optional.of(connectionRuleResult));
         rulesService.deleteConnectionRule(inttraPrincipal, 120, connectionRuleResult.getRuleId());
-        verify(connRulesDao, times(1)).find(eq(120), eq(null), eq(true));
+        verify(connRulesDao, times(1)).find(eq(120));
         verify(connRulesDao, times(1)).add(any(ConnectionRule.class));
         verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
         verify(connRulesDao, times(1)).deleteConnectionRule(eq(connectionRuleResult.getRuleId()));
@@ -567,11 +657,30 @@ public class ConnectionRulesServiceTest {
         ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
         assertNotNull(connectionRuleResult);
 
-        verify(connRulesDao, times(1)).find(eq(120), eq(null), eq(true));
+        verify(connRulesDao, times(1)).find(eq(120));
         verify(connRulesDao, times(1)).findByRuleId(eq(connRule1.getRuleId()));
         verify(connRulesDao, times(1)).update(any(ConnectionRule.class));
         verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
         verifyZeroInteractions(connRulesDao, connAuditTrailService);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testConnectionRuleNotificationValidation1() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setNotificationEmailAddresses(Collections.emptyList());
+        connRule1.setSendNotificationForNewRequests(true);
+        rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
+
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testConnectionRuleNotificationValidation2() {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        ConnectionRule connRule1 = getTestConnectionRule(120);
+        connRule1.setNotificationEmailAddresses(Arrays.asList("a", "b@c"));
+        connRule1.setSendNotificationForNewRequests(true);
+        rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
     }
 
 

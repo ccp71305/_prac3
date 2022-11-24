@@ -277,6 +277,7 @@
   ],
   "packageDetails": [
     {
+      "packageType": "OUTER",
       "lineNumber": 3160,
       "count": 2888,
       "typeCode": "ShortName",
@@ -355,6 +356,7 @@
       ]
     },
     {
+      "packageType": "OUTER",
       "lineNumber": 3159,
       "count": 5690,
       "typeCode": "ShortName",
