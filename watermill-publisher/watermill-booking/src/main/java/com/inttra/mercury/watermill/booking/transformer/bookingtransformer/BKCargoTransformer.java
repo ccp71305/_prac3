@@ -51,12 +51,12 @@ public class BKCargoTransformer {
                         packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
                 outerPackageBuilder.setPackageDetails(packageDetailsPB);
 
-                if (packageDetail.getInTypeCode() != null) {
+                if (packageDetail.getInTypeCode() != null || packageDetail.getInTypeDescription() !=null ) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
                     innerPackageBuilder.setPackageDetails(packageMinDetails);
                 }
-                if (packageDetail.getInInTypeCode() != null) {
+                if (packageDetail.getInInTypeCode() != null || packageDetail.getInInTypeDescription() !=null ) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getInInCount(), packageDetail.getInInTypeValue(), packageDetail.getInInTypeDescription());
                     CargoLine.OuterPackage.InnerPackage.InnerInnerPackage innerInnerPackage =
@@ -65,7 +65,7 @@ public class BKCargoTransformer {
                     innerPackageBuilder.addInnerInnerPackage(innerInnerPackage);
                 }
 
-                if (packageDetail.getInTypeCode() != null || packageDetail.getInInTypeCode() != null) {
+                if (packageDetail.getInTypeCode() != null || packageDetail.getInInTypeCode() != null || packageDetail.getInTypeDescription() !=null || packageDetail.getInInTypeDescription() !=null ) {
                     outerPackageBuilder.addInnerPackage(innerPackageBuilder.build());
                 }
                 cargoLineBuilder.setOuterPackage(outerPackageBuilder.build());
@@ -75,12 +75,12 @@ public class BKCargoTransformer {
                         packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
                 innerPackageBuilder.setPackageDetails(packageDetailsPB);
 
-                if (packageDetail.getTypeCode() != null) {
+                if (packageDetail.getTypeCode() != null || packageDetail.getTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
                     outerPackageBuilder.setPackageDetails(packageMinDetails);
                 }
-                if (packageDetail.getInInTypeCode() != null) {
+                if (packageDetail.getInInTypeCode() != null || packageDetail.getInInTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getInInCount(), packageDetail.getInInTypeValue(), packageDetail.getInInTypeDescription());
                     CargoLine.OuterPackage.InnerPackage.InnerInnerPackage innerInnerPackage =
@@ -97,13 +97,13 @@ public class BKCargoTransformer {
                         CargoLine.OuterPackage.InnerPackage.InnerInnerPackage.newBuilder().setPackageDetails(packageDetailsPB).build();
                 innerPackageBuilder.addInnerInnerPackage(innerInnerPackage);
 
-                if (packageDetail.getTypeCode() != null) {
+                if (packageDetail.getTypeCode() != null || packageDetail.getTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
                     outerPackageBuilder.setPackageDetails(packageMinDetails);
 
                 }
-                if (packageDetail.getInTypeCode() != null) {
+                if (packageDetail.getInTypeCode() != null || packageDetail.getInTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
                     innerPackageBuilder.setPackageDetails(packageMinDetails);
@@ -270,6 +270,8 @@ public class BKCargoTransformer {
                 dangerousBuilder.setSubstanceType(HazmatSubstanceTypeMap.resolve(dangerousGood.getSubstanceType()));
             }
             dangerousBuilder.setLimitedQuantitiesIndicator(dangerousGood.isLimitedQuantities());
+            if(dangerousGood.getInhalantHazard()!=null){
+
             if(StringUtils.isNotEmpty(dangerousGood.getInhalantHazard())){
                 if ("Y".equalsIgnoreCase(dangerousGood.getInhalantHazard())
                         || "true".equalsIgnoreCase(dangerousGood.getInhalantHazard())
@@ -283,6 +285,8 @@ public class BKCargoTransformer {
                 }
                 dangerousBuilder.setInhalantHazardIndicatorCode(dangerousGood.getInhalantHazard());
             }
+
+            }
             dangerousBuilder.setEmptyUncleanedReceptacleIndicator(dangerousGood.isEmptyUncleanedReceptacle());
 
             if (dangerousGood.getTechnicalName() != null)
@@ -294,7 +298,7 @@ public class BKCargoTransformer {
                         .setValue(Double.parseDouble(dangerousGood.getNetNetWeight().getWeightValue()))
                         .build());
 
-            if (dangerousGood.getNetVolume() != null)
+            if (dangerousGood.getNetVolume() != null && dangerousGood.getNetVolume().getVolumeType() !=null &&  dangerousGood.getNetVolume().getVolumeValue()!=null )
                 dangerousBuilder.setNetVolume(com.e2open.watermill.proto.logistics.Volume.newBuilder()
                         .setType(VolumeTypeMap.resolve(dangerousGood.getNetVolume().getVolumeType()))
                         .setValue(Double.parseDouble(dangerousGood.getNetVolume().getVolumeValue()))
