@@ -12,7 +12,8 @@ public class PackageTypeUtil {
         Integer cargoItemNumber = 0;
         //ASSUMPTION : List is already sorted as OUTER-->INNER-->INNER INNER
        for(PackageDetails packageDetail : packageTypeDetails){
-           if(PackageType.OUTER == packageDetail.getPackageType()
+           if(null == packageDetail.getPackageType()
+                   || PackageType.OUTER == packageDetail.getPackageType()
                    || PackageType.SINGLELINE == packageDetail.getPackageType()){
                 ++cargoItemNumber;
            }
@@ -20,6 +21,8 @@ public class PackageTypeUtil {
        }
 
     }
+
+
 
 
 }

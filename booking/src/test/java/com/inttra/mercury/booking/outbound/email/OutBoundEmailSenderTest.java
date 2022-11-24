@@ -1084,4 +1084,29 @@ public class OutBoundEmailSenderTest {
 
     }
 
+    @Test
+    public void testRequestNoPackageEmail() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_no_package_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_no_package_email.html");
+        Map<String,Object> vars = new HashMap<String,Object>();
+
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_no_package.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
+        vars.put("IsIncludeHTMLAttachment",false);
+        vars.put("InttraReference",requestContract.getInttraReference());
+        vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+        vars.put(REMOVE_NESTED_EMAIL_TAG,false);
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+                "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
+                "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+                "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+                "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent),vars);
+    }
+
 }
