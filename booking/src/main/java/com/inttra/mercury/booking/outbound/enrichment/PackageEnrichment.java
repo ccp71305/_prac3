@@ -45,6 +45,7 @@ public class PackageEnrichment {
                     packageDetails.setTypeValue(pckageType.getEdifactCode());
                 } else {
                     packageDetails.setTypeValue(pckageType.getImoCode());
+                    packageDetails.setTypeCode(String.valueOf(PackageTypeCodeType.IMO));
                 }
 
                 // Package Literal Supplementation. Only if description is missing.
@@ -69,6 +70,7 @@ public class PackageEnrichment {
                     packageDetails.setInTypeValue(pckageType.getEdifactCode());
                 } else {
                     packageDetails.setInTypeValue(pckageType.getImoCode());
+                    packageDetails.setInTypeCode(String.valueOf(PackageTypeCodeType.IMO));
                 }
 
                 // Package Literal Supplementation. Only if description is missing.
@@ -92,6 +94,7 @@ public class PackageEnrichment {
                     packageDetails.setInInTypeValue(pckageType.getEdifactCode());
                 } else {
                     packageDetails.setInInTypeValue(pckageType.getImoCode());
+                    packageDetails.setInInTypeCode(String.valueOf(PackageTypeCodeType.IMO));
                 }
 
                 // Package Literal Supplementation. Only if description is missing.
