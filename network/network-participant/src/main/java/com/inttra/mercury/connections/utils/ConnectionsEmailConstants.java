@@ -20,12 +20,19 @@ public class ConnectionsEmailConstants {
     public static final String CUSTOMER_COUNTRY_NAME = "customerCountryName";
     public static final String CUSTOMER_COMPANY_ID = "customerInttraCompanyId";
     public static final String FROM_EMAIL_ADDRESS = "fromEmail";
-    public static final String CUSTOMER_NUMBER = "INTTRA CUSTOMER NUMBER";
-    public static final String COMPANY = "Company";
-    public static final String ADDRESS = "Address";
-    public static final String CONTACT_EMAIL = "Contact email";
-    public static final String CUSTOMER_TYPE = "Customer Type";
     public static final String TIMES_CARRIER_NOTIFIED = "timesCarrierNotified";
     public static final String TIME_SINCE_SUBMITTED = "timeSinceSubmitted";
+
+
+    // Labels
+    public static final String LBL_COUNTRY_NAME = "Country Name";
+    public static final String LBL_CUSTOMER_NUMBER = "INTTRA CUSTOMER NUMBER";
+    public static final String LBL_COMPANY = "Company";
+    public static final String LBL_ADDRESS = "Address";
+    public static final String LBL_CUSTOMER_TYPE = "Customer Type";
+    public static final String LBL_GOVT_TAX_ID = "Government ID";
+    public static final String LBL_CUSTOMER_COMMENTS = "Customer Comments";
+    public static final String LBL_CONTACT_EMAIL = "Contact email";
+
 
 }

@@ -252,7 +252,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
         prepCarrierConnectionRequest(carrierConnectionRequest);
         validateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, loggedInUserNp);
-
+        // Set the status to pending approval.
+        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.PENDING_APPROVAL).build());
         CarrierConnectionRequest persistedCarrierConnectionRequest = carrierConnectionRequest.getId() > 0 ? updateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest)
                 : addCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
 
@@ -267,8 +268,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 }
             });
         }
-        persistedCarrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.PENDING_APPROVAL).build());
-        return updateCarrierConnectionRequest(inttraPrincipal, persistedCarrierConnectionRequest);
+        return persistedCarrierConnectionRequest;
     }
 
     private CarrierConnectionRequest addCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
@@ -303,6 +303,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     private CarrierConnectionRequest updateCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
         CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequest.getId())
                 .orElseThrow(() -> new NotFoundException("No Carrier Connection Request found for id: " + carrierConnectionRequest.getId()));
+        carrierConnectionRequest.setAuditTrailId(carrierConnectionRequestFromDB.getAuditTrailId()); // set the auditrailid
         return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest,
                 carrierConnectionRequestFromDB.getDifference(carrierConnectionRequest));
     }
@@ -343,12 +344,16 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         ConnectionsAuditTrail auditTrail = null;
         carrierConnectionRequest.setActive(true);
         try {
-            auditTrail = newConnectionRequest ?
-                    connAuditTrailService.save(inttraPrincipal, Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates) :
-                    connAuditTrailService.save(carrierConnectionRequest.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates);
-            carrierConnectionRequest.setAuditTrailId(auditTrail.getAuditTrailId());
-            return newConnectionRequest ? carrierConnectionDao.addCarrierConnectionRequest(carrierConnectionRequest) :
-            carrierConnectionDao.updateCarrierConnectionRequest(carrierConnectionRequest);
+
+            if(newConnectionRequest) {
+                auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates);
+                carrierConnectionRequest.setAuditTrailId(auditTrail.getAuditTrailId());
+                return carrierConnectionDao.addCarrierConnectionRequest(carrierConnectionRequest);
+            }
+            else {
+                auditTrail = connAuditTrailService.save(carrierConnectionRequest.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates);
+                return carrierConnectionDao.updateCarrierConnectionRequest(carrierConnectionRequest);
+            }
         }
         catch (Exception ex) {
             log.error("Error while adding/updating the carrier connection request", ex);
@@ -388,10 +393,12 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
 
         return dataFieldMap.values().stream().map(dataField -> {
-            if(dataField.getIsRequired() == null) {
-                dataField.setIsRequired(DataFieldRequiredType.O);
+            // Clone all the static objects before modifying
+            DataField clonedDataField = (DataField) dataField.clone();
+            if(clonedDataField.getIsRequired() == null) {
+                clonedDataField.setIsRequired(DataFieldRequiredType.O);
             }
-            return dataField;
+            return clonedDataField;
         }).collect(Collectors.toList());
     }
 

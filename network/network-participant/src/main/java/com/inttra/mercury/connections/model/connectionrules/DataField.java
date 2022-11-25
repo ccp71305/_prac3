@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 @Data
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class DataField extends FieldIdentifier<DataField> {
+public class DataField extends FieldIdentifier<DataField> implements Cloneable {
 
     private String fieldName;
     private Integer customFieldId;
@@ -186,12 +186,14 @@ public class DataField extends FieldIdentifier<DataField> {
     @JsonIgnore
     public String toString() {
         if(Strings.isNullOrEmpty(this.fieldValue)) {
-            return String.format("DisplayName: %s, IsRequired: %s, Order: %s",
-                    Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name(), this.order);
+            return String.format("%s - (%s)",
+                    Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name());
         }
         else {
-            return String.format("DisplayName: %s, IsRequired: %s, Order: %s, FieldValue: %s",
-                    Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name(), this.order, Strings.nullToEmpty(this.fieldValue));
+            String fValue = Strings.nullToEmpty(this.fieldValue);
+            fValue = fValue.length() > 40 ? fValue.trim() + "..." : fValue;
+            return String.format("%s - %s(%s)",
+                    Strings.nullToEmpty(this.displayName), fValue , this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name());
         }
     }
 
@@ -209,7 +211,7 @@ public class DataField extends FieldIdentifier<DataField> {
     public static DataField getGovtTaxId(Supplier<Optional<Country>> customerRegisteredCountry) {
         return customerRegisteredCountry.get().map(Country::getISOAlpha2Code)
                 .map(countryCode -> {
-                    DataField taxIdField = GOVT_TAX_ID;
+                    DataField taxIdField = (DataField) GOVT_TAX_ID.clone();
                     switch (countryCode) {
                         case Utils.INDIA_COUNTRY_CODE:
                             taxIdField.setIsRequired(DataFieldRequiredType.R);
@@ -250,7 +252,7 @@ public class DataField extends FieldIdentifier<DataField> {
     }
 
     @JsonIgnore
-    public static List<DataField> getAllFields() {
+    private static List<DataField> getAllFields() {
         return Arrays.asList(BOOKING_NUMBER,
                 TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER,
                 BILL_OF_LADING_NUMBER,
@@ -261,5 +263,43 @@ public class DataField extends FieldIdentifier<DataField> {
     @JsonIgnore
     public static Optional<DataField> getNamedField(String fieldName) {
         return getAllFields().stream().filter(dataField -> dataField.getFieldName().equalsIgnoreCase(fieldName)).findFirst();
+    }
+
+    @JsonIgnore
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        DataField dField = (DataField) obj;
+        return dField.toString().equalsIgnoreCase(obj.toString());
+    }
+
+    @JsonIgnore
+    @Override
+    public int hashCode() {
+        return this.toString().hashCode();
+    }
+
+    @JsonIgnore
+    @Override
+    public Object clone() {
+        try {
+            return super.clone();
+        }
+        catch (Exception e) {
+            return DataField.builder()
+                    .fieldName(this.fieldName)
+                    .customFieldId(this.customFieldId)
+                    .displayName(this.displayName)
+                    .isRequired(this.isRequired)
+                    .validationRegex(this.validationRegex)
+                    .fieldType(this.fieldType)
+                    .displayType(this.displayType)
+                    .maxSize(this.maxSize)
+                    .errorText(this.errorText)
+                    .order(this.order)
+                    .fieldValue(this.fieldValue)
+                    .build();
+        }
     }
 }
