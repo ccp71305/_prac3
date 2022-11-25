@@ -34,7 +34,7 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     }
 
     @Override
-    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_PARAM_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30)
+    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_PARAM_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormatRequestParams params)  {
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
 

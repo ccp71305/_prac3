@@ -33,7 +33,7 @@ public class ParticipantAliasServiceImpl implements ParticipantAliasService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_ALIAS_BY_ALIAS_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 60)
+    @WithLocalCache(cacheName = "PARTICIPANT_ALIAS_BY_ALIAS_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 60, enableMetrics = true)
     public List<Alias> getByAliasName(String aliasName, int aliasOwnerParticipantId) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
         params.putSingle("participantId", aliasOwnerParticipantId);
@@ -41,7 +41,7 @@ public class ParticipantAliasServiceImpl implements ParticipantAliasService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_ALIAS_BY_ID_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 60)
+    @WithLocalCache(cacheName = "PARTICIPANT_ALIAS_BY_ID_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 60, enableMetrics = true)
     public Alias getByParticipantId(int participantId, int aliasOwnerParticipantId) {
         MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
         params.add("ownerId", aliasOwnerParticipantId);
