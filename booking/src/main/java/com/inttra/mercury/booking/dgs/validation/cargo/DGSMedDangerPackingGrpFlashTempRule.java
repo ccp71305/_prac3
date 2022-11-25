@@ -37,6 +37,11 @@ public class DGSMedDangerPackingGrpFlashTempRule extends DGSCargoRule{
                         && (StringUtils.isBlank(dgs.getShipmentFlashpoint()) || toCelsius(dgs.getShipmentFlashpoint()) >= 23)) {
                     error = ValidationError.builder(messages, ERROR_997005).build();
                 }
+
+                if (StringUtils.isEmpty(dgs.getShipmentFlashpoint())) {
+                    error = ValidationError.builder(messages, ERROR_997005).build();
+                }
+
             }
         }
         return error;

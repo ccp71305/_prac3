@@ -38,6 +38,10 @@ public class DGSMinorDangerPackingGrpFlashTempRule extends DGSCargoRule {
                         (toCelsius(dgs.getShipmentFlashpoint()) < 23 || toCelsius(dgs.getShipmentFlashpoint()) > 60) )){
                     error = ValidationError.builder(messages, ERROR_997006) .build();
                 }
+
+                if (StringUtils.isEmpty(dgs.getShipmentFlashpoint())) {
+                    error = ValidationError.builder(messages, ERROR_997006).build();
+                }
             }
         }
         return error;
