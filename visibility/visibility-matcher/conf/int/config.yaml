@@ -87,7 +87,7 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/
       tags:
-        - visibility:int
+        - visibility-matcher:int
       transport:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
