@@ -21,7 +21,7 @@ public class GeographyResolutionService {
         this.geographyService = geographyService;
     }
 
-    @WithLocalCache(cacheName = "ALIAS_TO_GEO_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
+    @WithLocalCache(cacheName = "ALIAS_TO_GEO_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Optional<Geography> getGeographyByAliasAndOwner(String alias, Integer ownerId) {
         try {
             Optional<Alias> geoAlias = geographyAliasService.getByAliasAndOwnerId(alias, ownerId);
@@ -32,7 +32,7 @@ public class GeographyResolutionService {
         }
     }
 
-    @WithLocalCache(cacheName = "GEO_TO_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
+    @WithLocalCache(cacheName = "GEO_TO_ALIAS_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Optional<Alias> getAliasByUnlocCodeAndOwner(String unloc, Integer ownerId) {
         try {
             Optional<Geography> geography = geographyService.getByLocationCode(unloc);
