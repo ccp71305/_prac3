@@ -92,25 +92,41 @@ metrics:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
       includes:
-        - com.inttra.mercury.visibility.resource.ContainerTrackingResource.broadSearchEvents
-        - com.inttra.mercury.visibility.resource.ContainerTrackingResource.getEvents
-        - com.inttra.mercury.visibility.resource.VisibilityResource.getContainers
-        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.hitRate
-        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.hitCount
-        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.missCount
-        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.loadExceptionCount
-        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.evictionCount
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.hitRate
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.hitCount
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.missCount
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.evictionCount
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE.hitRate
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE.hitCount
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE.missCount
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE.evictionCount
         - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.hitRate
         - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.hitCount
         - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.missCount
         - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.loadExceptionCount
         - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.evictionCount
-        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.hitRate
-        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.hitCount
-        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.missCount
-        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.loadExceptionCount
-        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.evictionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_ID_CACHE.hitRate
+        - com.inttra.mercury.cache.PARTICIPANT_BY_ID_CACHE.hitCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_ID_CACHE.missCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_ID_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_ID_CACHE.evictionCount
+        - com.inttra.mercury.cache.INTEGRATION_PROFILE_FORMAT_ID_CACHE.hitRate
+        - com.inttra.mercury.cache.INTEGRATION_PROFILE_FORMAT_ID_CACHE.hitCount
+        - com.inttra.mercury.cache.INTEGRATION_PROFILE_FORMAT_ID_CACHE.missCount
+        - com.inttra.mercury.cache.INTEGRATION_PROFILE_FORMAT_ID_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.INTEGRATION_PROFILE_FORMAT_ID_CACHE.evictionCount
+        - com.inttra.mercury.cache.FORMAT_CACHE.hitRate
+        - com.inttra.mercury.cache.FORMAT_CACHE.hitCount
+        - com.inttra.mercury.cache.FORMAT_CACHE.missCount
+        - com.inttra.mercury.cache.FORMAT_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.FORMAT_CACHE.evictionCount
         - jvm.memory.heap.usage
+        - jvm.threads.count
+        - jvm.threads.total_started.count
+        - jvm.threads.new.count
+        - jvm.threads.peak.count
 
 serviceDefinitions:
   - name: auth

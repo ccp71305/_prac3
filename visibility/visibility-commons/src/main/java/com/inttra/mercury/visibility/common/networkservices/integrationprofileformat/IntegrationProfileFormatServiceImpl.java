@@ -63,7 +63,7 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     }
 
     @Override
-    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 5)
+    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 60, enableMetrics = true)
     public IntegrationProfileFormat getIntegrationProfileFormat(String id) {
         if (Strings.isBlank(id)) {
             log.warn("Integration Profile Format ID cannot be blank");
