@@ -8,6 +8,7 @@ import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.utils.ConnectionsEmailConstants;
 import com.inttra.mercury.email.constants.EmailContants;
 import com.inttra.mercury.email.model.EmailSendResult;
@@ -64,24 +65,33 @@ public class EmailSender {
     private Map<String, Object> buildVariables(CarrierConnectionRequest carrierConnectionRequest) {
         Map<String, Object> variables = new HashMap<>();
         if (carrierConnectionRequest != null) {
-            variables.put(ConnectionsEmailConstants.LOA_ATTACHED, carrierConnectionRequest.getLoaId() == null ? "No": "Yes");
+            variables.put(ConnectionsEmailConstants.LOA_ATTACHED, carrierConnectionRequest.getLoaId() == null ? "no": "yes");
 
             // DataFields for email:
             List<DataField> emailDataFieldList = new ArrayList<>();
             CompanyInfo customerInfo = carrierConnectionRequest.getCustomerInfo();
-            if(customerInfo != null) {
-                emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.CUSTOMER_NUMBER).fieldValue(customerInfo.getInttraCompanyId().toString()).build());
-                emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.COMPANY).fieldValue(customerInfo.getCompanyName()).build());
-                emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.ADDRESS).fieldValue(customerInfo.getAddress()).build());
-                emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.CUSTOMER_COUNTRY_NAME).fieldValue(customerInfo.getCountryName()).build());
-                if(customerInfo.getCompanyFunctions() != null && !customerInfo.getCompanyFunctions().isEmpty()) {
-                    emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.CUSTOMER_TYPE)
-                            .fieldValue(customerInfo.getCompanyFunctions().stream().findFirst().orElse("")).build());
-                }
+            if(customerInfo == null) {
+               throw new IllegalArgumentException("Customer info cannot be NULL for for emails");
             }
 
-            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.CONTACT_EMAIL).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getDisplayName())).build());
-            emailDataFieldList.addAll(carrierConnectionRequest.getFields()); // Add existing fields
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_NUMBER).fieldValue(customerInfo.getInttraCompanyId().toString()).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_COMPANY).fieldValue(customerInfo.getCompanyName()).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_ADDRESS).fieldValue(customerInfo.getAddress()).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_COUNTRY_NAME).fieldValue(customerInfo.getCountryName()).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CONTACT_EMAIL).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getDisplayName())).build());
+            if(customerInfo.getCompanyFunctions() != null && !customerInfo.getCompanyFunctions().isEmpty()) {
+                emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_TYPE)
+                        .fieldValue(customerInfo.getCompanyFunctions().stream().findFirst().orElse("")).build());
+            }
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_GOVT_TAX_ID).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.GOVT_TAX_ID.getDisplayName())).build());
+
+            List<DataField> customFields = carrierConnectionRequest.getFields().stream().filter(dField -> DataFieldType.Custom.equals(dField.getFieldType()))
+                    .collect(Collectors.toList());
+            if(customFields != null && !customFields.isEmpty()) {
+                emailDataFieldList.addAll(customFields);
+            }
+
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_COMMENTS).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_COMMENTS.getDisplayName())).build());
 
             variables.put(ConnectionsEmailConstants.DATA_FIELDS, emailDataFieldList);
             variables.put(ConnectionsEmailConstants.SERVICE_MODULES, carrierConnectionRequest.getModules());

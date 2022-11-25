@@ -116,8 +116,8 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     public List<Field> getDifference(CarrierConnectionRequest objectToCompare) {
         List<Field> diffFields = new ArrayList<>();
         if(objectToCompare != null) {
-            diffFields.addAll(compareDataFields(Collections.singletonList(this.status), Collections.singletonList(objectToCompare.status)));
-            diffFields.addAll(compareDataFields(this.fields, objectToCompare.getFields()));
+            compareField(this.status.getType(), objectToCompare.status.getType(), "status", "Status").ifPresent(field -> diffFields.add(field));
+            compareDataFields(this.fields, objectToCompare.getFields(), "fields", "Data Fields").ifPresent(field -> diffFields.add(field));;
             compareField(this.modules, objectToCompare.modules, "serviceModules", "Service Modules").ifPresent(field -> diffFields.add(field));
             compareField(this.active, objectToCompare.isActive()
                     , "active", "Is Active").ifPresent(field -> diffFields.add(field));
@@ -208,5 +208,10 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
         return this.modules != null && !this.modules.isEmpty() ?
                 this.modules.stream().map(ModuleType::getDisplayName).collect(Collectors.toList())
                 : Collections.emptyList();
+    }
+
+    @JsonIgnore
+    public boolean isLoaUploaded() {
+        return this.loaId != null && this.loaId > 0;
     }
 }

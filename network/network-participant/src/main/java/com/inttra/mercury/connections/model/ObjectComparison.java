@@ -1,14 +1,17 @@
 package com.inttra.mercury.connections.model;
 
+import com.google.common.collect.Sets;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public abstract class ObjectComparison<T> {
@@ -80,6 +83,30 @@ public abstract class ObjectComparison<T> {
             });
         }
         return diffFields;
+    }
+
+    protected <T extends FieldIdentifier> Optional<Field> compareDataFields(List<T> oldFields, List<T> newFields, String fieldName, String fieldDisplayName) {
+        Set<T> oldRemovedDiffSet = Sets.difference(Sets.newHashSet(oldFields), Sets.newHashSet(newFields));
+        Set<T> newAddedDiffSet = Sets.difference(Sets.newHashSet(newFields), Sets.newHashSet(oldFields));
+        if(oldRemovedDiffSet.isEmpty() && newAddedDiffSet.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(Field.builder()
+                .name(fieldName)
+                .displayName(fieldDisplayName)
+                .oldValue(getFieldsAsString(oldRemovedDiffSet))
+                .newValue(getFieldsAsString(newAddedDiffSet))
+                .build());
+    }
+
+    private <T extends FieldIdentifier> String getFieldsAsString(Collection<T> fields) {
+        return (fields == null ? Collections.emptyList() : fields).stream()
+                .filter(Objects::nonNull)
+                .map(x -> (FieldIdentifier)x)
+                .sorted(Comparator.comparing(FieldIdentifier::getFieldName))
+                .map(FieldIdentifier::toString)
+                .collect(Collectors.joining("," + System.lineSeparator()));
     }
 
 }
