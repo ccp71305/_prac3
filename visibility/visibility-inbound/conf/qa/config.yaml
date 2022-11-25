@@ -191,11 +191,21 @@ metrics:
         - com.inttra.mercury.cache.STATUS_EVENT_CODE_CACHE.missCount
         - com.inttra.mercury.cache.STATUS_EVENT_CODE_CACHE.loadExceptionCount
         - com.inttra.mercury.cache.STATUS_EVENT_CODE_CACHE.evictionCount
-        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.hitRate
-        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.hitCount
-        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.missCount
-        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.loadExceptionCount
-        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.evictionCount
+        - com.inttra.mercury.cache.RESOLVE_CUSTOMER_RECIPIENT_CACHE.hitRate
+        - com.inttra.mercury.cache.RESOLVE_CUSTOMER_RECIPIENT_CACHE.hitCount
+        - com.inttra.mercury.cache.RESOLVE_CUSTOMER_RECIPIENT_CACHE.missCount
+        - com.inttra.mercury.cache.RESOLVE_CUSTOMER_RECIPIENT_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.RESOLVE_CUSTOMER_RECIPIENT_CACHE.evictionCount
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ALIAS_CACHE.hitRate
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ALIAS_CACHE.hitCount
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ALIAS_CACHE.missCount
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ALIAS_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ALIAS_CACHE.evictionCount
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ID_CACHE.hitRate
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ID_CACHE.hitCount
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ID_CACHE.missCount
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ID_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.PARTICIPANT_ALIAS_BY_ID_CACHE.evictionCount
         - jvm.memory.heap.usage
         - jvm.threads.count
         - jvm.threads.total_started.count

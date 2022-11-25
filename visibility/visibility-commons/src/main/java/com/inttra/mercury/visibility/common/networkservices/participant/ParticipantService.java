@@ -119,4 +119,10 @@ public class ParticipantService {
         return optionalAlias.flatMap(alias -> getById(alias.getRefId()));
     }
 
+    @WithLocalCache(cacheName = "RESOLVE_CUSTOMER_RECIPIENT_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    public NetworkParticipant resolveCustomerRecipient(int ownerId, String aliasValue) {
+        return resolveAliasByOwnerId(ownerId, aliasValue)
+                .orElse(getByInntraCompanyId(aliasValue).orElse(null));
+    }
+
 }

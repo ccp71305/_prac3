@@ -336,8 +336,7 @@ public class ContainerEventValidator {
             for (String recipient : recipients) {
                 if (!isEmpty(recipient)) {
                     recipient = recipient.trim();
-                    NetworkParticipant networkParticipant = participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
-                            .orElse(participantService.getByInntraCompanyId(recipient).orElse(null));
+                    NetworkParticipant networkParticipant = participantService.resolveCustomerRecipient(carrier.getId(), recipient);
                     if (networkParticipant == null) {
                         log.warn("{} is not a valid Shared Alias, Alias, or INTTRA Company ID. Skipping recipient", recipient);
                     } else {
