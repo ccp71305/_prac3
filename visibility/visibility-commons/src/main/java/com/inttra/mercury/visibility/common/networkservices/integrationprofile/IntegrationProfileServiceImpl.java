@@ -28,14 +28,14 @@ public class IntegrationProfileServiceImpl implements IntegrationProfileService 
     }
 
     @Override
-    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_ALL_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<IntegrationProfile> getIntegrationProfiles()  {
         Optional<List<IntegrationProfile>> integrationProfileFormatList = client.get(serviceDefinition.getUri(), null, new GenericType<List<IntegrationProfile>>(){});
         return integrationProfileFormatList.orElse(Collections.emptyList());
     }
 
     @Override
-    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_BY_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public IntegrationProfile getIntegrationProfile(String id) {
         if (StringUtil.isBlank(id)) {
             log.warn("Integration Profile ID cannot be blank");
