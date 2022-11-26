@@ -36,9 +36,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_BY_QUERY_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
-        log.info("CACHE: {} - query: {}, none: none", "PARTICIPANT_BY_QUERY_CACHE", query);
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
         final Optional<List<NetworkParticipant>> participants = client.get(
@@ -49,10 +47,8 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return participants.orElse(Collections.emptyList());
     }
 
-    /**
-     * No cache annotation needed since already cached by calling getNetworkParticipants(NetworkParticipantQuery query)
-     */
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .inttraCompanyId(inttraCompanyId)
@@ -62,6 +58,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_SCAC_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .scacCode(scacCode)
@@ -81,6 +78,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_GLOBAL_ID", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByGlobalId(String globalId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .globalId(globalId)

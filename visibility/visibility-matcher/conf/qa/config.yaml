@@ -94,6 +94,16 @@ metrics:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
       includes:
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.hitRate
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.hitCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.missCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.evictionCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_ID_CACHE.hitRate
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_ID_CACHE.hitCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_ID_CACHE.missCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_ID_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_ID_CACHE.evictionCount
         - com.inttra.mercury.cache.GEO_ALIAS_BY_ALIAS_CACHE.hitRate
         - com.inttra.mercury.cache.GEO_ALIAS_BY_ALIAS_CACHE.hitCount
         - com.inttra.mercury.cache.GEO_ALIAS_BY_ALIAS_CACHE.missCount
@@ -134,11 +144,21 @@ metrics:
         - com.inttra.mercury.cache.INTEGRATION_PROFILE_FORMAT_PARAM_CACHE.missCount
         - com.inttra.mercury.cache.INTEGRATION_PROFILE_FORMAT_PARAM_CACHE.loadExceptionCount
         - com.inttra.mercury.cache.INTEGRATION_PROFILE_FORMAT_PARAM_CACHE.evictionCount
-        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.hitRate
-        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.hitCount
-        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.missCount
-        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.loadExceptionCount
-        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.evictionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE.hitRate
+        - com.inttra.mercury.cache.PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE.hitCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE.missCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE.evictionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_SCAC_CACHE.hitRate
+        - com.inttra.mercury.cache.PARTICIPANT_BY_SCAC_CACHE.hitCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_SCAC_CACHE.missCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_SCAC_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_SCAC_CACHE.evictionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_GLOBAL_ID.hitRate
+        - com.inttra.mercury.cache.PARTICIPANT_BY_GLOBAL_ID.hitCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_GLOBAL_ID.missCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_GLOBAL_ID.loadExceptionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_GLOBAL_ID.evictionCount
         - com.inttra.mercury.cache.PARTICIPANT_BY_ID_CACHE.hitRate
         - com.inttra.mercury.cache.PARTICIPANT_BY_ID_CACHE.hitCount
         - com.inttra.mercury.cache.PARTICIPANT_BY_ID_CACHE.missCount
