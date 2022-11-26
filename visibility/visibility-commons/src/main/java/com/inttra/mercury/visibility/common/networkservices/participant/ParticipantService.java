@@ -145,6 +145,7 @@ public class ParticipantService {
     }
 
     public Optional<NetworkParticipant> resolveAliasByOwnerId(int ownerId, String aliasValue) {
+        log.info("Call method with param resolveAliasByOwnerId");
         Map<String, Object> params = Map.of("ownerId", ownerId, "aliasValue", aliasValue);
         return resolveAliasByOwnerIdCache.getValue(params);
     }
@@ -165,6 +166,7 @@ public class ParticipantService {
     }
 
     public NetworkParticipant resolveCustomerRecipient(int ownerId, String aliasValue) {
+        log.info("Call method with param resolveCustomerRecipient");
         Map<String, Object> params = Map.of("ownerId", ownerId, "aliasValue", aliasValue);
         return resolveCustomerRecipientCache.getValue(params).orElse(null);
     }
