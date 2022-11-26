@@ -94,6 +94,7 @@ public class IntegrationSubscriptionService {
      */
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     private List<Subscription> getOutboundSubscriptionsByCompany(String inttraCompanyId) {
+        log.info("CACHE: {} - inttraCompanyId: {}", "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", inttraCompanyId);
         return getSubscriptionsByInttraCompanyId(inttraCompanyId)
                 .stream()
                 .filter(subscription ->  subscription.getActiveFlag()

@@ -89,12 +89,14 @@ public class ParticipantService {
 
     @WithLocalCache(cacheName = "RESOLVE_COMPANY_ALIAS_BY_COMPANY_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> resolveAliasByInttraCompanyId(String ownerInttraCompanyId, String aliasValue) {
+        log.info("CACHE: {} - ownerInttraCompanyId: {}, aliasValue: {}", "RESOLVE_COMPANY_ALIAS_BY_COMPANY_CACHE", ownerInttraCompanyId, aliasValue);
         Optional<NetworkParticipant> owner = getByInntraCompanyId(ownerInttraCompanyId);
         return owner.flatMap(networkParticipant -> resolveAliasByOwnerId(networkParticipant.getId(), aliasValue));
     }
 
     @WithLocalCache(cacheName = "RESOLVE_COMPANY_ALIAS_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> resolveAliasByOwnerId(int ownerId, String aliasValue) {
+        log.info("CACHE: {} - ownerId: {}, aliasValue: {}", "RESOLVE_COMPANY_ALIAS_BY_ID_CACHE", ownerId, aliasValue);
         // Get alises by alias name
         // Removed sorting. May need to add it back if results are not as expected
         List<Alias> npAliases = new ArrayList<>();
@@ -121,6 +123,7 @@ public class ParticipantService {
 
     @WithLocalCache(cacheName = "RESOLVE_CUSTOMER_RECIPIENT_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public NetworkParticipant resolveCustomerRecipient(int ownerId, String aliasValue) {
+        log.info("CACHE: {} - ownerId: {}, aliasValue: {}", "RESOLVE_CUSTOMER_RECIPIENT_CACHE", ownerId, aliasValue);
         return resolveAliasByOwnerId(ownerId, aliasValue)
                 .orElse(getByInntraCompanyId(aliasValue).orElse(null));
     }

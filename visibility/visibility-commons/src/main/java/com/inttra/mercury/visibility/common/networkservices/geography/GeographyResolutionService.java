@@ -25,6 +25,7 @@ public class GeographyResolutionService {
 
     @WithLocalCache(cacheName = "ALIAS_TO_GEO_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Geography> getGeographyByAliasAndOwner(String alias, Integer ownerId) {
+        log.info("CACHE: {} - ownerId: {}, alias: {}", "ALIAS_TO_GEO_CACHE", ownerId, alias);
         try {
             Optional<Alias> geoAlias = geographyAliasService.getByAliasAndOwnerId(alias, ownerId);
             return geoAlias.isEmpty() ? Optional.empty() : geographyService.getById(geoAlias.get().getRefId());
@@ -36,6 +37,7 @@ public class GeographyResolutionService {
 
     @WithLocalCache(cacheName = "GEO_TO_ALIAS_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Alias> getAliasByUnlocCodeAndOwner(String unloc, Integer ownerId) {
+        log.info("CACHE: {} - ownerId: {}, unloc: {}", "GEO_TO_ALIAS_CACHE", ownerId, unloc);
         try {
             Optional<Geography> geography = geographyService.getByLocationCode(unloc);
             return geography.isEmpty() ? Optional.empty() : geographyAliasService.getByLocationIdAndOwnerId(geography.get().getLocationId(), ownerId);

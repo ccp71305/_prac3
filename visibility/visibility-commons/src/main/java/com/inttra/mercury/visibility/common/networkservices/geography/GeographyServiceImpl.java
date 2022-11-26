@@ -35,6 +35,7 @@ public class GeographyServiceImpl implements GeographyService {
     @Override
     @WithLocalCache(cacheName = "GEOGRAPHY_BY_LOCATION_CODE_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Geography> getByLocationCode(String code) {
+        log.info("CACHE: {} - code: {}, none: none", "GEOGRAPHY_BY_LOCATION_CODE_CACHE", code);
         final Optional<List<Geography>> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
         return geography.flatMap(l -> (l.isEmpty() || l.get(0) == null) ? Optional.empty() : Optional.of(l.get(0)));
     }
@@ -42,6 +43,7 @@ public class GeographyServiceImpl implements GeographyService {
     @Override
     @WithLocalCache(cacheName = "GEOGRAPHY_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Geography> getById(Integer id) {
+        log.info("CACHE: {} - id: {}, none: none", "GEOGRAPHY_BY_ID_CACHE", id);
         return client.get(searchByIdURL + id, null, new GenericType<Geography>(){});
     }
 

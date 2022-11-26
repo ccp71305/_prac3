@@ -38,6 +38,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     @Override
     @WithLocalCache(cacheName = "PARTICIPANT_BY_QUERY_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
+        log.info("CACHE: {} - query: {}, none: none", "PARTICIPANT_BY_QUERY_CACHE", query);
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
         final Optional<List<NetworkParticipant>> participants = client.get(
@@ -91,6 +92,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     @Override
     @WithLocalCache(cacheName = "PARTICIPANT_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getById(int id) {
+        log.info("CACHE: {} - id: {}, none: none", "PARTICIPANT_BY_ID_CACHE", id);
         String url = serviceUrl + id;
         return client.get(url,null, NetworkParticipant.class);
     }
