@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.common.networkservices.integrationprofileformat;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -21,6 +22,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
+@Singleton
 public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFormatService {
     private final String IPF_SERVICE_KEY = "integrationProfileFormat";
     private final NetworkServiceClient client;
@@ -34,7 +36,7 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     }
 
     @Override
-    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_PARAM_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_PARAM_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 60, enableMetrics = true)
     public List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormatRequestParams params)  {
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
 

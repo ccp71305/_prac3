@@ -87,13 +87,13 @@ public class ParticipantService {
         }
     }
 
-    @WithLocalCache(cacheName = "RESOLVE_COMPANY_ALIAS_BY_COMPANY_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "RESOLVE_COMPANY_ALIAS_BY_COMPANY_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> resolveAliasByInttraCompanyId(String ownerInttraCompanyId, String aliasValue) {
         Optional<NetworkParticipant> owner = getByInntraCompanyId(ownerInttraCompanyId);
         return owner.flatMap(networkParticipant -> resolveAliasByOwnerId(networkParticipant.getId(), aliasValue));
     }
 
-    @WithLocalCache(cacheName = "RESOLVE_COMPANY_ALIAS_BY_ID_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "RESOLVE_COMPANY_ALIAS_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> resolveAliasByOwnerId(int ownerId, String aliasValue) {
         // Get alises by alias name
         // Removed sorting. May need to add it back if results are not as expected
@@ -119,7 +119,7 @@ public class ParticipantService {
         return optionalAlias.flatMap(alias -> getById(alias.getRefId()));
     }
 
-    @WithLocalCache(cacheName = "RESOLVE_CUSTOMER_RECIPIENT_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "RESOLVE_CUSTOMER_RECIPIENT_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public NetworkParticipant resolveCustomerRecipient(int ownerId, String aliasValue) {
         return resolveAliasByOwnerId(ownerId, aliasValue)
                 .orElse(getByInntraCompanyId(aliasValue).orElse(null));

@@ -284,7 +284,7 @@ securityResources:
 inboundProcessorConfig:
   enabled: true
   threadPoolConfig:
-    threads: 8
+    threads: 10
     maximumTasks: 10
   inboundSqsConfig:
     messagesPerRead: 10

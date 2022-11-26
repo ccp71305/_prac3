@@ -1,16 +1,20 @@
 package com.inttra.mercury.visibility.common.networkservices.geography;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
 
+@Slf4j
+@Singleton
 public class GeographyAliasServiceImpl implements GeographyAliasService {
     private static final String GEO_ALIAS_SERVICE_KEY = "geography-alias";
     private static final String ALIASES = "aliases";
@@ -32,7 +36,7 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
         aliasByIdUrl = geoAliasDefinition.getUri().replaceAll(ALIASES +  "$", "");
     }
 
-    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ALIAS_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Alias> getByAliasAndOwnerId(String alias, Integer ownerId) {
         if (StringUtils.isBlank(alias) || ownerId == null) {
             return Optional.empty();
@@ -42,7 +46,7 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
         return client.get(aliasByNameUrl + alias, params, Alias.class);
     }
 
-    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Alias> getByLocationIdAndOwnerId(Integer locationId, Integer ownerId) {
         if (locationId == null || ownerId == null) {
             return Optional.empty();

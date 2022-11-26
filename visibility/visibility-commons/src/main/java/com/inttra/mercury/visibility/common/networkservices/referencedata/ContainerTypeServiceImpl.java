@@ -32,7 +32,7 @@ public class ContainerTypeServiceImpl implements ContainerTypeService {
 	}
 
 	@Override
-	@WithLocalCache(cacheName = "CONTAINER_TYPE_BY_TYPE_CODE_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 60, enableMetrics = true)
+	@WithLocalCache(cacheName = "CONTAINER_TYPE_BY_TYPE_CODE_CACHE", maximumSize = 10000, expireAfterWriteInMinutes = 360, enableMetrics = true)
 	public Optional<ContainerType> getContainerGroupType(String typeCode){
 		if (StringUtils.isBlank(typeCode)) {
 			return Optional.empty();
