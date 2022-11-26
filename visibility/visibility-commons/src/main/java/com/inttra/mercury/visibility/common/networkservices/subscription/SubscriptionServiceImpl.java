@@ -35,7 +35,6 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @Override
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<Subscription> getSubscriptionsByCompanyId(String inttraCompanyId) {
-        log.info("CACHE: {} - inttraCompanyId: {}, none: none", "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", inttraCompanyId);
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
         return sendRequest(serviceUri);
     }
@@ -43,14 +42,12 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @Override
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<Subscription> getSubscriptions() {
-        log.info("CACHE: {} - all: {}, none: none", "CE_SUBSCRIPTION_CACHE", "all");
         return getSubscriptionsByCompanyId(null);
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_HASH", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_HASH", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Subscription findByHashKey(String hashKey) {
-        log.info("CACHE: {} - hashKey: {}, none: none", "CE_SUBSCRIPTION_BY_HASH", hashKey);
         if (StringUtils.isBlank(hashKey)) {
             log.warn("HashKey must be provided");
             return null;
@@ -60,9 +57,8 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_EDI_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_EDI_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<Subscription> getSubscriptionsByEdiId(String ediId) {
-        log.info("CACHE: {} - ediId: {}, none: none", "CE_SUBSCRIPTION_BY_EDI_ID_CACHE", ediId);
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/ediid" + (ediId != null ? ("/" + ediId) : "");
         return sendRequest(serviceUri);
     }

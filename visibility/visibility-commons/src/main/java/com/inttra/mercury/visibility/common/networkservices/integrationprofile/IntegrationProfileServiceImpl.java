@@ -30,17 +30,15 @@ public class IntegrationProfileServiceImpl implements IntegrationProfileService 
     }
 
     @Override
-    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_ALL_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 60, enableMetrics = true)
+    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_ALL_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 60, enableMetrics = true)
     public List<IntegrationProfile> getIntegrationProfiles()  {
-        log.info("CACHE: {} - none: none, none: none", "INTEGRATION_PROFILE_ALL_CACHE");
         Optional<List<IntegrationProfile>> integrationProfileFormatList = client.get(serviceDefinition.getUri(), null, new GenericType<List<IntegrationProfile>>(){});
         return integrationProfileFormatList.orElse(Collections.emptyList());
     }
 
     @Override
-    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 60, enableMetrics = true)
+    @WithLocalCache(cacheName = "INTEGRATION_PROFILE_BY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 60, enableMetrics = true)
     public IntegrationProfile getIntegrationProfile(String id) {
-        log.info("CACHE: {} - id: {}, none: none", "INTEGRATION_PROFILE_BY_ID_CACHE", id);
         if (StringUtil.isBlank(id)) {
             log.warn("Integration Profile ID cannot be blank");
             return null;

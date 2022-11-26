@@ -38,7 +38,6 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     @Override
     @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_PARAM_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 60, enableMetrics = true)
     public List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormatRequestParams params)  {
-        log.info("CACHE: {} - params: {}, none: none", "INTEGRATION_PROFILE_FORMAT_PARAM_CACHE", params);
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
 
         if (params != null) {
@@ -68,7 +67,6 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     @Override
     @WithLocalCache(cacheName = "INTEGRATION_PROFILE_FORMAT_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 60, enableMetrics = true)
     public IntegrationProfileFormat getIntegrationProfileFormat(String id) {
-        log.info("CACHE: {} - id: {}, none: none", "INTEGRATION_PROFILE_FORMAT_ID_CACHE", id);
         if (Strings.isBlank(id)) {
             log.warn("Integration Profile Format ID cannot be blank");
             return null;

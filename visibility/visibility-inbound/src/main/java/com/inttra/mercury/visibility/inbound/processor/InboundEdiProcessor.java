@@ -207,7 +207,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
         return Json.fromJsonString(ediAsJson, EdiContainerEvent.class);
     }
 
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_CUSTOMIZATIONS_CACHE", maximumSize = 3000, expireAfterWriteInMinutes = 60, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_CUSTOMIZATIONS_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     private List<Customization> getCustomization(String ediId, String ipfId) {
         if (!Strings.isNullOrEmpty(ipfId) && !Strings.isNullOrEmpty(ediId)) {
             List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);

@@ -90,7 +90,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     @Override
     @WithLocalCache(cacheName = "PARTICIPANT_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getById(int id) {
-        log.info("CACHE: {} - id: {}, none: none", "PARTICIPANT_BY_ID_CACHE", id);
         String url = serviceUrl + id;
         return client.get(url,null, NetworkParticipant.class);
     }

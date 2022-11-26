@@ -35,17 +35,15 @@ public class StatusEventCodeServiceImpl implements StatusEventCodeService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "STATUS_EVENT_CODE_LIST_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    @WithLocalCache(cacheName = "STATUS_EVENT_CODE_LIST_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Set<String> getAllStatusEventCodes(){
-        log.info("CACHE: {} - all: {}, none: none", "STATUS_EVENT_CODE_CACHE", "all");
         Optional<List<StatusEventCode>> statusEventCodeList = client.get(statusEventCodeDefinition.getUri(), null, new GenericType<List<StatusEventCode>>(){});
         return statusEventCodeList.orElse(Collections.emptyList()).stream().map(StatusEventCode::getEventCode).collect(Collectors.toSet());
     }
 
     @Override
-    @WithLocalCache(cacheName = "STATUS_EVENT_CODE_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    @WithLocalCache(cacheName = "STATUS_EVENT_CODE_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<StatusEventCode> getStatusEventCode(String eventCode){
-        log.info("CACHE: {} - eventCode: {}, none: none", "STATUS_EVENT_CODE_CACHE", eventCode);
         if (StringUtils.isBlank(eventCode)) {
             return Optional.empty();
         }

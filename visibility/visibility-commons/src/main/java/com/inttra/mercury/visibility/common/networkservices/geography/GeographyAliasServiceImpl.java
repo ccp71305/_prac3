@@ -36,9 +36,8 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
         aliasByIdUrl = geoAliasDefinition.getUri().replaceAll(ALIASES +  "$", "");
     }
 
-    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ALIAS_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ALIAS_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Alias> getByAliasAndOwnerId(String alias, Integer ownerId) {
-        log.info("CACHE: {} - ownerId: {}, alias: {}", "GEO_ALIAS_BY_ALIAS_CACHE", ownerId, alias);
         if (StringUtils.isBlank(alias) || ownerId == null) {
             return Optional.empty();
         }
@@ -47,9 +46,8 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
         return client.get(aliasByNameUrl + alias, params, Alias.class);
     }
 
-    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    @WithLocalCache(cacheName = "GEO_ALIAS_BY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Alias> getByLocationIdAndOwnerId(Integer locationId, Integer ownerId) {
-        log.debug("{} - ownerId: {}, locationId: {}", "GEO_ALIAS_BY_ID_CACHE", ownerId, locationId);
         if (locationId == null || ownerId == null) {
             return Optional.empty();
         }
