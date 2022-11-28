@@ -43,6 +43,17 @@ public class EmailSender {
                 recipientEmailAddresses, buildVariables(connectionRequest));
     }
 
+    public boolean sendConnectionRequestCustomerEmail(CarrierConnectionRequest carrierConnectionRequest, List<String> recipientEmailAddresses) {
+        switch (carrierConnectionRequest.getStatus().getType()) {
+            case APPROVED:
+                return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_APPROVAL_EMAIL,
+                        recipientEmailAddresses, buildVariables(carrierConnectionRequest));
+            default:
+                break;
+        }
+        return false;
+    }
+
     private boolean sendEmail(String templateName, List<String> recipientEmailAddresses, Map<String, Object> templateVariables) {
         if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
             EmailResultCollector<EmailSendResult> resultCollector = templateEmailSender.sendTemplateEmail(templateName,

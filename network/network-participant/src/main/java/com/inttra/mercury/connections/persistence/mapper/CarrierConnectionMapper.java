@@ -118,7 +118,8 @@ public interface CarrierConnectionMapper {
             @Result(column = "id", property = "fields", javaType = List.class, many = @Many(select = "getConnectionRequestDataFields")),
             @Result(column = "id", property = "modules", javaType = List.class, many = @Many(select = "getConnectionRequestModules")),
             @Result(column = "createdDate", property = "createdDate"),
-            @Result(column = "lastModifiedDate", property = "lastModifiedDate")
+            @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
+            @Result(column = "id", property = "reasonIds", javaType = List.class, many = @Many(select = "getCarrierConnectionRequestStatusReasons"))
     })
     List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                                           @Param("sortByFieldNames") List<String> sortByFieldNames,
@@ -183,6 +184,7 @@ public interface CarrierConnectionMapper {
     @Select("SELECT "+ CARRIER_CONNECTION_REQUEST_COLUMNS +" FROM Network.CarrierConnection_Request ccr " +
             " WHERE id = #{id}")
     @ResultMap("carrierConnectionRequestResult")
+    @Options(flushCache = Options.FlushCachePolicy.TRUE, useCache = false)
     CarrierConnectionRequest getCarrierConnectionRequestById(@Param("id") int id);
 
     @Select("SELECT "+ CARRIER_CONNECTION_REQUEST_COLUMNS + " FROM Network.CarrierConnection_Request ccr " +
@@ -290,5 +292,8 @@ public interface CarrierConnectionMapper {
     @Select("SELECT DISTINCT ccr.carrierNetworkParticipantId  FROM Network.CarrierConnection_Request ccr " +
             " WHERE ccr.customerNetworkParticipantId = #{customerNetworkParticipantId, jdbcType=NUMERIC}")
     List<Integer> getExistingAssociatedCarrierNpIdList(@Param("customerNetworkParticipantId") int customerNetworkParticipantId);
+
+    @Select("SELECT reason_id FROM Network.CarrierConnection_Request_Status_Reason ccrsr WHERE ccrsr.carrierconnection_request_id = #{carrierConnectionRequestId}")
+    List<Integer> getCarrierConnectionRequestStatusReasons(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
 
 }

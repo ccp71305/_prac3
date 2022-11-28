@@ -278,7 +278,6 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
             throw new IllegalArgumentException("Carrier Connection already exists between these partners.");
         }
         carrierConnectionRequest.setActive(true);
-        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.SUBMITTED).build());
         List<Field> fieldList = Collections.singletonList(Field.builder().name("carrierConnectionRequest").displayName("New Request").build());
         return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, fieldList);
     }
@@ -377,7 +376,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     private List<DataField> getDataFields(NetworkParticipant customerNetworkParticipant, NetworkParticipant carrierNetworkParticipant) {
-        List<ConnectionRule> carrierConnectionRules =  connRulesService.findConnectionRules(carrierNetworkParticipant.getId(), null, true);
+        List<ConnectionRule> carrierConnectionRules =  connRulesService.findConnectionRulesByNetworkParticipantId(carrierNetworkParticipant.getId());
         Country customerRegAddressCountry = Country.builder().standardName(getNetworkParticipantAddressCountry(customerNetworkParticipant)).build();
         Supplier<Optional<Country>> customerRegAddressCountrySupplier = () -> Optional.ofNullable(geographyService.getCountry(customerRegAddressCountry));
 
