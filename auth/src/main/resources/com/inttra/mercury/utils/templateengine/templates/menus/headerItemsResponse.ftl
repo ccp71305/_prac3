@@ -57,7 +57,7 @@
           - itemName: newCarrierConnections
             itemLabel: ${langBundle['header.label.adminNewCarrierConnectionLabel']}
     <#if carrierConnectionsV2Enabled>
-            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/connection-requests
+            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/connection-requests/new
     <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/carrierConnFromDashBoard?searchType=newCarrierConnection&hashValues=/adminAccount/companyAccount/carrierConnections/{ts}
     </#if>
