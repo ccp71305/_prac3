@@ -36,7 +36,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_BY_QUERY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30)
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
@@ -48,10 +47,8 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return participants.orElse(Collections.emptyList());
     }
 
-    /**
-     * No cache annotation needed since already cached by calling getNetworkParticipants(NetworkParticipantQuery query)
-     */
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .inttraCompanyId(inttraCompanyId)
@@ -61,6 +58,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_SCAC_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .scacCode(scacCode)
@@ -80,6 +78,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_GLOBAL_ID", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByGlobalId(String globalId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .globalId(globalId)
@@ -89,7 +88,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_BY_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30)
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getById(int id) {
         String url = serviceUrl + id;
         return client.get(url,null, NetworkParticipant.class);

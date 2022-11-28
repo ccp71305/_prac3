@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.common.networkservices.geography;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
@@ -10,6 +11,7 @@ import javax.ws.rs.WebApplicationException;
 import java.util.Optional;
 
 @Slf4j
+@Singleton
 public class GeographyResolutionService {
     private final GeographyAliasService geographyAliasService;
     private final GeographyService geographyService;
@@ -21,7 +23,7 @@ public class GeographyResolutionService {
         this.geographyService = geographyService;
     }
 
-    @WithLocalCache(cacheName = "ALIAS_TO_GEO_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
+    @WithLocalCache(cacheName = "ALIAS_TO_GEO_CACHE", maximumSize = 2500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Geography> getGeographyByAliasAndOwner(String alias, Integer ownerId) {
         try {
             Optional<Alias> geoAlias = geographyAliasService.getByAliasAndOwnerId(alias, ownerId);
@@ -32,7 +34,7 @@ public class GeographyResolutionService {
         }
     }
 
-    @WithLocalCache(cacheName = "GEO_TO_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30)
+    @WithLocalCache(cacheName = "GEO_TO_ALIAS_CACHE", maximumSize = 2500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<Alias> getAliasByUnlocCodeAndOwner(String unloc, Integer ownerId) {
         try {
             Optional<Geography> geography = geographyService.getByLocationCode(unloc);

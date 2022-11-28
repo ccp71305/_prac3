@@ -88,6 +88,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
 
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
+        long start = System.nanoTime();
         MetaData metaData = null;
         ContainerEvent containerEvent = null;
         ContainerEventSubmission containerEventSubmission = null;
@@ -146,6 +147,19 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
                 }
             }
             throw new ProcessingException(e);
+        } finally {
+            long end = System.nanoTime();
+            String message = "Completed ";
+            if (sqsMessage != null) {
+                message += "SQS ID : " + sqsMessage.getMessageId();
+            }
+            if (metaData != null) {
+                message += "Workflow ID : " + metaData.getWorkflowId();
+            }
+            if (containerEvent != null) {
+                message += "Container Event ID : " + containerEvent.getHashKey();
+            }
+            log.info("{} - Duration: {} ms", message, String.format("%.2f", (end - start)/1000000.0));
         }
     }
 
@@ -193,7 +207,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
         return Json.fromJsonString(ediAsJson, EdiContainerEvent.class);
     }
 
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_CUSTOMIZATIONS", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_CUSTOMIZATIONS_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     private List<Customization> getCustomization(String ediId, String ipfId) {
         if (!Strings.isNullOrEmpty(ipfId) && !Strings.isNullOrEmpty(ediId)) {
             List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
