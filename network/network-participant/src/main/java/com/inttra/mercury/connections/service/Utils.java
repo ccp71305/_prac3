@@ -15,12 +15,16 @@ import com.inttra.mercury.validator.AccountValidator;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.APPROVED;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.DECLINED;
@@ -48,7 +52,7 @@ public class Utils {
 
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO, DE_MAPPED, DECLINED);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
-    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(PENDING_APPROVAL);
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DE_MAP = Arrays.asList(APPROVED);
 
     /**
@@ -168,10 +172,11 @@ public class Utils {
 
     private static void addDataFieldToCarrierConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, DataField dataField) {
         if(carrierConnectionRequest != null && dataField != null) {
-            List<DataField> dataFieldList = carrierConnectionRequest.getFields();
-            // remove old ones.
-            dataFieldList.removeIf(df ->  dataField.getFieldName().equalsIgnoreCase(df.getFieldName()));
-            carrierConnectionRequest.getFields().add(dataField);
+            Map<String, DataField> dataFieldMap = carrierConnectionRequest.getFields().stream().filter(Objects::nonNull)
+                    .map(dField -> (DataField) dField.clone())
+                    .collect(Collectors.toMap(DataField::getFieldName, Function.identity()));
+            dataFieldMap.put(dataField.getFieldName(), dataField); // will replace the old ones
+            carrierConnectionRequest.setFields(new ArrayList<>(dataFieldMap.values()));
         }
     }
 

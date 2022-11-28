@@ -742,11 +742,21 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
     }
 
     public List<ConnectionRule> findConnectionRules(int networkParticipantId, String ruleName, Boolean status) {
-        return connRulesDao.find(networkParticipantId, ruleName, status);
+        ParticipantConnectionRulesStatus participantConnectionRulesStatus = getParticipantConnectionRulesStatus(networkParticipantId);
+        // either not defined or enabled
+        if (participantConnectionRulesStatus == null || participantConnectionRulesStatus.isStatus()) {
+            return connRulesDao.find(networkParticipantId, ruleName, status);
+        }
+        return Collections.emptyList();
     }
 
-    private List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId) {
-        return connRulesDao.find(networkParticipantId);
+    public List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId) {
+        ParticipantConnectionRulesStatus participantConnectionRulesStatus = getParticipantConnectionRulesStatus(networkParticipantId);
+        // either not defined or enabled
+        if (participantConnectionRulesStatus == null || participantConnectionRulesStatus.isStatus()) {
+            return connRulesDao.find(networkParticipantId);
+        }
+        return Collections.emptyList();
     }
 
     private ConnectionRule findConnectionRuleById(String ruleId) {

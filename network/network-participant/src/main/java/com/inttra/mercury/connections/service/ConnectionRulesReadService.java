@@ -16,4 +16,6 @@ public interface ConnectionRulesReadService {
     ParticipantLOA getParticipantLOA(int networkParticipantId);
 
     List<ConnectionRule> findConnectionRules(int networkParticipantId, String ruleName, Boolean status);
+
+    List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId);
 }
