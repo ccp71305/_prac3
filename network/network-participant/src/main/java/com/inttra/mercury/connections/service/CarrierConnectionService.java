@@ -261,15 +261,21 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         // Send notification to Carrier
         // Set CustomerInfo before making the following call
         // Connection RuleId is set during create. If NULL, No matching rules found.
-        if(!Strings.isNullOrEmpty(persistedCarrierConnectionRequest.getConnectionRuleId())) {
-            Optional<ConnectionRule> partnerConnectionRule = connRulesService.getConnectionRuleById(persistedCarrierConnectionRequest.getConnectionRuleId());
-            partnerConnectionRule.ifPresent(pRule -> {
-                if(pRule.isActive() && pRule.isSendNotificationForNewRequests()) {
-                    emailSender.sendConnectionRequestCarrierEmail(persistedCarrierConnectionRequest, pRule.getNotificationEmailAddresses());
-                }
-            });
+        List<String> carrierRecipientAddressListFromConnectionRule = getCarrierRecipientAddressListFromConnectionRule(carrierConnectionRequest);
+        if(carrierRecipientAddressListFromConnectionRule != null && !carrierRecipientAddressListFromConnectionRule.isEmpty()) {
+            emailSender.sendConnectionRequestCarrierEmail(persistedCarrierConnectionRequest, carrierRecipientAddressListFromConnectionRule);
         }
         return persistedCarrierConnectionRequest;
+    }
+
+    // CarrierConnectionRequest is already prepped with ConnectionRuleId (check)
+    private List<String> getCarrierRecipientAddressListFromConnectionRule(CarrierConnectionRequest carrierConnectionRequest) {
+        if(!Strings.isNullOrEmpty(carrierConnectionRequest.getConnectionRuleId())) {
+            Optional<ConnectionRule> partnerConnectionRule = connRulesService.getConnectionRuleById(carrierConnectionRequest.getConnectionRuleId());
+            return partnerConnectionRule.filter(pRule -> pRule.isActive() && pRule.isSendNotificationForNewRequests())
+                    .map(pRule -> pRule.getNotificationEmailAddresses()).orElse(Collections.emptyList());
+        }
+        return Collections.emptyList();
     }
 
     private CarrierConnectionRequest addCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
@@ -328,7 +334,22 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         }
 
         connAuditTrailService.save(carrierConnectionRequestUpdated.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES,
-                carrierConnectionRequestUpdated.getDifference(carrierConnectionRequestFromDB));
+                carrierConnectionRequestFromDB.getDifference(carrierConnectionRequestUpdated));
+
+
+        List<String> recipientList = new ArrayList<>();
+        if (ConnectionRequestStatusType.DE_MAPPED.equals(carrierConnectionRequestFromDB.getStatus().getType())) {
+            recipientList = getCarrierRecipientAddressListFromConnectionRule(carrierConnectionRequestFromDB);
+        }
+        else {
+            recipientList = carrierConnectionRequestFromDB.isSendNotification() ? carrierConnectionRequestFromDB.getNotificationEmailAddresses() : Collections.emptyList();
+        }
+
+
+        if(recipientList != null && !recipientList.isEmpty()) {
+            emailSender.sendConnectionRequestCustomerEmail(carrierConnectionRequestUpdated, recipientList);
+        }
+
     }
 
     private boolean hasServiceListChanged(List<ModuleType> serviceListFromDB, List<ModuleType> serviceListFromRequest) {

@@ -7,9 +7,16 @@ public class ConnectionsEmailConstants {
 
     public static final String TEMPLATE_CONNECTION_REQUEST_CARRIER_EMAIL = "ConnectionRequest_CarrierEmail";
     public static final String TEMPLATE_CONNECTION_REQUEST_CUSTOMER_APPROVAL_EMAIL = "ConnectionRequest_Customer_ApprovalEmail";
+    public static final String TEMPLATE_CONNECTION_REQUEST_CUSTOMER_ADDITIONAL_INFO_EMAIL = "ConnectionRequest_Customer_AdditionalInfoEmail";
+    public static final String TEMPLATE_CONNECTION_REQUEST_CUSTOMER_DECLINED_EMAIL = "ConnectionRequest_Customer_DeclinedEmail";
+    public static final String TEMPLATE_CONNECTION_REQUEST_CUSTOMER_DEMAPPED_EMAIL = "ConnectionRequest_Customer_DemappedEmail";
     public static final String TEMPLATE_CONNECTION_REQUEST_CARRIER_REMINDER_EMAIL = "ConnectionRequest_CarrierReminderEmail";
     public static final List<String> CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST = Arrays.asList("ConnectionRequest_CarrierEmail.json",
-            "ConnectionRequest_CarrierReminderEmail.json");
+            "ConnectionRequest_CarrierReminderEmail.json",
+            "ConnectionRequest_Customer_ApprovalEmail.json",
+            "ConnectionRequest_Customer_AdditionalInfoEmail.json",
+            "ConnectionRequest_Customer_DeclinedEmail.json",
+            "ConnectionRequest_Customer_DemappedEmail.json");
 
 
     // Email Parameters
@@ -24,10 +31,12 @@ public class ConnectionsEmailConstants {
     public static final String TIMES_CARRIER_NOTIFIED = "timesCarrierNotified";
     public static final String TIME_SINCE_SUBMITTED = "timeSinceSubmitted";
     public static final String CARRIER_COMMENTS = "carrierComments";
+    public static final String CUSTOMER_ADDRESS = "customerAddress";
+    public static final String MAPPING_STATUS_REASONS = "mappingStatusReasons";
 
 
     // Labels
-    public static final String LBL_COUNTRY_NAME = "Country Name";
+    public static final String LBL_COUNTRY_NAME = "Country";
     public static final String LBL_CUSTOMER_NUMBER = "INTTRA CUSTOMER NUMBER";
     public static final String LBL_COMPANY = "Company";
     public static final String LBL_ADDRESS = "Address";

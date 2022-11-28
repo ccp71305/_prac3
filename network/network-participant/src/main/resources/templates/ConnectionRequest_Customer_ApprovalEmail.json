@@ -1,0 +1,9 @@
+{
+  "Source": "{{fromEmail}}",
+  "Template": {
+    "TemplateName": "ConnectionRequest_Customer_ApprovalEmail",
+    "SubjectPart": "{{> templates/ConnectionRequest_Customer_ApprovalEmail/SubjectPart}}",
+    "HtmlPart": "{{> templates/ConnectionRequest_Customer_ApprovalEmail/HtmlPart}}",
+    "TextPart": null
+  }
+}

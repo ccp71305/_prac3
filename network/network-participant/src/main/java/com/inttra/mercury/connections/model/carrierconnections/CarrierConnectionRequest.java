@@ -99,6 +99,9 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     private List<Integer> reasonIds;
 
     @JsonIgnore
+    private List<String> mappingStatusReasons;
+
+    @JsonIgnore
     public String getNotificationEmailAddressesAsString() {
         return !Strings.isNullOrEmpty(this.notificationEmailAddressesAsString) ? this.notificationEmailAddressesAsString :
                 String.join(",", this.notificationEmailAddresses == null ? Collections.emptyList() : this.notificationEmailAddresses);

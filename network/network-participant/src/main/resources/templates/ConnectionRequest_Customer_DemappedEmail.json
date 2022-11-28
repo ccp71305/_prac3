@@ -1,0 +1,9 @@
+{
+  "Source": "{{fromEmail}}",
+  "Template": {
+    "TemplateName": "ConnectionRequest_Customer_DemappedEmail",
+    "SubjectPart": "{{> templates/ConnectionRequest_Customer_DemappedEmail/SubjectPart}}",
+    "HtmlPart": "{{> templates/ConnectionRequest_Customer_DemappedEmail/HtmlPart}}",
+    "TextPart": null
+  }
+}

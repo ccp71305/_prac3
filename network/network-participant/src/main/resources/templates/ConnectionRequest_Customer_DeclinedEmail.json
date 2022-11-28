@@ -1,0 +1,9 @@
+{
+  "Source": "{{fromEmail}}",
+  "Template": {
+    "TemplateName": "ConnectionRequest_Customer_DeclinedEmail",
+    "SubjectPart": "{{> templates/ConnectionRequest_Customer_DeclinedEmail/SubjectPart}}",
+    "HtmlPart": "{{> templates/ConnectionRequest_Customer_DeclinedEmail/HtmlPart}}",
+    "TextPart": null
+  }
+}
