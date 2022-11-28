@@ -40,16 +40,30 @@ public class EmailSender {
 
     public boolean sendConnectionRequestCarrierEmail(CarrierConnectionRequest connectionRequest, List<String> recipientEmailAddresses) {
         return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CARRIER_EMAIL,
-                recipientEmailAddresses, buildVariables(connectionRequest));
+                recipientEmailAddresses, buildVariables(connectionRequest, true));
     }
 
     public boolean sendConnectionRequestCustomerEmail(CarrierConnectionRequest carrierConnectionRequest, List<String> recipientEmailAddresses) {
-        switch (carrierConnectionRequest.getStatus().getType()) {
-            case APPROVED:
-                return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_APPROVAL_EMAIL,
-                        recipientEmailAddresses, buildVariables(carrierConnectionRequest));
-            default:
-                break;
+        if (carrierConnectionRequest.isSendNotification()) {
+            switch (carrierConnectionRequest.getStatus().getType()) {
+                case APPROVED:
+                    return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_APPROVAL_EMAIL,
+                            recipientEmailAddresses, buildVariables(carrierConnectionRequest, false));
+
+                case PENDING_ADDITIONAL_INFO:
+                    return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_ADDITIONAL_INFO_EMAIL,
+                            recipientEmailAddresses, buildVariables(carrierConnectionRequest, false));
+
+                case DECLINED:
+                    return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_DECLINED_EMAIL,
+                            recipientEmailAddresses, buildVariables(carrierConnectionRequest, false));
+
+                case DE_MAPPED:
+                    return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_DEMAPPED_EMAIL,
+                            recipientEmailAddresses, buildVariables(carrierConnectionRequest, false));
+                default:
+                    break;
+            }
         }
         return false;
     }
@@ -70,10 +84,10 @@ public class EmailSender {
 
     public boolean sendConnectionRequestCarrierReminderEmail(CarrierConnectionRequest connectionRequest, List<String> recipientEmailAddresses) {
         return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CARRIER_REMINDER_EMAIL,
-                recipientEmailAddresses, buildVariables(connectionRequest));
+                recipientEmailAddresses, buildVariables(connectionRequest, true));
     }
 
-    private Map<String, Object> buildVariables(CarrierConnectionRequest carrierConnectionRequest) {
+    private Map<String, Object> buildVariables(CarrierConnectionRequest carrierConnectionRequest, boolean addLOAAsAttachment) {
         Map<String, Object> variables = new HashMap<>();
         if (carrierConnectionRequest != null) {
             variables.put(ConnectionsEmailConstants.LOA_ATTACHED, carrierConnectionRequest.getLoaId() == null ? "no": "yes");
@@ -81,20 +95,20 @@ public class EmailSender {
             // DataFields for email:
             List<DataField> emailDataFieldList = new ArrayList<>();
             CompanyInfo customerInfo = carrierConnectionRequest.getCustomerInfo();
-            if(customerInfo == null) {
-               throw new IllegalArgumentException("Customer info cannot be NULL for for emails");
+            if(customerInfo == null || carrierConnectionRequest.getCarrierInfo() == null) {
+               throw new IllegalArgumentException("Customer/Carrier info cannot be NULL for emails");
             }
 
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_NUMBER).fieldValue(customerInfo.getInttraCompanyId().toString()).build());
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_COMPANY).fieldValue(customerInfo.getCompanyName()).build());
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_ADDRESS).fieldValue(customerInfo.getAddress()).build());
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_COUNTRY_NAME).fieldValue(customerInfo.getCountryName()).build());
-            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CONTACT_EMAIL).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getDisplayName())).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CONTACT_EMAIL).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName())).build());
             if(customerInfo.getCompanyFunctions() != null && !customerInfo.getCompanyFunctions().isEmpty()) {
                 emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_TYPE)
                         .fieldValue(customerInfo.getCompanyFunctions().stream().findFirst().orElse("")).build());
             }
-            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_GOVT_TAX_ID).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.GOVT_TAX_ID.getDisplayName())).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_GOVT_TAX_ID).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.GOVT_TAX_ID.getFieldName())).build());
 
             List<DataField> customFields = carrierConnectionRequest.getFields().stream().filter(dField -> DataFieldType.Custom.equals(dField.getFieldType()))
                     .collect(Collectors.toList());
@@ -102,33 +116,35 @@ public class EmailSender {
                 emailDataFieldList.addAll(customFields);
             }
 
-            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_COMMENTS).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_COMMENTS.getDisplayName())).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_COMMENTS).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_COMMENTS.getFieldName())).build());
 
             variables.put(ConnectionsEmailConstants.DATA_FIELDS, emailDataFieldList);
             variables.put(ConnectionsEmailConstants.SERVICE_MODULES, carrierConnectionRequest.getModules());
             variables.put(ConnectionsEmailConstants.FROM_EMAIL_ADDRESS, mailConfig.getSenderEmailAddress());
             variables.put(EmailContants.REPLY_TO_ADDRESS, mailConfig.getReplyToEmailAddress());
 
-            if (carrierConnectionRequest.getCustomerInfo() != null) {
-                variables.put(ConnectionsEmailConstants.CUSTOMER_COMPANY_NAME, carrierConnectionRequest.getCustomerInfo().getCompanyName());
-                variables.put(ConnectionsEmailConstants.CUSTOMER_COMPANY_ID, carrierConnectionRequest.getCustomerInfo().getInttraCompanyId());
-                variables.put(ConnectionsEmailConstants.CUSTOMER_COUNTRY_NAME, carrierConnectionRequest.getCustomerInfo().getCountryName());
-            }
+            variables.put(ConnectionsEmailConstants.CUSTOMER_COMPANY_NAME, customerInfo.getCompanyName());
+            variables.put(ConnectionsEmailConstants.CUSTOMER_COMPANY_ID, customerInfo.getInttraCompanyId());
+            variables.put(ConnectionsEmailConstants.CUSTOMER_COUNTRY_NAME, customerInfo.getCountryName());
+            variables.put(ConnectionsEmailConstants.CUSTOMER_ADDRESS, customerInfo.getAddress());
 
-            if (carrierConnectionRequest.getCarrierInfo() != null) {
-                variables.put(ConnectionsEmailConstants.CARRIER_COMPANY_NAME, carrierConnectionRequest.getCarrierInfo().getCompanyName());
-            }
+            variables.put(ConnectionsEmailConstants.CARRIER_COMPANY_NAME, carrierConnectionRequest.getCarrierInfo().getCompanyName());
+            variables.put(ConnectionsEmailConstants.CARRIER_COMMENTS, carrierConnectionRequest.getNamedDataFieldValue(DataField.CARRIER_COMMENTS.getFieldName()));
 
             int timesCarrierNotified_Reminder =  (carrierConnectionRequest.getTimesCarrierNotified() == null) ? 0 : carrierConnectionRequest.getTimesCarrierNotified();
             variables.put(ConnectionsEmailConstants.TIMES_CARRIER_NOTIFIED, timesCarrierNotified_Reminder + 1); // add one as the request stores the notifications in the past.
             variables.put(ConnectionsEmailConstants.TIME_SINCE_SUBMITTED, getDaysSinceSubmitted(carrierConnectionRequest));
 
             LOAFile loaFile = carrierConnectionRequest.getLOAFile();
-            if(loaFile != null && loaFile.getFile() != null) {
+            if(loaFile != null && loaFile.getFile() != null && addLOAAsAttachment) {
                 variables.put(EmailContants.HAS_ATTACHMENT, true);
                 variables.put(EmailContants.ATTACHMENT_TYPE, Files.getFileExtension(loaFile.getFileName()));
                 variables.put(EmailContants.ATTACHMENT_STREAM, loaFile.getFile());
                 variables.put(EmailContants.FILE_NAME, loaFile.getFileName());
+            }
+
+            if(carrierConnectionRequest.getMappingStatusReasons() != null) {
+                variables.put(ConnectionsEmailConstants.MAPPING_STATUS_REASONS, carrierConnectionRequest.getMappingStatusReasons().stream().collect(Collectors.joining(", ")));
             }
         }
         return variables;

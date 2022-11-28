@@ -119,7 +119,8 @@ public interface CarrierConnectionMapper {
             @Result(column = "id", property = "modules", javaType = List.class, many = @Many(select = "getConnectionRequestModules")),
             @Result(column = "createdDate", property = "createdDate"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
-            @Result(column = "id", property = "reasonIds", javaType = List.class, many = @Many(select = "getCarrierConnectionRequestStatusReasons"))
+            @Result(column = "id", property = "reasonIds", javaType = List.class, many = @Many(select = "getCarrierConnectionRequestStatusReasons")),
+            @Result(column = "id", property = "mappingStatusReasons", javaType = List.class, many = @Many(select = "getConnectionStatusReasonDescriptions"))
     })
     List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                                           @Param("sortByFieldNames") List<String> sortByFieldNames,
@@ -295,5 +296,10 @@ public interface CarrierConnectionMapper {
 
     @Select("SELECT reason_id FROM Network.CarrierConnection_Request_Status_Reason ccrsr WHERE ccrsr.carrierconnection_request_id = #{carrierConnectionRequestId}")
     List<Integer> getCarrierConnectionRequestStatusReasons(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Select("SELECT DISTINCT msr.reason_description FROM Network.CarrierConnection_Mapping_Status_Reason msr INNER JOIN " +
+            "Network.CarrierConnection_Request_Status_Reason rsr ON msr.id = rsr.reason_id " +
+            "WHERE rsr.carrierconnection_request_id = #{carrierConnectionRequestId}")
+    List<String> getConnectionStatusReasonDescriptions(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
 
 }

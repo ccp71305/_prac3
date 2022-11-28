@@ -434,7 +434,6 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
      */
     public ParticipantLOA getParticipantLOA(InttraPrincipal inttraPrincipal, int networkParticipantId) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
         return getParticipantLOA(carrierNetworkParticipant.getId());
     }
 
@@ -637,7 +636,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
 
     }
 
-    private ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId) {
+    public ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId) {
         NetworkParticipantAttribute participantConnectionRulesAtt = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.EnableConnectionRules.getDbKey())
                 .stream().findFirst().orElse(null);
         if(participantConnectionRulesAtt != null) {
@@ -742,21 +741,11 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
     }
 
     public List<ConnectionRule> findConnectionRules(int networkParticipantId, String ruleName, Boolean status) {
-        ParticipantConnectionRulesStatus participantConnectionRulesStatus = getParticipantConnectionRulesStatus(networkParticipantId);
-        // either not defined or enabled
-        if (participantConnectionRulesStatus == null || participantConnectionRulesStatus.isStatus()) {
-            return connRulesDao.find(networkParticipantId, ruleName, status);
-        }
-        return Collections.emptyList();
+        return connRulesDao.find(networkParticipantId, ruleName, status);
     }
 
     public List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId) {
-        ParticipantConnectionRulesStatus participantConnectionRulesStatus = getParticipantConnectionRulesStatus(networkParticipantId);
-        // either not defined or enabled
-        if (participantConnectionRulesStatus == null || participantConnectionRulesStatus.isStatus()) {
-            return connRulesDao.find(networkParticipantId);
-        }
-        return Collections.emptyList();
+        return connRulesDao.find(networkParticipantId);
     }
 
     private ConnectionRule findConnectionRuleById(String ruleId) {

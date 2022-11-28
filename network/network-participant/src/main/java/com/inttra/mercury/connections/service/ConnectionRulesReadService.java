@@ -2,6 +2,7 @@ package com.inttra.mercury.connections.service;
 
 import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 
 import java.util.List;
@@ -18,4 +19,6 @@ public interface ConnectionRulesReadService {
     List<ConnectionRule> findConnectionRules(int networkParticipantId, String ruleName, Boolean status);
 
     List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId);
+
+    ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId);
 }
