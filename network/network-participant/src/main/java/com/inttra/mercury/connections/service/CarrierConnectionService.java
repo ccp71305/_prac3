@@ -337,7 +337,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 carrierConnectionRequestFromDB.getDifference(carrierConnectionRequestUpdated));
 
 
-        List<String> recipientList = new ArrayList<>();
+        List<String> recipientList = null;
         if (ConnectionRequestStatusType.DE_MAPPED.equals(carrierConnectionRequestFromDB.getStatus().getType())) {
             recipientList = getCarrierRecipientAddressListFromConnectionRule(carrierConnectionRequestFromDB);
         }
