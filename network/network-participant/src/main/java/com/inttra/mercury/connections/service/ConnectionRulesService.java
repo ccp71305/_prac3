@@ -434,7 +434,6 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
      */
     public ParticipantLOA getParticipantLOA(InttraPrincipal inttraPrincipal, int networkParticipantId) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
         return getParticipantLOA(carrierNetworkParticipant.getId());
     }
 
