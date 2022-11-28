@@ -23,7 +23,7 @@ public class DGSMedDangerPackingGrpFlashTempRule extends DGSCargoRule{
     @Override
     public ValidationError evaluateDGSRule(DangerousGoods dgs) {
         ValidationError error = null;
-        List<String> undgListExclusionList = CollectionSupport.list("1123", "1204", "1261", "2059", "3343", "3357", "3379");
+        List<String> undgListExclusionList = CollectionSupport.list("1123", "1204", "1261", "2059", "3064", "3343", "3357", "3379");
         if(dgs != null) {
             if(PRIMARY_IMO_CLASS_VALUE_TO_CHECK.equals(dgs.getCode()) 
                     && dgs.getPackageDangerType() == DangerType.MediumDanger                    
