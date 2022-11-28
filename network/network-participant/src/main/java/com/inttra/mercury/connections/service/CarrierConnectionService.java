@@ -15,6 +15,7 @@ import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
@@ -376,7 +377,13 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     private List<DataField> getDataFields(NetworkParticipant customerNetworkParticipant, NetworkParticipant carrierNetworkParticipant) {
-        List<ConnectionRule> carrierConnectionRules =  connRulesService.findConnectionRulesByNetworkParticipantId(carrierNetworkParticipant.getId());
+        // Get connection rule status
+        ParticipantConnectionRulesStatus connectionRulesStatus = connRulesService.getParticipantConnectionRulesStatus(carrierNetworkParticipant.getId());
+
+        // connection rules on considered only when its ConnectionRuleStatus is enabled.
+        List<ConnectionRule> carrierConnectionRules = connectionRulesStatus.isStatus() ?
+                connRulesService.findConnectionRulesByNetworkParticipantId(carrierNetworkParticipant.getId()) : Collections.emptyList();
+
         Country customerRegAddressCountry = Country.builder().standardName(getNetworkParticipantAddressCountry(customerNetworkParticipant)).build();
         Supplier<Optional<Country>> customerRegAddressCountrySupplier = () -> Optional.ofNullable(geographyService.getCountry(customerRegAddressCountry));
 
