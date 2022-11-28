@@ -96,7 +96,7 @@ public class EmailSender {
             List<DataField> emailDataFieldList = new ArrayList<>();
             CompanyInfo customerInfo = carrierConnectionRequest.getCustomerInfo();
             if(customerInfo == null || carrierConnectionRequest.getCarrierInfo() == null) {
-               throw new IllegalArgumentException("Customer/Carrier info cannot be NULL for for emails");
+               throw new IllegalArgumentException("Customer/Carrier info cannot be NULL for emails");
             }
 
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_NUMBER).fieldValue(customerInfo.getInttraCompanyId().toString()).build());
