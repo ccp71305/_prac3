@@ -10,7 +10,7 @@ import java.util.List;
 public class DGSFireworksClassification extends DGSCargoRule {
 
     private static final String RULE_NAME = "DGS_FIREWORKS_CLASSIFICATION";
-    private static final String RULE_DESC = "UN Number is any one of these(0333, 0334, 0335, 0336, 0337) the field General Comments must be filled in with Firework classification.";
+    private static final String RULE_DESC = "Fireworks Classification reference must be provided in General Comments for dangerous goods with UN Numbers 0333, 0334, 0335, 0336, and 0337.";
     public static final String ERROR_997002 = "997002";
 
     public DGSFireworksClassification(){

@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.dgs.validation;
 
+import com.inttra.mercury.booking.dgs.service.DGSService;
+import com.inttra.mercury.booking.dgs.service.DGSServiceCacheImpl;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
@@ -23,14 +25,19 @@ import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWi
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDGAndEndOfHoldingTime;
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDGAndGeneralComments;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 public class DGSApiValidationsTest {
     
     private DGSApiValidations dgsApiValidations;
+    private DGSService dgsService;
+    private DGSRulesFactory factory;
 
     @Before
     public void setUp() {
-        dgsApiValidations = new DGSApiValidations();
+        dgsService = mock(DGSServiceCacheImpl.class);
+        factory = new DGSRulesFactory(dgsService);
+        dgsApiValidations = new DGSApiValidations(dgsService, factory);
     }
 
     @Test

@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.dgs.validation.cargo;
 
-import com.inttra.mercury.booking.dgs.validation.DGSRulesFactory;
+import com.inttra.mercury.booking.dgs.validation.AbstractDGSValidationTest;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
@@ -16,9 +16,9 @@ import static com.inttra.mercury.booking.dgs.validation.cargo.DGSMinorDangerPack
 import static com.inttra.mercury.booking.util.TestDataCreator.getDGSWithSpecificUNDGAndMinorDangerPkGrpAndFlashpointTemp;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class DGSMinorDangerPkGrpFlashTempRuleTest {
+public class DGSMinorDangerPkGrpFlashTempRuleTest extends AbstractDGSValidationTest {
     
-    public static final List<String> FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST = Arrays.asList("1123", "1204", "1261", "2059", "3343", "3357", "3379");
+    public static final List<String> FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST = Arrays.asList("1123", "1204", "1261", "2059", "3064", "3343", "3357", "3379");
     public static final String OTHER_UNDG_NUMBER = "1000";
 
     @Test
@@ -28,7 +28,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         assertThat(dgs.getShipmentFlashpoint()).isNotNull().isNotEmpty();
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -58,7 +58,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         assertThat(dgs.getShipmentFlashpoint()).isNotNull().isNotEmpty();
         dgs.setShipmentFlashpoint("50.2");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -77,7 +77,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("61");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -98,13 +98,42 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
     }
 
     @Test
+    public void testRule_allUnDGInExclusionList_minorDangerPkGrp_imoClass3_tempOutOfRange(){
+        for(String undg : FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST) {
+            DangerousGoods dgs = getDGSWithSpecificUNDGAndMinorDangerPkGrpAndFlashpointTemp(undg);
+            assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MinorDanger);
+            assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
+            dgs.setShipmentFlashpoint("61");
+
+            DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+            assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
+
+            ValidationError error = rule.evaluateDGSRule(dgs);
+            assertThat(error).isNull();
+
+            dgs.setShipmentFlashpoint("22");
+            error = rule.evaluateDGSRule(dgs);
+            assertThat(error).isNull();
+
+            dgs.setShipmentFlashPointType(TemperatureType.FAH);
+            dgs.setShipmentFlashpoint("141"); // upper range
+            error = rule.evaluateDGSRule(dgs);
+            assertThat(error).isNull();
+
+            dgs.setShipmentFlashpoint("71"); // lower range
+            error = rule.evaluateDGSRule(dgs);
+            assertThat(error).isNull();
+        }
+    }
+    
+    @Test
     public void testRule_unDGNotInExclusionList_minorDangerPkGrp_imoClass3_tempOutOfRange_decimal(){
         DangerousGoods dgs = getDGSWithSpecificUNDGAndMinorDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
         assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MinorDanger);
         assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("100.23");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -123,6 +152,25 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         error = rule.evaluateDGSRule(dgs);
         assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code", ERROR_997006);
     }
+
+    @Test
+    public void testRule_unDGNotInExclusionList_minorDangerPkGrp_imoClass3_flashPointEmptyOrNull(){
+        DangerousGoods dgs = getDGSWithSpecificUNDGAndMinorDangerPkGrpAndFlashpointTemp(OTHER_UNDG_NUMBER);
+        assertThat(dgs.getPackageDangerType()).isNotNull().isEqualTo(DangerType.MinorDanger);
+        assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
+        dgs.setShipmentFlashpoint("");
+
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
+
+        ValidationError error = rule.evaluateDGSRule(dgs);
+        assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code", ERROR_997006);
+
+        dgs.setShipmentFlashPointType(TemperatureType.FAH);
+        dgs.setShipmentFlashpoint(null);
+        error = rule.evaluateDGSRule(dgs);
+        assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code", ERROR_997006);
+    }
     
     @Test
     public void testRule_unDGInExclusionList_minorDangerPkGrp_imoClass3_tempOutOfRange(){
@@ -132,7 +180,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("61");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -152,7 +200,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         assertThat(dgs.getCode()).isNotNull().isNotEmpty().isEqualTo("3");
         dgs.setShipmentFlashpoint("61.9");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -171,7 +219,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         dgs.setShipmentFlashpoint("21");
         dgs.setPackageDangerType(DangerType.MediumDanger);
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -190,7 +238,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         dgs.setShipmentFlashpoint("22.999");
         dgs.setPackageDangerType(DangerType.MediumDanger);
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -209,7 +257,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         dgs.setCode("2");
         dgs.setShipmentFlashpoint("75");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -228,7 +276,7 @@ public class DGSMinorDangerPkGrpFlashTempRuleTest {
         dgs.setCode("2");
         dgs.setShipmentFlashpoint("75.9999");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
