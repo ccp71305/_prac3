@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.dgs.validation.equipment;
 
-import com.inttra.mercury.booking.dgs.validation.DGSRulesFactory;
+import com.inttra.mercury.booking.dgs.validation.AbstractDGSValidationTest;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -14,7 +14,7 @@ import static com.inttra.mercury.booking.dgs.validation.equipment.DGSEquipmentFu
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDG;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class DGSEquipmentFumigationRuleTest {
+public class DGSEquipmentFumigationRuleTest extends AbstractDGSValidationTest {
     
     public static final String TARGET_UNDG_NUMBER = "3359";
     public static final String OTHER_UNDG_NUMBER = "1234";
@@ -24,7 +24,7 @@ public class DGSEquipmentFumigationRuleTest {
         DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         Equipment equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
 
-        DGSEquipmentRule rule = DGSRulesFactory.getInstance().getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
+        DGSEquipmentRule rule = factory.getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSEquipmentFumigationRule.class);
         
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(equipment));
@@ -39,7 +39,7 @@ public class DGSEquipmentFumigationRuleTest {
         equipment.setFumigationTypeAndAmount(null);
         equipment.setFumigationTypeAndAmount(null);
 
-        DGSEquipmentRule rule = DGSRulesFactory.getInstance().getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
+        DGSEquipmentRule rule = factory.getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSEquipmentFumigationRule.class);
 
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(equipment));
@@ -53,7 +53,7 @@ public class DGSEquipmentFumigationRuleTest {
         equipment.setFumigationTypeAndAmount(null);
         equipment.setFumigationTypeAndAmount(null);
 
-        DGSEquipmentRule rule = DGSRulesFactory.getInstance().getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
+        DGSEquipmentRule rule = factory.getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSEquipmentFumigationRule.class);
 
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(equipment));
@@ -66,7 +66,7 @@ public class DGSEquipmentFumigationRuleTest {
         Equipment equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
         equipment.setFumigationTypeAndAmount(null);
 
-        DGSEquipmentRule rule = DGSRulesFactory.getInstance().getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
+        DGSEquipmentRule rule = factory.getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSEquipmentFumigationRule.class);
 
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(equipment));
@@ -86,7 +86,7 @@ public class DGSEquipmentFumigationRuleTest {
         Equipment eq1 = getEquipmentWithFumigationDateTimeTypeAndAmount();
         Equipment eq2 = getEquipmentWithFumigationDateTimeTypeAndAmount();
 
-        DGSEquipmentRule rule = DGSRulesFactory.getInstance().getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
+        DGSEquipmentRule rule = factory.getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSEquipmentFumigationRule.class);
 
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(eq1, eq2));
@@ -101,7 +101,7 @@ public class DGSEquipmentFumigationRuleTest {
         eq2.setFumigationDateAndTime(null);
         eq2.setFumigationTypeAndAmount(null);
 
-        DGSEquipmentRule rule = DGSRulesFactory.getInstance().getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
+        DGSEquipmentRule rule = factory.getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSEquipmentFumigationRule.class);
 
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(eq1, eq2));
@@ -121,7 +121,7 @@ public class DGSEquipmentFumigationRuleTest {
         eq2.setFumigationTypeAndAmount(null);
         eq2.setFumigationDateAndTime(null);
 
-        DGSEquipmentRule rule = DGSRulesFactory.getInstance().getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
+        DGSEquipmentRule rule = factory.getDgsEquipmentRuleMap().get(DGSEquipmentFumigationRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSEquipmentFumigationRule.class);
 
         ValidationError error = rule.evaluateDGSEquipmentRule(dgs, CollectionSupport.list(eq1, eq2));

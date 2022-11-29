@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.dgs.validation.cargo;
 
-import com.inttra.mercury.booking.dgs.validation.DGSRulesFactory;
+import com.inttra.mercury.booking.dgs.validation.AbstractDGSValidationTest;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
@@ -11,7 +11,7 @@ import static com.inttra.mercury.booking.dgs.validation.cargo.DGSMinorDangerPack
 import static com.inttra.mercury.booking.util.TestDataCreator.getDGSWithMinorDangerPkGrpAndFlashpointTempAndViscousInfo;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class DGSMinorDangerPkGrpFlashTempViscousRuleTest {
+public class DGSMinorDangerPkGrpFlashTempViscousRuleTest extends AbstractDGSValidationTest {
 
     @Test
     public void testRule_minorDangerPkGrp_tempLessThan23C_viscousInfoPresent(){
@@ -20,7 +20,7 @@ public class DGSMinorDangerPkGrpFlashTempViscousRuleTest {
         assertThat(dgs.getShipmentFlashpoint()).isNotNull().isNotEmpty();
         assertThat(dgs.getAdditionalInformation()).isNotNull().isNotEmpty();
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempViscousRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -39,7 +39,7 @@ public class DGSMinorDangerPkGrpFlashTempViscousRuleTest {
         assertThat(dgs.getShipmentFlashpoint()).isNotNull().isNotEmpty();
         dgs.setAdditionalInformation(null);
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempViscousRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -59,7 +59,7 @@ public class DGSMinorDangerPkGrpFlashTempViscousRuleTest {
         dgs.setAdditionalInformation(null);
         dgs.setShipmentFlashpoint("22.99");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempViscousRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -78,7 +78,7 @@ public class DGSMinorDangerPkGrpFlashTempViscousRuleTest {
         dgs.setPackageDangerType(DangerType.MediumDanger);
         dgs.setAdditionalInformation(null);
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempViscousRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -99,7 +99,7 @@ public class DGSMinorDangerPkGrpFlashTempViscousRuleTest {
         dgs.setAdditionalInformation(null);
         dgs.setAdditionalInformation("-10.2");
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempViscousRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -118,7 +118,7 @@ public class DGSMinorDangerPkGrpFlashTempViscousRuleTest {
         dgs.setShipmentFlashpoint("24");
         dgs.setAdditionalInformation(null);
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempViscousRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -137,7 +137,7 @@ public class DGSMinorDangerPkGrpFlashTempViscousRuleTest {
         dgs.setShipmentFlashpoint("24.22");
         dgs.setAdditionalInformation(null);
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSMinorDangerPackingGrpFlashTempViscousRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSMinorDangerPackingGrpFlashTempViscousRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
