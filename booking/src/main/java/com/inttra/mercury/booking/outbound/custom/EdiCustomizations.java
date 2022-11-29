@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
@@ -417,6 +418,18 @@ public class EdiCustomizations {
 
     public boolean performTransportCustomizations(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
         mergeMaritimeAndInLandWaterLegsToSingleMainCarriage(contract);
+        return true;
+    }
+
+    public boolean convertToConfirm(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        if (contract.getBookingStateValue() != null
+                && contract.getBookingStateValue().isCarrierStatus()) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+            if(BookingResponseType.ConditionallyAccepted == confirmPendingMessage.getBookingResponseType()){
+                confirmPendingMessage.setBookingResponseType(BookingResponseType.Accepted);
+                log.info("Bayer booking response type change : "+confirmPendingMessage.getBookingResponseType());
+            }
+        }
         return true;
     }
 
