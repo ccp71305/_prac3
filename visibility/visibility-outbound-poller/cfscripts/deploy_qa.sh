@@ -16,4 +16,5 @@ DbUser=mercuryservices/db/user \
 DbPassword=mercuryservices/db/password \
 DbUrl=jdbc:mysql:aws://qa-network-db-cluster.cluster-ro-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent \
 InttraLogLevel=DEBUG \
+prefix=qa\
 --no-fail-on-empty-changeset

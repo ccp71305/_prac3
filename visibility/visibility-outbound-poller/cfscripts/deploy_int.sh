@@ -15,4 +15,5 @@ DbUser=mercuryservices/db/user \
 DbPassword=mercuryservices/db/password \
 DbUrl=jdbc:mysql:aws://int-network-db-cluster.cluster-ro-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/ContainerEvent \
 InttraLogLevel=DEBUG \
+prefix=int\
 --no-fail-on-empty-changeset
