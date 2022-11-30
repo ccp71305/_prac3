@@ -6,6 +6,8 @@ import com.inttra.mercury.booking.model.DGSDetails;
 import com.inttra.mercury.booking.validation.ValidationError;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.List;
+
 public class DGSTechnicalNameReqdRule extends DGSCargoRule{
 
     private static final String RULE_NAME = "DGS_TECHNICAL_NAME_REQD_RULE";
@@ -22,7 +24,7 @@ public class DGSTechnicalNameReqdRule extends DGSCargoRule{
     public ValidationError evaluateDGSRule(DangerousGoods dgs) {
         ValidationError error = null;
         if(dgs != null) {
-            if(StringUtils.isNotBlank(dgs.getUndgNumber()) && isTechnicalNameRequired(dgs.getUndgNumber(), dgs.getUndgNumberVariant())){
+            if(StringUtils.isNotBlank(dgs.getUndgNumber()) && isTechnicalNameRequired(dgs.getUndgNumber())){
                 if(StringUtils.isBlank(dgs.getTechnicalName())){
                     error = ValidationError.builder(messages, ERROR_997008)
                             .identifierValue(dgs.getUndgNumber())
@@ -33,11 +35,8 @@ public class DGSTechnicalNameReqdRule extends DGSCargoRule{
         return error;
     }
     
-    private boolean isTechnicalNameRequired(String undgNumber, String variant) {
-        DGSDetails dgsDetail = dgsService.getDGSDetailsByUndgNumberAndVariant(undgNumber, variant);
-        if(dgsDetail != null) {
-            return dgsDetail.getTechnicalNameRequired();
-        }
-        else return false;
+    private boolean isTechnicalNameRequired(String undgNumber) {
+        List<DGSDetails> dgsDetails = dgsService.searchDGS(undgNumber);
+        return dgsDetails.stream().anyMatch(DGSDetails::getTechnicalNameRequired);
     }
 }
