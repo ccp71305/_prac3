@@ -168,7 +168,7 @@ securityResources:
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 outboundProcessorConfig:
-  enabled: false
+  enabled: true
   outboundS3Bucket: inttra-int-gis-delivery
   outboundS3path: app/ob/315_IFTSTA_STAGE
   singleTransactionSqsProcessConfig:
