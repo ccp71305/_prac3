@@ -112,6 +112,12 @@ public class Utils {
         return networkParticipant;
     }
 
+    public static void validateLoggedInUserAsINTTRAAdmin(InttraPrincipal loggedInUser) {
+        Map<String, String> rolesCompanyIdMap = new HashMap<>();
+        rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
+        AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
+    }
+
 
     public static void validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
         Map<String, String> rolesCompanyIdMap = new HashMap<>();

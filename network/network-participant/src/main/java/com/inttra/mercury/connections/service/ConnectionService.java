@@ -54,6 +54,7 @@ import static com.inttra.mercury.connections.service.ConnectionInttraService.USE
 import static com.inttra.mercury.connections.service.Utils.addCarrierCommentsDataFieldToConnectionRequest;
 import static com.inttra.mercury.connections.service.Utils.addCompanyAliasDataFieldToConnectionRequest;
 import static com.inttra.mercury.connections.service.Utils.addSharedAliasDataFieldToConnectionRequest;
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsINTTRAAdmin;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForLegacyOperations;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
@@ -205,6 +206,7 @@ public class ConnectionService {
         log.info("Bulk Demap Request - " + JsonSupport.toJson(bulkDemapRequest));
         try {
             validateLoggedInUserForLegacyOperations(loggedInUser);
+            validateLoggedInUserAsINTTRAAdmin(loggedInUser);
             loadAndValidateDetails(bulkDemapRequest);
 
             // decline status update
@@ -263,7 +265,7 @@ public class ConnectionService {
      * @param carrierConnectionDetail
      */
     private void de_mapConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
-
+        validateLoggedInUserAsINTTRAAdmin(loggedInUser);
         connectionMercuryService.deMapConnections(carrierConnectionDetail);
 
         connectionInttraService.deMapConnection(loggedInUser, carrierConnectionDetail);

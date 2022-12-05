@@ -321,11 +321,7 @@ public class CarrierConnectionsResource {
     @POST
     @Timed
     @Path("/bulkdemap")
-    @RolesAllowed({NETWORK_ADMIN_ROLE,
-            COMPANY_USER_ADMIN_ROLE,
-            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
-            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE})
     public void demapBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkDeMapRequest bulkDeMapRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         connManagementService.deMapConnectionsInBulk(loggedInUser, bulkDeMapRequest);
