@@ -165,15 +165,13 @@ public class Utils {
     }
 
     public static void addCarrierCommentsDataFieldToConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, String carrierComments) {
-        if (!Strings.isNullOrEmpty(carrierComments)) {
-            DataField dataField = DataField.builder()
-                    .fieldName(DataField.CARRIER_COMMENTS.getFieldName())
-                    .displayName(DataField.CARRIER_COMMENTS.getDisplayName())
-                    .fieldType(DataFieldType.Static)
-                    .fieldValue(carrierComments)
-                    .build();
-            addDataFieldToCarrierConnectionRequest(carrierConnectionRequest, dataField);
-        }
+        DataField dataField = DataField.builder()
+                .fieldName(DataField.CARRIER_COMMENTS.getFieldName())
+                .displayName(DataField.CARRIER_COMMENTS.getDisplayName())
+                .fieldType(DataFieldType.Static)
+                .fieldValue(Strings.nullToEmpty(carrierComments))
+                .build();
+        addDataFieldToCarrierConnectionRequest(carrierConnectionRequest, dataField);
     }
 
     private static void addDataFieldToCarrierConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, DataField dataField) {

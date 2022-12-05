@@ -325,9 +325,8 @@ public class ConnectionService {
         if (connectionDetail.getStatusReasonIds() != null && !connectionDetail.getStatusReasonIds().isEmpty()) {
             carrierConnectionRequest.setReasonIds(connectionDetail.getStatusReasonIds());
         }
-        if(!Strings.isNullOrEmpty(connectionDetail.getCarrierComments())) {
-            addCarrierCommentsDataFieldToConnectionRequest(carrierConnectionRequest, connectionDetail.getCarrierComments());
-        }
+
+        addCarrierCommentsDataFieldToConnectionRequest(carrierConnectionRequest, connectionDetail.getCarrierComments());
 
         // Aliases are created or persisted only during Approvals.
         if(APPROVED.equals(connectionDetail.getStatus())) {
