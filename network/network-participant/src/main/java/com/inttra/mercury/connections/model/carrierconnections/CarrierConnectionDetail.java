@@ -3,8 +3,6 @@ package com.inttra.mercury.connections.model.carrierconnections;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.google.common.base.Strings;
-import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.AllArgsConstructor;
@@ -13,6 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Positive;
+import javax.validation.constraints.Size;
 import java.util.Arrays;
 import java.util.List;
 
@@ -29,12 +28,20 @@ public class CarrierConnectionDetail {
 
     @Positive
     private int carrierConnectionRequestId;
+
+    @Size(max = 35, message = "Max of 35 characters is expected for company alias.")
     private String companyAlias;
+
+    @Size(max = 35, message = "Max of 35 characters is expected for shared alias.")
     private String existingSharedAlias;
+
+    @Size(max = 35, message = "Max of 35 characters is expected for shared alias.")
     private String newSharedAlias;
     private List<ModuleType> serviceModules;
     private ConnectionRequestStatusType status;
     private List<Integer> statusReasonIds;
+
+    @Size(max = 4000, message = "Max of 4000 characters is expected for carrier comment")
     private String carrierComments;
 
     @JsonIgnore
@@ -56,10 +63,6 @@ public class CarrierConnectionDetail {
         if (CollectionSupport.collectionHas(Arrays.asList(DECLINED, PENDING_ADDITIONAL_INFO, DE_MAPPED), this.status)
                 && (this.statusReasonIds == null || this.statusReasonIds.isEmpty())) {
             throw new IllegalArgumentException("Status reasons must be provided for the given status.");
-        }
-
-        if (Strings.nullToEmpty(this.carrierComments).length() > DataField.CARRIER_COMMENTS.getMaxSize()) {
-           throw new IllegalArgumentException(DataField.CARRIER_COMMENTS.getErrorText());
         }
     }
 }
