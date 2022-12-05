@@ -15,6 +15,7 @@ import org.mybatis.guice.transactional.Transactional;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * {@inheritDoc}
@@ -127,4 +128,7 @@ public class CountryDao {
         return mapperReadOnly.getRegion(countryId, provider);
     }
 
+    public Optional<CountryBasics> getCountryByCode(String countryCode) {
+        return Optional.ofNullable(mapperReadOnly.getCountryBasicsFromCode(countryCode));
+    }
 }
