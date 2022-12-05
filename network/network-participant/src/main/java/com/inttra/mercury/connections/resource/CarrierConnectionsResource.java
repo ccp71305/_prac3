@@ -240,8 +240,6 @@ public class CarrierConnectionsResource {
                 Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output));
                 while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
                     counter++;
-                    firstBatch = false;
-
                     CarrierConnectionRequests carrierConnectionRequests = connectionService.getCarrierConnectionRequestsForCarrier(loggedInUser, carrierNetworkParticipantId,
                             customerNetworkParticipantId,
                             Collections.emptyList(),
@@ -258,11 +256,11 @@ public class CarrierConnectionsResource {
                         break;
                     }
                     offset = offset + carrierConnectionRequests.getBatchSize();
-                    writer = firstBatch ? getCsvObjectWriter(CarrierConnectionRequestExport.class, true) :
-                            getCsvObjectWriter(CarrierConnectionRequestExport.class, false);
+                    writer = getCsvObjectWriter(CarrierConnectionRequestExport.class, firstBatch); // Header is true only for first batch.
                     writer.writeValues(bufferedWriter).writeAll(carrierConnectionRequests.getRequests()
                             .stream().filter(Objects::nonNull).map(CarrierConnectionRequest::buildCarrierConnectionRequestForExport).toArray());
                     bufferedWriter.flush();
+                    firstBatch = false;
                 }
             }
         };
