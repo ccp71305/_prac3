@@ -13,10 +13,20 @@ import com.inttra.mercury.model.Aka;
 import io.dropwizard.validation.Validated;
 
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -135,7 +145,7 @@ public class CountryResource {
         if(resultList != null && !resultList.isEmpty()) {
             return resultList.stream()
                     .filter(Objects::nonNull)
-                    .sorted(Comparator.comparing(Country::getStandardName))
+                    .sorted(Comparator.comparing(country -> Normalizer.normalize(country.getStandardName(), Normalizer.Form.NFD))) // Normalize accent character for sorting
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();
