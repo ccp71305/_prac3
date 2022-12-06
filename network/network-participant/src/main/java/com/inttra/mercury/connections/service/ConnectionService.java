@@ -41,6 +41,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -426,13 +427,26 @@ public class ConnectionService {
 
             carrierConnectionDetail.validateForManageOperation();
 
-            List<Integer> statusReasonIdsFromDB = carrierConnectionService.getStatusReasonList(carrierConnectionDetail.getStatus()).stream().map(StatusReason::getReasonId).collect(Collectors.toList());;
-            if(statusReasonIdsFromDB != null && !statusReasonIdsFromDB.isEmpty()
-                    && carrierConnectionDetail.getStatusReasonIds() != null && !carrierConnectionDetail.getStatusReasonIds().isEmpty()) {
+            List<StatusReason> statusReasonsFromDB = carrierConnectionService.getStatusReasonList(carrierConnectionDetail.getStatus());
+            List<Integer> statusReasonIdsFromRequest = carrierConnectionDetail.getStatusReasonIds();
+            if(statusReasonsFromDB != null && !statusReasonsFromDB.isEmpty()
+                    && statusReasonIdsFromRequest != null && !statusReasonIdsFromRequest.isEmpty()) {
+
+                // Get ReasonIdList
+                List<Integer> statusReasonIdsFromDB = statusReasonsFromDB.stream().map(StatusReason::getReasonId).collect(Collectors.toList());;
                 if(carrierConnectionDetail.getStatusReasonIds().stream().anyMatch(statusReasonId -> !CollectionSupport.collectionHas(statusReasonIdsFromDB, statusReasonId))) {
                     throw new IllegalArgumentException(String.format("Invalid requestId found: Allowed reasonIds are : %s",
                             statusReasonIdsFromDB.stream().map(x -> x.toString()).collect(Collectors.joining(", "))));
                 }
+
+                // Populate Mapping Reasons
+                List<String> mappingReasons = statusReasonIdsFromRequest.stream()
+                        .map(statusReasonIdFromRequest -> getStatusReasonFor(statusReasonsFromDB, statusReasonIdFromRequest))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .map(StatusReason::getReasonDescription)
+                        .collect(Collectors.toList());
+                carrierConnectionRequest.setMappingStatusReasons(mappingReasons);
             }
 
 
@@ -451,6 +465,15 @@ public class ConnectionService {
             carrierConnectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
         }
     }
+
+    private Optional<StatusReason> getStatusReasonFor(List<StatusReason> statusReasonFromDB, Integer statusReasonId) {
+        if(statusReasonFromDB == null || statusReasonId == null || statusReasonId <= 0) {
+            return  Optional.empty();
+        }
+        return statusReasonFromDB.stream().filter(statusReason -> statusReason.getReasonId() == statusReasonId.intValue())
+                .findFirst();
+    }
+
 
     private void loadAndValidateDetails(BulkDeMapRequest bulkDeMapRequest) {
         if(bulkDeMapRequest != null) {

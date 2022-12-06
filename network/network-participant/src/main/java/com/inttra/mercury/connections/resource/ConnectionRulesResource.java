@@ -35,7 +35,11 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Singleton
 @Path("/connectionrules")
@@ -237,11 +241,15 @@ public class ConnectionRulesResource {
     @Timed
     @Path(("migrate"))
     @RolesAllowed("NETWORK_ADMIN")
-    public void migrateConnectionRules(@Context SecurityContext context,
-                                       @Valid @NotEmpty @Size(min = 1, max = 50) List<Integer> carrierNetworkParticipantIds,
-                                       @QueryParam("override") boolean override) {
+    public Map<Integer, Boolean> migrateConnectionRules(@Context SecurityContext context,
+                                                        @Valid @NotEmpty @Size(min = 1, max = 50) List<Integer> carrierNetworkParticipantIds,
+                                                        @QueryParam("override") boolean override) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        carrierNetworkParticipantIds.forEach(participantId -> migrationService.migrateConnectionRules(inttraPrincipal, participantId, override));
+        Map<Integer, Boolean> results = new HashMap<>();
+        for (Integer participantId : carrierNetworkParticipantIds.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList())) {
+            results.put(participantId, migrationService.migrateConnectionRules(inttraPrincipal, participantId, override));
+        }
+        return results;
     }
 
 }

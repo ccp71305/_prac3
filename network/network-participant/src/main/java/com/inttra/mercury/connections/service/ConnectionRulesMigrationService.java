@@ -5,9 +5,12 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
+import com.inttra.mercury.connections.model.connectionrules.ConnectionRuleCountry;
+import com.inttra.mercury.connections.model.connectionrules.CustomFields;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.persistence.ConnectionRuleInttraDao;
 import com.inttra.mercury.connections.persistence.model.inttra.InttraConnectionRuleAttributeType;
@@ -23,6 +26,7 @@ import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -62,6 +66,8 @@ public class ConnectionRulesMigrationService {
 
             migrateParticipantExcludedCountries(loggedInUser, carrierNetworkParticipant, override);
 
+            clearAnyCustomFields(loggedInUser, carrierNetworkParticipant);
+
             migrateParticipantConnectionRules(loggedInUser, carrierNetworkParticipant, override);
 
             return true;
@@ -72,6 +78,14 @@ public class ConnectionRulesMigrationService {
         }
 
         return false;
+    }
+
+    private void clearAnyCustomFields(InttraPrincipal inttraPrincipal, NetworkParticipant carrierNetworkParticipant) {
+        ParticipantCustomFields participantCustomFieldsToClear = ParticipantCustomFields.builder()
+                .networkParticipantId(carrierNetworkParticipant.getId())
+                .customFields(CustomFields.builder().build())
+                .build();
+        connectionRulesService.refreshParticipantCustomFields(inttraPrincipal, participantCustomFieldsToClear);
     }
 
     private void migrateParticipantConnectionRuleStatus(InttraPrincipal inttraPrincipal, NetworkParticipant carrierNetworkParticipant, boolean override) {
@@ -183,13 +197,18 @@ public class ConnectionRulesMigrationService {
 
     private void prepConnectionRuleCountry(ConnectionRule connectionRule) {
         if(connectionRule != null && connectionRule.getCountriesWhereRulesApplied() != null) {
-            connectionRule.getCountriesWhereRulesApplied().forEach(connectionRuleCountry -> {
-                if(!Strings.isNullOrEmpty(connectionRuleCountry.getCode())) {
-                    CountryBasics countryBasics = geographyService.getCountryByCode(connectionRuleCountry.getCode()).orElseThrow(() -> new NotFoundException("No country found for code: " + connectionRuleCountry.getCode()));
-                    connectionRuleCountry.setId(countryBasics.getId());
-                    connectionRuleCountry.setName(countryBasics.getName());
-                }
-            });
+            List<ConnectionRuleCountry> connectionRuleCountryList = new ArrayList<>();
+
+            List<String> countryCodeList = connectionRule.getCountriesWhereRulesApplied().stream().filter(Objects::nonNull)
+                    .map(ConnectionRuleCountry::getCode).filter(code -> !Strings.isNullOrEmpty(code))
+                    .collect(Collectors.toList());
+            connectionRuleCountryList = countryCodeList.stream().map(code -> geographyService.getCountryByCode(code))
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
+                    .map(countryBasics -> ConnectionRuleCountry.builder().name(countryBasics.getName()).id(countryBasics.getId()).code(countryBasics.getIsoAlpha2Code()).build())
+                    .collect(Collectors.toList());
+
+            connectionRule.setCountriesWhereRulesApplied(connectionRuleCountryList);
         }
     }
 
