@@ -177,9 +177,10 @@ public class TransactionSearchService {
         Object value;
         if (referenceAttribute != null && ((value = source.get(referenceAttribute)) != null)) {
             if (transactionQueryUtil.isBookingType(type)) {
+                String nonInttraBookingAttribute = transactionQueryUtil.getAttributeName(type, IndexAttributes.NON_INTTRA_BOOKING_ATTRIBUTE_KEY);
                 MatchedBooking matchedBooking = MatchedBooking.builder()
                         .bookingNumber((String) value)
-                        .nonInttraBooking((Boolean) source.getOrDefault("nonInttraBooking", Boolean.FALSE))
+                        .nonInttraBooking((Boolean) source.getOrDefault(nonInttraBookingAttribute, Boolean.FALSE))
                         .build();
                 enrichedProperties.getMatchedBookings().add(matchedBooking);
             } else if (transactionQueryUtil.isShippingInstructions(type)) {
