@@ -111,7 +111,7 @@ public class CarrierConnectionRequestsMigrationService {
     }
 
     private void addCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
-        List<Field> fieldList = Collections.singletonList(Field.builder().name("carrierConnectionRequest").displayName("New Request").build());
+        List<Field> fieldList = Collections.singletonList(Field.builder().name("carrierConnectionRequest").displayName("Migrated Request").build());
         ConnectionsAuditTrail auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.CARRIER_CONNECTIONS_UPDATES, fieldList);
         carrierConnectionRequest.setAuditTrailId(auditTrail.getAuditTrailId());
         carrierConnectionDao.addCarrierConnectionRequest(carrierConnectionRequest);
