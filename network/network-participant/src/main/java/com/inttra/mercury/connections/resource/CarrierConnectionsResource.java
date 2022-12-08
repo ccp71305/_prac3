@@ -17,6 +17,7 @@ import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequest
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.service.CarrierConnectionRequestsMigrationService;
 import com.inttra.mercury.connections.service.CarrierConnectionService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -54,6 +55,7 @@ import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.inttra.mercury.connections.service.Utils.getCsvObjectWriter;
@@ -75,13 +77,17 @@ public class CarrierConnectionsResource {
 
     private CarrierConnectionService connectionService;
     private ConnectionService connManagementService;
+    private CarrierConnectionRequestsMigrationService migrationService;
 
     private static final DateFormat QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
 
     @Inject
-    public CarrierConnectionsResource(CarrierConnectionService connectionService, ConnectionService connManagementService) {
+    public CarrierConnectionsResource(CarrierConnectionService connectionService,
+                                      ConnectionService connManagementService,
+                                      CarrierConnectionRequestsMigrationService migrationService) {
         this.connectionService = connectionService;
         this.connManagementService = connManagementService;
+        this.migrationService = migrationService;
     }
 
     @GET
@@ -346,6 +352,19 @@ public class CarrierConnectionsResource {
     public List<StatusReason> getStatusReason(@Context SecurityContext securityContext, @Valid @NotNull @QueryParam("status") ConnectionRequestStatusType mappingStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return connectionService.getStatusReasonList(mappingStatus);
+    }
+
+    @POST
+    @Timed
+    @Path("/migrate/{customerNetworkParticipantId}")
+    public Map<String, String > migrateConnectionRequests(@Context SecurityContext securityContext,
+                                                          @Valid @NotNull @Positive @PathParam("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                          @QueryParam("override") boolean override,
+                                                          @QueryParam("mockedloaid") Integer mockedloaId,
+                                                          @QueryParam("carrierInttraCompanyId") Integer carrierInttraCompanyId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return migrationService.migrateCustomerConnectionRequests(loggedInUser, customerNetworkParticipantId, override,
+                carrierInttraCompanyId, mockedloaId);
     }
 
 

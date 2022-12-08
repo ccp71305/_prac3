@@ -302,4 +302,10 @@ public class DataField extends FieldIdentifier<DataField> implements Cloneable {
                     .build();
         }
     }
+
+    public static DataField getInstanceOf(DataField dataFieldInstance, String fieldValue) {
+        DataField tempDataField = (DataField) dataFieldInstance.clone();
+        tempDataField.setFieldValue(fieldValue);
+        return tempDataField;
+    }
 }
