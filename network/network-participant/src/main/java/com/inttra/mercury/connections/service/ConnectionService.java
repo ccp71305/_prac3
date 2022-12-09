@@ -363,6 +363,8 @@ public class ConnectionService {
                             String.join(", ", statusesAllowedForApproval.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
                 }
 
+                carrierConnectionRequest.setMappingStatusReasons(new ArrayList<>()); // Flush the mappin reasons.
+
                 connectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
             }
 
@@ -385,7 +387,8 @@ public class ConnectionService {
                 throw new IllegalArgumentException("Must provide at least one reasonId");
             }
 
-            List<Integer> declinedMasterReasonIdList = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DECLINED).stream().map(StatusReason::getReasonId).collect(Collectors.toList());
+            List<StatusReason> declineMastStatusReasonList = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DECLINED);
+            List<Integer> declinedMasterReasonIdList = declineMastStatusReasonList.stream().map(StatusReason::getReasonId).collect(Collectors.toList());
 
             // Validation 2: Must be a valid reason id
             if(declineReasonIds.stream().anyMatch(declineRequestReasonId -> !CollectionSupport.collectionHas(declinedMasterReasonIdList, declineRequestReasonId))) {
@@ -400,6 +403,15 @@ public class ConnectionService {
                 if (connectionDetail == null) {
                     throw new IllegalArgumentException( "No carrier connection request found for requestId: " + connectionDetail.getCarrierConnectionRequestId());
                 }
+
+                // Populate Mapping Reasons
+                List<String> mappingReasons = declineReasonIds.stream()
+                        .map(declineReasonIdFromRequest -> getStatusReasonFor(declineMastStatusReasonList, declineReasonIdFromRequest))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .map(StatusReason::getReasonDescription)
+                        .collect(Collectors.toList());
+                carrierConnectionRequest.setMappingStatusReasons(mappingReasons);
 
                 // Validation 4: Only allowed state is "Pending Approval or Pending Info"
                 List<ConnectionRequestStatusType> statusesAllowedForDecline = ConnectionRequestStatusType.getAllowedTransitionStatusesFor(DECLINED);
@@ -487,7 +499,8 @@ public class ConnectionService {
                 throw new IllegalArgumentException("Must provide at least one reasonId");
             }
 
-            List<Integer> demapMasterReasonIds = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED).stream().map(StatusReason::getReasonId).collect(Collectors.toList());
+            List<StatusReason> demapMasterStatusReasonList = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED);
+            List<Integer> demapMasterReasonIds = demapMasterStatusReasonList.stream().map(StatusReason::getReasonId).collect(Collectors.toList());
 
             // Validation 2: Must be a valid reason id
             if(demapReasonIds.stream().anyMatch(demapRequestReasonId -> !CollectionSupport.collectionHas(demapMasterReasonIds, demapRequestReasonId))) {
@@ -502,6 +515,15 @@ public class ConnectionService {
                 if (connectionDetail == null) {
                     throw new IllegalArgumentException( "No carrier connection request found for requestId: " + connectionDetail.getCarrierConnectionRequestId());
                 }
+
+                // Populate Mapping Reasons
+                List<String> mappingReasons = demapReasonIds.stream()
+                        .map(demapReasonIdFromRequest -> getStatusReasonFor(demapMasterStatusReasonList, demapReasonIdFromRequest))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .map(StatusReason::getReasonDescription)
+                        .collect(Collectors.toList());
+                carrierConnectionRequest.setMappingStatusReasons(mappingReasons);
 
                 // Validation 4: Only allowed state is "Approved"
                 List<ConnectionRequestStatusType> statusesAllowedForDecline = ConnectionRequestStatusType.getAllowedTransitionStatusesFor(DE_MAPPED);
