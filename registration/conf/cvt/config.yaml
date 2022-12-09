@@ -55,6 +55,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/participant/compliance
   - name: user
     uri: https://api-test.inttra.com/network/user/create
+  - name: ui-configuration
+    uri: https://api-test.inttra.com/network/ui-configuration
 
 dynamoDbConfig:
   environment: inttra2_test_registration
