@@ -99,7 +99,6 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         List<ServiceModule> resultList = new ArrayList<>();
         NetworkParticipant custNetworkParticipant = validateAndGetNetworkParticipantAsCustomer(() -> networkParticipantService.getNetworkParticipantById(customerNetworkParticipantId));
         NetworkParticipant carrNetworkParticipant = validateAndGetNetworkParticipantAsCarrier(() -> networkParticipantService.getNetworkParticipantById(carrierNetworkParticipantId));
-        validateLoggedInUserAsAdmin(inttraPrincipal, custNetworkParticipant);
         List<ModuleType> participantModules = getModules(custNetworkParticipant.getInttraCompanyId(), carrNetworkParticipant.getInttraCompanyId());
         ServiceModule.DEFAULT_SERVICE_MODULES.forEach(serviceModule -> {
             ServiceModule copyOfServiceModule = JsonSupport.deepCopy(serviceModule);

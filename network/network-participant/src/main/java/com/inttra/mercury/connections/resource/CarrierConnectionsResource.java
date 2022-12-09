@@ -93,7 +93,11 @@ public class CarrierConnectionsResource {
     @GET
     @Timed
     @Path("/participant/modules")
-    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public List<ServiceModule> getParticipantModules(@Context SecurityContext securityContext,
                                                      @Valid @Positive @QueryParam("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                      @Valid @Positive @QueryParam("carrierNetworkParticipantId") int carrierNetworkParticipantId) {
