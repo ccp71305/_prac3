@@ -55,6 +55,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/participant/compliance
   - name: user
     uri: https://api-beta.inttra.com/network/user/create
+  - name: ui-configuration
+    uri: https://api-beta.inttra.com/network/ui-configuration
 
 dynamoDbConfig:
   environment: inttra2_qa_registration
