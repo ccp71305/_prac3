@@ -23,7 +23,6 @@ import com.inttra.mercury.connections.service.CarrierConnectionService;
 import com.inttra.mercury.connections.service.ConnectionRulesReadService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -284,7 +283,6 @@ public class CarrierConnectionsResource {
                     writer = getCsvObjectWriter(CarrierConnectionRequestExport.class, firstBatch, customColumns); // Header is true only for first batch.
                     List<CarrierConnectionRequestExport> exportList = carrierConnectionRequests.getRequests()
                             .stream().filter(Objects::nonNull).map(CarrierConnectionRequest::buildCarrierConnectionRequestForExport).collect(Collectors.toList());
-                    exportList.forEach(exp -> log.info(JsonSupport.toJson(exp)));
                     writer.writeValues(bufferedWriter).writeAll(exportList.toArray());
                     bufferedWriter.flush();
                     firstBatch = false;

@@ -193,7 +193,6 @@ public class Utils {
                 .addColumnsFrom(csvMapper.schemaFor(clazz))
                 .addColumns(customColumns, CsvSchema.ColumnType.STRING)
                 .build();
-
         return withHeader ? csvMapper.writerFor(clazz).with(schema.withHeader()) : csvMapper.writerFor(clazz).with(schema.withoutHeader());
     }
 }
