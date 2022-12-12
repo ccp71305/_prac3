@@ -449,19 +449,10 @@ public class EdiCustomizations {
         }
     }
 
-    public boolean zimTransportCustomzation(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
-        transportLegCustomization(contract);
-        return true;
-    }
-
-    public boolean goldStarTransportCustomzation(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
-        transportLegCustomization(contract);
-        return true;
-    }
-    public void transportLegCustomization(Contract contract) {
+    public void transportLegCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
         BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
         List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
-        log.info("ZIM/GSL transport before customization : "+JsonSupport.toJson(transportLegs));
+        log.info("Transport before customization : "+JsonSupport.toJson(transportLegs));
 
         if(transportLegs!=null && !transportLegs.isEmpty()){
             //get the total number of main carriages
@@ -492,7 +483,7 @@ public class EdiCustomizations {
                 bookingRequestContract.setTransportLegs(transportLegs);
             }
         }
-        log.info("ZIM/GSL transport after customization : "+JsonSupport.toJson(bookingRequestContract.getTransportLegs()));
+        log.info("Transport after customization : "+JsonSupport.toJson(bookingRequestContract.getTransportLegs()));
     }
 
 }

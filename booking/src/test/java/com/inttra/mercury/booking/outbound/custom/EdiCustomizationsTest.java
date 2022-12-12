@@ -243,7 +243,7 @@ public class EdiCustomizationsTest {
 
 
     @Test
-    public void testZimMultiMainCarriageCustomization(){
+    public void testMultiMainCarriageOnlyCustomization(){
         BookingRequestContract bookingRequestContract = new BookingRequestContract();
         bookingRequestContract.setBookingState(BookingState.REQUEST);
 
@@ -254,7 +254,7 @@ public class EdiCustomizationsTest {
 
         bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(mainCarriage1, mainCarriage2,mainCarriage3,mainCarriage4)));
 
-        ediCustomizations.zimTransportCustomzation(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
 
         int size = bookingRequestContract.getTransportLegs().size();
 
@@ -265,7 +265,7 @@ public class EdiCustomizationsTest {
     }
 
     @Test
-    public void testZimTwoMainCarriageCustomization(){
+    public void testTwoMainCarriageOnlyCustomization(){
         BookingRequestContract bookingRequestContract = new BookingRequestContract();
         bookingRequestContract.setBookingState(BookingState.REQUEST);
 
@@ -274,7 +274,7 @@ public class EdiCustomizationsTest {
 
         bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(mainCarriage1, mainCarriage2)));
 
-        ediCustomizations.zimTransportCustomzation(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
 
         int size = bookingRequestContract.getTransportLegs().size();
 
@@ -284,62 +284,21 @@ public class EdiCustomizationsTest {
         assertThat(bookingRequestContract.getTransportLegs().get(1).getStartLocation().getCountry().getCountryName()).isEqualTo("SINGAPORE");
     }
 
+
     @Test
-    public void testGSLMultiMainCarriageCustomization(){
+    public void testMainCarriageCustomization(){
         BookingRequestContract bookingRequestContract = new BookingRequestContract();
         bookingRequestContract.setBookingState(BookingState.REQUEST);
 
-        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
-        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
-        Leg mainCarriage3 = getLeg(TransportStageType.MainCarriage, "INDIA", "IN");
-        Leg mainCarriage4 = getLeg(TransportStageType.MainCarriage, "AUSTRALIA", "AU");
+        Leg carriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg carriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage3 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
+        Leg carriage4 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+        Leg carriage5 = getLeg(TransportStageType.MainCarriage, "AUSTRALIA", "AU");
 
-        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(mainCarriage1, mainCarriage2,mainCarriage3,mainCarriage4)));
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage1, carriage2,carriage3,carriage4,carriage5)));
 
-        ediCustomizations.goldStarTransportCustomzation(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
-
-        int size = bookingRequestContract.getTransportLegs().size();
-
-        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
-        assertThat(size).isEqualTo(2);
-        assertThat(bookingRequestContract.getTransportLegs().get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("USA");
-        assertThat(bookingRequestContract.getTransportLegs().get(1).getStartLocation().getCountry().getCountryName()).isEqualTo("AUSTRALIA");
-    }
-
-    @Test
-    public void testGSLTwoMainCarriageCustomization(){
-        BookingRequestContract bookingRequestContract = new BookingRequestContract();
-        bookingRequestContract.setBookingState(BookingState.REQUEST);
-
-        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
-        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
-
-        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(mainCarriage1, mainCarriage2)));
-
-        ediCustomizations.goldStarTransportCustomzation(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
-
-        int size = bookingRequestContract.getTransportLegs().size();
-
-        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
-        assertThat(size).isEqualTo(2);
-        assertThat(bookingRequestContract.getTransportLegs().get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("USA");
-        assertThat(bookingRequestContract.getTransportLegs().get(1).getStartLocation().getCountry().getCountryName()).isEqualTo("SINGAPORE");
-    }
-
-    @Test
-    public void testGSLMainCarriageCustomization(){
-        BookingRequestContract bookingRequestContract = new BookingRequestContract();
-        bookingRequestContract.setBookingState(BookingState.REQUEST);
-
-        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
-        Leg mainCarriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
-        Leg mainCarriage3 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
-        Leg mainCarriage4 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
-        Leg mainCarriage5 = getLeg(TransportStageType.MainCarriage, "AUSTRALIA", "AU");
-
-        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(mainCarriage1, mainCarriage2,mainCarriage3,mainCarriage4,mainCarriage5)));
-
-        ediCustomizations.goldStarTransportCustomzation(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
 
         assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
         assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(4);
@@ -351,6 +310,48 @@ public class EdiCustomizationsTest {
         assertThat(mcLegs.get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("USA");
         assertThat(mcLegs.get(1).getStartLocation().getCountry().getCountryName()).isEqualTo("AUSTRALIA");
     }
+
+    @Test
+    public void testNoMainCarriageCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg carriage1 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage2 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage1, carriage2)));
+
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(2);
+        List<Leg> mcLegs = bookingRequestContract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+        assertThat(mcLegs).isEmpty();
+    }
+
+    @Test
+    public void testOneMainCarriageCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg carriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage3 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
+        Leg carriage4 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage2,carriage3,carriage4)));
+
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(3);
+        List<Leg> mcLegs = bookingRequestContract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+
+        assertThat(mcLegs).isNotNull();
+        assertThat(mcLegs).isNotEmpty();
+        assertThat(mcLegs.size()).isEqualTo(1);
+        assertThat(mcLegs.get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("SINGAPORE");
+    }
+
 
 
     private Equipment getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode(String haulageArrangement, String passThroughCode) {
