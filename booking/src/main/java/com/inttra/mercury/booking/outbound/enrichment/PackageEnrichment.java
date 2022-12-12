@@ -52,6 +52,10 @@ public class PackageEnrichment {
                 if (Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
                     packageDetails.setTypeDescription(pckageType.getShortName());
                 }
+
+                if (StringUtils.isNotBlank(packageDetails.getTypeDescription()) && packageDetails.getTypeDescription().length() > 35) {
+                    packageDetails.setTypeDescription(packageDetails.getTypeDescription().substring(0,35));
+                }
             });
         }
     }
@@ -76,6 +80,10 @@ public class PackageEnrichment {
                 // Package Literal Supplementation. Only if description is missing.
                 if (Strings.isNullOrEmpty(packageDetails.getInTypeDescription())) {
                     packageDetails.setInTypeDescription(pckageType.getShortName());
+                }
+
+                if (StringUtils.isNotBlank(packageDetails.getInTypeDescription()) && packageDetails.getInTypeDescription().length() > 35) {
+                    packageDetails.setInTypeDescription(packageDetails.getInTypeDescription().substring(0,35));
                 }
             });
         }
@@ -102,6 +110,10 @@ public class PackageEnrichment {
                     packageDetails.setInInTypeDescription(pckageType.getShortName());
                 }
             });
+
+            if (StringUtils.isNotBlank(packageDetails.getInInTypeDescription()) && packageDetails.getInInTypeDescription().length() > 35) {
+                packageDetails.setInInTypeDescription(packageDetails.getInInTypeDescription().substring(0,35));
+            }
         }
     }
 
