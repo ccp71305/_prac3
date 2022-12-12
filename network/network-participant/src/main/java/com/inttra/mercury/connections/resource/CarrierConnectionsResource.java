@@ -17,8 +17,10 @@ import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequest
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.service.CarrierConnectionRequestsMigrationService;
 import com.inttra.mercury.connections.service.CarrierConnectionService;
+import com.inttra.mercury.connections.service.ConnectionRulesReadService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
@@ -57,6 +59,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.connections.service.Utils.getCsvObjectWriter;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
@@ -78,16 +81,19 @@ public class CarrierConnectionsResource {
     private CarrierConnectionService connectionService;
     private ConnectionService connManagementService;
     private CarrierConnectionRequestsMigrationService migrationService;
+    private ConnectionRulesReadService connectionRulesService;
 
     private static final DateFormat QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
 
     @Inject
     public CarrierConnectionsResource(CarrierConnectionService connectionService,
                                       ConnectionService connManagementService,
-                                      CarrierConnectionRequestsMigrationService migrationService) {
+                                      CarrierConnectionRequestsMigrationService migrationService,
+                                      ConnectionRulesReadService connectionRulesService) {
         this.connectionService = connectionService;
         this.connManagementService = connManagementService;
         this.migrationService = migrationService;
+        this.connectionRulesService = connectionRulesService;
     }
 
     @GET
@@ -247,6 +253,14 @@ public class CarrierConnectionsResource {
 
                 int offset = 0;
                 int counter = 0;
+
+                List<DataField> customDataFields = connectionRulesService.getParticipantMasterDataFields(loggedInUser, carrierNetworkParticipantId)
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .filter(dataField -> DataFieldType.Custom.equals(dataField.getFieldType()))
+                        .collect(Collectors.toList());
+
+                List<String> customColumns = customDataFields.stream().map(DataField::getDisplayName).collect(Collectors.toList());
                 Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output));
                 while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
                     counter++;
@@ -266,9 +280,10 @@ public class CarrierConnectionsResource {
                         break;
                     }
                     offset = offset + carrierConnectionRequests.getBatchSize();
-                    writer = getCsvObjectWriter(CarrierConnectionRequestExport.class, firstBatch); // Header is true only for first batch.
-                    writer.writeValues(bufferedWriter).writeAll(carrierConnectionRequests.getRequests()
-                            .stream().filter(Objects::nonNull).map(CarrierConnectionRequest::buildCarrierConnectionRequestForExport).toArray());
+                    writer = getCsvObjectWriter(CarrierConnectionRequestExport.class, firstBatch, customColumns); // Header is true only for first batch.
+                    List<CarrierConnectionRequestExport> exportList = carrierConnectionRequests.getRequests()
+                            .stream().filter(Objects::nonNull).map(CarrierConnectionRequest::buildCarrierConnectionRequestForExport).collect(Collectors.toList());
+                    writer.writeValues(bufferedWriter).writeAll(exportList.toArray());
                     bufferedWriter.flush();
                     firstBatch = false;
                 }
