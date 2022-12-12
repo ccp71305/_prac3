@@ -434,7 +434,6 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
      */
     public ParticipantLOA getParticipantLOA(InttraPrincipal inttraPrincipal, int networkParticipantId) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
         return getParticipantLOA(carrierNetworkParticipant.getId());
     }
 
@@ -637,7 +636,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
 
     }
 
-    private ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId) {
+    public ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId) {
         NetworkParticipantAttribute participantConnectionRulesAtt = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.EnableConnectionRules.getDbKey())
                 .stream().findFirst().orElse(null);
         if(participantConnectionRulesAtt != null) {
@@ -745,7 +744,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         return connRulesDao.find(networkParticipantId, ruleName, status);
     }
 
-    private List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId) {
+    public List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId) {
         return connRulesDao.find(networkParticipantId);
     }
 

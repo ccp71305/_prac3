@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.dgs.validation.cargo;
 
-import com.inttra.mercury.booking.dgs.validation.DGSRulesFactory;
+import com.inttra.mercury.booking.dgs.validation.AbstractDGSValidationTest;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.validation.ValidationError;
 import org.junit.Test;
@@ -9,13 +9,13 @@ import static com.inttra.mercury.booking.dgs.validation.cargo.DGSTechnicalNameRe
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithTechnicalNameRequired;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class DGSTechnicalNameReqdRuleTest {
+public class DGSTechnicalNameReqdRuleTest extends AbstractDGSValidationTest {
     
     @Test
     public void testRule_techNicalName_present(){
         DangerousGoods dgs = getDangerousGoodWithTechnicalNameRequired();
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSTechnicalNameReqdRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSTechnicalNameReqdRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSTechnicalNameReqdRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);
@@ -27,7 +27,7 @@ public class DGSTechnicalNameReqdRuleTest {
         DangerousGoods dgs = getDangerousGoodWithTechnicalNameRequired();
         dgs.setTechnicalName(null);
 
-        DGSCargoRule rule = DGSRulesFactory.getInstance().getDgsCargoRuleMap().get(DGSTechnicalNameReqdRule.class.getCanonicalName());
+        DGSCargoRule rule = factory.getDgsCargoRuleMap().get(DGSTechnicalNameReqdRule.class.getCanonicalName());
         assertThat(rule).isNotNull().isInstanceOf(DGSTechnicalNameReqdRule.class);
 
         ValidationError error = rule.evaluateDGSRule(dgs);

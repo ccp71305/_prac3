@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.matcher.processor;
 
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
  * selecting one subscription per Integration profile
  */
 @Slf4j
+@Singleton
 public class IntegrationSubscriptionService {
     public static final String OUTBOUND_FORMAT_DIRECTION = "outbound";
     private final NetworkParticipantService networkParticipantService;
@@ -90,7 +92,7 @@ public class IntegrationSubscriptionService {
      *  - Invalid IPF ID
      *  - Format is not for Outbound Container Event
      */
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 5, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 60, enableMetrics = true)
     private List<Subscription> getOutboundSubscriptionsByCompany(String inttraCompanyId) {
         return getSubscriptionsByInttraCompanyId(inttraCompanyId)
                 .stream()
@@ -184,8 +186,8 @@ public class IntegrationSubscriptionService {
         List<Subscription> subscriptions = subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
         if (subscriptions.isEmpty()) {
             NetworkParticipant participant = getParticipant(inttraCompanyId, networkParticipantService::getByInttraCompanyId);
-            if (participant != null && StringUtils.isNotBlank(participant.getGlobalId())) {
-                NetworkParticipant globalParent = getParticipant(inttraCompanyId, networkParticipantService::getByGlobalId);
+            if (participant != null && participant.getGlobalParentId() != null) {
+                NetworkParticipant globalParent = getParticipant(participant.getGlobalParentId(), networkParticipantService::getById);
                 if (globalParent != null) {
                     subscriptions = getSubscriptionsByInttraCompanyId(globalParent.getInttraCompanyId());
                 }
@@ -193,7 +195,7 @@ public class IntegrationSubscriptionService {
         }
         return subscriptions;
     }
-    private NetworkParticipant getParticipant(String searchId, Function<String, Optional<NetworkParticipant>> request) {
+    private <T> NetworkParticipant getParticipant(T searchId, Function<T, Optional<NetworkParticipant>> request) {
         Optional<NetworkParticipant> networkParticipant = request.apply(searchId);
         return networkParticipant.orElse(null);
     }

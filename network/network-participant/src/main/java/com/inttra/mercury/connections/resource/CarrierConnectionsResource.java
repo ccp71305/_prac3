@@ -240,8 +240,6 @@ public class CarrierConnectionsResource {
                 Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output));
                 while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
                     counter++;
-                    firstBatch = false;
-
                     CarrierConnectionRequests carrierConnectionRequests = connectionService.getCarrierConnectionRequestsForCarrier(loggedInUser, carrierNetworkParticipantId,
                             customerNetworkParticipantId,
                             Collections.emptyList(),
@@ -258,11 +256,11 @@ public class CarrierConnectionsResource {
                         break;
                     }
                     offset = offset + carrierConnectionRequests.getBatchSize();
-                    writer = firstBatch ? getCsvObjectWriter(CarrierConnectionRequestExport.class, true) :
-                            getCsvObjectWriter(CarrierConnectionRequestExport.class, false);
+                    writer = getCsvObjectWriter(CarrierConnectionRequestExport.class, firstBatch); // Header is true only for first batch.
                     writer.writeValues(bufferedWriter).writeAll(carrierConnectionRequests.getRequests()
                             .stream().filter(Objects::nonNull).map(CarrierConnectionRequest::buildCarrierConnectionRequestForExport).toArray());
                     bufferedWriter.flush();
+                    firstBatch = false;
                 }
             }
         };
@@ -323,11 +321,7 @@ public class CarrierConnectionsResource {
     @POST
     @Timed
     @Path("/bulkdemap")
-    @RolesAllowed({NETWORK_ADMIN_ROLE,
-            COMPANY_USER_ADMIN_ROLE,
-            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
-            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE})
     public void demapBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkDeMapRequest bulkDeMapRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         connManagementService.deMapConnectionsInBulk(loggedInUser, bulkDeMapRequest);

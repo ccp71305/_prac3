@@ -58,6 +58,12 @@ public class DGSDaoTest {
         List<DGSDetails> searchResult = persistenceLayer.searchDGS(searchInput);
         assertThat(searchResult).isNotNull();
         assertThat(searchResult).size().isEqualTo(5);
+        assertThat(searchResult).extracting("technicalNameRequired").containsOnly(Boolean.FALSE);
+
+        searchResult = persistenceLayer.searchDGS("0350");
+        assertThat(searchResult).isNotNull();
+        assertThat(searchResult).size().isEqualTo(1);
+        assertThat(searchResult).extracting("technicalNameRequired").containsOnly(Boolean.TRUE);
     }
 
     @Test

@@ -7,8 +7,11 @@ import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 public class DGSServiceImpl implements DGSService {
@@ -32,5 +35,17 @@ public class DGSServiceImpl implements DGSService {
         final MultivaluedMap<String, Integer> params = new MultivaluedHashMap<>();
         Optional<DGSDetails> dgsDetails = client.get(serviceUri, params, DGSDetails.class);
         return dgsDetails.orElse(null);
+    }
+
+    @Override
+    public List<DGSDetails> searchDGS(String undgNumber) {
+        if (undgNumber == null) {
+            return Collections.emptyList();
+        } else {
+            String serviceUri = serviceDefinition.getUri() + "/search?input=" + StringUtils.stripToEmpty(undgNumber);
+            final MultivaluedMap<String, Integer> params = new MultivaluedHashMap<>();
+            Optional<List<DGSDetails>> details = client.get(serviceUri, params, new GenericType<List<DGSDetails>>(){});
+            return details.orElse(Collections.emptyList());
+        }
     }
 }

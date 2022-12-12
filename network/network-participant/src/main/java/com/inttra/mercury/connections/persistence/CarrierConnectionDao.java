@@ -149,10 +149,10 @@ public class CarrierConnectionDao {
     public void updateCarrierConnectionStatus(CarrierConnectionRequest carrierConnectionRequest) {
         mapper.updateCarrierConnectionRequestStatus(carrierConnectionRequest.getId(), carrierConnectionRequest.getStatus().getType());
 
+        mapper.deleteStatusReasonForRequest(carrierConnectionRequest.getId());
         if(carrierConnectionRequest.getStatus().getType().isHasReasons()
                 && carrierConnectionRequest.getReasonIds() != null
                 && !carrierConnectionRequest.getReasonIds().isEmpty()) {
-            mapper.deleteStatusReasonForRequest(carrierConnectionRequest.getId());
             mapper.insertCarrierConnectionRequestStatusReasons(carrierConnectionRequest);
         }
     }

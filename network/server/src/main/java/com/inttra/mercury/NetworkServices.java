@@ -29,6 +29,7 @@ import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionNotificationMapper;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.CarrierConnectionsResource;
@@ -216,7 +217,8 @@ public class NetworkServices {
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
                 com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class,
                 AuditTrailInttraMapper.class,
-                PartnershipInttraMapper.class);
+                PartnershipInttraMapper.class,
+                ConnectionRuleInttraMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,

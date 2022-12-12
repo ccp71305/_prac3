@@ -54,6 +54,8 @@ public class RequestAmendEmailVariablesConverter {
 
         HaulagePointsSortUtil.sortHaulagePoints(contract.getEquipments());
 
+        PackageTypeUtil.assignCargoItemNumber(contract.getPackageDetails());
+
         generateEnumTypeVariables(vars);
 
         vars.put("ShowTransshipmentDetails", vars.get("RequestedTransshipmentLocation") != null

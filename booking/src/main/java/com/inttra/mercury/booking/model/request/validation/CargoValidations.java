@@ -310,8 +310,8 @@ public class CargoValidations {
     public void checkDgsPackageDetails(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex,
                                        List<PackageDetails> packageDetails) {
         validatePackageDetails(packageDetail, errors, cargoIndex);
-        validateSingleLineInnerPack(packageDetail, errors, cargoIndex);
-        validateSingleLineInnerInnerPack(packageDetail, errors, cargoIndex);
+        validateInnerPack(packageDetail, errors, cargoIndex);
+        validateInnerInnerPack(packageDetail, errors, cargoIndex);
         validateOuterPackageTypeForDangerousGoods(packageDetail, errors, packageDetails);
     }
 
@@ -358,8 +358,9 @@ public class CargoValidations {
         }
     }
 
-    private void validateSingleLineInnerInnerPack(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
-        if (com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE == packageDetail.getPackageType()
+    private void validateInnerInnerPack(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
+        if ((com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE == packageDetail.getPackageType()
+                || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER == packageDetail.getPackageType())
                 && !(packageDetail.getInInCount() == null && packageDetail.getInInTypeCode() == null && packageDetail.getInInTypeValue() == null)) {
             if (packageDetail.getInInCount() == null) {
                 errors.add(ValidationError.builder(messages, ERROR_996004).packageType(packageDetail.getPackageType().toString())
@@ -377,8 +378,9 @@ public class CargoValidations {
         }
     }
 
-    private void validateSingleLineInnerPack(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
-        if (com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE == packageDetail.getPackageType()
+    private void validateInnerPack(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
+        if ((com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE == packageDetail.getPackageType()
+                || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER == packageDetail.getPackageType())
                 && !(packageDetail.getInCount() == null && packageDetail.getInTypeCode() == null && packageDetail.getInTypeValue() == null)) {
             if (packageDetail.getInCount() == null) {
                 errors.add(ValidationError.builder(messages, ERROR_996004).packageType(packageDetail.getPackageType().toString())
@@ -441,7 +443,7 @@ public class CargoValidations {
                         packageDetail.getInInTypeValue());
             } else {
                 packageType = referenceDataService.getPackageType(packageDetail.calcInInPackageTypeCodeType(),
-                        packageDetail.getInTypeValue());
+                        packageDetail.getInInTypeValue());
             }
         }
 

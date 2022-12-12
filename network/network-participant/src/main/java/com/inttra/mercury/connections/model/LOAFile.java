@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.base.Strings;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -66,5 +67,11 @@ public class LOAFile extends FieldIdentifier<LOAFile> {
 
     public String getLoaStatus() {
         return (this.id > 0) ? "UPLOADED" : "NOT REQUIRED";
+    }
+
+    @Override
+    @JsonIgnore
+    public String toString() {
+        return String.format("LOA FileName: %s, Filesize: %s", Strings.nullToEmpty(this.fileName), this.getFileSize());
     }
 }

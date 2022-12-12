@@ -168,7 +168,7 @@ public interface ConnectionInttraMapper {
 
     @Update("UPDATE INTTRA.BUSINESS_PARTNER_DETAIL SET MODIFIED_BY = #{bpd.modifiedById, jdbcType=NUMERIC}, " +
             " MODIFIED_DATE = SYSDATE, ACTIVE = #{bpd.active, jdbcType=NUMERIC}, NOTIFY_CARRIER_RESPONSE = #{bpd.notifyCarrierResponse, jdbcType=NUMERIC}," +
-            " CUSTOMER_COMMENT = #{bdp.customerComments, jdbcType=VARCHAR} WHERE BUSINESS_PARTNER_DETAIL_ID = #{bpd.businessPartnerDetailId, jdbcType=NUMERIC}")
+            " CUSTOMER_COMMENT = #{bpd.customerComments, jdbcType=VARCHAR} WHERE BUSINESS_PARTNER_DETAIL_ID = #{bpd.businessPartnerDetailId, jdbcType=NUMERIC}")
     int updateBusinessPartnerDetail(@Param("bpd") BusinessPartnerDetail businessPartnerDetail);
 
     @Insert("INSERT INTO INTTRA.PARTNER_REQ_CONN_DETAIL (PARTNER_REQ_CONN_DETAIL_ID, CUSTOMER_COMPANY_ID, CARRIER_COMPANY_ID, " +
