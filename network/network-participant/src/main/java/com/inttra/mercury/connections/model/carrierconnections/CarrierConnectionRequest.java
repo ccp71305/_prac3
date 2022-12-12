@@ -8,6 +8,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.ObjectComparison;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.AccessLevel;
@@ -160,7 +161,7 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
                         .filter(Objects::nonNull)
                         .map(DataField::getFieldValue)
                         .filter(Objects::nonNull)
-                        .findFirst().orElse(null);
+                        .findFirst().orElse("");
     }
 
     @JsonIgnore
@@ -197,6 +198,10 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
                 .sharedAlias(getNamedDataFieldValue(DataField.SHARED_ALIAS.getFieldName()))
                 .companyAlias(getNamedDataFieldValue(DataField.COMPANY_ALIAS.getFieldName()))
                 .contactEmail(getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getDisplayName()))
+                .companyReasons(this.mappingStatusReasons == null ? "" : this.mappingStatusReasons.stream().filter(Objects::nonNull).collect(Collectors.joining(", ")))
+                .customerComments(getNamedDataFieldValue(DataField.CUSTOMER_COMMENTS.getFieldName()))
+                .carrierComments(getNamedDataFieldValue(DataField.CARRIER_COMMENTS.getFieldName()))
+                .customFields(getCustomFields().stream().collect(Collectors.toMap(DataField::getDisplayName, DataField::getFieldValue)))
                 .build();
     }
 
@@ -218,5 +223,14 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     @JsonIgnore
     public boolean isLoaUploaded() {
         return this.loaId != null && this.loaId > 0;
+    }
+
+
+    @JsonIgnore
+    public List<DataField> getCustomFields() {
+        return this.fields == null ? Collections.emptyList() : this.fields.stream()
+                .filter(Objects::nonNull)
+                .filter(df -> DataFieldType.Custom.equals(df.getFieldType()))
+                .collect(Collectors.toList());
     }
 }

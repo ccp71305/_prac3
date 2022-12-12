@@ -1,7 +1,9 @@
 package com.inttra.mercury.connections.service;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
+import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 
@@ -21,4 +23,6 @@ public interface ConnectionRulesReadService {
     List<ConnectionRule> findConnectionRulesByNetworkParticipantId(int networkParticipantId);
 
     ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId);
+
+    List<DataField> getParticipantMasterDataFields(InttraPrincipal inttraPrincipal, int networkParticipantId);
 }

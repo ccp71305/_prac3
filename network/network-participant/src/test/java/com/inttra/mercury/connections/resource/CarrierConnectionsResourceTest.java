@@ -7,6 +7,7 @@ import com.inttra.mercury.connections.model.carrierconnections.CarrierConnection
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.service.CarrierConnectionRequestsMigrationService;
 import com.inttra.mercury.connections.service.CarrierConnectionService;
+import com.inttra.mercury.connections.service.ConnectionRulesReadService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
@@ -50,12 +51,16 @@ public class CarrierConnectionsResourceTest {
 
     private CarrierConnectionsResource carrierConnectionsResource;
 
+    @Mock
+    private ConnectionRulesReadService connectionRulesService;
+
+
     @Before
     public void setUp() throws Exception {
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin")
                 .legacyUserId(1234)
                 .networkParticipantId(119).build());
-        carrierConnectionsResource = new CarrierConnectionsResource(connectionService, connManagementService, migrationService);
+        carrierConnectionsResource = new CarrierConnectionsResource(connectionService, connManagementService, migrationService, connectionRulesService);
     }
 
     @Test
