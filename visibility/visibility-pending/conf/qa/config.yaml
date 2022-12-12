@@ -219,6 +219,11 @@ metrics:
         - com.inttra.mercury.cache.FORMAT_CACHE.missCount
         - com.inttra.mercury.cache.FORMAT_CACHE.loadExceptionCount
         - com.inttra.mercury.cache.FORMAT_CACHE.evictionCount
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.hitRate
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.hitCount
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.missCount
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.evictionCount
         - jvm.memory.heap.usage
         - jvm.threads.count
         - jvm.threads.total_started.count

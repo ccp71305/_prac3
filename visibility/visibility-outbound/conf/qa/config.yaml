@@ -253,16 +253,16 @@ metrics:
         - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_EDI_ID_CACHE.missCount
         - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_EDI_ID_CACHE.loadExceptionCount
         - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_EDI_ID_CACHE.evictionCount
-        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.hitRate
-        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.hitCount
-        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.missCount
-        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.loadExceptionCount
-        - com.inttra.mercury.cache.CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE.evictionCount
         - com.inttra.mercury.cache.FORMAT_CACHE.hitRate
         - com.inttra.mercury.cache.FORMAT_CACHE.hitCount
         - com.inttra.mercury.cache.FORMAT_CACHE.missCount
         - com.inttra.mercury.cache.FORMAT_CACHE.loadExceptionCount
         - com.inttra.mercury.cache.FORMAT_CACHE.evictionCount
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.hitRate
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.hitCount
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.missCount
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.STATUS_EVENT_CODE_LIST_CACHE.evictionCount
         - jvm.memory.heap.usage
         - jvm.threads.count
         - jvm.threads.total_started.count

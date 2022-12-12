@@ -5,6 +5,7 @@ import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.Region;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
@@ -35,4 +36,10 @@ public interface CountryMapperReadOnly {
             @Result(column = "value", property = "isoAlpha2Code")
     })
     List<CountryBasics> selectAllCountryBasics();
+
+    @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
+            "INNER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId and ci.`type` = 'ISOAlpha2' " +
+            "WHERE ci.value = #{countryCode, jdbcType=VARCHAR}")
+    @ResultMap("CountryBasicsResult")
+    CountryBasics getCountryBasicsFromCode(@Param("countryCode") String countryCode);
 }

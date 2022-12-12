@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.services;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryBasics;
 import com.inttra.mercury.geography.model.CurrencyCode;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Slf4j
+@Singleton
 public class GeographyService {
 
     private static final String DEFAULT_PROVIDER_INTTRA = "INTTRA";
@@ -119,5 +121,9 @@ public class GeographyService {
             throw new IllegalArgumentException("ProviderName cannot be empty");
         }
         return Optional.ofNullable(countryDao.getRegion(countryId, providerName));
+    }
+
+    public Optional<CountryBasics> getCountryByCode(String countryCode) {
+        return countryDao.getCountryByCode(countryCode);
     }
 }
