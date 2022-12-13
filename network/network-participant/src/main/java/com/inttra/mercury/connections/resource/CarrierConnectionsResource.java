@@ -51,6 +51,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.charset.Charset;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -261,7 +262,7 @@ public class CarrierConnectionsResource {
                         .collect(Collectors.toList());
 
                 List<String> customColumns = customDataFields.stream().map(DataField::getDisplayName).collect(Collectors.toList());
-                Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output));
+                Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output, Charset.forName("UTF-8")));
                 while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
                     counter++;
                     CarrierConnectionRequests carrierConnectionRequests = connectionService.getCarrierConnectionRequestsForCarrier(loggedInUser, carrierNetworkParticipantId,
