@@ -427,7 +427,7 @@ public class EdiCustomizations {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
             if(BookingResponseType.ConditionallyAccepted == confirmPendingMessage.getBookingResponseType()){
                 confirmPendingMessage.setBookingResponseType(BookingResponseType.Accepted);
-                log.info("Bayer booking response type change : "+confirmPendingMessage.getBookingResponseType());
+                log.info(" booking response type change : "+confirmPendingMessage.getBookingResponseType());
             }
         }
         return true;
