@@ -90,7 +90,7 @@ public class CarrierConnectionRequestExport {
     @JsonProperty("Contact Email")
     private String contactEmail;
 
-    @JsonProperty("Company Reasons")
+    @JsonProperty("Reasons")
     private String companyReasons;
 
     @JsonProperty("Customer comments")
