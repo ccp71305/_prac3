@@ -50,4 +50,16 @@ public class ConnectionRequestStatus extends FieldIdentifier<ConnectionRequestSt
         }
         return false;
     }
+
+    @JsonIgnore
+    public ConnectionRequestStatus(Integer legacyId) {
+        // Constructor with legacy id
+        if(legacyId != null) {
+            this.type = ConnectionRequestStatusType.stream().filter(status -> legacyId.intValue() == status.getLegacyId())
+                    .findFirst().orElse(ConnectionRequestStatusType.SUBMITTED); // default
+        }
+        else {
+            this.type = ConnectionRequestStatusType.SUBMITTED; // default
+        }
+    }
 }

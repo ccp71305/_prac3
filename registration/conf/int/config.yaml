@@ -55,6 +55,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participant/compliance
   - name: user
     uri: https://api-alpha.inttra.com/network/user/create
+  - name: ui-configuration
+    uri: https://api-alpha.inttra.com/network/ui-configuration
 
 dynamoDbConfig:
   environment: inttra_int_registration

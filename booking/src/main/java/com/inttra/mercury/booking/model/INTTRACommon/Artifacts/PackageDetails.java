@@ -52,7 +52,7 @@ public class PackageDetails {
     @ApiModelProperty(value = "Universal EDI package code. Required if typeCode provided.")
     private String typeValue;
 
-    @Size(max = 35, message = ERROR_999990)
+    //@Size(max = 35, message = ERROR_999990)
     @ApiModelProperty(value = "Description of the outer package type.")
     private String typeDescription;
 
@@ -68,7 +68,7 @@ public class PackageDetails {
     @ApiModelProperty(value = "Universal EDI package code. Required if inTypeCode is provided.")
     private String inTypeValue;
 
-    @Size(max = 35, message = ERROR_999990)
+    //@Size(max = 35, message = ERROR_999990)
     @ApiModelProperty(value = "Description of the inner package type.")
     private String inTypeDescription;
 
@@ -84,7 +84,7 @@ public class PackageDetails {
     @ApiModelProperty(value = "Universal EDI package code.")
     private String inInTypeValue;
 
-    @Size(max = 35, message = ERROR_999990)
+    //@Size(max = 35, message = ERROR_999990)
     @ApiModelProperty(value = "Description of the inner inner package type.")
     private String inInTypeDescription;
 

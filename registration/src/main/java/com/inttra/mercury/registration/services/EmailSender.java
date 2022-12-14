@@ -8,6 +8,7 @@ import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.registration.exceptions.SendEmailException;
 import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
+import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigurationService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
@@ -22,11 +23,15 @@ public class EmailSender {
 
     private TemplateEmailSender templateEmailSender;
     private EmailSenderConfig emailSenderConfig;
+    private UIConfigurationService uiConfigurationService;
 
     @Inject
-    public EmailSender(TemplateEmailSender templateEmailSender, EmailSenderConfig emailSenderConfig) {
+    public EmailSender(TemplateEmailSender templateEmailSender,
+                       EmailSenderConfig emailSenderConfig,
+                       UIConfigurationService uiConfigurationService) {
         this.templateEmailSender = templateEmailSender;
         this.emailSenderConfig = emailSenderConfig;
+        this.uiConfigurationService = uiConfigurationService;
     }
     
     public void sendEmail(RegistrationDetail registrationDetail, EmailType emailType) {
@@ -53,6 +58,9 @@ public class EmailSender {
         emailVariables.put(EmailContants.COUNTRY_NAME, registrationDetail.getCountryName());
         emailVariables.put(EmailContants.PHONE_NUMBER, registrationDetail.getPhoneNumber());
         emailVariables.put(EmailContants.INTTRA_COMPANY_ID, registrationDetail.getInttraCompanyId());
+
+        String carrierConnectionsV2EnabledValue = uiConfigurationService.getCarrierConnectionsV2Configuration() ? "yes" : "no";
+        emailVariables.put(EmailContants.CARRIER_CONNECTION_V2_ENABLED, carrierConnectionsV2EnabledValue);
 
         return emailVariables;
     }
