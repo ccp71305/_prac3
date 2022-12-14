@@ -142,7 +142,7 @@ OUTER PACK 687 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
-   Package Type:  TYPEVALUE_Sy12345
+   Package Type:  (AE) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -188,7 +188,7 @@ OUTER PACK 3159 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
-   Package Type:  TYPEVALUE_Sy12345
+   Package Type:  (AM) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------

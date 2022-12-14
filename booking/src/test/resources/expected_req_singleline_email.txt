@@ -142,7 +142,7 @@ OUTER PACK 3160 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
-   Package Type:  TYPEVALUE_Sy12345
+   Package Type:  (AE) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -155,14 +155,14 @@ INNER PACK DETAILS (OUTER PACK 3160):
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  4
-   Package Type:  IN-TYPEVALUE_Sy12345
+   Package Type:  (AM) IN-TYPEVALUE_Sy12345
 
 --------------------------------------------------
 INNER INNER PACK DETAILS (OUTER PACK 3160):
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  5
-   Package Type:  ININ-TYPEVALUE_Sy12345
+   Package Type:  (BG) ININ-TYPEVALUE_Sy12345
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  617.094 Pounds
@@ -251,7 +251,7 @@ OUTER PACK 3159 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
-   Package Type:  TYPEVALUE_Sy12345
+   Package Type:  (1A1) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
