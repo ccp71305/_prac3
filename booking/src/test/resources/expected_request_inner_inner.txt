@@ -142,7 +142,7 @@ OUTER PACK 2314 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
-   Package Type:  (ShortName) TYPEVALUE_Sy12345
+   Package Type:  (AE) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -238,7 +238,7 @@ OUTER PACK 2214 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
-   Package Type:  (ShortName1) TYPEVALUE_Sy12345
+   Package Type:  (AM) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
@@ -277,7 +277,7 @@ INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  45
-   Package Type:  (ShortName11) 2IN-TYPEVALUE_Sy12345
+   Package Type:  (1G) 2IN-TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -373,7 +373,7 @@ INNER INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  32
-   Package Type:  (ShortName12) 2ININ-TYPEVALUE_Sy12345
+   Package Type:  (1D) 2ININ-TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -469,7 +469,7 @@ INNER INNER PACK DETAILS (OUTER PACK 2214):
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  33
-   Package Type:  (ShortName13) 2INN2-TYPEVALUE_Sy12345
+   Package Type:  (1B1) 2INN2-TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -508,7 +508,7 @@ OUTER PACK 1409 DETAILS:
 --------------------------------------------------
    Cargo Item:  3
    Number of Packages:  41
-   Package Type:  (ShortName2) 3O-OTYPEVALUE_Sy12345
+   Package Type:  (1A1) 3O-OTYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
@@ -547,7 +547,7 @@ INNER PACK DETAILS (OUTER PACK 1409):
 --------------------------------------------------
    Cargo Item:  3
    Number of Packages:  50
-   Package Type:  (ShortName21) 3IN-TYPEVALUE_Sy12345
+   Package Type:  (1A2) 3IN-TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
