@@ -514,7 +514,7 @@ REQUESTED TRANSSHIPMENT PORT
 {{~/xif ~}}
 
 {{~#xif 'or' typeDescription inTypeDescription inInTypeDescription}}
-   Package Type:  {{#equals 'INNER' packageType}}{{ inTypeDescription }}{{else equals 'INNERINNER' packageType}}{{ inInTypeDescription }}{{else}}{{ typeDescription }}{{/equals}}
+   Package Type:  {{#equals 'INNER' packageType}}({{inTypeCode}}) {{ inTypeDescription }}{{else equals 'INNERINNER' packageType}}({{inInTypeCode}}) {{ inInTypeDescription }}{{else}}({{typeCode}}) {{ typeDescription }}{{/equals}}
 {{~/xif ~}}
 
 {{~#if goodsClassificationValue }}
@@ -544,7 +544,7 @@ INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
    Number of Packages:  {{ inCount }}
    {{~/if ~}}
    {{~#if inTypeDescription }}
-   Package Type:  {{ inTypeDescription }}
+   Package Type:  ({{inTypeCode}}) {{ inTypeDescription }}
    {{~/if ~}}
    {{/xif}}
    {{~#xif 'or' inInCount inInTypeDescription}}
@@ -557,7 +557,7 @@ INNER INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
    Number of Packages:  {{ inInCount }}
    {{~/if ~}}
    {{~#if inInTypeDescription }}
-   Package Type:  {{ inInTypeDescription }}
+   Package Type:  ({{inInTypeCode}}) {{ inInTypeDescription }}
    {{~/if ~}}
    {{/xif}}
 {{~/equals ~}}

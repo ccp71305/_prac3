@@ -356,12 +356,15 @@
     ]
   }
   ],
-  "packageDetails": [ {
+  "packageDetails": [
+    {
     "packageType": "SINGLELINE",
     "lineNumber": 3160,
     "count": 2888,
     "inCount": 4,
     "inInCount": 5,
+      "inTypeCode": "ShortName11",
+      "inInTypeCode": "ShortName12",
     "typeCode": "ShortName",
     "typeValue": "Aerosol",
     "typeDescription": "TYPEVALUE_Sy12345",
@@ -488,11 +491,12 @@
 
       }
     ]
-  } , {
+  } ,
+    {
     "packageType": "OUTER",
     "lineNumber": 3159,
     "count": 5690,
-    "typeCode": "ShortName",
+    "typeCode": "ShortName2",
     "typeValue": "Aerosol",
     "typeDescription": "TYPEVALUE_Sy12345",
     "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",

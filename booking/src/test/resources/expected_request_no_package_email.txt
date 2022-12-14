@@ -142,7 +142,7 @@ OUTER PACK 687 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  1
-   Package Type:  x
+   Package Type:  (1) x
 
    --------------------------------------------------
    CARGO DESCRIPTION (OUTER PACK 687):
@@ -167,7 +167,7 @@ OUTER PACK 3159 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  2
-   Package Type:  y
+   Package Type:  (2) y
 
    --------------------------------------------------
    CARGO DESCRIPTION (OUTER PACK 3159):

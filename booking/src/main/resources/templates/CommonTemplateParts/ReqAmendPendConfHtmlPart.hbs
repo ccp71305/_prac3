@@ -1144,7 +1144,7 @@
         <td>
             <span class="data_nopad">
                 {{#equals 'INNER' packageType}}{{ inCount }}{{else equals 'INNERINNER' packageType}}{{ inInCount }}{{else}}{{ count }}{{/equals}}
-                {{#equals 'INNER' packageType}}{{ inTypeDescription }}{{else equals 'INNERINNER' packageType}}{{ inInTypeDescription }}{{else}}{{ typeDescription }}{{/equals}}
+                {{#equals 'INNER' packageType}}({{inTypeCode}}) {{ inTypeDescription }}{{else equals 'INNERINNER' packageType}}({{inInTypeCode}}) {{ inInTypeDescription }}{{else}}({{typeCode}}) {{ typeDescription }}{{/equals}}
             </span>
         </td>
         <td>
@@ -1231,7 +1231,7 @@
        <td>
             <span class="data_nopad">
                 {{ inCount }}
-                {{ inTypeDescription }}
+                ({{inTypeCode}}) {{ inTypeDescription }}
             </span>
        </td>
        <td>
@@ -1257,7 +1257,7 @@
        <td>
             <span class="data_nopad">
                 {{ inInCount }}
-                {{ inInTypeDescription }}
+                ({{inInTypeCode}}) {{ inInTypeDescription }}
             </span>
        </td>
        <td>
