@@ -109,7 +109,7 @@
     "PermissionForEventsToInvokeLambda": {
       "Type": "AWS::Lambda::Permission",
       "Properties": {
-        "FunctionName": { "Fn::GetAtt": ["VisibilityPendingStartLambda", "FunctionName"] },
+        "FunctionName": { "Fn::Sub": "${Account}-${Environment}-lambda-${Application}" },
         "Action": "lambda:InvokeFunction",
         "Principal": "events.amazonaws.com",
         "SourceArn": { "Fn::GetAtt": ["VisibilityPendingStartRule", "Arn"] }
