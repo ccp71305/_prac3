@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Positive;
+import javax.validation.constraints.Size;
 import java.util.Arrays;
 import java.util.List;
 
@@ -27,12 +28,20 @@ public class CarrierConnectionDetail {
 
     @Positive
     private int carrierConnectionRequestId;
+
+    @Size(max = 35, message = "Max of 35 characters is expected for company alias.")
     private String companyAlias;
+
+    @Size(max = 35, message = "Max of 35 characters is expected for shared alias.")
     private String existingSharedAlias;
+
+    @Size(max = 35, message = "Max of 35 characters is expected for shared alias.")
     private String newSharedAlias;
     private List<ModuleType> serviceModules;
     private ConnectionRequestStatusType status;
     private List<Integer> statusReasonIds;
+
+    @Size(max = 4000, message = "Max of 4000 characters is expected for carrier comment")
     private String carrierComments;
 
     @JsonIgnore

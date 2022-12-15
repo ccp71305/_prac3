@@ -2,7 +2,6 @@ package com.inttra.mercury.connections.service;
 
 import com.google.common.base.Strings;
 import com.google.common.base.Supplier;
-import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
@@ -100,7 +99,6 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         List<ServiceModule> resultList = new ArrayList<>();
         NetworkParticipant custNetworkParticipant = validateAndGetNetworkParticipantAsCustomer(() -> networkParticipantService.getNetworkParticipantById(customerNetworkParticipantId));
         NetworkParticipant carrNetworkParticipant = validateAndGetNetworkParticipantAsCarrier(() -> networkParticipantService.getNetworkParticipantById(carrierNetworkParticipantId));
-        validateLoggedInUserAsAdmin(inttraPrincipal, custNetworkParticipant);
         List<ModuleType> participantModules = getModules(custNetworkParticipant.getInttraCompanyId(), carrNetworkParticipant.getInttraCompanyId());
         ServiceModule.DEFAULT_SERVICE_MODULES.forEach(serviceModule -> {
             ServiceModule copyOfServiceModule = JsonSupport.deepCopy(serviceModule);
@@ -338,7 +336,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
 
         List<String> recipientList = null;
-        if (ConnectionRequestStatusType.DE_MAPPED.equals(carrierConnectionRequestFromDB.getStatus().getType())) {
+        if (ConnectionRequestStatusType.DE_MAPPED.equals(carrierConnectionRequestUpdated.getStatus().getType())) {
             recipientList = getCarrierRecipientAddressListFromConnectionRule(carrierConnectionRequestFromDB);
         }
         else {
@@ -353,7 +351,9 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     private boolean hasServiceListChanged(List<ModuleType> serviceListFromDB, List<ModuleType> serviceListFromRequest) {
-        return !Sets.difference(Sets.newHashSet(serviceListFromDB), Sets.newHashSet(serviceListFromRequest)).isEmpty();
+        List<String> serviceListFromDBSorted = serviceListFromDB.stream().map(ModuleType::getCode).sorted().collect(Collectors.toList());
+        List<String> serviceListFromRequestSorted = serviceListFromRequest.stream().map(ModuleType::getCode).sorted().collect(Collectors.toList());
+        return !serviceListFromDBSorted.equals(serviceListFromRequestSorted);
     }
 
     public List<StatusReason> getStatusReasonList(ConnectionRequestStatusType mappingStatus) {

@@ -157,7 +157,9 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     public String getNamedDataFieldValue(String fieldName) {
         return this.fields == null ? null :
                 this.fields.stream().filter(dField -> dField.getFieldName().equalsIgnoreCase(fieldName))
+                        .filter(Objects::nonNull)
                         .map(DataField::getFieldValue)
+                        .filter(Objects::nonNull)
                         .findFirst().orElse(null);
     }
 

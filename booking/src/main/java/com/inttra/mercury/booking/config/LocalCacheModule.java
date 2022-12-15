@@ -58,7 +58,8 @@ public class LocalCacheModule extends AbstractModule {
     public static final String EDIID_SUBSCRIPTION_CACHE = "EDIID_SUBSCRIPTION_CACHE";
     public static final String OV_CACHE = "OV_CACHE";
     public static final String USER_CACHE = "USER_CACHE";
-    public static final String DGS_CACHE = "DGS_CACHE";
+    public static final String DGS_DETAILS_CACHE = "DGS_DETAILS_CACHE";
+    public static final String DGS_SEARCH_CACHE = "DGS_SEARCH_CACHE";
     private final int EXPIRE_DURATION_30 = 30;
     private final int EXPIRE_DURATION_DAY = 1440;
 
@@ -438,13 +439,13 @@ public class LocalCacheModule extends AbstractModule {
     }
 
     @Provides
-    @Named(DGS_CACHE)
+    @Named(DGS_DETAILS_CACHE)
     @Singleton
     public ServiceCache<String, DGSDetails> provideDGSCache(DGSServiceImpl dgsService) {
         CacheLoader<String, Optional<DGSDetails>> cacheLoader = new CacheLoader<String, Optional<DGSDetails>>() {
             @Override
             public Optional<DGSDetails> load(final String key) {
-                log.debug("Loading {} with key {}", DGS_CACHE , key);
+                log.debug("Loading {} with key {}", DGS_DETAILS_CACHE, key);
                 String[] tokens = key.split("-");
                 DGSDetails dgsDetails = null;
                 if (tokens != null && tokens.length >1) {
@@ -465,12 +466,37 @@ public class LocalCacheModule extends AbstractModule {
                         .expireAfterWrite(EXPIRE_DURATION_DAY, TimeUnit.MINUTES)
                         .recordStats()
                         .build(cacheLoader),
-                DGS_CACHE);
+                DGS_DETAILS_CACHE);
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(dgsCache));
 
         return dgsCache;
     }
+
+    @Provides
+    @Named(DGS_SEARCH_CACHE)
+    @Singleton
+    public ServiceCache<String, List<DGSDetails>> provideDGSSearchCache(DGSServiceImpl dgsService) {
+        CacheLoader<String, Optional<List<DGSDetails>>> cacheLoader = new CacheLoader<String, Optional<List<DGSDetails>>>() {
+            @Override
+            public Optional<List<DGSDetails>> load(final String undgNumber) {
+                log.debug("Loading {} with key {}", DGS_SEARCH_CACHE, undgNumber);
+                return Optional.of(dgsService.searchDGS(undgNumber));
+            }
+        };
+
+        ServiceCache<String, List<DGSDetails>> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION_DAY, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                DGS_SEARCH_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+
+    }    
 
     @Override
     protected void configure() {

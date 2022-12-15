@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -24,6 +25,8 @@ public class BulkDeMapRequest {
     @NotEmpty
     @NotNull
     private List<Integer> demapReasonIds;
+
+    @Size(max = 4000, message = "Max of 4000 characters is expected for carrier comments.")
     private String carrierComments;
 
     @NotEmpty

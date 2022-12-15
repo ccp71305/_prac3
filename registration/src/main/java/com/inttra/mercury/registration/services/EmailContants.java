@@ -11,5 +11,6 @@ public class EmailContants {
     public static final String COUNTRY_NAME = "countryName";
     public static final String PHONE_NUMBER = "phoneNumber";
     public static final String INTTRA_COMPANY_ID = "inttraCompanyId";
+    public static final String CARRIER_CONNECTION_V2_ENABLED = "carrierConnectionsV2Enabled";
 
 }

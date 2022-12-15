@@ -302,4 +302,22 @@ public interface CarrierConnectionMapper {
             "WHERE rsr.carrierconnection_request_id = #{carrierConnectionRequestId}")
     List<String> getConnectionStatusReasonDescriptions(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
 
+    @Update("UPDATE Network.CarrierConnection_Request " +
+            "SET createdDate=#{ccRequest.createdDate, jdbcType=TIMESTAMP}, lastModifiedDate=#{ccRequest.lastModifiedDate, jdbcType=TIMESTAMP} WHERE id = #{ccRequest.id, jdbcType=NUMERIC} ")
+    void updateAudit(@Param("ccRequest") CarrierConnectionRequest carrierConnectionRequest);
+
+    @Delete("DELETE FROM Network.CarrierConnection_Request_Status_Reason WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    void deleteConnectionStatusReason(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Delete("DELETE FROM Network.CarrierConnection_Request_ServiceModule WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    void deleteConnectionServices(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Delete("DELETE FROM Network.CarrierConnection_Request_DataField WHERE carrierconnection_request_id = #{carrierConnectionRequestId}")
+    void deleteConnectionDataFields(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
+
+    @Delete("DELETE FROM Network.CarrierConnection_LOAFile WHERE id=#{loaId}")
+    void deleteConnectionLOA(@Param("loaId") int loaId);
+
+    @Delete("DELETE FROM Network.CarrierConnection_Request WHERE id = #{carrierConnectionRequestId}")
+    void deleteConnectionRequest(@Param("carrierConnectionRequestId") int carrierConnectionRequestId);
 }
