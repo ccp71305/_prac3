@@ -88,7 +88,7 @@
         "Description": {
           "Fn::Sub": "${Account}-${Environment}-VisibilityErrorEmailRule"
         },
-        "EventBusName": {
+        "Name": {
           "Fn::Sub": "${Account}-${Environment}-cron-${Application}"
         },
         "ScheduleExpression": "cron(10 0 * * ? *)",
