@@ -77,7 +77,7 @@ public class EnrichmentService {
         locationEnrichment.enrichChargeLocations(contract,enrichedAttributes,ownerNetworkParticipantId, resolveLocationAlias);
 
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
-        packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI);
+        packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
 
         // Equipment Enrichment
         equipmentEnrichment.enrichEquipments(contract, convertContainerCodes, subscription);
