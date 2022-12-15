@@ -5,6 +5,8 @@ import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
+import com.inttra.mercury.registration.config.EnvironmentConfig;
+import com.inttra.mercury.registration.config.RegistrationConfig;
 import com.inttra.mercury.registration.exceptions.SendEmailException;
 import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
@@ -24,13 +26,15 @@ public class EmailSender {
     private TemplateEmailSender templateEmailSender;
     private EmailSenderConfig emailSenderConfig;
     private UIConfigurationService uiConfigurationService;
+    private EnvironmentConfig environmentConfig;
 
     @Inject
     public EmailSender(TemplateEmailSender templateEmailSender,
-                       EmailSenderConfig emailSenderConfig,
+                       RegistrationConfig registrationConfig,
                        UIConfigurationService uiConfigurationService) {
         this.templateEmailSender = templateEmailSender;
-        this.emailSenderConfig = emailSenderConfig;
+        this.emailSenderConfig = registrationConfig.getEmailSenderConfig();
+        this.environmentConfig = registrationConfig.getEnvironmentConfig();
         this.uiConfigurationService = uiConfigurationService;
     }
     
@@ -61,6 +65,9 @@ public class EmailSender {
 
         String carrierConnectionsV2EnabledValue = uiConfigurationService.getCarrierConnectionsV2Configuration() ? "yes" : "no";
         emailVariables.put(EmailContants.CARRIER_CONNECTION_V2_ENABLED, carrierConnectionsV2EnabledValue);
+        emailVariables.put(EmailContants.SHIPMENT_PORTAL_URL, environmentConfig.getShipmentPortalURL());
+        emailVariables.put(EmailContants.MY_ADMIN_URL, environmentConfig.getMyAdminPortalURL());
+        emailVariables.put(EmailContants.MY_ADMIN_HARMONIZED_URL, environmentConfig.getMyAdminHarmonizedPortalURL());
 
         return emailVariables;
     }

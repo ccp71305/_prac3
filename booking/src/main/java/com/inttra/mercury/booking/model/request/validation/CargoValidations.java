@@ -147,8 +147,9 @@ public class CargoValidations {
             if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()) {
                 checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
                 dgsValidations(packageDetail.getDangerousGoods(), errors, index+1);
-                dgsApiValidations.validate(packageDetail.getDangerousGoods(), errors, bookingRequestContract.getChannel(), 
-                        bookingRequestContract.calcEquipment());
+                // TODO Disabling DGS Additional Validations below for Jan 7 (22.4.2) release per ION-2447. Un-comment for 23.1
+/*                dgsApiValidations.validate(packageDetail.getDangerousGoods(), errors, bookingRequestContract.getChannel(), 
+                        bookingRequestContract.calcEquipment());*/
             }
 
             //221063 : SGP Container Number collections
