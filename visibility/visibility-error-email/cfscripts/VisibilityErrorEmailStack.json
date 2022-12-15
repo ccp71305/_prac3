@@ -104,7 +104,7 @@
     "PermissionForEventsToInvokeLambda": {
       "Type": "AWS::Lambda::Permission",
       "Properties": {
-        "FunctionName": { "Fn::GetAtt": ["VisibilityErrorEmailLambda", "FunctionName"] },
+        "FunctionName": { "Fn::Sub": "${Account}-${Environment}-lambda-${Application}" },
         "Action": "lambda:InvokeFunction",
         "Principal": "events.amazonaws.com",
         "SourceArn": { "Fn::GetAtt": ["VisibilityErrorEmailRule", "Arn"] }
