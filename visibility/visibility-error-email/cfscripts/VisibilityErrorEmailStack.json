@@ -85,19 +85,26 @@
     "VisibilityErrorEmailRule": {
       "Type": "AWS::Events::Rule",
       "Properties": {
-        "Description": "VisibilityErrorEmailRule",
+        "Description": {
+          "Fn::Sub": "${Account}-${Environment}-VisibilityErrorEmailRule"
+        },
+        "EventBusName": {
+          "Fn::Sub": "${Account}-${Environment}-cron-${Application}"
+        },
         "ScheduleExpression": "cron(10 0 * * ? *)",
         "State": "ENABLED",
         "Targets": [{
           "Arn": { "Fn::GetAtt": ["VisibilityErrorEmailLambda", "Arn"] },
-          "Id": "VisibilityErrorEmailTarget"
+          "Id": {
+            "Fn::Sub": "${Account}-${Environment}-targetid-${Application}"
+          }
         }]
       }
     },
     "PermissionForEventsToInvokeLambda": {
       "Type": "AWS::Lambda::Permission",
       "Properties": {
-        "FunctionName": { "Ref": "VisibilityErrorEmailLambda" },
+        "FunctionName": { "Fn::GetAtt": ["VisibilityErrorEmailLambda", "FunctionName"] },
         "Action": "lambda:InvokeFunction",
         "Principal": "events.amazonaws.com",
         "SourceArn": { "Fn::GetAtt": ["VisibilityErrorEmailRule", "Arn"] }
