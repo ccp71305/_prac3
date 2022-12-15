@@ -283,7 +283,7 @@
         "Description": {
           "Fn::Sub": "${Account}-${Environment}-VisibilityOutboundPollerRule"
         },
-        "EventBusName": {
+        "Name": {
           "Fn::Sub": "${Account}-${Environment}-cron-${Application}"
         },
         "ScheduleExpression": "cron(0/2 * * * ? *)",

@@ -93,7 +93,7 @@
         "Description": {
           "Fn::Sub": "${Account}-${Environment}-VisibilityPendingStartRule"
         },
-        "EventBusName": {
+        "Name": {
           "Fn::Sub": "${Account}-${Environment}-cron-${Application}"
         },
         "ScheduleExpression": "cron(10 0 * * ? *)",
