@@ -85,8 +85,11 @@ public class DangerousGoods {
     @ApiModelProperty(value = "Date by when the refrigerated liquid needs to be delivered. ")
     private Date endOfHoldingTime;
 
-    @ApiModelProperty(value = "Grouping of Dangerous Goods having certain similar chemical properties. ")
+    @ApiModelProperty(value = "Grouping of Dangerous Goods having certain similar chemical properties. Retained only for backward compatibility")
     private SegregationGroup segregationGroup;
+
+    @ApiModelProperty(value = "Grouping of Dangerous Goods having certain similar chemical properties. ")
+    private List<SegregationGroup> segregationGroups;
 
     @ApiModelProperty(value = "Indicated if NA Number is applicable for US shipments. ")
     private boolean naNumberApplicable;

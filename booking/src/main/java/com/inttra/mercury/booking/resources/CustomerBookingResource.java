@@ -17,15 +17,14 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.service.ValidationService;
+import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
 import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -51,8 +50,6 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -94,6 +91,14 @@ public class CustomerBookingResource {
                                           @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
         Booking booking = bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
         if (booking != null) {
+            if(booking.getDetails() != null){
+                //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
+                List<BookingDetail> details = booking.getDetails();
+                for(BookingDetail detail:details) {
+                    BackwardCompatibilityUtil.mergeSegregationGroups(detail.getPayload());
+                }
+                //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
+            }
             return booking.getDetails();
         } else {
             throw new NotFoundException(

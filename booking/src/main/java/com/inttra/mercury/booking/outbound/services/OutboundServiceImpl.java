@@ -51,6 +51,7 @@ import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.NotificationCollector;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
+import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
@@ -194,6 +195,9 @@ public class OutboundServiceImpl implements OutboundService {
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         Contract inputContract = detail.getPayload();
+        //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
+        BackwardCompatibilityUtil.mergeSegregationGroups(inputContract);
+        //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
         Map<String, String> tokenAccumalator = calcTokens(booking, detail.getSequenceNumber());
 
         // Publish Warnings (if any) for success case
@@ -405,6 +409,9 @@ public class OutboundServiceImpl implements OutboundService {
             throw new IllegalArgumentException(String.format("Cannot find booking with bookingid: %s & sequence number %s", bookingId, sequenceNumber));
         }
 
+        //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
+        BackwardCompatibilityUtil.mergeSegregationGroups(detail.getPayload());
+        //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
         processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
         eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
         return true;
@@ -440,6 +447,9 @@ public class OutboundServiceImpl implements OutboundService {
         metaData.getProjections().put(MetaData.Projection.REPROCESS, "true");
         return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) ->
         {
+            //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
+            BackwardCompatibilityUtil.mergeSegregationGroups(bookingDetail.getPayload());
+            //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
             if (subscriptionHashKey != null) {
                 return processSubscription(booking, metaData, bookingDetail, subscriptionHashKey, null);
             } else if (inttraCompanyId != null) {
