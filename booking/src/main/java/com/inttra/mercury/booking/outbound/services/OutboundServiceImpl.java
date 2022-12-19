@@ -1106,6 +1106,9 @@ public class OutboundServiceImpl implements OutboundService {
             Contract contract = enrichmentService.enrich(contractForSupplementation,
                     bookingDetail.getEnrichedAttributes(), null, actor.getNetworkParticipantId(), false, false, false);
             bookingDetail.setPayload(contract);
+            //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
+            BackwardCompatibilityUtil.mergeSegregationGroups(bookingDetail.getPayload());
+            //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
             return bookingDetail;
         } else {
             return null;
