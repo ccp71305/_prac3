@@ -454,11 +454,11 @@
         "technicalName": "technicalName",
         "packagingInformation": "packageInfo",
         "sadp": null,
-        "segregationGroup": {
+        "segregationGroups": [{
           "group": 5,
           "groupCode": "SGG5",
           "description": "Chlorites"
-        },
+        }],
         "contacts": [
           {
             "name": "contact name",

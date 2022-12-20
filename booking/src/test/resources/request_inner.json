@@ -455,11 +455,16 @@
         "technicalName": "technicalName",
         "packagingInformation": "packageInfo",
         "sadp": null,
-        "segregationGroup": {
+        "segregationGroups":[ {
           "group": 5,
           "groupCode": "SGG5",
           "description": "Chlorites"
         },
+          {
+            "group": 6,
+            "groupCode": "SGG6",
+            "description": "Cyanides"
+          }],
         "contacts": [
           {
             "name": "contact name",
@@ -655,11 +660,11 @@
           "technicalName": "technicalName",
           "packagingInformation": "packageInfo",
           "sadp": null,
-          "segregationGroup": {
+          "segregationGroups": [{
             "group": 5,
             "groupCode": "SGG5",
             "description": "Chlorites"
-          },
+          }],
           "contacts": [
             {
               "name": "contact name",

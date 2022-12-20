@@ -197,7 +197,7 @@ OUTER PACK 3160 DETAILS:
    Net Explosive Content:  123 Pounds
    Net Volume:  234 Gallons
    Flash Point Temperature:  shipmentFlashpoint Centigrade
-   Segregation Group:  SGG5
+   Segregation Group(s):  SGG5
 
    EMERGENCY CONTACT
 
