@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.service;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
+import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
@@ -15,12 +16,16 @@ import com.inttra.mercury.validator.AccountValidator;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.APPROVED;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.DECLINED;
@@ -39,10 +44,16 @@ public class Utils {
     public static final String INDIA_COUNTRY_CODE = "IN";
     public static final String BRAZIL_COUNTRY_CODE = "BR";
     public static final String INDIA_GST_REGULAR_EXPRESSION = "\\d{2}[A-Z]{5}\\d{4}[A-Z]{1}[A-Z\\d]{1}[Z]{1}[A-Z\\d]{1}";
+    public static final String BASIC_REGEX_VALIDATION = "(.+)(\\@)(.+)(\\.)(.+)";
+
+    /**
+     * Basic email validation regex Eg: a@b.c
+     */
+    public static final String CONTACT_EMAIL_FORMAT_REG_EX = "^(.+)@(.+)(\\..+)$";
 
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO, DE_MAPPED, DECLINED);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
-    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(PENDING_APPROVAL);
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DE_MAP = Arrays.asList(APPROVED);
 
     /**
@@ -102,6 +113,12 @@ public class Utils {
         return networkParticipant;
     }
 
+    public static void validateLoggedInUserAsINTTRAAdmin(InttraPrincipal loggedInUser) {
+        Map<String, String> rolesCompanyIdMap = new HashMap<>();
+        rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
+        AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
+    }
+
 
     public static void validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
         Map<String, String> rolesCompanyIdMap = new HashMap<>();
@@ -149,30 +166,33 @@ public class Utils {
     }
 
     public static void addCarrierCommentsDataFieldToConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, String carrierComments) {
-        if (!Strings.isNullOrEmpty(carrierComments)) {
-            DataField dataField = DataField.builder()
-                    .fieldName(DataField.CARRIER_COMMENTS.getFieldName())
-                    .displayName(DataField.CARRIER_COMMENTS.getDisplayName())
-                    .fieldType(DataFieldType.Static)
-                    .fieldValue(carrierComments)
-                    .build();
-            addDataFieldToCarrierConnectionRequest(carrierConnectionRequest, dataField);
-        }
+        DataField dataField = DataField.builder()
+                .fieldName(DataField.CARRIER_COMMENTS.getFieldName())
+                .displayName(DataField.CARRIER_COMMENTS.getDisplayName())
+                .fieldType(DataFieldType.Static)
+                .fieldValue(Strings.nullToEmpty(carrierComments))
+                .build();
+        addDataFieldToCarrierConnectionRequest(carrierConnectionRequest, dataField);
     }
 
     private static void addDataFieldToCarrierConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, DataField dataField) {
         if(carrierConnectionRequest != null && dataField != null) {
-            List<DataField> dataFieldList = carrierConnectionRequest.getFields();
-            // remove old ones.
-            dataFieldList.removeIf(df ->  dataField.getFieldName().equalsIgnoreCase(df.getFieldName()));
-            carrierConnectionRequest.getFields().add(dataField);
+            Map<String, DataField> dataFieldMap = carrierConnectionRequest.getFields().stream().filter(Objects::nonNull)
+                    .map(dField -> (DataField) dField.clone())
+                    .collect(Collectors.toMap(DataField::getFieldName, Function.identity()));
+            dataFieldMap.put(dataField.getFieldName(), dataField); // will replace the old ones
+            carrierConnectionRequest.setFields(new ArrayList<>(dataFieldMap.values()));
         }
     }
 
-    public static ObjectWriter getCsvObjectWriter(Class clazz, boolean withHeader) {
+    public static ObjectWriter getCsvObjectWriter(Class clazz, boolean withHeader, List<String> customColumns) {
         CsvMapper csvMapper = CsvMapper.csvBuilder()
                 .configure(JsonGenerator.Feature.IGNORE_UNKNOWN, true)
                 .build();
-        return withHeader ? csvMapper.writerFor(clazz).with(csvMapper.schemaFor(clazz).withHeader()) : csvMapper.writerFor(clazz).with(csvMapper.schemaFor(clazz).withoutHeader());
+        CsvSchema schema = CsvSchema.builder()
+                .addColumnsFrom(csvMapper.schemaFor(clazz))
+                .addColumns(customColumns, CsvSchema.ColumnType.STRING)
+                .build();
+        return withHeader ? csvMapper.writerFor(clazz).with(schema.withHeader()) : csvMapper.writerFor(clazz).with(schema.withoutHeader());
     }
 }

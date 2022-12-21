@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.collector.client.networkservices.participant.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,7 +35,19 @@ public class NetworkParticipant {
     private String scacCode;
 
     private List<ParticipantModule> moduleStatus;
-    
+
+    private List<Identifier> identifier;
+
+    @JsonIgnore
+    public Integer getCarrierId() {
+        return (identifier == null || identifier.isEmpty())
+                ? null
+                : identifier.stream()
+                    .filter(id -> "carrierId".equalsIgnoreCase(id.getType()))
+                    .map(id -> Integer.parseInt(id.getValue()))
+                    .findFirst()
+                    .orElse(null);
+    }
     //Sales Force Global ID not the same as GlobalParentID
     private String globalId;
 

@@ -215,7 +215,7 @@ public class GISTransaction {
         return String.format(GISFileSegmentFormat.HNAMECC315.getStringFormat()
                 , GISFileSegmentFormat.HNAMECC315.name()
                 , "CA"
-                , containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode()
+                , containerEventInbound.getContainerEventSubmission().getCarrierScac()
                 , "160"
                 , "87"
                 , "EMPTY"

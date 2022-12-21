@@ -28,14 +28,18 @@ import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
 import com.inttra.mercury.connections.persistence.mapper.AuditTrailInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMapper;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionInttraMigrationMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionNotificationMapper;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleInttraMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.CarrierConnectionsResource;
 import com.inttra.mercury.connections.resource.ConnectionRulesResource;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.resource.CustomerConnectionsResource;
+import com.inttra.mercury.connections.service.CarrierConnectionRequestsMigrationService;
 import com.inttra.mercury.connections.service.ConnectionInttraService;
+import com.inttra.mercury.connections.service.ConnectionRulesMigrationService;
 import com.inttra.mercury.connections.service.ConnectionRulesService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.connections.utils.ConnectionsEmailConstants;
@@ -216,7 +220,9 @@ public class NetworkServices {
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
                 com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class,
                 AuditTrailInttraMapper.class,
-                PartnershipInttraMapper.class);
+                PartnershipInttraMapper.class,
+                ConnectionRuleInttraMapper.class,
+                ConnectionInttraMigrationMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -282,7 +288,9 @@ public class NetworkServices {
                                                                         PartnershipService.class,
                                                                         ConnectionService.class,
                                                                         ConnectionRulesService.class,
-                                                                        ConnectionRuleDao.class);
+                                                                        ConnectionRuleDao.class,
+                                                                        ConnectionRulesMigrationService.class,
+                                                                        CarrierConnectionRequestsMigrationService.class);
 
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(

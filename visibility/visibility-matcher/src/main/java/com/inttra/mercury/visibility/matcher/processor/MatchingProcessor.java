@@ -80,6 +80,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
 
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
+        long start = System.nanoTime();
         ContainerEvent containerEvent = null;
         MetaData metaData = null;
         Map<String, String> tokens = null;
@@ -149,6 +150,19 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 }
             }
             throw new ProcessingException(e);
+        } finally {
+            long end = System.nanoTime();
+            String message = "Completed ";
+            if (sqsMessage != null) {
+                message += "SQS ID : " + sqsMessage.getMessageId();
+            }
+            if (metaData != null) {
+                message += "Workflow ID : " + metaData.getWorkflowId();
+            }
+            if (containerEvent != null) {
+                message += "Container Event ID : " + containerEvent.getHashKey();
+            }
+            log.info("{} - Duration: {} ms", message, String.format("%.2f", (end - start)/1000000.0));
         }
     }
 

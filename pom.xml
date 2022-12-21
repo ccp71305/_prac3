@@ -17,7 +17,7 @@
         <dependency>
             <groupId>org.yaml</groupId>
             <artifactId>snakeyaml</artifactId>
-            <version>1.27</version>
+            <version>${snakeyaml.version}</version>
         </dependency>
     </dependencies>
     <profiles>
@@ -209,14 +209,14 @@
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.1</dropwizard.version>
                 <jackson.databind.version>2.13.4.2</jackson.databind.version>
-                <jackson.annotations.version>2.13.3</jackson.annotations.version>
+                <jackson.annotations.version>2.13.4</jackson.annotations.version>
                 <guice.version>4.1.0</guice.version>
                 <lombok.version>1.18.6</lombok.version>
                 <mockito.version>2.27.0</mockito.version>
                 <maven.compiler.source>11</maven.compiler.source>
                 <maven.compiler.target>11</maven.compiler.target>
                 <aws.java.sdk.version>1.12.268</aws.java.sdk.version>
-                <jknack.handlebars.version>4.3.0</jknack.handlebars.version>
+                <jknack.handlebars.version>4.3.1</jknack.handlebars.version>
                 <snakeyaml.version>1.33</snakeyaml.version>
             </properties>
             <dependencies>
@@ -253,17 +253,17 @@
             </activation>
             <properties>
                 <java.version>11</java.version>
-                <dropwizard.version>2.0.32</dropwizard.version>
-                <jackson.databind.version>2.13.3</jackson.databind.version>
-                <jackson.annotations.version>2.13.3</jackson.annotations.version>
+                <dropwizard.version>2.0.34</dropwizard.version>
+                <jackson.databind.version>2.13.4.2</jackson.databind.version>
+                <jackson.annotations.version>2.13.4</jackson.annotations.version>
                 <guice.version>4.1.0</guice.version>
                 <lombok.version>1.18.6</lombok.version>
                 <mockito.version>2.27.0</mockito.version>
                 <maven.compiler.source>11</maven.compiler.source>
                 <maven.compiler.target>11</maven.compiler.target>
                 <aws.java.sdk.version>1.12.264</aws.java.sdk.version>
-                <jknack.handlebars.version>4.2.1</jknack.handlebars.version>
-                <snakeyaml.version>1.27</snakeyaml.version>
+                <jknack.handlebars.version>4.3.1</jknack.handlebars.version>
+                <snakeyaml.version>1.33</snakeyaml.version>
             </properties>
             <dependencies>
                 <!-- Removed from java11 but required by jersey -->
@@ -290,6 +290,54 @@
             </dependencies>
         </profile>
         <profile>
+            <!-- This profile is used specifically for Networks App. please do not use for other apps. -->
+            <id>dw-2-jdk11-networks2</id>
+            <activation>
+                <property>
+                    <name>dep</name>
+                    <value>dw-2</value>
+                </property>
+            </activation>
+            <properties>
+                <java.version>11</java.version>
+                <dropwizard.version>2.0.34</dropwizard.version>
+                <jackson.databind.version>2.13.4.2</jackson.databind.version>
+                <jackson.annotations.version>2.13.4</jackson.annotations.version>
+                <guice.version>4.1.0</guice.version>
+                <lombok.version>1.18.6</lombok.version>
+                <mockito.version>2.27.0</mockito.version>
+                <maven.compiler.source>11</maven.compiler.source>
+                <maven.compiler.target>11</maven.compiler.target>
+                <aws.java.sdk.version>1.12.264</aws.java.sdk.version>
+                <jknack.handlebars.version>4.3.1</jknack.handlebars.version>
+                <snakeyaml.version>1.33</snakeyaml.version>
+            </properties>
+            <dependencies>
+                <!-- Removed from java11 but required by jersey -->
+                <dependency>
+                    <groupId>javax.xml.bind</groupId>
+                    <artifactId>jaxb-api</artifactId>
+                    <version>2.3.0</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.sun.xml.bind</groupId>
+                    <artifactId>jaxb-core</artifactId>
+                    <version>2.3.0</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.sun.xml.bind</groupId>
+                    <artifactId>jaxb-impl</artifactId>
+                    <version>2.3.0</version>
+                </dependency>
+                <dependency>
+                    <groupId>javax.activation</groupId>
+                    <artifactId>javax.activation-api</artifactId>
+                    <version>1.2.0</version>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <!-- This profile is been used by multiple apps, booking-downstream-processor, OS etc -->
             <id>dw-2-jdk11-networks</id>
             <activation>
                 <property>
@@ -340,16 +388,17 @@
             <!-- meant for smaller apps like registration, self-service-report, dbmigration etc -->
             <properties>
                 <java.version>11</java.version>
-                <dropwizard.version>2.1.1</dropwizard.version>
-                <jackson.annotations.version>2.13.3</jackson.annotations.version>
+                <dropwizard.version>2.1.4</dropwizard.version>
+                <jackson.databind.version>2.13.4.2</jackson.databind.version>
+                <jackson.annotations.version>2.13.4</jackson.annotations.version>
                 <guice.version>4.1.0</guice.version>
                 <lombok.version>1.18.6</lombok.version>
                 <mockito.version>2.27.0</mockito.version>
                 <maven.compiler.source>11</maven.compiler.source>
                 <maven.compiler.target>11</maven.compiler.target>
                 <aws.java.sdk.version>1.12.264</aws.java.sdk.version>
-                <jknack.handlebars.version>4.2.1</jknack.handlebars.version>
-                <snakeyaml.version>1.27</snakeyaml.version>
+                <jknack.handlebars.version>4.3.1</jknack.handlebars.version>
+                <snakeyaml.version>1.33</snakeyaml.version>
             </properties>
             <dependencies>
                 <!-- Removed from java11 but required by jersey -->
@@ -492,6 +541,7 @@
         <module>oceanschedules-process/reporter</module>
         <module>oceanschedules-process/port-pair-reader</module>
         <module>oceanschedules-process/collector</module>
+        <module>oceanschedules-process/port-pair-generator</module>
         <module>partner-integrator</module>
         <module>network/referencedata</module>
         <module>shipment</module>

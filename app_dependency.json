@@ -185,7 +185,9 @@
     "oceanschedules-process/loader", 
     "oceanschedules-process/staging", 
     "oceanschedules-process/reporter",
-    "oceanschedules-process/port-pair-reader"
+    "oceanschedules-process/port-pair-reader",
+    "oceanschedules-process/collector",
+    "oceanschedules-process/port-pair-generator"
   ],
   "partner-integrator/pi-commons": [
     "partner-integrator/pi-booking-processor", 

@@ -2,7 +2,6 @@ package com.inttra.mercury.connections.service;
 
 import com.google.common.base.Strings;
 import com.google.common.base.Supplier;
-import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
@@ -15,6 +14,7 @@ import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.ConnectionRule;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
+import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
@@ -99,7 +99,6 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         List<ServiceModule> resultList = new ArrayList<>();
         NetworkParticipant custNetworkParticipant = validateAndGetNetworkParticipantAsCustomer(() -> networkParticipantService.getNetworkParticipantById(customerNetworkParticipantId));
         NetworkParticipant carrNetworkParticipant = validateAndGetNetworkParticipantAsCarrier(() -> networkParticipantService.getNetworkParticipantById(carrierNetworkParticipantId));
-        validateLoggedInUserAsAdmin(inttraPrincipal, custNetworkParticipant);
         List<ModuleType> participantModules = getModules(custNetworkParticipant.getInttraCompanyId(), carrNetworkParticipant.getInttraCompanyId());
         ServiceModule.DEFAULT_SERVICE_MODULES.forEach(serviceModule -> {
             ServiceModule copyOfServiceModule = JsonSupport.deepCopy(serviceModule);
@@ -252,23 +251,29 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
         prepCarrierConnectionRequest(carrierConnectionRequest);
         validateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, loggedInUserNp);
-
+        // Set the status to pending approval.
+        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.PENDING_APPROVAL).build());
         CarrierConnectionRequest persistedCarrierConnectionRequest = carrierConnectionRequest.getId() > 0 ? updateCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest)
                 : addCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
 
         // Send notification to Carrier
         // Set CustomerInfo before making the following call
         // Connection RuleId is set during create. If NULL, No matching rules found.
-        if(!Strings.isNullOrEmpty(persistedCarrierConnectionRequest.getConnectionRuleId())) {
-            Optional<ConnectionRule> partnerConnectionRule = connRulesService.getConnectionRuleById(persistedCarrierConnectionRequest.getConnectionRuleId());
-            partnerConnectionRule.ifPresent(pRule -> {
-                if(pRule.isActive() && pRule.isSendNotificationForNewRequests()) {
-                    emailSender.sendConnectionRequestCarrierEmail(persistedCarrierConnectionRequest, pRule.getNotificationEmailAddresses());
-                }
-            });
+        List<String> carrierRecipientAddressListFromConnectionRule = getCarrierRecipientAddressListFromConnectionRule(carrierConnectionRequest);
+        if(carrierRecipientAddressListFromConnectionRule != null && !carrierRecipientAddressListFromConnectionRule.isEmpty()) {
+            emailSender.sendConnectionRequestCarrierEmail(persistedCarrierConnectionRequest, carrierRecipientAddressListFromConnectionRule);
         }
-        persistedCarrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.PENDING_APPROVAL).build());
-        return updateCarrierConnectionRequest(inttraPrincipal, persistedCarrierConnectionRequest);
+        return persistedCarrierConnectionRequest;
+    }
+
+    // CarrierConnectionRequest is already prepped with ConnectionRuleId (check)
+    private List<String> getCarrierRecipientAddressListFromConnectionRule(CarrierConnectionRequest carrierConnectionRequest) {
+        if(!Strings.isNullOrEmpty(carrierConnectionRequest.getConnectionRuleId())) {
+            Optional<ConnectionRule> partnerConnectionRule = connRulesService.getConnectionRuleById(carrierConnectionRequest.getConnectionRuleId());
+            return partnerConnectionRule.filter(pRule -> pRule.isActive() && pRule.isSendNotificationForNewRequests())
+                    .map(pRule -> pRule.getNotificationEmailAddresses()).orElse(Collections.emptyList());
+        }
+        return Collections.emptyList();
     }
 
     private CarrierConnectionRequest addCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
@@ -278,24 +283,31 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
             throw new IllegalArgumentException("Carrier Connection already exists between these partners.");
         }
         carrierConnectionRequest.setActive(true);
-        carrierConnectionRequest.setStatus(ConnectionRequestStatus.statusBuilder(ConnectionRequestStatusType.SUBMITTED).build());
-        validateIfLOAIsAllowed(carrierConnectionRequest);
-        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, Collections.emptyList());
+        List<Field> fieldList = Collections.singletonList(Field.builder().name("carrierConnectionRequest").displayName("New Request").build());
+        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, fieldList);
     }
 
-    private void validateIfLOAIsAllowed(CarrierConnectionRequest carrierConnectionRequest) {
-        if(carrierConnectionRequest.getLoaId() != null && carrierConnectionRequest.getLoaId() > 0) {
-            ParticipantLOA loaSettings =  connRulesService.getParticipantLOA(carrierConnectionRequest.getCarrierNetworkParticipantId());
-            if(!loaSettings.isLoaRequired()) {
-                throw new IllegalArgumentException("LOA is not required for the given carrier");
-            }
+    /**
+     * Validate
+     *      if LOA is required but not uploaded.
+     *      if LOA is not required but uploaded.
+     *
+     * @param carrierConnectionRequest
+     */
+    private void validateLOA(CarrierConnectionRequest carrierConnectionRequest) {
+        ParticipantLOA loaSettings =  connRulesService.getParticipantLOA(carrierConnectionRequest.getCarrierNetworkParticipantId());
+        if (loaSettings.isLoaRequired() && !carrierConnectionRequest.isLoaUploaded()) {
+            throw new IllegalArgumentException("LOA is required for this carrier. Please configure.");
+        }
+        if(!loaSettings.isLoaRequired() && carrierConnectionRequest.isLoaUploaded()) {
+            throw new IllegalArgumentException("LOA is not required for the given carrier");
         }
     }
 
     private CarrierConnectionRequest updateCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
         CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequest.getId())
                 .orElseThrow(() -> new NotFoundException("No Carrier Connection Request found for id: " + carrierConnectionRequest.getId()));
-        validateIfLOAIsAllowed(carrierConnectionRequestFromDB);
+        carrierConnectionRequest.setAuditTrailId(carrierConnectionRequestFromDB.getAuditTrailId()); // set the auditrailid
         return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest,
                 carrierConnectionRequestFromDB.getDifference(carrierConnectionRequest));
     }
@@ -320,11 +332,28 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         }
 
         connAuditTrailService.save(carrierConnectionRequestUpdated.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES,
-                carrierConnectionRequestUpdated.getDifference(carrierConnectionRequestFromDB));
+                carrierConnectionRequestFromDB.getDifference(carrierConnectionRequestUpdated));
+
+
+        List<String> recipientList = null;
+        if (ConnectionRequestStatusType.DE_MAPPED.equals(carrierConnectionRequestUpdated.getStatus().getType())) {
+            recipientList = getCarrierRecipientAddressListFromConnectionRule(carrierConnectionRequestFromDB);
+        }
+        else {
+            recipientList = carrierConnectionRequestFromDB.isSendNotification() ? carrierConnectionRequestFromDB.getNotificationEmailAddresses() : Collections.emptyList();
+        }
+
+
+        if(recipientList != null && !recipientList.isEmpty()) {
+            emailSender.sendConnectionRequestCustomerEmail(carrierConnectionRequestUpdated, recipientList);
+        }
+
     }
 
     private boolean hasServiceListChanged(List<ModuleType> serviceListFromDB, List<ModuleType> serviceListFromRequest) {
-        return !Sets.difference(Sets.newHashSet(serviceListFromDB), Sets.newHashSet(serviceListFromRequest)).isEmpty();
+        List<String> serviceListFromDBSorted = serviceListFromDB.stream().map(ModuleType::getCode).sorted().collect(Collectors.toList());
+        List<String> serviceListFromRequestSorted = serviceListFromRequest.stream().map(ModuleType::getCode).sorted().collect(Collectors.toList());
+        return !serviceListFromDBSorted.equals(serviceListFromRequestSorted);
     }
 
     public List<StatusReason> getStatusReasonList(ConnectionRequestStatusType mappingStatus) {
@@ -336,12 +365,16 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         ConnectionsAuditTrail auditTrail = null;
         carrierConnectionRequest.setActive(true);
         try {
-            auditTrail = newConnectionRequest ?
-                    connAuditTrailService.save(inttraPrincipal, Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates) :
-                    connAuditTrailService.save(carrierConnectionRequest.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates);
-            carrierConnectionRequest.setAuditTrailId(auditTrail.getAuditTrailId());
-            return newConnectionRequest ? carrierConnectionDao.addCarrierConnectionRequest(carrierConnectionRequest) :
-            carrierConnectionDao.updateCarrierConnectionRequest(carrierConnectionRequest);
+
+            if(newConnectionRequest) {
+                auditTrail = connAuditTrailService.save(inttraPrincipal, Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates);
+                carrierConnectionRequest.setAuditTrailId(auditTrail.getAuditTrailId());
+                return carrierConnectionDao.addCarrierConnectionRequest(carrierConnectionRequest);
+            }
+            else {
+                auditTrail = connAuditTrailService.save(carrierConnectionRequest.getAuditTrailId(), inttraPrincipal,Feature.CARRIER_CONNECTIONS_UPDATES, fieldUpdates);
+                return carrierConnectionDao.updateCarrierConnectionRequest(carrierConnectionRequest);
+            }
         }
         catch (Exception ex) {
             log.error("Error while adding/updating the carrier connection request", ex);
@@ -365,7 +398,13 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     private List<DataField> getDataFields(NetworkParticipant customerNetworkParticipant, NetworkParticipant carrierNetworkParticipant) {
-        List<ConnectionRule> carrierConnectionRules =  connRulesService.findConnectionRules(carrierNetworkParticipant.getId(), null, true);
+        // Get connection rule status
+        ParticipantConnectionRulesStatus connectionRulesStatus = connRulesService.getParticipantConnectionRulesStatus(carrierNetworkParticipant.getId());
+
+        // connection rules on considered only when its ConnectionRuleStatus is enabled.
+        List<ConnectionRule> carrierConnectionRules = connectionRulesStatus.isStatus() ?
+                connRulesService.findConnectionRulesByNetworkParticipantId(carrierNetworkParticipant.getId()) : Collections.emptyList();
+
         Country customerRegAddressCountry = Country.builder().standardName(getNetworkParticipantAddressCountry(customerNetworkParticipant)).build();
         Supplier<Optional<Country>> customerRegAddressCountrySupplier = () -> Optional.ofNullable(geographyService.getCountry(customerRegAddressCountry));
 
@@ -373,24 +412,20 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 .map(ConnectionRule::getFields).findFirst().orElse(DataField.getDefaultDataFieldsForSelection())
                 .stream().collect(Collectors.toMap(dField -> dField.getFieldName(), dataField -> dataField));
 
+
         // Add Gov Tax Id field Id not present
-        if(!dataFieldMap.containsKey(DataField.GOVT_TAX_ID.getFieldName())) {
-            dataFieldMap.put(DataField.GOVT_TAX_ID.getFieldName(), DataField.getGovtTaxId(customerRegAddressCountrySupplier));
-        }
+        dataFieldMap.put(DataField.GOVT_TAX_ID.getFieldName(), DataField.getGovtTaxId(customerRegAddressCountrySupplier));
+        dataFieldMap.put(DataField.CUSTOMER_COMMENTS.getFieldName(), DataField.CUSTOMER_COMMENTS);
+        dataFieldMap.put(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), DataField.CUSTOMER_CONTACT_EMAIL);
 
-        if(!dataFieldMap.containsKey(DataField.CUSTOMER_COMMENTS.getFieldName())) {
-            dataFieldMap.put(DataField.CUSTOMER_COMMENTS.getFieldName(), DataField.CUSTOMER_COMMENTS);
-        }
-
-        if(!dataFieldMap.containsKey(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName())) {
-            dataFieldMap.put(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), DataField.CUSTOMER_CONTACT_EMAIL);
-        }
 
         return dataFieldMap.values().stream().map(dataField -> {
-            if(dataField.getIsRequired() == null) {
-                dataField.setIsRequired(DataFieldRequiredType.O);
+            // Clone all the static objects before modifying
+            DataField clonedDataField = (DataField) dataField.clone();
+            if(clonedDataField.getIsRequired() == null) {
+                clonedDataField.setIsRequired(DataFieldRequiredType.O);
             }
-            return dataField;
+            return clonedDataField;
         }).collect(Collectors.toList());
     }
 
@@ -457,11 +492,20 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 throw new ForbiddenException("Carrier Connections cannot be updated in this state by carrier");
             }
         }
+
+
+        // check if loa is required and provided.
+        validateLOA(carrierConnectionRequest);
+
         // Validate DataFields
         List<DataField> dataFieldListFromDB = getDataFields(loggedInUser, carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId());
         if (dataFieldListFromDB != null) {
             dataFieldListFromDB.forEach(dataFieldFromDB -> {
                 dataFieldFromDB.setFieldValue(carrierConnectionRequest.getNamedDataFieldValue(dataFieldFromDB.getFieldName()));
+                DataField.getNamedField(dataFieldFromDB.getFieldName()).ifPresent(dfieldFromConfiguration -> {
+                    dataFieldFromDB.setMaxSize(dfieldFromConfiguration.getMaxSize());
+                    dataFieldFromDB.setErrorText(Strings.isNullOrEmpty(dataFieldFromDB.getErrorText()) ? dfieldFromConfiguration.getErrorText() : dataFieldFromDB.getErrorText());
+                });
             });
 
             if (dataFieldListFromDB.stream().anyMatch(dataField -> !dataField.isValid())) {

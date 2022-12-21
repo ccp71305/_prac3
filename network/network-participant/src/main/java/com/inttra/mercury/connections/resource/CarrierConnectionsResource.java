@@ -17,7 +17,10 @@ import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequest
 import com.inttra.mercury.connections.model.carrierconnections.ServiceModule;
 import com.inttra.mercury.connections.model.carrierconnections.StatusReason;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
+import com.inttra.mercury.connections.service.CarrierConnectionRequestsMigrationService;
 import com.inttra.mercury.connections.service.CarrierConnectionService;
+import com.inttra.mercury.connections.service.ConnectionRulesReadService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
@@ -48,13 +51,16 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.charset.Charset;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.connections.service.Utils.getCsvObjectWriter;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
@@ -75,19 +81,30 @@ public class CarrierConnectionsResource {
 
     private CarrierConnectionService connectionService;
     private ConnectionService connManagementService;
+    private CarrierConnectionRequestsMigrationService migrationService;
+    private ConnectionRulesReadService connectionRulesService;
 
     private static final DateFormat QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
 
     @Inject
-    public CarrierConnectionsResource(CarrierConnectionService connectionService, ConnectionService connManagementService) {
+    public CarrierConnectionsResource(CarrierConnectionService connectionService,
+                                      ConnectionService connManagementService,
+                                      CarrierConnectionRequestsMigrationService migrationService,
+                                      ConnectionRulesReadService connectionRulesService) {
         this.connectionService = connectionService;
         this.connManagementService = connManagementService;
+        this.migrationService = migrationService;
+        this.connectionRulesService = connectionRulesService;
     }
 
     @GET
     @Timed
     @Path("/participant/modules")
-    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public List<ServiceModule> getParticipantModules(@Context SecurityContext securityContext,
                                                      @Valid @Positive @QueryParam("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                      @Valid @Positive @QueryParam("carrierNetworkParticipantId") int carrierNetworkParticipantId) {
@@ -237,11 +254,17 @@ public class CarrierConnectionsResource {
 
                 int offset = 0;
                 int counter = 0;
-                Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output));
+
+                List<DataField> customDataFields = connectionRulesService.getParticipantMasterDataFields(loggedInUser, carrierNetworkParticipantId)
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .filter(dataField -> DataFieldType.Custom.equals(dataField.getFieldType()))
+                        .collect(Collectors.toList());
+
+                List<String> customColumns = customDataFields.stream().map(DataField::getDisplayName).collect(Collectors.toList());
+                Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output, Charset.forName("UTF-8")));
                 while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
                     counter++;
-                    firstBatch = false;
-
                     CarrierConnectionRequests carrierConnectionRequests = connectionService.getCarrierConnectionRequestsForCarrier(loggedInUser, carrierNetworkParticipantId,
                             customerNetworkParticipantId,
                             Collections.emptyList(),
@@ -258,11 +281,12 @@ public class CarrierConnectionsResource {
                         break;
                     }
                     offset = offset + carrierConnectionRequests.getBatchSize();
-                    writer = firstBatch ? getCsvObjectWriter(CarrierConnectionRequestExport.class, true) :
-                            getCsvObjectWriter(CarrierConnectionRequestExport.class, false);
-                    writer.writeValues(bufferedWriter).writeAll(carrierConnectionRequests.getRequests()
-                            .stream().filter(Objects::nonNull).map(CarrierConnectionRequest::buildCarrierConnectionRequestForExport).toArray());
+                    writer = getCsvObjectWriter(CarrierConnectionRequestExport.class, firstBatch, customColumns); // Header is true only for first batch.
+                    List<CarrierConnectionRequestExport> exportList = carrierConnectionRequests.getRequests()
+                            .stream().filter(Objects::nonNull).map(CarrierConnectionRequest::buildCarrierConnectionRequestForExport).collect(Collectors.toList());
+                    writer.writeValues(bufferedWriter).writeAll(exportList.toArray());
                     bufferedWriter.flush();
+                    firstBatch = false;
                 }
             }
         };
@@ -323,11 +347,7 @@ public class CarrierConnectionsResource {
     @POST
     @Timed
     @Path("/bulkdemap")
-    @RolesAllowed({NETWORK_ADMIN_ROLE,
-            COMPANY_USER_ADMIN_ROLE,
-            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
-            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE})
     public void demapBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkDeMapRequest bulkDeMapRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         connManagementService.deMapConnectionsInBulk(loggedInUser, bulkDeMapRequest);
@@ -352,6 +372,19 @@ public class CarrierConnectionsResource {
     public List<StatusReason> getStatusReason(@Context SecurityContext securityContext, @Valid @NotNull @QueryParam("status") ConnectionRequestStatusType mappingStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return connectionService.getStatusReasonList(mappingStatus);
+    }
+
+    @POST
+    @Timed
+    @Path("/migrate/{customerNetworkParticipantId}")
+    public Map<String, String > migrateConnectionRequests(@Context SecurityContext securityContext,
+                                                          @Valid @NotNull @Positive @PathParam("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                          @QueryParam("override") boolean override,
+                                                          @QueryParam("mockedloaid") Integer mockedloaId,
+                                                          @QueryParam("carrierInttraCompanyId") Integer carrierInttraCompanyId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return migrationService.migrateCustomerConnectionRequests(loggedInUser, customerNetworkParticipantId, override,
+                carrierInttraCompanyId, mockedloaId);
     }
 
 

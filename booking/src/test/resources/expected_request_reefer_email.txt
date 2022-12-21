@@ -138,15 +138,15 @@ MAIN CARRIAGE:
 --------------------------------------------------
 
 --------------------------------------------------
-OUTER PACK 1 DETAILS:
+OUTER PACK 3160 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
-   Package Type:  TYPEVALUE_Sy12345
+   Package Type:  (AE) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
-   CARGO DESCRIPTION (OUTER PACK 1):
+   CARGO DESCRIPTION (OUTER PACK 3160):
    --------------------------------------------------
    GOODSDESCRIPTION_kh4oRzSpo
 
@@ -164,72 +164,85 @@ OUTER PACK 1 DETAILS:
       Cargo Height:  348.72886982739 Feet
 
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 1):
+   EQUIPMENTIDENT (OUTER PACK 3160):
    --------------------------------------------------
       Number of Packages:  4601
       Cargo Weight (Excluding Tare):  669.526 Pounds
       Gross Volume:  45.3454 Cubic Feet
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 1):
+   EQUIPMENTIDENT (OUTER PACK 3160):
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.234 Pounds
       Gross Volume:  489.6932 Cubic Feet
 
    --------------------------------------------------
-   HAZARDOUS DETAILS (OUTER PACK 1):
+   HAZARDOUS DETAILS (OUTER PACK 3160):
    --------------------------------------------------
-   PROPER SHIPPING NAME
-   shippingName
 
-   UN Number:  undgNumber
-   IMO Code:  abc, imoCode1, imoCode2
-   Net-Net Weight:  123 Pounds
-   Net Volume:  234 Gallons
-   Regulation Page Number:  substanceNumber
-   Regulation Version Number:  versionNumber
-   Flash Point Temperature:  shipmentFlashpoint Centigrade
-   Packing Group:  2 (Medium Danger)
+   PROPER SHIPPING NAME:  shippingName
+
+   TECHNICAL NAME:  technicalName
+
+   UN Number/NA Number:  undgNumber
+   IMDG Amendment:  versionNumber
+   IMO Classification:  abc
+   Sub Risk 1:  imoCode1
+   Sub Risk 2:  imoCode2
+   Not Marine Pollutant
    EMS:  emsNumber
-   TREM Card Number:  termCardNumber
    Aggregation State:  Gas
-   IBC Package Code:  packageInfo
-   Marine Pollutant Status:  Not Marine Pollutant
-   Radioactive Measurement:  1.2 Megabecquerels
-   Acid Concentration:  2.2 Percent Acid to Water
-   Transport of Dangerous Goods in Limited Quantities
-   Inhalant Hazard
-   Empty, Uncleaned Receptacle
+   Limited Quantity
+   Packing Group:  ll (Medium Danger)
+   Net Explosive Content:  123 Pounds
+   Net Volume:  234 Gallons
+   Flash Point Temperature:  shipmentFlashpoint Centigrade
+   Segregation Group:  SGG5
 
    EMERGENCY CONTACT
-   Contact Name:  contact name
-   Contact Phone Number:  123, 234
 
-   TECHNICAL NAME
-   technicalName
+    Contact Name:  contact name
+    Contact Phone Number:  123, 234
 
-   GENERAL COMMENTS
-   additionalInformation
+   ADDITIONAL DETAILS
 
-   RADIOACTIVE GOODS INFORMATION
-   radioActiveAdditionalInformation
+    Empty, Uncleaned Receptacle
 
-   PLACARD INFORMATION
-   hazardInformation
+   US Information (49CFR)
 
-   REGULATORY INFORMATION
-   regulatoryInformation
+    Inhalant Hazard:  true
+
+   ADDITIONAL INFORMATION
+
+    Radioactive Measurement:  1.2 Megabecquerels
+    Acid Concentration:  2.2 Percent Acid to Water
+
+    General Comments
+    additionalInformation
+
+    Radioactive Goods Information
+    radioActiveAdditionalInformation
+
+    Regulatory Information
+    regulatoryInformation
+
+    Placard Information
+    hazardInformation
+
+    IBC Package Code:  packageInfo
+    TREM Card Number:  termCardNumber
+    Regulation Page Number:  substanceNumber
 
 --------------------------------------------------
-OUTER PACK 2 DETAILS:
+OUTER PACK 3159 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
-   Package Type:  TYPEVALUE_Sy12345
+   Package Type:  (AM) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
-   CARGO DESCRIPTION (OUTER PACK 2):
+   CARGO DESCRIPTION (OUTER PACK 3159):
    --------------------------------------------------
    GOODSDESCRIPTION_myKOrRPX
 
@@ -247,13 +260,13 @@ OUTER PACK 2 DETAILS:
       Cargo Height:  334.12309783238 Meter
 
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 2):
+   EQUIPMENTIDENT (OUTER PACK 3159):
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.436 Kilograms
       Gross Volume:  216.7213 Cubic Meters
    --------------------------------------------------
-   EQUIPMENTIDENT (OUTER PACK 2):
+   EQUIPMENTIDENT (OUTER PACK 3159):
    --------------------------------------------------
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.785 Pounds

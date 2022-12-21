@@ -5,10 +5,12 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.common.validation.TemperatureFormatValidationAndConversion;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
@@ -58,6 +60,8 @@ public class EquipmentValidations {
     private static final String ERROR_215332 = "215332";
     private static final String ERROR_221108 = "221108";
     private static final String ERROR_555555 = "555555";
+
+    private static final String ERROR_997009 = "997009";
 
     private static final String REEFER = "Reefer";
     private static final String HYBRID = "Hybrid";
@@ -183,7 +187,21 @@ public class EquipmentValidations {
             if(equipment.getReferences() != null){
                 checkReferenceLength(equipment.getReferences(), errors);
             }
+
+            if (equipment.getFumigationDateAndTime() != null) {
+                // Fumigation date should always be in CCYYMMDDHHMM format
+                Date date =Date.builder().dateValue(equipment.getFumigationDateAndTime().getDateValue())
+                        .dateFormat(DateFormat.CCYYMMDDHHMM).build();
+                if (!validationHelper.getDateValidations().isValidDateValue(date)
+                        || DateFormat.CCYYMMDDHHMM != equipment.getFumigationDateAndTime().getDateFormat()) {
+                    errors.add(ValidationError.builder(messages, ERROR_997009)
+                            .datevalue(equipment.getFumigationDateAndTime().getDateValue())
+                            .identifierValue(String.valueOf(equipment.getFumigationDateAndTime().getDateFormat()))
+                            .actualLength(i + 1).build());
+                }
+            }
         }
+
         return errors;
     }
 

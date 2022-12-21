@@ -114,6 +114,11 @@
       "Description": "Log level for this environment",
       "Type": "String",
       "Default": "DEBUG"
+    },
+    "prefix": {
+      "Description": "Alternative prefix",
+      "Type": "String",
+      "Default": "int"
     }
   },
   "Resources": {
@@ -229,10 +234,10 @@
               "Fn::Sub": "https://sqs.${Region}.amazonaws.com/${AccountId}/${Account}_${Environment}_${SQSName}"
             },
             "dbUser": {
-              "Fn::Sub": "/${Account}/${Environment}/${DbUser}"
+              "Fn::Sub": "/${Account}/${prefix}/${DbUser}"
             },
             "dbPassword": {
-              "Fn::Sub": "/${Account}/${Environment}/${DbPassword}"
+              "Fn::Sub": "/${Account}/${prefix}/${DbPassword}"
             },
             "dbUrl": {
               "Fn::Sub": "${DbUrl}"
@@ -275,19 +280,26 @@
     "VisibilityOutboundPollerRule": {
       "Type": "AWS::Events::Rule",
       "Properties": {
-        "Description": "VisibilityOutboundPollerRule",
+        "Description": {
+          "Fn::Sub": "${Account}-${Environment}-VisibilityOutboundPollerRule"
+        },
+        "Name": {
+          "Fn::Sub": "${Account}-${Environment}-cron-${Application}"
+        },
         "ScheduleExpression": "cron(0/2 * * * ? *)",
         "State": "ENABLED",
         "Targets": [{
           "Arn": { "Fn::GetAtt": ["VisibilityOutboundPoller", "Arn"] },
-          "Id": "VisibilityOutboundPollerTarget"
+          "Id": {
+            "Fn::Sub": "${Account}-${Environment}-targetid-${Application}"
+          }
         }]
       }
     },
     "PermissionForEventsToInvokeLambda": {
       "Type": "AWS::Lambda::Permission",
       "Properties": {
-        "FunctionName": { "Ref": "VisibilityOutboundPoller" },
+        "FunctionName": { "Fn::Sub": "${Account}-${Environment}-lambda-${Application}" },
         "Action": "lambda:InvokeFunction",
         "Principal": "events.amazonaws.com",
         "SourceArn": { "Fn::GetAtt": ["VisibilityOutboundPollerRule", "Arn"] }

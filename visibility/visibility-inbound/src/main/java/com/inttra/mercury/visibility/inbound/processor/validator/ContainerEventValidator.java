@@ -119,9 +119,14 @@ public class ContainerEventValidator {
         if (isEmpty(carrierScac)) {
             throw new WebApplicationException("Carrier must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-        // Resolve carrier or throw exception
-        return participantService.resolveInttraOwnedAlias(carrierScac)
-                .orElseThrow(() -> new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
+        // Resolve carrier by INTTRA Owned alias
+        Optional<NetworkParticipant> networkParticipant = participantService.resolveInttraOwnedAlias(carrierScac);
+        if (networkParticipant.isEmpty()) {
+            // if not found by INTTRA owned alias, then lookup by Participant. Throw exception if not found.
+            return participantService.getByScacCode(carrierScac)
+                    .orElseThrow(() -> new WebApplicationException(String.format("Carrier Identifier '%s' not found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
+        }
+        return networkParticipant.get();
     }
 
     private Geography validateEventLocation(Location eventLocation, NetworkParticipant carrier) {
@@ -331,8 +336,7 @@ public class ContainerEventValidator {
             for (String recipient : recipients) {
                 if (!isEmpty(recipient)) {
                     recipient = recipient.trim();
-                    NetworkParticipant networkParticipant = participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
-                            .orElse(participantService.getByInntraCompanyId(recipient).orElse(null));
+                    NetworkParticipant networkParticipant = participantService.resolveCustomerRecipient(carrier.getId(), recipient);
                     if (networkParticipant == null) {
                         log.warn("{} is not a valid Shared Alias, Alias, or INTTRA Company ID. Skipping recipient", recipient);
                     } else {

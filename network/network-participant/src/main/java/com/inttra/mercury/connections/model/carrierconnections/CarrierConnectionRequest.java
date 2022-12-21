@@ -8,6 +8,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.ObjectComparison;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
+import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.AccessLevel;
@@ -99,6 +100,9 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     private List<Integer> reasonIds;
 
     @JsonIgnore
+    private List<String> mappingStatusReasons;
+
+    @JsonIgnore
     public String getNotificationEmailAddressesAsString() {
         return !Strings.isNullOrEmpty(this.notificationEmailAddressesAsString) ? this.notificationEmailAddressesAsString :
                 String.join(",", this.notificationEmailAddresses == null ? Collections.emptyList() : this.notificationEmailAddresses);
@@ -116,8 +120,8 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     public List<Field> getDifference(CarrierConnectionRequest objectToCompare) {
         List<Field> diffFields = new ArrayList<>();
         if(objectToCompare != null) {
-            diffFields.addAll(compareDataFields(Collections.singletonList(this.status), Collections.singletonList(objectToCompare.status)));
-            diffFields.addAll(compareDataFields(this.fields, objectToCompare.getFields()));
+            compareField(this.status.getDisplayValue(), objectToCompare.status.getDisplayValue(), "status", "Status").ifPresent(field -> diffFields.add(field));
+            compareDataFields(this.fields, objectToCompare.getFields(), "fields", "Data Fields").ifPresent(field -> diffFields.add(field));;
             compareField(this.modules, objectToCompare.modules, "serviceModules", "Service Modules").ifPresent(field -> diffFields.add(field));
             compareField(this.active, objectToCompare.isActive()
                     , "active", "Is Active").ifPresent(field -> diffFields.add(field));
@@ -154,8 +158,10 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
     public String getNamedDataFieldValue(String fieldName) {
         return this.fields == null ? null :
                 this.fields.stream().filter(dField -> dField.getFieldName().equalsIgnoreCase(fieldName))
+                        .filter(Objects::nonNull)
                         .map(DataField::getFieldValue)
-                        .findFirst().orElse(null);
+                        .filter(Objects::nonNull)
+                        .findFirst().orElse("");
     }
 
     @JsonIgnore
@@ -192,6 +198,10 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
                 .sharedAlias(getNamedDataFieldValue(DataField.SHARED_ALIAS.getFieldName()))
                 .companyAlias(getNamedDataFieldValue(DataField.COMPANY_ALIAS.getFieldName()))
                 .contactEmail(getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getDisplayName()))
+                .companyReasons(this.mappingStatusReasons == null ? "" : this.mappingStatusReasons.stream().filter(Objects::nonNull).collect(Collectors.joining(", ")))
+                .customerComments(getNamedDataFieldValue(DataField.CUSTOMER_COMMENTS.getFieldName()))
+                .carrierComments(getNamedDataFieldValue(DataField.CARRIER_COMMENTS.getFieldName()))
+                .customFields(getCustomFields().stream().collect(Collectors.toMap(DataField::getDisplayName, DataField::getFieldValue)))
                 .build();
     }
 
@@ -201,5 +211,26 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
             return TimeUnit.MILLISECONDS.toDays(Date.from(Instant.now()).getTime() - lastModifiedDate.getTime());
         }
         return null;
+    }
+
+    // Used by UI to for display purposes
+    public List<String> getDisplayModules() {
+        return this.modules != null && !this.modules.isEmpty() ?
+                this.modules.stream().map(ModuleType::getDisplayName).collect(Collectors.toList())
+                : Collections.emptyList();
+    }
+
+    @JsonIgnore
+    public boolean isLoaUploaded() {
+        return this.loaId != null && this.loaId > 0;
+    }
+
+
+    @JsonIgnore
+    public List<DataField> getCustomFields() {
+        return this.fields == null ? Collections.emptyList() : this.fields.stream()
+                .filter(Objects::nonNull)
+                .filter(df -> DataFieldType.Custom.equals(df.getFieldType()))
+                .collect(Collectors.toList());
     }
 }

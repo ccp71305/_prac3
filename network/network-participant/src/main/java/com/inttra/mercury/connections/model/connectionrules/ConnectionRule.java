@@ -14,6 +14,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,6 +35,7 @@ public class ConnectionRule extends ObjectComparison<ConnectionRule> {
 
     private int networkParticipantId;
 
+    @NotBlank(message = "Rule name cannot be blank")
     private String ruleName;
 
     @Size(min = 1)
@@ -43,7 +45,7 @@ public class ConnectionRule extends ObjectComparison<ConnectionRule> {
 
     private boolean sendNotificationForNewRequests;
 
-    @Size(max = 6)
+    @Size(max = 6, message = "Max of 6 email address can be added to notification.")
     private List<String> notificationEmailAddresses;
 
     @JsonIgnore

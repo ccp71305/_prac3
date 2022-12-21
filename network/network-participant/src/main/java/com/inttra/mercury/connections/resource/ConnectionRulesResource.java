@@ -10,6 +10,7 @@ import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectio
 import com.inttra.mercury.connections.model.connectionrules.ParticipantCustomFields;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
+import com.inttra.mercury.connections.service.ConnectionRulesMigrationService;
 import com.inttra.mercury.connections.service.ConnectionRulesService;
 import com.inttra.mercury.geography.model.CountryBasics;
 import lombok.extern.slf4j.Slf4j;
@@ -18,9 +19,11 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Positive;
+import javax.validation.constraints.Size;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -32,7 +35,11 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Singleton
 @Path("/connectionrules")
@@ -42,10 +49,12 @@ import java.util.List;
 public class ConnectionRulesResource {
 
     private final ConnectionRulesService rulesService;
+    private final ConnectionRulesMigrationService migrationService;
 
     @Inject
-    public ConnectionRulesResource(final ConnectionRulesService rulesService) {
+    public ConnectionRulesResource(final ConnectionRulesService rulesService, final ConnectionRulesMigrationService migrationService) {
         this.rulesService = rulesService;
+        this.migrationService = migrationService;
     }
 
 
@@ -203,6 +212,17 @@ public class ConnectionRulesResource {
         rulesService.deleteConnectionRule(inttraPrincipal, networkParticipantId, ruleId);
     }
 
+    @DELETE
+    @Timed
+    @Path("/rule/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void deleteConnectionRules(@Context SecurityContext context,
+                                     @PathParam("networkParticipantId") @Valid @Positive int networkParticipantId,
+                                     @Valid @NotEmpty List<String> ruleIds) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        rulesService.deleteConnectionRules(inttraPrincipal, networkParticipantId, ruleIds);
+    }
+
 
     @POST
     @Timed
@@ -215,6 +235,21 @@ public class ConnectionRulesResource {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         boolean statusValue = status == null ? false : status.booleanValue();
         rulesService.updateConnectionRuleStatus(inttraPrincipal, networkParticipantId, ruleId, statusValue);
+    }
+
+    @POST
+    @Timed
+    @Path(("migrate"))
+    @RolesAllowed("NETWORK_ADMIN")
+    public Map<Integer, Boolean> migrateConnectionRules(@Context SecurityContext context,
+                                                        @Valid @NotEmpty @Size(min = 1, max = 50) List<Integer> carrierNetworkParticipantIds,
+                                                        @QueryParam("override") boolean override) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        Map<Integer, Boolean> results = new HashMap<>();
+        for (Integer participantId : carrierNetworkParticipantIds.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList())) {
+            results.put(participantId, migrationService.migrateConnectionRules(inttraPrincipal, participantId, override));
+        }
+        return results;
     }
 
 }
