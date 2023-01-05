@@ -9,14 +9,14 @@
 /*Modify Table `CarrierPortPair` */
 
 
-alter table OceanSchedules.carrierportpair add column request_payload text null;
-alter table OceanSchedules.carrierportpair add column process_date date null;
-alter table OceanSchedules.carrierportpair add column process_status varchar(100) null;
-alter table OceanSchedules.carrierportpair add column error_message text null;
+alter table OceanSchedules.CarrierPortPair add column request_payload text null;
+alter table OceanSchedules.CarrierPortPair add column process_date date null;
+alter table OceanSchedules.CarrierPortPair add column process_status varchar(100) null;
+alter table OceanSchedules.CarrierPortPair add column error_message text null;
 
 
 create index carrierportpair_processdt_scac__index
-    on OceanSchedules.carrierportpair (process_date, scac);
+    on OceanSchedules.CarrierPortPair (process_date, scac);
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
