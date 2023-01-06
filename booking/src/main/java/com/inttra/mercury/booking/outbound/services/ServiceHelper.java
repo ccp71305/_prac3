@@ -104,7 +104,7 @@ public class ServiceHelper {
                             dangerousGoods1.setEmergencyResponseGuideNumber(null);
                             if (dangerousGoods1.getInhalantHazard() != null &&
                                     Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {
-                                dangerousGoods1.setInhalantHazard(null);
+                                dangerousGoods1.setInhalantHazard("true");
                             }
                         });
                     }

@@ -2300,6 +2300,10 @@
 			<xs:maxLength value="35"/>
 		</xs:restriction>
 	</xs:simpleType>
+	<xs:simpleType name="StringType">
+		<xs:restriction base="xs:string">
+		</xs:restriction>
+	</xs:simpleType>
 	<xs:simpleType name="UNDGNumberType">
 		<xs:restriction base="xs:integer">
 			<xs:pattern value="[0-9][0-9][0-9][0-9]"/>
@@ -2326,6 +2330,42 @@
 	<xs:simpleType name="Int18Type">
 		<xs:restriction base="xs:integer">
 			<xs:maxInclusive value="999999999999999999"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CodeListResponsibleAgency">
+		<xs:annotation>
+			<xs:documentation>Agencies Responsible for code list</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="IMO"/>
+			<xs:enumeration value="UNECE"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SegregationGroupCodes">
+		<xs:annotation>
+			<xs:documentation>Valid group codes</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="None"/>
+			<xs:enumeration value="SGG1"/>
+			<xs:enumeration value="SGG1a"/>
+			<xs:enumeration value="SGG2"/>
+			<xs:enumeration value="SGG3"/>
+			<xs:enumeration value="SGG4"/>
+			<xs:enumeration value="SGG5"/>
+			<xs:enumeration value="SGG6"/>
+			<xs:enumeration value="SGG7"/>
+			<xs:enumeration value="SGG8"/>
+			<xs:enumeration value="SGG9"/>
+			<xs:enumeration value="SGG10"/>
+			<xs:enumeration value="SGG11"/>
+			<xs:enumeration value="SGG12"/>
+			<xs:enumeration value="SGG13"/>
+			<xs:enumeration value="SGG14"/>
+			<xs:enumeration value="SGG15"/>
+			<xs:enumeration value="SGG16"/>
+			<xs:enumeration value="SGG17"/>
+			<xs:enumeration value="SGG18"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:complexType name="LabelValueType">
@@ -2730,13 +2770,16 @@
 			<xs:element name="Marks" type="String35CharType" maxOccurs="50"/>
 		</xs:sequence>
 	</xs:complexType>
+	<!--DGS Changes agency type added start-->
 	<xs:complexType name="PIPackageTypeType">
 		<xs:simpleContent>
 			<xs:extension base="String35CharType">
 				<xs:attribute name="Code" type="String3CharType" use="optional"/>
+				<xs:attribute name="AgencyType" type="CodeListResponsibleAgency" use="optional"/>
 			</xs:extension>
 		</xs:simpleContent>
 	</xs:complexType>
+	<!--DGS Changes agency type added end-->
 	<xs:complexType name="PISplitGoodsType">
 		<xs:sequence>
 			<xs:element name="EquipmentIdentifier" type="String17CharType"/>
@@ -2749,6 +2792,13 @@
 		<xs:sequence>
 			<xs:element name="Name" type="String35CharType"/>
 			<xs:element name="Phone" type="String512CharType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIHazardousGoodsSegregationGroup">
+		<xs:sequence>
+			<xs:element name="Group" type="StringType" minOccurs="0"/>
+			<xs:element name="GroupCode" type="SegregationGroupCodes" minOccurs="0"/>
+			<xs:element name="Description" type="StringType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="PIEquipmentTypeType">
@@ -3179,32 +3229,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="SegregationGroup" minOccurs="0" maxOccurs="4">
-				<xs:simpleType>
-					<xs:restriction base="xs:string">
-						<xs:enumeration value="None"/>
-						<xs:enumeration value="SGG1"/>
-						<xs:enumeration value="SGG1a"/>
-						<xs:enumeration value="SGG2"/>
-						<xs:enumeration value="SGG3"/>
-						<xs:enumeration value="SGG4"/>
-						<xs:enumeration value="SGG5"/>
-						<xs:enumeration value="SGG6"/>
-						<xs:enumeration value="SGG7"/>
-						<xs:enumeration value="SGG8"/>
-						<xs:enumeration value="SGG9"/>
-						<xs:enumeration value="SGG10"/>
-						<xs:enumeration value="SGG11"/>
-						<xs:enumeration value="SGG12"/>
-						<xs:enumeration value="SGG13"/>
-						<xs:enumeration value="SGG14"/>
-						<xs:enumeration value="SGG15"/>
-						<xs:enumeration value="SGG16"/>
-						<xs:enumeration value="SGG17"/>
-						<xs:enumeration value="SGG18"/>
-					</xs:restriction>
-				</xs:simpleType>
-			</xs:element>
+			<xs:element name="SegregationGroups" type="PIBKHazardousSegregationGroups" minOccurs="0"/>
 			<xs:element name="NANumberApplicable" type="xs:boolean" minOccurs="0"/>
 			<xs:element name="ReportableQuantity" type="xs:boolean" minOccurs="0"/>
 			<xs:element name="EmergencyResponseGuideNumber" type="StringMax5CharType" minOccurs="0"/>
@@ -3223,6 +3248,11 @@
 	<xs:complexType name="PIBKHazardousGoodsContactsType">
 		<xs:sequence>
 			<xs:element name="Contact" type="PIHazardousGoodsContactType" maxOccurs="3"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBKHazardousSegregationGroups">
+		<xs:sequence>
+			<xs:element name="SegregationGroup" type="PIHazardousGoodsSegregationGroup" maxOccurs="4"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="PIBRCargoType">
