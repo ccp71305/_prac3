@@ -457,7 +457,7 @@ public class EdiCustomizations {
         if(transportLegs!=null && !transportLegs.isEmpty()){
             //get the total number of main carriages
             long totalMainCarriageCount = transportLegs.stream()
-                    .filter(leg->leg.getStage().equals(TransportStageType.MainCarriage))
+                    .filter(leg->leg.getStage()==TransportStageType.MainCarriage)
                     .count();
 
             //logic needs to be applied only if total number of main carriages is more than 2
