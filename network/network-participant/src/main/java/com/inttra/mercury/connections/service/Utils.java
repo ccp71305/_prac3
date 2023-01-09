@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.service;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
+import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
@@ -184,10 +185,14 @@ public class Utils {
         }
     }
 
-    public static ObjectWriter getCsvObjectWriter(Class clazz, boolean withHeader) {
+    public static ObjectWriter getCsvObjectWriter(Class clazz, boolean withHeader, List<String> customColumns) {
         CsvMapper csvMapper = CsvMapper.csvBuilder()
                 .configure(JsonGenerator.Feature.IGNORE_UNKNOWN, true)
                 .build();
-        return withHeader ? csvMapper.writerFor(clazz).with(csvMapper.schemaFor(clazz).withHeader()) : csvMapper.writerFor(clazz).with(csvMapper.schemaFor(clazz).withoutHeader());
+        CsvSchema schema = CsvSchema.builder()
+                .addColumnsFrom(csvMapper.schemaFor(clazz))
+                .addColumns(customColumns, CsvSchema.ColumnType.STRING)
+                .build();
+        return withHeader ? csvMapper.writerFor(clazz).with(schema.withHeader()) : csvMapper.writerFor(clazz).with(schema.withoutHeader());
     }
 }

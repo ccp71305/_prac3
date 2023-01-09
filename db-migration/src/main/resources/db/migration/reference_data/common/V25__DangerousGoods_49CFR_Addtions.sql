@@ -1,0 +1,14 @@
+INSERT INTO DangerousGoods (imdgVersion, undgNumber, properShippingName, imoClass1, packingGroup)
+VALUES ('40-20', '1993', 'COMBUSTIBLE LIQUID, N.O.S.', null, 'III'),
+    ('40-20', '1993', 'COMPOUNDS, CLEANING LIQUID', '3', 'I'),
+       ('40-20', '1993', 'COMPOUNDS, CLEANING LIQUID', '3', 'II'),
+       ('40-20', '1993', 'COMPOUNDS, CLEANING LIQUID', '3', 'III'),
+       ('40-20', '1993', 'COMPOUNDS, TREE KILLING, LIQUID OR COMPOUNDS, WEED KILLING, LIQUID', '3', 'I'),
+       ('40-20', '1993', 'COMPOUNDS, TREE KILLING, LIQUID OR COMPOUNDS, WEED KILLING, LIQUID', '3', 'II'),
+       ('40-20', '1993', 'COMPOUNDS, TREE KILLING, LIQUID OR COMPOUNDS, WEED KILLING, LIQUID', '3', 'III'),
+       ('40-20', '1993', 'DIESEL FUEL', '3', 'III'),
+       ('40-20', '1993', 'FUEL OIL', '3', 'III'),
+       ('40-20', '3077', 'HAZARDOUS WASTE, SOLID, N.O.S.', '9', 'III'),
+       ('40-20', '3077', 'OTHER REGULATED SUBSTANCES, SOLID, N.O.S', '9', 'III'),
+       ('40-20', '3082', 'HAZARDOUS WASTE, LIQUID, N.O.S.', '9', 'III'),
+       ('40-20', '3082', 'OTHER REGULATED SUBSTANCES, LIQUID, N.O.S', '9', 'III');

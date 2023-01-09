@@ -168,4 +168,23 @@ public class CarrierConnectionDao {
     public List<Integer> getExistingAssociatedCarrierNpIdList(int customerNetworkParticipantId) {
         return mapper.getExistingAssociatedCarrierNpIdList(customerNetworkParticipantId);
     }
+
+    public void updateAudit(CarrierConnectionRequest carrierConnectionRequest) {
+        mapper.updateAudit(carrierConnectionRequest);
+    }
+
+    public void deleteConnectionRequest(CarrierConnectionRequest carrierConnectionRequest) {
+        if(carrierConnectionRequest.getId() > 0) {
+            mapper.deleteConnectionStatusReason(carrierConnectionRequest.getId());
+            mapper.deleteConnectionServices(carrierConnectionRequest.getId());
+            mapper.deleteConnectionDataFields(carrierConnectionRequest.getId());
+
+            if(carrierConnectionRequest.getLoaId() != null && carrierConnectionRequest.getLoaId() > 0) {
+                mapper.deleteConnectionLOA(carrierConnectionRequest.getLoaId().intValue());
+            }
+
+            mapper.deleteConnectionRequest(carrierConnectionRequest.getId());
+        }
+
+    }
 }

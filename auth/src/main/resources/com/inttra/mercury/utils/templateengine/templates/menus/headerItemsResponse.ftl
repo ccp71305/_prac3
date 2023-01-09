@@ -19,11 +19,9 @@
         childItems:
   <#if (companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")) && !(inttraCompanyId?contains("1000"))>
     <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006") || roles?contains("3008"))>
+      <#if (!carrierConnectionsV2Enabled)>
           - itemName: customerConnections
             itemLabel: ${langBundle['header.label.customerConnectionsLabel']}
-      <#if carrierConnectionsV2Enabled>
-            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/customer-connections
-      <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/customerConnections/{ts}
       </#if>
     </#if>
@@ -31,7 +29,7 @@
           - itemName: connectionRequests
             itemLabel: ${langBundle['header.label.connectionRequestsLabel']}
       <#if carrierConnectionsV2Enabled>
-            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/customer-connections
+            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/customer-request
       <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/connectionRequests/{ts}
       </#if>

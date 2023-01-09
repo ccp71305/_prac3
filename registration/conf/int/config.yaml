@@ -55,6 +55,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participant/compliance
   - name: user
     uri: https://api-alpha.inttra.com/network/user/create
+  - name: ui-configuration
+    uri: https://api-alpha.inttra.com/network/ui-configuration
 
 dynamoDbConfig:
   environment: inttra_int_registration
@@ -63,3 +65,9 @@ dynamoDbConfig:
 
 emailSenderConfig:
   sourceEmail: INTTRA Registration <no-reply@registration-alpha.inttra.com>
+
+environmentConfig:
+  shipmentPortalURL: https://alpha.inttra.com
+  myAdminPortalURL: https://myadmin-alpha.inttra.com
+  myAdminHarmonizedPortalURL: https://my-admin-alpha.inttra.com
+
