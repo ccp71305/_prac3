@@ -1,0 +1,15 @@
+update Network.DangerousGoods set variant='d' where undgNumber='1993' and properShippingName='COMBUSTIBLE LIQUID, N.O.S.' and packingGroup='III';
+update Network.DangerousGoods set variant='e' where undgNumber='1993' and properShippingName='COMPOUNDS, CLEANING LIQUID' and imoClass1='3' and packingGroup='I';
+update Network.DangerousGoods set variant='f' where undgNumber='1993' and properShippingName='COMPOUNDS, CLEANING LIQUID' and imoClass1='3' and packingGroup='II';
+update Network.DangerousGoods set variant='g' where undgNumber='1993' and properShippingName='COMPOUNDS, CLEANING LIQUID' and imoClass1='3' and packingGroup='III';
+update Network.DangerousGoods set variant='h' where undgNumber='1993' and properShippingName='COMPOUNDS, TREE KILLING, LIQUID OR COMPOUNDS, WEED KILLING, LIQUID' and imoClass1='3' and packingGroup='I';
+update Network.DangerousGoods set variant='i' where undgNumber='1993' and properShippingName='COMPOUNDS, TREE KILLING, LIQUID OR COMPOUNDS, WEED KILLING, LIQUID' and imoClass1='3' and packingGroup='II';
+update Network.DangerousGoods set variant='j' where undgNumber='1993' and properShippingName='COMPOUNDS, TREE KILLING, LIQUID OR COMPOUNDS, WEED KILLING, LIQUID' and imoClass1='3' and packingGroup='III';
+update Network.DangerousGoods set variant='k' where undgNumber='1993' and properShippingName='DIESEL FUEL' and imoClass1='3' and packingGroup='III';
+update Network.DangerousGoods set variant='l' where undgNumber='1993' and properShippingName='FUEL OIL' and imoClass1='3' and packingGroup='III';
+update Network.DangerousGoods set variant='a' where undgNumber='3077' and properShippingName='ENVIRONMENTALLY HAZARDOUS SUBSTANCE, SOLID, N.O.S.' and imoClass1='9' and packingGroup='III';
+update Network.DangerousGoods set variant='b' where undgNumber='3077' and properShippingName='HAZARDOUS WASTE, SOLID, N.O.S.' and imoClass1='9' and packingGroup='III';
+update Network.DangerousGoods set variant='c' where undgNumber='3077' and properShippingName='OTHER REGULATED SUBSTANCES, SOLID, N.O.S' and imoClass1='9' and packingGroup='III';
+update Network.DangerousGoods set variant='a' where undgNumber='3082' and properShippingName='ENVIRONMENTALLY HAZARDOUS SUBSTANCE, LIQUID, N.O.S.' and imoClass1='9' and packingGroup='III';
+update Network.DangerousGoods set variant='b' where undgNumber='3082' and properShippingName='HAZARDOUS WASTE, LIQUID, N.O.S.' and imoClass1='9' and packingGroup='III';
+update Network.DangerousGoods set variant='c' where undgNumber='3082' and properShippingName='OTHER REGULATED SUBSTANCES, LIQUID, N.O.S' and imoClass1='9' and packingGroup='III';

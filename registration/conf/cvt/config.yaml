@@ -65,3 +65,8 @@ dynamoDbConfig:
 
 emailSenderConfig:
   sourceEmail: INTTRA Registration <no-reply@registration-test.inttra.com>
+
+environmentConfig:
+  shipmentPortalURL: https://test.inttra.com
+  myAdminPortalURL: https://myadmin-test.inttra.com
+  myAdminHarmonizedPortalURL: https://my-admin-test.inttra.com

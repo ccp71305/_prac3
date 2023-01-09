@@ -7,6 +7,8 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.RawEmailSender;
+import com.inttra.mercury.registration.config.EnvironmentConfig;
+import com.inttra.mercury.registration.config.RegistrationConfig;
 import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigurationService;
@@ -54,12 +56,20 @@ public class EmailSenderTest {
     EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader(emailTemplateList);
 
     handlebarsTemplateEmailSender = new HandlebarsTemplateEmailSender(null, rawEmailSender, emailTemplatesLoader);
-    EmailSenderConfig config = new EmailSenderConfig();
-    config.setSourceEmail(fromEmailAddress);
+    EmailSenderConfig emailSenderConfig = new EmailSenderConfig();
+    emailSenderConfig.setSourceEmail(fromEmailAddress);
+    RegistrationConfig registrationConfig = RegistrationConfig.builder()
+            .emailSenderConfig(emailSenderConfig)
+            .environmentConfig(EnvironmentConfig.builder()
+                    .shipmentPortalURL("https://ship.inttra.com")
+                    .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
+                    .build())
+            .build();
+
 
     uiConfigurationService = mock(UIConfigurationService.class);
     when(uiConfigurationService.getCarrierConnectionsV2Configuration()).thenReturn(false);
-    emailSender = new EmailSender(handlebarsTemplateEmailSender, config, uiConfigurationService);
+    emailSender = new EmailSender(handlebarsTemplateEmailSender, registrationConfig, uiConfigurationService);
     diffMatchPatch = new DiffMatchPatch();
 
   }
