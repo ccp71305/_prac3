@@ -4,7 +4,6 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -23,7 +22,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
-import com.inttra.mercury.util.JsonSupport;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -32,11 +30,8 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.stream.Collectors;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class EdiCustomizationsTest {
 
