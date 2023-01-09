@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -447,4 +448,42 @@ public class EdiCustomizations {
             log.info("Bayer transport after customization : "+JsonSupport.toJson(confirmPendingMessage.getTransportLegs()));
         }
     }
+
+    public void transportLegCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
+        List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
+        log.info("Transport before customization : "+JsonSupport.toJson(transportLegs));
+
+        if(transportLegs!=null && !transportLegs.isEmpty()){
+            //get the total number of main carriages
+            long totalMainCarriageCount = transportLegs.stream()
+                    .filter(leg->leg.getStage()==TransportStageType.MainCarriage)
+                    .count();
+
+            //logic needs to be applied only if total number of main carriages is more than 2
+            if(totalMainCarriageCount>2) {
+                int counter = 1;//used to count the main carriages
+                List<Leg> toBeRemovedMC = new ArrayList<>();
+                for (Leg leg : transportLegs) {
+                    if (leg.getStage()!=null && leg.getStage()==TransportStageType.MainCarriage) {
+                        if(counter > 1 && counter < totalMainCarriageCount) {
+                            //main carriages between first and last
+                            toBeRemovedMC.add(leg);
+                        }else if(counter>=totalMainCarriageCount){
+                            //stop iterating once the last main carriage is encountered
+                            break;
+                        }
+                        //increment counter each time main carriage is encountered
+                        counter++;
+                    }
+
+                }
+                //remove main carriages between first and last
+                transportLegs.removeAll(toBeRemovedMC);
+                bookingRequestContract.setTransportLegs(transportLegs);
+            }
+        }
+        log.info("Transport after customization : "+JsonSupport.toJson(bookingRequestContract.getTransportLegs()));
+    }
+
 }
