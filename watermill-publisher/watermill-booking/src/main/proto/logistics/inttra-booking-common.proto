@@ -134,6 +134,8 @@ message DangerousGoods {
   bool technical_name_required = 42;
   string shipment_flash_point = 43;
   string inhalant_hazard_indicator_code = 44;
+  repeated SegregationGroup segregation_groups = 45;
+
 
 
   message RadioactivityMeasure {
