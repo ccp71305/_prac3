@@ -467,11 +467,8 @@ public class EdiCustomizations {
             case REQUEST :
             case AMEND :
             case CANCEL :
-
             BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
             List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
-            log.info("Transport before customization : " + JsonSupport.toJson(transportLegs));
-
             if (transportLegs != null && !transportLegs.isEmpty()) {
                 //get the total number of main carriages
                 long totalMainCarriageCount = transportLegs.stream()
@@ -480,6 +477,7 @@ public class EdiCustomizations {
 
                 //logic needs to be applied only if total number of main carriages is more than 2
                 if (totalMainCarriageCount > 2) {
+                    log.info("Transport before customization : " + JsonSupport.toJson(transportLegs));
                     int counter = 1;//used to count the main carriages
                     List<Leg> toBeRemovedMC = new ArrayList<>();
                     for (Leg leg : transportLegs) {
