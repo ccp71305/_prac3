@@ -356,12 +356,13 @@
     ]
   }
   ],
-  "packageDetails": [ {
+  "packageDetails": [
+    {
     "packageType": "OUTER",
     "lineNumber": 3160,
     "count": 2888,
     "typeCode": "ShortName",
-    "typeValue": "Aerosol",
+    "typeValue": "AE",
     "typeDescription": "TYPEVALUE_Sy12345",
     "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
     "goodsClassificationType": "SchedB",
@@ -484,12 +485,13 @@
 
       }
     ]
-  } , {
+  } ,
+    {
     "packageType": "OUTER",
     "lineNumber": 3159,
     "count": 5690,
     "typeCode": "ShortName",
-    "typeValue": "Aerosol",
+    "typeValue": "AM",
     "typeDescription": "TYPEVALUE_Sy12345",
     "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
     "goodsClassificationType": "SchedB",

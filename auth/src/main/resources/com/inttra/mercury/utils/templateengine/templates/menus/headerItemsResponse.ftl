@@ -19,11 +19,10 @@
         childItems:
   <#if (companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")) && !(inttraCompanyId?contains("1000"))>
     <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006") || roles?contains("3008"))>
-      <#if carrierConnectionsV2Enabled>
-      <#else>
-        - itemName: customerConnections
-          itemLabel: ${langBundle['header.label.customerConnectionsLabel']}
-          itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/customerConnections/{ts}
+      <#if (!carrierConnectionsV2Enabled)>
+          - itemName: customerConnections
+            itemLabel: ${langBundle['header.label.customerConnectionsLabel']}
+            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/customerConnections/{ts}
       </#if>
     </#if>
     <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006"))>
