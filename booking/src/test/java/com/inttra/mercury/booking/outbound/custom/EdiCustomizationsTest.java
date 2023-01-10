@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -241,6 +242,29 @@ public class EdiCustomizationsTest {
         assertThat(firstStartLocationCountry.getCountryName()).isEqualTo("Antwerp Container Terminal Q730 Antwerpsebaan 57 2040 Antwerpen BE");
     }
 
+    @Test
+    public void testConvertToConfirm(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingResponseType(BookingResponseType.ConditionallyAccepted);
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        ediCustomizations.convertToConfirm(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(confirmPendingMessage.getBookingResponseType()).isNotNull();
+        assertThat(confirmPendingMessage.getBookingResponseType()).isEqualTo(BookingResponseType.Accepted);
+    }
+
+    @Test
+    public void testConvertToConfirmDiffRespType(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingResponseType(BookingResponseType.Pending);
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        ediCustomizations.convertToConfirm(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(confirmPendingMessage.getBookingResponseType()).isNotNull();
+        assertThat(confirmPendingMessage.getBookingResponseType()).isEqualTo(BookingResponseType.Pending);
+    }
 
     @Test
     public void testMultiMainCarriageOnlyCustomization(){
@@ -351,7 +375,6 @@ public class EdiCustomizationsTest {
         assertThat(mcLegs.size()).isEqualTo(1);
         assertThat(mcLegs.get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("SINGAPORE");
     }
-
 
 
     private Equipment getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode(String haulageArrangement, String passThroughCode) {
