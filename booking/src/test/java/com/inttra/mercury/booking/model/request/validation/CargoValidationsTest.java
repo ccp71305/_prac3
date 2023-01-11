@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.validation.DateValidations;
@@ -32,6 +33,7 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -914,5 +916,41 @@ public class CargoValidationsTest {
         packageDetails.setInTypeDescription("InTypeDescription");
         packageDetails.setInInTypeDescription("InTypeDescription");
         assertThat(errors).isEmpty();
+    }
+
+
+    @Test
+    public void testSegregationGroupForDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setSegregationGroup(SegregationGroup.BROMATES);
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isNotNull().hasSize(1).extracting(ValidationError::getCode, ValidationError::getCargoLineNumber)
+                .containsExactly(tuple(CargoValidations.ERROR_997010, 1L));
+    }
+
+    @Test
+    public void testSegregationGroupsForDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setSegregationGroups(Arrays.asList(SegregationGroup.BROMATES));
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isEmpty();
     }
 }
