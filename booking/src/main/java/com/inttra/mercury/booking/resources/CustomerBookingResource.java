@@ -23,7 +23,6 @@ import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.service.ValidationService;
-import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
@@ -91,14 +90,6 @@ public class CustomerBookingResource {
                                           @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
         Booking booking = bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
         if (booking != null) {
-            if(booking.getDetails() != null){
-                //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
-                List<BookingDetail> details = booking.getDetails();
-                for(BookingDetail detail:details) {
-                    BackwardCompatibilityUtil.mergeSegregationGroups(detail.getPayload());
-                }
-                //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
-            }
             return booking.getDetails();
         } else {
             throw new NotFoundException(
