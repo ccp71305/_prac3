@@ -3,7 +3,9 @@ package com.inttra.mercury.booking.util;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BackwardCompatibilityUtil {
@@ -27,12 +29,18 @@ public class BackwardCompatibilityUtil {
                         for (DangerousGoods dangerousGood : dangerousGoods) {
                             //check if the segregation group object has value
                             if(dangerousGood.getSegregationGroup()!=null){
+                                if(dangerousGood.getSegregationGroups()!=null && !dangerousGood.getSegregationGroups().isEmpty()){
                                 //check if the list already has the segregation group code present in it
                                 if (!dangerousGood.getSegregationGroups().stream()
                                         .filter(sg -> sg.getGroupCode() == dangerousGood.getSegregationGroup().getGroupCode())
                                         .findFirst().isPresent()) {
                                     //add the group object to the list
                                     dangerousGood.getSegregationGroups().add(dangerousGood.getSegregationGroup());
+                                }
+                                }else{
+                                    List<SegregationGroup> segregationGroups = new ArrayList<>();
+                                    segregationGroups.add(dangerousGood.getSegregationGroup());
+                                    dangerousGood.setSegregationGroups(segregationGroups);
                                 }
                                 //nullify the unused segregation group object
                                 dangerousGood.setSegregationGroup(null);

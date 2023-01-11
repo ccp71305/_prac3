@@ -21,7 +21,6 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
-import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -90,7 +89,7 @@ public class DangerousGoods {
     private SegregationGroup segregationGroup;
 
     @ApiModelProperty(value = "Grouping of Dangerous Goods having certain similar chemical properties. ")
-    private List<SegregationGroup> segregationGroups = new ArrayList<>();
+    private List<SegregationGroup> segregationGroups;
 
     @ApiModelProperty(value = "Indicated if NA Number is applicable for US shipments. ")
     private boolean naNumberApplicable;
