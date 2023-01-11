@@ -8,9 +8,11 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.RadioactivityMeasure;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -945,6 +947,61 @@ public class CargoValidationsTest {
         DangerousGoods dangerous0 = new DangerousGoods();
         dangerous0.setUndgNumber("1234");
         dangerous0.setSegregationGroups(Arrays.asList(SegregationGroup.BROMATES));
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isEmpty();
+    }
+
+    @Test
+    public void testSadtSadpDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        Temperature sadt = new Temperature(TemperatureType.CEL,"23");
+        Temperature sapt = new Temperature(TemperatureType.FAH,"24");
+        dangerous0.setSadp(sapt);
+        dangerous0.setSadt(sadt);
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isNotNull().hasSize(1).extracting(ValidationError::getCode, ValidationError::getCargoLineNumber)
+                .containsExactly(tuple(CargoValidations.ERROR_997011, 1L));
+    }
+
+    public void testSadtDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        Temperature sadt = new Temperature(TemperatureType.CEL,"23");
+        dangerous0.setSadt(sadt);
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isEmpty();
+    }
+
+    public void testSadpDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        Temperature sapt = new Temperature(TemperatureType.FAH,"24");
+        dangerous0.setSadp(sapt);
         innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
         List<PackageDetails> packages = new ArrayList<>();
         packages.add(innerPackage);
