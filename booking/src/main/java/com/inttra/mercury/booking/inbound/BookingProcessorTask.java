@@ -526,7 +526,7 @@ public class BookingProcessorTask {
                                                               JavaType type,
                                                               BeanDescription beanDescription,
                                                               JsonDeserializer<?> deserializer) {
-                return new EnumDeserializer(beanDescription.getBeanClass(), errors);
+				return new EnumDeserializer(beanDescription.getBeanClass(), errors);
             }
 
             @Override
@@ -545,6 +545,7 @@ public class BookingProcessorTask {
             }
         });
         mapper.registerModule(simpleModule);
+		factory.setCodec(mapper);
         JsonParser parser = factory.createParser(receivedMessage);
         return mapper.readValue(parser, contractType);
     }
