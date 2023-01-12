@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
@@ -15,10 +16,11 @@ import java.util.List;
 
 public interface PortPairMapper {
 
-    @Select("SELECT `id`, `scac`, `loadPortUnCode`, `destinationPortUnCode`, `supportedByCarrier`, " +
-            "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-            "FROM `OceanSchedules`.`CarrierPortPair` ")
-    @Results(value = {
+    @Select("SELECT id, scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier, " +
+            " createdDate, createdBy, lastModifiedDate, lastModifiedBy, " +
+            " requestPayload, processDate, processStatus, errorMessage " +
+            "FROM OceanSchedules.CarrierPortPair ")
+    @Results(id = "CarrierPortPairResult", value = {
             @Result(column = "id", property = "id"),
             @Result(column = "scac", property = "scac"),
             @Result(column = "loadPortUnCode", property = "loadPortUnCode"),
@@ -27,49 +29,48 @@ public interface PortPairMapper {
             @Result(column = "createdDate", property = "createdDate"),
             @Result(column = "createdBy", property = "createdBy"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
-            @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "requestPayload", property = "requestPayload"),
+            @Result(column = "processDate", property = "processDate"),
+            @Result(column = "processStatus", property = "processStatus"),
+            @Result(column = "errorMessage", property = "errorMessage")
     })
     List<PortPair> selectAll();
 
-
+    
     @SelectProvider(type = PortPairSQLBuilder.class, method = "buildPortPairSearchQuery")
-    @Results(value = {
-            @Result(column = "id", property = "id"),
-            @Result(column = "scac", property = "scac"),
-            @Result(column = "loadPortUnCode", property = "loadPortUnCode"),
-            @Result(column = "destinationPortUnCode", property = "destinationPortUnCode"),
-            @Result(column = "supportedByCarrier", property = "supportedByCarrier"),
-            @Result(column = "createdDate", property = "createdDate"),
-            @Result(column = "createdBy", property = "createdBy"),
-            @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
-            @Result(column = "lastModifiedBy", property = "lastModifiedBy")
-    })
+    @ResultMap("CarrierPortPairResult")
     List<PortPair> select(@Param("scac") String scac, @Param("loadPortUnCode") String loadPortUnCode,
                           @Param("destinationPortUnCode") String destinationPortUnCode, @Param("supportedByCarrier") Boolean supportedByCarrier);
 
 
-    @Select("SELECT `id`, `scac`, `loadPortUnCode`, `destinationPortUnCode`, `supportedByCarrier`, " +
-            "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-            "FROM `OceanSchedules`.`CarrierPortPair` " +
+    @Select("SELECT id, scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier, " +
+            " createdDate, createdBy, lastModifiedDate, lastModifiedBy, " +
+            " requestPayload, processDate, processStatus, errorMessage " +
+            "FROM OceanSchedules.CarrierPortPair " +
             "WHERE id = #{id} ")
+    @ResultMap("CarrierPortPairResult")
     PortPair selectById(@Param("id") Integer id);
 
 
-    @Insert("INSERT INTO `OceanSchedules`.`CarrierPortPair` (`id`, `scac`, `loadPortUnCode`, `destinationPortUnCode`, " +
-            "`supportedByCarrier`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+    @Insert("INSERT INTO OceanSchedules.CarrierPortPair ( " + 
+            "id, scac, loadPortUnCode, destinationPortUnCode, " +
+            "supportedByCarrier, createdDate, createdBy, lastModifiedDate, lastModifiedBy, " +
+            "requestPayload, processDate, processStatus, errorMessage ) " +
             "VALUES (#{id}, #{scac}, #{loadPortUnCode}, #{destinationPortUnCode}, #{supportedByCarrier}, " +
-            "CURRENT_TIMESTAMP, #{createdBy}, CURRENT_TIMESTAMP, #{lastModifiedBy}) ")
+            "CURRENT_TIMESTAMP, #{createdBy}, CURRENT_TIMESTAMP, #{lastModifiedBy}, " +
+            "#{requestPayload}, #{processDate}, #{processStatus}, #{errorMessage}) ")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertPortPair(PortPair portPair);
 
 
-    @Update("UPDATE `OceanSchedules`.`CarrierPortPair` SET `supportedByCarrier` = #{supportedByCarrier}, " +
-            "`lastModifiedBy` = #{lastModifiedBy}, `lastModifiedDate` = CURRENT_TIMESTAMP " +
-            "WHERE `id` = #{id}")
+    @Update("UPDATE OceanSchedules.CarrierPortPair SET supportedByCarrier = #{supportedByCarrier}, " +
+            "lastModifiedBy = #{lastModifiedBy}, lastModifiedDate = CURRENT_TIMESTAMP " +
+            "WHERE id = #{id}")
     int updatePortPair(PortPair portPair);
 
 
-    @Delete("DELETE FROM `OceanSchedules`.`CarrierPortPair` " +
+    @Delete("DELETE FROM OceanSchedules.CarrierPortPair " +
             "WHERE id = #{id}")
     int delete(@Param("id") Integer id);
 }

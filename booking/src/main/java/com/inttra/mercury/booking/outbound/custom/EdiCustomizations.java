@@ -463,40 +463,49 @@ public class EdiCustomizations {
     }
 
     public void transportLegCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
-        BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
-        List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
-        log.info("Transport before customization : "+JsonSupport.toJson(transportLegs));
+        switch (contract.getBookingStateValue()) {
+            case REQUEST :
+            case AMEND :
+            case CANCEL :
+            BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
+            List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
+            if (transportLegs != null && !transportLegs.isEmpty()) {
+                //get the total number of main carriages
+                long totalMainCarriageCount = transportLegs.stream()
+                        .filter(leg -> leg.getStage() == TransportStageType.MainCarriage)
+                        .count();
 
-        if(transportLegs!=null && !transportLegs.isEmpty()){
-            //get the total number of main carriages
-            long totalMainCarriageCount = transportLegs.stream()
-                    .filter(leg->leg.getStage()==TransportStageType.MainCarriage)
-                    .count();
-
-            //logic needs to be applied only if total number of main carriages is more than 2
-            if(totalMainCarriageCount>2) {
-                int counter = 1;//used to count the main carriages
-                List<Leg> toBeRemovedMC = new ArrayList<>();
-                for (Leg leg : transportLegs) {
-                    if (leg.getStage()!=null && leg.getStage()==TransportStageType.MainCarriage) {
-                        if(counter > 1 && counter < totalMainCarriageCount) {
-                            //main carriages between first and last
-                            toBeRemovedMC.add(leg);
-                        }else if(counter>=totalMainCarriageCount){
-                            //stop iterating once the last main carriage is encountered
-                            break;
+                //logic needs to be applied only if total number of main carriages is more than 2
+                if (totalMainCarriageCount > 2) {
+                    log.info("Transport before customization : " + JsonSupport.toJson(transportLegs));
+                    int counter = 1;//used to count the main carriages
+                    List<Leg> toBeRemovedMC = new ArrayList<>();
+                    for (Leg leg : transportLegs) {
+                        if (leg.getStage() != null && leg.getStage() == TransportStageType.MainCarriage) {
+                            if (counter > 1 && counter < totalMainCarriageCount) {
+                                //main carriages between first and last
+                                toBeRemovedMC.add(leg);
+                            } else if (counter >= totalMainCarriageCount) {
+                                //stop iterating once the last main carriage is encountered
+                                break;
+                            }
+                            //increment counter each time main carriage is encountered
+                            counter++;
                         }
-                        //increment counter each time main carriage is encountered
-                        counter++;
-                    }
 
+                    }
+                    //remove main carriages between first and last
+                    transportLegs.removeAll(toBeRemovedMC);
+                    bookingRequestContract.setTransportLegs(transportLegs);
+                    log.info("Transport after customization : "+JsonSupport.toJson(contract.calcTrasnportLegs()));
                 }
-                //remove main carriages between first and last
-                transportLegs.removeAll(toBeRemovedMC);
-                bookingRequestContract.setTransportLegs(transportLegs);
             }
+            break;
+            default:
+                break;
+
         }
-        log.info("Transport after customization : "+JsonSupport.toJson(bookingRequestContract.getTransportLegs()));
+
     }
 
 }
