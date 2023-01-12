@@ -38,6 +38,7 @@ import com.inttra.mercury.booking.outbound.model.NotificationCollector;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
+import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -139,9 +140,21 @@ public class BookingService {
     public Booking getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
 
-        if (booking != null && hasAccess(actor.getCompanyId(), booking)) {
-            fixAddressMess(booking);
-        	return booking;
+        if(booking != null ) {
+            if(booking.getDetails() != null){
+                //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
+                List<BookingDetail> details = booking.getDetails();
+                for(BookingDetail detail:details) {
+                    BackwardCompatibilityUtil.mergeSegregationGroups(detail.getPayload());
+                }
+                //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
+            }
+            if (hasAccess(actor.getCompanyId(), booking)) {
+                fixAddressMess(booking);
+                return booking;
+            }else{
+                return null;
+            }
         }
         else {
         	return null;

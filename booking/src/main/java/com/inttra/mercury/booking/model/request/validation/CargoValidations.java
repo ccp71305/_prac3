@@ -62,6 +62,8 @@ public class CargoValidations {
     public static final String ERROR_221056 = "221056";
     public static final String ERROR_221063 = "221063";
     public static final String ERROR_996019 = "996019";
+    public static final String ERROR_997010 = "997010";
+    public static final String ERROR_997011 = "997011";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -283,6 +285,15 @@ public class CargoValidations {
                 }catch(DateTimeParseException dpe) {
                     errors.add(ValidationError.builder(messages, ERROR_996018).cargoLineNumber(cargoIndex).datevalue(dangerousGood.getEndOfHoldingTime().getDateValue()).build());
                 }
+            }
+            //as part of changing segregation groups to a list in 23.1
+            if(dangerousGood.getSegregationGroup() != null){
+                errors.add(ValidationError.builder(messages, ERROR_997010).cargoLineNumber(cargoIndex).build());
+            }
+
+            if (dangerousGood.getSadp() != null && StringUtils.isNotBlank(dangerousGood.getSadp().getValue())
+                        && dangerousGood.getSadt()!=null && StringUtils.isNotBlank(dangerousGood.getSadt().getValue())) {
+                errors.add(ValidationError.builder(messages, ERROR_997011).cargoLineNumber(cargoIndex).build());
             }
         });
     }
