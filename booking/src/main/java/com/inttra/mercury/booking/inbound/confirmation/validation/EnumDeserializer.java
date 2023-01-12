@@ -32,11 +32,17 @@ public class EnumDeserializer extends StdDeserializer {
         Class<Enum> clazz = (Class<Enum>) _valueClass;
         String input = parser.getValueAsString();
         //Seggregation group requires specific deserialization
-        if(_valueClass.getSimpleName().equalsIgnoreCase("SegregationGroup")){
-            //to get entire object
-             ObjectNode node = parser.readValueAsTree();
-             //resolved Enum based on groupcode
-            return SegregationGroup.forValues(null,node.get("groupCode").textValue(), null);
+        if(("SegregationGroup").equalsIgnoreCase(_valueClass.getSimpleName())){
+            try {
+                //to get entire object
+                ObjectNode node = parser.readValueAsTree();
+                //resolved Enum based on groupcode
+                input = node.get("groupCode").textValue();
+                return SegregationGroup.forValues(null, input, null);
+            }
+            catch (Exception e){
+                log.error("Exception while deserializing segregation code",e);
+            }
         }else {
             if (_valueClass.isEnum()) {
                 Enum[] values = clazz.getEnumConstants();
