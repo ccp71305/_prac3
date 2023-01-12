@@ -13,7 +13,7 @@ import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_
 
 public enum ConnectionRequestStatusType {
     SUBMITTED("SUBMITTED", false, false, false, 0),
-    PENDING_APPROVAL("PENDING APPROVAL", false, true, false, 3),
+    PENDING_APPROVAL("PENDING APPROVAL", true, true, false, 3),
     APPROVED("APPROVED", false, false, false, 1),
     DECLINED("DECLINED", true, true, true, 2),
     PENDING_ADDITIONAL_INFO("PENDING ADDL INFO", true, true, true, 5),
