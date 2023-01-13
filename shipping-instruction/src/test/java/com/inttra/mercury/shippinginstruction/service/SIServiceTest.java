@@ -50,7 +50,7 @@ public class SIServiceTest {
 
     @Before
     public void setUp() {
-        siService = new SIService(SIElasticSearchService, ediReconcileDao, siDraftDao,networkService,siInttraService);
+        siService = new SIService(SIElasticSearchService, ediReconcileDao, siDraftDao,networkService,siInttraService, null);
         when(SIElasticSearchService.getSISummary(any(), any())).thenReturn(new ElasticSearchResponse(1, 1, Arrays.asList("12345")));
         when(ediReconcileDao.getEDIReconcile(any())).thenReturn(Arrays.asList(
                 new EDIReconcile("", "ACCEPTED", ""),
