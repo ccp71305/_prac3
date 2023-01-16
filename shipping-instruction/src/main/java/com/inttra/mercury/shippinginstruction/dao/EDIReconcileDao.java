@@ -9,7 +9,6 @@ import org.skife.jdbi.v2.Handle;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,8 +63,8 @@ public class EDIReconcileDao {
         return siRecords;
     }
 
-    public boolean updateReconcile(String siInttraRef, SIAcknowledgementStatus status) {
-        if (status == SIAcknowledgementStatus.NOACK) {
+    public boolean acceptOrRejectSI(String siInttraRef, SIAcknowledgementStatus status) {
+        if (status == SIAcknowledgementStatus.NOACK || status == SIAcknowledgementStatus.PENDING) {
             return false;
         }
 
