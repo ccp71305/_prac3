@@ -15,7 +15,6 @@ import org.mockito.Mockito;
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
-import java.util.Arrays;
 import java.util.Collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,7 +55,7 @@ public class SIAcknowledgementResourceTest {
         request.setSiInttraReference("123");
         request.setStatus(SIAcknowledgementStatus.ACCEPTED);
         when(siDao.findByInttraReferenceNumber("123")).thenReturn(Collections.singletonList(siVersion));
-        when(ediReconcileDao.updateReconcile("123", SIAcknowledgementStatus.ACCEPTED)).thenReturn(true);
+        when(ediReconcileDao.acceptOrRejectSI("123", SIAcknowledgementStatus.ACCEPTED)).thenReturn(true);
 
         //when
         Boolean response = siAcknowledgementResource.updateSIAcknowledge(securityContext, request);
