@@ -1,13 +1,13 @@
 package com.inttra.mercury.visibility.common.persistence.mapper;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.jdbc.SQL;
 
 /**
  *
  */
-@Log
+@Slf4j
 public class ContainerEventOutboundThresholdSqlBuilder {
 
     public String buildOutboundThresholdUpdate(OutboundThreshold outboundThreshold) {
