@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 import com.inttra.mercury.watermill.booking.type.AcidConcentrationTypeMap;
 import com.inttra.mercury.watermill.booking.type.DimentionTypeMap;
 import com.inttra.mercury.watermill.booking.type.ExceptedQuantityMap;
@@ -373,6 +374,17 @@ public class CargoTransformer {
             if(dangerousGood.getSegregationGroup()!=null){
 
                 dangerousBuilder.setSegregationGroup(SegregationGroupMap.resolve(dangerousGood.getSegregationGroup()));
+            }
+
+            //Segregation groups addition
+            if (dangerousGood.getSegregationGroups() != null) {
+                for (SegregationGroup segregationGroup : dangerousGood.getSegregationGroups()) {
+                    if (segregationGroup != null) {
+                        dangerousBuilder.addSegregationGroups(SegregationGroupMap.resolve(segregationGroup));
+
+                    }
+                }
+
             }
             dangerousBuilder.setNaNumberApplicable(dangerousGood.isNaNumberApplicable());
             dangerousBuilder.setReportableQuantity(dangerousGood.isReportableQuantity());

@@ -224,7 +224,7 @@
                   <goal>jar</goal>
                 </goals>
                 <configuration>
-                  <finalName>booking-model-1.0.1</finalName>
+                  <finalName>booking-model-1.0.2.M</finalName>
                   <includes>
                     <include>com/inttra/mercury/booking/model/**/*.*</include>
                     <include>com/inttra/mercury/booking/inbound/**/*.*</include>
@@ -262,12 +262,12 @@
                   <goal>deploy-file</goal>
                 </goals>
                 <configuration>
-                  <file>C:\Code\mercury-services\booking/target/booking-model-1.0.1.jar</file>
+                  <file>C:\Users\aantony\Project\LocalRepo\mercury-services\booking/target/booking-model-1.0.2.M.jar</file>
                   <repositoryId>booking-model-s3-release</repositoryId>
                   <url>s3://inttra-deployment/Booking/repo/release</url>
                   <groupId>com.inttra.mercury</groupId>
                   <artifactId>booking</artifactId>
-                  <version>1.0.1.M</version>
+                  <version>1.0.2.M</version>
                   <generatePom>true</generatePom>
                 </configuration>
               </execution>
