@@ -8,16 +8,19 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineRequest;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
@@ -39,6 +42,7 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Carrier Booking API")
+@Slf4j
 public class CarrierBookingResource {
     
     private BookingService bookingService;
@@ -64,6 +68,9 @@ public class CarrierBookingResource {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        if (contract.getChannel() == Channel.API || contract.getChannel() == Channel.WEB) {
+            log.info("Booking Payload : "+ Json.toJsonString(contract));
+        }
         return BookingResourceUtil.calcResponse(bookingService.confirm((InttraPrincipal) actor, contract, null));
     }
 
@@ -143,6 +150,9 @@ public class CarrierBookingResource {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        if (contract.getChannel() == Channel.API || contract.getChannel() == Channel.WEB) {
+            log.info("Booking Payload : "+ Json.toJsonString(contract));
+        }
         return BookingResourceUtil.calcResponse(bookingService.replace(actor, contract, null));
     }
 
@@ -173,6 +183,9 @@ public class CarrierBookingResource {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        if (contract.getChannel() == Channel.API || contract.getChannel() == Channel.WEB) {
+            log.info("Booking Payload : "+ Json.toJsonString(contract));
+        }
         return BookingResourceUtil.calcResponse(bookingService.pending(actor, contract, null));
     }
 
