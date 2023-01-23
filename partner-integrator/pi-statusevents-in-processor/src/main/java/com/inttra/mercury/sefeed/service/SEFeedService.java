@@ -201,6 +201,7 @@ public class SEFeedService {
             bkTransaction.setType(CVisibilityConstants.BOOKING);
             bkTransaction.setIdentifierValue(booking.getInttraReferenceNumber());
             bkMatchData.add(bkTransaction);
+            log.info("Set Matched BK");
         }
         /*
         Optional<List<String>> inttraRefs = repository.getBKMatchData(transactionId);
@@ -319,6 +320,7 @@ public class SEFeedService {
             List<TransactionParty> parties = new ArrayList<>();
             //Get all parties from latest customer version except Carrier
             if (latestCustomerBookingDetail != null) {
+                log.info("Last customer version BK ID: {} Seq: {}", latestCustomerBookingDetail.getBookingId(), latestCustomerBookingDetail.getSequenceNumber());
                 parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList()
                         .stream()
                         .filter(party -> !party.getPartyRole().equals("Carrier"))
@@ -327,6 +329,7 @@ public class SEFeedService {
 
             //Get Carrier from Latest Carrier Version, Also party types that are not present in Latest Customer Version
             if (latestCarrierBookingDetail != null) {
+                log.info("Last carrier version BK ID: {} Seq: {}", latestCarrierBookingDetail.getBookingId(), latestCarrierBookingDetail.getSequenceNumber());
                 for (TransactionParty transactionParty : latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
                     if (!parties.stream().filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst().isPresent()) {
                         parties.add(transactionParty);
