@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.service.ValidationService;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
@@ -116,6 +117,9 @@ public class CustomerBookingResource {
         setBooker(actor, party);
 
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        if (contract.getChannel() == Channel.API || contract.getChannel() == Channel.WEB) {
+            log.info("Booking Payload : "+ Json.toJsonString(contract));
+        }
         return BookingResourceUtil.calcResponse(bookingService.request(actor, contract, null));
     }
 
@@ -133,6 +137,9 @@ public class CustomerBookingResource {
             contract.setInttraReference(inttraReference);
             final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
             contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+            if (contract.getChannel() == Channel.API || contract.getChannel() == Channel.WEB) {
+                log.info("Booking Payload : "+ Json.toJsonString(contract));
+            }
             return BookingResourceUtil.calcResponse(bookingService.amend(actor, contract, null));
         }else{
             throw new IllegalArgumentException(
