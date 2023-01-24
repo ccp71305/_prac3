@@ -298,4 +298,8 @@ public class NetworkParticipantDao {
     public boolean doesNetworkParticipantExist(String inttraCompanyId) {
         return mapper.getNetworkParticipantCountByInttraCompanyId(inttraCompanyId) > 0;
     }
+
+    public List<NetworkParticipant> getNetworkParticipantChildren(int parentNetworkParticipantId) {
+        return readOnlyMapper.getNetworkParticipantChildren(parentNetworkParticipantId);
+    }
 }
