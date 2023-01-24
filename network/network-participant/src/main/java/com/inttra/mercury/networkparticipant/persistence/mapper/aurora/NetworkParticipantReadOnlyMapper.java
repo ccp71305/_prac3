@@ -102,8 +102,8 @@ public interface NetworkParticipantReadOnlyMapper {
 
     @Select({"select n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status, " +
             "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from Network.NetworkParticipant n  " +
-            " inner join Network.NetworkParticipant_Hierarchy_VW nphv on n.Id = nphv.ChildNetworkParticipantId " +
-            " WHERE nphv.ParentNetworkParticipantId = #{parentNetworkParticipantId}"})
+            " inner join Network.V_NetworkParticipant_Hierarchy nphv on n.Id = nphv.childNetworkParticipantId " +
+            " WHERE nphv.parentNetworkParticipantId = #{parentNetworkParticipantId}"})
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> getNetworkParticipantChildren(@Param("parentNetworkParticipantId") int parentNetworkParticipantId);
 }
