@@ -357,55 +357,69 @@ public class SEFeedService {
                     partyVO.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
                     partiesWithAccess.add(partyVO);
                 } catch (Exception ex) {
-                    log.debug("Ignoring unidentified parties ", ex);
+                    log.warn("Ignoring unidentified parties ", ex);
                 }
             }
         }
 
         if (matchIndicator.isSi_match_ind()) {
-            partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getSIPartiesWithAccess(transactionId))); //TODO
+            addPartiesWithAccess(partiesWithAccess, repository.getSIPartiesWithAccess(transactionId), null);
         }
 
         if (matchIndicator.isFour_f_match_ind()) {
-            partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getFFPartiesWithAccess(transactionId),
-                    PIPartyIdentifierTransactionTypeValues.FF));
+            addPartiesWithAccess(partiesWithAccess, repository.getFFPartiesWithAccess(transactionId), PIPartyIdentifierTransactionTypeValues.FF);
         }
 
-        Set<CPartiesWithAccessVO> carrier = buildSetForPartiesWithAccess(repository.getCarrierForAccess(transactionId))
-                .stream().map(party -> {
-                    if (booking != null) {
-                        party.setRole(PIPartyIdentifierRoleValues.Carrier);
-                        party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
-                    }
-                    return party;
-                }).collect(Collectors.toSet());
-        partiesWithAccess.addAll(carrier);
+        addCarrierParty(partiesWithAccess, repository.getCarrierForAccess(transactionId), booking);
+
         return partiesWithAccess.stream().collect(Collectors.toList());
     }
 
-    private Set<CPartiesWithAccessVO> buildSetForPartiesWithAccess(Optional<Set<String>> companies) throws Exception {
-        return buildSetForPartiesWithAccess(companies, null);
+    private void addPartiesWithAccess(Set<CPartiesWithAccessVO> partiesWithAccess,
+                                      Optional<Set<String>> companiesToAdd,
+                                      PIPartyIdentifierTransactionTypeValues transactionType) throws Exception {
+        Set<CPartiesWithAccessVO> additionalPartiesWithAccess = buildSetForPartiesWithAccess(companiesToAdd, null);
+        if (additionalPartiesWithAccess != null) {
+            partiesWithAccess.addAll(additionalPartiesWithAccess);
+        }
     }
 
     private Set<CPartiesWithAccessVO> buildSetForPartiesWithAccess(Optional<Set<String>> companies,
                                                                    PIPartyIdentifierTransactionTypeValues transactionType) throws Exception {
         Set<CPartiesWithAccessVO> partiesWithAccess = null;
         if (companies.isPresent()) {
-            partiesWithAccess = new HashSet<CPartiesWithAccessVO>();
+            partiesWithAccess = new HashSet<>();
             for (String company : companies.get()) {
                 final CPartiesWithAccessVO party = new CPartiesWithAccessVO();
                 party.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
-
-                final BigDecimal companyId = new BigDecimal(company);
-                if (null != companyId) {
-                    party.setPartyIdentifierValue(companyId.toString());
-                }
-                if (transactionType != null)
+                // Verify company is a valid Number
+                // Throw exception if not able to convert String to Number
+                BigDecimal companyId = new BigDecimal(company);
+                party.setPartyIdentifierValue(companyId.toString());
+                if (transactionType != null) {
                     party.setTransactionType(transactionType);
+                }
                 partiesWithAccess.add(party);
             }
         }
         return partiesWithAccess;
+    }
+
+    private void addCarrierParty(Set<CPartiesWithAccessVO> partiesWithAccess, Optional<Set<String>> carriers, Booking booking) throws Exception {
+        Set<CPartiesWithAccessVO> carrierParties = buildSetForPartiesWithAccess(carriers, null);
+        if (carrierParties != null) {
+            partiesWithAccess.addAll(
+                    carrierParties
+                            .stream()
+                            .peek(party -> {
+                                if (booking != null) {
+                                    party.setRole(PIPartyIdentifierRoleValues.Carrier);
+                                    party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
+                                }
+                            })
+                            .collect(Collectors.toSet())
+            );
+        }
     }
 
     private Booking getBooking(String carrierId, String carrierReferenceNumber) {
