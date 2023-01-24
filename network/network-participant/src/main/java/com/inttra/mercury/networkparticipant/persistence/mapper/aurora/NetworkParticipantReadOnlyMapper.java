@@ -106,4 +106,8 @@ public interface NetworkParticipantReadOnlyMapper {
             " WHERE nphv.parentNetworkParticipantId = #{parentNetworkParticipantId}"})
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> getNetworkParticipantChildren(@Param("parentNetworkParticipantId") int parentNetworkParticipantId);
+
+    @Select("SELECT nphv.ChildNetworkParticipantId FROM Network.NetworkParticipant_Hierarchy_VW nphv WHERE " +
+            " nphv.ParentNetworkParticipantId = #{parentNetworkParticipantId}")
+    List<Integer> getChildrenNetworkParticipantIds(@Param("parentNetworkParticipantId") int parentNetworkParticipantId);
 }

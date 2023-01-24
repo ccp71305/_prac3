@@ -391,4 +391,8 @@ public class NetworkParticipantService {
     public List<NetworkParticipant> getNetworkParticipantChildren(int parentNetworkParticipantId) {
         return networkParticipantDao.getNetworkParticipantChildren(parentNetworkParticipantId);
     }
+
+    public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
+        return networkParticipantDao.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
+    }
 }

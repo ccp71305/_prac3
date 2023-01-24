@@ -457,8 +457,22 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
            return;
         }
 
-        // TODO: Check for Parent child relationship
+        /**
+         * Check for Parent-Child relation ship
+         * Check for Customer or Carrier relationship
+         */
+
+        if(checkIfNetworkParticipantIsRelated(inttraPrincipal.getNetworkParticipantId(), carrierConnectionRequest.getCustomerNetworkParticipantId()) ||
+                checkIfNetworkParticipantIsRelated(inttraPrincipal.getNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId())) {
+            return;
+        }
+
         throw new ForbiddenException(String.format("LoggedIn-user is forbidden from accessing this carrierConnectionRequest (id:%s) ", carrierConnectionRequest.getId()));
+    }
+
+    private boolean checkIfNetworkParticipantIsRelated(int parentNetworkParticipantId, int relativeNetworkParticipantId) {
+        List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
+        return CollectionSupport.collectionHas(childrenNetworkParticipantIds, relativeNetworkParticipantId);
     }
 
     private void checkIfLoggedInUserCanUpsertConnectionRequest(NetworkParticipant loggedInUserNp, CarrierConnectionRequest carrierConnectionRequest) {
@@ -471,7 +485,16 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
             return;
         }
 
-        // TODO: Check for Parent child relationship
+        /**
+         * Check for Parent-Child relation ship
+         * Check for Customer or Carrier relationship
+         */
+
+        if(checkIfNetworkParticipantIsRelated(loggedInUserNp.getId(), carrierConnectionRequest.getCustomerNetworkParticipantId()) ||
+                checkIfNetworkParticipantIsRelated(loggedInUserNp.getId(), carrierConnectionRequest.getCarrierNetworkParticipantId())) {
+            return;
+        }
+
         throw new ForbiddenException(String.format("LoggedIn-user is forbidden from creating/modifying the carrierConnectionRequest for the given customer(%s) - carrier(%s) ", carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId()));
     }
 
