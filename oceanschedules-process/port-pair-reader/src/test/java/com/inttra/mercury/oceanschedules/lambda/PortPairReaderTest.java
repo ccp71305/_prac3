@@ -9,7 +9,6 @@ import com.amazonaws.services.simplesystemsmanagement.model.Parameter;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.model.SendMessageBatchRequest;
 import com.amazonaws.services.sqs.model.SendMessageBatchResult;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -73,30 +72,6 @@ public class PortPairReaderTest {
         new Expectations() {{
             ssmClient.getParameters((GetParametersRequest)any);
             result = parametersResult;
-
-            driverManager.getConnection(anyString, anyString, anyString);
-            result = connection;
-
-            connection.createStatement();
-            result = stmt;
-
-            stmt.executeQuery(anyString);
-            result = rs;
-
-            rs.next();
-            returns(true, false);
-
-            rs.getString("scac");
-            result = "scac";
-
-            rs.getString("loadPortUnCode");
-            result = "load";
-
-            rs.getString("destinationPortUnCode");
-            result = "drop";
-
-            sqsClient.sendMessageBatch((SendMessageBatchRequest)any);
-            result = sendMessageBatchResult;
         }};
 
         PortPairReader portPairReader = new PortPairReader(

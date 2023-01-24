@@ -87,7 +87,10 @@ public class LocationEnrichment {
                 if(resolveAlias) {
                     Alias alias = getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId);
                     if(alias != null) {
-                        location.setLocationResolvedAlias(alias.getAlias());
+                        if(alias.isPrime()) {
+                            // set the location resolved alias only when prime flag is true (shared alias)
+                            location.setLocationResolvedAlias(alias.getAlias());
+                        }
                         if(!Strings.isNullOrEmpty(alias.getLocationName())) {
                             location.setCity(alias.getLocationName());
                         }
