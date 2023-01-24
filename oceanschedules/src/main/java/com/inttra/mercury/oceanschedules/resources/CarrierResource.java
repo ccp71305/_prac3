@@ -102,15 +102,9 @@ public class CarrierResource {
     public PortPair addPortPair(@Context SecurityContext securityContext,
                                           @NotNull PortPair portPair) {
         try {
-            if (Strings.isNullOrEmpty(portPair.getScac()) || Strings.isNullOrEmpty(portPair.getLoadPortUnCode())
-                    || Strings.isNullOrEmpty(portPair.getDestinationPortUnCode())) {
-                throw new WebApplicationException(EMPTY_OR_NULL_NOT_ALLOWED, Response.Status.BAD_REQUEST);
-            } else {
-                InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-                Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
-                return portPairCreated.orElseThrow(() -> {
-                        throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
-            }
+            InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
+            Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
+            return portPairCreated.orElseThrow(() -> {throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
         } catch (PersistenceException e) {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
                 throw new WebApplicationException(DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION, Response.Status.BAD_REQUEST);
