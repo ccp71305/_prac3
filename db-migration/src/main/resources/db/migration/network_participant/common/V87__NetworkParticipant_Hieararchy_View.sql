@@ -1,4 +1,4 @@
--- Network.NetworkParticipant_Hierarchy_VW source
+-- Network.V_NetworkParticipant_Hierarchy
 
 CREATE OR REPLACE VIEW `Network`.`V_NetworkParticipant_Hierarchy` AS
 SELECT np.id parentNetworkParticipantId, np2.Id childNetworkParticipantId FROM `Network`.`NetworkParticipant` np
