@@ -188,7 +188,7 @@ EGLV:
     carrierNADAddressToInttra: ROTTERDAM WORLD GATEWAY B.V. AMOERWEG 50 3199 KD
   - inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
     inttraCodeToHeineken: 01700
-    carrierNADAddressToInttra: ANTWERP GATEWAY NVHAVEN 1700-1950 VIA INGANG MOLENWEG 9130
+    carrierNADAddressToInttra: ANTWERP GATEWAY NV HAVEN 1700-1950 VIA INGANG MOLENWEG 9130
 MSCU:
   - inttraAddressToHeineken: Uniport Zaltbommelstraat 10 3089 JK Rotterdam NL
     inttraCodeToHeineken: 00HAN
@@ -228,7 +228,7 @@ MSCU:
     carrierNADAddressToInttra: ANTWERP EUROTERMINAL (AET)
   - inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
     inttraCodeToHeineken: 01700
-    carrierNADAddressToInttra: ANTWERP GATEWAY NV HAVEN 1700-1950 VIA INGANG MOLENWEG 9130
+    carrierNADAddressToInttra: DPWORLD 1700
   - inttraAddressToHeineken: MPET West K1742 Sint-Antoniusweg - 9130 Antwerpen BE
     inttraCodeToHeineken: 01742
     carrierNADAddressToInttra: DEURGANCK TERMINAL
