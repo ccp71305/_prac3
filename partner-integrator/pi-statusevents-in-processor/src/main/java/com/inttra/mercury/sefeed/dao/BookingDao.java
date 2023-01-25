@@ -36,7 +36,7 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
         List<BookingDetail> result = new ArrayList<>();
         List<BookingDetail> carIdxBkDetails = query(BookingDetail.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, carrierId,
                 carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
-        if (carIdxBkDetails != null && carIdxBkDetails.size() >= 1) {
+        if (carIdxBkDetails != null && carIdxBkDetails.size() >= 1 && carIdxBkDetails.get(0) != null) {
             String inttraRef = getInttraReferenceNumberFromSequenceNumber(carIdxBkDetails.get(0).getSequenceNumber());
             String bookingId = carIdxBkDetails.get(0).getBookingId();
 
@@ -52,10 +52,24 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
             String lastCarrierVersionSequence = lastCarrierVersionSequence(inttraRefIdxBkDetails);
             String lastCustomerVersionSequence = lastCustomerVersionSequence(inttraRefIdxBkDetails);
 
-            if (lastCarrierVersionSequence != null)
-                result.add(findBookingDetail(bookingId, lastCarrierVersionSequence));
-            if (lastCustomerVersionSequence != null)
-                result.add(findBookingDetail(bookingId, lastCustomerVersionSequence));
+            if (lastCarrierVersionSequence != null) {
+                BookingDetail bookingDetail = findBookingDetail(bookingId, lastCarrierVersionSequence);
+                if (bookingDetail != null) {
+                    log.debug("Found Carrier Booking [Hash: {}, Seq: {}]", bookingDetail.getHashKey(), bookingDetail.getSequenceNumber() );
+                    result.add(bookingDetail);
+                } else {
+                    log.warn("Did not find Carrier Booking for Booking Id: {}, Carrier Version: {}", bookingId, lastCarrierVersionSequence );
+                }
+            }
+            if (lastCustomerVersionSequence != null) {
+                BookingDetail bookingDetail = findBookingDetail(bookingId, lastCustomerVersionSequence);
+                if (bookingDetail != null) {
+                    log.debug("Found Customer Booking [Hash: {}, Seq: {}]", bookingDetail.getHashKey(), bookingDetail.getSequenceNumber() );
+                    result.add(bookingDetail);
+                } else {
+                    log.warn("Did not find Customer Booking for Booking Id: {}, Customer Version: {}", bookingId, lastCustomerVersionSequence );
+                }
+            }
         }
         return result;
     }
@@ -91,7 +105,9 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
     }
 
     public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
-        return query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+        return (Strings.isNullOrEmpty(inttraReferenceNumber))
+                ? Collections.emptyList()
+                : query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "inttraReferenceNumber = :hashKeyValue");
     }
 

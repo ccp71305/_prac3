@@ -54,6 +54,46 @@ public class SEFeedServiceTest {
         Assertions.assertThat(contentVO.getProperties().getParties().size()).isEqualTo(1);
     }
 
+    @Test
+    public void testNullBookingEnrichment() throws Exception {
+        String transactionId = "385393121";
+        StatusEventHeaderInfo statusEventHeaderInfo = new StatusEventHeaderInfo();
+        statusEventHeaderInfo.setTransactionId(transactionId);
+        statusEventHeaderInfo.setCarrierId("972276");
+        statusEventHeaderInfo.setCarrier("ONEY");
+        statusEventHeaderInfo.setCarrierReferenceNum("LIVC42652900");
+        statusEventHeaderInfo.setBk2_match_ind(true);
+        statusEventHeaderInfo.setSi_match_ind(false);
+        statusEventHeaderInfo.setBl_match_ind(false);
+        statusEventHeaderInfo.setFour_f_match_ind(true);
+        Booking booking = getBooking();
+        booking.getLatestCarrierBookingDetail().setEnrichedAttributes(null);
+
+        SEFeedService service = new SEFeedService(null, repository, null, null);
+        CContentVO contentVO = service.getContent(transactionId, booking, statusEventHeaderInfo);
+        Assertions.assertThat(contentVO.getProperties().getParties().size()).isEqualTo(0);
+    }
+
+    @Test
+    public void testNullBookingEnrichmentTransactionParties() throws Exception {
+        String transactionId = "385393121";
+        StatusEventHeaderInfo statusEventHeaderInfo = new StatusEventHeaderInfo();
+        statusEventHeaderInfo.setTransactionId(transactionId);
+        statusEventHeaderInfo.setCarrierId("972276");
+        statusEventHeaderInfo.setCarrier("ONEY");
+        statusEventHeaderInfo.setCarrierReferenceNum("LIVC42652900");
+        statusEventHeaderInfo.setBk2_match_ind(true);
+        statusEventHeaderInfo.setSi_match_ind(false);
+        statusEventHeaderInfo.setBl_match_ind(false);
+        statusEventHeaderInfo.setFour_f_match_ind(true);
+        Booking booking = getBooking();
+        booking.getLatestCarrierBookingDetail().getEnrichedAttributes().setTransactionPartyList(null);
+
+        SEFeedService service = new SEFeedService(null, repository, null, null);
+        CContentVO contentVO = service.getContent(transactionId, booking, statusEventHeaderInfo);
+        Assertions.assertThat(contentVO.getProperties().getParties().size()).isEqualTo(0);
+    }
+
     private Booking getBooking() throws Exception {
         String lastCarrierBk  = loadResource("dynamoDB-booking.json");
         Map<String, Object> objs = Json.fromJsonArrayString(lastCarrierBk, new TypeReference<>() {});
