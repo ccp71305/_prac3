@@ -200,8 +200,7 @@ public class EdiCustomizations {
                                 if(passThroughCodeMatches.size()>1 && StringUtils.isNotBlank(carrierSentAddress)) {
                                     heinekenCustomization = passThroughCodeMatches.stream()
                                             .filter(m -> StringUtils.isNotBlank(m.getCarrierNADAddressToInttra())
-                                    && (m.getCarrierNADAddressToInttra().length() > 70 ?m.getCarrierNADAddressToInttra().substring(0, 70)
-                                                    :m.getCarrierNADAddressToInttra()).equalsIgnoreCase(carrierSentAddress))
+                                    && m.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
                                             .findFirst().orElse(null);
 
                                 }else{
@@ -225,7 +224,7 @@ public class EdiCustomizations {
                             inttraAddress = StringUtils.isNotBlank(carrierSentAddress)
                                     ? carrierSentAddress
                                     : heinekenCustomization.getInttraAddressToHeineken();
-
+                            inttraAddress = inttraAddress.length() > 70 ? inttraAddress.substring(0, 70) : inttraAddress;
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.PreCarriage);
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.MainCarriage);
                         }
@@ -262,10 +261,11 @@ public class EdiCustomizations {
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getStreet01());
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getStreet02());
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getCity());
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getPostalCode());
         }
 
-        String address = carrierSentAddress.toString().trim();
-        return address.length() > 70 ? address.substring(0, 70) : address;
+        return carrierSentAddress.toString().trim();
+        //return address.length() > 70 ? address.substring(0, 70) : address;
     }
 
     private void appendAddressLine(StringBuilder carrierSentAddress, String addressLine) {
