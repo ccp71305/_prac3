@@ -166,7 +166,7 @@ CMDU:
   - inttraAddressToHeineken: Antwerp Container Terminal Q730 Antwerpsebaan 57 2040 Antwerpen BE
     inttraCodeToHeineken: 00730
     carrierNADCodeToInttra: 0003316033
-    carrierNADAddressToInttra: 0003316033 ANTWERP CONTAINER TERMINAL Q730 ANTWERPSEBAAN 57 2040 ANTWERPEN ANTWERPEN 2040'
+    carrierNADAddressToInttra: 0003316033 ANTWERP CONTAINER TERMINAL Q730 ANTWERPSEBAAN 57 2040 ANTWERPEN ANTWERPEN 2040
 EGLV:
   - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
     inttraCodeToHeineken: 00DDE
