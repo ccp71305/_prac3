@@ -320,7 +320,7 @@ public class SEFeedService {
             //Get all parties from latest customer version except Carrier
             if (latestCustomerBookingDetail != null) {
                 boolean enrichmentIsNotNull = latestCustomerBookingDetail.getEnrichedAttributes() != null;
-                if ( enrichmentIsNotNull && latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
+                if (enrichmentIsNotNull && latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
                     parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList()
                             .stream()
                             .filter(party -> !party.getPartyRole().equals("Carrier"))
@@ -336,7 +336,7 @@ public class SEFeedService {
             }
 
             //Get Carrier from Latest Carrier Version, Also party types that are not present in Latest Customer Version
-            if (latestCarrierBookingDetail != null)  {
+            if (latestCarrierBookingDetail != null) {
                 boolean enrichmentIsNotNull = latestCarrierBookingDetail.getEnrichedAttributes() != null;
                 if (enrichmentIsNotNull && latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
                     for (TransactionParty transactionParty : latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
