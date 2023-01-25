@@ -188,7 +188,7 @@ public class EdiCustomizations {
                         String carrierSentAddress = getCarrierSentAddress(fullDropOff);
                         if (StringUtils.isNotBlank(fullDropOff.getPassThroughCode())) {
 
-                            //this may return multiple results. eg 3811 and 42184
+                            //this may return multiple results. eg 3811 and 42184 for CMDU
                             List<HeinekenCustomization> passThroughCodeMatches = carrierData.stream()
                                     .filter(c -> StringUtils.isNotBlank(c.getCarrierNADCodeToInttra())
                                             && c.getCarrierNADCodeToInttra().equalsIgnoreCase(fullDropOff.getPassThroughCode()))
@@ -224,15 +224,23 @@ public class EdiCustomizations {
                             inttraAddress = StringUtils.isNotBlank(carrierSentAddress)
                                     ? carrierSentAddress
                                     : heinekenCustomization.getInttraAddressToHeineken();
-                            inttraAddress = inttraAddress.length() > 70 ? inttraAddress.substring(0, 70) : inttraAddress;
+                            inttraAddress = inttraAddress.length() > 70 ? trimAddress(inttraAddress) : inttraAddress;
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.PreCarriage);
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.MainCarriage);
+                        }
+                        else{
+                            log.info("No heineken customization was resolved");
                         }
                     }
                 }
             }
         }
         return true;
+    }
+
+    private static String trimAddress(String inttraAddress) {
+        log.info("---Trimming the address since its more than 70 characters--");
+        return inttraAddress.substring(0, 70);
     }
 
     private void setCountryForHeineken(Contract contract, String inttraCode, String inttraAddress, TransportStageType transportStageType) {
