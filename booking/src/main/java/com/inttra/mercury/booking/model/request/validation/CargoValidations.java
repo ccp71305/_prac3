@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -64,6 +65,7 @@ public class CargoValidations {
     public static final String ERROR_996019 = "996019";
     public static final String ERROR_997010 = "997010";
     public static final String ERROR_997011 = "997011";
+    public static final String ERROR_997012 = "997012";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -289,6 +291,19 @@ public class CargoValidations {
             //as part of changing segregation groups to a list in 23.1
             if(dangerousGood.getSegregationGroup() != null){
                 errors.add(ValidationError.builder(messages, ERROR_997010).cargoLineNumber(cargoIndex).build());
+            }
+
+            //When "None" is present, there should not be any other Segregation Group Codes.
+            List<SegregationGroup> segregationGroups = dangerousGood.getSegregationGroups();
+            if(segregationGroups != null && segregationGroups.size()>1
+                    && segregationGroups.contains(SegregationGroup.None)) {
+                for (SegregationGroup sg : SegregationGroup.values()) {
+                    if(segregationGroups.stream()
+                            .anyMatch(seg -> seg!=SegregationGroup.None && seg == sg)){
+                        errors.add(ValidationError.builder(messages, ERROR_997012).cargoLineNumber(cargoIndex).build());
+                        break;
+                    }
+                }
             }
 
             if (dangerousGood.getSadp() != null && StringUtils.isNotBlank(dangerousGood.getSadp().getValue())
