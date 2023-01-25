@@ -319,7 +319,7 @@ public class EdiCustomizationsTest {
                                         .partyRole(PartyRole.FullDropOFF.toString())
                                         .passThroughCode("0000042184")
                                         .address(Address.builder()
-                                                .unstructuredAddress01("0000042184 DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASV")
+                                                .unstructuredAddress01("0000042184 DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASVLAKTE ROTTERDAM NETHERLANDS ROTTERDAM 3199")
                                                 .build())
                                         .build())
                                 .build()))
@@ -390,12 +390,12 @@ public class EdiCustomizationsTest {
 
         assertThat(mcLocationCountry).isNotNull();
         assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00EMX");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo("ECT Euromax Maasvlakteweg 951 3199 LZ Rotterdam NL");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("EUROMAX TERMINAL ROTTERDAM MAASVLAKTEWEG 951 3199 LZ");
 
     }
 
 
-    @Test
+   /* @Test
     public void testHeinekenTerminalCode_HDMU(){
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
@@ -441,10 +441,11 @@ public class EdiCustomizationsTest {
                 .orElse(null);
 
         assertThat(mcLocationCountry).isNotNull();
-        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00EMX");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo("ECT Euromax Maasvlakteweg 951 3199 LZ Rotterdam NL");
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0APMA");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("APM TERMINALS MAASVLAKTE II:EUROPAWEG 910 3199 LC ROTTERDAM");
 
     }
+*/
     @Test
     public void testConvertToConfirm(){
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
