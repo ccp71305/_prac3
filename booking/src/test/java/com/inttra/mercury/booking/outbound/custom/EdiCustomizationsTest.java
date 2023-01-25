@@ -269,7 +269,7 @@ public class EdiCustomizationsTest {
                                         .partyRole(PartyRole.FullDropOFF.toString())
                                         .passThroughCode("0000003811")
                                         .address(Address.builder()
-                                                .unstructuredAddress01("0000003811 160 ZZZ+PSA HNN 913 SCHELDELAAN 601  Q913 ANTWERPEN 2040")
+                                                .unstructuredAddress01("0000003811 PSA HNN 913 SCHELDELAAN 601 Q913 ANTWERPEN 2040")
                                                 .build())
                                         .build())
                                 .build()))
@@ -289,7 +289,7 @@ public class EdiCustomizationsTest {
 
         assertThat(mcLocationCountry).isNotNull();
         assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0S913");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo("0000003811 160 ZZZ+PSA HNN 913 SCHELDELAAN 601  Q913 ANTWERPEN 2040");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("0000003811 PSA HNN 913 SCHELDELAAN 601 Q913 ANTWERPEN 2040");
 
     }
 
