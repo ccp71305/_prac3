@@ -319,32 +319,52 @@ public class SEFeedService {
             List<TransactionParty> parties = new ArrayList<>();
             //Get all parties from latest customer version except Carrier
             if (latestCustomerBookingDetail != null) {
-                parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList()
-                        .stream()
-                        .filter(party -> !party.getPartyRole().equals("Carrier"))
-                        .collect(Collectors.toList()));
+                boolean enrichmentIsNotNull = latestCustomerBookingDetail.getEnrichedAttributes() != null;
+                if (enrichmentIsNotNull && latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
+                    parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList()
+                            .stream()
+                            .filter(party -> !party.getPartyRole().equals("Carrier"))
+                            .collect(Collectors.toList()));
+                } else {
+                    String message = (enrichmentIsNotNull)
+                            ? "Enrichment is not null, Enrichment.TransactionPartyList IS NULL"
+                            : "Enrichment IS NULL";
+                    log.warn("Latest Customer Booking Detail [HashKey: {} Seq: {}] - {}",
+                            latestCustomerBookingDetail.getHashKey(), latestCustomerBookingDetail.getSequenceNumber(), message);
+
+                }
             }
 
             //Get Carrier from Latest Carrier Version, Also party types that are not present in Latest Customer Version
             if (latestCarrierBookingDetail != null) {
-                for (TransactionParty transactionParty : latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
-                    if (!parties.stream().filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst().isPresent()) {
-                        parties.add(transactionParty);
-                    } else {
-                        Optional<TransactionParty> transParty =
-                                parties.stream()
-                                        .filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst();
-                        if(transParty.isPresent()) {
-                            if(transParty.get().getPartyINTTRACompanyId() != null &&
-                                    transactionParty.getPartyINTTRACompanyId() != null &&
-                                    !transParty.get().getPartyINTTRACompanyId().equalsIgnoreCase(transactionParty.getPartyINTTRACompanyId())){
-                                final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
-                                partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
-                                partyVO.setPartyIdentifierValue(transactionParty.getPartyId());
-                                partiesWithAccess.add(partyVO);
+                boolean enrichmentIsNotNull = latestCarrierBookingDetail.getEnrichedAttributes() != null;
+                if (enrichmentIsNotNull && latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
+                    for (TransactionParty transactionParty : latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
+                        if (!parties.stream().filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst().isPresent()) {
+                            parties.add(transactionParty);
+                        } else {
+                            Optional<TransactionParty> transParty =
+                                    parties.stream()
+                                            .filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst();
+                            if (transParty.isPresent()) {
+                                if (transParty.get().getPartyINTTRACompanyId() != null &&
+                                        transactionParty.getPartyINTTRACompanyId() != null &&
+                                        !transParty.get().getPartyINTTRACompanyId().equalsIgnoreCase(transactionParty.getPartyINTTRACompanyId())) {
+                                    final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
+                                    partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
+                                    partyVO.setPartyIdentifierValue(transactionParty.getPartyId());
+                                    partiesWithAccess.add(partyVO);
+                                }
                             }
                         }
                     }
+                } else {
+                    String message = (enrichmentIsNotNull)
+                            ? "Enrichment is not null, Enrichment.TransactionPartyList IS NULL"
+                            : "Enrichment IS NULL";
+                    log.warn("Latest Carrier Booking Detail [HashKey: {} Seq: {}] - {}",
+                            latestCarrierBookingDetail.getHashKey(), latestCarrierBookingDetail.getSequenceNumber(), message);
+
                 }
             }
 
