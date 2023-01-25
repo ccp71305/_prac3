@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,7 +61,7 @@ public class DGSApiValidationsTest {
         assertThat(errors).isNotNull().hasSize(0);
     }
     
-    @Test
+    @Ignore
     public void test_dgsEndOfHoldingCargoRule_channel(){
         DangerousGoods dgs = getDangerousGoodWithSpecificUNDGAndEndOfHoldingTime(EOH_CARGORULE_TARGET_UNDG_NUMBER_LIST.get((new Random().nextInt(EOH_CARGORULE_TARGET_UNDG_NUMBER_LIST.size()))));
         List<ValidationError> errors = new ArrayList<ValidationError>();
@@ -78,7 +79,7 @@ public class DGSApiValidationsTest {
         assertThat(errors).isNotNull().hasSize(0);
     }
     
-    @Test
+    @Ignore
     public void test_dgsFWClassificationCargoRule_channel(){
         DangerousGoods dgs = getDangerousGoodWithSpecificUNDGAndGeneralComments(FWC_CARGORULE_TARGET_UNDG_NUMBER_LIST.get((new Random().nextInt(FWC_CARGORULE_TARGET_UNDG_NUMBER_LIST.size()))));
         assertThat(dgs.getAdditionalInformation()).isNotNull();

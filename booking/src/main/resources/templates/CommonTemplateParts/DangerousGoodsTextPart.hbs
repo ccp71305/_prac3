@@ -81,9 +81,9 @@
 {{~#if emergencyTemperature.value }}
    Emergency Temperature:  {{ emergencyTemperature.value }} {{ emergencyTemperature.type.description }}
 {{~/if~}}
-{{~#if segregationGroup }}
-   Segregation Group:  {{ segregationGroup.groupCode }}
-{{~/if~}}
+{{~#isNotEmpty segregationGroups }}
+   Segregation Group(s):  {{#each segregationGroups }}{{#if @last}}{{groupCode}}{{else}}{{groupCode}}, {{/if}}{{~/each~}}
+{{/isNotEmpty}}
 {{~#each contacts }}
 
    EMERGENCY CONTACT

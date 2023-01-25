@@ -56,11 +56,11 @@ public class SEFeedHandler extends CFeedHandler {
             service.save(se);
             log.info("Time for Save Container Event: {}ms", (System.currentTimeMillis() - startTime));
             log.info("Successfully Processed SE message with transaction id : " + headerId);
-        } catch (EDataSupplementationException e) {
-            log.error("Error Processing SE message - Data Error" + headerId, e);
-        } catch (Exception e) {
-            log.error("Error Processing SE message" + headerId, e);
-            throw new EException(e);
+        } catch (EDataSupplementationException e1) {
+            log.error("Error Processing SE message - Data Error {}", headerId, e1);
+        } catch (Exception ex) {
+            log.error("Error Processing SE message {}", headerId, ex);
+            throw new EException(ex);
         }
     }
 
@@ -72,8 +72,8 @@ public class SEFeedHandler extends CFeedHandler {
             booking = service.getBooking(statusEventHeaderInfo);
             log.info("Time for Get Booking: {}ms", (System.currentTimeMillis() - startTime));
         } catch (Exception ex) {
-            log.info("Error - Time for Get Booking: {}ms", (System.currentTimeMillis() - startTime));
-            log.info("Error while reading Booking :", ex);
+            log.warn("Error - Time for Get Booking: {}ms", (System.currentTimeMillis() - startTime));
+            log.warn("Error while reading Booking :", ex);
         }
         startTime = System.currentTimeMillis();
         final CContentVO contentVO = service.getContent(headerId.toString(), booking, statusEventHeaderInfo);

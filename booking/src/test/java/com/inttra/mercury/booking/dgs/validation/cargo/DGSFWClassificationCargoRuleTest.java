@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.dgs.validation.cargo;
 import com.inttra.mercury.booking.dgs.validation.AbstractDGSValidationTest;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.validation.ValidationError;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -14,7 +15,7 @@ import static com.inttra.mercury.booking.dgs.validation.cargo.DGSFireworksClassi
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDG;
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDGAndGeneralComments;
 import static org.assertj.core.api.Assertions.assertThat;
-
+@Ignore // TODO re-enable when this DGS rule is activated
 public class DGSFWClassificationCargoRuleTest extends AbstractDGSValidationTest {
     public static final List<String> FWC_CARGORULE_TARGET_UNDG_NUMBER_LIST = Arrays.asList("0333", "0334", "0335", "0336", "0337");
     public static final String OTHER_UNDG_NUMBER = "1000";

@@ -6,8 +6,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThresho
 import com.inttra.mercury.visibility.common.persistence.mapper.ContainerEventOutboundThresholdMapper;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.List;
-
 @Slf4j
 @Singleton
 public class ContainerEventOutboundThresholdDao {
@@ -27,14 +25,6 @@ public class ContainerEventOutboundThresholdDao {
         return (rowsUpdated == 1);
     }
 
-    public List<OutboundThreshold> getOutboundThresholds() {
-        return mapper.getOutboundThresholds();
-    }
-
-    public OutboundThreshold getOutboundThreshold(Integer integrationProfileFormatId) {
-        return mapper.getOutboundThreshold(integrationProfileFormatId);
-    }
-
     public boolean unlockThreshold(Integer integrationProfileFormatId,
                                    Integer processedTransactionCount,
                                    Long lastExecutionDatetime,
@@ -52,4 +42,7 @@ public class ContainerEventOutboundThresholdDao {
         return  (mapper.lock(integrationProfileFormatId, newExecutionDatetime) == 1);
     }
 
+    public boolean updateOutboundThreshold(OutboundThreshold outboundThreshold) {
+        return  (mapper.rowUpdateOutboundThreshold(outboundThreshold) == 1);
+    }
 }

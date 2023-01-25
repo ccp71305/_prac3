@@ -9,7 +9,6 @@ import org.skife.jdbi.v2.Handle;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,18 +38,17 @@ public class EDIReconcileDao {
             "   modified_date_time = SYSDATE, " +
             "   in_ack_date_time = SYSDATE, " +
             "   in_ack_message = 'Carrier confirmed thru INTTRA' " +
-            "   WHERE in_ack_status = 'PENDING' " +
+            "   WHERE in_ack_status in ('ACCEPTED', 'REJECTED', 'PENDING') " +
+            "   AND in_ack_status != ? " +
             "   AND internal_reference = ? ";
 
     public List<EDIReconcile> getEDIReconcile(List<String> siIdList) {
-        Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
-        Statement stmt = null;
         List<EDIReconcile> siRecords = new ArrayList<>();
-        ResultSet rs = null;
-        try {
-            stmt = conn.createStatement();
-            rs = stmt.executeQuery(EDI_RECONCILE_SQL.replace("#INTTRA_REF_IDS", String.join(",", siIdList)));
+        try (Handle handle = jdbi.open();
+             Connection conn = handle.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(EDI_RECONCILE_SQL.replace("#INTTRA_REF_IDS", String.join(",", siIdList)))) {
+
             while (rs.next()) {
                 String carrier_acknowledgement_status = rs.getString("carrier_acknowledgement_status");
                 String carrier_acknowledgement_date = rs.getString("carrier_acknowledgement_date");
@@ -61,62 +59,29 @@ public class EDIReconcileDao {
         } catch (Exception ex) {
             log.error("Error in EDIReconcileDao", ex);
             throw new RuntimeException(ex);
-        } finally {
-            try {
-                if (rs != null)
-                    rs.close();
-            } catch (Exception ex) {
-            }
-            try {
-                conn.close();
-            } catch (SQLException e) {
-                log.error("Error while closing callable", e);
-            }
-            if (handle != null)
-                try {
-                    conn.close();
-                    handle.close();
-                } catch (Exception e) {
-                    log.error("Error while closing callable", e);
-                }
         }
         return siRecords;
     }
 
-    public boolean updateReconcile(String siInttraRef, SIAcknowledgementStatus status) {
-        Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
-        PreparedStatement stmt = null;
+    public boolean acceptOrRejectSI(String siInttraRef, SIAcknowledgementStatus status) {
+        if (status == SIAcknowledgementStatus.NOACK || status == SIAcknowledgementStatus.PENDING) {
+            return false;
+        }
+
         int updatedRowcount;
-        try {
-            stmt = conn.prepareStatement(UPDATE_RECONCILE_SQL);
-            stmt.setString(1, status.toString());
-            stmt.setString(2, siInttraRef);
+        try (Handle handle = jdbi.open();
+             Connection conn = handle.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(UPDATE_RECONCILE_SQL)){
+
+            stmt.setString(1, status.name());
+            stmt.setString(2, status.name());
+            stmt.setString(3, siInttraRef);
             updatedRowcount = stmt.executeUpdate();
             log.info("updateReconcile : count -" + updatedRowcount);
         } catch (Exception ex) {
             log.error("Error in EDIReconcileDao", ex);
             throw new RuntimeException(ex);
-        } finally {
-            try {
-                if (stmt != null)
-                    stmt.close();
-            } catch (Exception ex) {
-            }
-            try {
-                conn.close();
-            } catch (SQLException e) {
-                log.error("Error while closing callable", e);
-            }
-            if (handle != null)
-                try {
-                    handle.close();
-                } catch (Exception e) {
-                    log.error("Error while closing callable", e);
-                }
         }
-        if (updatedRowcount > 0)
-            return true;
-        return false;
+        return updatedRowcount > 0;
     }
 }

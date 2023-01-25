@@ -1,0 +1,203 @@
+{
+  "bookingState": "REQUEST",
+  "senderID": "CU2100",
+  "payloadID": "ANAN000000000R1_00000000000004",
+  "messageDate": {
+    "dateValue": "2211040822",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "202211040939",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "shipmentId": "EDITEST8499767738608191904",
+  "transactionContact": {
+    "name": "BOOKING CONTACT",
+    "contactType": "InformationContact",
+    "emails": ["rupam.gogoi@inttra.com"]
+  },
+  "cargoHazardousIndicator": "true",
+  "moveType": "PortToPort",
+  "serviceType": "FCLFCL",
+  "generalComments": ["FREE FORM TEXT 1"],
+  "transactionLocations": [
+    {"locationType": "PlaceOfReceipt",
+      "locationDates": [
+        {"type": "EarliestDepartureDate",
+          "dateValue": "20221104",
+          "dateFormat": "CCYYMMDD"
+        }],
+      "identifierType": "UNLOC",
+      "identifierValue": "CNXMN"
+    },
+    {"locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "USLGV"
+    }],
+  "parties": [
+    {"partyRole": "Carrier",
+      "partyINTTRACompanyId": "802435",
+      "contacts": [
+        {"name": "CONTACT NAME",
+          "contactType": "NotificationContact",
+          "emails": ["rupam.gogoi@inttra.com"]
+        }]
+    },
+    {"partyRole": "Booker",
+      "partyINTTRACompanyId": "802442"
+    },
+    {"partyRole": "Shipper",
+      "partyINTTRACompanyId": "802442"
+    }],
+  "packageDetails": [
+    {"packageType": "OUTER",
+      "lineNumber": "1",
+      "count": "12",
+      "typeCode": "IMO",
+      "typeValue": "1A2",
+
+      "typeDescription": "STEEL DRUMS, REMOVABLE HEAD",
+
+      "dangerousGoods": [
+        {"code": "3",
+          "versionNumber": "40-20",
+          "undgNumber": "1105",
+          "shipmentFlashpoint": "01.9",
+          "shipmentFlashPointType": "CEL",
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "F ES D",
+          "additionalInformation": "jbjkhkjhkh",
+          "radioActiveAdditionalInformation": "faEfaefgsfsdf",
+          "regulatoryInformation": "sfsfs",
+          "emptyUncleanedReceptacle": "true",
+          "substanceType": "Gas",
+          "inhalantHazard": "true",
+          "marinePollutant": "MarinePollutant",
+          "shippingName": "PENTANOLS",
+          "limitedQuantities": "true",
+          "technicalName": "my tech name",
+          "waste": true,
+          "hot": true,
+          "reportableQuantity": true,
+          "emergencyTemperature": {
+            "type": "CEL",
+            "value": "22"
+          },
+          "controlTemperature": {
+            "type": "CEL",
+            "value": "12"
+          },
+          "sadp": {
+            "type": "CEL",
+            "value": "32"
+          },"sadt": {
+          "type": "CEL",
+          "value": "54"
+        },
+          "exceptedQuantity": "E5",
+          "emergencyResponseGuideNumber": "23412",
+          "emergencySupportContractReference": "23455555555f3rf",
+          "endOfHoldingTime": {
+            "dateValue": "20221110",
+            "dateFormat": "CCYYMMDD"
+          },
+          "segregationGroups": [
+            {"groupCode": "S0G11"
+            },
+            {"groupCode": "SGG4"
+            },
+            {"groupCode": "SGG1"
+            },
+            {"groupCode": "SGG13"
+            }],
+          "naNumberApplicable": true,
+          "contacts": [
+            {"name": "ferry",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": ["3333333333"]
+            }],
+          "netNetWeight": {
+            "weightType": "KGM",
+            "weightValue": "23"
+          },
+          "netVolume": {
+            "volumeType": "MTQ",
+            "volumeValue": "140"
+          },
+          "radioactivity": {
+            "type": "MBQ",
+            "value": "41"
+          },
+          "acidConcentration": {
+            "type": "PIW",
+            "value": "50"
+          }
+        }]
+    },
+    {"packageType": "OUTER",
+      "lineNumber": "2",
+      "count": "3400",
+      "typeCode": "IMO",
+      "typeValue": "1A2",
+
+      "typeDescription": "STEEL DRUMS, REMOVABLE HEAD",
+
+      "dangerousGoods": [
+        {"code": "3.2",
+          "substanceNumber": "23-2",
+          "versionNumber": "003",
+          "undgNumber": "1991",
+          "shipmentFlashpoint": "333",
+          "shipmentFlashPointType": "CEL",
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "EMSNBR",
+          "termCardNumber": "345",
+          "imoCode1": "1.2",
+          "imoCode2": "4",
+          "additionalInformation": "DANGEROUS GOODS ADDITIONAL INFORMATION512ngerous goods additional information2Dangerous goods additional information3Dangerous goods additional information4Dangerous goods additional information5Dangerous goods additional information6Dangerous goods additional information7Dangerous goods additional information8Dangerous goods additional information9Dangerous goods additional information10Dangerous goods additional information11Dangerous goods additional information12Dangerous goods additional information13KDangerous goods additional information14Dangerous goods additional information15Dangerous goods additional information16Dangerous goods additional information17Dangerous goods additional information18Dangerous goods additional information19Dangerous goods additional information20Dangerous goods additional information21Dangerous goods additional information22Dangerous goods additional information23Dangerous goods additional information24Dangerous goods additional information25GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+          "radioActiveAdditionalInformation": "RADIO ACTIVE ADDITIONAL INFORMATION512ioactive additional information2Radioactive additional information3Radioactive additional information4Radioactive additional information5Radioactive additional information6Radioactive additional information7Radioactive additional information8Radioactive additional information9Radioactive additional information10Radioactive additional information11Radioactive additional information12Radioactive additional information13Radioactive additional information14SSSSSSSSSSSSSSSSSRadioactive additional information15Radioactive additional information16Radioactive additional information17Radioactive additional information18Radioactive additional information19Radioactive additional information20Radioactive additional information21Radioactive additional information22Radioactive additional information23Radioactive additional information24Radioactive additional information25Radioactive additional information26Radioactive additional information27Radioactive additional information28RRRRRRRR",
+          "hazardInformation": "Hazardous placard information1Hazardous placard information2Hazardous placard information3Hazardous placard information4Hazardous placard information5Hazardous placard information6Hazardous placard information7Hazardous placard information8Hazardous placard information9Hazardous placard information10Hazardous placard information11Hazardous placard information12Hazardous placard information13Hazardous placard information14Hazardous placard information15Hazardous placard information16QQQQQQQQQQQQQQQQQQQQQQQQQHazardous placard information1Hazardous placard information17Hazardous placard information18Hazardous placard information19Hazardous placard information20Hazardous placard information21Hazardous placard information22Hazardous placard information23Hazardous placard information24Hazardous placard information25Hazardous placard information26Hazardous placard information27Hazardous placard information28Hazardous placard information29Hazardous placard information30Hazardous placard information31TTTTTTTTTTTTTTTTH",
+          "regulatoryInformation": "Hazardous regulatory information1Hazardous regulatory information2Hazardous regulatory information3Hazardous regulatory information4Hazardous regulatory information5Hazardous regulatory information6Hazardous regulatory information7Hazardous regulatory information8Hazardous regulatory information9Hazardous regulatory information10Hazardous regulatory information11Hazardous regulatory information12Hazardous regulatory information13Hazardous regulatory information14Hazardous regulatory information15WWWWWWWWWWWHazardous regulatory information16Hazardous regulatory information17Hazardous regulatory information18Hazardous regulatory information19Hazardous regulatory information20Hazardous regulatory information21Hazardous regulatory information22Hazardous regulatory information23Hazardous regulatory information24Hazardous regulatory information25Hazardous regulatory information26Hazardous regulatory information27Hazardous regulatory information28Hazardous regulatory information29Hazardous regulatory information30QQ",
+          "packagingInformation": "6HA1",
+          "emptyUncleanedReceptacle": "true",
+          "inhalantHazard": "true",
+          "marinePollutant": "NotMarinePollutant",
+          "shippingName": "PROPER SHIPPING NAME512Proper hazardous shipping name1Proper hazardous shipping name2Proper hazardous shipping name3Proper hazardous shipping name4Proper hazardous shipping name5Proper hazardous shipping name6Proper hazardous shipping name7Proper hazardous shipping name8Proper hazardous shipping name9Proper hazardous shipping name10Proper hazardous shipping name11Proper hazardous shipping name12Proper hazardous shipping name13Proper hazardous shipping name14Proper hazardous shipping name15Proper hazardouPSN",
+          "limitedQuantities": "true",
+          "technicalName": "DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUSGOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS GOODS TECHNICAL SHIPPING NAME512DANGEROUS",
+          "naNumberApplicable": false,
+          "contacts": [
+            {"name": "EMERGENCY CONTACT CONTACT NAME AN35",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": ["123 456 7890 123 456 7890 123 456 7890123 456 7890 123 456 7890 123 7890456 7890"]
+            }],
+          "netNetWeight": {
+            "weightType": "KGM",
+            "weightValue": "1234.111"
+          },
+          "netVolume": {
+            "volumeType": "FTQ",
+            "volumeValue": "1234.135"
+          },
+          "radioactivity": {
+            "type": "MBQ",
+            "value": "1234.222"
+          },
+          "acidConcentration": {
+            "type": "PIW",
+            "value": "1234.333"
+          }
+        }]
+    }],
+  "equipments": [
+    {"count": "1",
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "45G0"
+      },
+      "serviceType": "FCLFCL",
+      "haulage": {
+        "arrangement": "MerchantMerchant"
+      }
+    }]
+}

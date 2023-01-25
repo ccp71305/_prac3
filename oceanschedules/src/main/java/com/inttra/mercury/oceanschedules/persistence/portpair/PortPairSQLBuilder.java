@@ -12,7 +12,8 @@ public class PortPairSQLBuilder {
                                            @Param("supportedByCarrier") Boolean supportedByCarrier) {
         return new SQL() {{
             SELECT("id, scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier, " +
-                    "createdDate, createdBy, lastModifiedDate, lastModifiedBy ")
+                    "createdDate, createdBy, lastModifiedDate, lastModifiedBy, " +
+                    " requestPayload, processDate, processStatus, errorMessage ")
                 .FROM("OceanSchedules.CarrierPortPair pp");
 
               if (!Strings.isNullOrEmpty(scac)) {

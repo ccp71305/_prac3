@@ -6,9 +6,12 @@ import com.google.inject.TypeLiteral;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.database.MyCustomBatisModule;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.messaging.config.SNSModule;
 import com.inttra.mercury.messaging.config.SQSModule;
+import com.inttra.mercury.visibility.common.persistence.mapper.ContainerEventOutboundThresholdMapper;
+import com.inttra.mercury.visibility.common.persistence.mapper.ContainerEventOutboundThresholdReadOnlyMapper;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessorManagedHandler;
 import com.inttra.mercury.visibility.inbound.config.CreateTables;
@@ -39,18 +42,39 @@ public class VisibilityInboundApplication {
         resourceList.add(ContainerTrackingResource.class);
         resourceList.add(SupportResource.class);
 
-        List<Class<?>> inttraDBMapperClasses = Arrays.asList(ContainerEventSubscriptionMapper.class);
+        List<Class<?>> legacyMappers = Arrays.asList(ContainerEventSubscriptionMapper.class);
+
+        List<Class<?>> myBatisMapperClasses = Arrays.asList(
+                DatabaseHealthCheckMapper.class,
+                ContainerEventOutboundThresholdMapper.class);
+
+        List<Class<?>> myBatisMapperReadOnlyClasses = new ArrayList<>(Arrays.asList(
+                ContainerEventOutboundThresholdReadOnlyMapper.class));
 
         InttraServer<VisibilityInboundApplicationConfig> server = InttraServer.<VisibilityInboundApplicationConfig>builder()
                 .moduleGenerator(VisibilityInboundApplicationInjector::generator)
                 .configurationClass(VisibilityInboundApplicationConfig.class)
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("mySql-containerEvent")
+                        .jdbcHelper(JdbcHelper.MySQL)
+                        .dataSourceFactory(c.getDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(myBatisMapperClasses)
+                        .build())
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("mysql-containerEvent-readonly")
+                        .jdbcHelper(JdbcHelper.MySQL)
+                        .dataSourceFactory(c.getReadOnlyDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(myBatisMapperReadOnlyClasses)
+                        .build())
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-inttra")
                         .jdbcHelper(JdbcHelper.Oracle_Service)
                         .dataSourceFactory(c.getInttraDatabase())
                         .environment(e)
-                        .mybatisMapperClasses(inttraDBMapperClasses)
+                        .mybatisMapperClasses(legacyMappers)
                         .build())
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
