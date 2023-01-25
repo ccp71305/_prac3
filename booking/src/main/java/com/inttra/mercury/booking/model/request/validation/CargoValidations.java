@@ -28,6 +28,7 @@ import org.apache.commons.lang3.StringUtils;
 import javax.validation.ConstraintViolation;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -297,12 +298,10 @@ public class CargoValidations {
             List<SegregationGroup> segregationGroups = dangerousGood.getSegregationGroups();
             if(segregationGroups != null && segregationGroups.size()>1
                     && segregationGroups.contains(SegregationGroup.None)) {
-                for (SegregationGroup sg : SegregationGroup.values()) {
-                    if(segregationGroups.stream()
-                            .anyMatch(seg -> seg!=SegregationGroup.None && seg == sg)){
-                        errors.add(ValidationError.builder(messages, ERROR_997012).cargoLineNumber(cargoIndex).build());
-                        break;
-                    }
+
+                if(Arrays.stream(SegregationGroup.values()).anyMatch(sg->(segregationGroups.stream()
+                        .anyMatch(seg -> seg!=SegregationGroup.None && seg == sg)))){
+                    errors.add(ValidationError.builder(messages, ERROR_997012).cargoLineNumber(cargoIndex).build());
                 }
             }
 
