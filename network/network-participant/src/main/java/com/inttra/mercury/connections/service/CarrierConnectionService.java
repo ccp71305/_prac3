@@ -473,7 +473,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     private NetworkParticipant getNetworkParticipantForLoggedInUser(InttraPrincipal inttraPrincipal) {
-        return getLoggedInUserNetworkParticipantSupplier(inttraPrincipal).get().orElseThrow(() -> new NotFoundException("Network Participant not found for inttraPrincipal -> "  + JsonSupport.toJson(inttraPrincipal)));
+        return getLoggedInUserNetworkParticipantSupplier(inttraPrincipal).get().orElseThrow(() -> new NotFoundException("Network Participant not found for Logged-In user with Np Id -> "  + inttraPrincipal.getNetworkParticipantId().toString()));
     }
 
     private Supplier<Optional<NetworkParticipant>> getLoggedInUserNetworkParticipantSupplier(InttraPrincipal inttraPrincipal) {
