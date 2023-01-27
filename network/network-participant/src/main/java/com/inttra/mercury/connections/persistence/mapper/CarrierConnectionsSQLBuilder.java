@@ -8,6 +8,7 @@ import org.apache.ibatis.jdbc.SQL;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class CarrierConnectionsSQLBuilder {
 
@@ -15,7 +16,8 @@ public class CarrierConnectionsSQLBuilder {
             " ccr.carrierNetworkParticipantId, ccr.loaId , ccr.sendNotification, ccr.notificationEmailAddresses, ccr.auditTrailId, " +
             " ccr.active, ccr.connectionRuleId, ccr.notifiedByInstanceId, ccr.timesCarrierNotified, ccr.createdDate, ccr.lastModifiedDate ";
 
-    public String buildGetCarrierConnectionByCustomerQuery(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
+    public String buildGetCarrierConnectionByCustomerQuery(@Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
+                                                           @Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                            @Param("sortByFieldNames") List<String> sortByFieldNames,
                                                            @Param("carrierName") String carrierName,
                                                            @Param("status") String status,
@@ -27,19 +29,13 @@ public class CarrierConnectionsSQLBuilder {
         SQL sqlQuery = new SQL() {{
             SELECT(CARRIER_CONNECTION_REQUEST_COLUMNS)
                     .FROM("Network.CarrierConnection_Request ccr")
-                    .INNER_JOIN( "Network.NetworkParticipant carNp on ccr.carrierNetworkParticipantId = carNp.id" )
-                    .WHERE(" ccr.customerNetworkParticipantId = #{customerNetworkParticipantId} and ccr.active = 1 ");
+                    .INNER_JOIN( "Network.NetworkParticipant carNp on ccr.carrierNetworkParticipantId = carNp.id" );
+
+                    appendWhereClauseToConnectionQuery(this, carrierNetworkParticipantIds, customerNetworkParticipantIds,
+                            status, null, null, null, loaStatus);
 
                     if(!Strings.isNullOrEmpty(carrierName)) {
                         WHERE("carNp.name like '%" + carrierName + "%'");
-                    }
-
-                    if(!Strings.isNullOrEmpty(status)) {
-                        WHERE("ccr.status like #{status} ");
-                    }
-
-                    if(!Strings.isNullOrEmpty(loaStatus)) {
-                        WHERE("IF(ccr.loaId IS NULL, 'NOT REQUIRED', 'UPLOADED') = #{loaStatus} ");
                     }
 
                     LIMIT(batchSize);
@@ -50,33 +46,29 @@ public class CarrierConnectionsSQLBuilder {
     }
 
 
-    public String buildGetCarrierConnectionByCustomerQueryForCount(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
+    public String buildGetCarrierConnectionByCustomerQueryForCount(@Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
+                                                                   @Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                                    @Param("carrierName") String carrierName,
                                                                    @Param("status") String status,
                                                                    @Param("loaStatus") String loaStatus) {
         return new SQL() {{
             SELECT("count(1) ")
                     .FROM("Network.CarrierConnection_Request ccr")
-                    .INNER_JOIN( "Network.NetworkParticipant carNp on ccr.carrierNetworkParticipantId = carNp.id" )
-                    .WHERE(" ccr.customerNetworkParticipantId = #{customerNetworkParticipantId} and ccr.active = 1 ");
+                    .INNER_JOIN( "Network.NetworkParticipant carNp on ccr.carrierNetworkParticipantId = carNp.id" );
 
+            appendWhereClauseToConnectionQuery(this, carrierNetworkParticipantIds, customerNetworkParticipantIds,
+                    status, null, null, null, loaStatus);
             if(!Strings.isNullOrEmpty(carrierName)) {
                 WHERE("carNp.name like '%" + carrierName + "%'");
             }
 
-            if(!Strings.isNullOrEmpty(status)) {
-                WHERE("ccr.status like #{status} ");
-            }
 
-            if(!Strings.isNullOrEmpty(loaStatus)) {
-                WHERE("IF(ccr.loaId IS NULL, 'NOT REQUIRED', 'UPLOADED') = #{loaStatus} ");
-            }
 
         }}.toString();
     }
 
-    public String buildGetCarrierConnectionByCarrierQueryForCount(@Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
-                                                                  @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+    public String buildGetCarrierConnectionByCarrierQueryForCount(@Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
+                                                                  @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                                   @Param("status") String status,
                                                                   @Param("fromDate") Date fromDate,
                                                                   @Param("toDate") Date toDate,
@@ -84,13 +76,13 @@ public class CarrierConnectionsSQLBuilder {
         return new SQL() {{
             SELECT("COUNT(1) ")
                     .FROM("Network.CarrierConnection_Request ccr");
-            appendWhereClauseToConnectionByCarrierQuery(this, carrierNetworkParticipantId, customerNetworkParticipantId, status, fromDate, toDate, customerCountryName);
+            appendWhereClauseToConnectionQuery(this, carrierNetworkParticipantIds, customerNetworkParticipantIds, status, fromDate, toDate, customerCountryName, null);
         }}.toString();
     }
 
 
-    public String buildGetCarrierConnectionByCarrierQuery(@Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
-                                                                  @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+    public String buildGetCarrierConnectionByCarrierQuery(@Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
+                                                                  @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                                   @Param("status") String status,
                                                                   @Param("fromDate") Date fromDate,
                                                                   @Param("toDate") Date toDate,
@@ -105,7 +97,7 @@ public class CarrierConnectionsSQLBuilder {
                         .FROM("Network.CarrierConnection_Request ccr")
                         .INNER_JOIN( "Network.NetworkParticipant custNp on ccr.customerNetworkParticipantId = custNp.id" );
 
-                appendWhereClauseToConnectionByCarrierQuery(this, carrierNetworkParticipantId, customerNetworkParticipantId, status, fromDate, toDate, customerCountryName);
+                appendWhereClauseToConnectionQuery(this, carrierNetworkParticipantIds, customerNetworkParticipantIds, status, fromDate, toDate, customerCountryName, null);
                 LIMIT(batchSize);
                 OFFSET(offset);
 
@@ -116,16 +108,25 @@ public class CarrierConnectionsSQLBuilder {
 
 
 
-    private void appendWhereClauseToConnectionByCarrierQuery(SQL sqlStatement, @Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
-                                                             @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
-                                                             @Param("status") String status,
-                                                             @Param("fromDate") Date fromDate,
-                                                             @Param("toDate") Date toDate,
-                                                             @Param("customerCountryName") String customerCountryName) {
+    private void appendWhereClauseToConnectionQuery(SQL sqlStatement,
+                                                    @Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
+                                                    @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
+                                                    @Param("status") String status,
+                                                    @Param("fromDate") Date fromDate,
+                                                    @Param("toDate") Date toDate,
+                                                    @Param("customerCountryName") String customerCountryName,
+                                                    @Param("loaStatus") String loaStatus) {
 
-        sqlStatement.WHERE(" ccr.carrierNetworkParticipantId =  #{carrierNetworkParticipantId} and ccr.active = 1");
-        if (customerNetworkParticipantId != null && carrierNetworkParticipantId > 0) {
-            sqlStatement.WHERE( " ccr.customerNetworkParticipantId =  #{customerNetworkParticipantId}");
+
+        sqlStatement.WHERE("ccr.active = 1");
+
+        // add Carrier Networkparticipant Filter
+        if(carrierNetworkParticipantIds != null && !carrierNetworkParticipantIds.isEmpty()) {
+            sqlStatement.WHERE(String.format(" ccr.carrierNetworkParticipantId IN (%S) ", carrierNetworkParticipantIds.stream().map(id -> String.valueOf(id)).collect(Collectors.joining(", "))));
+        }
+
+        if (customerNetworkParticipantIds != null && !customerNetworkParticipantIds.isEmpty()) {
+            sqlStatement.WHERE(String.format(" ccr.customerNetworkParticipantId IN (%S) ", customerNetworkParticipantIds.stream().map(id -> String.valueOf(id)).collect(Collectors.joining(", "))));
         }
 
         if (!Strings.isNullOrEmpty(status)) {
@@ -139,6 +140,10 @@ public class CarrierConnectionsSQLBuilder {
         if (!Strings.isNullOrEmpty(customerCountryName)) {
             sqlStatement.WHERE( "EXISTS (SELECT 1 FROM Network.NetworkParticipant np INNER JOIN Network.Address a " +
                     "ON np.Id = a.NetworkParticipantId WHERE np.Id = ccr.customerNetworkParticipantId AND a.country = #{customerCountryName}) ");
+        }
+
+        if(!Strings.isNullOrEmpty(loaStatus)) {
+            sqlStatement.WHERE("IF(ccr.loaId IS NULL, 'NOT REQUIRED', 'UPLOADED') = #{loaStatus} ");
         }
     }
 

@@ -128,6 +128,31 @@ public class CarrierConnectionServiceTest {
     public void getAvailableCarriers() {
         int customerNetworkParticipantId = 200;
         int testCarrierNetworkParticipantId = 199;
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").networkParticipantId(200).build());
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        List<NetworkParticipant> availableCarriers = carrierConnectionService.getAvailableCarriers(inttraPrincipal, customerNetworkParticipantId);
+        Assert.assertNotNull(availableCarriers);
+        Assert.assertFalse(availableCarriers.isEmpty());
+        Assert.assertTrue(availableCarriers.stream().anyMatch(np -> np.getId() == testCarrierNetworkParticipantId));
+    }
+
+    @Test
+    public void getAvailableCarriersByParentForItself() {
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        int customerNetworkParticipantId = 202;
+        int testCarrierNetworkParticipantId = 199;
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        List<NetworkParticipant> availableCarriers = carrierConnectionService.getAvailableCarriers(inttraPrincipal, customerNetworkParticipantId);
+        Assert.assertNotNull(availableCarriers);
+        Assert.assertFalse(availableCarriers.isEmpty());
+        Assert.assertTrue(availableCarriers.stream().anyMatch(np -> np.getId() == testCarrierNetworkParticipantId));
+    }
+
+    @Test
+    public void getAvailableCarriersByParentForChildCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        int customerNetworkParticipantId = 203;
+        int testCarrierNetworkParticipantId = 199;
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         List<NetworkParticipant> availableCarriers = carrierConnectionService.getAvailableCarriers(inttraPrincipal, customerNetworkParticipantId);
         Assert.assertNotNull(availableCarriers);
@@ -139,9 +164,15 @@ public class CarrierConnectionServiceTest {
     public void getAvailableCarriersExcludedCountryMatching() {
         int customerNetworkParticipantId = 200;
         int testCarrierNetworkParticipantId = 120;
+
+        // set up exclusion country as Carrier User.
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(800000).firstName("admin").networkParticipantId(120).build());
+        refreshCountryExclusion((InttraPrincipal) securityContext.getUserPrincipal(), testCarrierNetworkParticipantId, Arrays.asList(1947)); // Add India as excluded country -> customer reg country = INDIA
+
+        // Login as Customer User
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").networkParticipantId(200).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
 
-        refreshCountryExclusion(testCarrierNetworkParticipantId, Arrays.asList(1947)); // Add India as excluded country -> customer reg country = INDIA
 
         List<NetworkParticipant> availableCarriers = carrierConnectionService.getAvailableCarriers(inttraPrincipal, customerNetworkParticipantId);
         Assert.assertNotNull(availableCarriers);
@@ -188,7 +219,7 @@ public class CarrierConnectionServiceTest {
         // set connection Rule
         when(connectionsAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class)))
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
-        refreshCountryExclusion(testCarrierNetworkParticipantId, Collections.emptyList()); // No exclusion list
+        refreshCountryExclusion(inttraPrincipal, testCarrierNetworkParticipantId, Collections.emptyList()); // No exclusion list
         ConnectionRule connectionRule1 = getTestConnectionRule(120);
         connRulesService.upsertConnectionRule(inttraPrincipal, testCarrierNetworkParticipantId, connectionRule1);
 
@@ -212,7 +243,7 @@ public class CarrierConnectionServiceTest {
         // set connection Rule
         when(connectionsAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class)))
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
-        refreshCountryExclusion(testCarrierNetworkParticipantId, Collections.emptyList()); // No exclusion list
+        refreshCountryExclusion(inttraPrincipal, testCarrierNetworkParticipantId, Collections.emptyList()); // No exclusion list
         ConnectionRule connectionRule1 = getTestConnectionRule(120);
         connRulesService.upsertConnectionRule(inttraPrincipal, testCarrierNetworkParticipantId, connectionRule1);
 
@@ -221,13 +252,13 @@ public class CarrierConnectionServiceTest {
         Assert.assertEquals(8, masterDataFieldList.size());
     }
 
-    private void refreshCountryExclusion(int testCarrierNetworkParticipantId, List<Integer> countryIdList) {
+    private void refreshCountryExclusion(InttraPrincipal inttraPrincipal,  int testCarrierNetworkParticipantId, List<Integer> countryIdList) {
         // Refresh and add country exclusion
         ParticipantExcludedCountries participantExcludedCountriesRequest = ParticipantExcludedCountries.builder()
                 .networkParticipantId(testCarrierNetworkParticipantId)
                 .excludedCountries(countryIdList)
                 .build();
-        connRulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), participantExcludedCountriesRequest);
+        connRulesService.refreshParticipantExcludedCountries(inttraPrincipal, participantExcludedCountriesRequest);
     }
 
     private ConnectionRule getTestConnectionRule(int networkParticipantId) {
@@ -296,6 +327,8 @@ public class CarrierConnectionServiceTest {
 
     @Test
     public void addNewConnectionRequest() {
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").networkParticipantId(200).build());
+
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(200);
@@ -313,6 +346,28 @@ public class CarrierConnectionServiceTest {
         List<NetworkParticipant> carriersList = carrierConnectionService.getAvailableCarriers(inttraPrincipal, 200);
         Assert.assertNotNull(carriersList);
         Assert.assertFalse(carriersList.stream().anyMatch(np -> np.getId() == 120));  // Carrier 120 already has connections created. hence it will be omitted.
+    }
+
+    @Test
+    public void addNewConnectionRequestToChildCompany() {
+
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(203);
+        carrierConnectionRequest.setCarrierNetworkParticipantId(130);
+        CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        Assert.assertNotNull(carrierConnectionRequestFromDB);
+        Assert.assertTrue(carrierConnectionRequestFromDB.getId() > 0);
+        Assert.assertTrue(carrierConnectionRequestFromDB.isActive());
+        Assert.assertEquals(203, carrierConnectionRequestFromDB.getCustomerNetworkParticipantId());
+        Assert.assertEquals(130, carrierConnectionRequestFromDB.getCarrierNetworkParticipantId());
+        verify(emailSender, times(0)).sendConnectionRequestCarrierEmail(any(CarrierConnectionRequest.class), anyList());
+
+
+        List<NetworkParticipant> carriersList = carrierConnectionService.getAvailableCarriers(inttraPrincipal, 203);
+        Assert.assertNotNull(carriersList);
+        Assert.assertFalse(carriersList.stream().anyMatch(np -> np.getId() == 130));  // Carrier 120 already has connections created. hence it will be omitted.
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -371,91 +426,136 @@ public class CarrierConnectionServiceTest {
 
     @Test
     public void getConnectionRequestsForCustomer() {
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
-        carrierConnectionRequest.setCustomerNetworkParticipantId(201);
+        carrierConnectionRequest.setCustomerNetworkParticipantId(203);
 
-        // Request 01
+        // Request 01 for child
         CarrierConnectionRequest carrierConnectionRequest01 = JsonSupport.deepCopy(carrierConnectionRequest);
         carrierConnectionRequest01.setCarrierNetworkParticipantId(120);
         carrierConnectionRequest01.setLoaId(loaId);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest01);
 
-        // Request 02
+        // Request 02 for child
         CarrierConnectionRequest carrierConnectionRequest02 = JsonSupport.deepCopy(carrierConnectionRequest);
         carrierConnectionRequest02.setCarrierNetworkParticipantId(121);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest02);
 
-        // Request 03
+        // Request 03 for child
         CarrierConnectionRequest carrierConnectionRequest03 = JsonSupport.deepCopy(carrierConnectionRequest);
         carrierConnectionRequest03.setCarrierNetworkParticipantId(122);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest03);
 
-        // Request 04
+        // Request 04 for child
         CarrierConnectionRequest carrierConnectionRequest04 = JsonSupport.deepCopy(carrierConnectionRequest);
         carrierConnectionRequest04.setCarrierNetworkParticipantId(123);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest04);
 
-        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201,
-                Collections.emptyList(), null, null, null, null, 0, 4);
+        // Request 05 from parent
+        CarrierConnectionRequest carrierConnectionRequest05 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest05.setCustomerNetworkParticipantId(202);
+        carrierConnectionRequest05.setCarrierNetworkParticipantId(130);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest05);
+
+        // Request 06 from parent
+        CarrierConnectionRequest carrierConnectionRequest06 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest06.setCustomerNetworkParticipantId(202);
+        carrierConnectionRequest06.setCarrierNetworkParticipantId(131);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest06);
+
+        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 202,
+                null, null, Collections.emptyList(), null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertEquals(6, (int)carrierConnectionRequestsFromDB.getTotal());
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(6, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // search by Parent and filter by child
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 202, Arrays.asList(203), null,
+                Arrays.asList("carrier"), null, null, null, "asc", 0, 10);
         Assert.assertNotNull(carrierConnectionRequestsFromDB);
         Assert.assertEquals(4, (int)carrierConnectionRequestsFromDB.getTotal());
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
         Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
 
-        // search by mearsk
-        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 201,
-                Arrays.asList("carrier"), "Mae", null, null, "asc", 0, 4);
+        // search by Carriers
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 202, null, Arrays.asList(130),
+                Arrays.asList("carrier"), null, null, null, "asc", 0, 2);
         Assert.assertNotNull(carrierConnectionRequestsFromDB);
         Assert.assertEquals(1, (int)carrierConnectionRequestsFromDB.getTotal());
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
         Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // search by Child
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802444).firstName("admin").networkParticipantId(203).build());
+        inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCustomer(inttraPrincipal, 203, null, null,
+                Arrays.asList("carrier"), null, null, null, "asc", 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertEquals(4, (int)carrierConnectionRequestsFromDB.getTotal());
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
+
     }
 
     @Test
     public void testGetConnectionRequestsByCarrier() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
-        carrierConnectionRequest.setCarrierNetworkParticipantId(170);
+
 
         // Request 01
         CarrierConnectionRequest carrierConnectionRequest01 = JsonSupport.deepCopy(carrierConnectionRequest);
         carrierConnectionRequest01.setCustomerNetworkParticipantId(200);
+        carrierConnectionRequest01.setCarrierNetworkParticipantId(172);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest01);
 
         // Request 02
         CarrierConnectionRequest carrierConnectionRequest02 = JsonSupport.deepCopy(carrierConnectionRequest);
         carrierConnectionRequest02.setCustomerNetworkParticipantId(201);
+        carrierConnectionRequest02.setCarrierNetworkParticipantId(180);
         carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest02);
 
+        // Request 03
+        CarrierConnectionRequest carrierConnectionRequest03 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest03.setCustomerNetworkParticipantId(202);
+        carrierConnectionRequest03.setCarrierNetworkParticipantId(180);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest03);
+
+        // Request 04
+        CarrierConnectionRequest carrierConnectionRequest04 = JsonSupport.deepCopy(carrierConnectionRequest);
+        carrierConnectionRequest04.setCustomerNetworkParticipantId(203);
+        carrierConnectionRequest04.setCarrierNetworkParticipantId(180);
+        carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest04);
+
         // Open Search
-        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
-                null, null, null, null, null, null, null, 0, 10);
+        CarrierConnectionRequests carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 172,
+                 null, null, null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // Search with CustomerID
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 172,
+                null,Collections.singletonList(200), null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // Search with CarrierId
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 172,
+                Collections.singletonList(180),null, null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(3, carrierConnectionRequestsFromDB.getRequests().size());
+
+        // Search with CustomerCountry
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 172,
+                null,null, null, null, null, null, "INDIA", null, 0, 10);
         Assert.assertNotNull(carrierConnectionRequestsFromDB);
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
         Assert.assertEquals(2, carrierConnectionRequestsFromDB.getRequests().size());
-
-        // Search with CustomerID
-        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
-                200, null, null, null, null, null, null, 0, 10);
-        Assert.assertNotNull(carrierConnectionRequestsFromDB);
-        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
-        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
-
-        // Search with CustomerCOuntry
-        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
-                null, null, null, null, null, "INDIA", null, 0, 10);
-        Assert.assertNotNull(carrierConnectionRequestsFromDB);
-        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
-        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
-
-
-        // Search with CustomerID
-        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 170,
-                null, null, null, null, null, "UNITED STATES", null, 0, 10);
-        Assert.assertNotNull(carrierConnectionRequestsFromDB);
-        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
-        Assert.assertEquals(1, carrierConnectionRequestsFromDB.getRequests().size());
     }
 
     @Test
