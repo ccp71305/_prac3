@@ -252,11 +252,13 @@ public class ConnectionService {
 
     private void requestForAdditionalInfo(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
         // update connection request
+        connectionMercuryService.validateManageConnections(loggedInUser, carrierConnectionDetail);
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
     }
 
     private void declineConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
         // update connection request
+        connectionMercuryService.validateManageConnections(loggedInUser, carrierConnectionDetail);
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
     }
 
