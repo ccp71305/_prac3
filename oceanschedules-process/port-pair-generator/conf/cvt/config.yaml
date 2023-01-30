@@ -75,4 +75,12 @@ portPairGeneratorConfig:
 
   outboundBucket: inttra2-cv-osng-workspace
   outboundPath: os/staging
+  carrierConfigs:
+    - name : maersk
+      scacs:
+        - MAEU
+        - MAEI
+        - MCCQ
+        - SEAU
+        - SEJJ
 

@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.common.model;
 
-import com.inttra.mercury.oceanschedules.process.common.model.external.maersk.MaerskScheduleRoot;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,15 +9,10 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ExternalAPIResponse<T> {
+public class ExternalAPIResponse {
 
-    private String carrier;
-    private T carrierAPIResponse;
+    private String scac;
+    private String carrierAPIResponse;
 
 
-    public ExternalAPIResponse (String carrier){
-
-        this.carrier=carrier;
-
-    }
 }

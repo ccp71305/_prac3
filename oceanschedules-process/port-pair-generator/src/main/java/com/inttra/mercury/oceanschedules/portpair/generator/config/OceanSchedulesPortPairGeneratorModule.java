@@ -8,9 +8,12 @@ import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
+import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Named;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.InttraSchedulesMapper;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.MearskScheduleMapper;
 import com.inttra.mercury.oceanschedules.portpair.generator.service.ScheduleGeneratorProcessor;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
@@ -29,6 +32,8 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(OceanSchedulesPortPairGeneratorConfig.class).toInstance(configuration);
+        bind(PortPairGeneratorConfig.class).toInstance(configuration.getPortPairGeneratorConfig());
+
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_listener).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
@@ -39,6 +44,15 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
                             .annotatedWith(Names.named(sd.getName()))
                             .toInstance(sd));
         }
+
+        if (configuration.getPortPairGeneratorConfig().getCarrierConfigs() != null) {
+            configuration.getPortPairGeneratorConfig().getCarrierConfigs()
+                    .forEach(sd -> bind(CarrierConfig.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
+        Multibinder<InttraSchedulesMapper> externalMapperBinder = Multibinder.newSetBinder(binder(), InttraSchedulesMapper.class);
+        externalMapperBinder.addBinding().to(MearskScheduleMapper.class);
     }
 
     @Provides
