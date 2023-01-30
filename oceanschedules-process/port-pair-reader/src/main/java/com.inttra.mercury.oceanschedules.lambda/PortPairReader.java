@@ -90,12 +90,10 @@ public class PortPairReader {
         log.info("Start port pair reader");
         try {
             if (enabled) {
-                log.info("Lambda is enabled. Sending port pairs to SQS");
-                List<SendMessageBatchRequestEntry> sqsRequests = getPortPairsFromDB();
-                sendToSqs(sqsRequests);
+                log.info("Lambda is enabled. Sending notification to SNS");
                 sendSnsMessage();
             } else {
-                log.warn("Lambda is disabled. DID NOT SEND PORT PAIRS TO SQS");
+                log.warn("Lambda is disabled. DID NOT SEND SNS NOTIFICATION");
             }
         } catch (Exception e) {
             log.error("Failure occurred.", e);

@@ -35,7 +35,8 @@ public class DGSRulesFactory {
     @Inject
     protected DGSRulesFactory(DGSService dgsService){
         this.dgsService = dgsService;
-        initDGSCargoRules();
+//        initDGSCargoRules(); // TODO Enable all once PM approves.
+        initSpecificCargoRules(); // temp enabling specific rules till PM reviews all additional DGS Rules with Carriers
         initDGSEquipmentRules();
     }
     
@@ -84,9 +85,18 @@ public class DGSRulesFactory {
     }
     
     private void initDGSEquipmentRules(){
-        // DGS Equipment Rules 
-        DGSEquipmentRule dgsEqFumigation = new DGSEquipmentFumigationRule();
+        // DGS Equipment Rules (NOTE : Only one DGS equipment rule is enabled for now) 
+        DGSEquipmentRule dgsEqFumigation = new DGSEquipmentFumigationRule(); // enable
         dgsEquipmentRuleList.add(dgsEqFumigation);
         dgsEquipmentRuleMap.put(DGSEquipmentFumigationRule.class.getCanonicalName(), dgsEqFumigation);
+    }
+    
+    private void initSpecificCargoRules() {
+        DGSCargoRule explosiveCargoRule = new DGSExplosiveCargoRule();
+        DGSCargoRule techNameReqdRule = new DGSTechnicalNameReqdRule(dgsService);
+        dgsCargoRuleList.add(explosiveCargoRule);
+        dgsCargoRuleList.add(techNameReqdRule);
+        dgsCargoRuleMap.put(DGSExplosiveCargoRule.class.getCanonicalName(), explosiveCargoRule);
+        dgsCargoRuleMap.put(DGSTechnicalNameReqdRule.class.getCanonicalName(), techNameReqdRule);
     }
 }

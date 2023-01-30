@@ -1,11 +1,14 @@
 package com.inttra.mercury.visibility.inbound.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Singleton;
+import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationStatus;
 import com.inttra.mercury.visibility.inbound.model.ContainerEventRollbackRequest;
 import com.inttra.mercury.visibility.inbound.service.ContainerEventMigrationService;
 import com.inttra.mercury.visibility.inbound.service.CustomerType;
 import com.inttra.mercury.visibility.inbound.service.EmailService;
+import com.inttra.mercury.visibility.inbound.service.OutboundThresholdService;
 import com.inttra.mercury.visibility.inbound.service.ReprocessService;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import io.swagger.annotations.Api;
@@ -19,7 +22,10 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.ValidationException;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -33,21 +39,28 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-@Path("/support")
+@Singleton
 @Slf4j
+@Path("/support")
 @Api(value = "Visibility Support API")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
 public class SupportResource {
     private final EmailService emailService;
     private final ReprocessService reprocessService;
     private final ContainerEventMigrationService containerEventMigrationService;
 
+    private final OutboundThresholdService outboundThresholdService;
+
     @Inject
     public SupportResource(EmailService emailService,
                            ReprocessService reprocessService,
-                           ContainerEventMigrationService containerEventMigrationService) {
+                           ContainerEventMigrationService containerEventMigrationService,
+                           OutboundThresholdService outboundThresholdService) {
         this.emailService = emailService;
         this.reprocessService = reprocessService;
         this.containerEventMigrationService = containerEventMigrationService;
+        this.outboundThresholdService = outboundThresholdService;
     }
 
     @POST
@@ -60,7 +73,6 @@ public class SupportResource {
                     "3. When customerType is ediId, the customer code must a valid EDI ID with a Container Event Error Report Subscription")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/report/email/{customerType}/{customerCode}")
-    @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public Map<String, String> emailCarrierErrorReport(@Context SecurityContext sc,
                                                        @PathParam("customerType") CustomerType customerType,
@@ -90,7 +102,6 @@ public class SupportResource {
             notes = "Notes: Provide Container Event Id to be reprocessed")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/reprocess/inbound/{inboundContainerEventId}")
-    @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public List<String> reprocessInboundContainerEvent(@Context SecurityContext sc,
                                                        @PathParam("inboundContainerEventId") String inboundContainerEventId) {
@@ -105,7 +116,6 @@ public class SupportResource {
             notes = "Notes: Provide Container Event Outbound Id (IPF ID) and Sort Key to be reprocessed")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/reprocess/outbound/{ipfId}/{sortKey}")
-    @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public List<String> reprocessOutboundContainerEvent(@Context SecurityContext sc,
                                                         @PathParam("ipfId") Integer ipfId,
@@ -121,7 +131,6 @@ public class SupportResource {
             notes = "Notes: Must provide a valid INTTRA Company Id")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/migrate/customer/{inttraCompanyId}")
-    @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"NETWORK_ADMIN"})
     public ContainerEventMigrationStatus migrateCompany(@Context HttpServletRequest request,
                                                         @PathParam("inttraCompanyId") Integer inttraCompanyId) {
@@ -141,7 +150,6 @@ public class SupportResource {
             notes = "Notes: Must provide a valid INTTRA Company Id")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/rollback/customer/")
-    @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"NETWORK_ADMIN"})
     public ContainerEventMigrationStatus rollbackCompany(@Context HttpServletRequest request,
                                                          ContainerEventRollbackRequest containerEventRollbackRequest) {
@@ -150,6 +158,52 @@ public class SupportResource {
             return containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, userToken);
         } catch (ValidationException e) {
             throw new WebApplicationException(String.format("Failed to process request for INTTRA Company ID %s, due to: %s", containerEventRollbackRequest.getInttraCompanyId(), e.getMessage()), e, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @GET
+    @Timed
+    @ApiOperation(value = "Get a single outboundThreshold", hidden = true)
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/outboundThreshold/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<OutboundThreshold> getOutboundThreshold(@PathParam("id") int integrationProfileFormatId) {
+        return outboundThresholdService.getThresholds(integrationProfileFormatId);
+    }
+
+    @GET
+    @Timed
+    @ApiOperation(value = "Get all outboundThreshold for a single Integration Profile Format", hidden = true)
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/outboundThreshold")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<OutboundThreshold> getAllOutboundThreshold() {
+        return outboundThresholdService.getThresholds(null);
+    }
+
+    @PUT
+    @Timed
+    @ApiOperation(value = "Update ContainerEvent.OutboundThreshold", hidden = true)
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/outboundThreshold/{integrationProfileFormatId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public OutboundThreshold updateOutboundThreshold(@PathParam("integrationProfileFormatId") Integer integrationProfileFormatId,
+                                                     OutboundThreshold outboundThreshold) {
+        if (integrationProfileFormatId == null) {
+            throw new WebApplicationException("Missing integrationProfileFormatId", Response.Status.BAD_REQUEST);
+        }
+        if (outboundThreshold == null) {
+            throw new WebApplicationException("Missing Outbound Threshold Request", Response.Status.BAD_REQUEST);
+        }
+        if (!integrationProfileFormatId.equals(outboundThreshold.getIntegrationProfileFormatId())) {
+            throw new WebApplicationException(String.format("URL IPF ID: %s does not match Request Body IPF ID: %s", integrationProfileFormatId, outboundThreshold.getIntegrationProfileFormatId()), Response.Status.BAD_REQUEST);
+        }
+        OutboundThreshold updateThreshold = outboundThresholdService.updateOutboundThreshold(outboundThreshold);
+        if (updateThreshold == null) {
+            throw new WebApplicationException(String.format("Failed to update %s", outboundThreshold.getIntegrationProfileFormatId()), Response.Status.INTERNAL_SERVER_ERROR);
+        } else {
+            return updateThreshold;
         }
     }
 

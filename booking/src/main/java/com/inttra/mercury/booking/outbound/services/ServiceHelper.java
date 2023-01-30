@@ -99,6 +99,7 @@ public class ServiceHelper {
                             dangerousGoods1.setEndOfHoldingTime(null);
                             dangerousGoods1.setExceptedQuantity(null);
                             dangerousGoods1.setSegregationGroup(null);
+                            dangerousGoods1.setSegregationGroups(null);
                             dangerousGoods1.setNaNumberApplicable(false);
                             dangerousGoods1.setReportableQuantity(false);
                             dangerousGoods1.setEmergencyResponseGuideNumber(null);

@@ -3,8 +3,10 @@ package com.inttra.mercury.shippinginstruction.service;
 import com.amazonaws.util.StringUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
+import com.inttra.mercury.shippinginstruction.dao.SIDao;
 import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.shippinginstruction.model.Common.Cargo;
@@ -15,10 +17,14 @@ import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.PartyRole
 import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
+import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.shippinginstruction.model.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.NotFoundException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -42,14 +48,17 @@ public class SIService {
     private  NetworkService networkService;
     private SIInttraService siInttraService;
 
+    private SIDao siDao;
+
     @Inject
     public SIService(SIElasticSearchService SIElasticSearchService, EDIReconcileDao ediReconcileDao, SIDraftDao siDraftDao,
-                     NetworkService networkService, SIInttraService siInttraService) {
+                     NetworkService networkService, SIInttraService siInttraService, SIDao siDao) {
         this.SIElasticSearchService = SIElasticSearchService;
         this.ediReconcileDao = ediReconcileDao;
         this.siDraftDao = siDraftDao;
         this.networkService = networkService;
         this.siInttraService = siInttraService;
+        this.siDao = siDao;
     }
 
     private LocalDateTime calculateFromDateTime(int daysInRange) {
@@ -98,9 +107,17 @@ public class SIService {
                         .count();
     }
 
-    public boolean updateSIAcknowledge(String siInttraRef, String status) {
-        log.info(String.format("SI InttraReference : %s, Status : %s", siInttraRef, status));
-        return ediReconcileDao.updateReconcile(siInttraRef, SIAcknowledgementStatus.valueOf(status.toUpperCase()));
+    public boolean updateSIAcknowledge(String siInttraRef, InttraPrincipal actor, SIAcknowledgementRequest request) {
+        List<SIVersion> siVersions = siDao.findByInttraReferenceNumber(request.getSiInttraReference());
+        if (siVersions == null || siVersions.isEmpty()) {
+            throw new NotFoundException("SI not found " + request.getSiInttraReference());
+        } else {
+            if (!actor.getCompanyId().equals(Integer.valueOf(siVersions.get(0).getCarrierId()))) {
+                throw new ForbiddenException("No permission to update this SI");
+            }
+        }
+        log.info("SI InttraReference : {}, Status : {}", siInttraRef, request.getStatus());
+        return ediReconcileDao.acceptOrRejectSI(siInttraRef, request.getStatus());
     }
 
     /**

@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 import com.inttra.mercury.booking.validation.ValidationError;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -15,7 +16,7 @@ import static com.inttra.mercury.booking.dgs.validation.cargo.DGSMinorDangerPack
 
 import static com.inttra.mercury.booking.util.TestDataCreator.getDGSWithSpecificUNDGAndMinorDangerPkGrpAndFlashpointTemp;
 import static org.assertj.core.api.Assertions.assertThat;
-
+@Ignore // TODO re-enable when this DGS rule is activated
 public class DGSMinorDangerPkGrpFlashTempRuleTest extends AbstractDGSValidationTest {
     
     public static final List<String> FT_CARGORULE_EXCLUSION_UNDG_NUMBER_LIST = Arrays.asList("1123", "1204", "1261", "2059", "3064", "3343", "3357", "3379");
