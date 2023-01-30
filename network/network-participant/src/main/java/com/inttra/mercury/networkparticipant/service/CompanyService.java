@@ -16,7 +16,6 @@ import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCom
 import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
@@ -223,20 +222,22 @@ public class CompanyService {
             Country paramCountry = new Country();
             paramCountry.setStandardName(address.getCountry());
             Country country = geographyService.getCountry(paramCountry);
-            String countryCode = country.getISOAlpha2Code();
-            if(StringUtils.isNotBlank(countryCode)) {
+            if(country != null) {
+                String countryCode = country.getISOAlpha2Code();
                 return NPComplianceRequest.builder()
                         .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
                         .companyName(networkParticipant.getName())
                         .address(com.inttra.mercury.compliance.model.Request.Address.builder()
                                 .addressLine1(address.getStreet1())
                                 .addressLine2(address.getStreet2())
+                                .addressLine3(address.getStreet3())
                                 .cityName(address.getCity())
                                 .countryCode(countryCode)
                                 .postalCode(address.getPostalCode())
                                 .build()).build();
-            }else{
-                throw new WebApplicationException("Invalid companyCode",Response.Status.BAD_REQUEST);
+            }
+            else{
+                throw new WebApplicationException("Invalid Country",Response.Status.BAD_REQUEST);
             }
         }else {
             return null;
