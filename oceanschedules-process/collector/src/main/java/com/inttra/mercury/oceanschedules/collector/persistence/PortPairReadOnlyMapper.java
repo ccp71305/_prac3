@@ -1,0 +1,42 @@
+package com.inttra.mercury.oceanschedules.collector.persistence;
+
+import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+
+import java.sql.Date;
+import java.util.List;
+
+public interface PortPairReadOnlyMapper {
+
+
+    @Select("<script>" +
+            "SELECT id, scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier, createdDate, createdBy, lastModifiedDate, lastModifiedBy,requestPayload " +
+            "FROM OceanSchedules.CarrierPortPair " +
+            "where requestPayload is not null and (processDate is null OR processDate &lt; #{currentDate}) and scac in " +
+            "<foreach item='item' index='index' collection='scacs'" +
+            " open='(' separator=',' close=')'>" +
+            " #{item}" +
+            "</foreach>" +
+            "</script>")
+    @Results(value = {
+            @Result(column = "id", property = "id"),
+            @Result(column = "scac", property = "scac"),
+            @Result(column = "loadPortUnCode", property = "loadPortUnCode"),
+            @Result(column = "destinationPortUnCode", property = "destinationPortUnCode"),
+            @Result(column = "supportedByCarrier", property = "supportedByCarrier"),
+            @Result(column = "createdDate", property = "createdDate"),
+            @Result(column = "createdBy", property = "createdBy"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "requestPayload", property = "requestPayload")
+
+    })
+    List<PortPair> collectPortPairs(@Param("scacs") List<String> scacs,@Param("currentDate") java.sql.Date currentDate);
+
+
+
+
+}
