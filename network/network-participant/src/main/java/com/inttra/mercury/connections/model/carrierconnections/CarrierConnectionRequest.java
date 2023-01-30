@@ -123,11 +123,8 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
             compareField(this.status.getDisplayValue(), objectToCompare.status.getDisplayValue(), "status", "Status").ifPresent(field -> diffFields.add(field));
             compareDataFields(this.fields, objectToCompare.getFields(), "fields", "Data Fields").ifPresent(field -> diffFields.add(field));;
             compareField(this.modules, objectToCompare.modules, "serviceModules", "Service Modules").ifPresent(field -> diffFields.add(field));
-            compareField(this.active, objectToCompare.isActive()
-                    , "active", "Is Active").ifPresent(field -> diffFields.add(field));
             compareField(this.notificationEmailAddresses, objectToCompare.notificationEmailAddresses
                     , "notificationEmailAddresses", "Notification For New Requests").ifPresent(field -> diffFields.add(field));
-            compareField(this.loaFile, objectToCompare.loaFile, "loa", "LOA Details").ifPresent(field -> diffFields.add(field));
         }
         return diffFields;
     }
