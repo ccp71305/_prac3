@@ -379,8 +379,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         List<String> recipientList = null;
         if (ConnectionRequestStatusType.DE_MAPPED.equals(carrierConnectionRequestUpdated.getStatus().getType())) {
             recipientList = getCarrierRecipientAddressListFromConnectionRule(carrierConnectionRequestFromDB);
-            log.info(String.format("Notification recipients for De-map Request, with ruleId: %s is %s ",
-                    carrierConnectionRequestFromDB.getConnectionRuleId(),  String.join(", " , recipientList)));
+            log.info("Notification recipients for De-map Request, with ruleId: {} is {} ",
+                    carrierConnectionRequestFromDB.getConnectionRuleId(),  String.join(", " , recipientList));
         }
         else {
             recipientList = carrierConnectionRequestFromDB.isSendNotification() ? carrierConnectionRequestFromDB.getNotificationEmailAddresses() : Collections.emptyList();
