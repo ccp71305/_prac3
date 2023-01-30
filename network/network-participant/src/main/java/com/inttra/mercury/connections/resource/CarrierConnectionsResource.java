@@ -52,11 +52,10 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.Charset;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -84,7 +83,7 @@ public class CarrierConnectionsResource {
     private CarrierConnectionRequestsMigrationService migrationService;
     private ConnectionRulesReadService connectionRulesService;
 
-    private static final DateFormat QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
+    private static final DateTimeFormatter QUERY_PARAM_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     @Inject
     public CarrierConnectionsResource(CarrierConnectionService connectionService,
@@ -405,11 +404,11 @@ public class CarrierConnectionsResource {
 
 
 
-    private Date convertToDate(String dateStr) {
+    private LocalDate convertToDate(String dateStr) {
         try {
-            return !Strings.isNullOrEmpty(dateStr) ? QUERY_PARAM_DATE_FORMAT.parse(dateStr) : null;
-        } catch (ParseException e) {
-            throw new IllegalArgumentException("Invalid Date format");
+            return !Strings.isNullOrEmpty(dateStr) ? LocalDate.parse(dateStr, QUERY_PARAM_DATE_FORMAT) : null;
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid Date format", e);
         }
     }
 

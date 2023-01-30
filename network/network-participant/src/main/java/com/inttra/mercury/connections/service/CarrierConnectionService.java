@@ -36,9 +36,9 @@ import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -224,8 +224,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                                                                             List<Integer> filteredCustomerNetworkParticipantIds,
                                                                             List<String> sortByFieldNames,
                                                                             String status,
-                                                                            Date fromDate,
-                                                                            Date toDate,
+                                                                            LocalDate fromDate,
+                                                                            LocalDate toDate,
                                                                             String customerCountryName,
                                                                             String sortOrder,
                                                                             int offset,

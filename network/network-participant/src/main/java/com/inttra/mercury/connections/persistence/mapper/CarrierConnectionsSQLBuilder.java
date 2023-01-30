@@ -5,10 +5,9 @@ import lombok.Getter;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -18,7 +17,7 @@ public class CarrierConnectionsSQLBuilder {
             " ccr.carrierNetworkParticipantId, ccr.loaId , ccr.sendNotification, ccr.notificationEmailAddresses, ccr.auditTrailId, " +
             " ccr.active, ccr.connectionRuleId, ccr.notifiedByInstanceId, ccr.timesCarrierNotified, ccr.createdDate, ccr.lastModifiedDate ";
 
-    private static final DateFormat QUERY_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
+    private static final DateTimeFormatter QUERY_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     public String buildGetCarrierConnectionByCustomerQuery(@Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                            @Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
@@ -74,8 +73,8 @@ public class CarrierConnectionsSQLBuilder {
     public String buildGetCarrierConnectionByCarrierQueryForCount(@Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                                   @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                                   @Param("status") String status,
-                                                                  @Param("fromDate") Date fromDate,
-                                                                  @Param("toDate") Date toDate,
+                                                                  @Param("fromDate") LocalDate fromDate,
+                                                                  @Param("toDate") LocalDate toDate,
                                                                   @Param("customerCountryName") String customerCountryName) {
         return new SQL() {{
             SELECT("COUNT(1) ")
@@ -88,8 +87,8 @@ public class CarrierConnectionsSQLBuilder {
     public String buildGetCarrierConnectionByCarrierQuery(@Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                                   @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                                   @Param("status") String status,
-                                                                  @Param("fromDate") Date fromDate,
-                                                                  @Param("toDate") Date toDate,
+                                                                  @Param("fromDate") LocalDate fromDate,
+                                                                  @Param("toDate") LocalDate toDate,
                                                                   @Param("customerCountryName") String customerCountryName,
                                                                   @Param("sortByFieldNames") List<String> sortByFieldNames,
                                                                   @Param("sortOrder") String sortOrder,
@@ -116,8 +115,8 @@ public class CarrierConnectionsSQLBuilder {
                                                     @Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                     @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                     @Param("status") String status,
-                                                    @Param("fromDate") Date fromDate,
-                                                    @Param("toDate") Date toDate,
+                                                    @Param("fromDate") LocalDate fromDate,
+                                                    @Param("toDate") LocalDate toDate,
                                                     @Param("customerCountryName") String customerCountryName,
                                                     @Param("loaStatus") String loaStatus) {
 
