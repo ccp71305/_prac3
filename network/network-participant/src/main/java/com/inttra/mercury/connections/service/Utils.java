@@ -90,7 +90,7 @@ public class Utils {
 
     public static void validateNetworkParticipantAsCustomer(NetworkParticipant networkParticipant) {
         if(!networkParticipant.hasCustomerFunctions()) {
-            throw new IllegalArgumentException("Invalid roles - Customer NetworkParticipant has Carrier Roles : " + networkParticipant.getId());
+            throw new IllegalArgumentException("Invalid roles - Customer NetworkParticipant has does not have Customer Roles : " + networkParticipant.getId());
         }
     }
 
@@ -137,7 +137,6 @@ public class Utils {
     public static NetworkParticipant validateLoggedInUserAsInttraAdminOrCustomerAdmin(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> networkParticipantSupplier) {
         NetworkParticipant networkParticipant = networkParticipantSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
         validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
-        validateNetworkParticipantAsCustomer(networkParticipant);
         return networkParticipant;
     }
 

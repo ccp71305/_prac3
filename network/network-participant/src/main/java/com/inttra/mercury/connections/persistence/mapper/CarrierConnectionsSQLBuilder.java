@@ -5,6 +5,8 @@ import lombok.Getter;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -15,6 +17,8 @@ public class CarrierConnectionsSQLBuilder {
     public final static String CARRIER_CONNECTION_REQUEST_COLUMNS = "ccr.id, ccr.status, ccr.customerNetworkParticipantId, " +
             " ccr.carrierNetworkParticipantId, ccr.loaId , ccr.sendNotification, ccr.notificationEmailAddresses, ccr.auditTrailId, " +
             " ccr.active, ccr.connectionRuleId, ccr.notifiedByInstanceId, ccr.timesCarrierNotified, ccr.createdDate, ccr.lastModifiedDate ";
+
+    private static final DateFormat QUERY_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
     public String buildGetCarrierConnectionByCustomerQuery(@Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                            @Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
@@ -134,7 +138,9 @@ public class CarrierConnectionsSQLBuilder {
         }
 
         if (fromDate != null && toDate != null) {
-            sqlStatement.WHERE(" ccr.createdDate between #{fromDate} and #{toDate} ");
+            String strFromDate =  QUERY_DATE_FORMAT.format(fromDate) + " 00:00:00";
+            String strToDate = QUERY_DATE_FORMAT.format(toDate) + " 23:59:59";
+            sqlStatement.WHERE(String.format( "ccr.createdDate between '%s' and '%s'", strFromDate, strToDate));
         }
 
         if (!Strings.isNullOrEmpty(customerCountryName)) {

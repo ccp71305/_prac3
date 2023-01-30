@@ -198,7 +198,9 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                             loaStatus,
                             sortOrder,
                             offset, batchSize);
-            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrConnRequest));
+
+            List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId());
+            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, childrenNetworkParticipantIds, carrConnRequest));
             return CarrierConnectionRequests.builder()
                     .requests(carrierConnectionRequests)
                     .batchSize(carrierConnectionRequests.size())
@@ -248,7 +250,9 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
             List<CarrierConnectionRequest> carrierConnectionRequests =
                     carrierConnectionDao.getCarrierConnectionRequestsByCarrier(carrierNetworkParticipantIdsForSearch, filteredCustomerNetworkParticipantIds, status,
                             fromDate, toDate, customerCountryName, sortByFieldNames, sortOrder, offset, batchSize);
-            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrConnRequest));
+
+            List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId());
+            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, childrenNetworkParticipantIds, carrConnRequest));
             return CarrierConnectionRequests.builder()
                     .requests(carrierConnectionRequests)
                     .batchSize(carrierConnectionRequests.size())
@@ -268,7 +272,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
     public CarrierConnectionRequest getCarrierConnectionRequestById(InttraPrincipal inttraPrincipal, int carrierConnectionRequestId) {
         CarrierConnectionRequest carrierConnectionRequest = getCarrierConnectionRequestById(carrierConnectionRequestId);
-        checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId());
+        checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, childrenNetworkParticipantIds, carrierConnectionRequest);
         return carrierConnectionRequest;
     }
 
@@ -487,7 +492,9 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         return () -> networkParticipantService.getNetworkParticipantById(networkParticipantId);
     }
 
-    private void checkIfLoggedInUserCanAccessConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
+    private void checkIfLoggedInUserCanAccessConnectionRequest(InttraPrincipal inttraPrincipal,
+                                                               List<Integer> childrenNetworkParticipantIds,
+                                                               CarrierConnectionRequest carrierConnectionRequest) {
         if (inttraPrincipal.getCompanyId().equals(CommonConstants.INTTRA_COMPANY_ID_INTEGER)) {
             return;
         }
@@ -500,10 +507,10 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         /**
          * Check for Parent-Child relation ship
          * Check for Customer or Carrier relationship
+         * Either Carrier Or Customer NetworkParticipantID should be part of ChildrenNetworkParticipantId
          */
-
-        if(checkIfNetworkParticipantIsRelated(inttraPrincipal.getNetworkParticipantId(), carrierConnectionRequest.getCustomerNetworkParticipantId()) ||
-                checkIfNetworkParticipantIsRelated(inttraPrincipal.getNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId())) {
+        if(CollectionSupport.collectionHas(childrenNetworkParticipantIds, carrierConnectionRequest.getCustomerNetworkParticipantId()) ||
+                CollectionSupport.collectionHas(childrenNetworkParticipantIds, carrierConnectionRequest.getCarrierNetworkParticipantId())) {
             return;
         }
 
