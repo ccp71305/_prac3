@@ -90,7 +90,7 @@ public class Utils {
 
     public static void validateNetworkParticipantAsCustomer(NetworkParticipant networkParticipant) {
         if(!networkParticipant.hasCustomerFunctions()) {
-            throw new IllegalArgumentException("Invalid roles - Customer NetworkParticipant has does not have Customer Roles : " + networkParticipant.getId());
+            throw new IllegalArgumentException("Invalid roles - NetworkParticipant has does not have Customer Roles : " + networkParticipant.getId());
         }
     }
 
@@ -103,7 +103,7 @@ public class Utils {
 
     public static void validateNetworkParticipantAsCarrier(NetworkParticipant networkParticipant) {
         if(!networkParticipant.hasCarrierFunctions()) {
-            throw new IllegalArgumentException("Invalid roles - Carrier NetworkParticipant has no Carrier Roles : " + networkParticipant.getId());
+            throw new IllegalArgumentException("Invalid roles - NetworkParticipant has no Carrier Roles : " + networkParticipant.getId());
         }
     }
 
