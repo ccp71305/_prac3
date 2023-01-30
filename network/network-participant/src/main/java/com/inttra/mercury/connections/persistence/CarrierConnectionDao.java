@@ -11,7 +11,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -90,8 +90,8 @@ public class CarrierConnectionDao {
     public int getCarrierConnectionRequestsCountByCarrier(List<Integer> carrierNetworkParticipantIds,
                                                           List<Integer> customerNetworkParticipantIds,
                                                           String status,
-                                                          Date fromDate,
-                                                          Date toDate,
+                                                          LocalDate fromDate,
+                                                          LocalDate toDate,
                                                           String customerCountryName) {
         return mapper.getCarrierConnectionRequestsCountByCarrier(carrierNetworkParticipantIds, customerNetworkParticipantIds, status, fromDate, toDate, customerCountryName);
     }
@@ -99,8 +99,8 @@ public class CarrierConnectionDao {
     public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCarrier(List<Integer> carrierNetworkParticipantIds,
                                                                                 List<Integer> customerNetworkParticipantIds,
                                                                                 String status,
-                                                                                Date fromDate,
-                                                                                Date toDate,
+                                                                                LocalDate fromDate,
+                                                                                LocalDate toDate,
                                                                                 String customerCountryName,
                                                                                 List<String> sortByFieldNames,
                                                                                 String sortOrder,

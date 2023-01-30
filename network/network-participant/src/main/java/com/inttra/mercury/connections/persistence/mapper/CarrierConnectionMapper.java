@@ -23,7 +23,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static com.inttra.mercury.connections.persistence.mapper.CarrierConnectionsSQLBuilder.CARRIER_CONNECTION_REQUEST_COLUMNS;
@@ -139,8 +139,8 @@ public interface CarrierConnectionMapper {
     List<CarrierConnectionRequest> getCarrierConnectionRequestsCarrier(@Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                                        @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                                        @Param("status") String status,
-                                                                       @Param("fromDate") Date fromDate,
-                                                                       @Param("toDate") Date toDate,
+                                                                       @Param("fromDate") LocalDate fromDate,
+                                                                       @Param("toDate") LocalDate toDate,
                                                                        @Param("customerCountryName") String customerCountryName,
                                                                        @Param("sortByFieldNames") List<String> sortByFieldNames,
                                                                        @Param("sortOrder") String sortOrder,
@@ -180,8 +180,8 @@ public interface CarrierConnectionMapper {
     int getCarrierConnectionRequestsCountByCarrier(@Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                    @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                    @Param("status") String status,
-                                                   @Param("fromDate") Date fromDate,
-                                                   @Param("toDate") Date toDate,
+                                                   @Param("fromDate") LocalDate fromDate,
+                                                   @Param("toDate") LocalDate toDate,
                                                    @Param("customerCountryName") String customerCountryName);
 
     @Select("SELECT "+ CARRIER_CONNECTION_REQUEST_COLUMNS +" FROM Network.CarrierConnection_Request ccr " +
