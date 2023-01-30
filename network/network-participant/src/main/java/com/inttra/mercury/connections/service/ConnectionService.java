@@ -269,12 +269,15 @@ public class ConnectionService {
      */
     private void de_mapConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
         validateLoggedInUserAsINTTRAAdmin(loggedInUser);
+        log.info(String.format("De-map request initiated: CarrierConnectionRequestId: %s ", carrierConnectionDetail.getCarrierConnectionRequestId()));
         connectionMercuryService.deMapConnections(carrierConnectionDetail);
 
         connectionInttraService.deMapConnection(loggedInUser, carrierConnectionDetail);
 
         // update connection request
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
+        log.info(String.format("De-map request ended: CarrierConnectionRequestId: %s ", carrierConnectionDetail.getCarrierConnectionRequestId()));
+
     }
 
 
