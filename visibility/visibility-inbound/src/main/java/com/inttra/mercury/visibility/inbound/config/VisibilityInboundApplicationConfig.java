@@ -23,4 +23,12 @@ public class VisibilityInboundApplicationConfig extends VisibilityApplicationCon
     @Setter
     private DataSourceFactory inttraDatabase;;
 
+    @Getter
+    @Setter
+    private DataSourceFactory database;;
+
+    @Getter
+    @Setter
+    private DataSourceFactory readOnlyDatabase;;
+
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.enrichment;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
@@ -21,11 +22,13 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import org.junit.Assert;
+import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
 import java.util.Arrays;
 import java.util.Optional;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class LocationEnrichmentTest {
     private static LocationAdditionalInfo paymentLocationAdditionalInfo;
@@ -72,6 +75,7 @@ public class LocationEnrichmentTest {
         alias.setAlias("TestAlias");
         alias.setId(locationId);
         alias.setOwnerId(ownerId);
+//        alias.setPrime(true); // commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
     }
 
   @Test
@@ -136,6 +140,7 @@ public class LocationEnrichmentTest {
       alias.setAlias("TestAlias");
       alias.setId(locationId);
       alias.setOwnerId(ownerId);
+//      alias.setPrime(true); // commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
       enrichedAttributes.addTransactionLocationInfo(locationAdditionalInfo);
       enrichedAttributes.addTransactionLocationInfo(locationAdditionalInfo1);
@@ -215,6 +220,7 @@ public class LocationEnrichmentTest {
       alias.setAlias("TestAlias");
       alias.setId(locationId);
       alias.setOwnerId(ownerId);
+      //alias.setPrime(true); // commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
 
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
       enrichedAttributes.addTransactionLocationInfo(startLocationAdditionalInfo);
@@ -288,6 +294,7 @@ public class LocationEnrichmentTest {
       alias.setAlias("TestAlias");
       alias.setId(locationId);
       alias.setOwnerId(ownerId);
+      //alias.setPrime(true); // commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
 
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
       enrichedAttributes.addTransactionLocationInfo(paymentLocationAdditionalInfo);
@@ -374,5 +381,66 @@ public class LocationEnrichmentTest {
         Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
         Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
         Assert.assertNotEquals("",contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
+    }
+
+    @Ignore("To revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3")
+    public void testLocationResolvedAlias_PrimeFlag_false(){
+        String startLocId = TestSupport.genRandomString("STARTLOCATIONID");
+        String endLocId = TestSupport.genRandomString("ENDLOCATIONID");
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.setBookingState(BookingState.CONFIRM);
+        Location startLocation = getNamedLocation(startLocId, LocationType.PlaceOfLoad);
+        Location endLocation = getNamedLocation(endLocId, LocationType.PlaceOfDelivery);
+
+        Leg transportLeg = Leg.builder().endLocation(endLocation).startLocation(startLocation).build();
+        contract.getTransportLegs().add(transportLeg);
+
+        int ownerId = 88888;
+        int locationId = 99999;
+        NetworkParticipant carrierParticipant = Mockito.mock(NetworkParticipant.class);
+        Mockito.when(carrierParticipant.getId()).thenReturn(ownerId);
+        Geography geography = new Geography();
+        geography.setLocationId(locationId);
+
+        LocationAdditionalInfo startLocationAdditionalInfo =
+                LocationAdditionalInfo.builder()
+                        .geography(Geography.builder().locationId(locationId).build())
+                        .identifierValue(startLocId)
+                        .locationIdentifierType(LocationIdentifierType.UNLOC)
+                        .locationType(LocationType.PlaceOfLoad)
+                        .build();
+
+        LocationAdditionalInfo endLocationAdditionalInfo =
+                LocationAdditionalInfo.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .geography(Geography.builder().locationId(locationId).build())
+                        .locationIdentifierType(LocationIdentifierType.UNLOC)
+                        .identifierValue(endLocId)
+                        .build();
+
+        Alias alias = new Alias();
+        alias.setAlias("TestAlias");
+        alias.setId(locationId);
+        alias.setOwnerId(ownerId);
+        alias.setPrime(false);
+
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.addTransactionLocationInfo(startLocationAdditionalInfo);
+        enrichedAttributes.addTransactionLocationInfo(endLocationAdditionalInfo);
+
+        GeographyService geographyService = Mockito.mock(GeographyService.class);
+        Mockito.when(geographyService.findAlias(Mockito.eq(locationId), Mockito.eq(ownerId)))
+                .thenReturn(Optional.ofNullable(alias));
+        LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
+
+        locationEnrichment.enrichTransportLegLocations(contract, enrichedAttributes, ownerId, true);
+
+        // test for LocationResolvedAlias
+        assertThat(contract.getTransportLegs()).isNotEmpty().isNotNull();
+        assertThat(contract.getTransportLegs().get(0)).isNotNull();
+        assertThat(contract.getTransportLegs().get(0).getStartLocation()).isNotNull();
+        assertThat(contract.getTransportLegs().get(0).getStartLocation().getLocationResolvedAlias()).isNullOrEmpty();
+        assertThat(contract.getTransportLegs().get(0).getEndLocation()).isNotNull();
+        assertThat(contract.getTransportLegs().get(0).getEndLocation().getLocationResolvedAlias()).isNullOrEmpty();
     }
 }

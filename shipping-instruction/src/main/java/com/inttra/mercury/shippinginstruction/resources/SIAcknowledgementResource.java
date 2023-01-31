@@ -28,30 +28,18 @@ import java.util.List;
 @Api(value = "Acknowledge SI API")
 public class SIAcknowledgementResource {
     private SIService siService;
-    private SIDao siDao;
 
     @Inject
-    public SIAcknowledgementResource(SIService siService, SIDao siDao) {
+    public SIAcknowledgementResource(SIService siService) {
         this.siService = siService;
-        this.siDao = siDao;
     }
 
     @PUT
-    @ApiOperation(value = "SI Update Acknowlegement Status ")
+    @ApiOperation(value = "SI Update Acknowledgement Status ")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     public Boolean updateSIAcknowledge(@Context SecurityContext sc,
                                        @NotNull SIAcknowledgementRequest req) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-
-        List<SIVersion> siVersions = siDao.findByInttraReferenceNumber(req.getSiInttraReference());
-        if (siVersions == null || siVersions.isEmpty()) {
-            throw new NotFoundException("SI not found " + req.getSiInttraReference());
-        } else {
-            if (!actor.getCompanyId().equals(Integer.valueOf(siVersions.get(0).getCarrierId()))) {
-                throw new ForbiddenException("No permission to update this SI");
-            }
-        }
-
-        return siService.updateSIAcknowledge(req.getSiInttraReference(), req.getStatus());
+        return siService.updateSIAcknowledge(req.getSiInttraReference(), actor, req);
     }
 }

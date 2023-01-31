@@ -24,4 +24,6 @@ public class PortPair {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lastModifiedDate;
     private String lastModifiedBy;
+    private String requestPayload;
+
 }

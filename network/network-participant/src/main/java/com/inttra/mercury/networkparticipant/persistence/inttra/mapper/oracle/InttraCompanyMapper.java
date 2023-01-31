@@ -95,6 +95,7 @@ public interface InttraCompanyMapper {
   @Update("UPDATE INTTRA.ES_ADDRESS" +
           " SET ADDRESS_1  = #{ia.addressLine1, jdbcType=VARCHAR}," +
           " ADDRESS_2 = #{ia.addressLine2, jdbcType=VARCHAR}," +
+          " ADDRESS_3 = #{ia.addressLine3, jdbcType=VARCHAR}," +
           " POSTAL_CODE_ID  = #{ia.postalCode, jdbcType=VARCHAR}, " +
           " GEOGRAPHY_AREA_ID  = #{ia.geoArea, jdbcType=VARCHAR}" +
           " WHERE ADDRESS_ID  = #{ia.addressId}  ")

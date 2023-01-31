@@ -252,11 +252,13 @@ public class ConnectionService {
 
     private void requestForAdditionalInfo(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
         // update connection request
+        connectionMercuryService.validateManageConnections(loggedInUser, carrierConnectionDetail);
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
     }
 
     private void declineConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
         // update connection request
+        connectionMercuryService.validateManageConnections(loggedInUser, carrierConnectionDetail);
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
     }
 
@@ -267,12 +269,15 @@ public class ConnectionService {
      */
     private void de_mapConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
         validateLoggedInUserAsINTTRAAdmin(loggedInUser);
+        log.info("De-map request initiated: CarrierConnectionRequestId: {} ", carrierConnectionDetail.getCarrierConnectionRequestId());
         connectionMercuryService.deMapConnections(carrierConnectionDetail);
 
         connectionInttraService.deMapConnection(loggedInUser, carrierConnectionDetail);
 
         // update connection request
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
+        log.info("De-map request ended: CarrierConnectionRequestId: {} ", carrierConnectionDetail.getCarrierConnectionRequestId());
+
     }
 
 

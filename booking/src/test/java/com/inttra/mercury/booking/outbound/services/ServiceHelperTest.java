@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
 import org.junit.Test;
 
@@ -53,5 +54,17 @@ public class ServiceHelperTest {
         ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
         contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods ->
                 assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "false")));
+    }
+
+
+    @Test
+    public void testDGSPreferenceSevereMarinePollutant() {
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_with_dgs_additional_fields.json", BookingRequestContract.class);
+        ServiceHelper.modifyForBackwardCompatibility(contract);
+        contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("marinePollutant", MarinePollutantType.MarinePollutant);
+        }));
+
     }
 }

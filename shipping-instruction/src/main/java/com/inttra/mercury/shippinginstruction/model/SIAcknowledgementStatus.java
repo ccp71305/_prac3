@@ -20,4 +20,8 @@ public enum SIAcknowledgementStatus {
         }
         return null;
     }
+
+    public String getDescription() {
+        return this.description;
+    }
 }

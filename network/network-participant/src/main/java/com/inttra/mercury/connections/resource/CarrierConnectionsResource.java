@@ -52,11 +52,10 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.Charset;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -84,7 +83,7 @@ public class CarrierConnectionsResource {
     private CarrierConnectionRequestsMigrationService migrationService;
     private ConnectionRulesReadService connectionRulesService;
 
-    private static final DateFormat QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
+    private static final DateTimeFormatter QUERY_PARAM_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     @Inject
     public CarrierConnectionsResource(CarrierConnectionService connectionService,
@@ -125,7 +124,11 @@ public class CarrierConnectionsResource {
     @GET
     @Timed
     @Path("/participant/datafields")
-    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public List<DataField> getParticipantDataFields(@Context SecurityContext securityContext,
                                                  @Valid @Positive @QueryParam("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                  @Valid @Positive @QueryParam("carrierNetworkParticipantId") int carrierNetworkParticipantId) {
@@ -156,7 +159,11 @@ public class CarrierConnectionsResource {
     @GET
     @Timed
     @Path("/participant/loa")
-    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response downloadLOA(@Context SecurityContext securityContext, @Valid @Positive @QueryParam("fileId") Integer fileId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -182,6 +189,8 @@ public class CarrierConnectionsResource {
     public CarrierConnectionRequests getCarrierConnectionRequestsByCustomer(@Context SecurityContext securityContext,
                                                                             @Valid @Positive @PathParam("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                                             @QueryParam("sortByFieldNames") List<String> sortByFieldNames,
+                                                                            @QueryParam("f_cust_npId") List<Integer> filteredCustomerNetworkParticipantIds,
+                                                                            @QueryParam("f_carr_npId") List<Integer> filteredCarrierNetworkParticipantIds,
                                                                             @QueryParam("carrier") String carrierName,
                                                                             @QueryParam("status") String status,
                                                                             @QueryParam("loaStatus") String loaStatus,
@@ -191,6 +200,8 @@ public class CarrierConnectionsResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         offset = offset < 0 ? 0: offset; // default offset
         return connectionService.getCarrierConnectionRequestsForCustomer(loggedInUser, customerNetworkParticipantId,
+                filteredCustomerNetworkParticipantIds,
+                filteredCarrierNetworkParticipantIds,
                 sortByFieldNames,
                 carrierName,
                 status,
@@ -205,7 +216,8 @@ public class CarrierConnectionsResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public CarrierConnectionRequests getCarrierConnectionRequestsByCarrier(@Context SecurityContext securityContext,
                                                                             @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
-                                                                            @QueryParam("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                                            @QueryParam("f_carr_npId") List<Integer> filteredCarrierNetworkParticipantIds,
+                                                                            @QueryParam("f_cust_npId") List<Integer> filteredCustomerNetworkParticipantIds,
                                                                             @QueryParam("sortByFieldNames") List<String> sortByFieldNames,
                                                                             @QueryParam("status") String status,
                                                                             @QueryParam("fromDate") String fromDateStr,
@@ -217,7 +229,8 @@ public class CarrierConnectionsResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         offset = offset < 0 ? 0: offset; // default offset
         return connectionService.getCarrierConnectionRequestsForCarrier(loggedInUser, carrierNetworkParticipantId,
-                customerNetworkParticipantId,
+                filteredCarrierNetworkParticipantIds,
+                filteredCustomerNetworkParticipantIds,
                 sortByFieldNames,
                 status,
                 convertToDate(fromDateStr),
@@ -239,7 +252,8 @@ public class CarrierConnectionsResource {
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response getCarrierConnectionRequestsByCarrierExport(@Context SecurityContext securityContext,
                                                                            @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
-                                                                           @QueryParam("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+                                                                           @QueryParam("f_carr_npId") List<Integer> filteredCarrierNetworkParticipantIds,
+                                                                           @QueryParam("f_cust_npId") List<Integer> filteredCustomerNetworkParticipantIds,
                                                                            @QueryParam("status") String status,
                                                                            @QueryParam("fromDate") String fromDateStr,
                                                                            @QueryParam("toDate") String toDateStr,
@@ -266,7 +280,8 @@ public class CarrierConnectionsResource {
                 while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
                     counter++;
                     CarrierConnectionRequests carrierConnectionRequests = connectionService.getCarrierConnectionRequestsForCarrier(loggedInUser, carrierNetworkParticipantId,
-                            customerNetworkParticipantId,
+                            filteredCarrierNetworkParticipantIds,
+                            filteredCustomerNetworkParticipantIds,
                             Collections.emptyList(),
                             status,
                             convertToDate(fromDateStr),
@@ -389,11 +404,11 @@ public class CarrierConnectionsResource {
 
 
 
-    private Date convertToDate(String dateStr) {
+    private LocalDate convertToDate(String dateStr) {
         try {
-            return !Strings.isNullOrEmpty(dateStr) ? QUERY_PARAM_DATE_FORMAT.parse(dateStr) : null;
-        } catch (ParseException e) {
-            throw new IllegalArgumentException("Invalid Date format");
+            return !Strings.isNullOrEmpty(dateStr) ? LocalDate.parse(dateStr, QUERY_PARAM_DATE_FORMAT) : null;
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid Date format", e);
         }
     }
 

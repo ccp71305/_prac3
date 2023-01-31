@@ -35,10 +35,7 @@ public class PortPairDao {
 
     public Optional<PortPair> getCarrierPortPairById(Integer id) {
         PortPair portPair = portPairMapper.selectById(id);
-        if (portPair != null) {
-            return Optional.of(portPair);
-        }
-        return Optional.empty();
+        return Optional.ofNullable(portPair);
     }
 
     public int addPortPair(PortPair portPair, String userId) {

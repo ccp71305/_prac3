@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.persistence.portpair;
 
-import com.google.common.base.Strings;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
@@ -12,18 +12,19 @@ public class PortPairSQLBuilder {
                                            @Param("supportedByCarrier") Boolean supportedByCarrier) {
         return new SQL() {{
             SELECT("id, scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier, " +
-                    "createdDate, createdBy, lastModifiedDate, lastModifiedBy ")
+                    "createdDate, createdBy, lastModifiedDate, lastModifiedBy, " +
+                    " requestPayload, processDate, processStatus, errorMessage ")
                 .FROM("OceanSchedules.CarrierPortPair pp");
 
-              if (!Strings.isNullOrEmpty(scac)) {
+              if (StringUtils.isNotBlank(scac)) {
                   WHERE("pp.scac = #{scac}");
               }
 
-              if (!Strings.isNullOrEmpty(loadPortUnCode)) {
+            if (StringUtils.isNotBlank(loadPortUnCode)) {
                   WHERE("pp.loadPortUnCode = #{loadPortUnCode}");
               }
 
-              if (!Strings.isNullOrEmpty(destinationPortUnCode)) {
+            if (StringUtils.isNotBlank(destinationPortUnCode)) {
                   WHERE("pp.destinationPortUnCode = #{destinationPortUnCode}");
               }
 
