@@ -5,6 +5,7 @@ import com.google.common.base.Supplier;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.PaymentRegistrationRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
@@ -16,6 +17,8 @@ import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantConnectionRulesStatus;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantLOA;
+import com.inttra.mercury.connections.paymentproviders.PaymentProvider;
+import com.inttra.mercury.connections.paymentproviders.PaymentProviderFactoryService;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
@@ -23,6 +26,8 @@ import com.inttra.mercury.connections.persistence.model.mercury.Feature;
 import com.inttra.mercury.connections.persistence.model.mercury.Field;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.model.ParticipantIdentifier;
+import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -38,6 +43,7 @@ import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -61,6 +67,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     private GeographyService geographyService;
     private ConnectionsAuditTrailService connAuditTrailService;
     private EmailSender emailSender;
+    private PaymentProviderFactoryService paymentProviderFactoryService;
 
 
     @Inject
@@ -70,7 +77,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                                     CarrierConnectionDao carrierConnectionDao,
                                     GeographyService geographyService,
                                     ConnectionsAuditTrailService connAuditTrailService,
-                                    EmailSender emailSender) {
+                                    EmailSender emailSender,
+                                    PaymentProviderFactoryService paymentProviderFactoryService) {
 
         this.networkParticipantService = networkParticipantService;
         this.connRulesService = connRulesService;
@@ -79,6 +87,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         this.geographyService = geographyService;
         this.connAuditTrailService = connAuditTrailService;
         this.emailSender = emailSender;
+        this.paymentProviderFactoryService = paymentProviderFactoryService;
 
     }
 
@@ -325,7 +334,9 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         }
         carrierConnectionRequest.setActive(true);
         List<Field> fieldList = Collections.singletonList(Field.builder().name("carrierConnectionRequest").displayName("New Request").build());
-        return persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, fieldList);
+        CarrierConnectionRequest persistedCarrierConnectionRequest = persistCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequest, fieldList);
+        registerForPayments(inttraPrincipal, persistedCarrierConnectionRequest); // register for payment.
+        return persistedCarrierConnectionRequest;
     }
 
     /**
@@ -625,6 +636,35 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         if(Strings.isNullOrEmpty(carrierConnectionRequest.getConnectionRuleId())) {
             carrierConnectionRequest.setConnectionRuleId(connRulesService.getConnectionRuleForPartnerShip(carrierConnectionRequest.getCustomerInfo(),
                     carrierConnectionRequest.getCarrierNetworkParticipantId()).map(ConnectionRule::getRuleId).orElse(null));
+        }
+    }
+
+    /**
+     * Register with Payment providers
+     * Only if the registered user is not INTTRA Admin. (Customer login only)
+     * @param loggedInUser
+     * @param carrierConnectionRequest
+     */
+    private void registerForPayments(InttraPrincipal loggedInUser, CarrierConnectionRequest carrierConnectionRequest) {
+        if(!CommonConstants.INTTRA_COMPANY_ID_INTEGER.equals(loggedInUser.getCompanyId())) {
+            PaymentRegistrationRequest request = PaymentRegistrationRequest.builder()
+                    .participantIdentifier(ParticipantIdentifier.builder()
+                            .type(ParticipantIdentifierType.NetworkParticipantId)
+                            .networkParticipantId(carrierConnectionRequest.getCustomerNetworkParticipantId())
+                            .build())
+                    .userId(Integer.valueOf(loggedInUser.getId()))
+                    .build();
+            Collection<PaymentProvider> paymentProviders = paymentProviderFactoryService.getAllPaymentProviders();
+            if (paymentProviders != null && !paymentProviders.isEmpty()) {
+                for (PaymentProvider paymentProvider: paymentProviders) {
+                    log.info(String.format("Payment Registration for request: %s with ProviderName: %s - Started", JsonSupport.toJson(request), paymentProvider.getProviderName()));
+                    paymentProvider.registerForPayment(request); // Todo: Make the registration calls Async
+                    log.info(String.format("Payment Registration for request: %s with ProviderName: %s - Ended", JsonSupport.toJson(request), paymentProvider.getProviderName()));
+                }
+            }
+            else {
+                throw new IllegalStateException("No Payment providers found.");
+            }
         }
     }
 }

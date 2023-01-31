@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.PaymentRegistrationRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
@@ -16,6 +17,9 @@ import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
+import com.inttra.mercury.connections.paymentproviders.PaymentProvider;
+import com.inttra.mercury.connections.paymentproviders.PaymentProviderFactoryService;
+import com.inttra.mercury.connections.paymentproviders.paycargo.StubbedPaymentProvider;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
 import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
@@ -84,6 +88,8 @@ public class CarrierConnectionServiceTest {
     private CarrierConnectionService carrierConnectionService;
     private ConnectionsAuditTrailService connectionsAuditTrailService;
     private EmailSender emailSender;
+    private PaymentProviderFactoryService paymentProviderFactoryService;
+    private PaymentProvider paymentProvider;
     private int loaId;
 
 
@@ -109,7 +115,9 @@ public class CarrierConnectionServiceTest {
         connInttraDao = mock(ConnectionInttraRepository.class);
         carrierConnectionDao = databaseRule.getInstance(CarrierConnectionDao.class);
         emailSender = mock(EmailSender.class);
-        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService, connectionsAuditTrailService, emailSender);
+        paymentProvider = mock(StubbedPaymentProvider.class);
+        paymentProviderFactoryService = new PaymentProviderFactoryService(Collections.singleton(paymentProvider));
+        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService, connectionsAuditTrailService, emailSender, paymentProviderFactoryService);
 
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").networkParticipantId(119).build());
@@ -326,9 +334,8 @@ public class CarrierConnectionServiceTest {
     }
 
     @Test
-    public void addNewConnectionRequest() {
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").networkParticipantId(200).build());
-
+    public void addNewConnectionRequestByCustomer() {
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1232).roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").networkParticipantId(200).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(200);
@@ -341,6 +348,7 @@ public class CarrierConnectionServiceTest {
         Assert.assertEquals(200, carrierConnectionRequestFromDB.getCustomerNetworkParticipantId());
         Assert.assertEquals(120, carrierConnectionRequestFromDB.getCarrierNetworkParticipantId());
         verify(emailSender, times(0)).sendConnectionRequestCarrierEmail(any(CarrierConnectionRequest.class), anyList());
+        verify(paymentProvider, times(1)).registerForPayment(any(PaymentRegistrationRequest.class));
 
 
         List<NetworkParticipant> carriersList = carrierConnectionService.getAvailableCarriers(inttraPrincipal, 200);
@@ -351,7 +359,7 @@ public class CarrierConnectionServiceTest {
     @Test
     public void addNewConnectionRequestToChildCompany() {
 
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1234).roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(203);
@@ -426,7 +434,7 @@ public class CarrierConnectionServiceTest {
 
     @Test
     public void getConnectionRequestsForCustomer() {
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1234).roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(203);
