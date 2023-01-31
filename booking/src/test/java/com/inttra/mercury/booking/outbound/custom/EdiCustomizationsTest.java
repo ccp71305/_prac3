@@ -267,9 +267,13 @@ public class EdiCustomizationsTest {
                         .points(Collections.singletonList(HaulagePoint.builder()
                                 .haulageParty(TransactionParty.builder()
                                         .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("MPET 1718")
                                         .passThroughCode("0000003811")
                                         .address(Address.builder()
-                                                .unstructuredAddress01("0000003811 PSA HNN 913 SCHELDELAAN 601 Q913 ANTWERPEN 2040")
+                                                .unstructuredAddress01("SINT ANTONIUSWEG")
+                                                .unstructuredAddress02("KAAI 1718")
+                                                .unstructuredAddress04("ANTWERPEN")
+                                                .postalCode("9130")
                                                 .build())
                                         .build())
                                 .build()))
@@ -288,8 +292,8 @@ public class EdiCustomizationsTest {
                 .orElse(null);
 
         assertThat(mcLocationCountry).isNotNull();
-        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0S913");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo("0000003811 PSA HNN 913 SCHELDELAAN 601 Q913 ANTWERPEN 2040");
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("01718");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("MPET 1718 SINT ANTONIUSWEG KAAI 1718 ANTWERPEN 9130");
 
     }
 
@@ -318,8 +322,13 @@ public class EdiCustomizationsTest {
                                 .haulageParty(TransactionParty.builder()
                                         .partyRole(PartyRole.FullDropOFF.toString())
                                         .passThroughCode("0000042184")
+                                        .partyName1("DEDICATED DELTA SOUTH TERMINAL")
                                         .address(Address.builder()
-                                                .unstructuredAddress01("0000042184 DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASVLAKTE ROTTERDAM NETHERLANDS ROTTERDAM 3199")
+                                                .unstructuredAddress01("EUROPAWEG 875,")
+                                                .unstructuredAddress02("3199 LD MAASVLAKTE ROTTERDAM")
+                                                .unstructuredAddress03("NETHERLANDS")
+                                                .unstructuredAddress04("ROTTERDAM")
+                                                .postalCode("3199")
                                                 .build())
                                         .build())
                                 .build()))
@@ -339,7 +348,7 @@ public class EdiCustomizationsTest {
 
         assertThat(mcLocationCountry).isNotNull();
         assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00DDE");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo("0000042184 DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASV");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASVLAKTE ROTTE");
 
     }
 
@@ -395,14 +404,14 @@ public class EdiCustomizationsTest {
     }
 
 
-   /* @Test
-    public void testHeinekenTerminalCode_HDMU(){
+    @Test
+    public void testHeinekenTerminalCodeMSCU_noPassthroughMapping(){
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
 
         TransactionParty carrier = TransactionParty.builder()
                 .partyRole(PartyRole.Carrier.toString())
-                .partyResolvedAlias("HDMU")
+                .partyResolvedAlias("MSCU")
                 .build();
 
         confirmPendingMessage.setParties(Collections.singletonList(carrier));
@@ -419,10 +428,13 @@ public class EdiCustomizationsTest {
                         .points(Collections.singletonList(HaulagePoint.builder()
                                 .haulageParty(TransactionParty.builder()
                                         .partyRole(PartyRole.FullDropOFF.toString())
-                                        .partyName1("APM TERMINALS MAASVLAKTE II")
+                                        .passThroughCode("350607")
+                                        .partyName1("HUTCHISON PORTS DELTA II")
                                         .address(Address.builder()
-                                                .unstructuredAddress01("EUROPAWEG 910")
-                                                .unstructuredAddress02("3199 LC ROTTERDAM")
+                                                .unstructuredAddress01("HPD II")
+                                                .unstructuredAddress02("COLORADOWEG 50")
+                                                .unstructuredAddress03("3199 LA MAASVLAKTE RT")
+                                                .unstructuredAddress04("NETHERLANDS")
                                                 .build())
                                         .build())
                                 .build()))
@@ -441,11 +453,11 @@ public class EdiCustomizationsTest {
                 .orElse(null);
 
         assertThat(mcLocationCountry).isNotNull();
-        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0APMA");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo("APM TERMINALS MAASVLAKTE II:EUROPAWEG 910 3199 LC ROTTERDAM");
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0APME");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("HUTCHISON PORTS DELTA II HPD II COLORADOWEG 50 3199 LA MAASVLAKTE RT N");
 
     }
-*/
+
     @Test
     public void testConvertToConfirm(){
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
