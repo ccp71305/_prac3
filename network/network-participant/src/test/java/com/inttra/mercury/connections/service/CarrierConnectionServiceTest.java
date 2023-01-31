@@ -359,7 +359,7 @@ public class CarrierConnectionServiceTest {
     @Test
     public void addNewConnectionRequestToChildCompany() {
 
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1234).roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(203);
@@ -434,7 +434,7 @@ public class CarrierConnectionServiceTest {
 
     @Test
     public void getConnectionRequestsForCustomer() {
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1234).roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(203);
