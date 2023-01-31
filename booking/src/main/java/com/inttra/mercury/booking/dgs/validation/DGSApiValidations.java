@@ -26,7 +26,7 @@ public class DGSApiValidations {
     }
 
     public void validate(List<DangerousGoods> dgs, List<ValidationError> errors, Channel channel, List<Equipment> equipmentList) {
-        if (channel == Channel.API || channel == Channel.WEB) {
+        if (channel == Channel.API || channel == Channel.WEB || channel == Channel.EDI) {
             Stream<DGSCargoRule>  dgsCargoRuleList = factory.getDgsRuleList();
             Stream<DGSEquipmentRule> dgsEquipmentRuleList = factory.getDgsEquipmentRuleList();
 
