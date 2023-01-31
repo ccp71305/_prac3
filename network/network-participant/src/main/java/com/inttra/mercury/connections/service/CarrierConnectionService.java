@@ -36,9 +36,9 @@ import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,6 +49,7 @@ import static com.inttra.mercury.connections.service.Utils.validateAndGetNetwork
 import static com.inttra.mercury.connections.service.Utils.validateAndGetNetworkParticipantAsCustomer;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsAdmin;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsInttraAdminOrCarrierAdmin;
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsInttraAdminOrCustomerAdmin;
 
 @Slf4j
 public class CarrierConnectionService implements CarrierConnectionReadService{
@@ -81,9 +82,18 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
     }
 
+    /**
+     * This method to get Available Carriers will be used only by INTTRA/Customer Admin
+     * (Supports Parent-Child RelationShip)
+     * Logged In User should be either INTTRA Admin Or related to $customerNetworkParticipantId (Self Or Parent);
+     * @param inttraPrincipal
+     * @param customerNetworkParticipantId
+     * @return
+     */
     public List<NetworkParticipant> getAvailableCarriers(InttraPrincipal inttraPrincipal, int customerNetworkParticipantId) {
+        validateLoggedInUserAsInttraAdminOrCustomerAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
         NetworkParticipant customerNetworkParticipant = validateAndGetNetworkParticipantAsCustomer(() -> networkParticipantService.getNetworkParticipantById(customerNetworkParticipantId));
-        validateLoggedInUserAsAdmin(inttraPrincipal, customerNetworkParticipant);
+        checkIfLoggedUserCanActionNetworkParticipant(inttraPrincipal, customerNetworkParticipant);
 
         List<Integer> existingAssociatedCarrierNpIdList = carrierConnectionDao.getExistingAssociatedCarrierNpIdList(customerNetworkParticipantId);
         return carrierConnectionDao
@@ -94,8 +104,6 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     public List<ServiceModule> getModules(InttraPrincipal inttraPrincipal, int customerNetworkParticipantId, int carrierNetworkParticipantId) {
-        // Validate Customer, Carrier and loggedInUser has AdminRule
-
         List<ServiceModule> resultList = new ArrayList<>();
         NetworkParticipant custNetworkParticipant = validateAndGetNetworkParticipantAsCustomer(() -> networkParticipantService.getNetworkParticipantById(customerNetworkParticipantId));
         NetworkParticipant carrNetworkParticipant = validateAndGetNetworkParticipantAsCarrier(() -> networkParticipantService.getNetworkParticipantById(carrierNetworkParticipantId));
@@ -114,9 +122,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         // Validate Customer, Carrier and loggedInUser has AdminRule
         NetworkParticipant custNetworkParticipant = validateAndGetNetworkParticipantAsCustomer(() -> networkParticipantService.getNetworkParticipantById(customerNetworkParticipantId));
         NetworkParticipant carrNetworkParticipant = validateAndGetNetworkParticipantAsCarrier(() -> networkParticipantService.getNetworkParticipantById(carrierNetworkParticipantId));
-        validateLoggedInUserAsAdmin(inttraPrincipal, custNetworkParticipant);
         return getDataFields(custNetworkParticipant, carrNetworkParticipant);
-
     }
 
     public void deleteLoaFile(InttraPrincipal inttraPrincipal, int fileId) {
@@ -154,6 +160,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     public CarrierConnectionRequests getCarrierConnectionRequestsForCustomer(InttraPrincipal inttraPrincipal, int customerNetworkParticipantId,
+                                                                             List<Integer> filteredCustomerNetworkParticipantIds,
+                                                                             List<Integer> filteredCarrierNetworkParticipantIds,
                                                                              List<String> sortByFieldNames,
                                                                              String carrierName,
                                                                              String status,
@@ -161,21 +169,38 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                                                                              String sortOrder,
                                                                              int offset, int batchSize) {
         validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
-        int count = carrierConnectionDao.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId,
+
+        List<Integer> customerNetworkParticipantIds = new ArrayList<>();
+
+        if(filteredCustomerNetworkParticipantIds != null && !filteredCustomerNetworkParticipantIds.isEmpty()) {
+            customerNetworkParticipantIds = filteredCustomerNetworkParticipantIds;
+        }
+        else {
+            // add all the child participants
+            customerNetworkParticipantIds.addAll(networkParticipantService.getChildrenNetworkParticipantIds(customerNetworkParticipantId));
+            customerNetworkParticipantIds.add(customerNetworkParticipantId); // add parent
+        }
+
+
+        int count = carrierConnectionDao.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantIds,
+                filteredCarrierNetworkParticipantIds,
                 carrierName,
                 status,
                 loaStatus);
 
         if(count > 0) {
             List<CarrierConnectionRequest> carrierConnectionRequests =
-                    carrierConnectionDao.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantId,
+                    carrierConnectionDao.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantIds,
+                            filteredCarrierNetworkParticipantIds,
                             sortByFieldNames,
                             carrierName,
                             status,
                             loaStatus,
                             sortOrder,
                             offset, batchSize);
-            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrConnRequest));
+
+            List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId());
+            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, childrenNetworkParticipantIds, carrConnRequest));
             return CarrierConnectionRequests.builder()
                     .requests(carrierConnectionRequests)
                     .batchSize(carrierConnectionRequests.size())
@@ -195,23 +220,39 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
     public CarrierConnectionRequests getCarrierConnectionRequestsForCarrier(InttraPrincipal inttraPrincipal,
                                                                             int carrierNetworkParticipantId,
-                                                                            Integer customerNetworkParticipantId,
+                                                                            List<Integer> filteredCarrierNetworkParticipantIds,
+                                                                            List<Integer> filteredCustomerNetworkParticipantIds,
                                                                             List<String> sortByFieldNames,
                                                                             String status,
-                                                                            Date fromDate,
-                                                                            Date toDate,
+                                                                            LocalDate fromDate,
+                                                                            LocalDate toDate,
                                                                             String customerCountryName,
                                                                             String sortOrder,
                                                                             int offset,
                                                                             int batchSize) {
+
         validateLoggedInUserAsInttraAdminOrCarrierAdmin(inttraPrincipal, getNetworkParticipantSupplier(carrierNetworkParticipantId));
-        int count = carrierConnectionDao.getCarrierConnectionRequestsCountByCarrier(carrierNetworkParticipantId, customerNetworkParticipantId, status, fromDate, toDate, customerCountryName);
+
+        List<Integer> carrierNetworkParticipantIdsForSearch = new ArrayList<>();
+
+        if(filteredCarrierNetworkParticipantIds != null && !filteredCarrierNetworkParticipantIds.isEmpty()) {
+            carrierNetworkParticipantIdsForSearch = filteredCarrierNetworkParticipantIds;
+        }
+        else {
+            // add all the child participants
+            carrierNetworkParticipantIdsForSearch.addAll(networkParticipantService.getChildrenNetworkParticipantIds(carrierNetworkParticipantId));
+            carrierNetworkParticipantIdsForSearch.add(carrierNetworkParticipantId); // add parent
+        }
+
+        int count = carrierConnectionDao.getCarrierConnectionRequestsCountByCarrier(carrierNetworkParticipantIdsForSearch, filteredCustomerNetworkParticipantIds, status, fromDate, toDate, customerCountryName);
 
         if (count > 0) {
             List<CarrierConnectionRequest> carrierConnectionRequests =
-                    carrierConnectionDao.getCarrierConnectionRequestsByCarrier(carrierNetworkParticipantId, customerNetworkParticipantId, status,
+                    carrierConnectionDao.getCarrierConnectionRequestsByCarrier(carrierNetworkParticipantIdsForSearch, filteredCustomerNetworkParticipantIds, status,
                             fromDate, toDate, customerCountryName, sortByFieldNames, sortOrder, offset, batchSize);
-            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrConnRequest));
+
+            List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId());
+            carrierConnectionRequests.forEach(carrConnRequest -> checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, childrenNetworkParticipantIds, carrConnRequest));
             return CarrierConnectionRequests.builder()
                     .requests(carrierConnectionRequests)
                     .batchSize(carrierConnectionRequests.size())
@@ -230,9 +271,9 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     public CarrierConnectionRequest getCarrierConnectionRequestById(InttraPrincipal inttraPrincipal, int carrierConnectionRequestId) {
-        validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
         CarrierConnectionRequest carrierConnectionRequest = getCarrierConnectionRequestById(carrierConnectionRequestId);
-        checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, carrierConnectionRequest);
+        List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId());
+        checkIfLoggedInUserCanAccessConnectionRequest(inttraPrincipal, childrenNetworkParticipantIds, carrierConnectionRequest);
         return carrierConnectionRequest;
     }
 
@@ -338,6 +379,8 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         List<String> recipientList = null;
         if (ConnectionRequestStatusType.DE_MAPPED.equals(carrierConnectionRequestUpdated.getStatus().getType())) {
             recipientList = getCarrierRecipientAddressListFromConnectionRule(carrierConnectionRequestFromDB);
+            log.info("Notification recipients for De-map Request, with ruleId: {} is {} ",
+                    carrierConnectionRequestFromDB.getConnectionRuleId(),  String.join(", " , recipientList));
         }
         else {
             recipientList = carrierConnectionRequestFromDB.isSendNotification() ? carrierConnectionRequestFromDB.getNotificationEmailAddresses() : Collections.emptyList();
@@ -436,6 +479,10 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 .findFirst().orElseThrow(() -> new IllegalStateException("Country is not found for NetworkParticipantId: " + networkParticipant.getId()));
     }
 
+    private NetworkParticipant getNetworkParticipantForLoggedInUser(InttraPrincipal inttraPrincipal) {
+        return getLoggedInUserNetworkParticipantSupplier(inttraPrincipal).get().orElseThrow(() -> new NotFoundException("Network Participant not found for Logged-In user with Np Id -> "  + inttraPrincipal.getNetworkParticipantId().toString()));
+    }
+
     private Supplier<Optional<NetworkParticipant>> getLoggedInUserNetworkParticipantSupplier(InttraPrincipal inttraPrincipal) {
         if (inttraPrincipal.getNetworkParticipantId() != null && inttraPrincipal.getNetworkParticipantId() > 0) {
             return () -> networkParticipantService.getNetworkParticipantById(inttraPrincipal.getNetworkParticipantId());
@@ -447,7 +494,9 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
         return () -> networkParticipantService.getNetworkParticipantById(networkParticipantId);
     }
 
-    private void checkIfLoggedInUserCanAccessConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
+    private void checkIfLoggedInUserCanAccessConnectionRequest(InttraPrincipal inttraPrincipal,
+                                                               List<Integer> childrenNetworkParticipantIds,
+                                                               CarrierConnectionRequest carrierConnectionRequest) {
         if (inttraPrincipal.getCompanyId().equals(CommonConstants.INTTRA_COMPANY_ID_INTEGER)) {
             return;
         }
@@ -457,8 +506,22 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
            return;
         }
 
-        // TODO: Check for Parent child relationship
+        /**
+         * Check for Parent-Child relation ship
+         * Check for Customer or Carrier relationship
+         * Either Carrier Or Customer NetworkParticipantID should be part of ChildrenNetworkParticipantId
+         */
+        if(CollectionSupport.collectionHas(childrenNetworkParticipantIds, carrierConnectionRequest.getCustomerNetworkParticipantId()) ||
+                CollectionSupport.collectionHas(childrenNetworkParticipantIds, carrierConnectionRequest.getCarrierNetworkParticipantId())) {
+            return;
+        }
+
         throw new ForbiddenException(String.format("LoggedIn-user is forbidden from accessing this carrierConnectionRequest (id:%s) ", carrierConnectionRequest.getId()));
+    }
+
+    private boolean checkIfNetworkParticipantIsRelated(int parentNetworkParticipantId, int relativeNetworkParticipantId) {
+        List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
+        return CollectionSupport.collectionHas(childrenNetworkParticipantIds, relativeNetworkParticipantId);
     }
 
     private void checkIfLoggedInUserCanUpsertConnectionRequest(NetworkParticipant loggedInUserNp, CarrierConnectionRequest carrierConnectionRequest) {
@@ -471,8 +534,30 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
             return;
         }
 
-        // TODO: Check for Parent child relationship
+        /**
+         * Check for Parent-Child relation ship
+         * Check for Customer or Carrier relationship
+         */
+
+        if(checkIfNetworkParticipantIsRelated(loggedInUserNp.getId(), carrierConnectionRequest.getCustomerNetworkParticipantId()) ||
+                checkIfNetworkParticipantIsRelated(loggedInUserNp.getId(), carrierConnectionRequest.getCarrierNetworkParticipantId())) {
+            return;
+        }
+
         throw new ForbiddenException(String.format("LoggedIn-user is forbidden from creating/modifying the carrierConnectionRequest for the given customer(%s) - carrier(%s) ", carrierConnectionRequest.getCustomerNetworkParticipantId(), carrierConnectionRequest.getCarrierNetworkParticipantId()));
+    }
+
+    private void checkIfLoggedUserCanActionNetworkParticipant(InttraPrincipal inttraPrincipal, NetworkParticipant networkParticipant) {
+        if(networkParticipant == null) {
+            throw new NotFoundException("Network participant not found");
+        }
+
+        if ((inttraPrincipal.getCompanyId().equals(CommonConstants.INTTRA_COMPANY_ID_INTEGER)) ||
+                (inttraPrincipal.getNetworkParticipantId().intValue() == networkParticipant.getId()) ||
+                (checkIfNetworkParticipantIsRelated(inttraPrincipal.getNetworkParticipantId(), networkParticipant.getId()))) {
+            return;
+        }
+        throw new ForbiddenException("LoggedIn-user is forbidden from performing this action");
     }
 
     private void validateCarrierConnectionRequest(InttraPrincipal loggedInUser, CarrierConnectionRequest carrierConnectionRequest, NetworkParticipant loggedInUserNp) {

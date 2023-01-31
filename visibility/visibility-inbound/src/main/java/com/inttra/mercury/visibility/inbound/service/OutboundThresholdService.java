@@ -48,6 +48,13 @@ public class OutboundThresholdService {
      */
     public OutboundThreshold updateOutboundThreshold(OutboundThreshold outboundThreshold) {
         if (containerEventOutboundThresholdDao.updateOutboundThreshold(outboundThreshold)) {
+            // give some time for the read-only instance to update
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
             return containerEventOutboundThresholdReadOnlyDao.getOutboundThreshold(outboundThreshold.getIntegrationProfileFormatId());
         } else {
             return null;

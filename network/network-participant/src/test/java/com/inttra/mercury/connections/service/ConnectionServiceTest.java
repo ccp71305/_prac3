@@ -249,6 +249,7 @@ public class ConnectionServiceTest {
         verify(carrierConnectionService, times(1)).getStatusReasonList(ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO);
         verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
         verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        verify(connectionMercuryService, times(1)).validateManageConnections(eq(inttraPrincipal), any(CarrierConnectionDetail.class));
         verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
     }
 
@@ -282,6 +283,7 @@ public class ConnectionServiceTest {
         verify(carrierConnectionService, times(1)).getStatusReasonList(ConnectionRequestStatusType.DECLINED);
         verify(carrierConnectionService, times(1)).getCarrierConnectionRequestById(eq(123));
         verify(carrierConnectionService, times(1)).updateCarrierConnectionStatus(eq(inttraPrincipal), any(CarrierConnectionRequest.class));
+        verify(connectionMercuryService, times(1)).validateManageConnections(eq(inttraPrincipal), any(CarrierConnectionDetail.class));
         verifyNoMoreInteractions(connectionMercuryService, connectionInttraService, networkParticipantService, carrierConnectionService);
     }
 

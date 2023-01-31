@@ -24,6 +24,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccessType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationType;
@@ -74,13 +75,13 @@ public class SupplementationService {
                             .map(PIMatchedCoreTransactionsType::getTransaction).orElse(Collections.emptyList());
 
 
-                    // get inttrareference number -- BOOKING
-                    //String bookingInttraReferenceNumber = getInttraReferenceNumber(transactionTypeList, PIMatchedTransactionTypeValues.BOOKING);
-                    //Booking booking = getBooking(bookingInttraReferenceNumber);
-
                     // ES Get start
-                    List<PIEventReferenceType> references =
-                            content.getDetails().getEventDetails().getEventReferences().getReference();
+                    List<PIEventReferenceType> references = Optional.ofNullable(content.getDetails())
+                            .map(PISETransactionDetailsType::getEventDetails)
+                            .map(PIEventDetailsType::getEventReferences)
+                            .map(PIEventDetailsType.EventReferences::getReference)
+                            .orElse(Collections.emptyList());
+
                     String bookingNumber = null;
                     String blNumber = null;
                     for (PIEventReferenceType reference : references) {
@@ -98,12 +99,15 @@ public class SupplementationService {
                     log.info("blCompanies =>" + blCompanies);
                     // ES Get end
 
-                    List<PIPartyIdentifierType> list = content.getProperties().getPartiesWithAccess().getPartyIdentifier();
+                    List<PIPartyIdentifierType> partiesWithAccessList = Optional.ofNullable(content.getProperties())
+                            .map(PISETransactionPropertiesType::getPartiesWithAccess)
+                            .map(PIPartiesWithAccessType::getPartyIdentifier)
+                            .orElse(Collections.emptyList());
 
                     //append bl companies
                     for (String company : blCompanies) {
                         boolean found = false;
-                        for (PIPartyIdentifierType partyIdentifierType : list) {
+                        for (PIPartyIdentifierType partyIdentifierType : partiesWithAccessList) {
                             if (partyIdentifierType.getRole() == null && company.equals(partyIdentifierType.getValue())) {
                                 found = true;
                             }
@@ -112,7 +116,7 @@ public class SupplementationService {
                             PIPartyIdentifierType partyIdentifierType = new PIPartyIdentifierType();
                             partyIdentifierType.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
                             partyIdentifierType.setValue(company);
-                            list.add(partyIdentifierType);
+                            partiesWithAccessList.add(partyIdentifierType);
 
 
                             final CPartiesWithAccessVO party = new CPartiesWithAccessVO();

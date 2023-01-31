@@ -387,4 +387,12 @@ public class NetworkParticipantService {
     public List<Entitlement> getFtpEntitlements() {
         return entitlementsDao.getFtpEntitlements();
     }
+
+    public List<NetworkParticipant> getNetworkParticipantChildren(int parentNetworkParticipantId) {
+        return networkParticipantDao.getNetworkParticipantChildren(parentNetworkParticipantId);
+    }
+
+    public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
+        return networkParticipantDao.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
+    }
 }

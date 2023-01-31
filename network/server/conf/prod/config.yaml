@@ -141,7 +141,7 @@ securityResources:
   landingPage: https://my.inttra.com/
 
 mailConfig:
-  senderEmailAddress: INTTRA <no-reply@developer.inttra.com>
+  senderEmailAddress: INTTRA Registration <no-reply@registration.inttra.com>
   copyToEmailAddress: customer_service@inttra.com
   replyToEmailAddress: inttra-registration@e2open.com
 
