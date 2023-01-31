@@ -4,13 +4,16 @@ import com.inttra.mercury.booking.dgs.service.DGSService;
 import com.inttra.mercury.booking.dgs.service.DGSServiceCacheImpl;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.DGSDetails;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -21,12 +24,19 @@ import static com.inttra.mercury.booking.dgs.validation.cargo.DGSExplosiveCargoR
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSFWClassificationCargoRuleTest.FWC_CARGORULE_TARGET_UNDG_NUMBER_LIST;
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSFireworksClassification.ERROR_997002;
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSExplosiveCargoRuleTest.EXPLOSIVE_TYPE_IMO_CODE;
+import static com.inttra.mercury.booking.dgs.validation.cargo.DGSTechnicalNameReqdRule.ERROR_997008;
+import static com.inttra.mercury.booking.dgs.validation.equipment.DGSEquipmentFumigationRule.ERROR_997003;
+import static com.inttra.mercury.booking.dgs.validation.equipment.DGSEquipmentFumigationRuleTest.TARGET_UNDG_NUMBER;
 import static com.inttra.mercury.booking.util.TestDataCreator.getDGSWithIMOCodeAndNetExplosiveWt;
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDG;
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDGAndEndOfHoldingTime;
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDGAndGeneralComments;
+import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithTechnicalNameRequired;
+import static com.inttra.mercury.booking.util.TestDataCreator.getEquipmentWithFumigationDateTimeTypeAndAmount;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class DGSApiValidationsTest {
     
@@ -54,12 +64,54 @@ public class DGSApiValidationsTest {
         dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.API, Collections.emptyList());
         assertThat(errors).isNotNull().hasSize(1).extracting(ValidationError::getCode).containsExactlyInAnyOrder(ERROR_997001);
         
-        // Set channel to EDI (no validations yet but will happen in next phase) 
+        // Set channel to EDI 
         errors.clear();
         dgs.setNetNetWeight(Weight.builder().weightValue("").build());
         dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.EDI, Collections.emptyList());
-        assertThat(errors).isNotNull().hasSize(0);
+        assertThat(errors).isNotNull().hasSize(1).extracting(ValidationError::getCode).containsExactlyInAnyOrder(ERROR_997001);
     }
+
+    @Test
+    public void test_dgsTechnicalNameRequired_channel() {
+        DangerousGoods dgs = getDangerousGoodWithTechnicalNameRequired();
+        
+        List<ValidationError> errors = new ArrayList<ValidationError>();
+        when(dgsService.searchDGS(any())).thenReturn(Arrays.asList(DGSDetails.builder().technicalNameRequired(Boolean.TRUE).build()));
+        dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.API, Collections.emptyList());
+        assertThat(errors).isNotNull().hasSize(0);
+        
+        dgs.setTechnicalName(null);
+        errors.clear();
+        dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.API, Collections.emptyList());
+        assertThat(errors).isNotNull().hasSize(1).extracting(ValidationError::getCode).containsExactlyInAnyOrder(ERROR_997008);
+
+        // Set channel to EDI 
+        errors.clear();
+        dgs.setTechnicalName("");
+        dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.EDI, Collections.emptyList());
+        assertThat(errors).isNotNull().hasSize(1).extracting(ValidationError::getCode).containsExactlyInAnyOrder(ERROR_997008);
+    }
+
+    @Test
+    public void test_dgsFumigationRequired_channel() {
+        DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
+        Equipment equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
+
+        List<ValidationError> errors = new ArrayList<ValidationError>();
+        dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.API, CollectionSupport.list(equipment));
+        assertThat(errors).isNotNull().hasSize(0);
+
+        equipment.setFumigationTypeAndAmount(null);
+        equipment.setFumigationTypeAndAmount(null);
+        errors.clear();
+        dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.API, CollectionSupport.list(equipment));
+        assertThat(errors).isNotNull().hasSize(1).extracting(ValidationError::getCode).containsExactlyInAnyOrder(ERROR_997003);
+
+        // Set channel to EDI 
+        errors.clear();
+        dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.EDI, CollectionSupport.list(equipment));
+        assertThat(errors).isNotNull().hasSize(1).extracting(ValidationError::getCode).containsExactlyInAnyOrder(ERROR_997003);
+    }    
     
     @Ignore
     public void test_dgsEndOfHoldingCargoRule_channel(){
