@@ -207,16 +207,13 @@ public class EdiCustomizations {
                                     //direct single match found
                                     heinekenCustomization = passThroughCodeMatches.get(0);
                                 }
+                            }else{
+                                //when pass-through code cannot be resolved, match with address.
+                                heinekenCustomization = carrierAddressMatch(carrierData, heinekenCustomization, carrierSentAddress);
                             }
                         } else {
 
-                            if (StringUtils.isNotBlank(carrierSentAddress)) {
-                                heinekenCustomization = carrierData.stream()
-                                        .filter(c -> StringUtils.isNotBlank(c.getCarrierNADAddressToInttra())
-                                                && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
-                                        .findFirst()
-                                        .orElse(null);
-                            }
+                            heinekenCustomization = carrierAddressMatch(carrierData, heinekenCustomization, carrierSentAddress);
                         }
 
                         if (heinekenCustomization != null) {
@@ -236,6 +233,18 @@ public class EdiCustomizations {
             }
         }
         return true;
+    }
+
+    private static HeinekenCustomization carrierAddressMatch(List<HeinekenCustomization> carrierData, HeinekenCustomization heinekenCustomization, String carrierSentAddress) {
+       log.info("---Going to match carrierSentAddress---"+carrierSentAddress);
+        if (StringUtils.isNotBlank(carrierSentAddress)) {
+            heinekenCustomization = carrierData.stream()
+                    .filter(c -> StringUtils.isNotBlank(c.getCarrierNADAddressToInttra())
+                            && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
+                    .findFirst()
+                    .orElse(null);
+        }
+        return heinekenCustomization;
     }
 
     private static String trimAddress(String inttraAddress) {
