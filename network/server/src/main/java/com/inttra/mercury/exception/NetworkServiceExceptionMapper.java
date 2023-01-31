@@ -43,9 +43,7 @@ public class NetworkServiceExceptionMapper {
             public Response toResponse(JerseyViolationException exception) {
                 if(exception.getConstraintViolations() != null) {
                     Set<String> errorMessages = exception.getConstraintViolations().stream()
-                            .map(constraintViolation -> String.format(CONSTRAINT_VIOLATION_MESSAGE_PATTERN,
-                                    constraintViolation.getPropertyPath(),
-                                    constraintViolation.getMessage()))
+                            .map(constraintViolation -> constraintViolation.getMessage())
                             .collect(Collectors.toSet());
                     return genericToResponse(errorMessages);
                 }

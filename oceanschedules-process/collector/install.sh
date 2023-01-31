@@ -15,6 +15,6 @@ for f in *_${ENV}_conf; do mv $f /app/${f/_${ENV}_conf/}; done
 
 ls -l /app
 cd /app
-exec java -Xms256m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar server ./config.yaml
+exec java -Xms256m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar server ./config.yaml ./externalserviceconfig-mearsk.yaml
 
 

@@ -21,6 +21,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -78,12 +79,12 @@ public class CarrierConnectionsResourceTest {
                 .requests(Collections.emptyList())
                 .build();
 
-        when(connectionService.getCarrierConnectionRequestsForCarrier(any(InttraPrincipal.class), anyInt(),anyInt(), anyList(), anyString()
-                , any(Date.class), any(Date.class), anyString(), anyString(), eq(0), anyInt())).thenReturn(carrierConnectionRequests1);
-        when(connectionService.getCarrierConnectionRequestsForCarrier(any(InttraPrincipal.class), anyInt(),anyInt(), anyList(), anyString()
-                , any(Date.class), any(Date.class), anyString(), anyString(), eq(3), anyInt())).thenReturn(carrierConnectionRequests2);
+        when(connectionService.getCarrierConnectionRequestsForCarrier(any(InttraPrincipal.class), anyInt(),anyList(), anyList(), anyList(), anyString()
+                , any(LocalDate.class), any(LocalDate.class), anyString(), anyString(), eq(0), anyInt())).thenReturn(carrierConnectionRequests1);
+        when(connectionService.getCarrierConnectionRequestsForCarrier(any(InttraPrincipal.class), anyInt(),anyList(),anyList(), anyList(), anyString()
+                , any(LocalDate.class), any(LocalDate.class), anyString(), anyString(), eq(3), anyInt())).thenReturn(carrierConnectionRequests2);
 
-        Response response = carrierConnectionsResource.getCarrierConnectionRequestsByCarrierExport(securityContext, 120, 200,
+        Response response = carrierConnectionsResource.getCarrierConnectionRequestsByCarrierExport(securityContext, 120, null, Collections.singletonList(200),
                 ConnectionRequestStatusType.APPROVED.name(), Date.from(Instant.now()).toString(), Date.from(Instant.now()).toString(), "India");
         Assert.assertNotNull(response);
         Assert.assertEquals(200, response.getStatusInfo().getStatusCode());

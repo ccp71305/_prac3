@@ -1010,4 +1010,74 @@ public class CargoValidationsTest {
         cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
         assertThat(errors0).isEmpty();
     }
+
+    @Test
+    public void testSegregationGroupNONEForDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setSegregationGroups(Arrays.asList(SegregationGroup.BROMATES,SegregationGroup.None,SegregationGroup.ACIDS));
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isNotEmpty();
+        assertThat(errors0).isNotNull().hasSize(1).extracting(ValidationError::getCode, ValidationError::getCargoLineNumber)
+                .containsExactly(tuple(CargoValidations.ERROR_997012, 1L));
+    }
+
+    @Test
+    public void testSegregationGroupsValidForDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setSegregationGroups(Arrays.asList(SegregationGroup.BROMATES,SegregationGroup.ACIDS));
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isEmpty();
+    }
+
+    @Test
+    public void testSegregationGroupsValidNoneForDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setSegregationGroups(Arrays.asList(SegregationGroup.None));
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isEmpty();
+    }
+
+    @Test
+    public void testSegregationGroupsValidMultiNoneForDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setSegregationGroups(Arrays.asList(SegregationGroup.None,SegregationGroup.None));
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isEmpty();
+    }
 }

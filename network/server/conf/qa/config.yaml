@@ -141,7 +141,7 @@ securityResources:
   landingPage: https://my-beta.inttra.com
 
 mailConfig:
-  senderEmailAddress: INTTRA <no-reply@developer-beta.inttra.com>
+  senderEmailAddress: INTTRA Registration <no-reply@registration-beta.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
   replyToEmailAddress: inttra-registration-beta@e2open.com
 

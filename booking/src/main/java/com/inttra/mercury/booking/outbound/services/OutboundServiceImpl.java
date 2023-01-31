@@ -701,6 +701,8 @@ public class OutboundServiceImpl implements OutboundService {
 
             if (!subscription.isPreferenceEnabled(INCLUDE_LATEST_DGS_IN_EDI)) {
                 ServiceHelper.processSubscriptionPreference(INCLUDE_LATEST_DGS_IN_EDI, copyOfContract);
+            }else{
+                ServiceHelper.modifyForBackwardCompatibility(copyOfContract);
             }
         }
     }
