@@ -27,18 +27,16 @@ public class DGSApiValidations {
 
     public void validate(List<DangerousGoods> dgs, List<ValidationError> errors, Channel channel, List<Equipment> equipmentList) {
         if (channel == Channel.API || channel == Channel.WEB || channel == Channel.EDI) {
-            Stream<DGSCargoRule>  dgsCargoRuleList = factory.getDgsRuleList();
-            Stream<DGSEquipmentRule> dgsEquipmentRuleList = factory.getDgsEquipmentRuleList();
 
             dgs.forEach(dangerousGoods -> {
                 // execute all DGS cargo rules 
-                dgsCargoRuleList.forEach(rule -> {
+                factory.getDgsRuleList().forEach(rule -> {
                     ValidationError error = rule.evaluateDGSRule(dangerousGoods);
                     if (error != null) errors.add(error);
                 });
 
                 // execute all DGS equipment rules 
-                dgsEquipmentRuleList.forEach(equipmentRule -> {
+                factory.getDgsEquipmentRuleList().forEach(equipmentRule -> {
                     ValidationError error = equipmentRule.evaluateDGSEquipmentRule(dangerousGoods, equipmentList);
                     if (error != null) errors.add(error);
                 });

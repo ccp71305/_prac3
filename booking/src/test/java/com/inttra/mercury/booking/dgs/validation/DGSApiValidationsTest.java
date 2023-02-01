@@ -21,6 +21,7 @@ import java.util.Random;
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSEndOfHoldingCargoRuleTest.EOH_CARGORULE_TARGET_UNDG_NUMBER_LIST;
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSEndOfHoldingRule.ERROR_997004;
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSExplosiveCargoRule.ERROR_997001;
+import static com.inttra.mercury.booking.dgs.validation.cargo.DGSExplosiveCargoRuleTest.NON_EXPLOSIVE_TYPE_IMO_CODE;
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSFWClassificationCargoRuleTest.FWC_CARGORULE_TARGET_UNDG_NUMBER_LIST;
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSFireworksClassification.ERROR_997002;
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSExplosiveCargoRuleTest.EXPLOSIVE_TYPE_IMO_CODE;
@@ -112,6 +113,41 @@ public class DGSApiValidationsTest {
         dgsApiValidations.validate(CollectionSupport.list(dgs), errors, Channel.EDI, CollectionSupport.list(equipment));
         assertThat(errors).isNotNull().hasSize(1).extracting(ValidationError::getCode).containsExactlyInAnyOrder(ERROR_997003);
     }    
+    
+    @Test
+    public void test_multipleDGS_ExplosiveCargoRule_channel(){
+        DangerousGoods dgs1 = getDGSWithIMOCodeAndNetExplosiveWt(EXPLOSIVE_TYPE_IMO_CODE);
+        DangerousGoods dgs2 = getDGSWithIMOCodeAndNetExplosiveWt(NON_EXPLOSIVE_TYPE_IMO_CODE);
+        DangerousGoods dgs3 = getDangerousGoodWithTechnicalNameRequired();
+        DangerousGoods dgs4 = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
+        Equipment eq1 = getEquipmentWithFumigationDateTimeTypeAndAmount();
+        Equipment eq2 = getEquipmentWithFumigationDateTimeTypeAndAmount();
+
+        List<ValidationError> errors = new ArrayList<ValidationError>();
+        
+        when(dgsService.searchDGS(any())).thenReturn(Arrays.asList(DGSDetails.builder().technicalNameRequired(Boolean.FALSE).build()));
+        
+        dgsApiValidations.validate(CollectionSupport.list(dgs1, dgs2, dgs3, dgs4), errors, Channel.API, CollectionSupport.list(eq1, eq2));
+        assertThat(errors).isNotNull().hasSize(0);
+
+        dgs1.setNetNetWeight(null);
+        dgs3.setTechnicalName(null);
+        eq1.setFumigationTypeAndAmount(null);
+        eq1.setFumigationTypeAndAmount(null);
+        
+        // this will trigger technical name required validation error ERROR_997008 for all the dgs elements
+        when(dgsService.searchDGS(any())).thenReturn(Arrays.asList(DGSDetails.builder().technicalNameRequired(Boolean.TRUE).build()));
+        
+        errors.clear();
+        dgsApiValidations.validate(CollectionSupport.list(dgs1, dgs2, dgs3, dgs4), errors, Channel.API, CollectionSupport.list(eq1, eq2));
+        assertThat(errors).isNotNull().hasSize(6).extracting(ValidationError::getCode).contains(ERROR_997001, ERROR_997008, ERROR_997003);
+
+        // Set channel to EDI 
+        errors.clear();
+        dgs1.setNetNetWeight(Weight.builder().weightValue("").build());
+        dgsApiValidations.validate(CollectionSupport.list(dgs1, dgs2, dgs3, dgs4), errors, Channel.EDI, CollectionSupport.list(eq1, eq2));
+        assertThat(errors).isNotNull().hasSize(6).extracting(ValidationError::getCode).contains(ERROR_997001, ERROR_997008, ERROR_997003);
+    }
     
     @Ignore
     public void test_dgsEndOfHoldingCargoRule_channel(){
