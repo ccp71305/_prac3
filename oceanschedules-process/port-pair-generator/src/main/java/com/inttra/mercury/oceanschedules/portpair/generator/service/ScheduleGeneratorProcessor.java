@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.portpair.generator.service;
 
+import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Charsets;
 import com.google.common.hash.HashCode;
@@ -7,9 +8,11 @@ import com.google.common.hash.Hashing;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.PortPairGeneratorConfig;
-import com.inttra.mercury.oceanschedules.process.common.SharedUtil;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.InttraSchedulesMapper;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.SharedUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.ActionType;
+import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.process.common.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
@@ -21,7 +24,10 @@ import javax.ws.rs.ProcessingException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -30,26 +36,39 @@ import java.util.stream.Collectors;
 public class ScheduleGeneratorProcessor {
     private final S3WorkspaceService s3WorkspaceService;
     private final PortPairGeneratorConfig config;
+    private final Map<String, InttraSchedulesMapper> inttraSchedulesMappers;
+
     @Inject
-    public ScheduleGeneratorProcessor(S3WorkspaceService s3WorkspaceService,
+    public ScheduleGeneratorProcessor(Set<InttraSchedulesMapper> inttraMappers, S3WorkspaceService s3WorkspaceService,
                                       PortPairGeneratorConfig config) {
+        this.inttraSchedulesMappers = new HashMap<>();
+        inttraMappers.forEach(inttraMapper -> {
+            inttraMapper.getScacCodes().forEach(scac -> inttraSchedulesMappers.put(scac.toUpperCase(), inttraMapper));
+        });
         this.s3WorkspaceService = s3WorkspaceService;
         this.config = config;
     }
 
     public void process(Message sqsMessage) throws ProcessingException {
-        InttraSchedule inttraSchedule = null;
+        ExternalAPIResponse externalAPIResponse = null;
         try {
-            inttraSchedule = ObjectMapperUtil.fromJsonString(sqsMessage.getBody(), InttraSchedule.class);
-            log.info("Processing SQS ID: {}, Inttra Schedule [ scac:{}, origin:{}, destination:{} ]",
-                    sqsMessage.getMessageId(),
-                    inttraSchedule.getScac(),
-                    inttraSchedule.getOriginUnloc(),
-                    inttraSchedule.getDestinationUnloc());
-
-            // Apply any custom transformations
-            List<PortPairSchedule> portPairSchedules = createPortPairList(inttraSchedule);
-            sendToS3(portPairSchedules, inttraSchedule.getScac());
+            Set<InttraSchedule> inttraSchedules =null;
+            externalAPIResponse = ObjectMapperUtil.fromJsonString(sqsMessage.getBody(), ExternalAPIResponse.class);
+            InttraSchedulesMapper inttraSchedulesMapper = inttraSchedulesMappers.get(externalAPIResponse.getScac());
+            if(inttraSchedulesMapper !=null ){
+                inttraSchedules=inttraSchedulesMapper.createInttraSchedules(externalAPIResponse);
+            }else{
+                log.warn("No mapper defined for scac  {} ",externalAPIResponse.getScac() );
+            }
+            log.info("Processing SQS ID: {}, Schedule [ scac:{} ]",sqsMessage.getMessageId(),externalAPIResponse.getScac());
+            if(inttraSchedules !=null && inttraSchedules.size()>0) {
+                log.info("InttraSchedules size for SQS ID : {} , SCAC:  {} ,Size : {}  ",sqsMessage.getMessageId(),externalAPIResponse.getScac(),inttraSchedules.size());
+                for (InttraSchedule inttraSchedule : inttraSchedules) {
+                    List<PortPairSchedule> portPairSchedules = createPortPairList(inttraSchedule);
+                    PutObjectResult uploadResult= sendToS3(portPairSchedules, inttraSchedule.getScac());
+                    log.info("Processing Completed SQS ID: {},  scac:{}",sqsMessage.getMessageId(),externalAPIResponse.getScac());
+                }
+            }
 
         } catch (Exception e) {
             log.error("Failed to process INTTRA Schedule {}, cause {}", sqsMessage.getBody(), e);
@@ -57,12 +76,13 @@ public class ScheduleGeneratorProcessor {
         }
     }
 
-    private void sendToS3(List<PortPairSchedule> portPairSchedules, String scacCode) {
+    private PutObjectResult sendToS3(List<PortPairSchedule> portPairSchedules, String scacCode) {
         String processDate = LocalDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         String content = ObjectMapperUtil.toJsonString(portPairSchedules);
+        log.info("S3 File Content {} ",content);
         String destinationFileName = this.config.getOutboundPath() + "/" + scacCode + "/" + processDate + "/" + UUID.randomUUID() + ".json";
         log.info(String.format("Writing %d port pairs to S3 file {}", portPairSchedules.size()), destinationFileName);
-        s3WorkspaceService.putObject(config.getOutboundBucket(), destinationFileName, content);
+        return s3WorkspaceService.putObject(config.getOutboundBucket(), destinationFileName, content);
     }
 
     private List<PortPairSchedule> createPortPairList(InttraSchedule inttraSchedule) {
