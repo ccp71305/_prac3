@@ -213,7 +213,11 @@ public class CarrierConnectionsResource {
     @GET
     @Timed
     @Path("/requests/carrier/{carrierNetworkParticipantId}")
-    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public CarrierConnectionRequests getCarrierConnectionRequestsByCarrier(@Context SecurityContext securityContext,
                                                                             @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
                                                                             @QueryParam("f_carr_npId") List<Integer> filteredCarrierNetworkParticipantIds,
@@ -316,7 +320,11 @@ public class CarrierConnectionsResource {
     @GET
     @Timed
     @Path("/request/{requestId}")
-    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE,
+            COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public CarrierConnectionRequest getCarrierConnectionRequestById(@Context SecurityContext securityContext,
                                                                 @Valid @Positive @PathParam("requestId") int requestId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();

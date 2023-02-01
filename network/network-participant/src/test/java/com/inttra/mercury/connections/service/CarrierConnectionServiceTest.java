@@ -544,6 +544,14 @@ public class CarrierConnectionServiceTest {
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
         Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
 
+        // Open Search With Carrier Role Role -Carrier Account approval role
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("3034")).companyId(802444).firstName("admin").networkParticipantId(203).build());
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 172,
+                null, null, null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
+
         // Search with CustomerID
         carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 172,
                 null,Collections.singletonList(200), null, null, null, null, null, null, 0, 10);
