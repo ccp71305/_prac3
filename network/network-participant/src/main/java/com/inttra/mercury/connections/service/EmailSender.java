@@ -40,7 +40,7 @@ public class EmailSender {
     }
 
     public boolean sendConnectionRequestCarrierEmail(CarrierConnectionRequest connectionRequest, List<String> recipientEmailAddresses) {
-        if(recipientEmailAddresses != null && recipientEmailAddresses.isEmpty()) {
+        if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
             if (ConnectionRequestStatusType.DE_MAPPED.equals(connectionRequest.getStatus().getType())) {
                 return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_DEMAPPED_EMAIL,
                         recipientEmailAddresses, buildVariables(connectionRequest, false));
