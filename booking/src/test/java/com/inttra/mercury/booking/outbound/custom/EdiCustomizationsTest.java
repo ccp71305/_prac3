@@ -9,12 +9,14 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
@@ -23,6 +25,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.outbound.services.PartyNameAddressFormatter;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -37,6 +40,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class EdiCustomizationsTest {
 
     EdiCustomizations ediCustomizations = new EdiCustomizations();
+
+    PartyNameAddressFormatter partyNameAddressFormatter = new PartyNameAddressFormatter();
 
 
     @Test
@@ -368,7 +373,7 @@ public class EdiCustomizationsTest {
 
         confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
 
-        // Full Drop Off with passthrough code 0000003811
+        // Full Drop Off with passthrough code 42184
         Equipment equipment = Equipment.builder()
                 .haulage(EquipmentHaulage.builder()
                         .arrangement("CarrierCarrier")
@@ -776,6 +781,65 @@ public class EdiCustomizationsTest {
         assertThat(mcLocationCountry.getCountryName()).isEqualTo("ECT DELTA TERMINAL EUROPAWEG 875 -3199 LD ROTTERDAM (M 3000 HJ ROTTERD");
 
     }
+
+
+    @Test
+    public void testAddressFormatting(){
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId("802442").build());
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("CMDU")
+                .build();
+
+        confirm.setParties(Collections.singletonList(carrier));
+
+        TransactionParty haulageParty = TransactionParty.builder()
+                .partyRole(PartyRole.FullDropOFF.toString())
+                .passThroughCode("0000003811")
+                .partyName1("PSA HNN 913")
+                .address(Address.builder()
+                        .unstructuredAddress01("SCHELDELAAN 601")
+                        .unstructuredAddress03("Q913")
+                        .unstructuredAddress04("ANTWERPEN")
+                        .postalCode("2040")
+                        .build())
+                .build();
+
+        HaulageDate haulageDate = new HaulageDate("20201029", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
+        HaulagePoint haulagePoint = HaulagePoint.builder().haulageParty(haulageParty).dates(Arrays.asList(haulageDate)).build();
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+                .build();
+        confirm.setEquipments(Arrays.asList(equipment));
+
+        partyNameAddressFormatter.formatPartyAddressGeneralComments(confirm);
+        Assert.assertTrue(haulageParty.getAddress().getUnstructuredAddress01().equals("SCHELDELAAN 601 Q913 ANTWERPEN"));
+
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirm.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        ediCustomizations.heinekenCustomization(confirm,null,null,null);
+
+        Country mcLocationCountry = confirm.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0S913");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("PSA HNN 913 SCHELDELAAN 601 Q913 ANTWERPEN 2040");
+
+
+    }
+
 
     private Equipment getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode(String haulageArrangement, String passThroughCode) {
         return Equipment.builder()
