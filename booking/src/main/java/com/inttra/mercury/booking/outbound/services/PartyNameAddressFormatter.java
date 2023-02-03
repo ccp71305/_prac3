@@ -270,15 +270,11 @@ public class PartyNameAddressFormatter {
         return currLength + add <= maxLength;
     }
     
-    private boolean addWhiteSpaceToPreventLineJoining(String line1, String line2,StringBuilder addr){
-
+    private boolean addWhiteSpaceToPreventLineJoining(String line1, String line2){
         // if line1 is <35 and line2.charAt(0) is not whitespace, then add space to prevent line joining during formatting
-        return (StringUtils.isNotBlank(line1) && line1.length() < UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH &&
+        return StringUtils.isNotBlank(line1) && line1.length() < UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH &&
             StringUtils.isNotBlank(line2) && !Character.isWhitespace(line2.charAt(0)) 
-            && line2.length() < UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH )
-                || StringUtils.isNotBlank(addr) && !Character.isWhitespace(addr.charAt(addr.length()-1)); //this is only a temporaty fix.
-        // The party name address formatter logic needs to be revisited to use trim function
-        // and proper regression performed in the coming release.
+            && line2.length() < UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH;
     }
     
     private boolean preserveWhiteSpaceAtLineStart(String currLine){
@@ -293,7 +289,7 @@ public class PartyNameAddressFormatter {
         bldr.append(addr.getUnstructuredAddress01() != null ? addr.getUnstructuredAddress01() : "");
         
         // Line 2
-        if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress01(), addr.getUnstructuredAddress02(),bldr)){
+        if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress01(), addr.getUnstructuredAddress02())){
             bldr.append(" ");
         }
         if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress02())){
@@ -302,7 +298,7 @@ public class PartyNameAddressFormatter {
         bldr.append(addr.getUnstructuredAddress02() != null ? addr.getUnstructuredAddress02() : "");
         
         // Line 3
-        if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress02(), addr.getUnstructuredAddress03(),bldr)){
+        if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress02(), addr.getUnstructuredAddress03())){
             bldr.append(" ");
         }
         if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress03())){
@@ -311,7 +307,7 @@ public class PartyNameAddressFormatter {
         bldr.append(addr.getUnstructuredAddress03() != null ? addr.getUnstructuredAddress03() : "");
         
         // Line 4
-        if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress03(), addr.getUnstructuredAddress04(),bldr)){
+        if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress03(), addr.getUnstructuredAddress04())){
             bldr.append(" ");
         }
         if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress04())){
@@ -320,7 +316,7 @@ public class PartyNameAddressFormatter {
         bldr.append(addr.getUnstructuredAddress04() != null ? addr.getUnstructuredAddress04() : "");
     
         // Line 5
-        if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress04(), addr.getStreet01(),bldr)){
+        if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress04(), addr.getStreet01())){
             bldr.append(" ");
         }
         if(preserveWhiteSpaceAtLineStart(addr.getStreet01())){
@@ -329,7 +325,7 @@ public class PartyNameAddressFormatter {
         bldr.append(addr.getStreet01() != null ? addr.getStreet01() : "");
     
         // Line 6
-        if(addWhiteSpaceToPreventLineJoining(addr.getStreet01(), addr.getStreet02(),bldr)){
+        if(addWhiteSpaceToPreventLineJoining(addr.getStreet01(), addr.getStreet02())){
             bldr.append(" ");
         }
         if(preserveWhiteSpaceAtLineStart(addr.getStreet02())){
