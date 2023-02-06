@@ -420,14 +420,21 @@ public class CarrierServiceTest {
     }
 
     @Test
-    public void testAddPortPairWithEmptyValues() {
+    public void testAddPortPairWithEmptyScac() {
         PortPair portPair = PortPair.builder().scac("").supportedByCarrier(true).loadPortUnCode("").destinationPortUnCode("").build();
+        String userId = "1000";
+        expectedEx.expect(WebApplicationException.class);
+        expectedEx.expectMessage("Provided Scac code is invalid");
+        carrierService.addPortPair(portPair, userId);
+    }
+
+    public void testAddPortPairWithEmptyLocationValues() {
+        PortPair portPair = PortPair.builder().scac("SUDU").supportedByCarrier(true).loadPortUnCode("").destinationPortUnCode("").build();
         String userId = "1000";
         expectedEx.expect(WebApplicationException.class);
         expectedEx.expectMessage("Null or Empty value not allowed for scac, loadPortUnCode and destinationPortUnCode");
         carrierService.addPortPair(portPair, userId);
     }
-
     @Test
     public void testAddPortPairWithWrongScac() {
         PortPair portPair = PortPair.builder().scac("12CA").supportedByCarrier(true).loadPortUnCode("NLRTM").destinationPortUnCode("AUMEL").build();

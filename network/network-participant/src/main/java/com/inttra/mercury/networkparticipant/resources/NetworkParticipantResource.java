@@ -341,9 +341,17 @@ public class NetworkParticipantResource {
 
     @GET
     @Timed
+    @Deprecated
     @Path("/{inttraCompanyId}/children")
     public List<ParticipantHierarchy> getChildren(@PathParam("inttraCompanyId") Integer inttraCompanyId) {
         return networkParticipantService.getAllChildren(inttraCompanyId);
+    }
+
+    @GET
+    @Timed
+    @Path("/{parentNetworkParticipantId}/v2/children")
+    public List<NetworkParticipant> getNetworkParticipantChildren(@PathParam("parentNetworkParticipantId") Integer parentNetworkParticipantId) {
+        return networkParticipantService.getNetworkParticipantChildren(parentNetworkParticipantId);
     }
 
     @GET

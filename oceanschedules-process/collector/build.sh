@@ -20,9 +20,10 @@ chmod a+x ${bld_dir}/install.sh
 for i in int qa cvt prod
 do
   if [[ -f ${app_dir}/conf/${i}/config.yaml ]]; then
-    
     cp ${app_dir}/conf/${i}/config.yaml ${bld_dir}/config.yaml_${i}_conf
-
+  fi
+  if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-mearsk.yaml ]]; then
+    cp ${app_dir}/conf/${i}/externalserviceconfig-mearsk.yaml ${bld_dir}/externalserviceconfig-mearsk.yaml_${i}_conf
   fi
 done
 

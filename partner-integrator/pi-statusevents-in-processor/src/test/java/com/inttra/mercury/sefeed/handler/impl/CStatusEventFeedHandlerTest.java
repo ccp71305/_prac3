@@ -1,7 +1,6 @@
 package com.inttra.mercury.sefeed.handler.impl;
 
 import com.inttra.mercury.common.ilog.NDataFeedType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.ContainerEvent;
@@ -27,7 +26,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static java.util.stream.Collectors.toList;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;

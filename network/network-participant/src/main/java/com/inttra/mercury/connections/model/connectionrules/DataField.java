@@ -186,14 +186,13 @@ public class DataField extends FieldIdentifier<DataField> implements Cloneable {
     @JsonIgnore
     public String toString() {
         if(Strings.isNullOrEmpty(this.fieldValue)) {
-            return String.format("%s - (%s)",
-                    Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name());
+            return Strings.nullToEmpty(this.displayName);
         }
         else {
             String fValue = Strings.nullToEmpty(this.fieldValue);
             fValue = fValue.length() > 40 ? fValue.trim() + "..." : fValue;
-            return String.format("%s - %s(%s)",
-                    Strings.nullToEmpty(this.displayName), fValue , this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name());
+            return String.format("%s - %s",
+                    Strings.nullToEmpty(this.displayName), fValue);
         }
     }
 

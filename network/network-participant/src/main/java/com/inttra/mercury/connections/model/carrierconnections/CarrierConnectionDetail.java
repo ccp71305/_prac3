@@ -41,7 +41,7 @@ public class CarrierConnectionDetail {
     private ConnectionRequestStatusType status;
     private List<Integer> statusReasonIds;
 
-    @Size(max = 4000, message = "Max of 4000 characters is expected for carrier comment")
+    @Size(max = 4000, message = "Max of 4000 characters is expected for carrier comments")
     private String carrierComments;
 
     @JsonIgnore
