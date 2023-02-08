@@ -334,7 +334,7 @@ public class PartyNameAddressFormatter {
         bldr.append(addr.getStreet02() != null ? addr.getStreet02() : "");
         
         log.debug("Concatenated address value =\n{}", bldr);
-        return bldr.toString().trim();
+        return bldr.toString();
     }
     
     private boolean bypassAddressFormatting(Address address) {
