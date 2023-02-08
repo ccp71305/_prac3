@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.validation;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
-import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -95,6 +94,8 @@ public class OptionalValidations {
 	static final String ERROR_233181 = "233181";
 
     static final String ERROR_233182 = "233182";
+
+	static final String ERROR_233183 = "233183";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
@@ -571,5 +572,32 @@ public class OptionalValidations {
         }
         return errors;
     }
+
+
+	@ValidationRuleInfo(ruleName = "dgsNetWeightRequired")
+	public List<ValidationError<BookingRequestContract>> dgsNetWeightRequired(RuleParameters params, Contract contract, ValidationContext context, String validationType) {
+
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+
+		if (contract instanceof BookingRequestContract) {
+
+			BookingRequestContract request = (BookingRequestContract)contract;
+
+			List<PackageDetails> packageDetails = request.calcPackageDetails();
+			if (packageDetails != null && !packageDetails.isEmpty()) {
+				for (PackageDetails packageDetail : packageDetails) {
+					//when a cargo has dangerous goods, cargo net weight becomes mandatory when this OV is chosen.
+					if (packageDetail!= null && packageDetail.hasDangerousGoods() && packageDetail.getGoodsNetWeight() == null ) {
+						errors.add(ValidationError.builder(messages, ERROR_233183).cargoLineNumber(packageDetail.getLineNumber()).validationType(validationType).build());
+					}
+				}
+			}
+		}
+
+		return errors;
+
+	}
+
+
 
 }
