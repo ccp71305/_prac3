@@ -382,6 +382,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
             Split split = new Split();
             split.setComments(pibcSplitDetailsType.getSplitSpecifics());
             split.setDescription(pibcSplitDetailsType.getSplitDescription());
+            contract.setSplit(true);
             List<PIBCSplitReasonTypeValues> pibcSplitReasonTypeValuesList = pibcSplitDetailsType.getSplitReason();
             if (pibcSplitReasonTypeValuesList != null && !pibcSplitReasonTypeValuesList.isEmpty()) {
                 List<SplitReason> splitReasonList = new ArrayList<>();
