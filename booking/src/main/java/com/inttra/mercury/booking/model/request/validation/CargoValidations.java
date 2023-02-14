@@ -66,6 +66,7 @@ public class CargoValidations {
     public static final String ERROR_997010 = "997010";
     public static final String ERROR_997011 = "997011";
     public static final String ERROR_997012 = "997012";
+    public static final String ERROR_997013 = "997013";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -295,14 +296,20 @@ public class CargoValidations {
 
             //When "None" is present, there should not be any other Segregation Group Codes.
             List<SegregationGroup> segregationGroups = dangerousGood.getSegregationGroups();
-            if(segregationGroups != null && segregationGroups.size()>1
-                    && segregationGroups.contains(SegregationGroup.None)) {
+            if(segregationGroups != null && !segregationGroups.isEmpty() ){
+                if(segregationGroups.size()>4){
+                    errors.add(ValidationError.builder(messages, ERROR_997013).cargoLineNumber(cargoIndex).build());
+                }
+                if(segregationGroups.contains(SegregationGroup.None)){
 
-                if(segregationGroups.stream()
-                        .anyMatch(seg -> seg!=SegregationGroup.None)){
+                if (segregationGroups.stream()
+                        .anyMatch(seg -> seg != SegregationGroup.None)) {
                     errors.add(ValidationError.builder(messages, ERROR_997012).cargoLineNumber(cargoIndex).build());
                 }
             }
+
+            }
+
 
             if (dangerousGood.getSadp() != null && StringUtils.isNotBlank(dangerousGood.getSadp().getValue())
                         && dangerousGood.getSadt()!=null && StringUtils.isNotBlank(dangerousGood.getSadt().getValue())) {
