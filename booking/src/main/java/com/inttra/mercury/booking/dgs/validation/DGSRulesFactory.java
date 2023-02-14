@@ -36,8 +36,8 @@ public class DGSRulesFactory {
     protected DGSRulesFactory(DGSService dgsService){
         this.dgsService = dgsService;
 //        initDGSCargoRules(); // TODO Enable all once PM approves.
-        initSpecificCargoRules(); // temp enabling specific rules till PM reviews all additional DGS Rules with Carriers
-        initDGSEquipmentRules();
+        //initSpecificCargoRules();
+        //initDGSEquipmentRules();
     }
     
     public Stream<DGSCargoRule> getDgsRuleList() {
