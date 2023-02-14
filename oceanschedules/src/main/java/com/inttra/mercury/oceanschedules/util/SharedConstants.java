@@ -50,6 +50,7 @@ public class SharedConstants {
 
     public static final String MDC_TAG_ID = MDC_TAG.ID.getValue();
 
+    public static final String MAERSK_LOCATION_KEY = "maersk-location";
     public static final String CMA_DEF_KEY = "cma";
     public static final String HS_DEF_KEY = "hs";
     public static final String MF_DEF_KEY = "mf";

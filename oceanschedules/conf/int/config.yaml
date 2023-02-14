@@ -163,6 +163,19 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - ONEY
+  - name: maersk-location
+    uri: https://api.maersk.com/reference-data/locations
+    method: GET
+    queryParams:
+    headers:
+      Consumer-Key: ltHMpp0lykdfdHOR1oxGMtDBs3w7TmkX
+    retry: 1
+    scacs:
+      - MAEU
+      - MAEI
+      - MCCQ
+      - SEAU
+      - SEJJ
 
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com

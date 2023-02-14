@@ -5,9 +5,17 @@ import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.google.inject.AbstractModule;
+import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
+import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
+import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
+import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
+import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
+import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
+import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -48,5 +56,14 @@ public class OceanschedulesModule  extends AbstractModule {
                             .annotatedWith(Names.named(externalServiceDefinition.getName()))
                             .toInstance(externalServiceDefinition);
                 });
+
+        Multibinder<ExternalClient> externalClientBinder = Multibinder.newSetBinder(binder(), ExternalClient.class);
+        externalClientBinder.addBinding().to(CmaClient.class);
+        externalClientBinder.addBinding().to(HamburgSudClient.class);
+        externalClientBinder.addBinding().to(MarfretClient.class);
+        externalClientBinder.addBinding().to(MscClient.class);
+        externalClientBinder.addBinding().to(OneClient.class);
+        externalClientBinder.addBinding().to(SpilClient.class);
+
     }
 }
