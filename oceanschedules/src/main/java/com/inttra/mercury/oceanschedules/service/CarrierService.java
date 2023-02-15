@@ -5,6 +5,8 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.client.external.PortPairBuilderFactory;
+import com.inttra.mercury.oceanschedules.client.external.PortPairRequestBuilder;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
@@ -56,7 +58,8 @@ public class CarrierService {
     private final S3Service s3Service;
     private final OceanSchedulesConfig oceanSchedulesConfig;
     private final JestClient jestClient;
-    private PortPairDao portPairDao;
+    private final PortPairDao portPairDao;
+    private final PortPairBuilderFactory portPairBuilderFactory;
 
     @Inject
     public CarrierService(NetworkParticipantClient networkParticipantClient,
@@ -64,13 +67,15 @@ public class CarrierService {
                           S3Service s3Service,
                           OceanSchedulesConfig oceanSchedulesConfig,
                           JestClient jestClient,
-                          PortPairDao portPairDao) {
+                          PortPairDao portPairDao,
+                          PortPairBuilderFactory portPairBuilderFactory) {
         this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
         this.s3Service = s3Service;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
         this.jestClient = jestClient;
         this.portPairDao = portPairDao;
+        this.portPairBuilderFactory = portPairBuilderFactory;
     }
 
 
@@ -250,6 +255,9 @@ public class CarrierService {
         portPair.setScac(portPair.getScac().toUpperCase());
         portPair.setLoadPortUnCode(portPair.getLoadPortUnCode().toUpperCase());
         portPair.setDestinationPortUnCode(portPair.getDestinationPortUnCode().toUpperCase());
+
+        PortPairRequestBuilder builder = portPairBuilderFactory.getBuilder(portPair.getScac());
+        portPair.setRequestPayload(builder.buildJsonRequestFromPortPair(portPair));
 
         portPairDao.addPortPair(portPair, userId);
         return portPairDao.getCarrierPortPairById(portPair.getId());

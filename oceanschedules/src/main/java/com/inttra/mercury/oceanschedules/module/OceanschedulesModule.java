@@ -10,8 +10,10 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
+import com.inttra.mercury.oceanschedules.client.external.PortPairRequestBuilder;
 import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
+import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskClient;
 import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
 import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
@@ -64,6 +66,9 @@ public class OceanschedulesModule  extends AbstractModule {
         externalClientBinder.addBinding().to(MscClient.class);
         externalClientBinder.addBinding().to(OneClient.class);
         externalClientBinder.addBinding().to(SpilClient.class);
+        // NOTE: MaerskClient not added to list as it will not be used for runtime API calls.
 
+        Multibinder<PortPairRequestBuilder> requestBuilderBinder = Multibinder.newSetBinder(binder(), PortPairRequestBuilder.class);
+        requestBuilderBinder.addBinding().to(MaerskClient.class);
     }
 }

@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.inttra.mercury.TestHelper;
+import com.inttra.mercury.oceanschedules.client.external.PortPairBuilderFactory;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
@@ -68,6 +69,9 @@ public class CarrierServiceTest {
     @Mocked
     private S3ObjectSummary s3ObjectSummary;
 
+    @Mocked
+    private PortPairBuilderFactory portPairBuilderFactory;
+
     private PortPairMapper portPairMapper;
 
     private OceanSchedulesConfig oceanSchedulesConfig;
@@ -80,7 +84,7 @@ public class CarrierServiceTest {
     public void setUp() throws IOException {
         oceanSchedulesConfig = testHelper.createConfig();
         portPairMapper = mock(PortPairMapper.class);
-        carrierService = new CarrierService(networkParticipantClient, geographyClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper));
+        carrierService = new CarrierService(networkParticipantClient, geographyClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper), portPairBuilderFactory);
     }
 
     /**
@@ -95,7 +99,7 @@ public class CarrierServiceTest {
             networkParticipantClient.getOsCarrierData(); result = allOsCarriers;
         }};
 
-        carrierService = new CarrierService(networkParticipantClient, geographyClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper));
+        carrierService = new CarrierService(networkParticipantClient, geographyClient, s3Service, oceanSchedulesConfig, jestClient, new PortPairDao(portPairMapper), portPairBuilderFactory);
         List<CarrierData> osCarriers = carrierService.getCarriers();
         // 4 out of 5 carriers are OS carreirs
         assertEquals(4, osCarriers.size());

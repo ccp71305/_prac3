@@ -188,6 +188,20 @@ externalServiceDefinitions:
       - MCCQ
       - SEAU
       - SEJJ
+  - name: maersk-os
+    uri: https://api.maersk.com/products/ocean-products
+    method: GET
+    queryParams:
+    headers:
+      Consumer-Key: ltHMpp0lykdfdHOR1oxGMtDBs3w7TmkX
+    retry: 1
+    scacs:
+      - MAEU
+      - MAEI
+      - MCCQ
+      - SEAU
+      - SEJJ
+
 
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
