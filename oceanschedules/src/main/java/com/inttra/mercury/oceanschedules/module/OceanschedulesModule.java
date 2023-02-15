@@ -18,9 +18,11 @@ import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
 import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
 import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
+import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import io.dropwizard.setup.Environment;
 
 public class OceanschedulesModule  extends AbstractModule {
@@ -52,21 +54,30 @@ public class OceanschedulesModule  extends AbstractModule {
                             .toInstance(serviceDefinition);
                 });
 
+        Multibinder<ExternalClient> externalClientBinder = Multibinder.newSetBinder(binder(), ExternalClient.class);
         this.configuration.getExternalServiceDefinitions().
                 forEach(externalServiceDefinition ->{
                     bind(ExternalServiceDefinition.class)
                             .annotatedWith(Names.named(externalServiceDefinition.getName()))
                             .toInstance(externalServiceDefinition);
+                    // Configurations may be different per environment. Only add what has been defined in config file.
+                    // NOTE: MaerskClient not added to list as it will not be used for runtime API calls.
+                    if (SharedConstants.CMA_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(CmaClient.class);
+                    } else if (SharedConstants.SPIL_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(SpilClient.class);
+                    } else if (SharedConstants.HS_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(HamburgSudClient.class);
+                    } else if (SharedConstants.WECC_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(WeccClient.class);
+                    } else if (SharedConstants.MSC_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(MscClient.class);
+                    } else if (SharedConstants.ONE_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(OneClient.class);
+                    } else if (SharedConstants.MARFRET_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(MarfretClient.class);
+                    }
                 });
-
-        Multibinder<ExternalClient> externalClientBinder = Multibinder.newSetBinder(binder(), ExternalClient.class);
-        externalClientBinder.addBinding().to(CmaClient.class);
-        externalClientBinder.addBinding().to(HamburgSudClient.class);
-        externalClientBinder.addBinding().to(MarfretClient.class);
-        externalClientBinder.addBinding().to(MscClient.class);
-        externalClientBinder.addBinding().to(OneClient.class);
-        externalClientBinder.addBinding().to(SpilClient.class);
-        // NOTE: MaerskClient not added to list as it will not be used for runtime API calls.
 
         Multibinder<PortPairRequestBuilder> requestBuilderBinder = Multibinder.newSetBinder(binder(), PortPairRequestBuilder.class);
         requestBuilderBinder.addBinding().to(MaerskClient.class);
