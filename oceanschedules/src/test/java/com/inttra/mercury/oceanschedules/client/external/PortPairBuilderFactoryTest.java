@@ -5,21 +5,24 @@ import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class PortPairBuilderFactoryTest {
     private PortPairBuilderFactory factory;
     private final PortPairRequestBuilder builder1 = new PortPairRequestBuilder() {
         @Override
-        public MultivaluedMap<String, Object> buildRequestFromPortPair(PortPair portPair) {
-            MultivaluedMap<String, Object> request = new MultivaluedHashMap<>();
-            request.putSingle("FLD-1", "VAL-1");
-            request.putSingle("FLD-2", "VAL-2");
+        public Map<String, Object> buildRequestFromPortPair(PortPair portPair) {
+            Map<String, Object> request = new HashMap<>();
+            request.put("FLD-1", "VAL-1");
+            request.put("FLD-2", "VAL-2");
             return request;
         }
 
@@ -35,10 +38,10 @@ public class PortPairBuilderFactoryTest {
     };
     private final PortPairRequestBuilder builder2 = new PortPairRequestBuilder() {
         @Override
-        public MultivaluedMap<String, Object> buildRequestFromPortPair(PortPair portPair) {
-            MultivaluedMap<String, Object> request = new MultivaluedHashMap<>();
-            request.putSingle("FLD-3", "VAL-3");
-            request.putSingle("FLD-4", "VAL-4");
+        public Map<String, Object> buildRequestFromPortPair(PortPair portPair) {
+            Map<String, Object> request = new HashMap<>();
+            request.put("FLD-3", "VAL-3");
+            request.put("FLD-4", "VAL-4");
             return request;
         }
 

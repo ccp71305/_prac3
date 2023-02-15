@@ -91,12 +91,8 @@ public class CarrierResource {
     @Produces(MediaType.APPLICATION_JSON)
     public PortPair addPortPair(@Context SecurityContext securityContext,
                                           @NotNull PortPair portPair) {
-        try {
-            InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-            return carrierService.addPortPair(portPair, user.getId());
-        } catch (Exception e) {
-            throw new WebApplicationException("Insert failed", e, Response.Status.INTERNAL_SERVER_ERROR);
-        }
+        InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
+        return carrierService.addPortPair(portPair, user.getId());
     }
 
 
@@ -112,6 +108,16 @@ public class CarrierResource {
         return carrierService.updateSupportedByCarrier(id, supportedByCarrier, user.getId());
     }
 
+    @PUT
+    @Path("/port-pair/{id}/refreshRequestPayload")
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER", "NETWORK_ADMIN"})
+    @Timed
+    @Produces(MediaType.APPLICATION_JSON)
+    public PortPair refreshRequestPayload(@Context SecurityContext securityContext,
+                                   @PathParam("id") Integer id) {
+        InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
+        return carrierService.refreshRequestPayload(id, user.getId());
+    }
 
     @DELETE
     @Path("/port-pair/{id}")

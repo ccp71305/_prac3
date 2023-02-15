@@ -328,7 +328,7 @@ public class CarrierService {
         portPair.setRequestPayload(requestPayload);
         portPair.setLastModifiedBy(userId);
 
-        portPairDao.updateSupportedByCarrier(portPair);
+        portPairDao.updateRequestPayload(portPair);
         return verifyPortPairId(portPair.getId());
     }
 

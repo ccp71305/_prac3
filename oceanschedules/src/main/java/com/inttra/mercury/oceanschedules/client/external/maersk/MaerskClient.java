@@ -11,9 +11,9 @@ import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.MAERSK_DEF_KEY;
 
@@ -46,7 +46,7 @@ public class MaerskClient implements PortPairRequestBuilder {
     }
 
     @Override
-    public MultivaluedMap<String, Object> buildRequestFromPortPair(PortPair portPair) {
+    public Map<String, Object> buildRequestFromPortPair(PortPair portPair) {
         MaerskLocation origin = maerskLocationClient.resolveLocation(portPair.getLoadPortUnCode());
         if (origin == null) {
             log.warn("Origin location {} not found. Did not create request", portPair.getLoadPortUnCode());
@@ -58,25 +58,25 @@ public class MaerskClient implements PortPairRequestBuilder {
             return null;
         }
 
-        MultivaluedMap<String, Object> requestPayload = new MultivaluedHashMap<>();
+        Map<String, Object> requestPayload = new HashMap<>();
 
-        requestPayload.putSingle(MAERSK_ORIGIN_PORT, portPair.getLoadPortUnCode());
-        requestPayload.putSingle(MAERSK_ORIGIN_CITY_NAME, origin.getCityName());
-        requestPayload.putSingle(MAERSK_ORIGIN_COUNTRY_CODE, origin.getCountryCode());
+        requestPayload.put(MAERSK_ORIGIN_PORT, portPair.getLoadPortUnCode());
+        requestPayload.put(MAERSK_ORIGIN_CITY_NAME, origin.getCityName());
+        requestPayload.put(MAERSK_ORIGIN_COUNTRY_CODE, origin.getCountryCode());
 
-        requestPayload.putSingle(MAERSK_DESTINATION_PORT, portPair.getDestinationPortUnCode());
-        requestPayload.putSingle(MAERSK_DESTINATION_CITY_NAME, destination.getCityName());
-        requestPayload.putSingle(MAERSK_DESTINATION_COUNTRY_CODE, destination.getCountryCode());
+        requestPayload.put(MAERSK_DESTINATION_PORT, portPair.getDestinationPortUnCode());
+        requestPayload.put(MAERSK_DESTINATION_CITY_NAME, destination.getCityName());
+        requestPayload.put(MAERSK_DESTINATION_COUNTRY_CODE, destination.getCountryCode());
 
-        requestPayload.putSingle(VESSEL_OPERATOR_CARRIER_CODE, portPair.getScac());
-        requestPayload.putSingle(DATE_RANGE, DATE_RANGE_VALUE);
+        requestPayload.put(VESSEL_OPERATOR_CARRIER_CODE, portPair.getScac());
+        requestPayload.put(DATE_RANGE, DATE_RANGE_VALUE);
 
         return requestPayload;
     }
 
     @Override
     public String buildJsonRequestFromPortPair(PortPair portPair) {
-        MultivaluedMap<String, Object> request = buildRequestFromPortPair(portPair);
+        Map<String, Object> request = buildRequestFromPortPair(portPair);
         return (request == null)
                 ? null
                 : SharedUtil.toJsonString(request);
