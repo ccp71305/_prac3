@@ -67,8 +67,12 @@ public interface PortPairMapper {
     @Update("UPDATE OceanSchedules.CarrierPortPair SET supportedByCarrier = #{supportedByCarrier}, " +
             "lastModifiedBy = #{lastModifiedBy}, lastModifiedDate = CURRENT_TIMESTAMP " +
             "WHERE id = #{id}")
-    int updatePortPair(PortPair portPair);
+    int updateSupportedByCarrier(PortPair portPair);
 
+    @Update("UPDATE OceanSchedules.CarrierPortPair SET requestPayload = #{requestPayload}, " +
+            "lastModifiedBy = #{lastModifiedBy}, lastModifiedDate = CURRENT_TIMESTAMP " +
+            "WHERE id = #{id}")
+    int updateRequestPayload(PortPair portPair);
 
     @Delete("DELETE FROM OceanSchedules.CarrierPortPair " +
             "WHERE id = #{id}")

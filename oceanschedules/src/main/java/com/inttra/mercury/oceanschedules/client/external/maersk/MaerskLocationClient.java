@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.client.external.ExternalApi;
 import com.inttra.mercury.oceanschedules.client.external.maersk.model.MaerskLocation;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.core.GenericType;
@@ -49,6 +50,10 @@ public class MaerskLocationClient {
     }
     @WithLocalCache(cacheName = "MAERSK_LOCATION_CACHE", maximumSize = 10000, expireAfterWriteInMinutes = 600)
     public MaerskLocation resolveLocation(String unlocCode) {
+        if (StringUtils.isEmpty(unlocCode)) {
+            log.warn("UNLoc Code must be provided");
+            return null;
+        }
         MultivaluedMap<String, Object> params = new MultivaluedHashMap<>();
         params.putSingle("UNLocationCode", unlocCode);
         List<MaerskLocation> locations = null;

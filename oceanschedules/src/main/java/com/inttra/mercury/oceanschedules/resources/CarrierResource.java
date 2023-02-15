@@ -8,13 +8,11 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
@@ -26,9 +24,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
-import java.util.Optional;
 
 @Path("/carrier")
 @Slf4j
@@ -84,13 +80,7 @@ public class CarrierResource {
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public PortPair getCarrierPortPairById(@PathParam("id") Integer id) {
-        Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
-        if (portPair.isPresent()) {
-            return portPair.get();
-        } else {
-            log.error(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
-            throw new WebApplicationException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID, Response.Status.BAD_REQUEST);
-        }
+        return carrierService.getCarrierPortPairById(id);
     }
 
 
@@ -103,14 +93,9 @@ public class CarrierResource {
                                           @NotNull PortPair portPair) {
         try {
             InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-            Optional<PortPair> portPairCreated = carrierService.addPortPair(portPair, user.getId());
-            return portPairCreated.orElseThrow(() -> {throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);} );
-        } catch (PersistenceException e) {
-            if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
-                throw new WebApplicationException(DUPLICATE_ENTRY_FOR_SCAC_LOADPORTUNCODE_AND_DESTINATIONPORTUNCODE_COMBINATION, Response.Status.BAD_REQUEST);
-            } else {
-                throw new WebApplicationException(ERROR_OCCURRED_WHILE_CREATING_THE_PORT_PAIRS, Response.Status.INTERNAL_SERVER_ERROR);
-            }
+            return carrierService.addPortPair(portPair, user.getId());
+        } catch (Exception e) {
+            throw new WebApplicationException("Insert failed", e, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -124,17 +109,7 @@ public class CarrierResource {
                                              @PathParam("id") Integer id,
                                              @PathParam("supportedByCarrier") boolean supportedByCarrier) {
         InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-        Optional<PortPair> portPair = carrierService.getCarrierPortPairById(id);
-        if (portPair.isPresent()) {
-            Optional<PortPair> portPairUpdated = carrierService.updatePortPair(portPair.get(), supportedByCarrier, user.getId());
-            if (portPairUpdated.isPresent()) {
-                return portPairUpdated.get();
-            } else {
-                throw new WebApplicationException(ERROR_OCCURRED_WHILE_UPDATING_THE_PORT_PAIRS, Response.Status.BAD_REQUEST);
-            }
-        } else {
-            throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
-        }
+        return carrierService.updateSupportedByCarrier(id, supportedByCarrier, user.getId());
     }
 
 
@@ -144,12 +119,10 @@ public class CarrierResource {
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response deletePortPair(@PathParam("id") Integer id) {
-        PortPair portPair = getCarrierPortPairById(id);
-        if (portPair != null) {
-            carrierService.deletePortPair(id);
+        if (carrierService.deletePortPair(id)) {
             return Response.status(Response.Status.NO_CONTENT).build();
         } else {
-            throw new NotFoundException(NO_PORT_PAIRS_FOUND_FOR_THE_GIVEN_ID);
+            throw new WebApplicationException(String.format("Failed to delete %s", id), Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 

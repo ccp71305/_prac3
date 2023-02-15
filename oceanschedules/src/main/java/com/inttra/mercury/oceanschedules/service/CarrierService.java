@@ -8,7 +8,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.external.PortPairBuilderFactory;
 import com.inttra.mercury.oceanschedules.client.external.PortPairRequestBuilder;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
-import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
@@ -22,6 +21,7 @@ import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
@@ -236,20 +236,21 @@ public class CarrierService {
     /**
      * Get Carrier Port Pair by ID
      * @param id - Carrier port pair Id
-     * @return Optional value of
+     * @return Carrier Port Pair
+     * @throws WebApplicationException - When input is invalid
      */
-    public Optional<PortPair> getCarrierPortPairById(Integer id) {
-        return portPairDao.getCarrierPortPairById(id);
+    public PortPair getCarrierPortPairById(Integer id) {
+        return verifyPortPairId(id);
     }
 
     /**
      * Add Carrier Port Pair
      * @param portPair Carrier Port Pair to be added
      * @param userId User ID of person adding the Carrier Port Pair
-     * @return New Carrier Port Pair or Null (optional value)
+     * @return New Carrier Port Pair
      * @throws WebApplicationException - When input is invalid
      */
-    public Optional<PortPair> addPortPair(PortPair portPair, String userId) throws WebApplicationException {
+    public PortPair addPortPair(PortPair portPair, String userId) throws WebApplicationException {
         validatePortPair(portPair);
 
         portPair.setScac(portPair.getScac().toUpperCase());
@@ -257,10 +258,11 @@ public class CarrierService {
         portPair.setDestinationPortUnCode(portPair.getDestinationPortUnCode().toUpperCase());
 
         PortPairRequestBuilder builder = portPairBuilderFactory.getBuilder(portPair.getScac());
-        portPair.setRequestPayload(builder.buildJsonRequestFromPortPair(portPair));
+        String requestPayload = builder.buildJsonRequestFromPortPair(portPair);
+        portPair.setRequestPayload(requestPayload);
 
         portPairDao.addPortPair(portPair, userId);
-        return portPairDao.getCarrierPortPairById(portPair.getId());
+        return verifyPortPairId(portPair.getId());
     }
 
     private void validatePortPair(PortPair portPair) {
@@ -284,22 +286,60 @@ public class CarrierService {
 
 
     private void validateUnLocCode(String unLocCode) {
-        Optional<Geography> geography;
         if (StringUtils.isBlank(unLocCode) ||
-                (geography = geographyClient.getGeoLocationDataByCode(unLocCode.toUpperCase())).isEmpty() ||
-                !geography.get().getUnLocode().equalsIgnoreCase(unLocCode)) {
+                (geographyClient.getGeoLocationDataByCode(unLocCode.toUpperCase())).isEmpty()) {
             throw new WebApplicationException(INVALID_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
         }
     }
 
-    public void deletePortPair(Integer id) {
-        portPairDao.deletePortPair(id);
+    public boolean deletePortPair(Integer id) {
+        PortPair portPair = verifyPortPairId(id);
+        return portPairDao.deletePortPair(portPair.getId()) == 1;
     }
 
-    public Optional<PortPair> updatePortPair(PortPair portPair, boolean supportedByCarrier, String userId) {
+    /**
+     * Update supportedByCarrier value for a Carrier PortPair
+     * @param portPairId ID (primary key) of a Carrier Port Pair to be updated
+     * @param supportedByCarrier Flag indicating port-pair is support (true) or not (false)
+     * @param userId User ID of person updating the Carrier Port Pair
+     * @return Updated Carrier Port Pair
+     * @throws WebApplicationException - When input is invalid
+     */
+    public PortPair updateSupportedByCarrier(Integer portPairId, boolean supportedByCarrier, String userId) throws WebApplicationException {
+        PortPair portPair = verifyPortPairId(portPairId);
         portPair.setLastModifiedBy(userId);
         portPair.setSupportedByCarrier(supportedByCarrier);
-        portPairDao.updatePortPair(portPair);
-        return portPairDao.getCarrierPortPairById(portPair.getId());
+        portPairDao.updateSupportedByCarrier(portPair);
+        return verifyPortPairId(portPair.getId());
+    }
+
+    /**
+     * Refresh request payload for a Carrier Port Pair
+     * @param portPairId ID (primary key) of a Carrier Port Pair to be updated
+     * @param userId User ID of person updating the Carrier Port Pair
+     * @return Updated Carrier Port Pair
+     * @throws WebApplicationException - When input is invalid
+     */
+    public PortPair refreshRequestPayload(Integer portPairId, String userId) throws WebApplicationException {
+        PortPair portPair = verifyPortPairId(portPairId);
+
+        PortPairRequestBuilder builder = portPairBuilderFactory.getBuilder(portPair.getScac());
+        String requestPayload = builder.buildJsonRequestFromPortPair(portPair);
+        portPair.setRequestPayload(requestPayload);
+        portPair.setLastModifiedBy(userId);
+
+        portPairDao.updateSupportedByCarrier(portPair);
+        return verifyPortPairId(portPair.getId());
+    }
+
+    private PortPair verifyPortPairId(Integer portPairId) {
+        if (portPairId == null ) {
+            throw new WebApplicationException("Port Pair Id is required", Response.Status.BAD_REQUEST);
+        }
+        Optional<PortPair> optPortPair = portPairDao.getCarrierPortPairById(portPairId);
+        if (optPortPair.isEmpty()) {
+            throw new NotFoundException(String.format("Port Pair Id %s is invalid", portPairId));
+        }
+        return optPortPair.get();
     }
 }
