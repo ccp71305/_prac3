@@ -65,8 +65,8 @@ portPairGeneratorConfig:
     dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator_dlq
     messagesPerRead: 10
     waitInSeconds: 10
-    noMessageWaitIntervalInSeconds: 1
-    noMessageRetryCount: 1
+    noMessageWaitIntervalInSeconds: 120
+    noMessageRetryCount: 5
 
   inboundPortPairThreadPoolConfig:
     threadCount: 8
