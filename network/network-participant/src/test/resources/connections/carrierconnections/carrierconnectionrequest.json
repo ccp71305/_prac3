@@ -64,6 +64,24 @@
       "displayName": "Booking Number",
       "fieldType": "Static",
       "fieldValue": "BN1212121"
+    },
+    {
+      "fieldName": "requestorFirstName",
+      "displayName": "Requestor's First Name",
+      "fieldType": "Static",
+      "fieldValue": "Brad"
+    },
+    {
+      "fieldName": "requestorLastName",
+      "displayName": "Requestor's Last Name",
+      "fieldType": "Static",
+      "fieldValue": "Pitt"
+    },
+    {
+      "fieldName": "requestorContactNumber",
+      "displayName": "Requestor's Contact Number",
+      "fieldType": "Static",
+      "fieldValue": "9892839283"
     }
   ],
   "modules": [

@@ -32,6 +32,7 @@ import static com.inttra.mercury.connections.model.carrierconnections.Connection
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.DE_MAPPED;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_APPROVAL;
+import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_DECLINE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
@@ -51,10 +52,13 @@ public class Utils {
      */
     public static final String CONTACT_EMAIL_FORMAT_REG_EX = "^(.+)@(.+)(\\..+)$";
 
+    // Basic Phone number regex (+) Numbers
+    public static final String CONTACT_NUMBER_VALIDATION = "^(\\+){0,1}([0-9]){1,15}$";
+
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_APPROVAL = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO, DE_MAPPED, DECLINED);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DECLINE = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
     public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_PENDING_ADD_INFO = Arrays.asList(PENDING_APPROVAL, PENDING_ADDITIONAL_INFO);
-    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DE_MAP = Arrays.asList(APPROVED);
+    public final static List<ConnectionRequestStatusType> STATUSES_ALLOWED_FOR_DE_MAP = Arrays.asList(APPROVED, PENDING_DECLINE);
 
     public final static List<String> CARRIER_APPROVAL_ROLES = Arrays.asList(COMPANY_USER_ADMIN_ROLE, CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE, CARRIER_SUPER_USER_LEGACY_ROLE);
