@@ -51,6 +51,7 @@ public class ScheduleGeneratorProcessor {
 
     public void process(Message sqsMessage) throws ProcessingException {
         ExternalAPIResponse externalAPIResponse = null;
+        log.info("PortPairGenerator process Start. SQS ID: {} ",sqsMessage.getMessageId());
         try {
             Set<InttraSchedule> inttraSchedules =null;
             externalAPIResponse = ObjectMapperUtil.fromJsonString(sqsMessage.getBody(), ExternalAPIResponse.class);
@@ -66,13 +67,15 @@ public class ScheduleGeneratorProcessor {
                 for (InttraSchedule inttraSchedule : inttraSchedules) {
                     List<PortPairSchedule> portPairSchedules = createPortPairList(inttraSchedule);
                     PutObjectResult uploadResult= sendToS3(portPairSchedules, inttraSchedule.getScac());
-                    log.info("Processing Completed SQS ID: {},  scac:{}",sqsMessage.getMessageId(),externalAPIResponse.getScac());
                 }
             }
-
+            log.info("Processing Completed SQS ID: {},  scac:{}",sqsMessage.getMessageId(),externalAPIResponse.getScac());
         } catch (Exception e) {
             log.error("Failed to process INTTRA Schedule {}, cause {}", sqsMessage.getBody(), e);
             throw new ProcessingException(e);
+        }finally {
+            log.info("PortPairGenerator process Complete. SQS ID: {} ",sqsMessage.getMessageId());
+
         }
     }
 
