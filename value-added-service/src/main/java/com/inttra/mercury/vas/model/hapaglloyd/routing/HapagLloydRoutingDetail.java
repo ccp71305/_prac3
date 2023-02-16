@@ -12,9 +12,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class HapagLloydRoutingDetail {
 
-    @JsonProperty("standardLocode")
+    //as per ION-2757 - changed to startLocode
+    @JsonProperty("startLocode")
     private String startLocationCode;
-    @JsonProperty("standardLocationName")
+    //as per ION-2757 - incoming json property changes to startLocationName
     private String startLocationName;
     private String endLocationName;
     @JsonProperty("endLocode")
