@@ -1080,4 +1080,77 @@ public class CargoValidationsTest {
         cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
         assertThat(errors0).isEmpty();
     }
+
+    @Test
+    public void testSegregationGroupsCountForDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setSegregationGroups(Arrays.asList(SegregationGroup.PERCHLORATES,SegregationGroup.PERMANGANATES));
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isEmpty();
+    }
+
+    @Test
+    public void testInvalidSegregationGroupsCountForDGS() {
+        PackageDetails innerPackage = new PackageDetails();
+        innerPackage.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        innerPackage.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setSegregationGroups(Arrays.asList(SegregationGroup.PERCHLORATES,SegregationGroup.PERMANGANATES,
+                SegregationGroup.ACIDS,SegregationGroup.ALKALIS,SegregationGroup.AZIDES));
+        innerPackage.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(innerPackage);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isNotEmpty();
+        assertThat(errors0).isNotNull().hasSize(1).extracting(ValidationError::getCode, ValidationError::getCargoLineNumber)
+                .containsExactly(tuple(CargoValidations.ERROR_997013, 1L));
+    }
+
+    @Test
+    public void testIHLForDGS() {
+        PackageDetails outer = new PackageDetails();
+        outer.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+        outer.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setInhalantHazard("E");
+        outer.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isNotEmpty();
+        assertThat(errors0).isNotNull().hasSize(1).extracting(ValidationError::getCode, ValidationError::getCargoLineNumber)
+                .containsExactly(tuple(CargoValidations.ERROR_997014, 1L));
+    }
+
+    @Test
+    public void testValidIHLForDGS() {
+        PackageDetails outer = new PackageDetails();
+        outer.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+        outer.setLineNumber(1);
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        dangerous0.setInhalantHazard("A");
+        outer.setDangerousGoods(Collections.singletonList(dangerous0));
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        cargoValidations.dgsValidations(Collections.singletonList(dangerous0), errors0, 1);
+        assertThat(errors0).isEmpty();
+    }
 }

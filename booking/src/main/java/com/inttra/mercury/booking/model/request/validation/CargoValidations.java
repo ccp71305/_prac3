@@ -28,6 +28,7 @@ import org.apache.commons.lang3.StringUtils;
 import javax.validation.ConstraintViolation;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -67,6 +68,7 @@ public class CargoValidations {
     public static final String ERROR_997011 = "997011";
     public static final String ERROR_997012 = "997012";
     public static final String ERROR_997013 = "997013";
+    public static final String ERROR_997014 = "997014";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -310,6 +312,11 @@ public class CargoValidations {
 
             }
 
+            List<String> validInhalantHzdVals = Arrays.asList("A","B","C","D","true");
+            if (StringUtils.isNotBlank(dangerousGood.getInhalantHazard())
+                    && !validInhalantHzdVals.contains(dangerousGood.getInhalantHazard())) {
+                errors.add(ValidationError.builder(messages, ERROR_997014).cargoLineNumber(cargoIndex).build());
+            }
 
             if (dangerousGood.getSadp() != null && StringUtils.isNotBlank(dangerousGood.getSadp().getValue())
                         && dangerousGood.getSadt()!=null && StringUtils.isNotBlank(dangerousGood.getSadt().getValue())) {
