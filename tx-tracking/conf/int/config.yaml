@@ -49,7 +49,7 @@ serviceDefinitions:
   - name: subscription
     uri: https://api-alpha.inttra.com/network/subscription
   - name: visibility-container-event
-    uri: https://api-alpha.inttra.com/visibility/event
+    uri: https://api-alpha.inttra.com/visibility/v1.2/event
 
 txTrackingElasticSearch:
   endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/
