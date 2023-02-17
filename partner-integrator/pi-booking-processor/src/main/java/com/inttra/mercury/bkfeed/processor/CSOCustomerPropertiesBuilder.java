@@ -71,6 +71,7 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
         populateControlTotals(piBRPropertiesType, bkHarmPropertiesType);
         populateServiceType(piBRPropertiesType, bkHarmPropertiesType);
         populateRequestedDocuments(bkHarmPropertiesType, bookingVO);
+        populateNatureOfCargo(piBRPropertiesType, bkHarmPropertiesType);
         log.debug("[Method Exit][CSOCustomerPropertiesBuilder:populateProperties]");
     }
 
@@ -364,6 +365,8 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
                 PIBRChargeType pibrChargeType = new PIBRChargeType();
                 populatePaymentTerm(pibrChargeType, bkHarmChargeType);
                 populateChargeType(pibrChargeType, bkHarmChargeType);
+                populateChargeParty(pibrChargeType, bkHarmChargeType);
+
                 piCharges.getCharge().add(pibrChargeType);
             }
             piBRPropertiesType.setCharges(piCharges);
