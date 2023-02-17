@@ -3,11 +3,9 @@ package com.inttra.mercury.booking.networkservices;
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.SocketTimeoutException;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 
 import javax.ws.rs.NotAuthorizedException;
@@ -23,23 +21,34 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.collect.ImmutableSet;
+import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.networkservices.auth.AuthClient;
 import com.inttra.mercury.booking.networkservices.auth.Token;
 
+import com.inttra.mercury.booking.util.CappedExponentialBackOff;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class NetworkServiceClient {
     private final AuthClient authClient;
     private final Client client;
+    
+    private final BookingConfig config;
+
+    private final static int MAX_RETRIES = 3; 
+    
+    private final static int CAP_DELAY = 12000;  
+    
+    private final static int BASE_DELAY = 200;  
 
     @Inject
-    public NetworkServiceClient(Client client, AuthClient authClient) {
+    public NetworkServiceClient(Client client, AuthClient authClient, BookingConfig config) {
         this.client = client;
         this.authClient = authClient;
+        this.config = config;
     }
 
     public <T, U> T post(final String url, final U payload, final Class<T> response) {
@@ -106,12 +115,23 @@ public class NetworkServiceClient {
                                  final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path, params);
         Exception lastException = null;
-        //college retry
-        for (int i = 0; i < 3; i++) {
+        
+        int maxRetries = MAX_RETRIES;
+        int maxDelay = CAP_DELAY;
+        int baseDelay = BASE_DELAY;
+
+        if(config != null){
+           maxRetries = config.getMaxRetries(); 
+           maxDelay = config.getMaxDelay();
+           baseDelay = config.getBaseDelay();
+        }
+        
+        for (int i = 0; i <= maxRetries; i++) {
             try {
                 final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
+                
             } catch (ProcessingException pe) {
                 if (pe.getCause() instanceof SocketTimeoutException) {
                     log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
@@ -120,26 +140,39 @@ public class NetworkServiceClient {
                     log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 }
                 lastException = pe;
+                
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
                     log.info("NotAuthorizedException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 }
                 authClient.newToken();
+                
             } catch (ServerErrorException wae) {
                 log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
+                
             } catch (NotFoundException wae) {
                 log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 return Optional.empty();
+                
             } catch (WebApplicationException wae) {
                 log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
                 throw wae;
+                
+            } catch(UncheckedExecutionException ue) {
+                log.info("UncheckedExecutionException caught when calling Network Service API. Root cause : {}", ue.getCause());
+                Throwable cause = ue.getCause(); 
+                if(cause instanceof ServerErrorException) {
+                    lastException = (Exception) cause;
+                    log.info("UncheckedExecutionException thrown from Guave Cache had root cause as ServerErrorException. Message = {}", cause.getMessage());
+                }
             }
+            CappedExponentialBackOff.backoffWithJitter(i, maxRetries, maxDelay, baseDelay);
         }
 
         //exhausted retries throw InternalServer Exception.
-        throw new InternalException("Could not connect / retrieve " + path  + " from network after 3 retries.", lastException, null);
+        throw new InternalException("Could not connect / retrieve " + path  + " from network after " +maxRetries + " retries.", lastException, null);
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {

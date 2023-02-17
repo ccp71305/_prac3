@@ -1128,6 +1128,10 @@ public class OutboundServiceImpl implements OutboundService {
             MultivaluedHashMap<String, String> outmapErrors = extractErrorsOrWarnings(errors, ValidationType.ERROR);
             if (!outmapErrors.isEmpty()) {
                 tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(outmapErrors));
+            }else {
+                if (exception != null) {
+                    tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(exception));
+                }
             }
         } else if (exception != null) {
             tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(exception));
