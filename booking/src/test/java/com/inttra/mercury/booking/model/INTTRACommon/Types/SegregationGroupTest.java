@@ -15,7 +15,7 @@ public class SegregationGroupTest {
     @Test(expected = ValueInstantiationException.class)
     public void testInvalidSegregationGroup() throws IOException {
         String contractString = TestSupport.getResourceAsString("request_with_dgs_additional_fields.json");
-        contractString = contractString.replace("\"description\": \"Chlorites\"", "\"description\": \"Chlorites123\"");
+        contractString = contractString.replace("\"groupCode\": \"SGG5\"", "\"groupCode\": \"SGG5!@#\"");
         JsonSupport.OBJECT_MAPPER.readValue(contractString, BookingRequestContract.class);
     }
 
