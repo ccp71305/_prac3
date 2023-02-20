@@ -2,10 +2,15 @@ package com.inttra.mercury.bkfeed.processor;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.common.schema.bkws.core.v1.CommunicationDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ContactType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ContactsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ControlledAtmosphereSettingsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.DateType;
+import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentHaulageType;
 import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentType;
 import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.HaulagePointType;
 import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
 import com.inttra.mercury.common.schema.bkws.core.v1.OutOfGaugeDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.PartyType;
@@ -18,6 +23,7 @@ import com.inttra.mercury.common.schema.bkws.core.v1.UnstructuredAddressType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
 import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
 import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereGasValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.HaulageTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.StowageValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
@@ -28,17 +34,26 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBKControlledAtmos
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKReeferPartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKSpecialServicesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipHaulageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReeferDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType.EquipmentReferences;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulagePartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulagePartyTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulagePointType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICommunicationDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIControlledAtmosUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentContactTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentContactsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHumidityType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHumidityUOMTypeValues;
@@ -1295,5 +1310,616 @@ public class CBookingCustomerEquipmentBuilder extends
         log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateOutOfGaugeDetails]");
     }
 
+    /**
+     * Function to populate HaulageAddress Role
+     */
+    private PIBRHaulagePartyTypeValues getHaulageAddressRole(
+            PartyType bkHarmHaulageAddress) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:getHaulageAddressRole]");
+        PIBRHaulagePartyTypeValues piBRHaulagePartyTypeValues = null;
+        if (null != bkHarmHaulageAddress.getRole()) {
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_SHIP_FROM_DOOR
+                    .equals(bkHarmHaulageAddress.getRole())) {
+                piBRHaulagePartyTypeValues = PIBRHaulagePartyTypeValues.SHIP_FROM_DOOR;
+            } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_SHIP_TO_DOOR
+                    .equals(bkHarmHaulageAddress.getRole())) {
+                piBRHaulagePartyTypeValues = PIBRHaulagePartyTypeValues.SHIP_TO_DOOR;
+            } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_INTERMEDIATE_STOP_OFF
+                    .equals(bkHarmHaulageAddress.getRole())) {
+                piBRHaulagePartyTypeValues = PIBRHaulagePartyTypeValues.INTERMEDIATE_STOP_OFF;
+            } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_EMPTY_PICK_UP
+                    .equals(bkHarmHaulageAddress.getRole())) {
+                piBRHaulagePartyTypeValues = PIBRHaulagePartyTypeValues.EMPTY_PICK_UP;
+            } else if (IBookingFeedConstants.EXPORT_BC_BK_HARM_EQUIPMENT_HAULAGE_FULL_DROP_OFF
+                    .equals(bkHarmHaulageAddress.getRole())) {
+                piBRHaulagePartyTypeValues = PIBRHaulagePartyTypeValues.FULL_DROP_OFF;
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:getHaulageAddressRole]");
+        return piBRHaulagePartyTypeValues;
+    }
+
+    /**
+     * Function to populate HaulageAddress
+     */
+    protected PIBRHaulagePointType getHaulageAddress(
+            PartyType bkHarmHaulageAddress) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:getHaulageAddress]");
+        PIBRHaulagePointType piBRHaulagePointType = null;
+        PIBRHaulagePartyType piBRHaulagePartyType = null;
+        if (null != bkHarmHaulageAddress.getRole()) {
+            PIBRHaulagePartyTypeValues piBRHaulagePartyTypeValues = getHaulageAddressRole(bkHarmHaulageAddress);
+            if (null != piBRHaulagePartyTypeValues) { // populate other details
+                // only if address role
+                // is populated
+                piBRHaulagePartyType = getObject(PIBRHaulagePartyType.class,
+                        piBRHaulagePartyType);
+                piBRHaulagePartyType.setRole(piBRHaulagePartyTypeValues);
+                PIPartyIdentifierType piPartyIdentifierType = getHaulageAddressPartyIdentifier(bkHarmHaulageAddress);
+                if (null != piPartyIdentifierType) {
+                    piBRHaulagePartyType
+                            .setPartyIdentifier(piPartyIdentifierType);
+                }
+                populateHaulageAddressDUNSNumberAndPassThroughCode(
+                        piBRHaulagePartyType, bkHarmHaulageAddress);
+                populateHaulageAddressAddress(piBRHaulagePartyType,
+                        bkHarmHaulageAddress);
+
+                populateHaulageAddressPartyName(piBRHaulagePartyType,
+                        bkHarmHaulageAddress);
+                populateHaulageAddressContacts(piBRHaulagePartyType,
+                        bkHarmHaulageAddress);
+                piBRHaulagePointType = getObject(PIBRHaulagePointType.class,
+                        piBRHaulagePointType);
+                piBRHaulagePointType.setHaulageAddress(piBRHaulagePartyType);
+
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:getHaulageAddress]");
+        return piBRHaulagePointType;
+
+    }
+
+    /**
+     * Function to populate HaulageAddress PartyName
+     *
+     * @param piBRHaulagePartyType
+     * @param bkHarmHaulageAddress
+     */
+    private void populateHaulageAddressPartyName(
+            PIBRHaulagePartyType piBRHaulagePartyType,
+            PartyType bkHarmHaulageAddress) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateHaulageAddressPartyName]");
+        if (null != bkHarmHaulageAddress.getPartyName()
+                && !bkHarmHaulageAddress.getPartyName().isEmpty()) {
+            for (String partyName : bkHarmHaulageAddress.getPartyName()) {
+                if (!CBKFeedUtil.isEmpty(partyName)) {
+                    piBRHaulagePartyType.getPartyName().add(partyName);
+                }
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateHaulageAddressPartyName]");
+    }
+
+    /**
+     * Function to populate HaulageAddress Contacts Element
+     *
+     * @param piBRHaulagePartyType
+     * @param bkHarmHaulageAddress
+     */
+    private void populateHaulageAddressContacts(
+            PIBRHaulagePartyType piBRHaulagePartyType,
+            PartyType bkHarmHaulageAddress) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateHaulageAddressContacts]");
+        ContactsType bkHarmHaulageAddressContacts = bkHarmHaulageAddress
+                .getContacts();
+        if (null != bkHarmHaulageAddressContacts) {
+            PIEquipmentContactType piEquipmentContactType = getEquipmentContact(bkHarmHaulageAddressContacts);
+            if (null != piEquipmentContactType) {
+                PIEquipmentContactsType piEquipmentContactsType = new PIEquipmentContactsType();
+                piEquipmentContactsType.setContact(piEquipmentContactType);
+                piBRHaulagePartyType.setContacts(piEquipmentContactsType);
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentContacts]");
+
+    }
+
+    /**
+     * Function to populate Equipment Contact Element
+     */
+    private PIEquipmentContactType getEquipmentContact(
+            ContactsType bkHarmEquipmentContacts) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateEquipmentContact]");
+        PIEquipmentContactType piEquipmentContactType = null;
+        List<ContactType> bkHarmEquipmentContactList = bkHarmEquipmentContacts
+                .getContact();
+
+        if (null != bkHarmEquipmentContactList
+                && bkHarmEquipmentContactList.size() > 0) {
+            for (ContactType bkHarmEquipmentContact : bkHarmEquipmentContactList) {
+                piEquipmentContactType = new PIEquipmentContactType();
+                populateEquipmentContactType(piEquipmentContactType,
+                        bkHarmEquipmentContact);
+                if (null != piEquipmentContactType.getType()) {
+                    populateEquipmentContactName(piEquipmentContactType,
+                            bkHarmEquipmentContact);
+                    populateEquipmentContactCommunicationDetails(
+                            piEquipmentContactType, bkHarmEquipmentContact);
+                }
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentContact]");
+        return piEquipmentContactType;
+
+    }
+
+    /**
+     * Function to populate Equipment Contact Type
+     *
+     * @param piEquipmentContactType
+     * @param bkHarmEquipmentContact
+     */
+    private void populateEquipmentContactType(
+            PIEquipmentContactType piEquipmentContactType,
+            ContactType bkHarmEquipmentContact) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateEquipmentContactType]");
+        String bkHarmEquipmentContactType = bkHarmEquipmentContact.getType();
+        if (!CBKFeedUtil.isEmpty(bkHarmEquipmentContactType)) {
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_EQUIPMENT_CONTACT
+                    .equals(bkHarmEquipmentContactType)) {
+                piEquipmentContactType
+                        .setType(PIEquipmentContactTypeValues.EQUIPMENT_CONTACT);
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentContactType]");
+
+    }
+
+    /**
+     * Function to populate Equipment Contact Name
+     *
+     * @param piEquipmentContactType
+     * @param bkHarmEquipmentContact
+     */
+    private void populateEquipmentContactName(
+            PIEquipmentContactType piEquipmentContactType,
+            ContactType bkHarmEquipmentContact) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateEquipmentContactName]");
+        List<String> bkHarmEquipmentContactNameList = bkHarmEquipmentContact
+                .getName();
+        if (null != bkHarmEquipmentContactNameList
+                && !bkHarmEquipmentContactNameList.isEmpty()) {
+
+            for (String bkHarmEquipmentContactName : bkHarmEquipmentContactNameList) {
+                if (!CBKFeedUtil.isEmpty(bkHarmEquipmentContactName)) {
+                    piEquipmentContactType.setName(bkHarmEquipmentContactName);
+                }
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentContactName]");
+
+    }
+
+    /**
+     * Function to populate Equipment Contact CommunicationDetails
+     *
+     * @param piEquipmentContactType
+     * @param bkHarmEquipmentContact
+     */
+    private void populateEquipmentContactCommunicationDetails(
+            PIEquipmentContactType piEquipmentContactType,
+            ContactType bkHarmEquipmentContact) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateEquipmentContactCommunicationDetails]");
+        CommunicationDetailsType bkHarmEquipmentContactCommunicationDetails = bkHarmEquipmentContact
+                .getCommunicationDetails();
+        if (null != bkHarmEquipmentContactCommunicationDetails) {
+            PICommunicationDetailsType piCommunicationDetailsType = new PICommunicationDetailsType();
+            populateEquipmentContactCommunicationPhone(
+                    piCommunicationDetailsType,
+                    bkHarmEquipmentContactCommunicationDetails);
+            populateEquipmentContactCommunicationFax(
+                    piCommunicationDetailsType,
+                    bkHarmEquipmentContactCommunicationDetails);
+            populateEquipmentContactCommunicationEmail(
+                    piCommunicationDetailsType,
+                    bkHarmEquipmentContactCommunicationDetails);
+            piEquipmentContactType
+                    .setCommunicationDetails(piCommunicationDetailsType);
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentContactCommunicationDetails]");
+
+    }
+
+    /**
+     * Function to populate Equipment Contact CommunicationDetails - Phone
+     *
+     * @param piCommunicationDetailsType
+     * @param bkHarmEquipmentContactCommunicationDetails
+     */
+    private void populateEquipmentContactCommunicationPhone(
+            PICommunicationDetailsType piCommunicationDetailsType,
+            CommunicationDetailsType bkHarmEquipmentContactCommunicationDetails) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateEquipmentContactCommunicationDetailsPhone]");
+        List<String> bkHarmEquipmentContactCommunicationPhoneList = bkHarmEquipmentContactCommunicationDetails
+                .getPhone();
+        if (null != bkHarmEquipmentContactCommunicationPhoneList
+                && bkHarmEquipmentContactCommunicationPhoneList.size() > 0) {
+            for (String bkHarmEquipmentContactCommunicationPhone : bkHarmEquipmentContactCommunicationPhoneList) {
+                if (!CBKFeedUtil
+                        .isEmpty(bkHarmEquipmentContactCommunicationPhone)) {
+                    piCommunicationDetailsType.getPhone().add(
+                            bkHarmEquipmentContactCommunicationPhone);
+                }
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentContactCommunicationDetailsPhone]");
+
+    }
+
+    /**
+     * Function to populate Equipment Contact CommunicationDetails - Fax
+     *
+     * @param piCommunicationDetailsType
+     * @param bkHarmEquipmentContactCommunicationDetails
+     */
+    private void populateEquipmentContactCommunicationFax(
+            PICommunicationDetailsType piCommunicationDetailsType,
+            CommunicationDetailsType bkHarmEquipmentContactCommunicationDetails) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateEquipmentContactCommunicationDetailsFax]");
+        List<String> bkHarmEquipmentContactCommunicationFaxList = bkHarmEquipmentContactCommunicationDetails
+                .getFax();
+        if (null != bkHarmEquipmentContactCommunicationFaxList
+                && bkHarmEquipmentContactCommunicationFaxList.size() > 0) {
+            for (String bkHarmEquipmentContactCommunicationFax : bkHarmEquipmentContactCommunicationFaxList) {
+                if (!CBKFeedUtil
+                        .isEmpty(bkHarmEquipmentContactCommunicationFax)) {
+                    piCommunicationDetailsType.getFax().add(
+                            bkHarmEquipmentContactCommunicationFax);
+                }
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentContactCommunicationDetailsFax]");
+
+    }
+
+    /**
+     * Function to populate Equipment Contact CommunicationDetails - Email
+     *
+     * @param piCommunicationDetailsType
+     * @param bkHarmEquipmentContactCommunicationDetails
+     */
+    private void populateEquipmentContactCommunicationEmail(
+            PICommunicationDetailsType piCommunicationDetailsType,
+            CommunicationDetailsType bkHarmEquipmentContactCommunicationDetails) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateEquipmentContactCommunicationDetailsEmail]");
+
+        List<String> bkHarmEquipmentContactCommunicationEmailList = bkHarmEquipmentContactCommunicationDetails
+                .getEmail();
+        if (null != bkHarmEquipmentContactCommunicationEmailList
+                && bkHarmEquipmentContactCommunicationEmailList.size() > 0) {
+            for (String bkHarmEquipmentContactCommunicationEmail : bkHarmEquipmentContactCommunicationEmailList) {
+                if (!CBKFeedUtil
+                        .isEmpty(bkHarmEquipmentContactCommunicationEmail)) {
+                    piCommunicationDetailsType.getEmail().add(
+                            bkHarmEquipmentContactCommunicationEmail);
+                }
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentContactCommunicationDetailsEmail]");
+
+    }
+
+    /**
+     * Function to populate EquipmentHaulage
+     *
+     * @param piBREquipmentType
+     * @param bkHarmEquipmentType
+     */
+
+    protected void populateEquipmentHaulage(
+            PIBREquipmentType piBREquipmentType,
+            EquipmentType bkHarmEquipmentType) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateEquipmentHaulage]");
+
+        PIBREquipHaulageType piBREquipHaulageType = new PIBREquipHaulageType();
+        EquipmentHaulageType bkHarmEquipmentHaulageType = bkHarmEquipmentType
+                .getEquipmentHaulage();
+        if (null != bkHarmEquipmentHaulageType) {
+            populateHaulageArrangement(piBREquipHaulageType,
+                    bkHarmEquipmentHaulageType);
+            populateHaulagePoint(piBREquipHaulageType,
+                    bkHarmEquipmentHaulageType);
+            piBREquipmentType.setEquipmentHaulage(piBREquipHaulageType);
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateEquipmentHaulage]");
+    }
+
+    /**
+     * Function to populate Haulage Arrangement
+     *
+     * @param piBREquipHaulageType
+     * @param bkHarmEquipmentHaulageType
+     */
+
+    private void populateHaulageArrangement(
+            PIBREquipHaulageType piBREquipHaulageType,
+            EquipmentHaulageType bkHarmEquipmentHaulageType) {
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateHaulageArrangement]");
+        if (null != bkHarmEquipmentHaulageType.getHaulageArrangement()) {
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_ARRANGEMENT_CARRIER_CARRIER
+                    .equals(bkHarmEquipmentHaulageType.getHaulageArrangement())) {
+                piBREquipHaulageType
+                        .setHaulageArrangement(HaulageTypeValues.CARRIER_CARRIER);
+            } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_ARRANGEMENT_CARRIER_MERCHANT
+                    .equals(bkHarmEquipmentHaulageType.getHaulageArrangement())) {
+                piBREquipHaulageType
+                        .setHaulageArrangement(HaulageTypeValues.CARRIER_MERCHANT);
+            } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_ARRANGEMENT_MERCHANT_CARRIER
+                    .equals(bkHarmEquipmentHaulageType.getHaulageArrangement())) {
+                piBREquipHaulageType
+                        .setHaulageArrangement(HaulageTypeValues.MERCHANT_CARRIER);
+            } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_ARRANGEMENT_MERCHANT_MERCHANT
+                    .equals(bkHarmEquipmentHaulageType.getHaulageArrangement())) {
+                piBREquipHaulageType
+                        .setHaulageArrangement(HaulageTypeValues.MERCHANT_MERCHANT);
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateHaulageArrangement]");
+    }
+
+    /**
+     * Function to populate HaulagePoint
+     *
+     * @param piBREquipHaulageType
+     * @param bkHarmEquipmentHaulageType
+     */
+
+    private void populateHaulagePoint(
+            PIBREquipHaulageType piBREquipHaulageType,
+            EquipmentHaulageType bkHarmEquipmentHaulageType) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateHaulagePoint]");
+        List<HaulagePointType> bkHarmHaulagePointTypeList = bkHarmEquipmentHaulageType
+                .getHaulagePoint();
+        if (null != bkHarmHaulagePointTypeList
+                && bkHarmHaulagePointTypeList.size() > 0) {
+            for (HaulagePointType bkHarmHaulagePointType : bkHarmHaulagePointTypeList) {
+                PIBRHaulagePointType piBRHaulagePointType = null;
+                if (null != bkHarmHaulagePointType.getHaulageAddress()) {
+                    piBRHaulagePointType = getHaulageAddress(bkHarmHaulagePointType
+                            .getHaulageAddress());
+                    if (null != piBRHaulagePointType
+                            && null != piBRHaulagePointType.getHaulageAddress()) {
+                        piBREquipHaulageType.getHaulagePoint().add(
+                                piBRHaulagePointType);
+                        if (null != bkHarmHaulagePointType.getDate()
+                                && bkHarmHaulagePointType.getDate().size() > 0
+                                && null != piBRHaulagePointType
+                                .getHaulageAddress().getRole()) {
+
+                            for (DateType bkHarmHaulageDateType : bkHarmHaulagePointType
+                                    .getDate()) {
+                                populateHaulageDate(piBRHaulagePointType,
+                                        bkHarmHaulageDateType,
+                                        piBRHaulagePointType
+                                                .getHaulageAddress());
+
+                            }
+
+                        }
+                    }
+                }
+            }
+
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateHaulagePoint]");
+
+    }
+
+    /**
+     * Function to populate HaulageDate
+     */
+    private void populateHaulageDate(PIBRHaulagePointType piBRHaulagePointType,
+                                     DateType bkHarmHaulageDateType,
+                                     PIBRHaulagePartyType piBRHaulagePartyType) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateHaulageDate]");
+
+        if (!CBKFeedUtil.isEmpty(bkHarmHaulageDateType.getFormat())
+                && !CBKFeedUtil.isEmpty(bkHarmHaulageDateType.getType())
+                && !CBKFeedUtil.isEmpty(bkHarmHaulageDateType.getValue())) {
+            PIBRHaulageDateType piBRHaulageDateType = new PIBRHaulageDateType();
+            String bkHarmHaulageDate = bkHarmHaulageDateType.getType();
+            if (PIBRHaulagePartyTypeValues.SHIP_TO_DOOR
+                    .equals(piBRHaulagePartyType.getRole())
+                    && IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_REQUESTED_DOOR_DELIVERY_DATE
+                    .equals(bkHarmHaulageDate)) {
+                piBRHaulageDateType
+                        .setType(PIBRHaulageDateTypeValues.REQUESTED_DOOR_DELIVERY_DATE);
+            } else if (PIBRHaulagePartyTypeValues.SHIP_FROM_DOOR
+                    .equals(piBRHaulagePartyType.getRole())
+                    && IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_EMPTY_POSITIONING_DATE
+                    .equals(bkHarmHaulageDate)) {
+                piBRHaulageDateType
+                        .setType(PIBRHaulageDateTypeValues.EMPTY_POSITIONING_DATE);
+            } else if (PIBRHaulagePartyTypeValues.SHIP_FROM_DOOR
+                    .equals(piBRHaulagePartyType.getRole())
+                    && IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_FULL_PICK_UP_DATE_TIME
+                    .equals(bkHarmHaulageDate)) {
+                piBRHaulageDateType
+                        .setType(PIBRHaulageDateTypeValues.FULL_PICK_UP_DATE_TIME);
+            } else if (PIBRHaulagePartyTypeValues.INTERMEDIATE_STOP_OFF
+                    .equals(piBRHaulagePartyType.getRole())
+                    && IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_FULL_PICK_UP_DATE_TIME
+                    .equals(bkHarmHaulageDate)) {
+                piBRHaulageDateType
+                        .setType(PIBRHaulageDateTypeValues.FULL_PICK_UP_DATE_TIME);
+            } else if (PIBRHaulagePartyTypeValues.INTERMEDIATE_STOP_OFF
+                    .equals(piBRHaulagePartyType.getRole())
+                    && IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_REQUESTED_POSITION_DATE_AT_STOP_OFF
+                    .equals(bkHarmHaulageDate)) {
+                piBRHaulageDateType
+                        .setType(PIBRHaulageDateTypeValues.REQUESTED_POSITION_DATE_AT_STOP_OFF);
+            }
+            if (PIBRHaulagePartyTypeValues.EMPTY_PICK_UP
+                    .equals(piBRHaulagePartyType.getRole())
+                    && IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_REQUESTED_EMPTY_PICK_UP_DATE
+                    .equals(bkHarmHaulageDate)) {
+                piBRHaulageDateType
+                        .setType(PIBRHaulageDateTypeValues.REQUESTED_EMPTY_PICK_UP_DATE);
+            }
+
+            if (null != piBRHaulageDateType.getType()) {
+                if (IBookingFeedConstants.EXPORT_BR_DATE_FORMAT_CCYYMMDDHHMMSS
+                        .equals(bkHarmHaulageDateType.getFormat())) {
+                    piBRHaulageDateType
+                            .setFormat(PIDateFormatValues.CCYYMMDDHHMMSS);
+                } else if (IBookingFeedConstants.EXPORT_BR_DATE_FORMAT_CCYYMMDDHHMM
+                        .equals(bkHarmHaulageDateType.getFormat())) {
+                    piBRHaulageDateType
+                            .setFormat(PIDateFormatValues.CCYYMMDDHHMM);
+                } else if (IBookingFeedConstants.EXPORT_BR_DATE_FORMAT_CCYYMMDD
+                        .equals(bkHarmHaulageDateType.getFormat())) {
+                    piBRHaulageDateType.setFormat(PIDateFormatValues.CCYYMMDD);
+                }
+                piBRHaulageDateType.setValue(bkHarmHaulageDateType.getValue());
+                piBRHaulagePointType.getDate().add(piBRHaulageDateType);
+            }
+        }
+
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateHaulageDate]");
+
+    }
+
+    /**
+     * Function to populate HaulageAddress PartyIdentifier
+     */
+    private PIPartyIdentifierType getHaulageAddressPartyIdentifier(
+            PartyType bkHarmHaulageAddress) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateHaulageAddressPartyIdentifier]");
+        PIPartyIdentifierType piPartyIdentifierType = null;
+        if (null != bkHarmHaulageAddress.getPartyIdentifier()
+                && !bkHarmHaulageAddress.getPartyIdentifier().isEmpty()) {
+            List<StringAttributeTypeType> bkHarmPartyIdentifierList = bkHarmHaulageAddress
+                    .getPartyIdentifier();
+            for (StringAttributeTypeType bkHarmPartyIdentifier : bkHarmPartyIdentifierList) {
+                String partyIdentifierType = bkHarmPartyIdentifier.getType();
+                String partyIdentifierValue = bkHarmPartyIdentifier.getValue();
+                if (!CBKFeedUtil.isEmpty(partyIdentifierType)
+                        && !CBKFeedUtil.isEmpty(partyIdentifierValue)) {
+                    if (IBookingFeedConstants.EXPORT_BR_BK_HARM_PARTY_IDENTIFIER_INTTRA_COMPANY_ID
+                            .equals(partyIdentifierType)) {
+                        piPartyIdentifierType = new PIPartyIdentifierType();
+                        piPartyIdentifierType
+                                .setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                        piPartyIdentifierType.setValue(partyIdentifierValue);
+                    }
+                }
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateHaulageAddressPartyIdentifier]");
+        return piPartyIdentifierType;
+    }
+
+    /**
+     * Function to populate HaulageAddress DUNSNumber And PassThroughCode
+     *
+     * @param piBRHaulagePartyType
+     * @param bkHarmHaulageAddress
+     */
+    private void populateHaulageAddressDUNSNumberAndPassThroughCode(
+            PIBRHaulagePartyType piBRHaulagePartyType,
+            PartyType bkHarmHaulageAddress) {
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateHaulageAddressDUNSNumberAndPassThroughCode]");
+        if (null != bkHarmHaulageAddress.getPartyIdentifier()
+                && bkHarmHaulageAddress.getPartyIdentifier().size() > 0
+                && null != bkHarmHaulageAddress.getPartyIdentifier().get(0)
+                && null != bkHarmHaulageAddress.getPartyIdentifier().get(0).getValue()) {
+
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_PARTY_IDENTFIER_DUNS_NUMBER
+                    .equals(bkHarmHaulageAddress.getPartyIdentifier().get(0)
+                            .getType())) {
+                piBRHaulagePartyType.setDUNSNumber(bkHarmHaulageAddress
+                        .getPartyIdentifier().get(0).getValue());
+            }
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_PARTY_IDENTIFIER_PASS_THROUGH_CODE
+                    .equals(bkHarmHaulageAddress.getPartyIdentifier().get(0)
+                            .getType())) {
+                piBRHaulagePartyType.setPassThroughCode(bkHarmHaulageAddress
+                        .getPartyIdentifier().get(0).getValue());
+            }
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateHaulageAddressDUNSNumberAndPassThroughCode]");
+    }
+
+    /**
+     * Function to populate HaulageAddress Address Element
+     *
+     * @param piBRHaulagePartyType
+     * @param bkHarmHaulageAddress
+     */
+    private void populateHaulageAddressAddress(
+            PIBRHaulagePartyType piBRHaulagePartyType,
+            PartyType bkHarmHaulageAddress) {
+
+        log.debug("[Method Entry][CBookingCustomerEquipmentBuilder:populateHaulageAddress]");
+        if (!CBKFeedUtil.isEmpty(bkHarmHaulageAddress.getAddress())) {
+            CBKCustomerHelper cBKCustomerHelper = new CBKCustomerHelper();
+            PIAddressType piAddressType = null;
+            UnstructuredAddressType bkHarmUnstructuredAddressType = null;
+            if (null != bkHarmHaulageAddress.getAddress()
+                    .getUnstructuredAddress()) {
+                bkHarmUnstructuredAddressType = bkHarmHaulageAddress
+                        .getAddress().getUnstructuredAddress();
+            }
+
+            if (!CBKFeedUtil.isEmpty(bkHarmHaulageAddress.getAddress()
+                    .getStructuredAddress())) {
+                StructuredAddressType bkHarmStructuredAddressType = bkHarmHaulageAddress
+                        .getAddress().getStructuredAddress();
+
+                PISIStructuredAddressType piStructuredAddressType = cBKCustomerHelper
+                        .getStructuredAddress(bkHarmStructuredAddressType,
+                                bkHarmUnstructuredAddressType);
+                if (null != piStructuredAddressType) {
+                    piAddressType = getObject(PIAddressType.class,
+                            piAddressType);
+                    piAddressType.setStructuredAddress(piStructuredAddressType);
+                }
+            }
+            if (null != bkHarmUnstructuredAddressType) {
+                bkHarmUnstructuredAddressType = bkHarmHaulageAddress
+                        .getAddress().getUnstructuredAddress();
+
+                PISIUnstructuredAddressType piUnstructuredAddressType = cBKCustomerHelper
+                        .getUnstructuredAddress(bkHarmUnstructuredAddressType);
+                if (null != piUnstructuredAddressType) {
+                    piAddressType = getObject(PIAddressType.class,
+                            piAddressType);
+                    piAddressType
+                            .setUnstructuredAddress(piUnstructuredAddressType);
+                }
+            }
+            if (null != piAddressType) {
+                piBRHaulagePartyType.setAddress(piAddressType);
+            }
+
+        }
+        log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:populateHaulageAddress]");
+    }
 
 }

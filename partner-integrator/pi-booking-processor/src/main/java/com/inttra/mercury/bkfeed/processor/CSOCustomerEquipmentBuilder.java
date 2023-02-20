@@ -78,7 +78,6 @@ public class CSOCustomerEquipmentBuilder extends CBKCustomerEquipmentBuilder {
                 populateEquipmentSupplier(piBREquipmentType,
                         bkHarmEquipmentType);
                 populateServiceType(piBREquipmentType, bkHarmEquipmentType);
-                populateEquipmentHaulage(piBREquipmentType, bkHarmEquipmentType);
                 populateEquipmentNetWeight(piBREquipmentType,
                         bkHarmEquipmentType);
                 populateEquipmentNetVolume(piBREquipmentType,
