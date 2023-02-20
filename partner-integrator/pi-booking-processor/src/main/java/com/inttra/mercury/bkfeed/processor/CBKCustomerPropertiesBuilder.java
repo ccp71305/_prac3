@@ -1,7 +1,6 @@
 package com.inttra.mercury.bkfeed.processor;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
-import com.inttra.mercury.bkfeed.util.NChargeType;
 import com.inttra.mercury.bkfeed.util.NLocationType;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.common.schema.bkws.core.v1.ChargeType;
@@ -27,8 +26,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKManifestFilingStatusType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargePartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationType;
@@ -725,111 +722,6 @@ public abstract class CBKCustomerPropertiesBuilder {
         }
         log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:populateChargePartyContacts]");
     }
-
-    /**
-     * Function to populate charge location
-     *
-     * @param pibrChargeType
-     * @param bkHarmChargeType
-     */
-    protected void populateChargeLocation(PIBRChargeType pibrChargeType,
-                                          ChargeType bkHarmChargeType, CBookingVO bookingVO) {
-
-        log.debug("[Method Entry][CBookingCustomerPropertiesBuilder:populateChargeLocation]");
-        if (null != bkHarmChargeType.getLocation()
-                && bkHarmChargeType.getLocation().size() > 0) {
-            List<LocationType> bkHarmLocationList = bkHarmChargeType
-                    .getLocation();
-            PIBRChargeLocationType piBRChargeLocationType = new PIBRChargeLocationType();
-            for (LocationType bkHarmLocationType : bkHarmLocationList) {
-
-                /* Populate City */
-                if (!CBKFeedUtil.isEmpty(bkHarmLocationType.getCity())) {
-                    piBRChargeLocationType
-                            .setCity(bkHarmLocationType.getCity());
-                }
-                /* Populate State */
-                if (!CBKFeedUtil.isEmpty(bkHarmLocationType.getState())) {
-                    piBRChargeLocationType.setSubDivision(bkHarmLocationType
-                            .getState());
-                }
-
-                /* Populate Location type */
-                if (!CBKFeedUtil.isEmpty(bkHarmLocationType.getType())) {
-                    if (IBookingFeedConstants.EXPORT_BR_BK_HARM_CHARGE_PARTY_LOCATION_PLACE_OF_PAYMENT
-                            .equals(bkHarmLocationType.getType())) {
-                        piBRChargeLocationType
-                                .setLocationType(PIBRChargeLocationTypeValues.PLACE_OF_PAYMENT);
-                    }
-
-                    if (bookingVO.getChargeLocationLiteralMap() != null
-                            && !bookingVO.getChargeLocationLiteralMap().isEmpty()) {
-                        NChargeType chargeType = CBKFeedUtil.CHARGE_TYPE_MAP
-                                .get(pibrChargeType.getChargeType().value());
-                        if (null != bookingVO.getChargeLocationLiteralMap()
-                                .get(chargeType)) {
-                            piBRChargeLocationType
-                                    .setLocationSystemLiteral(bookingVO
-                                            .getChargeLocationLiteralMap().get(
-                                                    chargeType));
-                        }
-                    }
-                }
-
-                /* Populate location identifier */
-                if (null != bkHarmLocationType.getLocationIdentifier()
-                        && bkHarmLocationType.getLocationIdentifier().size() > 0
-                        && null != bkHarmLocationType.getLocationIdentifier()
-                        .get(0)) {
-                    PILocationIdentifierType piLocationIdentifierType = new PILocationIdentifierType();
-                    if (IBookingFeedConstants.EXPORT_BR_BK_HARM_LOCATION_IDENTIFIER_CODE
-                            .equals(bkHarmLocationType.getLocationIdentifier()
-                                    .get(0).getType())) {
-                        piLocationIdentifierType
-                                .setType(PILocationIdentifierTypeValues.UNLOC);
-
-                        if (!CBKFeedUtil.isEmpty(bkHarmLocationType
-                                .getLocationIdentifier().get(0).getValue())) {
-                            piLocationIdentifierType
-                                    .setValue(bkHarmLocationType
-                                            .getLocationIdentifier().get(0)
-                                            .getValue());
-                        }
-                    }
-                    piBRChargeLocationType
-                            .setLocationIdentifier(piLocationIdentifierType);
-                }
-
-                /* Populate country */
-                if (null != bkHarmLocationType.getCountry()) {
-                    PICountryType piCountryType = new PICountryType();
-                    PICountryCodeType piCountryCodeType = new PICountryCodeType();
-                    CountryType bkHarmCountryType = bkHarmLocationType
-                            .getCountry();
-                    if (null != bkHarmCountryType.getCode()
-                            && !bkHarmCountryType.getCode().isEmpty()
-                            && IBookingFeedConstants.EXPORT_BR_BK_HARM_COUNTRY_CODE_ISO
-                            .equals(bkHarmCountryType.getCode().get(0)
-                                    .getType())
-                            && !CBKFeedUtil.isEmpty(bkHarmCountryType.getCode()
-                            .get(0).getValue())) {
-                        piCountryCodeType.setType(PICountryCodeTypeValues.ISO);
-                        piCountryCodeType.setValue(bkHarmCountryType.getCode()
-                                .get(0).getValue());
-                        piCountryType.setCode(piCountryCodeType);
-                        if (!CBKFeedUtil.isEmpty(bkHarmCountryType.getName())) {
-                            piCountryType.setName(bkHarmCountryType.getName());
-                        }
-                        piBRChargeLocationType.setCountry(piCountryType);
-                    }
-                }
-            }
-            pibrChargeType.setChargeLocation(piBRChargeLocationType);
-        }
-
-        log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:populateChargeLocation]");
-    }
-
 
     /**
      * Function to populate location details

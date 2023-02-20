@@ -101,7 +101,6 @@ public class CBookingCarrierProcessor implements IFeedProcessor {
                 if (null != validateAdditionalSyncTransactionType
                         .getContent()) {
                     PIBCContentType piBCContentType = new PIBCContentType();
-                    //populate the content section of xml
                     populateContent(piBCContentType,
                             validateAdditionalSyncTransactionType.getContent(),
                             bookingVO);
