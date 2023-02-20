@@ -364,6 +364,10 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
                 PIBRChargeType pibrChargeType = new PIBRChargeType();
                 populatePaymentTerm(pibrChargeType, bkHarmChargeType);
                 populateChargeType(pibrChargeType, bkHarmChargeType);
+                //ion-2067 start
+                populateChargeParty(pibrChargeType, bkHarmChargeType);
+                populateChargeLocation(pibrChargeType,bkHarmChargeType,bookingVO);
+                //ion-2067 end
                 piCharges.getCharge().add(pibrChargeType);
             }
             piBRPropertiesType.setCharges(piCharges);
