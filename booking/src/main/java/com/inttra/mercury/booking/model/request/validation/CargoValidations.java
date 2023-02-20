@@ -69,6 +69,7 @@ public class CargoValidations {
     public static final String ERROR_997012 = "997012";
     public static final String ERROR_997013 = "997013";
     public static final String ERROR_997014 = "997014";
+    public static final String ERROR_997015 = "997015";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -150,6 +151,10 @@ public class CargoValidations {
                 checkReferenceLength(packageDetail.getGoodsReferences(), errors);
             }
 
+            //check package type code
+            checkPackageTypeCode(packageDetail, errors, index+1);
+
+
             //DGS Validations
             if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()) {
                 checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
@@ -185,6 +190,24 @@ public class CargoValidations {
             matchSplitContainerNumber(splitContainerNumbers, bookingRequestContract, validationContext, errors);
         }
         return errors;
+    }
+
+    protected void checkPackageTypeCode(PackageDetails packageDetail, List<ValidationError> errors,int cargoIndex) {
+
+        if (StringUtils.isNotBlank(packageDetail.getTypeCode())
+        && PackageTypeCodeType.fetchValue(packageDetail.getTypeCode())==null) {
+            errors.add(ValidationError.builder(messages, ERROR_997015).cargoLineNumber(cargoIndex).invalidFieldValue(packageDetail.getTypeCode()).build());
+        }
+
+        if (StringUtils.isNotBlank(packageDetail.getInTypeCode())
+                && PackageTypeCodeType.fetchValue(packageDetail.getInTypeCode()) == null) {
+            errors.add(ValidationError.builder(messages, ERROR_997015).cargoLineNumber(cargoIndex).invalidFieldValue(packageDetail.getInTypeCode()).build());
+        }
+
+        if (StringUtils.isNotBlank(packageDetail.getInInTypeCode())
+                && PackageTypeCodeType.fetchValue(packageDetail.getInInTypeCode()) == null) {
+            errors.add(ValidationError.builder(messages, ERROR_997015).cargoLineNumber(cargoIndex).invalidFieldValue(packageDetail.getInInTypeCode()).build());
+        }
     }
 
     private void validateMarksAndNumbers(PackageDetails packageDetails, List<ValidationError> errors, int index) {
