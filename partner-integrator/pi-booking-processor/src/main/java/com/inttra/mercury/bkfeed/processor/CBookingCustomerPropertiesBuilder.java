@@ -1,17 +1,19 @@
 package com.inttra.mercury.bkfeed.processor;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
+import com.inttra.mercury.bkfeed.util.NChargeType;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.common.schema.bkws.core.v1.ChargeType;
 import com.inttra.mercury.common.schema.bkws.core.v1.CommentsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.CommunicationDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.CountryType;
 import com.inttra.mercury.common.schema.bkws.core.v1.DateType;
 import com.inttra.mercury.common.schema.bkws.core.v1.LocationDetailsType;
-import com.inttra.mercury.common.schema.bkws.validate.v1.CargoNatureType;
+import com.inttra.mercury.common.schema.bkws.core.v1.LocationType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.PropertiesType;
 import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
-import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
@@ -25,7 +27,12 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBRTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PICommunicationDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierTypeValues;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -338,6 +345,110 @@ public class CBookingCustomerPropertiesBuilder extends
         log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:populatePropertiesCharges]");
     }
 
+    /**
+     * Function to populate charge location
+     *
+     * @param pibrChargeType
+     * @param bkHarmChargeType
+     */
+    protected void populateChargeLocation(PIBRChargeType pibrChargeType,
+                                          ChargeType bkHarmChargeType, CBookingVO bookingVO) {
+
+        log.debug("[Method Entry][CBookingCustomerPropertiesBuilder:populateChargeLocation]");
+        if (null != bkHarmChargeType.getLocation()
+                && bkHarmChargeType.getLocation().size() > 0) {
+            List<LocationType> bkHarmLocationList = bkHarmChargeType
+                    .getLocation();
+            PIBRChargeLocationType piBRChargeLocationType = new PIBRChargeLocationType();
+            for (LocationType bkHarmLocationType : bkHarmLocationList) {
+
+				/* Populate City */
+                if (!CBKFeedUtil.isEmpty(bkHarmLocationType.getCity())) {
+                    piBRChargeLocationType
+                            .setCity(bkHarmLocationType.getCity());
+                }
+                /* Populate State */
+                if (!CBKFeedUtil.isEmpty(bkHarmLocationType.getState())) {
+                    piBRChargeLocationType.setSubDivision(bkHarmLocationType
+                            .getState());
+                }
+
+				/* Populate Location type */
+                if (!CBKFeedUtil.isEmpty(bkHarmLocationType.getType())) {
+                    if (IBookingFeedConstants.EXPORT_BR_BK_HARM_CHARGE_PARTY_LOCATION_PLACE_OF_PAYMENT
+                            .equals(bkHarmLocationType.getType())) {
+                        piBRChargeLocationType
+                                .setLocationType(PIBRChargeLocationTypeValues.PLACE_OF_PAYMENT);
+                    }
+
+                    if (bookingVO.getChargeLocationLiteralMap() != null
+                            && !bookingVO.getChargeLocationLiteralMap().isEmpty()) {
+                        NChargeType chargeType = CBKFeedUtil.CHARGE_TYPE_MAP
+                                .get(pibrChargeType.getChargeType().value());
+                        if (null != bookingVO.getChargeLocationLiteralMap()
+                                .get(chargeType)) {
+                            piBRChargeLocationType
+                                    .setLocationSystemLiteral(bookingVO
+                                            .getChargeLocationLiteralMap().get(
+                                                    chargeType));
+                        }
+                    }
+                }
+
+				/* Populate location identifier */
+                if (null != bkHarmLocationType.getLocationIdentifier()
+                        && bkHarmLocationType.getLocationIdentifier().size() > 0
+                        && null != bkHarmLocationType.getLocationIdentifier()
+                        .get(0)) {
+                    PILocationIdentifierType piLocationIdentifierType = new PILocationIdentifierType();
+                    if (IBookingFeedConstants.EXPORT_BR_BK_HARM_LOCATION_IDENTIFIER_CODE
+                            .equals(bkHarmLocationType.getLocationIdentifier()
+                                    .get(0).getType())) {
+                        piLocationIdentifierType
+                                .setType(PILocationIdentifierTypeValues.UNLOC);
+
+                        if (!CBKFeedUtil.isEmpty(bkHarmLocationType
+                                .getLocationIdentifier().get(0).getValue())) {
+                            piLocationIdentifierType
+                                    .setValue(bkHarmLocationType
+                                            .getLocationIdentifier().get(0)
+                                            .getValue());
+                        }
+                    }
+                    piBRChargeLocationType
+                            .setLocationIdentifier(piLocationIdentifierType);
+                }
+
+				/* Populate country */
+                if (null != bkHarmLocationType.getCountry()) {
+                    PICountryType piCountryType = new PICountryType();
+                    PICountryCodeType piCountryCodeType = new PICountryCodeType();
+                    CountryType bkHarmCountryType = bkHarmLocationType
+                            .getCountry();
+                    if (null != bkHarmCountryType.getCode()
+                            && !bkHarmCountryType.getCode().isEmpty()
+                            && IBookingFeedConstants.EXPORT_BR_BK_HARM_COUNTRY_CODE_ISO
+                            .equals(bkHarmCountryType.getCode().get(0)
+                                    .getType())
+                            && !CBKFeedUtil.isEmpty(bkHarmCountryType.getCode()
+                            .get(0).getValue())) {
+                        piCountryCodeType.setType(PICountryCodeTypeValues.ISO);
+                        piCountryCodeType.setValue(bkHarmCountryType.getCode()
+                                .get(0).getValue());
+                        piCountryType.setCode(piCountryCodeType);
+                        if (!CBKFeedUtil.isEmpty(bkHarmCountryType.getName())) {
+                            piCountryType.setName(bkHarmCountryType.getName());
+                        }
+                        piBRChargeLocationType.setCountry(piCountryType);
+                    }
+                }
+            }
+            pibrChargeType.setChargeLocation(piBRChargeLocationType);
+        }
+
+        log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:populateChargeLocation]");
+    }
+
 
     /**
      * return instance of class passed
@@ -391,155 +502,6 @@ public class CBookingCustomerPropertiesBuilder extends
         log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:populateCommunicationDetails]");
         return piCommunicationDetailsType;
 
-    }
-
-    /**
-     * Function to populate NatureOfCargo Nature of cargo is only mapped for
-     * booking request feed
-     *
-     * @param piBRPropertiesType
-     * @param bkHarmPropertiesType
-     */
-    private void populateNatureOfCargo(PIBRPropertiesType piBRPropertiesType,
-                                       PropertiesType bkHarmPropertiesType) {
-
-        log.debug("[Method Entry][CBookingCustomerPropertiesBuilder:populateNatureOfCargo]");
-        if (null != bkHarmPropertiesType.getCargoNature()) {
-            PIBKCargoNatureType piBKCargoNatureType = null;
-            ;
-            CargoNatureType bkHarmCargoNatureType = bkHarmPropertiesType
-                    .getCargoNature();
-            IndicatorTypeValues hazardousIndicator = getHazardousIndicator(bkHarmCargoNatureType);
-            if (null != hazardousIndicator) {
-                piBKCargoNatureType = getObject(PIBKCargoNatureType.class,
-                        piBKCargoNatureType);
-                piBKCargoNatureType.setHazardousIndicator(hazardousIndicator);
-            }
-            IndicatorTypeValues controlledEnvironmentIndicator = getControlledEnvironmentIndicator(bkHarmCargoNatureType);
-            if (null != controlledEnvironmentIndicator) {
-                piBKCargoNatureType = getObject(PIBKCargoNatureType.class,
-                        piBKCargoNatureType);
-                piBKCargoNatureType
-                        .setControlledEnvironmentIndicator(controlledEnvironmentIndicator);
-            }
-            IndicatorTypeValues environmentPollutantIndicator = getEnvironmentPollutantIndicator(bkHarmCargoNatureType);
-            if (null != environmentPollutantIndicator) {
-                piBKCargoNatureType = getObject(PIBKCargoNatureType.class,
-                        piBKCargoNatureType);
-                piBKCargoNatureType
-                        .setEnvironmentalPollutantIndicator(environmentPollutantIndicator);
-            }
-            IndicatorTypeValues outOfGuageIndicator = getOutOfGaugeIndicator(bkHarmCargoNatureType);
-            if (null != outOfGuageIndicator) {
-                piBKCargoNatureType = getObject(PIBKCargoNatureType.class,
-                        piBKCargoNatureType);
-                piBKCargoNatureType.setOutofGaugeIndicator(outOfGuageIndicator);
-            }
-            if (null != piBKCargoNatureType) {
-                piBRPropertiesType.setNatureOfCargo(piBKCargoNatureType);
-            }
-        }
-        log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:populateNatureOfCargo]");
-    }
-
-    /**
-     * Function to get hazardous Indicator
-     *
-     * @param bkHarmCargoNatureType
-     * @return
-     */
-    private IndicatorTypeValues getHazardousIndicator(
-            CargoNatureType bkHarmCargoNatureType) {
-
-        log.debug("[Method Entry][CBookingCustomerPropertiesBuilder:getHazardousIndicator]");
-        IndicatorTypeValues hazardousIndicator = null;
-        if (!CBKFeedUtil.isEmpty(bkHarmCargoNatureType.getHazardousIndicator())) {
-            if (IBookingFeedConstants.EXPORT_BR__BK_HARM_TRUE
-                    .equals(bkHarmCargoNatureType.getHazardousIndicator())) {
-                hazardousIndicator = IndicatorTypeValues.TRUE;
-            } else if (IBookingFeedConstants.EXPORT_BR__BK_HARM_FALSE
-                    .equals(bkHarmCargoNatureType.getHazardousIndicator())) {
-                hazardousIndicator = IndicatorTypeValues.FALSE;
-            }
-        }
-        log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:getHazardousIndicator]");
-        return hazardousIndicator;
-    }
-
-    /**
-     * Function to get controlled environment indicator
-     *
-     * @param bkHarmCargoNatureType
-     * @return
-     */
-    private IndicatorTypeValues getControlledEnvironmentIndicator(
-            CargoNatureType bkHarmCargoNatureType) {
-
-        log.debug("[Method Entry][CBookingCustomerPropertiesBuilder:getControlledEnvironmentIndicator]");
-        IndicatorTypeValues controlledEnvironmentIndicator = null;
-        if (!CBKFeedUtil.isEmpty(bkHarmCargoNatureType
-                .getControlledEnvironmentIndicator())) {
-            if (IBookingFeedConstants.EXPORT_BR__BK_HARM_TRUE
-                    .equals(bkHarmCargoNatureType
-                            .getControlledEnvironmentIndicator())) {
-                controlledEnvironmentIndicator = IndicatorTypeValues.TRUE;
-            } else if (IBookingFeedConstants.EXPORT_BR__BK_HARM_FALSE
-                    .equals(bkHarmCargoNatureType
-                            .getControlledEnvironmentIndicator())) {
-                controlledEnvironmentIndicator = IndicatorTypeValues.FALSE;
-            }
-        }
-        log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:getControlledEnvironmentIndicator]");
-        return controlledEnvironmentIndicator;
-    }
-
-    /**
-     * Function to get environment pollutant indicator
-     *
-     * @param bkHarmCargoNatureType
-     * @return
-     */
-    private IndicatorTypeValues getEnvironmentPollutantIndicator(
-            CargoNatureType bkHarmCargoNatureType) {
-
-        log.debug("[Method Entry][CBookingCustomerPropertiesBuilder:getEnvironmentPollutantIndicator]");
-        IndicatorTypeValues environmentPollutantIndicator = null;
-        if (!CBKFeedUtil.isEmpty(bkHarmCargoNatureType
-                .getEnvironmentalPollutantIndicator())) {
-            if (IBookingFeedConstants.EXPORT_BR__BK_HARM_TRUE
-                    .equals(bkHarmCargoNatureType
-                            .getEnvironmentalPollutantIndicator())) {
-                environmentPollutantIndicator = IndicatorTypeValues.TRUE;
-            } else {
-                environmentPollutantIndicator = IndicatorTypeValues.FALSE;
-            }
-        }
-        log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:getEnvironmentPollutantIndicator]");
-        return environmentPollutantIndicator;
-    }
-
-    /**
-     * Function to get out of gauge indicator
-     *
-     * @param bkHarmCargoNatureType
-     * @return
-     */
-    private IndicatorTypeValues getOutOfGaugeIndicator(
-            CargoNatureType bkHarmCargoNatureType) {
-
-        log.debug("[Method Entry][CBookingCustomerPropertiesBuilder:getOutOfGaugeIndicator]");
-        IndicatorTypeValues outOfGaugeIndicator = null;
-        if (!CBKFeedUtil
-                .isEmpty(bkHarmCargoNatureType.getOutofGaugeIndicator())) {
-            if (IBookingFeedConstants.EXPORT_BR__BK_HARM_TRUE
-                    .equals(bkHarmCargoNatureType.getOutofGaugeIndicator())) {
-                outOfGaugeIndicator = IndicatorTypeValues.TRUE;
-            } else {
-                outOfGaugeIndicator = IndicatorTypeValues.FALSE;
-            }
-        }
-        log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:getOutOfGaugeIndicator]");
-        return outOfGaugeIndicator;
     }
 
 }

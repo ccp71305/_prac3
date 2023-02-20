@@ -94,7 +94,7 @@ public class OutboundSupport {
     public static Alias getTestAlias() {
         Alias alias = new Alias();
         alias.setAlias(TestSupport.genRandomString("TEST_ALIAS_"));
-//        alias.setPrime(true); //// commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
+        alias.setPrime(true); 
         return alias;
     }
 
