@@ -391,5 +391,5 @@ public class BookingRequestContract implements Contract {
 
     @JsonIgnore
     @DynamoDBIgnore
-    private List<String> routingInstructions = new ArrayList<String>();
+    private List<String> routingInstructions = new ArrayList<String>();//added for SO
 }
