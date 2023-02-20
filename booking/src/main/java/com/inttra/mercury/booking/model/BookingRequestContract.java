@@ -388,4 +388,8 @@ public class BookingRequestContract implements Contract {
             .flatMap(List::stream)
             .collect(Collectors.toList());
     }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    private List<String> routingInstructions = new ArrayList<String>();
 }
