@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import org.junit.Assert;
+import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
@@ -74,7 +75,7 @@ public class LocationEnrichmentTest {
         alias.setAlias("TestAlias");
         alias.setId(locationId);
         alias.setOwnerId(ownerId);
-        alias.setPrime(true);
+//        alias.setPrime(true); // commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
     }
 
   @Test
@@ -139,7 +140,7 @@ public class LocationEnrichmentTest {
       alias.setAlias("TestAlias");
       alias.setId(locationId);
       alias.setOwnerId(ownerId);
-      alias.setPrime(true);
+//      alias.setPrime(true); // commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
       enrichedAttributes.addTransactionLocationInfo(locationAdditionalInfo);
       enrichedAttributes.addTransactionLocationInfo(locationAdditionalInfo1);
@@ -219,7 +220,7 @@ public class LocationEnrichmentTest {
       alias.setAlias("TestAlias");
       alias.setId(locationId);
       alias.setOwnerId(ownerId);
-      alias.setPrime(true);
+      //alias.setPrime(true); // commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
 
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
       enrichedAttributes.addTransactionLocationInfo(startLocationAdditionalInfo);
@@ -293,7 +294,7 @@ public class LocationEnrichmentTest {
       alias.setAlias("TestAlias");
       alias.setId(locationId);
       alias.setOwnerId(ownerId);
-      alias.setPrime(true);
+      //alias.setPrime(true); // commented to revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3
 
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
       enrichedAttributes.addTransactionLocationInfo(paymentLocationAdditionalInfo);
@@ -382,7 +383,7 @@ public class LocationEnrichmentTest {
         Assert.assertNotEquals("",contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
     }
 
-    @Test
+    @Ignore("To revert ION-2403 changes as QA do not have bandwidth to test all Outbound maps in 22.4.3")
     public void testLocationResolvedAlias_PrimeFlag_false(){
         String startLocId = TestSupport.genRandomString("STARTLOCATIONID");
         String endLocId = TestSupport.genRandomString("ENDLOCATIONID");

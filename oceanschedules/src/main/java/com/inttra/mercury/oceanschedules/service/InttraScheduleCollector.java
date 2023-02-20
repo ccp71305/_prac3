@@ -1,8 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClientFactory;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -26,29 +24,15 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 
 @Slf4j
 public class InttraScheduleCollector {
-    private final ImmutableMap<String, ExternalClient> externalClients;
     private final ElasticSearchClient elasticSearchClient;
+    private final ExternalClientFactory externalClientFactory;
 
     @Inject
     public InttraScheduleCollector(ElasticSearchClient elasticSearchClient,
                                    OceanSchedulesConfig oceanSchedulesConfig,
                                    ExternalClientFactory externalClientFactory) {
         this.elasticSearchClient = elasticSearchClient;
-        externalClients =  buildExternalClientMap(oceanSchedulesConfig, externalClientFactory);
-    }
-
-    // Map scac code to an external client (API end point of a carrier)
-    private ImmutableMap<String, ExternalClient> buildExternalClientMap(OceanSchedulesConfig oceanSchedulesConfig, ExternalClientFactory externalClientFactory) {
-        Map<String, ExternalClient> connectionMap = new HashMap<>();
-        oceanSchedulesConfig.getExternalServiceDefinitions().forEach( externalServiceDefinition -> {
-            ExternalClient externalClient = externalClientFactory.getExternalClient(externalServiceDefinition.getName());
-            if (externalClient != null && externalServiceDefinition.getScacs() != null) {
-                for (String scac : externalServiceDefinition.getScacs()) {
-                    connectionMap.put(scac, externalClient);
-                }
-            }
-        });
-        return ImmutableMap.copyOf(connectionMap);
+        this.externalClientFactory = externalClientFactory;
     }
 
     public List<InttraSchedule> getSchedules(Map<String, Object> validatedInputQueryParams) {
@@ -65,7 +49,7 @@ public class InttraScheduleCollector {
         List<InttraSchedule> inttraSchedules =
                 requestedScacs
                         .parallelStream()
-                        .filter(externalClients::containsKey)
+                        .filter(externalClientFactory::containsScac)
                         .map(requestedScac->{
                             // Updated MDC for logging, per thread
                             MDC.setContextMap(contextMap);
@@ -73,7 +57,7 @@ public class InttraScheduleCollector {
                             MDC.put(MDC_TAG_ID, id);
                             Map<String, Object> copyOfQueryParams = new HashMap<>(validatedInputQueryParams);
                             copyOfQueryParams.put(SCACS, requestedScac);
-                            List<InttraSchedule> schedules =  (List<InttraSchedule>) externalClients.get(requestedScac).getSchedules(copyOfQueryParams);
+                            List<InttraSchedule> schedules =  (List<InttraSchedule>) externalClientFactory.getExternalClient(requestedScac).getSchedules(copyOfQueryParams);
 
                             // reset to original value
                             MDC.setContextMap(contextMap);
@@ -91,7 +75,7 @@ public class InttraScheduleCollector {
                         })
                         .flatMap(Collection::stream)
                         .collect(Collectors.toList());
-        requestedScacs.removeIf(externalClients::containsKey);
+        requestedScacs.removeIf(externalClientFactory::containsScac);
         return inttraSchedules;
     }
 

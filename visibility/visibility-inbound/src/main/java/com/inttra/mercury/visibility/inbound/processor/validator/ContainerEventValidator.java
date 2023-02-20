@@ -126,7 +126,14 @@ public class ContainerEventValidator {
             return participantService.getByScacCode(carrierScac)
                     .orElseThrow(() -> new WebApplicationException(String.format("Carrier Identifier '%s' not found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
         }
-        return networkParticipant.get();
+        
+        // Some Netowrk Participants only have an INTTRA Owned alias defined and not a scac code identifier.
+        // In that case, the alias value will be used as the carrier's scac code.
+        NetworkParticipant np = networkParticipant.get();
+        if (isEmpty(np.getScacCode())) {
+            np.setScacCode(carrierScac.toUpperCase());
+        }
+        return np;
     }
 
     private Geography validateEventLocation(Location eventLocation, NetworkParticipant carrier) {

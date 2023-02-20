@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.connections.model.LOAFile;
+import com.inttra.mercury.connections.model.PaymentRegistrationRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequests;
 import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatus;
@@ -16,6 +17,9 @@ import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldRequiredType;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.model.connectionrules.ParticipantExcludedCountries;
+import com.inttra.mercury.connections.paymentproviders.PaymentProvider;
+import com.inttra.mercury.connections.paymentproviders.PaymentProviderFactoryService;
+import com.inttra.mercury.connections.paymentproviders.paycargo.StubbedPaymentProvider;
 import com.inttra.mercury.connections.persistence.CarrierConnectionDao;
 import com.inttra.mercury.connections.persistence.ConnectionInttraRepository;
 import com.inttra.mercury.connections.persistence.ConnectionRuleDao;
@@ -42,6 +46,7 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.Assert;
 import org.junit.Before;
@@ -73,6 +78,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@Slf4j
 public class CarrierConnectionServiceTest {
 
     private NetworkParticipantService networkParticipantService;
@@ -84,6 +90,8 @@ public class CarrierConnectionServiceTest {
     private CarrierConnectionService carrierConnectionService;
     private ConnectionsAuditTrailService connectionsAuditTrailService;
     private EmailSender emailSender;
+    private PaymentProviderFactoryService paymentProviderFactoryService;
+    private PaymentProvider paymentProvider;
     private int loaId;
 
 
@@ -109,7 +117,9 @@ public class CarrierConnectionServiceTest {
         connInttraDao = mock(ConnectionInttraRepository.class);
         carrierConnectionDao = databaseRule.getInstance(CarrierConnectionDao.class);
         emailSender = mock(EmailSender.class);
-        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService, connectionsAuditTrailService, emailSender);
+        paymentProvider = mock(StubbedPaymentProvider.class);
+        paymentProviderFactoryService = new PaymentProviderFactoryService(Collections.singleton(paymentProvider));
+        carrierConnectionService = new CarrierConnectionService(networkParticipantService, connInttraDao, connRulesService, carrierConnectionDao, geographyService, connectionsAuditTrailService, emailSender, paymentProviderFactoryService);
 
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("NETWORK_ADMIN")).companyId(1000).firstName("admin").networkParticipantId(119).build());
@@ -225,7 +235,7 @@ public class CarrierConnectionServiceTest {
 
         List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
         Assert.assertNotNull(masterDataFieldList);
-        Assert.assertEquals(10, masterDataFieldList.size());
+        Assert.assertEquals(13, masterDataFieldList.size());
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "blNumber".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "bookingNumber".equalsIgnoreCase(dataField.getFieldName())));
         Assert.assertTrue(masterDataFieldList.stream().anyMatch(dataField -> "governmentTaxId".equalsIgnoreCase(dataField.getFieldName())));
@@ -249,7 +259,7 @@ public class CarrierConnectionServiceTest {
 
         List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
         Assert.assertNotNull(masterDataFieldList);
-        Assert.assertEquals(8, masterDataFieldList.size());
+        Assert.assertEquals(11, masterDataFieldList.size());
     }
 
     private void refreshCountryExclusion(InttraPrincipal inttraPrincipal,  int testCarrierNetworkParticipantId, List<Integer> countryIdList) {
@@ -326,9 +336,8 @@ public class CarrierConnectionServiceTest {
     }
 
     @Test
-    public void addNewConnectionRequest() {
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").networkParticipantId(200).build());
-
+    public void addNewConnectionRequestByCustomer() {
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1232).roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").networkParticipantId(200).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(200);
@@ -341,6 +350,7 @@ public class CarrierConnectionServiceTest {
         Assert.assertEquals(200, carrierConnectionRequestFromDB.getCustomerNetworkParticipantId());
         Assert.assertEquals(120, carrierConnectionRequestFromDB.getCarrierNetworkParticipantId());
         verify(emailSender, times(0)).sendConnectionRequestCarrierEmail(any(CarrierConnectionRequest.class), anyList());
+        verify(paymentProvider, times(1)).registerForPayment(any(PaymentRegistrationRequest.class));
 
 
         List<NetworkParticipant> carriersList = carrierConnectionService.getAvailableCarriers(inttraPrincipal, 200);
@@ -351,7 +361,7 @@ public class CarrierConnectionServiceTest {
     @Test
     public void addNewConnectionRequestToChildCompany() {
 
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1234).roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(203);
@@ -426,7 +436,7 @@ public class CarrierConnectionServiceTest {
 
     @Test
     public void getConnectionRequestsForCustomer() {
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1234).roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802443).firstName("admin").networkParticipantId(202).build());
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         CarrierConnectionRequest carrierConnectionRequest = ResourceHelper.getJsonResource("connections/carrierconnections/carrierconnectionrequest.json", CarrierConnectionRequest.class);
         carrierConnectionRequest.setCustomerNetworkParticipantId(203);
@@ -536,6 +546,14 @@ public class CarrierConnectionServiceTest {
         Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
         Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
 
+        // Open Search With Carrier Role Role -Carrier Account approval role
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("3034")).companyId(802444).firstName("admin").networkParticipantId(203).build());
+        carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 172,
+                null, null, null, null, null, null, null, null, 0, 10);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB);
+        Assert.assertNotNull(carrierConnectionRequestsFromDB.getRequests());
+        Assert.assertEquals(4, carrierConnectionRequestsFromDB.getRequests().size());
+
         // Search with CustomerID
         carrierConnectionRequestsFromDB = carrierConnectionService.getCarrierConnectionRequestsForCarrier(inttraPrincipal, 172,
                 null,Collections.singletonList(200), null, null, null, null, null, null, 0, 10);
@@ -578,47 +596,47 @@ public class CarrierConnectionServiceTest {
 
         }
 
-        try {
-            dataFields = List.copyOf(dataFieldList).stream()
-                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
-                    .collect(Collectors.toList());
-            carrierConnectionRequestTest.setFields(dataFields);
-            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
-            Assert.fail("Removed Customer Contact Email");
-        }
-        catch (IllegalArgumentException ex) {
+        // Empty Contact Email
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), null, carrierConnectionRequestTest);
 
-        }
+        // Invalid Contact Email
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), "john.smith", carrierConnectionRequestTest);
 
-        try {
-            dataFields = List.copyOf(dataFieldList).stream()
-                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
-                    .collect(Collectors.toList());
-            DataField emailDataField = DataField.CUSTOMER_CONTACT_EMAIL;
-            emailDataField.setFieldValue("ABDCS");
-            dataFields.add(emailDataField);
-            carrierConnectionRequestTest.setFields(dataFields);
-            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
-            Assert.fail("Invalid Email Address");
-        }
-        catch (IllegalArgumentException ex) {
 
-        }
+        // Invalid Contact Email (Max Length)
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), RandomStringUtils.randomAlphanumeric(150), carrierConnectionRequestTest);
 
-        try {
-            dataFields = List.copyOf(dataFieldList).stream()
-                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
-                    .collect(Collectors.toList());
-            DataField emailDataField = DataField.CUSTOMER_CONTACT_EMAIL;
-            emailDataField.setFieldValue("LOOOOOOOOOOOONNNNNNNNNNNNNGGGGGGGGGGGGGGGG@EMMMMMMMMMMMMMMMMMMMMAAAAAAAAAAAIIIIIIIIIIILLLLLLLLLLLL.CCCCCCCCCCOOOOOOOMMMM");
-            dataFields.add(emailDataField);
-            carrierConnectionRequestTest.setFields(dataFields);
-            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
-            Assert.fail("Invalid (long) email address");
-        }
-        catch (IllegalArgumentException ex) {
+        // Empty Requestor First Name
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.REQUESTOR_FIRST_NAME.getFieldName(), null, carrierConnectionRequestTest);
 
-        }
+        // Invalid Requestor First Name
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.REQUESTOR_FIRST_NAME.getFieldName(), RandomStringUtils.randomAlphanumeric(150), carrierConnectionRequestTest);
+
+        // Empty Requestor Last Name
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.REQUESTOR_LAST_NAME.getFieldName(), null, carrierConnectionRequestTest);
+
+        // Invalid Requestor Last Name
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.REQUESTOR_LAST_NAME.getFieldName(), RandomStringUtils.randomAlphanumeric(150), carrierConnectionRequestTest);
+
+        // Empty Requestor Contact Number
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.REQUESTOR_CONTACT_NUMBER.getFieldName(), null, carrierConnectionRequestTest);
+
+        // Invalid Requestor Contact Number
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.REQUESTOR_CONTACT_NUMBER.getFieldName(), RandomStringUtils.randomNumeric(20), carrierConnectionRequestTest);
+
+        // Invalid Requestor First Name
+        carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+        dataFieldMustFailValidation(DataField.REQUESTOR_CONTACT_NUMBER.getFieldName(), RandomStringUtils.randomAlphanumeric(5), carrierConnectionRequestTest);
+
 
         try {
 
@@ -654,22 +672,6 @@ public class CarrierConnectionServiceTest {
 
         }
 
-        try {
-
-            dataFields = List.copyOf(dataFieldList).stream()
-                    .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(DataField.GOVT_TAX_ID.getFieldName()))
-                    .collect(Collectors.toList());
-            DataField govTaxId = DataField.GOVT_TAX_ID;
-            govTaxId.setFieldValue("");
-            dataFields.add(govTaxId);
-            carrierConnectionRequestTest.setFields(dataFields);
-            carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
-            Assert.fail("Set the Govt Tax Id to Null");
-        }
-        catch (IllegalArgumentException ex1) {
-
-        }
-
 
         // Check for max length
         for (DataField dField: Arrays.asList(DataField.BOOKING_NUMBER,
@@ -679,21 +681,28 @@ public class CarrierConnectionServiceTest {
                 DataField.BILL_OF_LADING_NUMBER,
                 DataField.GOVT_TAX_ID,
                 DataField.CUSTOMER_CONTACT_EMAIL)) {
-            try {
-                // remove if field exists
-                dataFields = List.copyOf(dataFieldList).stream()
-                        .filter(dataField -> !dataField.getFieldName().equalsIgnoreCase(dField.getFieldName()))
-                        .collect(Collectors.toList());
-                DataField dtempField = JsonSupport.deepCopy(dField);
-                dtempField.setFieldValue(RandomStringUtils.randomAlphanumeric(150));
-                dataFields.add(dtempField);
-                carrierConnectionRequestTest.setFields(dataFields);
-                carrierConnectionService.upsertCarrierConnectionRequest(inttraPrincipal, carrierConnectionRequestTest);
-                Assert.fail("Invalid field value (max size exceeded) : " + dField.getFieldName());
-            }
-            catch (IllegalArgumentException ex1) {
 
-            }
+            // Invalid Contact Email
+            carrierConnectionRequestTest.setFields(dataFieldList); // reset datafields
+            dataFieldMustFailValidation(dField.getFieldName(), RandomStringUtils.randomAlphanumeric(150), carrierConnectionRequestTest);
+        }
+    }
+
+    private void dataFieldMustFailValidation(String dataFieldName, String dataFieldValue, CarrierConnectionRequest carrierConnectionRequest) {
+        try {
+            DataField dataFieldToTest = DataField.getNamedField(dataFieldName).map(dField -> (DataField) dField.clone())
+                    .orElseThrow(() -> new IllegalStateException("Invalid field name " + dataFieldName));
+            List<DataField> allButTestDataFields = List.copyOf(carrierConnectionRequest.getFields()).stream()
+                    .filter(dField -> !dataFieldName.equalsIgnoreCase(dField.getFieldName()))
+                    .collect(Collectors.toList());
+            dataFieldToTest.setFieldValue(dataFieldValue);
+            carrierConnectionRequest.setFields(allButTestDataFields);
+            carrierConnectionRequest.getFields().add(dataFieldToTest);
+            carrierConnectionService.upsertCarrierConnectionRequest((InttraPrincipal) securityContext.getUserPrincipal(), carrierConnectionRequest);
+            Assert.fail("Data Field Validation failed");
+        }
+        catch (IllegalArgumentException ex) {
+            log.error("Error while validating data fields", ex);
         }
     }
 

@@ -9,6 +9,8 @@ public class EmailContants {
     public static final String XLSX = "xlsx";
     public static final String TYPE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public static final String ATTACHMENT_XLSX = "Attachment.xlsx";
+    public static final String TYPE_CSV = "text/csv";
+    public static final String ATTACHMENT_CSV = "Attachment.csv";
 
     // Text media types
     public static final String TXT = "txt";

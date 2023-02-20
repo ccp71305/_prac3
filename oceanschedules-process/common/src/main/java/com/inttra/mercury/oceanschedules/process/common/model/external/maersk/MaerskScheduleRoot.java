@@ -7,6 +7,6 @@ import java.util.List;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class MaerskScheduleRoot {
+public class MaerskScheduleRoot  {
     private List<OceanProduct> oceanProducts;
 }

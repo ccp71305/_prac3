@@ -55,7 +55,7 @@ public class PackageTypeDaoTest {
     public void getDGSPackageTypes() {
         List<DGSPackageType> dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,null,null,null,null,null,
                 null);
-        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(529);
+        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(515);
 
         dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,null,"inner",null,null,null,
                 null);

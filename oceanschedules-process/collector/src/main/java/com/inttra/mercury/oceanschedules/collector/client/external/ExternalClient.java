@@ -12,10 +12,10 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 
 @Slf4j
-public abstract class ExternalClient<T> implements OceanSchedulesMapper {
+public abstract class ExternalClient implements OceanSchedulesMapper {
     protected final ExternalServiceDefinition externalServiceDefinition;
     protected final APIClient client;
-    protected final APIRequest<T> externalRequest;
+    protected final APIRequest<String> externalRequest;
     protected final MultivaluedMap<String, Object> headers;
     @Inject
     public ExternalClient(ExternalServiceDefinition externalServiceDefinition,

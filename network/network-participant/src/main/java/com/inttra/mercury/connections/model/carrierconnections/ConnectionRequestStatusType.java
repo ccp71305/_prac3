@@ -18,7 +18,7 @@ public enum ConnectionRequestStatusType {
     DECLINED("DECLINED", true, true, true, 2),
     PENDING_ADDITIONAL_INFO("PENDING ADDL INFO", true, true, true, 5),
     PENDING_DECLINE("PENDING DECLINE", false, false, false, 4),
-    DE_MAPPED("DECLINED", false,false, true, -1);
+    DE_MAPPED("DECLINED (DEMAPPED)", false,false, true, -1);
 
     private ConnectionRequestStatusType(String displayValue, boolean allowCustomerEdit, boolean allowCarrierEdit, boolean hasReasons, int legacyId) {
         this.displayValue = displayValue;

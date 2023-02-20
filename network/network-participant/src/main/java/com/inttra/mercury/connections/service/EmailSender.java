@@ -7,6 +7,7 @@ import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CompanyInfo;
+import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType;
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.utils.ConnectionsEmailConstants;
@@ -39,8 +40,15 @@ public class EmailSender {
     }
 
     public boolean sendConnectionRequestCarrierEmail(CarrierConnectionRequest connectionRequest, List<String> recipientEmailAddresses) {
-        return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CARRIER_EMAIL,
-                recipientEmailAddresses, buildVariables(connectionRequest, true));
+        if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
+            if (ConnectionRequestStatusType.DE_MAPPED.equals(connectionRequest.getStatus().getType())) {
+                return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_DEMAPPED_EMAIL,
+                        recipientEmailAddresses, buildVariables(connectionRequest, false));
+            }
+            return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CARRIER_EMAIL,
+                    recipientEmailAddresses, buildVariables(connectionRequest, true));
+        }
+        return false;
     }
 
     public boolean sendConnectionRequestCustomerEmail(CarrierConnectionRequest carrierConnectionRequest, List<String> recipientEmailAddresses) {
@@ -58,9 +66,6 @@ public class EmailSender {
                     return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_DECLINED_EMAIL,
                             recipientEmailAddresses, buildVariables(carrierConnectionRequest, false));
 
-                case DE_MAPPED:
-                    return sendEmail(ConnectionsEmailConstants.TEMPLATE_CONNECTION_REQUEST_CUSTOMER_DEMAPPED_EMAIL,
-                            recipientEmailAddresses, buildVariables(carrierConnectionRequest, false));
                 default:
                     break;
             }
@@ -103,6 +108,12 @@ public class EmailSender {
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_COMPANY).fieldValue(customerInfo.getCompanyName()).build());
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_ADDRESS).fieldValue(customerInfo.getAddress()).build());
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_COUNTRY_NAME).fieldValue(customerInfo.getCountryName()).build());
+
+            // Add requestor info
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_REQUESTOR_FIRST_NAME).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.REQUESTOR_FIRST_NAME.getFieldName())).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_REQUESTOR_LAST_NAME).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.REQUESTOR_LAST_NAME.getFieldName())).build());
+            emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_REQUESTOR_CONTACT_NUMBER).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.REQUESTOR_CONTACT_NUMBER.getFieldName())).build());
+
             emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CONTACT_EMAIL).fieldValue(carrierConnectionRequest.getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName())).build());
             if(customerInfo.getCompanyFunctions() != null && !customerInfo.getCompanyFunctions().isEmpty()) {
                 emailDataFieldList.add(DataField.builder().displayName(ConnectionsEmailConstants.LBL_CUSTOMER_TYPE)

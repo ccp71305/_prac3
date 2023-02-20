@@ -30,7 +30,7 @@ import java.util.Map;
 
 @Singleton
 @Slf4j
-public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
+public class MaerskClient extends ExternalClient {
     public static final String SERVICE_CONFIG_NAME = "maersk";
 
     public static final String MAERSK_SEARCH_DATE_TYPE = "startDateType";
@@ -40,7 +40,7 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
     public static final DateTimeFormatter MAERSK_REQUEST_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     public static final String P_8_W = "P8W";
 
-    protected final GenericType<MaerskScheduleRoot> RESPONSE_TYPE = new GenericType<>() {
+    protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
     };
     private final PortPairDao portPairDao;
     private final TokenBucket tokenBucket;
@@ -103,19 +103,15 @@ public class MaerskClient extends ExternalClient<MaerskScheduleRoot> {
             if(retryCount<=externalServiceDefinition.getRetry()){
                 tokenBucket.acquireLock();
                 log.info("Sending request to carrier");
-                MaerskScheduleRoot response = externalRequest.apply(
+                String response = externalRequest.apply(
                                 externalServiceDefinition.getUri(),
                                 headers,
                                 maerskRequestParameters,
                                 RESPONSE_TYPE)
                         .orElse(null);
 
-                if (response == null || response.getOceanProducts() == null || response.getOceanProducts().isEmpty()) {
-                    log.warn("No results returned for request {}", maerskRequestParameters);
-                    return null;
-                }
-                ExternalAPIResponse externalAPIResponse= new ExternalAPIResponse(scac);
-                externalAPIResponse.setCarrierAPIResponse(response);
+
+                ExternalAPIResponse externalAPIResponse= new ExternalAPIResponse(scac,response);
                 return externalAPIResponse;
 
             }else{

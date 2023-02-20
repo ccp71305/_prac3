@@ -86,6 +86,7 @@ public class ScheduleCollectorProcessor {
 
     private void sendToOutboundSqs(ExternalAPIResponse externalAPIResponse) {
         String sqsMessageBody = ObjectMapperUtil.toJsonString(externalAPIResponse);
+        log.info("SQS Payload {} ",sqsMessageBody);
         sqsClient.sendMessage(outboundSqsUrl, sqsMessageBody);
     }
 
