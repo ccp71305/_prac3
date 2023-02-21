@@ -240,6 +240,7 @@ public class RequestAmendContractTransformer implements ContractTransformer {
         soBookingRequestContract.setSenderID(bookingRequestContract.getSenderID());
         soBookingRequestContract.setPackageDetails(bookingRequestContract.getPackageDetails());
         soBookingRequestContract.setEquipments(bookingRequestContract.getEquipments());
+        soBookingRequestContract.setRoutingInstructions(bookingRequestContract.getRoutingInstructions());
         return  soBookingRequestContract;
     }
 
