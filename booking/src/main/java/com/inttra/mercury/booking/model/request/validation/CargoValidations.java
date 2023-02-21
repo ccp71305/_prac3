@@ -70,6 +70,7 @@ public class CargoValidations {
     public static final String ERROR_997013 = "997013";
     public static final String ERROR_997014 = "997014";
     public static final String ERROR_997015 = "997015";
+    public static final String ERROR_997016 = "997016";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -88,6 +89,7 @@ public class CargoValidations {
                                                          ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
         List<String> splitContainerNumbers = new ArrayList<>();
+        List<Integer> outerLineItemNumbers = new ArrayList<>();
         for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
             PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
 
@@ -184,12 +186,33 @@ public class CargoValidations {
                     }
                 });
             }
+
+            //line item number validation ION-3158
+            if (packageDetail.getPackageType() != null && packageDetail.getLineNumber()!=null) {
+                checkDuplicateLineItemNumber(packageDetail,errors, outerLineItemNumbers, index+1);
+            }
+
         }
 
         if (!splitContainerNumbers.isEmpty()) {
             matchSplitContainerNumber(splitContainerNumbers, bookingRequestContract, validationContext, errors);
         }
         return errors;
+    }
+
+    //ION-3158
+    protected void checkDuplicateLineItemNumber(PackageDetails packageDetail,List<ValidationError> errors, List<Integer> outerLineItemNumbers,
+                                                     int cargoIndex) {
+        if(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER==packageDetail.getPackageType()
+                    || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE==packageDetail.getPackageType()){
+            if(outerLineItemNumbers.contains(packageDetail.getLineNumber())){
+                errors.add(ValidationError.builder(messages, ERROR_997016).
+                        cargoLineNumber(cargoIndex).
+                        invalidFieldValue(String.valueOf(packageDetail.getLineNumber())).build());
+            }else{
+                outerLineItemNumbers.add(packageDetail.getLineNumber());
+            }
+        }
     }
 
     protected void checkPackageTypeCode(PackageDetails packageDetail, List<ValidationError> errors,int cargoIndex) {
