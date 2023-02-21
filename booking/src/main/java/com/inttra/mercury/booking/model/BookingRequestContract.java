@@ -389,7 +389,6 @@ public class BookingRequestContract implements Contract {
             .collect(Collectors.toList());
     }
 
-    @JsonIgnore
     @DynamoDBIgnore
     private List<String> routingInstructions = new ArrayList<String>();//added for SO
 }
