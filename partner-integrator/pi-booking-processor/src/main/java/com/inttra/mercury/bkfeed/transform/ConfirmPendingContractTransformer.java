@@ -1,6 +1,5 @@
 package com.inttra.mercury.bkfeed.transform;
 
-import com.amazonaws.services.dynamodbv2.xspec.S;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
@@ -25,14 +24,42 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.*;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCCargoType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipmentsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrCommentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrCommentTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrLocationsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCInnerInnerPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCInnerPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPackageDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPendingDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCResponseTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCSplitDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCSplitReasonTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCTransportType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class ConfirmPendingContractTransformer implements ContractTransformer {
 
     private EnrichmentService enrichmentService;
@@ -64,7 +91,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         }
 
         setChannel(confirmPendingMessage, harmObj);
-
+        String originalInttraReferenceNumber = null;
         if (exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
                 && exportBCPartInt.getTransactions().getTransaction().getContent() != null) {
             PIBCContentType content = exportBCPartInt.getTransactions().getTransaction().getContent();
@@ -133,6 +160,10 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
 
                 // set split
                 setSplit(confirmPendingMessage, properties.getBCSplitDetails());
+                if(properties.getBCSplitDetails()!=null &&
+                        StringUtils.isNotBlank(properties.getBCSplitDetails().getParentInttraReference())){
+                    originalInttraReferenceNumber = properties.getBCSplitDetails().getParentInttraReference();
+                }
             }
         }
 
@@ -141,7 +172,12 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         String bookingId = latestVersion != null ? latestVersion.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
         boolean nonInttraBooking = latestVersion != null ? latestVersion.isNonInttraBooking() : true;
-        return Utils.getBookingDetail(bookingId, confirmPendingMessage, enrichedAttributes, nonInttraBooking);
+        BookingDetail bookingDetail = Utils.getBookingDetail(bookingId, confirmPendingMessage, enrichedAttributes, nonInttraBooking);
+        log.info("Original Inttra Reference :"+originalInttraReferenceNumber);
+        if(StringUtils.isNotBlank(originalInttraReferenceNumber)) {
+            bookingDetail.setOriginalInttraReferenceNumber(originalInttraReferenceNumber);
+        }
+        return bookingDetail;
     }
 
     private void setCarrierReferenceNumber(ConfirmPendingMessage confirmPendingMessage, PIBCHdrReferencesType references) {
