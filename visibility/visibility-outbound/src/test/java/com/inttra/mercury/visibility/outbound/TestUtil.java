@@ -24,6 +24,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventEnvelopeCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
@@ -71,6 +72,7 @@ public class TestUtil {
             put(ContainerEventPreferences.includeSealNumbers.name(), "true");
             put(ContainerEventPreferences.isoContainerCodeToGroupCode.name(), "false");
             put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false");
+            put(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(), "true");
             put(ContainerEventPreferences.excludedCarrierList.name(), "");
             put(ContainerEventPreferences.includeTransactionReferences.name(),
                     ReferenceType.ConsigneeReferenceNumber.name() + "," +
@@ -85,10 +87,11 @@ public class TestUtil {
 
     public static String receiverEDIId = "ediId";
     public static StatusEventFormat ioFormat = StatusEventFormat.EDIFACT;
-    public static GISOutboundDetails createGisOutboundDetails() {
+    public static GISOutboundDetails createGisOutboundDetails(StatusEventEnvelopeCode envelopeCode) {
         return GISOutboundDetails.builder()
                 .receiverEDIId(receiverEDIId)
                 .outboundFormat(ioFormat)
+                .outboundEnvelopeCode(envelopeCode)
                 .inboundFormat(ioFormat)
                 .build();
     }
@@ -175,6 +178,17 @@ public class TestUtil {
                 .build();
     }
 
+    public static TransportationLocation createTransportationLocationWithDetails(String locationUNCode,
+                                                                                 LocationType locationType) {
+        return TransportationLocation.builder()
+                .identifierValue(locationUNCode)
+                .identifierType(locationIdentifierType)
+                .locationType(locationType)
+                .transportationDates(Sets.newHashSet(createTransportationDate()))
+                .ignoreForOutbound(false)
+                .build();
+    }
+
     public static  String voyageNumber = "voy";
     public static TransportationDetail createTransportationDetail() {
         return TransportationDetail.builder()
@@ -209,10 +223,10 @@ public class TestUtil {
     }
 
     public static String geoName = "New York";
-    public static Geography createGeography() {
+    public static Geography createGeography(String locationIdValue) {
         return Geography.builder()
                 .locationName(geoName)
-                .unLocode(locationIdentifier)
+                .unLocode(locationIdValue != null? locationIdValue : locationIdentifier)
                 .build();
     }
     public static ContainerType createContainerType() {
@@ -223,7 +237,8 @@ public class TestUtil {
     public static Map<String, Geography> createTransportationLocationGeography(List<TransportationLocation> locations) {
         return locations
                 .stream()
-                .collect(Collectors.toMap(TransportationLocation::getId,  trasnportLocation -> createGeography()));
+                .collect(Collectors.toMap(TransportationLocation::getId,
+                        trasnportLocation -> createGeography(trasnportLocation.getIdentifierValue())));
     }
 
     public static Set<MatchedBooking> matchedBookings = Sets.newHashSet(MatchedBooking.builder().bookingNumber(carrierRefValue).nonInttraBooking(false).build());
@@ -243,7 +258,7 @@ public class TestUtil {
         Map<String, Geography> resolvedLocations = createTransportationLocationGeography(containerEventSubmission.getTransportationDetails().getTransportationLocations());
         return ContainerEventEnrichedProperties.builder()
                 .carrierNetworkParticipant(createNetworkParticipant())
-                .eventLocationGeography(createGeography())
+                .eventLocationGeography(createGeography(null))
                 .isoContainerType(createContainerType())
                 .transportationLocationGeography(resolvedLocations)
                 .matchedBookings(matchedBookings)
@@ -263,14 +278,14 @@ public class TestUtil {
         return java.util.Date.from(LocalDate.of(2021,1,1).atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 
-    public static ContainerEventOutbound createContainerEventOutbound() {
+    public static ContainerEventOutbound createContainerEventOutbound(StatusEventEnvelopeCode... envelope) {
         return ContainerEventOutbound.builder()
                 .integrationProfileFormatId(integrationProfileFormatId)
                 .sequenceNumber(String.valueOf(createJavaDate().getTime()))
                 .subscription(createSubscription())
                 .expiresOn(createJavaDate())
                 .inboundContainerEventId(hashKey)
-                .gisOutboundDetails(createGisOutboundDetails())
+                .gisOutboundDetails(createGisOutboundDetails(envelope != null && envelope.length > 0 ? envelope[0]: null))
                 .build();
     }
 
