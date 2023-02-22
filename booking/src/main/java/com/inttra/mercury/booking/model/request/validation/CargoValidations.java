@@ -486,7 +486,7 @@ public class CargoValidations {
     private void validatePackageTypeValue(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
         Optional<PackageType> packageType = Optional.empty();
         if (packageDetail.getTypeCode() != null) {
-            if (PackageTypeCodeType.valueOf(packageDetail.getTypeCode()) == PackageTypeCodeType.IMO) {
+            if (PackageTypeCodeType.fetchValue(packageDetail.getTypeCode()) == PackageTypeCodeType.IMO) {
                 packageType = referenceDataService.getDangerousPackageType(packageDetail.calcPackageTypeCodeType(),
                         packageDetail.getTypeValue());
             } else {
