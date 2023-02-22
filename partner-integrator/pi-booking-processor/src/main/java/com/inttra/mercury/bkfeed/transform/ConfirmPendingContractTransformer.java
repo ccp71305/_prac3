@@ -92,6 +92,8 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
 
         setChannel(confirmPendingMessage, harmObj);
         String originalInttraReferenceNumber = null;
+        boolean isCarrierSplit = false;
+        boolean nonInttraBooking = false;
         if (exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
                 && exportBCPartInt.getTransactions().getTransaction().getContent() != null) {
             PIBCContentType content = exportBCPartInt.getTransactions().getTransaction().getContent();
@@ -162,7 +164,9 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 setSplit(confirmPendingMessage, properties.getBCSplitDetails());
                 if(properties.getBCSplitDetails()!=null &&
                         StringUtils.isNotBlank(properties.getBCSplitDetails().getParentInttraReference())){
+                    isCarrierSplit = true;
                     originalInttraReferenceNumber = properties.getBCSplitDetails().getParentInttraReference();
+
                 }
             }
         }
@@ -171,7 +175,16 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         BookingDetail latestVersion = bookingLocator.getLastestVersion(confirmPendingMessage.getInttraReference());
         String bookingId = latestVersion != null ? latestVersion.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
-        boolean nonInttraBooking = latestVersion != null ? latestVersion.isNonInttraBooking() : true;
+       //ION-3172 - split bookings rds requirement start
+        // boolean nonInttraBooking = latestVersion != null ? latestVersion.isNonInttraBooking() : true;
+        if(latestVersion != null){
+            nonInttraBooking = latestVersion.isNonInttraBooking();
+        }else if(isCarrierSplit){
+            nonInttraBooking = false;
+        }else{
+            nonInttraBooking = true;
+        }
+        //ION-3172 - split bookings rds requirement end
         BookingDetail bookingDetail = Utils.getBookingDetail(bookingId, confirmPendingMessage, enrichedAttributes, nonInttraBooking);
         log.info("Original Inttra Reference :"+originalInttraReferenceNumber);
         if(StringUtils.isNotBlank(originalInttraReferenceNumber)) {
