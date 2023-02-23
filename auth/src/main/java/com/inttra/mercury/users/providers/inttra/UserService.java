@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -26,6 +27,7 @@ import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.CookieConsentAttributeType;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.OfacStatusType;
@@ -63,6 +65,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -975,7 +978,23 @@ public class UserService {
         if(isGLVEnabled(user)) {
             scope = scope + " " + GLV_ENABLED_SCOPE_VALUE;
         }
+
+        String cookieConsentScopes = getUserCookieConsent(user);
+        if(!Strings.isNullOrEmpty(cookieConsentScopes)) {
+            scope = scope + " " + cookieConsentScopes;
+        }
+
         return scope;
+    }
+
+    private String getUserCookieConsent(User user) {
+        int userId = user.isLegacyUser() ? user.getLegacyUserId() : user.getUserId();
+        return Arrays.stream(CookieConsentAttributeType.values())
+                    .map(consentAttribute -> userDao.getUserAttribute(userId, user.isLegacyUser(), consentAttribute.name()))
+                    .filter(Objects::nonNull)
+                    .filter(userAttribute -> Boolean.parseBoolean(userAttribute.getValue()))
+                    .map(UserAttribute::getAttributeTypeCode)
+                    .collect(Collectors.joining(" "));
     }
 
     public InttraCurrentUser createCurrentUser(InttraCurrentUser user) {
