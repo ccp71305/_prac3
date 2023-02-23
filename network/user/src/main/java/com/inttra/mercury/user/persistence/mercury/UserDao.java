@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -220,6 +221,10 @@ public class UserDao {
         } else {
             userMapper.insertUserAttribute(userAttribute);
         }
+    }
+
+    public Optional<UserAttribute> getSingleUserAttribute(int userId, boolean isLegacyUser, String attributeType) {
+        return userMapper.getUserAttribute(userId, isLegacyUser, attributeType).stream().findFirst();
     }
 
     public void removeUser (int userId) {

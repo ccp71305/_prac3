@@ -145,5 +145,10 @@ public interface UserMapperReadOnly {
     @Select("select Id, userId, legacyUser, attributeTypeCode, value, " +
             "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
             "FROM Network.UserAttribute where userId = #{userId} and legacyUser = #{legacyUser} ")
-    List<UserAttribute> getUserAttribute(@Param("userId") int userId, @Param("legacyUser") boolean isLegacyUser);
+    List<UserAttribute> getUserAttributes(@Param("userId") int userId, @Param("legacyUser") boolean isLegacyUser);
+
+    @Select("select Id, userId, legacyUser, attributeTypeCode, value, " +
+            "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            "FROM Network.UserAttribute where userId = #{userId} and legacyUser = #{legacyUser} and attributeTypeCode = #{code} limit 1")
+    UserAttribute getUserAttribute(@Param("userId") int userId, @Param("legacyUser") boolean isLegacyUser, @Param("code") String attributeCodeType);
 }
