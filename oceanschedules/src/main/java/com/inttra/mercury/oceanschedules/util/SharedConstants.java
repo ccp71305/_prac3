@@ -52,12 +52,16 @@ public class SharedConstants {
 
     public static final String CMA_DEF_KEY = "cma";
     public static final String HS_DEF_KEY = "hs";
-    public static final String MF_DEF_KEY = "mf";
+    public static final String MARFRET_DEF_KEY = "mf";
     public static final String SPIL_DEF_KEY = "spil";
     public static final String WECC_DEF_KEY = "wecc";
     public static final String ELASTICSEARCH_DEF_KEY = "es_api";
     public static final String MSC_DEF_KEY = "msc";
     public static final String ONE_DEF_KEY = "one";
+    public static final String MAERSK_DEF_KEY = "maersk-os";
+    public static final String MAERSK_LOCATION_KEY = "maersk-location";
+    public static final String OS_CLIENTS = "os-clients";
+    public static final String PORT_PAIR_BUILDERS = "port-pair-builders";
 
     public static final String CMA_ORIGIN_KEY = "placeOfLoading";
     public static final String CMA_DESTINATION_KEY = "placeOfDischarge";

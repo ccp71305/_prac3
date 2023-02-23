@@ -45,6 +45,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -482,8 +483,12 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
 
         // Add Gov Tax Id field Id not present
         dataFieldMap.put(DataField.GOVT_TAX_ID.getFieldName(), DataField.getGovtTaxId(customerRegAddressCountrySupplier));
-        dataFieldMap.put(DataField.CUSTOMER_COMMENTS.getFieldName(), DataField.CUSTOMER_COMMENTS);
+        dataFieldMap.put(DataField.REQUESTOR_FIRST_NAME.getFieldName(), DataField.REQUESTOR_FIRST_NAME);
+        dataFieldMap.put(DataField.REQUESTOR_LAST_NAME.getFieldName(), DataField.REQUESTOR_LAST_NAME);
+        dataFieldMap.put(DataField.REQUESTOR_CONTACT_NUMBER.getFieldName(), DataField.REQUESTOR_CONTACT_NUMBER);
         dataFieldMap.put(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName(), DataField.CUSTOMER_CONTACT_EMAIL);
+        dataFieldMap.put(DataField.CUSTOMER_COMMENTS.getFieldName(), DataField.CUSTOMER_COMMENTS);
+
 
 
         return dataFieldMap.values().stream().map(dataField -> {
@@ -493,7 +498,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                 clonedDataField.setIsRequired(DataFieldRequiredType.O);
             }
             return clonedDataField;
-        }).collect(Collectors.toList());
+        }).sorted(Comparator.comparingInt(DataField::getOrder)).collect(Collectors.toList());
     }
 
     private String getNetworkParticipantAddressCountry(NetworkParticipant networkParticipant) {

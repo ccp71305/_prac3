@@ -19,7 +19,7 @@ logging:
       level: INFO
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
@@ -152,6 +152,11 @@ emailSenderConfig:
 nonInttraEnabled: ${awsps:/inttra2/prod/booking/config/noninttra}
 bookingAppIdentity: INTTRA
 useSequenceId: ${awsps:/inttra2/prod/booking/config/useSequence}
+
+# for retries using capped exponential backoff w/ jitter in NetworkServiceClient
+maxRetries: 5
+maxDelay: 12000
+baseDelay: 200
 
 customizationConfig:
   regionConfig:

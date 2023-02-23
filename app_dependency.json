@@ -24,7 +24,6 @@
     "network/server", 
     "oceanschedules", 
     "network/subscriptions", 
-    "network/transaction-tracking", 
     "network/message-register", 
     "network/configuration-service", 
     "booking", 
@@ -45,7 +44,8 @@
     "libs/messaging-helper",
     "network/user",
     "registration",
-    "watermill-publisher/watermill-commons"
+    "watermill-publisher/watermill-commons",
+    "tx-tracking"
   ], 
   "db-migration": [
     "libs/integration-test-commons"
@@ -71,7 +71,8 @@
     "lambda/booking-outbound"
   ],
   "libs/cache-helper": [
-    "visibility/visibility-commons"
+    "visibility/visibility-commons",
+    "tx-tracking"
   ], 
   "libs/dynamo-client": [
     "libs/integration-test-commons", 
@@ -104,7 +105,8 @@
     "network/server", 
     "booking",
     "network/user",
-    "registration"
+    "registration",
+    "tx-tracking"
   ], 
   "libs/embedded-mysql": [
     "libs/integration-test-commons", 
@@ -137,7 +139,8 @@
     "partner-integrator/pi-statusevents-out-processor", 
     "partner-integrator/pi-si-out-processor", 
     "rates",
-    "visibility/visibility-commons"
+    "visibility/visibility-commons",
+    "tx-tracking"
   ], 
   "network/blacklist-email": [
     "network/server"
@@ -162,9 +165,6 @@
     "network/server"
   ], 
   "network/subscriptions": [
-    "network/server"
-  ], 
-  "network/transaction-tracking": [
     "network/server"
   ], 
   "network/ums": [

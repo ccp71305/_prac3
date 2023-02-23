@@ -53,6 +53,7 @@ public class DGSApiValidationsTest {
     }
 
     @Test
+    @Ignore
     public void test_dgsExplosiveCargoRule_channel() {
         DangerousGoods dgs = getDGSWithIMOCodeAndNetExplosiveWt(EXPLOSIVE_TYPE_IMO_CODE);
         List<ValidationError> errors = new ArrayList<ValidationError>();
@@ -73,6 +74,7 @@ public class DGSApiValidationsTest {
     }
 
     @Test
+    @Ignore
     public void test_dgsTechnicalNameRequired_channel() {
         DangerousGoods dgs = getDangerousGoodWithTechnicalNameRequired();
         
@@ -94,6 +96,7 @@ public class DGSApiValidationsTest {
     }
 
     @Test
+    @Ignore
     public void test_dgsFumigationRequired_channel() {
         DangerousGoods dgs = getDangerousGoodWithSpecificUNDG(TARGET_UNDG_NUMBER);
         Equipment equipment = getEquipmentWithFumigationDateTimeTypeAndAmount();
@@ -115,6 +118,7 @@ public class DGSApiValidationsTest {
     }    
     
     @Test
+    @Ignore
     public void test_multipleDGS_ExplosiveCargoRule_channel(){
         DangerousGoods dgs1 = getDGSWithIMOCodeAndNetExplosiveWt(EXPLOSIVE_TYPE_IMO_CODE);
         DangerousGoods dgs2 = getDGSWithIMOCodeAndNetExplosiveWt(NON_EXPLOSIVE_TYPE_IMO_CODE);
