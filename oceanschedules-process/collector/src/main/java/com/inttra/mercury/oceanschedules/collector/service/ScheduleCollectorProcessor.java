@@ -49,16 +49,19 @@ public class ScheduleCollectorProcessor {
 
     public void process() throws ProcessingException {
         try {
-
-            BoundedBlockingThreadPool boundedBlockingThreadPool=new BoundedBlockingThreadPool(configuration.getScheduleCollectorConfig().getThreadPoolConfig());
-            List<PortPair> portPairs= portPairReadOnlyDao.collectPortPairs(configuration.getExternalServiceDefinition().getScacs());
-            log.info("Total port pairs fetched {} ",portPairs.size() );
-            for(PortPair portPair:portPairs){
-                boundedBlockingThreadPool.execute(() -> {
-                    processPortPair(portPair);
-                });
+            if(portPairReadOnlyDao.isEnabled(configuration.getExternalServiceDefinition().getName())) {
+                BoundedBlockingThreadPool boundedBlockingThreadPool = new BoundedBlockingThreadPool(configuration.getScheduleCollectorConfig().getThreadPoolConfig());
+                List<PortPair> portPairs = portPairReadOnlyDao.collectPortPairs(configuration.getExternalServiceDefinition().getScacs());
+                log.info("Total port pairs fetched {} ", portPairs.size());
+                for (PortPair portPair : portPairs) {
+                    boundedBlockingThreadPool.execute(() -> {
+                        processPortPair(portPair);
+                    });
+                }
+                shutdownAndAwaitTermination(boundedBlockingThreadPool);
+            }else{
+                log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ",configuration.getExternalServiceDefinition().getName());
             }
-            shutdownAndAwaitTermination(boundedBlockingThreadPool);
         } catch (Exception e) {
             log.error("{} - Failed processing", e);
             throw new ProcessingException(e);
@@ -69,6 +72,7 @@ public class ScheduleCollectorProcessor {
     private void processPortPair(PortPair portPair){
         try {
             log.info("Processing Port Pair[ id: {} scac:{}, load:{}, destination:{} ]", portPair.getId(), portPair.getScac(), portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
+
             OceanSchedulesMapper mapper = oceanSchedulesMappers.get(portPair.getScac().toUpperCase());
             List<ExternalAPIResponse> carrierApiResponse = mapper.invokeExternalApi(portPair);
             if (carrierApiResponse != null && !carrierApiResponse.isEmpty()) {
