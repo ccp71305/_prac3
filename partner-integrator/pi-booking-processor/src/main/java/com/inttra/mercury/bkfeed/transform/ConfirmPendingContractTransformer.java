@@ -179,8 +179,12 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         // boolean nonInttraBooking = latestVersion != null ? latestVersion.isNonInttraBooking() : true;
         if(latestVersion != null){
             nonInttraBooking = latestVersion.isNonInttraBooking();
-        }else if(isCarrierSplit){
-            nonInttraBooking = false;
+        }else if(isCarrierSplit && StringUtils.isNotBlank(originalInttraReferenceNumber)){
+            //determine if its inttra bk or standalone bk from the parent bk
+            BookingDetail latestParentVersion = bookingLocator.getLastestVersion(originalInttraReferenceNumber);
+            if(latestParentVersion != null){
+                nonInttraBooking = latestParentVersion.isNonInttraBooking();
+            }
         }else{
             nonInttraBooking = true;
         }
