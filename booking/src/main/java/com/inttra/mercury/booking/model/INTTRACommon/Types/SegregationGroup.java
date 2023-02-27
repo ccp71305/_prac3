@@ -4,8 +4,10 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 @JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum SegregationGroup {
@@ -45,10 +47,9 @@ public enum SegregationGroup {
     }
 
     @JsonCreator
-    public static SegregationGroup forValues(@JsonProperty("group") int group, @JsonProperty("groupCode") String groupCode, @JsonProperty("description") String description) {
+    public static SegregationGroup forValues(@JsonProperty("group") Integer group, @JsonProperty("groupCode") String groupCode, @JsonProperty("description") String description) {
         return Arrays.stream(SegregationGroup.values())
-                .filter(segregationGroup -> segregationGroup.group == group &&
-                        segregationGroup.groupCode.equalsIgnoreCase(groupCode) &&
-                        segregationGroup.description.equalsIgnoreCase(description)).findFirst().get();
+                .filter(Objects::nonNull)
+                .filter(segregationGroup -> groupCode.equalsIgnoreCase(segregationGroup.groupCode)).findFirst().get();
     }
 }

@@ -1,54 +1,39 @@
 package com.inttra.mercury.oceanschedules.client.external;
 
 import com.google.inject.Inject;
-import com.google.inject.Injector;
-import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
-import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
-import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
-import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
-import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
-import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
-import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
+import com.google.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.ELASTICSEARCH_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.HS_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.MF_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.SPIL_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.WECC_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.MSC_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.ONE_DEF_KEY;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
+@Singleton
 public class ExternalClientFactory {
-    private final Injector injector;
+    private final Map<String, ExternalClient> scacToExternalClient = new ConcurrentHashMap<>();
+
     @Inject
-    public ExternalClientFactory(Injector injector) {
-        this.injector = injector;
+    public ExternalClientFactory(Set<ExternalClient> externalClients) {
+        if (externalClients != null) {
+            externalClients.stream()
+                    .filter(Objects::nonNull)
+                    .filter(externalClient -> externalClient.getExternalServiceDefinition() != null)
+                    .filter(externalClient -> externalClient.getExternalServiceDefinition().getScacs() != null)
+                    .forEach(externalClient -> {
+                        externalClient.getExternalServiceDefinition().getScacs()
+                                .forEach(scac -> scacToExternalClient.put(scac.toUpperCase(), externalClient));
+                    });
+        }
     }
 
-    public ExternalClient getExternalClient(String clientName) {
-        switch (clientName) {
-            case CMA_DEF_KEY:
-                return injector.getInstance(CmaClient.class);
-            case HS_DEF_KEY:
-                return injector.getInstance(HamburgSudClient.class);
-            case MF_DEF_KEY:
-                return injector.getInstance(MarfretClient.class);
-            case MSC_DEF_KEY:
-                return injector.getInstance(MscClient.class);
-            case ONE_DEF_KEY:
-                return injector.getInstance(OneClient.class);
-            case SPIL_DEF_KEY:
-                return injector.getInstance(SpilClient.class);
-            case WECC_DEF_KEY:
-                return injector.getInstance(WeccClient.class);
-            case ELASTICSEARCH_DEF_KEY:
-                return null;
-            default:
-                throw new RuntimeException(String.format("Unknown client %s", clientName));
-        }
+    public ExternalClient getExternalClient(String scac) {
+        return scacToExternalClient.get(scac);
+    }
+
+    public boolean containsScac(String scac) {
+        return scacToExternalClient.containsKey(scac);
     }
 
 }

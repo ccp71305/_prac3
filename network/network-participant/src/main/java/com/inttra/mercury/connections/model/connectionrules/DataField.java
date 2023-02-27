@@ -109,6 +109,43 @@ public class DataField extends FieldIdentifier<DataField> implements Cloneable {
             .build();
 
     @JsonIgnore
+    public static DataField REQUESTOR_FIRST_NAME = DataField.builder()
+            .fieldName("requestorFirstName")
+            .displayName("Requestor's First Name")
+            .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
+            .isRequired(DataFieldRequiredType.R)
+            .errorText("Requestor's First Name is required")
+            .maxSize(80)
+            .order(81)
+            .build();
+
+    @JsonIgnore
+    public static DataField REQUESTOR_LAST_NAME = DataField.builder()
+            .fieldName("requestorLastName")
+            .displayName("Requestor's Last Name")
+            .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
+            .isRequired(DataFieldRequiredType.R)
+            .errorText("Requestor's Last Name is required")
+            .maxSize(80)
+            .order(82)
+            .build();
+
+    @JsonIgnore
+    public static DataField REQUESTOR_CONTACT_NUMBER = DataField.builder()
+            .fieldName("requestorContactNumber")
+            .displayName("Requestor's Contact Number")
+            .fieldType(DataFieldType.Static)
+            .displayType(DisplayType.TEXT_BOX)
+            .isRequired(DataFieldRequiredType.R)
+            .validationRegex(Utils.CONTACT_NUMBER_VALIDATION)
+            .errorText("Requestor's Contact Number is invalid")
+            .maxSize(80)
+            .order(83)
+            .build();
+
+    @JsonIgnore
     public static DataField CUSTOMER_CONTACT_EMAIL = DataField.builder()
             .fieldName("customerContactEmail")
             .displayName("Contact Email")
@@ -118,7 +155,7 @@ public class DataField extends FieldIdentifier<DataField> implements Cloneable {
             .validationRegex(Utils.CONTACT_EMAIL_FORMAT_REG_EX)
             .errorText("Invalid email format")
             .maxSize(50)
-            .order(81)
+            .order(84)
             .build();
 
     @JsonIgnore
@@ -186,14 +223,13 @@ public class DataField extends FieldIdentifier<DataField> implements Cloneable {
     @JsonIgnore
     public String toString() {
         if(Strings.isNullOrEmpty(this.fieldValue)) {
-            return String.format("%s - (%s)",
-                    Strings.nullToEmpty(this.displayName), this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name());
+            return Strings.nullToEmpty(this.displayName);
         }
         else {
             String fValue = Strings.nullToEmpty(this.fieldValue);
             fValue = fValue.length() > 40 ? fValue.trim() + "..." : fValue;
-            return String.format("%s - %s(%s)",
-                    Strings.nullToEmpty(this.displayName), fValue , this.isRequired == null ? DataFieldRequiredType.O.name() : this.isRequired.name());
+            return String.format("%s - %s",
+                    Strings.nullToEmpty(this.displayName), fValue);
         }
     }
 
@@ -254,10 +290,19 @@ public class DataField extends FieldIdentifier<DataField> implements Cloneable {
     @JsonIgnore
     private static List<DataField> getAllFields() {
         return Arrays.asList(BOOKING_NUMBER,
-                TEU_VOLUME, CONTRACT_NUMBER, CUSTOMER_NUMBER,
+                TEU_VOLUME,
+                CONTRACT_NUMBER,
+                CUSTOMER_NUMBER,
                 BILL_OF_LADING_NUMBER,
                 CUSTOMER_COMMENTS,
-                CARRIER_COMMENTS);
+                CARRIER_COMMENTS,
+                REQUESTOR_CONTACT_NUMBER,
+                REQUESTOR_LAST_NAME,
+                REQUESTOR_FIRST_NAME,
+                CUSTOMER_CONTACT_EMAIL,
+                SHARED_ALIAS,
+                COMPANY_ALIAS,
+                GOVT_TAX_ID);
     }
 
     @JsonIgnore

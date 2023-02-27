@@ -419,11 +419,11 @@
             "dateFormat": "CCYYMMDDHHMM"
           },
           "exceptedQuantity": "E0",
-          "segregationGroup": {
+          "segregationGroups": [{
             "group": 5,
             "groupCode": "SGG5",
             "description": "Chlorites"
-          },
+          }],
           "naNumberApplicable": true,
           "reportableQuantity": true,
           "emergencyResponseGuideNumber": "emerResGuiNum",

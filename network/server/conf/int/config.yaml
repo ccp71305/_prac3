@@ -138,7 +138,7 @@ securityResources:
   landingPage: https://my-alpha.inttra.com
 
 mailConfig:
-  senderEmailAddress: INTTRA <no-reply@developer-alpha.inttra.com>
+  senderEmailAddress: INTTRA Registration <no-reply@registration-alpha.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
   replyToEmailAddress: inttra-registration-alpha@e2open.com
 

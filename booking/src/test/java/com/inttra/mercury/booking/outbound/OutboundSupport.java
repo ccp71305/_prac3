@@ -94,6 +94,7 @@ public class OutboundSupport {
     public static Alias getTestAlias() {
         Alias alias = new Alias();
         alias.setAlias(TestSupport.genRandomString("TEST_ALIAS_"));
+        alias.setPrime(true); 
         return alias;
     }
 

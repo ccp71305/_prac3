@@ -83,6 +83,7 @@ public class ConfirmPendingTransformerTest {
         ConfirmPendingContractTransformer transformer = new ConfirmPendingContractTransformer(enrichmentService, bookingLocator, bookingSupplementDao);
         BookingDetail bookingDetail = transformer.getBookingMessage(bookingVO);
         Assert.assertNotNull(bookingDetail);
+        Assert.assertEquals("12345", bookingDetail.getOriginalInttraReferenceNumber());
         Contract contract = bookingDetail.getPayload();
 
         Assert.assertNotNull(contract);

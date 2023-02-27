@@ -17,15 +17,14 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.service.ValidationService;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -51,8 +50,6 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -120,6 +117,9 @@ public class CustomerBookingResource {
         setBooker(actor, party);
 
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        if (contract.getChannel() == Channel.API || contract.getChannel() == Channel.WEB) {
+            log.info("Booking Payload : "+ Json.toJsonString(contract));
+        }
         return BookingResourceUtil.calcResponse(bookingService.request(actor, contract, null));
     }
 
@@ -137,6 +137,9 @@ public class CustomerBookingResource {
             contract.setInttraReference(inttraReference);
             final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
             contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+            if (contract.getChannel() == Channel.API || contract.getChannel() == Channel.WEB) {
+                log.info("Booking Payload : "+ Json.toJsonString(contract));
+            }
             return BookingResourceUtil.calcResponse(bookingService.amend(actor, contract, null));
         }else{
             throw new IllegalArgumentException(

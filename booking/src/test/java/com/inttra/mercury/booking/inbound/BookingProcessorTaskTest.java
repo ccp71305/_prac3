@@ -996,4 +996,25 @@ public class BookingProcessorTaskTest {
         verify(successCallback).accept(eq(goodMessage));
 
     }
+
+    @Test
+    public void testInvalidSegEnumRequest() throws IOException {
+        String requestMessage = TestSupport.getResourceAsString("request_invalidEnum_Seg.json");
+        List<ValidationError> errorList = new ArrayList<>();
+        BookingRequestContract requestContract = processor.customDeserialize(BookingRequestContract.class, requestMessage, errorList);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 1);
+        Assert.assertEquals("333333", errorList.get(0).getKey());
+        Assert.assertEquals("Invalid SegregationGroup 'S0G11' provided.", errorList.get(0).getMessage());
+    }
+
+    @Test
+    public void testValidSegEnumRequest() throws IOException {
+        String requestMessage = TestSupport.getResourceAsString("request_ValidEnum_Seg.json");
+        List<ValidationError> errorList = new ArrayList<>();
+        BookingRequestContract requestContract = processor.customDeserialize(BookingRequestContract.class, requestMessage, errorList);
+        Assert.assertEquals(errorList.size(),0);
+        Assert.assertEquals(requestContract.getPackageDetails().get(0).getDangerousGoods().get(0).getSegregationGroups().size(), 4);
+    }
+
 }

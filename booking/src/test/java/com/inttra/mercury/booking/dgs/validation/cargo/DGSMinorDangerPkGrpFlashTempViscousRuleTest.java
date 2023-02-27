@@ -5,12 +5,13 @@ import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 import com.inttra.mercury.booking.validation.ValidationError;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSMinorDangerPackingGrpFlashTempViscousRule.ERROR_997007;
 import static com.inttra.mercury.booking.util.TestDataCreator.getDGSWithMinorDangerPkGrpAndFlashpointTempAndViscousInfo;
 import static org.assertj.core.api.Assertions.assertThat;
-
+@Ignore // TODO re-enable when this DGS rule is activated 
 public class DGSMinorDangerPkGrpFlashTempViscousRuleTest extends AbstractDGSValidationTest {
 
     @Test

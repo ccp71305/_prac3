@@ -4,12 +4,8 @@ import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThresho
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
-
-import java.util.List;
+import org.apache.ibatis.annotations.UpdateProvider;
 
 
 public interface ContainerEventOutboundThresholdMapper {
@@ -75,37 +71,7 @@ public interface ContainerEventOutboundThresholdMapper {
                      @Param("lastExecutionDatetime") Long lastExecutionDatetime,
                      @Param("newExecutionDatetime") Long newExecutionDatetime);
 
-    // Get thresholds
     @Options(useCache=false, flushCache= Options.FlushCachePolicy.TRUE)
-    @Select({"SELECT integrationProfileFormatId, transactionCount, lastExecutionDatetime, " +
-            "lastTransactionCreationDatetime, locked, transactionsPerFile, timeLimitInMinutes",
-            "FROM ContainerEvent.OutboundThreshold"
-    })
-    @Results(id="OutboundThresholdResults", value = {
-            @Result(column = "integrationProfileFormatId", property = "integrationProfileFormatId", id = true),
-            @Result(column = "transactionCount", property = "transactionCount"),
-            @Result(column = "lastExecutionDatetime", property = "lastExecutionDatetime"),
-            @Result(column = "lastTransactionCreationDatetime", property = "lastTransactionCreationDatetime"),
-            @Result(column = "locked", property = "locked"),
-            @Result(column = "transactionsPerFile", property = "transactionsPerFile"),
-            @Result(column = "timeLimitInMinutes", property = "timeLimitInMinutes")
-    })
-    List<OutboundThreshold> getOutboundThresholds();
-
-    @Options(useCache=false, flushCache= Options.FlushCachePolicy.TRUE)
-    @Select({"SELECT integrationProfileFormatId, transactionCount, lastExecutionDatetime, " +
-            "lastTransactionCreationDatetime, locked, transactionsPerFile, timeLimitInMinutes",
-            "FROM ContainerEvent.OutboundThreshold",
-            "WHERE integrationProfileFormatId = #{integrationProfileFormatId} ",
-    })
-    @Results(id="OutboundThresholdResult", value = {
-            @Result(column = "integrationProfileFormatId", property = "integrationProfileFormatId", id = true),
-            @Result(column = "transactionCount", property = "transactionCount"),
-            @Result(column = "lastExecutionDatetime", property = "lastExecutionDatetime"),
-            @Result(column = "lastTransactionCreationDatetime", property = "lastTransactionCreationDatetime"),
-            @Result(column = "locked", property = "locked"),
-            @Result(column = "transactionsPerFile", property = "transactionsPerFile"),
-            @Result(column = "timeLimitInMinutes", property = "timeLimitInMinutes")
-    })
-    OutboundThreshold getOutboundThreshold(@Param("integrationProfileFormatId") Integer integrationProfileFormatId);
+    @UpdateProvider(type = ContainerEventOutboundThresholdSqlBuilder.class, method = "buildOutboundThresholdUpdate")
+    int rowUpdateOutboundThreshold(OutboundThreshold outboundThreshold);
 }

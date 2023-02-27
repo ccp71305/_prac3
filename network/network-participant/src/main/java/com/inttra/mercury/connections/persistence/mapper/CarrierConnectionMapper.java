@@ -23,7 +23,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import static com.inttra.mercury.connections.persistence.mapper.CarrierConnectionsSQLBuilder.CARRIER_CONNECTION_REQUEST_COLUMNS;
@@ -122,7 +122,8 @@ public interface CarrierConnectionMapper {
             @Result(column = "id", property = "reasonIds", javaType = List.class, many = @Many(select = "getCarrierConnectionRequestStatusReasons")),
             @Result(column = "id", property = "mappingStatusReasons", javaType = List.class, many = @Many(select = "getConnectionStatusReasonDescriptions"))
     })
-    List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
+    List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(@Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantId,
+                                                                          @Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                                           @Param("sortByFieldNames") List<String> sortByFieldNames,
                                                                           @Param("carrierName") String carrierName,
                                                                           @Param("status") String status,
@@ -135,11 +136,11 @@ public interface CarrierConnectionMapper {
 
     @SelectProvider(type = CarrierConnectionsSQLBuilder.class, method = "buildGetCarrierConnectionByCarrierQuery")
     @ResultMap("carrierConnectionRequestResult")
-    List<CarrierConnectionRequest> getCarrierConnectionRequestsCarrier(@Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
-                                                                       @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+    List<CarrierConnectionRequest> getCarrierConnectionRequestsCarrier(@Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
+                                                                       @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                                        @Param("status") String status,
-                                                                       @Param("fromDate") Date fromDate,
-                                                                       @Param("toDate") Date toDate,
+                                                                       @Param("fromDate") LocalDate fromDate,
+                                                                       @Param("toDate") LocalDate toDate,
                                                                        @Param("customerCountryName") String customerCountryName,
                                                                        @Param("sortByFieldNames") List<String> sortByFieldNames,
                                                                        @Param("sortOrder") String sortOrder,
@@ -169,17 +170,18 @@ public interface CarrierConnectionMapper {
     List<String> getNetworkFunction(@Param("networkParticipantId") int networkParticipantId);
 
     @SelectProvider(type = CarrierConnectionsSQLBuilder.class, method = "buildGetCarrierConnectionByCustomerQueryForCount")
-    int getCarrierConnectionRequestsCountByCustomer(@Param("customerNetworkParticipantId") int customerNetworkParticipantId,
+    int getCarrierConnectionRequestsCountByCustomer(@Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
+                                                    @Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
                                                     @Param("carrierName") String carrierName,
                                                     @Param("status") String status,
                                                     @Param("loaStatus") String loaStatus);
 
     @SelectProvider(type = CarrierConnectionsSQLBuilder.class, method = "buildGetCarrierConnectionByCarrierQueryForCount")
-    int getCarrierConnectionRequestsCountByCarrier(@Param("carrierNetworkParticipantId") int carrierNetworkParticipantId,
-                                                   @Param("customerNetworkParticipantId") Integer customerNetworkParticipantId,
+    int getCarrierConnectionRequestsCountByCarrier(@Param("carrierNetworkParticipantIds") List<Integer> carrierNetworkParticipantIds,
+                                                   @Param("customerNetworkParticipantIds") List<Integer> customerNetworkParticipantIds,
                                                    @Param("status") String status,
-                                                   @Param("fromDate") Date fromDate,
-                                                   @Param("toDate") Date toDate,
+                                                   @Param("fromDate") LocalDate fromDate,
+                                                   @Param("toDate") LocalDate toDate,
                                                    @Param("customerCountryName") String customerCountryName);
 
     @Select("SELECT "+ CARRIER_CONNECTION_REQUEST_COLUMNS +" FROM Network.CarrierConnection_Request ccr " +

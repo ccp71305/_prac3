@@ -67,6 +67,6 @@ public interface ConnectionRuleInttraMapper {
             " FROM INTTRA.PARTNER_REQ_RULE_ATTR prra " +
             " INNER JOIN INTTRA.PARTNER_REQ_RULE_ATTR_DETAIL prrad on prra.PARTNER_REQ_RULE_ATTR_ID = prrad.PARTNER_REQ_RULE_ATTR_ID " +
             " WHERE prra.PARTNER_REQ_RULE_ID = #{inttraRuleId, jdbcType=NUMERIC} and prra.PARTNER_REQ_RULE_ATTR_TYPE_ID = 10 " +
-            " and prra.DELETED = 0")
+            " and prra.DELETED = 0 AND prrad.DELETED = 0")
     List<String> getInttraListOfNotificationEmailAddresses(@Param("inttraRuleId") int inttraRuleId);
 }

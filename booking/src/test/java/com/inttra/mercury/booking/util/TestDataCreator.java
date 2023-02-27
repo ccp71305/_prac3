@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
@@ -98,5 +99,13 @@ public class TestDataCreator {
         dgs.setTechnicalName("Technical Name present");
         dgs.setTechnicalNameRequired(true);
         return dgs;
+    }
+
+    @NotNull
+    public static Equipment getEquipmentWithFumigationDateTimeTypeAndAmount() {
+        Equipment equipment = new Equipment();
+        equipment.setFumigationDateAndTime(new Date(LocalDateTime.parse(LocalDateTime.now().toString())));
+        equipment.setFumigationTypeAndAmount("25 ml of Aerosol spray AERO used");
+        return equipment;
     }
 }

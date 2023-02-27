@@ -197,7 +197,7 @@ OUTER PACK 2314 DETAILS:
    Net Explosive Content:  123 Pounds
    Net Volume:  234 Gallons
    Flash Point Temperature:  shipmentFlashpoint Centigrade
-   Segregation Group:  SGG5
+   Segregation Group(s):  SGG5
 
    EMERGENCY CONTACT
 
@@ -332,7 +332,7 @@ INNER PACK DETAILS (OUTER PACK 2214):
    Net Explosive Content:  123 Pounds
    Net Volume:  234 Gallons
    Flash Point Temperature:  shipmentFlashpoint Centigrade
-   Segregation Group:  SGG5
+   Segregation Group(s):  SGG5
 
    EMERGENCY CONTACT
 
@@ -428,7 +428,7 @@ INNER INNER PACK DETAILS (OUTER PACK 2214):
    Net Explosive Content:  123 Pounds
    Net Volume:  234 Gallons
    Flash Point Temperature:  shipmentFlashpoint Centigrade
-   Segregation Group:  SGG5
+   Segregation Group(s):  SGG5
 
    EMERGENCY CONTACT
 

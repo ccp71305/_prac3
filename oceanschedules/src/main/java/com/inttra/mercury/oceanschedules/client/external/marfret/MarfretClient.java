@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.MF_DEF_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.MARFRET_DEF_KEY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.OCEAN_VESSEL;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
@@ -70,7 +70,7 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
 
 
     @Inject
-    public MarfretClient(@Named(MF_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
+    public MarfretClient(@Named(MARFRET_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                          Client client,
                          ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);

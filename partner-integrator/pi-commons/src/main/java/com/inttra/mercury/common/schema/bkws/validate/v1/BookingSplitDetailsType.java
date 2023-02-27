@@ -43,7 +43,8 @@ import java.util.List;
         "splitIndicator",
         "splitReason",
         "splitSpecifics",
-        "splitDescription"
+        "splitDescription",
+        "parentInttraReference"
 })
 public class BookingSplitDetailsType {
 
@@ -55,6 +56,8 @@ public class BookingSplitDetailsType {
     protected List<String> splitSpecifics;
     @XmlElement(name = "SplitDescription")
     protected List<String> splitDescription;
+    @XmlElement(name = "parentInttraReference")
+    protected String parentInttraReference;
 
     /**
      * Gets the value of the splitIndicator property.
@@ -157,4 +160,11 @@ public class BookingSplitDetailsType {
         return this.splitDescription;
     }
 
+    public String getParentInttraReference() {
+        return parentInttraReference;
+    }
+
+    public void setParentInttraReference(String parentInttraReference) {
+        this.parentInttraReference = parentInttraReference;
+    }
 }

@@ -35,10 +35,7 @@ public class PortPairDao {
 
     public Optional<PortPair> getCarrierPortPairById(Integer id) {
         PortPair portPair = portPairMapper.selectById(id);
-        if (portPair != null) {
-            return Optional.of(portPair);
-        }
-        return Optional.empty();
+        return Optional.ofNullable(portPair);
     }
 
     public int addPortPair(PortPair portPair, String userId) {
@@ -47,10 +44,13 @@ public class PortPairDao {
         return portPairMapper.insertPortPair(portPair);
     }
 
-    public int updatePortPair(PortPair portPair) {
-        return portPairMapper.updatePortPair(portPair);
+    public int updateSupportedByCarrier(PortPair portPair) {
+        return portPairMapper.updateSupportedByCarrier(portPair);
     }
 
+    public int updateRequestPayload(PortPair portPair) {
+        return portPairMapper.updateRequestPayload(portPair);
+    }
     public int deletePortPair(Integer id) {
         return portPairMapper.delete(id);
     }

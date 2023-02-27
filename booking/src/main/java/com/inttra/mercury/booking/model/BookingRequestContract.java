@@ -388,4 +388,7 @@ public class BookingRequestContract implements Contract {
             .flatMap(List::stream)
             .collect(Collectors.toList());
     }
+
+    @JsonProperty
+    private List<String> routingInstructions = new ArrayList<String>();//added for SO
 }

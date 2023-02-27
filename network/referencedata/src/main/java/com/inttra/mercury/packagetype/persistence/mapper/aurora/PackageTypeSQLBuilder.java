@@ -176,6 +176,17 @@ public class PackageTypeSQLBuilder {
                     }
                     queryBuilder.append(" pt.statusCode = #{statusCode}");
                 }
+
+                if (!whereClauseAbsent) {
+                    queryBuilder.append(" WHERE ");
+                }
+
+                if (conditionsPresent) {
+                    queryBuilder.append(" AND ");
+                }
+
+                queryBuilder.append(" (pt.edifactCode not in (SELECT imoCode from DGSPackageType where imoCode is not" +
+                        " null) or pt.edifactCode is null)");
             }
 
         return queryBuilder.toString();

@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
@@ -24,34 +25,34 @@ public class ServiceHelper {
 
     public static Optional<TransactionParty> getResolvedPartyByRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
         return resolvedAttributes
-            .getTransactionPartyList()
-            .stream()
-            .filter(
+                .getTransactionPartyList()
+                .stream()
+                .filter(
 
-                resolvedParty ->
-                    resolvedParty.calcPartyRole() == partyRole)
-            .findFirst();
+                        resolvedParty ->
+                                resolvedParty.calcPartyRole() == partyRole)
+                .findFirst();
     }
-    
+
     public static void processSubscriptionPreference(SubscriptionPreferences preference, Contract copyOfContract) {
         if (preference != null && copyOfContract != null) {
             switch (preference) {
                 case INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING :
                     removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
                     break;
-                case INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI : 
+                case INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI :
                     removeNetWeightAndMarksAndNumber(copyOfContract);
                     break;
                 case INCLUDE_LATEST_DGS_IN_EDI:
                     removeLatestDGSFields(copyOfContract);
                     break;
-                default : 
+                default :
                     log.info("No available action for supplied preference : {}", preference.getCode());
             }
-            
+
         }
     }
-    
+
     private static void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
         if (copyOfContract instanceof ConfirmPendingMessage) {
             log.info("Removing House Bill of Lading Number from outbound for the Confirm message");
@@ -64,18 +65,18 @@ public class ServiceHelper {
             requestContract.setNumberOfSeaWayBills(null);
         }
     }
-    
+
     private static void removeNetWeightAndMarksAndNumber(Contract copyOfContract) {
         if (copyOfContract instanceof BookingRequestContract) {
             log.info("Removing NetWeight, MarksAndNumber for the Request/Amend message");
             BookingRequestContract reqAmend = (BookingRequestContract) copyOfContract;
             List<PackageDetails> details = reqAmend.getPackageDetails();
             details
-                .forEach(packageDetails ->  
-                {
-                    packageDetails.setGoodsNetWeight(null);
-                    packageDetails.setMarksAndNumbers(Collections.emptyList());
-                });
+                    .forEach(packageDetails ->
+                    {
+                        packageDetails.setGoodsNetWeight(null);
+                        packageDetails.setMarksAndNumbers(Collections.emptyList());
+                    });
         }
     }
 
@@ -99,6 +100,7 @@ public class ServiceHelper {
                             dangerousGoods1.setEndOfHoldingTime(null);
                             dangerousGoods1.setExceptedQuantity(null);
                             dangerousGoods1.setSegregationGroup(null);
+                            dangerousGoods1.setSegregationGroups(null);
                             dangerousGoods1.setNaNumberApplicable(false);
                             dangerousGoods1.setReportableQuantity(false);
                             dangerousGoods1.setEmergencyResponseGuideNumber(null);
@@ -119,4 +121,34 @@ public class ServiceHelper {
             }
         }
     }
+
+    public static void modifyForBackwardCompatibility(Contract copyOfContract) {
+
+        /**If Severe Marine Pollutant is provided in inbound EDI
+         and dgs preference is enabled, then
+         Marine Pollutant Indicator will be sent in outbound EDI.
+         FTX+AAC++P:122:ZZZ
+         If dgs preference is not enabled, then
+         Severe Marine Pollutant is sent in outbound EDI
+         FTX+AAC++PP:122:ZZZ **/
+        if (copyOfContract instanceof BookingRequestContract) {
+            BookingRequestContract contract = (BookingRequestContract) copyOfContract;
+            List<PackageDetails> packageDetails = contract.calcPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                packageDetails.forEach(packageDetails1 -> {
+                    List<DangerousGoods> dangerousGoods = packageDetails1.getDangerousGoods();
+                    if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
+                        dangerousGoods.forEach(dangerousGood -> {
+                            if(dangerousGood.getMarinePollutant() != null
+                                    && MarinePollutantType.SevereMarinePollutant == dangerousGood.getMarinePollutant()) {
+                                dangerousGood.setMarinePollutant(MarinePollutantType.MarinePollutant);
+                            }
+                        });
+                    }
+                });
+            }
+
+        }
+    }
 }
+

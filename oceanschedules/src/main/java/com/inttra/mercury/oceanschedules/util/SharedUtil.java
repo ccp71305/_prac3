@@ -1,15 +1,29 @@
 package com.inttra.mercury.oceanschedules.util;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 public class SharedUtil {
+    public static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+            .registerModule(new JavaTimeModule());
+    public static final String EMPTY_OBJ = "{}";
     public static final String SLASH = "/";
 
     public static String joinWithSlash(String source, String appendedValue) {
@@ -68,6 +82,39 @@ public class SharedUtil {
             return Integer.valueOf(intValue);
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    public static String toJsonString(Object object) throws UncheckedIOException {
+        if (Objects.isNull(object)) {
+            return EMPTY_OBJ;
+        }
+        try {
+            return OBJECT_MAPPER.writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public static <T> T fromJsonString(String jsonString, Class<T> type) throws IllegalArgumentException, UncheckedIOException{
+        if (Objects.isNull(jsonString) || jsonString.isEmpty()) {
+            throw new IllegalArgumentException("Empty JSON content not allowed");
+        }
+        try {
+            return OBJECT_MAPPER.readValue(jsonString, type);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public static <T> T fromJsonString(String jsonString, TypeReference<T> type) throws IllegalArgumentException, UncheckedIOException {
+        if (Objects.isNull(jsonString) || jsonString.isEmpty()) {
+            throw new IllegalArgumentException("Empty JSON content not allowed");
+        }
+        try {
+            return OBJECT_MAPPER.readValue(jsonString, type);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 }

@@ -26,7 +26,7 @@ logging:
     "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
       level: ERROR
     "com.inttra.mercury.oceanschedules.collect":
-      level: DEBUG
+      level: INFO
   appenders:
   - type: console
     logFormat: "%-5p\t[%d{yyyy-MM-dd HH:mm:ss.SSS}]\t[id:%X{ID}]\t%X{USER} %X{COMPANY}\t%c{0}:\t%msg%n"
@@ -59,36 +59,53 @@ serviceDefinitions:
   - name: country
     uri: https://api-alpha.inttra.com/network/reference/country
 
-externalServiceDefinitions:
-  - name: maersk
-    uri: https://api.maersk.com/products/ocean-products
-    method: GET
-    queryParams:
-    headers:
-      Consumer-Key: ltHMpp0lykdfdHOR1oxGMtDBs3w7TmkX
-    retry: 1
-    scacs:
-      - MAEU
-      - MAEI
-      - MCCQ
-      - SEAU
-      - SEJJ
-
 scheduleCollectorConfig:
-  inboundPortPairSqs:
-    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_collector
-    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_collector_dlq
-    messagesPerRead: 10
-    waitInSeconds: 10
-    noMessageWaitIntervalInSeconds: 1
-    noMessageRetryCount: 1
-
-  inboundPortPairThreadPoolConfig:
-    threadCount: 8
-    maximumTasks: 10
-    keepThreadAliveAfterExecutionInSeconds: 2
-
+  threadPoolConfig:
+    threadCount: 15
+    maximumTasks: 15
+    keepThreadAliveAfterExecutionInSeconds: 180
   outboundScheduleSqs:
     url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator
     dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator_dlq
 
+
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  # com.mysql.jdbc.Driver is deprecated. Changed to com.mysql.cj.jdbc.Driver
+  driverClass: software.aws.rds.jdbc.mysql.Driver
+  # the username
+  user: ${awsps:/inttra/int/oceanschedules/db/user}
+  # the password
+  password: ${awsps:/inttra/int/oceanschedules/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aws://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/OceanSchedules
+  properties:
+    verifyServerCertificate: false
+    useSSL: true
+    requireSSL: true
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 5
+
+
+# Database settings.
+readOnlyDatabase:
+  # the name of the JDBC driver, mysql in our case
+  # com.mysql.jdbc.Driver is deprecated. Changed to com.mysql.cj.jdbc.Driver
+  driverClass: software.aws.rds.jdbc.mysql.Driver
+  # the username
+  user: ${awsps:/inttra/int/oceanschedules/db/user}
+  # the password
+  password: ${awsps:/inttra/int/oceanschedules/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aws://int-network-db-cluster.cluster-ro-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/OceanSchedules
+  properties:
+    verifyServerCertificate: false
+    useSSL: true
+    requireSSL: true
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 5

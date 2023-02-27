@@ -3,7 +3,9 @@ package com.inttra.mercury.booking.outbound.custom;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
@@ -15,19 +17,22 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
-import com.inttra.mercury.util.JsonSupport;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.stream.Collectors;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class EdiCustomizationsTest {
 
@@ -236,6 +241,486 @@ public class EdiCustomizationsTest {
         assertThat(firstStartLocationCountry).isNotNull();
         assertThat(firstStartLocationCountry.getCountryCodeValue()).isEqualTo("00730");
         assertThat(firstStartLocationCountry.getCountryName()).isEqualTo("Antwerp Container Terminal Q730 Antwerpsebaan 57 2040 Antwerpen BE");
+    }
+
+    @Test
+    public void testHeinekenTerminalCodeMultiMatch_3811(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("CMDU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("MPET 1718")
+                                        .passThroughCode("0000003811")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("SINT ANTONIUSWEG")
+                                                .unstructuredAddress02("KAAI 1718")
+                                                .unstructuredAddress04("ANTWERPEN")
+                                                .postalCode("9130")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("01718");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("MPET 1718 SINT ANTONIUSWEG KAAI 1718 ANTWERPEN 9130");
+
+    }
+
+    @Test
+    public void testHeinekenTerminalCodeMultiMatch_42184(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("CMDU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .passThroughCode("0000042184")
+                                        .partyName1("DEDICATED DELTA SOUTH TERMINAL")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("EUROPAWEG 875,")
+                                                .unstructuredAddress02("3199 LD MAASVLAKTE ROTTERDAM")
+                                                .unstructuredAddress03("NETHERLANDS")
+                                                .unstructuredAddress04("ROTTERDAM")
+                                                .postalCode("3199")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00DDE");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASVLAKTE ROTTE");
+
+    }
+
+    @Test
+    public void testHeinekenTerminalCode_EGLV(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("EGLV")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("EUROMAX TERMINAL ROTTERDAM")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("MAASVLAKTEWEG 951")
+                                                .postalCode("3199 LZ")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00EMX");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("EUROMAX TERMINAL ROTTERDAM MAASVLAKTEWEG 951 3199 LZ");
+
+    }
+
+
+    @Test
+    public void testHeinekenTerminalCodeMSCU_noPassthroughMapping(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MSCU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .passThroughCode("350607")
+                                        .partyName1("HUTCHISON PORTS DELTA II")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("HPD II")
+                                                .unstructuredAddress02("COLORADOWEG 50")
+                                                .unstructuredAddress03("3199 LA MAASVLAKTE RT")
+                                                .unstructuredAddress04("NETHERLANDS")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0APME");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("HUTCHISON PORTS DELTA II HPD II COLORADOWEG 50 3199 LA MAASVLAKTE RT N");
+
+    }
+
+    @Test
+    public void testConvertToConfirm(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingResponseType(BookingResponseType.ConditionallyAccepted);
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        ediCustomizations.convertToConfirm(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(confirmPendingMessage.getBookingResponseType()).isNotNull();
+        assertThat(confirmPendingMessage.getBookingResponseType()).isEqualTo(BookingResponseType.Accepted);
+    }
+
+    @Test
+    public void testConvertToConfirmDiffRespType(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingResponseType(BookingResponseType.Pending);
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        ediCustomizations.convertToConfirm(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(confirmPendingMessage.getBookingResponseType()).isNotNull();
+        assertThat(confirmPendingMessage.getBookingResponseType()).isEqualTo(BookingResponseType.Pending);
+    }
+
+    @Test
+    public void testMultiMainCarriageOnlyCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
+        Leg mainCarriage3 = getLeg(TransportStageType.MainCarriage, "INDIA", "IN");
+        Leg mainCarriage4 = getLeg(TransportStageType.MainCarriage, "AUSTRALIA", "AU");
+
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(mainCarriage1, mainCarriage2,mainCarriage3,mainCarriage4)));
+
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        int size = bookingRequestContract.getTransportLegs().size();
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(size).isEqualTo(2);
+        assertThat(bookingRequestContract.getTransportLegs().get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("USA");
+        assertThat(bookingRequestContract.getTransportLegs().get(1).getStartLocation().getCountry().getCountryName()).isEqualTo("AUSTRALIA");
+    }
+
+    @Test
+    public void testTwoMainCarriageOnlyCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
+
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(mainCarriage1, mainCarriage2)));
+
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        int size = bookingRequestContract.getTransportLegs().size();
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(size).isEqualTo(2);
+        assertThat(bookingRequestContract.getTransportLegs().get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("USA");
+        assertThat(bookingRequestContract.getTransportLegs().get(1).getStartLocation().getCountry().getCountryName()).isEqualTo("SINGAPORE");
+    }
+
+
+    @Test
+    public void testMainCarriageCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg carriage0 = getLeg(TransportStageType.PreCarriage, "USA", "USA");
+        Leg carriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg carriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage3 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
+        Leg carriage4 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+        Leg carriage5 = getLeg(TransportStageType.MainCarriage, "AUSTRALIA", "AU");
+        Leg carriage6 = getLeg(TransportStageType.OnCarriage, "INDIA", "IN");
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage0,carriage1, carriage2,carriage3,carriage4,carriage5,carriage6)));
+
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(6);
+        List<Leg> mcLegs = bookingRequestContract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+
+        assertThat(mcLegs).isNotNull();
+        assertThat(mcLegs).isNotEmpty();
+        assertThat(mcLegs.size()).isEqualTo(2);
+        assertThat(mcLegs.get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("USA");
+        assertThat(mcLegs.get(1).getStartLocation().getCountry().getCountryName()).isEqualTo("AUSTRALIA");
+    }
+
+    @Test
+    public void testNoMainCarriageCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg carriage1 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage2 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage1, carriage2)));
+
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(2);
+        List<Leg> mcLegs = bookingRequestContract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+        assertThat(mcLegs).isEmpty();
+    }
+
+    @Test
+    public void testOneMainCarriageCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg carriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage3 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
+        Leg carriage4 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage2,carriage3,carriage4)));
+
+        ediCustomizations.transportLegCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(3);
+        List<Leg> mcLegs = bookingRequestContract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+
+        assertThat(mcLegs).isNotNull();
+        assertThat(mcLegs).isNotEmpty();
+        assertThat(mcLegs.size()).isEqualTo(1);
+        assertThat(mcLegs.get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("SINGAPORE");
+    }
+
+
+    @Test
+    public void testBookingState(){
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.setBookingState(BookingState.CONFIRM);
+
+        Leg carriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage3 = getLeg(TransportStageType.MainCarriage, "SINGAPORE", "SG");
+        Leg carriage4 = getLeg(TransportStageType.MainCarriage, "CANADA", "CA");
+        Leg carriage5 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg carriage6 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+
+        contract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage2,carriage3,carriage4,carriage5,carriage6)));
+
+        ediCustomizations.transportLegCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(contract.getTransportLegs()).isNotNull();
+        assertThat(contract.getTransportLegs().size()).isEqualTo(5);
+        List<Leg> mcLegs = contract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+
+        assertThat(mcLegs).isNotNull();
+        assertThat(mcLegs).isNotEmpty();
+        assertThat(mcLegs.size()).isEqualTo(3);
+        assertThat(mcLegs.get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("SINGAPORE");
+    }
+
+
+    @Test
+    public void testEGLVAddressWithPostalCode(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("EGLV")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("EUROMAX TERMINAL ROTTERDAM")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("MAASVLAKTEWEG 951")
+                                                .postalCode("3199 LZ")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00EMX");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("EUROMAX TERMINAL ROTTERDAM MAASVLAKTEWEG 951 3199 LZ");
+
+    }
+
+    @Test
+    public void testHDMUAddressTrim(){
+
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("HDMU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("ECT DELTA TERMINAL")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("EUROPAWEG 875 -3199 LD ROTTERDAM (M")
+                                                .unstructuredAddress02("3000 HJ ROTTERDAM")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00DDE");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("ECT DELTA TERMINAL EUROPAWEG 875 -3199 LD ROTTERDAM (M 3000 HJ ROTTERD");
+
     }
 
     private Equipment getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode(String haulageArrangement, String passThroughCode) {

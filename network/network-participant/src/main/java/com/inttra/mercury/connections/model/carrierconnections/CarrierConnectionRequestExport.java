@@ -23,7 +23,7 @@ import java.util.Map;
 @JsonPropertyOrder({
     "accountName", "companyId", "requestStatus", "companyReasons", "customerComments", "carrierComments", "lastUpdated", "daysPending", "carrierName",
         "requestProducts", "bookingNumber", "blNumber", "customerNumber", "contractNumber", "annualVolume", "govtTaxId", "address", "cityName", "postalCode",
-        "subDivision", "countryName", "sharedAlias", "companyAlias", "contactEmail"
+        "subDivision", "countryName", "sharedAlias", "companyAlias", "requestorFirstName", "requestorLastName", "requestorContactNumber", "contactEmail"
 })
 public class CarrierConnectionRequestExport {
     @JsonProperty("Account Name")
@@ -86,6 +86,15 @@ public class CarrierConnectionRequestExport {
 
     @JsonProperty("Company Alias")
     private String companyAlias;
+
+    @JsonProperty("Requestor's First Name")
+    private String requestorFirstName;
+
+    @JsonProperty("Requestor's Last Name")
+    private String requestorLastName;
+
+    @JsonProperty("Requestor's Contact Number")
+    private String requestorContactNumber;
 
     @JsonProperty("Contact Email")
     private String contactEmail;
