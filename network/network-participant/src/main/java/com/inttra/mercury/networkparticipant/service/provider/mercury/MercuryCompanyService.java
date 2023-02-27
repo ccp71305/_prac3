@@ -239,6 +239,17 @@ public class MercuryCompanyService {
         }
     }
 
+    /**
+     * Split NetworkParticipantName into Name1 and Name2
+     * Name1 and Name2  has character limits of 35 characters. They need to be populated from Name field (80) characters.
+     * Logic to split
+     * 1. Split the name by Space and Size (and call it namePart).Each namePart has name(text) <=35 and a separator (space ore empty)
+     * 2. Append each namePart to Name1 until it reaches 35,
+     * 3. Append the remaining namePart to Name2 (until it reaches 35)
+     * 4. Trim the rest
+     * @param npName
+     * @return
+     */
     private Map<Integer, String> getNetworkParticipantNames(String npName) {
         Map<Integer, String> names = new HashMap<>();
         if(!Strings.isNullOrEmpty(npName)) {
