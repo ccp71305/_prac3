@@ -98,7 +98,7 @@ public class ScheduleGeneratorProcessor {
                         .stream()
                         .flatMap(startLeg -> inttraSchedule.getLegs()
                                 .stream()
-                                .map(endLeg -> createPortPair(inttraSchedule, startLeg, endLeg)))
+                                .map(endLeg -> createPortPair(inttraSchedule, startLeg, endLeg,utcDateTime)))
                         .collect(Collectors.toList());
             }
         } catch (Exception e) {
@@ -162,9 +162,10 @@ public class ScheduleGeneratorProcessor {
         setScheduleId(portPairSchedule);
         return portPairSchedule;
     }
-    private PortPairSchedule createPortPair(InttraSchedule inttraSchedule, InttraLeg startLeg, InttraLeg endLeg) {
+    private PortPairSchedule createPortPair(InttraSchedule inttraSchedule, InttraLeg startLeg, InttraLeg endLeg, LocalDateTime utcDateTime) {
         PortPairSchedule portPairSchedule = new PortPairSchedule();
-        portPairSchedule.setInterchangeTimestamp(LocalDateTime.now(ZoneId.of("UTC")));
+        portPairSchedule.setInterchangeTimestamp(utcDateTime);
+        portPairSchedule.setDocumentTimestamp(utcDateTime);
         portPairSchedule.setActionType(ActionType.REPLACE.getAttribute());
         portPairSchedule.setScacCode(inttraSchedule.getScac());
 
