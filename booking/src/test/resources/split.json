@@ -16,8 +16,8 @@
     "dateFormat": "CCYYMMDDHHMM"
   },
   "siDueDate": {
-    "dateValue": "20190523",
-    "dateFormat": "CCYYMMDD"
+    "dateValue": "201905230000",
+    "dateFormat": "CCYYMMDDHHMM"
   },
   "transactionContact": {
     "name": "Parul Bhardwaj",
