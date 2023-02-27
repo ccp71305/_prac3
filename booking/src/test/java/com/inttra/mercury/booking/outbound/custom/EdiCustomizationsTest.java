@@ -230,7 +230,7 @@ public class EdiCustomizationsTest {
         confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
 
         // Full Drop Off HP with passthrough code 0003316033
-        Equipment equipment = getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode("CarrierCarrier", "0003316033");
+        Equipment equipment = getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode("CarrierCarrier", "BEANRD730");
 
         confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
 
@@ -249,7 +249,7 @@ public class EdiCustomizationsTest {
     }
 
     @Test
-    public void testHeinekenTerminalCodeMultiMatch_3811(){
+    public void testHeinekenTerminalCodeMultiMatch_(){
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
 
@@ -273,7 +273,7 @@ public class EdiCustomizationsTest {
                                 .haulageParty(TransactionParty.builder()
                                         .partyRole(PartyRole.FullDropOFF.toString())
                                         .partyName1("MPET 1718")
-                                        .passThroughCode("0000003811")
+                                        .passThroughCode("BEANRD718")
                                         .address(Address.builder()
                                                 .unstructuredAddress01("SINT ANTONIUSWEG")
                                                 .unstructuredAddress02("KAAI 1718")
@@ -303,7 +303,7 @@ public class EdiCustomizationsTest {
     }
 
     @Test
-    public void testHeinekenTerminalCodeMultiMatch_42184(){
+    public void testHeinekenTerminalCodeMultiMatch_NLRTMDDDE(){
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
 
@@ -326,7 +326,7 @@ public class EdiCustomizationsTest {
                         .points(Collections.singletonList(HaulagePoint.builder()
                                 .haulageParty(TransactionParty.builder()
                                         .partyRole(PartyRole.FullDropOFF.toString())
-                                        .passThroughCode("0000042184")
+                                        .passThroughCode("NLRTMDDDE")
                                         .partyName1("DEDICATED DELTA SOUTH TERMINAL")
                                         .address(Address.builder()
                                                 .unstructuredAddress01("EUROPAWEG 875,")
