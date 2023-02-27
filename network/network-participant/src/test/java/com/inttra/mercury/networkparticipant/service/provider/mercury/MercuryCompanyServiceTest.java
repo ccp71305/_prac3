@@ -111,8 +111,8 @@ public class MercuryCompanyServiceTest {
     networkParticipant = NetworkParticipant.builder().name("TestCompanyTestCompanyTestCompanyTestCompany").build();
     mercuryCompanyService.prepNetworkParticipant(networkParticipant);
     Assert.assertEquals("TestCompanyTestCompanyTestCompanyTestCompany", networkParticipant.getName());
-    Assert.assertEquals("TestCompanyTestCompanyTestCompanyT", networkParticipant.getName1());
-    Assert.assertEquals("estCompany", networkParticipant.getName2());
+    Assert.assertEquals("TestCompanyTestCompanyTestCompanyTe", networkParticipant.getName1());
+    Assert.assertEquals("stCompany", networkParticipant.getName2());
 
     networkParticipant = NetworkParticipant.builder().name("Test CompanyTestCompanyTestCompanyTestCompany").build();
     mercuryCompanyService.prepNetworkParticipant(networkParticipant);

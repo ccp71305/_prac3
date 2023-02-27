@@ -1,7 +1,5 @@
 package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
-import com.google.common.base.Splitter;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.model.Identifier;
@@ -19,19 +17,14 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.text.WordUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.AbstractMap;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class MercuryCompanyService {
@@ -233,76 +226,23 @@ public class MercuryCompanyService {
     public void prepNetworkParticipant(NetworkParticipant networkParticipant) {
         if(networkParticipant != null) {
             // prep Network Participant Name
-            Map<Integer, String> npNames = getNetworkParticipantNames(networkParticipant.getName());
-            networkParticipant.setName1(npNames.getOrDefault(1, null));
-            networkParticipant.setName2(npNames.getOrDefault(2, null));
-        }
-    }
 
-    /**
-     * Split NetworkParticipantName into Name1 and Name2
-     * Name1 and Name2  has character limits of 35 characters. They need to be populated from Name field (80) characters.
-     * Logic to split
-     * 1. Split the name by Space and Size (and call it namePart).Each namePart has name(text) <=35 and a separator (space ore empty)
-     * 2. Append each namePart to Name1 until it reaches 35,
-     * 3. Append the remaining namePart to Name2 (until it reaches 35)
-     * 4. Trim the rest
-     * @param npName
-     * @return
-     */
-    private Map<Integer, String> getNetworkParticipantNames(String npName) {
-        Map<Integer, String> names = new HashMap<>();
-        if(!Strings.isNullOrEmpty(npName)) {
-            String name1 = null, name2 = null;
-            // Split name by whitespace
-            List<Map.Entry<String, String>> namePartWithSeparator = splitNameBySpaceAndSize(npName);
-            boolean name1Completed = false;
-            for (Map.Entry<String, String> npEntry: namePartWithSeparator){
-                if(!name1Completed && (Strings.isNullOrEmpty(name1) || (name1 + npEntry.getKey()).length() < MAX_LENGTH_NP_NAME)) {
-                    name1 = Strings.nullToEmpty(name1) + npEntry.getKey() + npEntry.getValue();
-                }
-                else {
-                    name1Completed = true;
-                    name2 = Strings.nullToEmpty(name2) + npEntry.getKey() + npEntry.getValue();
-                }
-            }
-
-            names.put(1, prepNamePart(name1));
-            names.put(2, prepNamePart(name2)); // Strip anything beyond 35
-        }
-        return names;
-    }
-
-    private String prepNamePart(String namePart) {
-        namePart = Strings.nullToEmpty(namePart).trim(); // check for null & remove extra white space
-        namePart = namePart.length() > MAX_LENGTH_NP_NAME ? namePart.substring(0, MAX_LENGTH_NP_NAME) : namePart;
-        return namePart;
-    }
-
-    /**
-     * Split the name by
-     * 1. White space
-     * 2. Size.
-     * @param npName
-     * @return List of map entries with name part and separator
-     * Separator is white space or empty (when the size of single word is more than 35)
-     */
-    private List<Map.Entry<String, String>> splitNameBySpaceAndSize(String npName) {
-        List<Map.Entry<String, String>> namePartWithSeparator = new ArrayList<Map.Entry<String, String>>();
-        if(!Strings.isNullOrEmpty(npName)) {
-            for (String namePart: Arrays.stream(StringUtils.split(npName))
-                    .filter(nPart -> !Strings.isNullOrEmpty(nPart))
-                    .collect(Collectors.toList())) {
-
-                // Split the name part by size
-                List<String> nPartSplitBySize = Splitter.fixedLength(MAX_LENGTH_NP_NAME - 1).splitToList(namePart);
-                for(int index = 0; index < nPartSplitBySize.size(); index++) {
-                    // EMPTY SPACE separator if the index < (size -1)
-                    namePartWithSeparator.add(new AbstractMap.SimpleEntry<String, String> (nPartSplitBySize.get(index),
-                            (index == nPartSplitBySize.size()-1) ? WHITE_SPACE_SEPARATOR : EMPTY_SEPARATOR));
-                }
+            /**
+             * Split NetworkParticipantName into Name1 and Name2
+             * Name1 and Name2  has character limits of 35 characters. They need to be populated from Name field (80) characters.
+             * Logic to split
+             * 1. Split the name by Space and Size (and call it namePart).Each namePart has name(text) <=35 and a separator (space ore empty)
+             * 2. Append each namePart to Name1 until it reaches 35,
+             * 3. Append the remaining namePart to Name2 (until it reaches 35)
+             * 4. Trim the rest
+             * @param npName
+             * @return
+             */
+            String[] npNames = WordUtils.wrap(networkParticipant.getName(), MAX_LENGTH_NP_NAME, "|", true).split("\\|");
+            if(npNames != null) {
+                networkParticipant.setName1(npNames.length > 0 ? npNames[0] : null);
+                networkParticipant.setName2(npNames.length > 1 ? npNames[1] : null);
             }
         }
-        return namePartWithSeparator;
     }
 }
