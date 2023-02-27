@@ -17,6 +17,7 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.text.WordUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -28,6 +29,9 @@ import java.util.List;
 @Slf4j
 public class MercuryCompanyService {
 
+    private static final int MAX_LENGTH_NP_NAME = 35;
+    private static final String WHITE_SPACE_SEPARATOR = " ";
+    private static final String EMPTY_SEPARATOR = "";
     private final NetworkParticipantDao networkParticipantDao;
     private final EntitlementsDao entitlementsDao;
 
@@ -68,6 +72,7 @@ public class MercuryCompanyService {
         buildCompanyAddress(networkParticipant, companyCreationRequest);
         buildCompanyContact(networkParticipant, companyCreationRequest);
         buildParticipantModules(networkParticipant);
+        prepNetworkParticipant(networkParticipant);
         return networkParticipant;
     }
 
@@ -202,6 +207,7 @@ public class MercuryCompanyService {
     }
 
     public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant) {
+        prepNetworkParticipant(networkParticipant);
         return networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant);
     }
 
@@ -215,5 +221,28 @@ public class MercuryCompanyService {
 
     public boolean isNetworkParticipantExist(String name) {
         return networkParticipantDao.isNetworkParticipantExist(name);
+    }
+
+    public void prepNetworkParticipant(NetworkParticipant networkParticipant) {
+        if(networkParticipant != null) {
+            // prep Network Participant Name
+
+            /**
+             * Split NetworkParticipantName into Name1 and Name2
+             * Name1 and Name2  has character limits of 35 characters. They need to be populated from Name field (80) characters.
+             * Logic to split
+             * 1. Split the name by Space and Size (and call it namePart).Each namePart has name(text) <=35 and a separator (space ore empty)
+             * 2. Append each namePart to Name1 until it reaches 35,
+             * 3. Append the remaining namePart to Name2 (until it reaches 35)
+             * 4. Trim the rest
+             * @param npName
+             * @return
+             */
+            String[] npNames = WordUtils.wrap(networkParticipant.getName(), MAX_LENGTH_NP_NAME, "|", true).split("\\|");
+            if(npNames != null) {
+                networkParticipant.setName1(npNames.length > 0 ? npNames[0] : null);
+                networkParticipant.setName2(npNames.length > 1 ? npNames[1] : null);
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -8,6 +9,7 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyCreationReques
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.ResourceHelper;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -87,5 +89,35 @@ public class MercuryCompanyServiceTest {
     when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
     mercuryCompanyService.updateCompanyStatus(12345, user, "Active");
     verify(networkParticipantDao, times(1)).upsertNetworkParticipant(networkParticipant);
+  }
+
+  @Test
+  public void testCompanyNameSplit() {
+    NetworkParticipant networkParticipant = null;
+
+    // Set name to name1
+    networkParticipant = NetworkParticipant.builder().name("Test Company").build();
+    mercuryCompanyService.prepNetworkParticipant(networkParticipant);
+    Assert.assertEquals("Test Company", networkParticipant.getName());
+    Assert.assertEquals("Test Company", networkParticipant.getName1());
+    Assert.assertTrue(Strings.isNullOrEmpty(networkParticipant.getName2()));
+
+    networkParticipant = NetworkParticipant.builder().name("Test Company Test Company Test Company Test Company").build();
+    mercuryCompanyService.prepNetworkParticipant(networkParticipant);
+    Assert.assertEquals("Test Company Test Company Test Company Test Company", networkParticipant.getName());
+    Assert.assertEquals("Test Company Test Company Test", networkParticipant.getName1());
+    Assert.assertEquals("Company Test Company", networkParticipant.getName2());
+
+    networkParticipant = NetworkParticipant.builder().name("TestCompanyTestCompanyTestCompanyTestCompany").build();
+    mercuryCompanyService.prepNetworkParticipant(networkParticipant);
+    Assert.assertEquals("TestCompanyTestCompanyTestCompanyTestCompany", networkParticipant.getName());
+    Assert.assertEquals("TestCompanyTestCompanyTestCompanyTe", networkParticipant.getName1());
+    Assert.assertEquals("stCompany", networkParticipant.getName2());
+
+    networkParticipant = NetworkParticipant.builder().name("Test CompanyTestCompanyTestCompanyTestCompany").build();
+    mercuryCompanyService.prepNetworkParticipant(networkParticipant);
+    Assert.assertEquals("Test CompanyTestCompanyTestCompanyTestCompany", networkParticipant.getName());
+    Assert.assertEquals("Test", networkParticipant.getName1());
+    Assert.assertEquals("CompanyTestCompanyTestCompanyTestCo", networkParticipant.getName2());
   }
 }
