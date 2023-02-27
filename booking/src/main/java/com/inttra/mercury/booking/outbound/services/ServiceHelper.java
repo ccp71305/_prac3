@@ -21,7 +21,7 @@ import java.util.Optional;
 @Slf4j
 public class ServiceHelper {
 
-    protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C"};
+    protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C","D"};
 
     public static Optional<TransactionParty> getResolvedPartyByRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
         return resolvedAttributes
@@ -106,7 +106,7 @@ public class ServiceHelper {
                             dangerousGoods1.setEmergencyResponseGuideNumber(null);
                             if (dangerousGoods1.getInhalantHazard() != null &&
                                     Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {
-                                dangerousGoods1.setInhalantHazard(null);
+                                dangerousGoods1.setInhalantHazard("true");
                             }
                         });
                     }
