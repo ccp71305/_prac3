@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
@@ -21,7 +23,7 @@ import java.util.Optional;
 @Slf4j
 public class ServiceHelper {
 
-    protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C"};
+    protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C","D"};
 
     public static Optional<TransactionParty> getResolvedPartyByRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
         return resolvedAttributes
@@ -86,6 +88,23 @@ public class ServiceHelper {
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
                 packageDetails.forEach(packageDetails1 -> {
+
+                    //if dgs preference is not enabled then dont send IMO package details
+                    if((PackageType.OUTER == packageDetails1.getPackageType() ||
+                            PackageType.SINGLELINE == packageDetails1.getPackageType())
+                            && PackageTypeCodeType.IMO == packageDetails1.calcPackageTypeCodeType() ){
+                        packageDetails1.setTypeCode(null);
+                        packageDetails1.setTypeValue(null);
+                    }else if(PackageType.INNER == packageDetails1.getPackageType()
+                            && PackageTypeCodeType.IMO == packageDetails1.calcInPackageTypeCodeType()){
+                        packageDetails1.setInTypeCode(null);
+                        packageDetails1.setInTypeValue(null);
+                    }else if(PackageType.INNERINNER == packageDetails1.getPackageType()
+                            && PackageTypeCodeType.IMO == packageDetails1.calcInInPackageTypeCodeType()){
+                        packageDetails1.setInInTypeCode(null);
+                        packageDetails1.setInInTypeValue(null);
+                    }
+
                     List<DangerousGoods> dangerousGoods = packageDetails1.getDangerousGoods();
                     if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
                         dangerousGoods.forEach(dangerousGoods1 -> {
@@ -106,7 +125,7 @@ public class ServiceHelper {
                             dangerousGoods1.setEmergencyResponseGuideNumber(null);
                             if (dangerousGoods1.getInhalantHazard() != null &&
                                     Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {
-                                dangerousGoods1.setInhalantHazard(null);
+                                dangerousGoods1.setInhalantHazard("true");
                             }
                         });
                     }

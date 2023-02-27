@@ -32,7 +32,7 @@ public class ServiceHelperTest {
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("naNumberApplicable", false);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("reportableQuantity", false);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencyResponseGuideNumber", null);
-            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "true");
         }));
 
         contract.getEquipments().forEach(equipment -> {
