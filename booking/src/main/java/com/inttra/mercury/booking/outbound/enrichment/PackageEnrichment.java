@@ -41,7 +41,7 @@ public class PackageEnrichment {
         if (!Strings.isNullOrEmpty(packageDetails.getTypeCode())
                 && !Strings.isNullOrEmpty(packageDetails.getTypeValue())) {
             Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
-                    PackageTypeCodeType.valueOf(packageDetails.getTypeCode()), packageDetails.getTypeValue());
+                    PackageTypeCodeType.fetchValue(packageDetails.getTypeCode()), packageDetails.getTypeValue());
             packageType.ifPresent(pckageType -> {
                 packageDetails.setTypeCode(packageTypeCodeType.toString());
                 if (pckageType.getImoCode() == null) {
@@ -72,7 +72,7 @@ public class PackageEnrichment {
         if (!Strings.isNullOrEmpty(packageDetails.getInTypeCode())
                 && !Strings.isNullOrEmpty(packageDetails.getInTypeValue())) {
             Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
-                    PackageTypeCodeType.valueOf(packageDetails.getInTypeCode()), packageDetails.getInTypeValue());
+                    PackageTypeCodeType.fetchValue(packageDetails.getInTypeCode()), packageDetails.getInTypeValue());
             packageType.ifPresent(pckageType -> {
                 packageDetails.setInTypeCode(packageTypeCodeType.toString());
                 if (pckageType.getImoCode() == null) {
@@ -102,7 +102,7 @@ public class PackageEnrichment {
         if (!Strings.isNullOrEmpty(packageDetails.getInInTypeCode())
                 && !Strings.isNullOrEmpty(packageDetails.getInInTypeValue())) {
             Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
-                    PackageTypeCodeType.valueOf(packageDetails.getInInTypeCode()), packageDetails.getInInTypeValue());
+                    PackageTypeCodeType.fetchValue(packageDetails.getInInTypeCode()), packageDetails.getInInTypeValue());
             packageType.ifPresent(pckageType -> {
                 packageDetails.setInInTypeCode(packageTypeCodeType.toString());
                 if (pckageType.getImoCode() == null) {
