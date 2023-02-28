@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.outbound.custom;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -786,6 +788,76 @@ public class EdiCustomizationsTest {
 
     }
 
+
+    @Test
+    public void testAddressFormattingStrInput() throws JsonProcessingException {
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId("802442").build());
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("HLCU")
+                .build();
+
+        confirm.setParties(Collections.singletonList(carrier));
+
+     /*   TransactionParty haulageParty = TransactionParty.builder()
+                .partyRole(PartyRole.FullDropOFF.toString())
+                .partyName1("ECT DELTA DDN")
+                .passThroughCode("0000042184")
+                .address(Address.builder()
+                        .unstructuredAddress01("EUROPAWEG 875,")
+                        .unstructuredAddress02("3199 LD MAASVLAKTE ROTTERDAM")
+                        .unstructuredAddress03("YYYY")
+                        .unstructuredAddress04("XXXX")
+                        .postalCode("3199 LD")
+                        .build())
+                .build();*/
+
+        String json = "{" +
+                "\"partyName1\": \"UNIPORT MULTIPURPOSE TERMINALS BV\"," +
+                "\"passThroughCode\": \"XXXXXX\"," +
+                "\"address\": {" +
+                "\"unstructuredAddress01\": \"ZALTBOMMELSTRAAT 10\"," +
+                "\"unstructuredAddress02\": \"WAALHAVEN PIER 7\"," +
+                "\"unstructuredAddress03\": \"ROTTERDAM\"" +
+                "}," +
+                "\"partyRole\": \"FullDropOFF\"" +
+                "}";
+        ObjectMapper mapper = new ObjectMapper();
+        TransactionParty haulageParty = mapper.readValue(json, TransactionParty.class);
+
+        HaulageDate haulageDate = new HaulageDate("20201029", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
+        HaulagePoint haulagePoint = HaulagePoint.builder().haulageParty(haulageParty).dates(Arrays.asList(haulageDate)).build();
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+                .build();
+        confirm.setEquipments(Arrays.asList(equipment));
+
+        partyNameAddressFormatter.formatPartyAddressGeneralComments(confirm);
+        Assert.assertTrue(haulageParty.getAddress().getUnstructuredAddress01().equals("ZALTBOMMELSTRAAT 10 WAALHAVEN PIER "));
+
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirm.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        ediCustomizations.heinekenCustomization(confirm, null, null, null);
+
+        Country mcLocationCountry = confirm.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("00HAN");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("UNIPORT MULTIPURPOSE TERMINALS BV ZALTBOMMELSTRAAT 10 WAALHAVEN PIER  ");
+
+    }
 
     private Equipment getEquipmentWithFullDropOffHaulagePartyAndPassThroughCode(String haulageArrangement, String passThroughCode) {
         return Equipment.builder()
