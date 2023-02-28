@@ -122,7 +122,7 @@ CMDU:
   - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
     inttraCodeToHeineken: 00DDE
     carrierNADCodeToInttra: NLRTMDDDE
-    carrierNADAddressToInttra: DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASVLAKTE ROTTERDAM NETHERLANDS ROTTERDAM 3199
+    carrierNADAddressToInttra: DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASVLAKTE ROTTERDAM NETHERLANDS 3199
   - inttraAddressToHeineken: ECT Delta DDN Europaweg 875 3199 LD Rotterdam NL
     inttraCodeToHeineken: 00DDN
     carrierNADCodeToInttra: NLRTMDECD
@@ -138,7 +138,7 @@ CMDU:
   - inttraAddressToHeineken: RST Noord Reeweg 35 3089 KM Rotterdam NL
     inttraCodeToHeineken: RSTNO
     carrierNADCodeToInttra: NLRTMDRST
-    carrierNADAddressToInttra: RST NOORDZIJDE RST NOORDZIJDE HAVEN 2740 3089 KM ROTTERDAM 3089
+    carrierNADAddressToInttra: RST NOORDZIJDE REEWEG 35 3089
   - inttraAddressToHeineken: PSA Noordzee K913 Scheldelaan 601 2040 Antwerpen BE
     inttraCodeToHeineken: 0S913
     carrierNADCodeToInttra: BEANRD913
