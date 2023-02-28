@@ -127,33 +127,37 @@ public class PackageEnrichment {
 
     private Optional<PackageType> getPackageType(Stream<PackageType> packageTypeStream,
                                                  PackageTypeCodeType packageTypeCodeType, String packageCodeValue) {
-        switch (packageTypeCodeType) {
-            case StandardName:
-                return packageTypeStream
-                        .filter(packageType -> StringUtils.equals(packageType.getStandardName(), packageCodeValue))
-                        .findFirst();
-            case ShortName:
-                return packageTypeStream
-                        .filter(packageType -> StringUtils.equals(packageType.getShortName(), packageCodeValue))
-                        .findFirst();
-            case EDI:
-                return packageTypeStream
-                        .filter(packageType -> StringUtils.equals(packageType.getEdifactCode(), packageCodeValue))
-                        .findFirst();
-            case X12:
-                return packageTypeStream
-                        .filter(packageType -> StringUtils.equals(packageType.getX12Code(), packageCodeValue))
-                        .findFirst();
-            case Xml:
-                return packageTypeStream
-                        .filter(packageType -> StringUtils.equals(packageType.getXmlCode(), packageCodeValue))
-                        .findFirst();
-            case IMO:
-                return packageTypeStream
-                        .filter(packageType -> StringUtils.equals(packageType.getImoCode(), packageCodeValue))
-                        .findFirst();
-            default:
-                return Optional.empty();
-        }
+       if(packageTypeCodeType != null) {
+           switch (packageTypeCodeType) {
+               case StandardName:
+                   return packageTypeStream
+                           .filter(packageType -> StringUtils.equals(packageType.getStandardName(), packageCodeValue))
+                           .findFirst();
+               case ShortName:
+                   return packageTypeStream
+                           .filter(packageType -> StringUtils.equals(packageType.getShortName(), packageCodeValue))
+                           .findFirst();
+               case EDI:
+                   return packageTypeStream
+                           .filter(packageType -> StringUtils.equals(packageType.getEdifactCode(), packageCodeValue))
+                           .findFirst();
+               case X12:
+                   return packageTypeStream
+                           .filter(packageType -> StringUtils.equals(packageType.getX12Code(), packageCodeValue))
+                           .findFirst();
+               case Xml:
+                   return packageTypeStream
+                           .filter(packageType -> StringUtils.equals(packageType.getXmlCode(), packageCodeValue))
+                           .findFirst();
+               case IMO:
+                   return packageTypeStream
+                           .filter(packageType -> StringUtils.equals(packageType.getImoCode(), packageCodeValue))
+                           .findFirst();
+               default:
+                   return Optional.empty();
+           }
+       }else{
+           return Optional.empty();
+       }
     }
 }
