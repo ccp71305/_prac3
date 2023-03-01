@@ -195,7 +195,7 @@ MSCU:
     carrierNADAddressToInttra: UNIPORT MULTIPURPOSE TERMINALS
   - inttraAddressToHeineken: APMT II Europaweg 910 3199 LC Rotterdam NL
     inttraCodeToHeineken: 0APMA
-    carrierNADAddressToInttra: APM TERMINALS MAASVLAKTE II B.V
+    carrierNADAddressToInttra: APM TERMINALS MAASVLAKTE II B.V.
   - inttraAddressToHeineken: ECT Delta DDN Europaweg 875 3199 LD Rotterdam NL
     inttraCodeToHeineken: 00DDN
     carrierNADAddressToInttra: ECT DELTA MARINE TERMINAL (DMT)
