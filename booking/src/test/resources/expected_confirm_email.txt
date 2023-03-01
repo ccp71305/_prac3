@@ -72,7 +72,7 @@ MESSAGE CONTACT(S)
 --------------------------------------------------
 Move Type:  Door To Port
 Carrier Response Date:  2019-01-26 00:00
-SI Document Due Date:  2019-01-26
+SI Document Due Date:  2019-01-26 00:00
 
 NATURE OF CARGO
 
