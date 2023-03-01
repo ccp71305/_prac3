@@ -37,7 +37,7 @@ HLCU:
   - inttraCodeToHeineken: 00730
     inttraAddressToHeineken: MPET K730 Antwerpsebaan 57 2040 Antwerpen BE
     carrierNADCodeToInttra: 2751633
-    carrierNADAddressToInttra: ANTWERP CONTAINER TERMINAL (SEA-INVEST) DELWAIDE DOCK QUAY 730 ANTWERPSEBAAN B-2040 ANTWERPEN
+    carrierNADAddressToInttra: ANTWERP CONTAINER TERMINAL (SEA-INVEST) DELWAIDE DOCK QUAY 730ANTWERPSE BAAN B-2040 ANTWERPEN
   - inttraCodeToHeineken: 0S869
     inttraAddressToHeineken: PSA Europa K869 Scheldelaan 495 2040 Antwerpen BE
     carrierNADCodeToInttra: 121925
