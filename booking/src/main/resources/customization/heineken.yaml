@@ -25,7 +25,7 @@ HLCU:
   - inttraCodeToHeineken: 00RWG
     inttraAddressToHeineken: RWG Amoerweg 50 3199 KD Rotterdam NL
     carrierNADCodeToInttra: 2300246
-    carrierNADAddressToInttra: ROTTERDAM WORLD GATEWAY AMOERWEG 50 HAVENNUMMER 897 MAASVLAKTE-ROTTERDAM
+    carrierNADAddressToInttra: ROTTERDAM WORLD GATEWAY AMOERWEG 50 HAVENNUMMER 8970 MAASVLAKTE-ROTTERDAM
   - inttraCodeToHeineken: 00BCW
     inttraAddressToHeineken: Barge Center Waalhaven Waalhaven Westzijde 62 3089 KR Rotterdam NL
     carrierNADCodeToInttra: 114276
@@ -37,7 +37,7 @@ HLCU:
   - inttraCodeToHeineken: 00730
     inttraAddressToHeineken: MPET K730 Antwerpsebaan 57 2040 Antwerpen BE
     carrierNADCodeToInttra: 2751633
-    carrierNADAddressToInttra: ANTWERP CONTAINER TERMINAL (SEA-INVEST) DELWAIDE DOCK QUAY 730 ANTWERPSE BAAN B-2040 ANTWERPEN
+    carrierNADAddressToInttra: ANTWERP CONTAINER TERMINAL (SEA-INVEST) DELWAIDE DOCK QUAY 730 ANTWERPSEBAAN B-2040 ANTWERPEN
   - inttraCodeToHeineken: 0S869
     inttraAddressToHeineken: PSA Europa K869 Scheldelaan 495 2040 Antwerpen BE
     carrierNADCodeToInttra: 121925
@@ -52,7 +52,7 @@ HLCU:
   - inttraCodeToHeineken: 01700
     inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
     carrierNADCodeToInttra: 224454
-    carrierNADAddressToInttra: ANTWERP GATEWAY - KAAI 1700 SINT ANTONIUSWEG DEURGANCKDOK OOST / KAAI 1700-1718 DOEL
+    carrierNADAddressToInttra: ANTWERP GATEWAY - KAAI 1700 SINT ANTONIUSWEG DEURGANCKDOK OOST  / KAAI 1700-1718 DOEL
   - inttraCodeToHeineken: 01742
     inttraAddressToHeineken: MPET West K1742 Sint-Antoniusweg - 9130 Antwerpen BE
     carrierNADCodeToInttra: 1051576
