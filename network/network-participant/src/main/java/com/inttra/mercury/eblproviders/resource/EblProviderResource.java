@@ -27,36 +27,7 @@ public class EblProviderResource {
     public List<CarrierEblProvider> findAllCarrierEblProvider() {
 
         List<CarrierEblProvider> availableEblProviders = new ArrayList<>();
-        availableEblProviders.add(CarrierEblProvider.builder()
-            .carrierScac("MAEU")
-            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
-            .build());
-        availableEblProviders.add(CarrierEblProvider.builder()
-            .carrierScac("SEAU")
-            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
-            .build());
-        availableEblProviders.add(CarrierEblProvider.builder()
-            .carrierScac("MCCQ")
-            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
-            .build());
-        availableEblProviders.add(CarrierEblProvider.builder()
-            .carrierScac("SEJJ")
-            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
-            .build());
-        availableEblProviders.add(CarrierEblProvider.builder()
-            .carrierScac("SUDU")
-            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
-            .build());
-        availableEblProviders.add(CarrierEblProvider.builder()
-            .carrierScac("ANRM")
-            .eblProviders(List.of(EblProviderCode.TRADELENS.getName()))
-            .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode()))
-            .build());
+
         availableEblProviders.add(CarrierEblProvider.builder()
             .carrierScac("MSCU")
             .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
