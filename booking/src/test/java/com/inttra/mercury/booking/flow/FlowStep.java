@@ -534,7 +534,7 @@ public abstract class FlowStep<E extends Contract> {
 		messageDates.put("carrierResponseDate", message.getMessageDate().getLocalDateTime().format(emailDateTimeFormatter));
 
 		if(message.calcSiDueDate() != null) {
-			messageDates.put("siDueDate", message.getMessageDate().getLocalDateTime().format(emailDateFormatter));
+			messageDates.put("siDueDate", message.getMessageDate().getLocalDateTime().format(emailDateTimeFormatter));
 		}
 
 		message.calcTrasnportLegs().stream().filter(Objects::nonNull)
