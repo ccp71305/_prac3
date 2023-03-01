@@ -3,17 +3,23 @@ package com.inttra.mercury.visibility.outbound.processor.gis;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventEnvelopeCode;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.outbound.TestUtil;
 import mockit.Mocked;
+import org.apache.commons.lang3.StringUtils;
+import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.List;
 
+import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationGeography;
+import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationWithDetails;
 import static com.inttra.mercury.visibility.outbound.TestUtil.scac;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -122,14 +128,12 @@ public class GISTransactionTest {
                 - containerEvent.getContainerEventSubmission().getReferences().size()
                 - (int) containerEvent.getEnrichedProperties().getMatchedReferences()
                 .stream()
-                .filter(reference -> {
-                    return reference.getReferenceType() == ReferenceType.CarrierBookingReference ||
-                            reference.getReferenceType() == ReferenceType.ConsigneeReferenceNumber ||
-                            reference.getReferenceType() == ReferenceType.ContractPartyReferenceNumber ||
-                            reference.getReferenceType() == ReferenceType.ShipperReferenceNumber ||
-                            reference.getReferenceType() == ReferenceType.BillOfLadingNumber ||
-                            reference.getReferenceType() == ReferenceType.FreightForwarderRefNumber;
-                })
+                .filter(reference -> reference.getReferenceType() == ReferenceType.CarrierBookingReference ||
+                        reference.getReferenceType() == ReferenceType.ConsigneeReferenceNumber ||
+                        reference.getReferenceType() == ReferenceType.ContractPartyReferenceNumber ||
+                        reference.getReferenceType() == ReferenceType.ShipperReferenceNumber ||
+                        reference.getReferenceType() == ReferenceType.BillOfLadingNumber ||
+                        reference.getReferenceType() == ReferenceType.FreightForwarderRefNumber)
                 .count();
 
         List<String> transaction = Arrays.asList(result.split("\n"));
@@ -170,7 +174,7 @@ public class GISTransactionTest {
         List<String> transaction = Arrays.asList(result.split("\n"));
         assertEquals(22, transaction.size());
         assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
-                        transaction.get(20).trim().length() == 53);
+                transaction.get(20).trim().length() == 53);
     }
 
     @Test
@@ -189,5 +193,117 @@ public class GISTransactionTest {
         assertEquals(22, transaction.size());
         assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
                 transaction.get(20).trim().length() == 53);
+    }
+
+    @Test
+    public void testTranshipmentPortsWithAndWithPreference() {
+        ContainerEventOutbound containerEventOutboundEDIFACT =
+                TestUtil.createContainerEventOutbound(StatusEventEnvelopeCode.EDIFACT);
+        testEventWithPreference(containerEventOutboundEDIFACT);
+
+        ContainerEventOutbound containerEventOutboundANSI =
+                TestUtil.createContainerEventOutbound(StatusEventEnvelopeCode.X12);
+        testEventWithPreference(containerEventOutboundANSI);
+
+        ContainerEventOutbound containerEventOutboundXML =
+                TestUtil.createContainerEventOutbound(StatusEventEnvelopeCode.XML);
+        testEventWithPreference(containerEventOutboundXML);
+    }
+
+    @Test
+    public void testTranshipmentPortsWithOutPreference() {
+        ContainerEventOutbound containerEventOutboundEDIFACT =
+                TestUtil.createContainerEventOutbound(StatusEventEnvelopeCode.EDIFACT);
+        testEventWithOutPreference(containerEventOutboundEDIFACT);
+
+        ContainerEventOutbound containerEventOutboundANSI =
+                TestUtil.createContainerEventOutbound(StatusEventEnvelopeCode.X12);
+        testEventWithOutPreference(containerEventOutboundANSI);
+    }
+
+    private void testEventWithPreference(ContainerEventOutbound containerEventOutbound) {
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(),
+                "true");
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("USNYC", LocationType.TransshipmentLocation));
+        containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("INCOK", LocationType.TransshipmentLocation));
+        containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
+
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("USEWR", LocationType.TransshipmentLocation));
+        containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(3);
+
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("SGSIN", LocationType.TransshipmentLocation));
+        containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(4);
+
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(),
+                "false");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        if (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(result).doesNotContain("DTRANLOC31513");
+        } else if (StatusEventEnvelopeCode.X12 == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+        } else if (StatusEventEnvelopeCode.XML == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(4);
+        }
+    }
+
+    private void testEventWithOutPreference(ContainerEventOutbound containerEventOutbound) {
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(),
+                "false");
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("USTSU", LocationType.PortOfLoad));
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("USEWR", LocationType.TransshipmentLocation));
+
+        containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        if (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(result).doesNotContain("DTRANLOC31513");
+        } else if (StatusEventEnvelopeCode.X12 == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+        } else if (StatusEventEnvelopeCode.XML == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+        }
+        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("INCOK", LocationType.TransshipmentLocation));
+        containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        if (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(result).doesNotContain("DTRANLOC31513");
+        } else if (StatusEventEnvelopeCode.X12 == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+        } else if (StatusEventEnvelopeCode.XML == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
+        }
+        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("DEHAM", LocationType.PortOfDischarge));
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("DEMGN ", LocationType.PortOfDischarge));
+        containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        if (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(result).doesNotContain("DTRANLOC31513");
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(1);
+        } else if (StatusEventEnvelopeCode.X12 == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(1);
+
+        } else if (StatusEventEnvelopeCode.XML == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(2);
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
+            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(2);
+        }
     }
 }

@@ -44,10 +44,13 @@ public class PortPairDao {
         return portPairMapper.insertPortPair(portPair);
     }
 
-    public int updatePortPair(PortPair portPair) {
-        return portPairMapper.updatePortPair(portPair);
+    public int updateSupportedByCarrier(PortPair portPair) {
+        return portPairMapper.updateSupportedByCarrier(portPair);
     }
 
+    public int updateRequestPayload(PortPair portPair) {
+        return portPairMapper.updateRequestPayload(portPair);
+    }
     public int deletePortPair(Integer id) {
         return portPairMapper.delete(id);
     }

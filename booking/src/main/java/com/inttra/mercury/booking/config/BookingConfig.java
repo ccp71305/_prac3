@@ -8,6 +8,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
@@ -67,4 +69,11 @@ public class BookingConfig extends ApplicationConfiguration {
     }
     
     private boolean removeNestedEmailTag = false;
+    
+    @Max(5)
+    private int maxRetries =3; 
+    
+    private int maxDelay = 10000; 
+    
+    private int baseDelay = 100;
 }

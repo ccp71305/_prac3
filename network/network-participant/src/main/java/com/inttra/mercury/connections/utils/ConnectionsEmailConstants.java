@@ -44,6 +44,9 @@ public class ConnectionsEmailConstants {
     public static final String LBL_GOVT_TAX_ID = "Government ID";
     public static final String LBL_CUSTOMER_COMMENTS = "Customer Comments";
     public static final String LBL_CONTACT_EMAIL = "Contact email";
+    public static final String LBL_REQUESTOR_FIRST_NAME = "Requestor's First Name";
+    public static final String LBL_REQUESTOR_LAST_NAME = "Requestor's Last Name";
+    public static final String LBL_REQUESTOR_CONTACT_NUMBER = "Requestor's Contact Number";
 
 
 }

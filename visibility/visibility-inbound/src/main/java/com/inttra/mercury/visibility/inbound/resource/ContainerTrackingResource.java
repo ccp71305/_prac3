@@ -122,7 +122,7 @@ public class ContainerTrackingResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/v1.2/event")
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public ContainerEventResponse createContainerEvent(@Context SecurityContext sc,
                                                        ContainerEventSubmission containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
@@ -137,7 +137,7 @@ public class ContainerTrackingResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/v1.2/event/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public List<ContainerEvent> getContainerEvent(@Context SecurityContext sc,
                                                   @PathParam("id") String id) {
         return containerEventService.getById(id);

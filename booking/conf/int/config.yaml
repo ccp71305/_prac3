@@ -179,6 +179,11 @@ nonInttraEnabled: ${awsps:/inttra/int/booking/config/noninttra}
 bookingAppIdentity: INTTRA
 useSequenceId: ${awsps:/inttra/int/booking/config/useSequence}
 
+# for retries using capped exponential backoff w/ jitter in NetworkServiceClient
+maxRetries: 5
+maxDelay: 12000
+baseDelay: 200
+
 customizationConfig:
   regionConfig:
     #Zim
