@@ -105,7 +105,7 @@ public class GISTransaction {
         boolean excludeCarrier = carrierList.contains(containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode().toUpperCase() + ",");
         boolean excludeNonInttraBooking = Boolean.parseBoolean(preferences.getOrDefault(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false"))
                 && containerEventInbound.getEnrichedProperties().getMatchedBookings() != null
-                && containerEventInbound.getEnrichedProperties().getMatchedBookings().stream().anyMatch(MatchedBooking::isNonInttraBooking);
+                && containerEventInbound.getEnrichedProperties().getMatchedBookings().stream().allMatch(MatchedBooking::isNonInttraBooking);
         return excludeCarrier || excludeNonInttraBooking;
     }
 

@@ -1,9 +1,11 @@
 package com.inttra.mercury.visibility.outbound.processor.gis;
 
+import com.google.common.collect.Sets;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
+import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventEnvelopeCode;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
@@ -17,6 +19,7 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationGeography;
 import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationWithDetails;
@@ -85,6 +88,20 @@ public class GISTransactionTest {
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "true");
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(false);
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        List<String> transaction = Arrays.asList(result.split("\n"));
+        assertEquals(22, transaction.size());
+    }
+
+    @Test
+    public void excludeNonInttraBookingOnWithMixedBookings() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "true");
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        Set<MatchedBooking> matchedBookings = Sets.newHashSet(
+                MatchedBooking.builder().bookingNumber(TestUtil.carrierRefValue).nonInttraBooking(false).build(),
+                MatchedBooking.builder().bookingNumber(TestUtil.carrierRefValue).nonInttraBooking(true).build());
+        containerEvent.getEnrichedProperties().setMatchedBookings(matchedBookings);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
         assertEquals(22, transaction.size());
