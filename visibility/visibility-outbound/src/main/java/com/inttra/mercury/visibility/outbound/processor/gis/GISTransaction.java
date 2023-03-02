@@ -572,7 +572,8 @@ public class GISTransaction {
         // When the preference is not selected don't send transhipment ports in EDIFACT o/b
         if (LocationType.TransshipmentLocation == transportationLocation.getLocationType()
                 && !shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes
-                && StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+                && (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()
+                    || StatusEventEnvelopeCode.FF == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode())) {
             return false;
         }
 
