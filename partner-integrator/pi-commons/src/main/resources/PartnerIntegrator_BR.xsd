@@ -2889,6 +2889,7 @@
 				</xs:complexType>
 			</xs:element>
 			<xs:element name="ComplianceDetails" type="PIBKComplianceDetailsType" minOccurs="0"/>
+			<xs:element name="NoOfSeawayBills" type="StringType"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="PIBRDetailsType">
