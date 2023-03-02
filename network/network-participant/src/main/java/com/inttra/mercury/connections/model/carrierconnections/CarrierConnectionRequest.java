@@ -197,7 +197,7 @@ public class CarrierConnectionRequest extends ObjectComparison<CarrierConnection
                 .requestorFirstName(getNamedDataFieldValue(DataField.REQUESTOR_FIRST_NAME.getFieldName()))
                 .requestorLastName(getNamedDataFieldValue(DataField.REQUESTOR_LAST_NAME.getFieldName()))
                 .requestorContactNumber(getNamedDataFieldValue(DataField.REQUESTOR_CONTACT_NUMBER.getFieldName()))
-                .contactEmail(getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getDisplayName()))
+                .contactEmail(getNamedDataFieldValue(DataField.CUSTOMER_CONTACT_EMAIL.getFieldName()))
                 .companyReasons(this.mappingStatusReasons == null ? "" : this.mappingStatusReasons.stream().filter(Objects::nonNull).collect(Collectors.joining(", ")))
                 .customerComments(getNamedDataFieldValue(DataField.CUSTOMER_COMMENTS.getFieldName()))
                 .carrierComments(getNamedDataFieldValue(DataField.CARRIER_COMMENTS.getFieldName()))
