@@ -3,19 +3,23 @@ package com.inttra.mercury.booking.outbound.services;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ServiceHelperTest {
 
+    ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+    ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
 
     @Test
     public void testProcessSubscriptionPreference() {
         BookingRequestContract contract = TestSupport.getBookingContractFromResource(
                 "request_with_dgs_additional_fields.json", BookingRequestContract.class);
-        ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
+        serviceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
         contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
             assertThat(dangerousGoods).isNotNull();
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadp", null);
@@ -45,13 +49,13 @@ public class ServiceHelperTest {
                 "request_with_dgs_additional_fields.json", BookingRequestContract.class);
         contract.getPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods
                 -> dangerousGoods.setInhalantHazard("true")));
-        ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
+        serviceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
         contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods
                 -> assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "true")));
 
         contract.getPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods
                 -> dangerousGoods.setInhalantHazard("false")));
-        ServiceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
+        serviceHelper.processSubscriptionPreference(SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI, contract);
         contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods ->
                 assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", "false")));
     }
