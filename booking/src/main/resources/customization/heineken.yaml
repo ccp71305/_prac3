@@ -2,6 +2,7 @@ HLCU:
   - inttraCodeToHeineken: 00HAN
     inttraAddressToHeineken: Uniport Zaltbommelstraat 10 3089 JK Rotterdam NL
     carrierNADCodeToInttra: 325400
+    #space issue change
     carrierNADAddressToInttra: UNIPORT MULTIPURPOSE TERMINALS BV ZALTBOMMELSTRAAT 10 WAALHAVEN PIER  7 ROTTERDAM
   - inttraCodeToHeineken: 0APME
     inttraAddressToHeineken: APMT I Coloradoweg 50 3199 LA Rotterdam NL
@@ -37,6 +38,7 @@ HLCU:
   - inttraCodeToHeineken: 00730
     inttraAddressToHeineken: MPET K730 Antwerpsebaan 57 2040 Antwerpen BE
     carrierNADCodeToInttra: 2751633
+    #space issue change
     carrierNADAddressToInttra: ANTWERP CONTAINER TERMINAL (SEA-INVEST) DELWAIDE DOCK QUAY 730ANTWERPSE BAAN B-2040 ANTWERPEN
   - inttraCodeToHeineken: 0S869
     inttraAddressToHeineken: PSA Europa K869 Scheldelaan 495 2040 Antwerpen BE
@@ -52,6 +54,7 @@ HLCU:
   - inttraCodeToHeineken: 01700
     inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
     carrierNADCodeToInttra: 224454
+    #space issue change
     carrierNADAddressToInttra: ANTWERP GATEWAY - KAAI 1700 SINT ANTONIUSWEG DEURGANCKDOK OOST  / KAAI 1700-1718 DOEL
   - inttraCodeToHeineken: 01742
     inttraAddressToHeineken: MPET West K1742 Sint-Antoniusweg - 9130 Antwerpen BE
@@ -142,31 +145,36 @@ CMDU:
   - inttraAddressToHeineken: PSA Noordzee K913 Scheldelaan 601 2040 Antwerpen BE
     inttraCodeToHeineken: 0S913
     carrierNADCodeToInttra: BEANRD913
-    carrierNADAddressToInttra: PSA HNN 913 SCHELDELAAN 601 Q913 ANTWERPEN 2040
+    #space issue change
+    carrierNADAddressToInttra: PSA HNN 913 SCHELDELAAN 601Q913 ANTWERPEN 2040
   - inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
     inttraCodeToHeineken: 01700
     carrierNADCodeToInttra: BEANRDAGT
-    carrierNADAddressToInttra: ANTWERP GATEWAY 1700 SINT ANTONIUSWEG HAVEN 1700 ANTWERPEN 9130
+    #space issue change
+    carrierNADAddressToInttra: ANTWERP GATEWAY 1700 SINT ANTONIUSWEG HAVEN  1700ANTWERPEN 9130
   - inttraAddressToHeineken: Q364    Antwerpen BE
     inttraCodeToHeineken: 00364
     carrierNADCodeToInttra: BEANRDATO
     carrierNADAddressToInttra: ATO KAAI 364 WATERGANG 10A Q364 ANTWERPEN 2030
   - inttraAddressToHeineken: Q120    Zeebrugge BE
-    inttraCodeToHeineken: Not used
+    #inttraCodeToHeineken: Not used
     carrierNADCodeToInttra: BEZEEDAPM
-    carrierNADAddressToInttra: CSP ZEEBRUGGE TERMINAL LEOPOLD II DAM Q120 ZEEBRUGGE 8380
+    #space issue change
+    carrierNADAddressToInttra: CSP ZEEBRUGGE TERMINAL LEOPOLD II DAMQ120 ZEEBRUGGE 8380
   - inttraAddressToHeineken: Katoennatie Kaai 1227  9130 Antwerpen BE
-    inttraCodeToHeineken: Not used
+    #inttraCodeToHeineken: Not used
     carrierNADCodeToInttra: BEANRD122
     carrierNADAddressToInttra: KATOENNATIE KAAI 1227 kaai 1227 antwerpen ANTWERP 9130
   - inttraAddressToHeineken: MPET 1718 Sint-Antoniusweg   9130 Antwerpen BE
     inttraCodeToHeineken: 01718
     carrierNADCodeToInttra: BEANRD718
-    carrierNADAddressToInttra: MPET 1718 SINT ANTONIUSWEG KAAI 1718 ANTWERPEN 9130
+    #space issue change
+    carrierNADAddressToInttra: MPET 1718 SINT ANTONIUSWEG KAAI 1718ANTWERPEN 9130
   - inttraAddressToHeineken: Antwerp Container Terminal Q730 Antwerpsebaan 57 2040 Antwerpen BE
     inttraCodeToHeineken: 00730
     carrierNADCodeToInttra: BEANRD730
-    carrierNADAddressToInttra: ANTWERP CONTAINER TERMINAL Q730 ANTWERPSEBAAN 57 2040 ANTWERPEN ANTWERPEN 2040
+    #space issue change
+    carrierNADAddressToInttra: ANTWERP CONTAINER TERMINAL Q730 ANTWERPSEBAAN 57 2040 ANTWERPENANTWERPEN 2040
 EGLV:
   - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
     inttraCodeToHeineken: 00DDE
