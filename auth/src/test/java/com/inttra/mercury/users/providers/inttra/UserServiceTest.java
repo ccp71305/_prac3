@@ -3,6 +3,7 @@ package com.inttra.mercury.users.providers.inttra;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.OfacCheckType;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
@@ -16,6 +17,7 @@ import com.inttra.mercury.rps.model.PartnerOutboundResponse;
 import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.model.CookieConsentAttributeType;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
@@ -40,6 +42,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -146,6 +149,17 @@ public class UserServiceTest {
     @Test
     public void isGLVEnabled() {
         Assert.assertEquals(true, userService.isGLVEnabled(User.builder().companyId(1000).build()));
+    }
+
+    @Test
+    public void testScope() {
+        when(userDao.getUserAttribute(anyInt(), anyBoolean(), anyString()))
+                .thenReturn(UserAttribute.builder()
+                        .attributeTypeCode(CookieConsentAttributeType.Cookie_Consent.name())
+                        .value(Boolean.TRUE.toString())
+                        .build());
+        String scope = userService.getScope(userService.getUserById(1000));
+        Assert.assertTrue(scope.contains(CookieConsentAttributeType.Cookie_Consent.name()));
     }
 
     @Test

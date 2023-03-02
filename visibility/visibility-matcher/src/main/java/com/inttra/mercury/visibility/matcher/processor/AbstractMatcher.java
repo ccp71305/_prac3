@@ -11,6 +11,7 @@ import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventEnvelopeCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
@@ -119,6 +120,7 @@ public abstract class AbstractMatcher {
         return GISOutboundDetails.builder()
                 .receiverEDIId(receiverEDIId)
                 .outboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
+                .outboundEnvelopeCode(StatusEventEnvelopeCode.getByEnvelopeCode(format.getEnvelopeCode()))
                 .inboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
                 .build();
     }

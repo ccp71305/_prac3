@@ -655,6 +655,13 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
             carrierConnectionRequest.setConnectionRuleId(connRulesService.getConnectionRuleForPartnerShip(carrierConnectionRequest.getCustomerInfo(),
                     carrierConnectionRequest.getCarrierNetworkParticipantId()).map(ConnectionRule::getRuleId).orElse(null));
         }
+
+        // prep data fields
+        if(carrierConnectionRequest.getFields() != null) {
+            carrierConnectionRequest.getFields().stream().forEach(DataField::setDefaultValues);
+            carrierConnectionRequest.setFields(carrierConnectionRequest.getFields().stream()
+                    .sorted(Comparator.comparingInt(DataField::getOrder)).collect(Collectors.toList()));
+        }
     }
 
     /**

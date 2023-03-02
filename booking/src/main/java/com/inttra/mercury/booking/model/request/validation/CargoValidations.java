@@ -486,7 +486,7 @@ public class CargoValidations {
     private void validatePackageTypeValue(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
         Optional<PackageType> packageType = Optional.empty();
         if (packageDetail.getTypeCode() != null) {
-            if (PackageTypeCodeType.valueOf(packageDetail.getTypeCode()) == PackageTypeCodeType.IMO) {
+            if (PackageTypeCodeType.fetchValue(packageDetail.getTypeCode()) == PackageTypeCodeType.IMO) {
                 packageType = referenceDataService.getDangerousPackageType(packageDetail.calcPackageTypeCodeType(),
                         packageDetail.getTypeValue());
             } else {
@@ -504,7 +504,7 @@ public class CargoValidations {
                                             int cargoIndex) {
         Optional<PackageType> packageType = Optional.empty();
         if (packageDetail.getInTypeCode() != null) {
-            if (PackageTypeCodeType.valueOf(packageDetail.getInTypeCode()) == PackageTypeCodeType.IMO) {
+            if (PackageTypeCodeType.fetchValue(packageDetail.getInTypeCode()) == PackageTypeCodeType.IMO) {
                 packageType = referenceDataService.getDangerousPackageType(packageDetail.calcInPackageTypeCodeType(),
                         packageDetail.getInTypeValue());
             } else {
@@ -523,7 +523,7 @@ public class CargoValidations {
                                             int cargoIndex) {
         Optional<PackageType> packageType = Optional.empty();
         if (packageDetail.getInInTypeCode() != null) {
-            if (PackageTypeCodeType.valueOf(packageDetail.getInInTypeCode()) == PackageTypeCodeType.IMO) {
+            if (PackageTypeCodeType.fetchValue(packageDetail.getInInTypeCode()) == PackageTypeCodeType.IMO) {
                 packageType = referenceDataService.getDangerousPackageType(packageDetail.calcInInPackageTypeCodeType(),
                         packageDetail.getInInTypeValue());
             } else {

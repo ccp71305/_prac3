@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
@@ -25,10 +26,13 @@ import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.InputMismatchException;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -42,8 +46,8 @@ import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
 import static com.inttra.mercury.user.utils.Constants.NETWORK_ADMIN_ROLE;
 import static com.inttra.mercury.user.utils.Constants.NETWORK_USER_ROLE;
 import static com.inttra.mercury.user.utils.Constants.OCEANSCHEDULE_USER_ROLE;
-import static com.inttra.mercury.user.utils.Constants.SUDO_ADMIN_ROLE;
 import static com.inttra.mercury.user.utils.Constants.PAYCARGO_PAYNOW_LEGAL_AGREEMENT_ATTR_CODE;
+import static com.inttra.mercury.user.utils.Constants.SUDO_ADMIN_ROLE;
 
 @Slf4j
 public class MercuryUserService {
@@ -447,5 +451,33 @@ public class MercuryUserService {
 
     public void removeUser(Integer userId) {
         userDao.removeUser(userId);
+    }
+
+    public void upsertCookieConsentAttributes(int userId, Map<CookieConsentAttributeType, Object> consentAttributes) {
+        User user = getUserById(userId);
+        Integer user_Id = user.isLegacyUser() ?  user.getLegacyUserId() : user.getUserId();
+        consentAttributes.putIfAbsent(CookieConsentAttributeType.Cookie_Consent, true); // default if missing
+        consentAttributes.entrySet().forEach(consentAttribute -> {
+            UserAttribute userAttribute = UserAttribute.builder().userId(user_Id)
+                    .legacyUser(user.isLegacyUser())
+                    .attributeTypeCode(consentAttribute.getKey().name())
+                    .value(consentAttribute.getValue() == null ? String.valueOf(false) : String.valueOf(consentAttribute.getValue()))
+                    .createdBy(String.valueOf(userId))
+                    .lastModifiedBy(String.valueOf(userId))
+                    .build();
+            userDao.insertOrUpdateUserAttribute(userAttribute);
+        });
+    }
+
+    public Map<CookieConsentAttributeType, Object> getCookieConsentAttributes(User user) {
+        Integer user_Id = user.isLegacyUser() ?  user.getLegacyUserId() : user.getUserId();
+        Map<CookieConsentAttributeType, Object> cookieConsentAttributes = new HashMap<>();
+        Arrays.stream(CookieConsentAttributeType.values())
+                .map(cookieConsentAttributeType -> userDao.getSingleUserAttribute(user_Id, user.isLegacyUser(), cookieConsentAttributeType.name()))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .forEach(userAttribute ->
+                        cookieConsentAttributes.put(CookieConsentAttributeType.valueOf(userAttribute.getAttributeTypeCode()), Boolean.valueOf(userAttribute.getValue())));
+        return cookieConsentAttributes;
     }
 }

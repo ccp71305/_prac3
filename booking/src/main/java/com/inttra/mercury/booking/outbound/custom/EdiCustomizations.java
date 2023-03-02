@@ -198,9 +198,10 @@ public class EdiCustomizations {
                                 /**more than 1 result for the pass through code was found - hence equate with the carrier sent address
                                 to get the correct value**/
                                 if(passThroughCodeMatches.size()>1 && StringUtils.isNotBlank(carrierSentAddress)) {
+                                    String finalCarrierSentAddress = carrierSentAddress;
                                     heinekenCustomization = passThroughCodeMatches.stream()
                                             .filter(m -> StringUtils.isNotBlank(m.getCarrierNADAddressToInttra())
-                                    && m.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
+                                    && finalCarrierSentAddress.equalsIgnoreCase(m.getCarrierNADAddressToInttra()))
                                             .findFirst().orElse(null);
 
                                 }else{
@@ -226,7 +227,12 @@ public class EdiCustomizations {
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.MainCarriage);
                         }
                         else{
-                            log.info("No heineken customization was resolved");
+                            log.info("No heineken customization was resolved--sending nad+tr in loc+9:"+carrierSentAddress);
+                            if(null!=carrierSentAddress){
+                                carrierSentAddress = carrierSentAddress.length() > 70 ? trimAddress(carrierSentAddress) : carrierSentAddress;
+                                setCountryForHeinekenWhenNoMatch(contract, carrierSentAddress, TransportStageType.PreCarriage);
+                                setCountryForHeinekenWhenNoMatch(contract, carrierSentAddress, TransportStageType.MainCarriage);
+                            }
                         }
                     }
                 }
@@ -261,6 +267,16 @@ public class EdiCustomizations {
                         .countryCodeValue(inttraCode)
                         .countryName(inttraAddress)
                         .build()));
+    }
+
+    private void setCountryForHeinekenWhenNoMatch(Contract contract, String inttraAddress, TransportStageType transportStageType) {
+        contract.calcTrasnportLegs().stream()
+                .filter(l -> l.getStage().equals(transportStageType))
+                .map(TransportLeg::getStartLocation)
+                .findFirst().ifPresent(
+                        s -> s.setCountry(Country.builder()
+                                .countryName(inttraAddress)
+                                .build()));
     }
 
     private String getCarrierSentAddress(TransactionParty fullDropOff) {
