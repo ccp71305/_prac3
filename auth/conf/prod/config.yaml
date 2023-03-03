@@ -174,8 +174,6 @@ metrics:
         - com.inttra.mercury.auth.resources.AuthResource.validateToken
       expansions:
         - COUNT
-        - MIN
-        - MAX
         - P99
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
