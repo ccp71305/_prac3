@@ -151,19 +151,90 @@ txTrackingElasticSearch:
    service: es
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 30 second                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
         - network:prod            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
-      #expansions:                           # Optional. Defaults to (all).
+      includes:                             # Optional. Defaults to (all).
+        - jvm.memory.heap.max
+        - jvm.memory.heap.used
+        - jvm.memory.total.max
+        - jvm.memory.total.used
+        - jvm.threads.*
+        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
+        - com.inttra.mercury.alias.resource.LocationAliasResource.findAlias
+        - com.inttra.mercury.alias.resource.LocationAliasResource.findLocationsAlias
+        - com.inttra.mercury.alias.resource.ParticipantAliasResource.findAlias
+        - com.inttra.mercury.alias.resource.ParticipantAliasResource.findParticipantsAlias
+        - com.inttra.mercury.alias.resource.ParticipantAliasResource.searchAlias
+        - com.inttra.mercury.connections.resource.ConnectionsResource.searchConnections
+        - com.inttra.mercury.connections.resource.ConnectionsResource.verifyConnection
+        - com.inttra.mercury.containertype.resources.ContainerTypeResource.getContainerTypes
+        - com.inttra.mercury.dgs.resources.DGSResource.searchDGS
+        - com.inttra.mercury.eblproviders.resource.EblProviderResource.findAllCarrierEblProvider
+        - com.inttra.mercury.emailservice.resource.BlacklistEmailResource.fetchAll
+        - com.inttra.mercury.emailservice.resource.BlacklistEmailResource.filterBlacklistedEmails
+        - com.inttra.mercury.emailservice.resource.BlacklistEmailResource.find
+        - com.inttra.mercury.geography.resources.CountryResource.getCountry
+        - com.inttra.mercury.geography.resources.CountryResource.search
+        - com.inttra.mercury.geography.resources.CustomLocationResource.getAllCustomLocations
+        - com.inttra.mercury.geography.resources.CustomLocationResource.getCustomLocation
+        - com.inttra.mercury.geography.resources.CustomLocationResource.getCustomLocationByName
+        - com.inttra.mercury.geography.resources.GeographyResource.getByCountryAndSubdivision
+        - com.inttra.mercury.geography.resources.GeographyResource.getByGeographyCode
+        - com.inttra.mercury.geography.resources.GeographyResource.getByLocationCode
+        - com.inttra.mercury.geography.resources.GeographyResource.search
+        - com.inttra.mercury.geography.resources.LocationResource.getLocation
+        - com.inttra.mercury.geography.resources.PartnerCustomLocationResource.getAllCustomLocationsByInttraCompanyId
+        - com.inttra.mercury.geography.resources.SubdivisionResource.getSubdivision
+        - com.inttra.mercury.globalcompany.resource.GlobalCompanyResource.get
+        - com.inttra.mercury.globalcompany.resource.GlobalCompanyResource.getGlobalCompanies
+        - com.inttra.mercury.hscode.resources.HSCodeResource.getAllChapters
+        - com.inttra.mercury.hscode.resources.HSCodeResource.getChapterByChapterCode
+        - com.inttra.mercury.hscode.resources.HSCodeResource.getHSCode
+        - com.inttra.mercury.hscode.resources.HSCodeResource.getHSCodesForSubChapter
+        - com.inttra.mercury.hscode.resources.HSCodeResource.getSubChaptersForChapter
+        - com.inttra.mercury.hscode.resources.HSCodeResource.getSubChaptersForSubChapterCode
+        - com.inttra.mercury.hscode.resources.HSCodeResource.searchHSCode
+        - com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource.getIntegrationProfile
+        - com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource.searchByNameOrEdiId
+        - com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource.searchEdiFtpIds
+        - com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource.searchIntegrationProfile
+        - com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource.getIntegrationProfileFormat
+        - com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource.getIntegrationProfileFormatById
+        - com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource.searchIntegrationProfileFormat
+        - com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFResource.getIntegrationProfileFormatsForInttraCompanyId
+        - com.inttra.mercury.message.resources.FormatResource.getAll
+        - com.inttra.mercury.message.resources.FormatResource.getFormatById
+        - com.inttra.mercury.module.resources.ModuleResource.getModuleContext
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getAllActiveGLVParticipants
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getAllRelatedParticipants
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getChildren
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getEntitlements
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getEntitlementsByIdentifier
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getNetworkParticipant
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getNetworkParticipantChildren
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getParticipantAttributeByCompany
+        - com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource.getParticipantsTree
+        - com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource.findOptionalValidationByHashKey
+        - com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource.getOptionalValidations
+        - com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource.listRules
+        - com.inttra.mercury.packagetype.resources.PackageTypeResource.getPackageTypes
+        - com.inttra.mercury.partnerships.resource.PartnershipResource.getPartnershipParticipants
+        - com.inttra.mercury.partnerships.resource.PartnershipResource.getPartnershipViews
+        - com.inttra.mercury.partnerships.resource.PartnershipResource.getPartnerships
+        - com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource.getAllStatusEventCodes
+        - com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource.getStatEventCodes
+        - com.inttra.mercury.subscriptions.resources.SubscriptionsResource.findByHashKey
+        - com.inttra.mercury.subscriptions.resources.SubscriptionsResource.getModuleSubscriptions
+        - com.inttra.mercury.subscriptions.resources.SubscriptionsResource.getSubscription
+      expansions:                           # Optional. Defaults to (all).
+        - COUNT
+        - P99
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
       transport:
