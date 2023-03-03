@@ -150,19 +150,19 @@ txTrackingElasticSearch:
    service: es
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 30 second                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
         - network:test            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
-      #expansions:                           # Optional. Defaults to (all).
+      includes:                             # Optional. Defaults to (all).
+        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
+      expansions:                           # Optional. Defaults to (all).
+        - COUNT
+        - P99
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
       transport:
