@@ -142,7 +142,7 @@ jerseyClient:
   timeout: 2s
 
 metrics:
-  frequency: 20 second
+  frequency: 30 second
 #  reporters:
 #    - type: datadog
 #      host: https://app.datadoghq.com/api/
