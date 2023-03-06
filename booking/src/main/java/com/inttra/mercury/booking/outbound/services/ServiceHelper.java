@@ -109,7 +109,7 @@ public class ServiceHelper {
                                 && StringUtils.isNotBlank(packageDetails1.getTypeValue())){
                             Optional<com.inttra.mercury.booking.networkservices.referencedata.model.PackageType> packageType =
                             referenceDataService.getDangerousPackageType(PackageTypeCodeType.IMO,packageDetails1.getTypeValue());
-                            if (!packageType.isPresent()) {
+                            if (packageType.isPresent()) {
                                 packageDetails1.setTypeDescription(packageType.get().getDescription());
                                 packageDetails1.setTypeCode(null);
                                 packageDetails1.setTypeValue(null);
