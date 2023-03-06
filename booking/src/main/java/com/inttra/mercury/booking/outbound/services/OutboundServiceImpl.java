@@ -41,7 +41,6 @@ import com.inttra.mercury.booking.networkservices.integrationprofileformat.Integ
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
-import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
@@ -126,7 +125,6 @@ public class OutboundServiceImpl implements OutboundService {
     private final BookingConfig bookingConfig;
     private final EmailSenderConfig emailSenderConfig;
     private final PartyNameAddressFormatter partyNameAddressFormatter;
-    private final ReferenceDataService referenceDataService;
     private final ServiceHelper serviceHelper;
 
 
@@ -152,7 +150,6 @@ public class OutboundServiceImpl implements OutboundService {
             BookingConfig bookingConfig,
             EmailSenderConfig emailSenderConfig,
             PartyNameAddressFormatter partyNameAddressFormatter,
-            ReferenceDataService referenceDataService,
             ServiceHelper serviceHelper) {
 
         this.enrichmentService = enrichmentService;
@@ -174,7 +171,6 @@ public class OutboundServiceImpl implements OutboundService {
         this.bookingConfig = bookingConfig;
         this.emailSenderConfig = emailSenderConfig;
         this.partyNameAddressFormatter = partyNameAddressFormatter;
-        this.referenceDataService = referenceDataService;
         this.serviceHelper = serviceHelper;
     }
 
