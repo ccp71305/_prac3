@@ -31,6 +31,9 @@ public class PortPairReadOnlyDao {
     }
 
 
+    public boolean isEnabled (String externalServiceName){
 
+        return portPairReadOnlyMapper.isEnabled(externalServiceName);
+    }
 
 }

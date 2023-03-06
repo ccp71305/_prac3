@@ -1,5 +1,8 @@
 package com.inttra.mercury.visibility.lambda;
 
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
+import com.amazonaws.services.dynamodbv2.document.Item;
+import com.amazonaws.services.dynamodbv2.document.Table;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
@@ -7,24 +10,26 @@ import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.s3.AmazonS3;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.messaging.util.Json;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoField;
+import java.util.List;
+import java.util.Map;
 
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     private static final Logger log = LoggerFactory.getLogger(VisibilityS3Archiver.class);
     private String s3ArchiveBucket;
     private AmazonS3 s3Client;
     private ObjectMapper mapper;
-    private ContainerEventDao containerEventDao;
+    private DynamoDB dynamoDB;
+    private String containerEventTableName;
 
     public VisibilityS3Archiver() {
         this(HandlerSupport.getS3ArchiveBucket(),
@@ -34,20 +39,23 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     public VisibilityS3Archiver(String s3ArchiveBucket,
                                 String dynamoDbEnvironment) {
         this(s3ArchiveBucket,
-                HandlerSupport.getContainerEventDao(dynamoDbEnvironment),
+                dynamoDbEnvironment,
+                HandlerSupport.getDynamoDB(),
                 HandlerSupport.newS3Client(),
                 HandlerSupport.getObjectMapper());
     }
 
     public VisibilityS3Archiver(String s3ArchiveBucket,
-                                ContainerEventDao containerEventDao,
+                                String dynamoDbEnvironment,
+                                DynamoDB dynamoDB,
                                 AmazonS3 s3Client,
                                 ObjectMapper objectMapper) {
         try {
             this.s3ArchiveBucket = s3ArchiveBucket;
             this.s3Client = s3Client;
             this.mapper = objectMapper;
-            this.containerEventDao = containerEventDao;
+            this.dynamoDB = dynamoDB;
+            this.containerEventTableName = dynamoDbEnvironment + "_container_events";
         } catch (Exception e) {
             log.error("Failed to initialize", e);
         }
@@ -56,7 +64,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     @Override
     public Boolean handleRequest(SQSEvent sqsEvent, Context context) {
         String dynamoDbId = null;
-        ContainerEvent containerEvent = null;
+        long st = System.currentTimeMillis();
         try {
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
@@ -77,24 +85,61 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 }
 
                 dynamoDbId = dynamodbStreamRecord.getDynamodb().getKeys().get(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY).getS();
-                containerEvent = containerEventDao.getSingleById(dynamoDbId);
-                if (containerEvent == null || containerEvent.getContainerEventSubmission() == null) {
-                    log.warn("Invalid container event id {}", dynamoDbId);
-                    return true;
-                } else if (containerEvent.getEnrichedProperties() != null &&
-                        containerEvent.getEnrichedProperties().getStatusEventCode() != null &&
-                        ProcessingConstants.GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode())) {
-                    log.warn("Ignoring container event id {}", dynamoDbId);
-                    return true;
-                }
+                Table table = dynamoDB.getTable(containerEventTableName);
+                Item item = table.getItem("id", dynamoDbId);
+                if (item != null) {
+                    Map<String, Object> itemAsMap = item.asMap();
 
-                String containerEventJson = Json.toJsonString(containerEvent);
-                String key = createS3Key(OffsetDateTime.now(ZoneOffset.UTC), containerEvent.getHashKey());
-                writeToS3(s3ArchiveBucket, key, containerEventJson);
+                    String containerEventSubmissionJson = (String)itemAsMap.getOrDefault("containerEventSubmission", null);
+                    Map<String, Object> containerEventSubmission = stringToMap(containerEventSubmissionJson);
+                    if (containerEventSubmission != null) {
+
+                        String enrichedPropertiesJson = (String) itemAsMap.getOrDefault("enrichedProperties", null);
+                        Map<String, Object> enrichedProperties = stringToMap(enrichedPropertiesJson);
+                        String statusCode = getStatusCode(enrichedProperties);
+                        if (ProcessingConstants.GPS_EVENT_CODE.equalsIgnoreCase(statusCode)) {
+                            log.warn("GPS Event - Ignoring container event id {}", dynamoDbId);
+                            return true;
+                        }
+
+                        String metaDataJson = (String) itemAsMap.getOrDefault("metaData", null);
+                        Map<String, Object> metaData = stringToMap(metaDataJson);
+
+                        if (enrichedProperties != null) {
+                            Map<String, Object> transportationDetails = (Map<String, Object>) containerEventSubmission.getOrDefault("transportationDetails", null);
+                            if (transportationDetails != null) {
+                                Map<String, Object> resolvedTransportationLocation = (Map<String, Object>) enrichedProperties.getOrDefault("transportationLocationGeography", null);
+                                if (resolvedTransportationLocation != null) {
+                                    List<Map<String, Object>> transportationLocations = (List<Map<String, Object>>) transportationDetails.getOrDefault("transportationLocations", null);
+                                    transportationLocations.forEach(transportationLocationMap -> {
+                                        String locationType = (String) transportationLocationMap.getOrDefault("locationType", "null");
+                                        String identifierType = (String) transportationLocationMap.getOrDefault("identifierType", "null");
+                                        String identifierValue = (String) transportationLocationMap.getOrDefault("identifierValue", "null");
+                                        String key = locationType + " : " + identifierType + " : " + identifierValue;
+                                        Map<String, Object> resolvedLocation = (Map<String, Object>) resolvedTransportationLocation.getOrDefault(key, null);
+                                        transportationLocationMap.put("resolvedLocation", resolvedLocation);
+                                    });
+                                    enrichedProperties.remove("transportationLocationGeography");
+                                }
+                            }
+                        }
+                        itemAsMap.put("containerEventSubmission", containerEventSubmission);
+                        itemAsMap.put("enrichedProperties", enrichedProperties);
+                        itemAsMap.put("metaData", metaData);
+
+                        String containerEventJson = mapToString(itemAsMap);
+                        String s3Key = createS3Key(OffsetDateTime.now(ZoneOffset.UTC), dynamoDbId);
+                        writeToS3(s3ArchiveBucket, s3Key, containerEventJson);
+                        return true;
+                    }
+                }
+                log.warn("Invalid container event id {}", dynamoDbId);
             }
         } catch (Exception ex) {
             log.error("Failed to process transaction : {}\n", ex.getMessage(), ex);
-            throw new VisibilityS3ArchiveException(String.format("Failed to write ContainerEvent to S3 for Key Id -> %s", containerEvent), ex);
+            throw new VisibilityS3ArchiveException(String.format("Failed to write ContainerEvent to S3 for Key Id -> %s", dynamoDbId), ex);
+        } finally {
+            log.info("Time to run = {}ms", (System.currentTimeMillis() - st) ) ;
         }
         return true;
     }
@@ -112,5 +157,37 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 offsetDateTime.get(ChronoField.DAY_OF_MONTH),
                 offsetDateTime.get(ChronoField.HOUR_OF_DAY),
                 id);
+    }
+
+    private String getStatusCode(Map<String, Object> enrichmentProperties) {
+        if (enrichmentProperties != null) {
+            Map<String, Object> statusEventCode = (Map<String, Object>)enrichmentProperties.getOrDefault("statusEventCode", null);
+            if (statusEventCode != null) {
+                return (String)statusEventCode.getOrDefault("eventCode", null);
+            }
+        }
+        return null;
+    }
+
+    private Map<String, Object> stringToMap(String source) {
+        if (source != null && source.trim().length() > 0) {
+            try {
+                return mapper.readValue(source, new TypeReference<Map<String, Object>>() {});
+            } catch (IOException e) {
+                log.warn("Could not parse source {}", source, e);
+            }
+        }
+        return null;
+    }
+
+    private String mapToString(Map<String, Object> source) {
+        if (source != null) {
+            try {
+                return mapper.writeValueAsString(source);
+            } catch (IOException e) {
+                log.warn("Could not convert source {}", source, e);
+            }
+        }
+        return null;
     }
 }

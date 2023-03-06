@@ -7,9 +7,7 @@ import com.amazonaws.retry.PredefinedBackoffStrategies;
 import com.amazonaws.retry.RetryPolicy;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -18,12 +16,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.messaging.util.Json;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 import java.util.function.Function;
 
 public class HandlerSupport {
@@ -39,22 +34,15 @@ public class HandlerSupport {
         return getenv(DYNAMODB_ENVIRONMENT_PROPERTY, x -> x);
     }
 
-    public static ContainerEventDao getContainerEventDao(String dynamoDbEnvironment) {
-        AmazonDynamoDB dynamoDBClient = AmazonDynamoDBClientBuilder
+    public static AmazonDynamoDB getDynamoDBClient() {
+        return AmazonDynamoDBClientBuilder
                 .standard()
                 .withClientConfiguration(new ClientConfiguration().withMaxErrorRetry(AWS_CLIENT_MAX_RETRY))
                 .build();
+    }
 
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-        dynamoDbConfig.setEnvironment(dynamoDbEnvironment);
-
-        DynamoDBMapperConfig mapperConfig = DynamoDBMapperConfig.builder()
-                .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(String.format("%s_", dynamoDbEnvironment)))
-                .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> String.format("%s_%s", dynamoDbEnvironment, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName())))
-                .build();
-
-        DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(dynamoDBClient, mapperConfig);
-        return new ContainerEventDao(dynamoDBMapper, mapperConfig);
+    public static DynamoDB getDynamoDB() {
+        return new DynamoDB(getDynamoDBClient());
     }
 
     public static AmazonS3 newS3Client() {

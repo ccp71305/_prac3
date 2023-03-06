@@ -3,8 +3,13 @@ package com.inttra.mercury.bkfeed.transform;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.inttra.mercury.bkfeed.TestSupport;
+import com.inttra.mercury.bkfeed.dao.BookingFeedDao;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
+import com.inttra.mercury.bkfeed.handler.impl.BookingFeedHandler;
+import com.inttra.mercury.bkfeed.service.BookingFeedService;
+import com.inttra.mercury.bkfeed.service.BookingPersistanceService;
+import com.inttra.mercury.bkfeed.service.BookingService;
 import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -18,11 +23,13 @@ import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
+import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.util.XmlSupport;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -39,12 +46,32 @@ public class RequestAmendTransformerTest {
     private BookingLocator bookingLocator;
     private BookingSupplementDao bookingSupplementDao;
 
+    private BookingFeedDao bookingFeedDao;
+
+    private BookingService bookingService;
+
+    private BookingFeedService bookingFeedService;
+
+    private BookingPersistanceService bookingPersistanceService;
+
+    RequestAmendContractTransformer requestAmendTransformer ;
+
+
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         objectMapper = new ObjectMapper();
         enrichmentService = mock(EnrichmentService.class);
         bookingLocator = mock(BookingLocator.class);
         bookingSupplementDao = mock(BookingSupplementDao.class);
+        bookingFeedDao = mock(BookingFeedDao.class);
+        bookingPersistanceService  = mock(BookingPersistanceService.class);
+        //requestAmendTransformer = mock(RequestAmendContractTransformer.class);
+        requestAmendTransformer = new RequestAmendContractTransformer(enrichmentService,bookingLocator,bookingSupplementDao);
+        bookingFeedService = mock(BookingFeedService.class);
+        bookingService = new BookingService(requestAmendTransformer,null, null,null,bookingPersistanceService);
+
+
+
     }
 
     @Test
@@ -149,4 +176,72 @@ public class RequestAmendTransformerTest {
         verify(enrichmentService, times(1)).getEnrichedAttributes(any());
         verifyNoMoreInteractions(bookingSupplementDao, bookingLocator, enrichmentService);
     }
+
+    @Test
+    public void testSORequest() throws Exception {
+
+        ExportBRPartInt exportBRPartInt = XmlSupport.getAsObject(TestSupport.getResourceAsString("so_request_message.xml"), ExportBRPartInt.class);
+        ValidateAdditionalSync harmObj = mock(ValidateAdditionalSync.class);
+        CBookingVO bookingVO = new CBookingVO(NDataFeedSubType.SO_CUSTOMER);
+        bookingVO.setPartnerObj(exportBRPartInt);
+        bookingVO.setHarmObj(harmObj);
+
+        RequestAmendContractTransformer transformer = new RequestAmendContractTransformer(enrichmentService, bookingLocator, bookingSupplementDao);
+        BookingDetail bookingDetail = transformer.getBookingMessage(bookingVO);
+        Assert.assertNotNull(bookingDetail);
+        Contract contract = bookingDetail.getPayload();
+
+        BookingSupplementDetails supplementDetails = BookingSupplementDetails.builder()
+                .carrierReferenceNumber("SObn_ananya_CRN4")
+                .shipmentId("TestShipmentId")
+                .build();
+        when(bookingSupplementDao.getBookingSupplementDetails(any())).thenReturn(supplementDetails);
+
+        Assert.assertNotNull(contract);
+        Assert.assertEquals(contract.getClass(), SOBookingRequestContract.class);
+        Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
+        Assert.assertEquals(contract.getCarrierReferenceNumber(), "SObn_ananya_CRN4");
+        Assert.assertEquals(((BookingRequestContract) contract).getRoutingInstructions().get(0), "ROUTING INSTRUCTIONS");
+        verify(bookingSupplementDao, times(1)).getBookingSupplementDetails(any());
+        verify(enrichmentService, times(1)).getEnrichedAttributes(any());
+        verifyNoMoreInteractions(bookingSupplementDao, bookingLocator, enrichmentService);
+    }
+
+
+    @Test
+    public void testSORequestFull() throws Exception {
+
+        String harmPayload = TestSupport.getResourceAsString("so_harm_payload.xml");
+
+        CMessageContext context = new CMessageContext();
+        context.setDataFeedSubType(NDataFeedSubType.SO_CUSTOMER);
+        context.setTransactionId(new BigDecimal(12345881));
+        context.setPayload(harmPayload);
+
+
+        BookingSupplementDetails supplementDetails = BookingSupplementDetails.builder()
+                .carrierReferenceNumber("SObn_ananya_CRN4")
+                .shipmentId("TestShipmentId")
+                .build();
+        //when(requestAmendTransformer.getBookingMessage(any())).thenCallRealMethod();book
+        when(bookingSupplementDao.getBookingSupplementDetails(any())).thenReturn(supplementDetails);
+        when(bookingFeedDao.getBookingDetailsForPartnerPayLoad(any())).thenReturn(new CBookingVO(NDataFeedSubType.SO_CUSTOMER));
+        //doCallRealMethod().when(bookingService).processBookingMessage(any());
+
+        BookingFeedHandler bkfh = new BookingFeedHandler(bookingFeedService,bookingService);
+
+        bkfh.processMessage(context);
+
+        /*Assert.assertNotNull(contract);
+        Assert.assertEquals(contract.getClass(), SOBookingRequestContract.class);
+        Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
+        Assert.assertEquals(contract.getCarrierReferenceNumber(), "SObn_ananya_CRN4");
+        Assert.assertEquals(((BookingRequestContract) contract).getRoutingInstructions().get(0), "ROUTING INSTRUCTIONS");
+       */ verify(bookingSupplementDao, times(1)).getBookingSupplementDetails(any());
+        verify(enrichmentService, times(1)).getEnrichedAttributes(any());
+        verifyNoMoreInteractions(bookingSupplementDao, bookingLocator, enrichmentService);
+    }
+
+
+
 }

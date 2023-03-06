@@ -7,6 +7,7 @@ import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 @JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum SegregationGroup {
@@ -47,15 +48,8 @@ public enum SegregationGroup {
 
     @JsonCreator
     public static SegregationGroup forValues(@JsonProperty("group") Integer group, @JsonProperty("groupCode") String groupCode, @JsonProperty("description") String description) {
-            if(group==null && StringUtils.isBlank(description) && StringUtils.isNotBlank(groupCode)){
-                return Arrays.stream(SegregationGroup.values())
-                        .filter(segregationGroup -> segregationGroup.groupCode.equalsIgnoreCase(groupCode) ).findFirst().get();
-            }else{
-                return Arrays.stream(SegregationGroup.values())
-                        .filter(segregationGroup -> segregationGroup.group == group &&
-                                segregationGroup.groupCode.equalsIgnoreCase(groupCode) &&
-                                segregationGroup.description.equalsIgnoreCase(description)).findFirst().get();
-            }
+        return Arrays.stream(SegregationGroup.values())
+                .filter(Objects::nonNull)
+                .filter(segregationGroup -> groupCode.equalsIgnoreCase(segregationGroup.groupCode)).findFirst().get();
     }
-
 }
