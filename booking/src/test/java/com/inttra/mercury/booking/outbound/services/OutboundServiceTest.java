@@ -183,7 +183,8 @@ public class OutboundServiceTest {
         customizationHandler = mock(CustomizationHandler.class);
         bookingConfig = mock(BookingConfig.class);
         when(bookingConfig.getMailConfig()).thenReturn(MailConfig.builder().removeNestedEmailTag(Boolean.FALSE).build());
-        serviceHelper = Mockito.mock(ServiceHelper.class);
+        ReferenceDataService ref = mock(ReferenceDataService.class);
+        serviceHelper = new ServiceHelper(ref);
     }
 
     private void setUpBookingDetail() {
