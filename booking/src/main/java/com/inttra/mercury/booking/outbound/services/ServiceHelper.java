@@ -8,12 +8,17 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.javers.common.collections.Arrays;
 
+import javax.inject.Inject;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +27,15 @@ import java.util.Optional;
 public class ServiceHelper {
 
     protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C","D"};
+
+    private final ReferenceDataService referenceDataService;
+
+
+    @Inject
+    public ServiceHelper(
+            ReferenceDataService referenceDataService) {
+        this.referenceDataService = referenceDataService;
+    }
 
     public static Optional<TransactionParty> getResolvedPartyByRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
         return resolvedAttributes
@@ -34,7 +48,7 @@ public class ServiceHelper {
                 .findFirst();
     }
 
-    public static void processSubscriptionPreference(SubscriptionPreferences preference, Contract copyOfContract) {
+    public void processSubscriptionPreference(SubscriptionPreferences preference, Contract copyOfContract) {
         if (preference != null && copyOfContract != null) {
             switch (preference) {
                 case INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING :
@@ -44,7 +58,7 @@ public class ServiceHelper {
                     removeNetWeightAndMarksAndNumber(copyOfContract);
                     break;
                 case INCLUDE_LATEST_DGS_IN_EDI:
-                    removeLatestDGSFields(copyOfContract);
+                    removeLatestDGSFields(copyOfContract,referenceDataService);
                     break;
                 default :
                     log.info("No available action for supplied preference : {}", preference.getCode());
@@ -80,19 +94,31 @@ public class ServiceHelper {
         }
     }
 
-    private static void removeLatestDGSFields(Contract copyOfContract) {
+    private void removeLatestDGSFields(Contract copyOfContract, ReferenceDataService referenceDataService) {
         if (copyOfContract instanceof BookingRequestContract) {
             BookingRequestContract contract = (BookingRequestContract) copyOfContract;
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
                 packageDetails.forEach(packageDetails1 -> {
 
-                   /* //if dgs preference is not enabled then dont send IMO package details
+                    //if dgs preference is not enabled then dont send IMO package details
                     if((PackageType.OUTER == packageDetails1.getPackageType() ||
                             PackageType.SINGLELINE == packageDetails1.getPackageType())
                             && PackageTypeCodeType.IMO == packageDetails1.calcPackageTypeCodeType() ){
-                        packageDetails1.setTypeCode(null);
-                        packageDetails1.setTypeValue(null);
+                        if(StringUtils.isBlank(packageDetails1.getTypeDescription())
+                                && StringUtils.isNotBlank(packageDetails1.getTypeValue())){
+                            Optional<com.inttra.mercury.booking.networkservices.referencedata.model.PackageType> packageType =
+                            referenceDataService.getDangerousPackageType(PackageTypeCodeType.IMO,packageDetails1.getTypeValue());
+                            if (packageType.isPresent()) {
+                                packageDetails1.setTypeDescription(packageType.get().getDescription());
+                                packageDetails1.setTypeCode(null);
+                                packageDetails1.setTypeValue(null);
+                            }
+                        }else{
+                            packageDetails1.setTypeCode(null);
+                            packageDetails1.setTypeValue(null);
+                        }
+
                     }else if(PackageType.INNER == packageDetails1.getPackageType()
                             && PackageTypeCodeType.IMO == packageDetails1.calcInPackageTypeCodeType()){
                         packageDetails1.setInTypeCode(null);
@@ -101,7 +127,7 @@ public class ServiceHelper {
                             && PackageTypeCodeType.IMO == packageDetails1.calcInInPackageTypeCodeType()){
                         packageDetails1.setInInTypeCode(null);
                         packageDetails1.setInInTypeValue(null);
-                    }*/
+                    }
 
                     List<DangerousGoods> dangerousGoods = packageDetails1.getDangerousGoods();
                     if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
