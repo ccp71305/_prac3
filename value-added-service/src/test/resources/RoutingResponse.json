@@ -20,8 +20,8 @@
       "displayRestriction": true,
       "routingSections": [
         {
-          "standardLocode": "DEBRV",
-          "standardLocationName": "BREMERHAVEN",
+          "startLocode": "DEBRV",
+          "startLocationName": "BREMERHAVEN",
           "endLocationName": "HAMBURG",
           "endLocode": "DEHAM",
           "modeOfTransport": "VE",
@@ -35,8 +35,8 @@
           "mainCarriage": false
         },
         {
-          "standardLocode": "DEHAM",
-          "standardLocationName": "HAMBURG",
+          "startLocode": "DEHAM",
+          "startLocationName": "HAMBURG",
           "endLocationName": "SINGAPORE",
           "endLocode": "SGSIN",
           "modeOfTransport": "VE",
@@ -80,8 +80,8 @@
       "displayRestriction": true,
       "routingSections": [
         {
-          "standardLocode": "DEBRV",
-          "standardLocationName": "BREMERHAVEN",
+          "startLocode": "DEBRV",
+          "startLocationName": "BREMERHAVEN",
           "endLocationName": "HAMBURG",
           "endLocode": "DEHAM",
           "modeOfTransport": "VE",
@@ -95,8 +95,8 @@
           "mainCarriage": false
         },
         {
-          "standardLocode": "DEHAM",
-          "standardLocationName": "HAMBURG",
+          "startLocode": "DEHAM",
+          "startLocationName": "HAMBURG",
           "endLocationName": "SINGAPORE",
           "endLocode": "SGSIN",
           "modeOfTransport": "VE",
@@ -140,8 +140,8 @@
       "displayRestriction": false,
       "routingSections": [
         {
-          "standardLocode": "DEBRV",
-          "standardLocationName": "BREMERHAVEN",
+          "startLocode": "DEBRV",
+          "startLocationName": "BREMERHAVEN",
           "endLocationName": "HAMBURG",
           "endLocode": "DEHAM",
           "modeOfTransport": "VE",
@@ -155,8 +155,8 @@
           "mainCarriage": false
         },
         {
-          "standardLocode": "DEHAM",
-          "standardLocationName": "HAMBURG",
+          "startLocode": "DEHAM",
+          "startLocationName": "HAMBURG",
           "endLocationName": "SINGAPORE",
           "endLocode": "SGSIN",
           "modeOfTransport": "VE",
@@ -192,8 +192,8 @@
       "displayRestriction": true,
       "routingSections": [
         {
-          "standardLocode": "DEBRV",
-          "standardLocationName": "BREMERHAVEN",
+          "startLocode": "DEBRV",
+          "startLocationName": "BREMERHAVEN",
           "endLocationName": "HAMBURG",
           "endLocode": "DEHAM",
           "modeOfTransport": "VE",
@@ -207,8 +207,8 @@
           "mainCarriage": false
         },
         {
-          "standardLocode": "DEHAM",
-          "standardLocationName": "HAMBURG",
+          "startLocode": "DEHAM",
+          "startLocationName": "HAMBURG",
           "endLocationName": "SINGAPORE",
           "endLocode": "SGSIN",
           "modeOfTransport": "VE",
