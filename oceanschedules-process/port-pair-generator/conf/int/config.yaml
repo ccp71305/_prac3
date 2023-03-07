@@ -69,8 +69,8 @@ portPairGeneratorConfig:
     noMessageRetryCount: 5
 
   inboundPortPairThreadPoolConfig:
-    threadCount: 8
-    maximumTasks: 10
+    threadCount: 12
+    maximumTasks: 15
     keepThreadAliveAfterExecutionInSeconds: 2
 
   outboundBucket: inttra-int-osng-workspace

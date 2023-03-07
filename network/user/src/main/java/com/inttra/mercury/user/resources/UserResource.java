@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.model.ValidateResponse;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.service.UserService;
@@ -12,7 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -27,6 +30,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Map;
 
 @Path("/user")
 @Produces(MediaType.APPLICATION_JSON)
@@ -122,5 +126,22 @@ public class UserResource {
     public boolean updatePayCargoLegal(@Context SecurityContext securityContext, @PathParam("status") LegalAgreementStatus status) {
         User user = (User) securityContext.getUserPrincipal();
         return userService.updatePayCargoLegal(user, status==LegalAgreementStatus.accepted);
+    }
+
+    @POST
+    @Timed
+    @Path("/cookieconsent/{userId}")
+    public void upsertCookieConsent(@Context SecurityContext securityContext, @Valid @Positive @PathParam("userId") int userId,
+                                    @NotEmpty Map<CookieConsentAttributeType, Object> consentAttributes) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        userService.upsertCookieConsentAttributes(inttraPrincipal, userId, consentAttributes);
+    }
+
+    @GET
+    @Timed
+    @Path("/cookieconsent/{userId}")
+    public Map<CookieConsentAttributeType, Object> getCookieConsent(@Context SecurityContext securityContext, @Valid @Positive @PathParam("userId") int userId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        return userService.getCookieConsentAttributes(inttraPrincipal, userId);
     }
 }

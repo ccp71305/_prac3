@@ -33,7 +33,7 @@ public interface CarrierConnectionMapper {
     // Get Minimal NetworkParticipant Details
     @Select("SELECT np.Id, np.inttraCompanyId, np.globalId, np.name, np.name1, np.name2, np.registered, np.headquarter, " +
             " np.globalParentId, np.status, np.createdDate, np.createdBy, np.lastModifiedDate, np.lastModifiedBy FROM " +
-            " Network.NetworkParticipant np WHERE " +
+            " Network.NetworkParticipant np WHERE np.status = 'Active' AND " +
                 // Exclude all the Networks Participants which has customer country as excluded countries.
                 // And Connection Rules Enabled (if disabled all countries are applied)
             "     (NOT EXISTS " +

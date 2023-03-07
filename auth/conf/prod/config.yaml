@@ -154,19 +154,27 @@ ptuiConfig:
 
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 30 seconds                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
         - auth:prod            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
-      #expansions:                           # Optional. Defaults to (all).
+      useRegexFilters: true
+      includes: # Optional. Defaults to (all).
+        - jvm.memory.heap.max
+        - jvm.memory.heap.used
+        - jvm.memory.total.max
+        - jvm.memory.total.used
+        - jvm.threads.*
+        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
+        - com.inttra.mercury.auth.resources.AuthResource.getPrincipal
+        - com.inttra.mercury.auth.resources.AuthResource.validateToken
+      expansions:
+        - COUNT
+        - P99
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
       transport:

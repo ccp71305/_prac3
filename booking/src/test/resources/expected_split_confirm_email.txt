@@ -89,7 +89,7 @@ Unique Consignment Number:  UCN
 Cargo Control Number:  Canadian Cargo Control Number23
 Carrier Response Date:  2019-05-22 07:05
 VGM Cut-Off Date:  2022-05-24 07:05
-SI Document Due Date:  2019-05-23
+SI Document Due Date:  2019-05-23 00:00
 
 NATURE OF CARGO
    Out of Gauge Cargo

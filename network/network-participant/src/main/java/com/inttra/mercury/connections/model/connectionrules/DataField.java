@@ -353,4 +353,17 @@ public class DataField extends FieldIdentifier<DataField> implements Cloneable {
         tempDataField.setFieldValue(fieldValue);
         return tempDataField;
     }
+
+    public void setDefaultValues() {
+        DataField masterField = getNamedField(this.getFieldName()).orElse(null);
+        if(masterField != null) {
+            this.displayName = masterField.getDisplayName();
+            this.isRequired = masterField.getIsRequired();
+            this.validationRegex = masterField.getValidationRegex();
+            this.errorText = masterField.getErrorText();
+            this.maxSize = masterField.getMaxSize();
+            this.order = masterField.getOrder();
+            this.displayType = masterField.getDisplayType();
+        }
+    }
 }

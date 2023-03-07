@@ -4,7 +4,7 @@ externalServiceDefinition:
   method: GET
   queryParams:
   headers:
-    Consumer-Key: ltHMpp0lykdfdHOR1oxGMtDBs3w7TmkX
+    Consumer-Key: Ls47LwEOHAOeBrQxm8hPVRU00cGzJA3z
   retry: 1
   scacs:
     - MAEU

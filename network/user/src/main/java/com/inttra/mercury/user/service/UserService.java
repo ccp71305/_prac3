@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
@@ -20,12 +21,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -375,4 +378,15 @@ public class UserService {
         mercuryUserService.removeUser(userId);
     }
 
+    public void upsertCookieConsentAttributes(InttraPrincipal inttraPrincipal, int userId, Map<CookieConsentAttributeType, Object> consentAttributes) {
+        if(!inttraPrincipal.getId().equals(String.valueOf(userId))) {
+            throw new ForbiddenException("Only user can consent for the cookies");
+        }
+        mercuryUserService.upsertCookieConsentAttributes(userId, consentAttributes);
+    }
+
+    public Map<CookieConsentAttributeType, Object> getCookieConsentAttributes(InttraPrincipal inttraPrincipal, int userId) {
+        User user = getUser(inttraPrincipal, userId);
+        return mercuryUserService.getCookieConsentAttributes(user);
+    }
 }

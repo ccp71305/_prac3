@@ -18,6 +18,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventEnvelopeCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
@@ -32,6 +33,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -103,7 +105,7 @@ public class GISTransaction {
         boolean excludeCarrier = carrierList.contains(containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode().toUpperCase() + ",");
         boolean excludeNonInttraBooking = Boolean.parseBoolean(preferences.getOrDefault(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false"))
                 && containerEventInbound.getEnrichedProperties().getMatchedBookings() != null
-                && containerEventInbound.getEnrichedProperties().getMatchedBookings().stream().anyMatch(MatchedBooking::isNonInttraBooking);
+                && containerEventInbound.getEnrichedProperties().getMatchedBookings().stream().allMatch(MatchedBooking::isNonInttraBooking);
         return excludeCarrier || excludeNonInttraBooking;
     }
 
@@ -519,11 +521,14 @@ public class GISTransaction {
                 containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().isEmpty()) {
             return "";
         }
+
+        Map<LocationType, Integer> locationTypeCounter = new EnumMap<>(LocationType.class);
         return containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()
                 .stream()
-                .filter(transportationLocation -> !transportationLocation.isIgnoreForOutbound())
+                .filter(transportationLocation -> shouldProcessLocationType(containerEventOutbound, transportationLocation, locationTypeCounter))
                 .flatMap(transportationLocation -> {
-                    String locationPart = buildTransportationLocation(containerEventOutbound, containerEventInbound, transportationLocation);
+
+                   String locationPart = buildTransportationLocation(containerEventOutbound, containerEventInbound, transportationLocation);
 
                     // Get valid transportation dates
                     Set<TransportationDate> transportationDates = Objects.requireNonNullElse(transportationLocation.getTransportationDates(), new HashSet<TransportationDate>())
@@ -545,6 +550,40 @@ public class GISTransaction {
                     }
                 })
                 .collect(Collectors.joining("\n"));
+    }
+
+    private static Integer getLocationTypeCounter(Map<LocationType, Integer> locationTypeCount, TransportationLocation transportationLocation) {
+        Integer locationTypeCounter = locationTypeCount.get(transportationLocation.getLocationType());
+        if (locationTypeCounter != null) {
+            locationTypeCounter = locationTypeCounter + 1;
+        } else {
+            locationTypeCounter = 1;
+        }
+        locationTypeCount.put(transportationLocation.getLocationType(),locationTypeCounter);
+        return locationTypeCounter;
+    }
+
+    private static boolean shouldProcessLocationType(ContainerEventOutbound containerEventOutbound,
+                                               TransportationLocation transportationLocation, Map<LocationType, Integer> locationTypeCount) {
+        boolean shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes =
+                Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(), "false"));
+        Integer locationTypeCounter = getLocationTypeCounter(locationTypeCount, transportationLocation);
+
+        // When the preference is not selected don't send transhipment ports in EDIFACT o/b
+        if (LocationType.TransshipmentLocation == transportationLocation.getLocationType()
+                && !shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes
+                && (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()
+                    || StatusEventEnvelopeCode.FF == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode())) {
+            return false;
+        }
+
+        // When the preference is not selected, send only one location type per outbound for non-IFTSTA/XML
+        if (!shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes
+                && locationTypeCounter > 1 && StatusEventEnvelopeCode.XML != containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            return false;
+        }
+
+        return !transportationLocation.isIgnoreForOutbound();
     }
 
     private String buildTransportationLocation(ContainerEventOutbound containerEventOutbound,
