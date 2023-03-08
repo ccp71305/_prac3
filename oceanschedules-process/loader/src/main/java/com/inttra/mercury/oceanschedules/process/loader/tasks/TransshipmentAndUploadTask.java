@@ -12,7 +12,6 @@ import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConf
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.S3Config;
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
-import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
@@ -86,7 +85,10 @@ public class TransshipmentAndUploadTask {
             final ZonedDateTime processDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
-            if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
+            if (elasticsearchUtil.carrierHasPreFetchIndex(scac)) {
+                elasticsearchUtil.assignAliasToMostRecentPreFetchIndex(scac);
+                elasticsearchUtil.deleteExpiredIndices(scac);
+            } else if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
                 final String newIndexName = elasticsearchUtil.createCarrierDatetimeIndex(scac, processDateTime);
 
                 // delete index is exception is thrown
@@ -119,45 +121,6 @@ public class TransshipmentAndUploadTask {
             return false;
         }
         return true;
-    }
-
-    @Deprecated
-    private void createTransshipmentsAndUploadToES(String scac, String newIndexName) throws FileNotFoundException {
-        SparkConf conf = createSparkConf(scac, newIndexName);
-        try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
-            try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
-
-                JavaRDD<ElasticSearchOSRecord> esUpload;
-                Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
-
-                long portPairCount = portPairs.count();
-                log.info(String.format("Port Pairs being processed: %d", portPairCount));
-                if (portPairCount == 0) {
-                    log.warn("No port-pairs were found in source data.");
-                    esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
-                } else {
-                    createTransshipmentDataset(javaSparkContext, sparkSession);
-
-                    // Get carrier ID from port pairs
-                    String carrierId = SparkUtil.getCarrierIdFromPortPairs(portPairs);
-                    log.info(String.format("Carrier ID: %s", carrierId));
-
-                    // Get service transshipment port rows for the given carrier ID
-                    Dataset<Row> carrierServiceTSFilter = SparkUtil.createServiceTsPortForCarrier(sparkSession, carrierId);
-
-
-                    // If service transshipment port rows are found, then create transshipments and upload to elasticsearch
-                    // Otherwise upload to elasticsearch without transshipments
-                    if (carrierServiceTSFilter.count() > 0) {
-                        esUpload = SparkUtil.createDirectWithTransshipment(sparkSession);
-                    } else {
-                        esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
-                    }
-                }
-                log.info(String.format("Total Port Pairs being saved: %d", esUpload.count()));
-                JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
-            }
-        }
     }
 
     private SparkConf createSparkConf(String scac, String indexName) {
@@ -200,15 +163,6 @@ public class TransshipmentAndUploadTask {
         }
         Collections.sort(subFolders);
         return subFolders.get(subFolders.size() - 1);
-    }
-
-    @SuppressWarnings("unchecked")
-    private void createTransshipmentDataset(JavaSparkContext javaSparkContext, SparkSession sparkSession) {
-        S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
-        final String s3TransshipmentBucket = s3Config.getS3ConfigBucket();
-        final String s3TransshipmentFile = s3Config.getS3ServiceTranshipment();
-        String s3SourceFile = S3A_PREFIX + concatenateByS3PathDelimiter(s3TransshipmentBucket, s3TransshipmentFile);
-        SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, s3SourceFile);
     }
 
     private String createSparkPath(String sourceBucket, String carrierSourceFolder) {

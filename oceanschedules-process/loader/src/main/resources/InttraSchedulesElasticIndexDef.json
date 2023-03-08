@@ -1,0 +1,175 @@
+{
+      "properties": {
+        "shortenedScheduleId": {
+          "type": "keyword"
+        },
+        "scac": {
+          "type": "keyword"
+        },
+        "carrierName": {
+          "type": "text"
+        },
+        "serviceName": {
+          "type": "text"
+        },
+        "vesselName": {
+          "type": "text"
+        },
+        "voyageNumber": {
+          "type": "text"
+        },
+        "imoNumber": {
+          "type": "keyword"
+        },
+        "originUnloc": {
+          "type": "keyword"
+        },
+        "originCountry": {
+          "type": "text"
+        },
+        "originCityName": {
+          "type": "text"
+        },
+        "originSubdivision": {
+          "type": "text"
+        },
+        "originTerminal": {
+          "type": "text"
+        },
+        "destinationUnloc": {
+          "type": "keyword"
+        },
+        "destinationCountry": {
+          "type": "text"
+        },
+        "destinationSubdivision": {
+          "type": "text"
+        },
+        "destinationCityName": {
+          "type": "text"
+        },
+        "destinationTerminal": {
+          "type": "text"
+        },
+        "originDepartureDate": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "destinationArrivalDate": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "estimatedTerminalCutoff": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "terminalCutoff": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "bkCutoff": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "siCutoff": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "hazBkCutoff": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "vgmCutoff": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "reeferCutoff": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "totalDuration": {
+          "type": "short"
+        },
+        "scheduleType": {
+          "type": "keyword"
+        },
+        "legs": {
+          "type": "nested",
+          "properties": {
+            "sequence": {
+              "type": "short"
+            },
+            "transportID": {
+              "type": "keyword"
+            },
+            "serviceName": {
+              "type": "text"
+            },
+            "transportType": {
+              "type": "keyword"
+            },
+            "transportName": {
+              "type": "text"
+            },
+            "conveyanceNumber": {
+              "type": "text"
+            },
+            "departureUnloc": {
+              "type": "keyword"
+            },
+            "departureCityName": {
+              "type": "text"
+            },
+            "departureCountry": {
+              "type": "text"
+            },
+            "departureSubdivision": {
+              "type": "text"
+            },
+            "departureTerminal": {
+              "type": "text"
+            },
+            "departureDate": {
+              "type": "date",
+              "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+              "ignore_malformed": true
+            },
+            "arrivalUnloc": {
+              "type": "keyword"
+            },
+            "arrivalCityName": {
+              "type": "text"
+            },
+            "arrivalCountry": {
+              "type": "text"
+            },
+            "arrivalSubdivision": {
+              "type": "text"
+            },
+            "arrivalTerminal": {
+              "type": "text"
+            },
+            "arrivalDate": {
+              "type": "date",
+              "format": "yyyy-MM-dd HH:mm:ss.S||yyyy-MM-dd HH:mm:ss",
+              "ignore_malformed": true
+            },
+            "transshipmentIndicator": {
+              "type": "keyword"
+            },
+            "transitDuration": {
+              "type": "short"
+            }
+          }
+        }
+      }
+ }
