@@ -814,15 +814,15 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<!--AS part of DGS ION-2668 - START -->
 			<xs:element name="PackageTypeCode" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
-						<xs:minLength value="2"/>
-						<xs:maxLength value="2"/>
-						<xs:pattern value="[A-Z0-9]{2}"/>
+						<xs:pattern value="[A-Z0-9]{2,17}"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<!--AS part of DGS ION-2668 - END -->
 			<xs:element name="PackageTypeDescription" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
@@ -911,9 +911,10 @@
 			</xs:element>
 			<xs:element name="PackageTypeCode" minOccurs="0">
 				<xs:simpleType>
+					<!--AS part of DGS ION-2668  -->
 					<xs:restriction base="xs:string">
 						<xs:minLength value="2"/>
-						<xs:maxLength value="2"/>
+						<xs:maxLength value="17"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -1053,9 +1054,10 @@
 			</xs:element>
 			<xs:element name="PackageTypeCode" minOccurs="0">
 				<xs:simpleType>
+					<!--AS part of DGS ION-2668 -->
 					<xs:restriction base="xs:string">
 						<xs:minLength value="2"/>
-						<xs:maxLength value="2"/>
+						<xs:maxLength value="17"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -1243,7 +1245,8 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="InhalantHazard" type="xs:boolean" minOccurs="0"/>
+			<!-- changed as pert of DGS ION-2668 -->
+			<xs:element name="InhalantHazard" type="xs:string" minOccurs="0"/>
 			<xs:element name="AggregationState" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
@@ -1268,7 +1271,7 @@
 			<xs:element name="HazardousGoodsRadioactivity" type="RadioActivityType" minOccurs="0"/>
 			<xs:element name="HazardousGoodsAcidConcentrtn" type="SolutionConcentrationType" minOccurs="0"/>
 			<xs:element name="HazardousGoodsSplitDetails" type="SplitGoodsDetailType" minOccurs="0" maxOccurs="999"/>
-			<!--  Added for DGS ION-2757 - START-->
+			<!--  Added for DGS ION-2668 - START-->
 			<xs:element name="UNNumberVariant" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
@@ -1340,7 +1343,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<!--  Added for DGS ION-2757 - END-->
+			<!--  Added for DGS ION-2668 - END-->
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="InstructionTypeType">
@@ -1615,7 +1618,7 @@
 			</xs:element>
 			<xs:element name="EquipmentReferenceInformation" type="EquipmentReferenceInformationType" minOccurs="0" maxOccurs="9"/>
 			<xs:element name="EquipmentParty" type="EquipmentPartyType" minOccurs="0" maxOccurs="9"/>
-			<!-- Added for DGS ION-2757 - START-->
+			<!-- Added for DGS ION-2668 - START-->
 			<xs:element name="TypeAndAmountOfFumigant" minOccurs="0" >
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
@@ -1624,7 +1627,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="FumigationDateAndTime" type="DateTimeCodeType" minOccurs="0" />
-			<!--  Added for DGS ION-2757 - END-->
+			<!--  Added for DGS ION-2668 - END-->
 		</xs:sequence>
 		<xs:attribute name="EquipmentSupplier">
 			<xs:simpleType>
