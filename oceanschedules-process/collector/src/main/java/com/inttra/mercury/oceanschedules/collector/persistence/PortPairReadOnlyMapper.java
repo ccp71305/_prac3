@@ -15,7 +15,7 @@ public interface PortPairReadOnlyMapper {
     @Select("<script>" +
             "SELECT id, scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier, createdDate, createdBy, lastModifiedDate, lastModifiedBy,requestPayload " +
             "FROM OceanSchedules.CarrierPortPair " +
-            "where requestPayload is not null and (processDate is null OR processDate &lt; #{currentDate}) and scac in " +
+            "where requestPayload is not null and (processDate is null OR processDate &lt; #{currentDate}) and supportedByCarrier =1 and scac in " +
             "<foreach item='item' index='index' collection='scacs'" +
             " open='(' separator=',' close=')'>" +
             " #{item}" +
