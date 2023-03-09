@@ -493,6 +493,7 @@
 					<xs:enumeration value="RailTransport"/>
 					<xs:enumeration value="Road-WaterTransport"/>
 					<xs:enumeration value="RoadTransport"/>
+					<xs:enumeration value="Road/WaterTransport"/>
 				</xs:restriction>
 			</xs:simpleType>
 		</xs:attribute>
@@ -800,6 +801,20 @@
 					<xs:element name="OutOfGaugeDimensions" type="DimensionsType" minOccurs="0"/>
 					<xs:element name="TransportableUnitDimensions" type="TransportableUnitDimensionsType" minOccurs="0"/>
 					<xs:element name="SplitGoodsDetails" type="SplitGoodsDetailType" minOccurs="0" maxOccurs="999"/>
+					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="Marks" minOccurs="0" maxOccurs="10">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:minLength value="1"/>
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -960,6 +975,20 @@
 					<xs:element name="DetailsReferenceInformation" type="ReferenceInformationType" minOccurs="0" maxOccurs="9"/>
 					<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
 					<xs:element name="HazardousGoods" type="HazardousGoodsType" minOccurs="0" maxOccurs="99"/>
+					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="Marks" minOccurs="0" maxOccurs="10">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:minLength value="1"/>
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -971,6 +1000,20 @@
 					<xs:element name="DetailsReferenceInformation" type="ReferenceInformationType1" minOccurs="0" maxOccurs="9"/>
 					<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
 					<xs:element name="HazardousGoods" type="HazardousGoodsType" minOccurs="0" maxOccurs="99"/>
+					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="Marks" minOccurs="0" maxOccurs="10">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:minLength value="1"/>
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -1791,6 +1834,7 @@
 						<xs:enumeration value="Subcontractor"/>
 						<xs:enumeration value="IntermediateStopOff"/>
 						<xs:enumeration value="EmptyPickUp"/>
+						<xs:enumeration value="Supplier"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
