@@ -43,21 +43,12 @@ jerseyClient:
   timeout: 15s
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 20 second
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
         - tx-tracking:prod            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
       transport:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
