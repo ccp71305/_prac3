@@ -1385,32 +1385,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="SegregationGroup" minOccurs="0">
-				<xs:simpleType>
-					<xs:restriction base="xs:string">
-						<xs:enumeration value="None"/>
-						<xs:enumeration value="SGG1"/>
-						<xs:enumeration value="SGG1a"/>
-						<xs:enumeration value="SGG2"/>
-						<xs:enumeration value="SGG3"/>
-						<xs:enumeration value="SGG4"/>
-						<xs:enumeration value="SGG5"/>
-						<xs:enumeration value="SGG6"/>
-						<xs:enumeration value="SGG7"/>
-						<xs:enumeration value="SGG8"/>
-						<xs:enumeration value="SGG9"/>
-						<xs:enumeration value="SGG10"/>
-						<xs:enumeration value="SGG11"/>
-						<xs:enumeration value="SGG12"/>
-						<xs:enumeration value="SGG13"/>
-						<xs:enumeration value="SGG14"/>
-						<xs:enumeration value="SGG15"/>
-						<xs:enumeration value="SGG16"/>
-						<xs:enumeration value="SGG17"/>
-						<xs:enumeration value="SGG18"/>
-					</xs:restriction>
-				</xs:simpleType>
-			</xs:element>
+			<xs:element name="SegregationGroup" type="SegregationGroupCodeType" minOccurs="0"/>
 			<xs:element name="NANumberApplicable" type="xs:boolean" minOccurs="0"/>
 			<xs:element name="ReportableQuantity" type="xs:boolean" minOccurs="0"/>
 			<xs:element name="EmergencyResponseGuideNumber" minOccurs="0">
@@ -1542,6 +1517,35 @@
 			</xs:extension>
 		</xs:simpleContent>
 	</xs:complexType>
+	<xs:complexType name="SegregationGroupCodeType">
+		<xs:sequence maxOccurs="4">
+			<xs:element name="SegregationGroupCode" type="SegregationGroupCodes"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="SegregationGroupCodes">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="None"/>
+			<xs:enumeration value="SGG1"/>
+			<xs:enumeration value="SGG1a"/>
+			<xs:enumeration value="SGG2"/>
+			<xs:enumeration value="SGG3"/>
+			<xs:enumeration value="SGG4"/>
+			<xs:enumeration value="SGG5"/>
+			<xs:enumeration value="SGG6"/>
+			<xs:enumeration value="SGG7"/>
+			<xs:enumeration value="SGG8"/>
+			<xs:enumeration value="SGG9"/>
+			<xs:enumeration value="SGG10"/>
+			<xs:enumeration value="SGG11"/>
+			<xs:enumeration value="SGG12"/>
+			<xs:enumeration value="SGG13"/>
+			<xs:enumeration value="SGG14"/>
+			<xs:enumeration value="SGG15"/>
+			<xs:enumeration value="SGG16"/>
+			<xs:enumeration value="SGG17"/>
+			<xs:enumeration value="SGG18"/>
+		</xs:restriction>
+	</xs:simpleType>
 	<xs:complexType name="SplitGoodsDetailType">
 		<xs:sequence>
 			<xs:element name="EquipmentIdentifier">
