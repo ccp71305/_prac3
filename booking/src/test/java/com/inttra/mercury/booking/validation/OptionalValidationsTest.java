@@ -1727,9 +1727,14 @@ public class OptionalValidationsTest {
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND};
 
+
 		for(BookingState state : states){
 			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
 			Mockito.when(contract.getBookingState()).thenReturn(state);
+
+			TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("TEST11").build();
+
+			contract.addTransactionParty(carrier);
 
 			Weight cargoNetWeight = new Weight();
 			cargoNetWeight.setWeightType(WeightType.KGM);
@@ -1769,15 +1774,18 @@ public class OptionalValidationsTest {
 
 			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
 
+
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+			Mockito.when(context.getCarrier()).thenReturn(carrier);
 
 			OptionalValidations ov = new OptionalValidations(referenceDataService, Clock.systemUTC());
-
 			List<ValidationError<BookingRequestContract>> errors = ov.dgsNetWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
 
 			assertThat(errors).isNotEmpty();
 			assertThat(errors.get(0).getCode()).isEqualTo(OptionalValidations.ERROR_233183);
+			errors.get(0).calcMessage(contract, context);
+			Assert.assertTrue(errors.get(0).getMessage().contains("TEST11"));
 
 		}
 	}
@@ -1826,6 +1834,7 @@ public class OptionalValidationsTest {
 
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
 
 			OptionalValidations ov = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
