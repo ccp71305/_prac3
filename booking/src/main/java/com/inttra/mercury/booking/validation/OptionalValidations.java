@@ -106,6 +106,8 @@ public class OptionalValidations {
 	static final MessageSupport messages = new MessageSupport("OptionalValidations");
 	public static final String SMART_CONTAINER_ALLOWED = "smartContainerAllowed";
 
+	public static final String DGS_NET_WEIGHT_REQUIRED = "dgsNetWeightRequired";
+
 	private ReferenceDataService referenceDataService;
 	
 	private Clock clock;
@@ -574,7 +576,7 @@ public class OptionalValidations {
     }
 
 
-	@ValidationRuleInfo(ruleName = "dgsNetWeightRequired")
+	@ValidationRuleInfo(ruleName = DGS_NET_WEIGHT_REQUIRED)
 	public List<ValidationError<BookingRequestContract>> dgsNetWeightRequired(RuleParameters params, Contract contract, ValidationContext context, String validationType) {
 
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
