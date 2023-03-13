@@ -901,7 +901,7 @@
 	<xs:complexType name="PackageCodeComplexType">
 		<xs:simpleContent>
 			<xs:extension base="PackageCodeSimpleType">
-				<xs:attribute name="Type">
+				<xs:attribute name="CodeListResponsibleAgency">
 					<xs:simpleType>
 						<xs:restriction base="xs:string">
 							<xs:enumeration value="IMO"/>
