@@ -122,6 +122,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="PerContainerReleaseNbrReqst" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="NumberofSeaWaybills" type="xs:integer" minOccurs="0"/>
 			<xs:element name="GeneralInformation" type="GeneralInformationType" minOccurs="0"/>
 			<xs:element name="AdditionalInformation" type="GeneralInformationType" minOccurs="0"/>
 			<xs:element name="AmendmentJustification" type="GeneralInformationType" minOccurs="0"/>
@@ -854,6 +855,13 @@
 				</xs:complexType>
 			</xs:element>
 			<xs:element name="GoodGrossWeight" minOccurs="0">
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="GoodGrossWeightType"/>
+					</xs:complexContent>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GoodNetWeight" minOccurs="0">
 				<xs:complexType>
 					<xs:complexContent>
 						<xs:extension base="GoodGrossWeightType"/>
