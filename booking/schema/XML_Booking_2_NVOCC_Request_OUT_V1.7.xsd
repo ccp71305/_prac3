@@ -122,6 +122,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="PerContainerReleaseNbrReqst" type="xs:boolean" minOccurs="0"/>
+			<!--AS part of DGS ION-2668 -->
 			<xs:element name="NumberofSeaWaybills" type="xs:integer" minOccurs="0"/>
 			<xs:element name="GeneralInformation" type="GeneralInformationType" minOccurs="0"/>
 			<xs:element name="AdditionalInformation" type="GeneralInformationType" minOccurs="0"/>
@@ -802,6 +803,7 @@
 					<xs:element name="OutOfGaugeDimensions" type="DimensionsType" minOccurs="0"/>
 					<xs:element name="TransportableUnitDimensions" type="TransportableUnitDimensionsType" minOccurs="0"/>
 					<xs:element name="SplitGoodsDetails" type="SplitGoodsDetailType" minOccurs="0" maxOccurs="999"/>
+					<!--AS part of DGS ION-2668 - START -->
 					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
 						<xs:complexType>
 							<xs:sequence>
@@ -816,6 +818,7 @@
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
+					<!--AS part of DGS ION-2668 - END -->
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -832,11 +835,11 @@
 			</xs:element>
 			<!--AS part of DGS ION-2668 - START -->
 			<xs:element name="PackageTypeCode" minOccurs="0">
-				<xs:simpleType>
-					<xs:restriction base="xs:string">
-						<xs:pattern value="[A-Z0-9]{2,17}"/>
-					</xs:restriction>
-				</xs:simpleType>
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="PackageCodeComplexType"/>
+					</xs:complexContent>
+				</xs:complexType>
 			</xs:element>
 			<!--AS part of DGS ION-2668 - END -->
 			<xs:element name="PackageTypeDescription" minOccurs="0">
@@ -894,6 +897,22 @@
 			</xs:extension>
 		</xs:simpleContent>
 	</xs:complexType>
+	<!--AS part of DGS ION-2668 - START -->
+	<xs:complexType name="PackageCodeComplexType">
+		<xs:simpleContent>
+			<xs:extension base="PackageCodeSimpleType">
+				<xs:attribute name="Type">
+					<xs:simpleType>
+						<xs:restriction base="xs:string">
+							<xs:enumeration value="IMO"/>
+							<xs:enumeration value="UNECE"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<!--AS part of DGS ION-2668 - END -->
 	<xs:complexType name="GoodGrossWeightType">
 		<xs:simpleContent>
 			<xs:extension base="GrossWeightSimpleType">
@@ -933,13 +952,11 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="PackageTypeCode" minOccurs="0">
-				<xs:simpleType>
-					<!--AS part of DGS ION-2668  -->
-					<xs:restriction base="xs:string">
-						<xs:minLength value="2"/>
-						<xs:maxLength value="17"/>
-					</xs:restriction>
-				</xs:simpleType>
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="PackageCodeComplexType"/>
+					</xs:complexContent>
+				</xs:complexType>
 			</xs:element>
 			<xs:element name="PackageTypeDescription" minOccurs="0">
 				<xs:simpleType>
@@ -963,6 +980,15 @@
 					</xs:complexContent>
 				</xs:complexType>
 			</xs:element>
+			<!--AS part of DGS ION-2668 - START -->
+			<xs:element name="GoodNetWeight" minOccurs="0">
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="GoodGrossWeightType"/>
+					</xs:complexContent>
+				</xs:complexType>
+			</xs:element>
+			<!--AS part of DGS ION-2668 - END -->
 			<xs:element name="CommodityClassification" type="BookingCommodityClassificationType" minOccurs="0" maxOccurs="2"/>
 			<xs:element name="GoodsDescription" minOccurs="0">
 				<xs:simpleType>
@@ -983,6 +1009,7 @@
 					<xs:element name="DetailsReferenceInformation" type="ReferenceInformationType" minOccurs="0" maxOccurs="9"/>
 					<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
 					<xs:element name="HazardousGoods" type="HazardousGoodsType" minOccurs="0" maxOccurs="99"/>
+					<!--AS part of DGS ION-2668 - START -->
 					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
 						<xs:complexType>
 							<xs:sequence>
@@ -997,6 +1024,7 @@
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
+					<!--AS part of DGS ION-2668 - END -->
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -1008,6 +1036,7 @@
 					<xs:element name="DetailsReferenceInformation" type="ReferenceInformationType1" minOccurs="0" maxOccurs="9"/>
 					<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
 					<xs:element name="HazardousGoods" type="HazardousGoodsType" minOccurs="0" maxOccurs="99"/>
+					<!--AS part of DGS ION-2668 - START -->
 					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
 						<xs:complexType>
 							<xs:sequence>
@@ -1022,6 +1051,7 @@
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
+					<!--AS part of DGS ION-2668 - END -->
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -1104,13 +1134,11 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="PackageTypeCode" minOccurs="0">
-				<xs:simpleType>
-					<!--AS part of DGS ION-2668 -->
-					<xs:restriction base="xs:string">
-						<xs:minLength value="2"/>
-						<xs:maxLength value="17"/>
-					</xs:restriction>
-				</xs:simpleType>
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="PackageCodeComplexType"/>
+					</xs:complexContent>
+				</xs:complexType>
 			</xs:element>
 			<xs:element name="PackageTypeDescription" minOccurs="0">
 				<xs:simpleType>
@@ -1128,6 +1156,13 @@
 				</xs:complexType>
 			</xs:element>
 			<xs:element name="GoodGrossWeight" minOccurs="0">
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="GoodGrossWeightType"/>
+					</xs:complexContent>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GoodNetWeight" minOccurs="0">
 				<xs:complexType>
 					<xs:complexContent>
 						<xs:extension base="GoodGrossWeightType"/>
@@ -1842,6 +1877,7 @@
 						<xs:enumeration value="Subcontractor"/>
 						<xs:enumeration value="IntermediateStopOff"/>
 						<xs:enumeration value="EmptyPickUp"/>
+						<!--AS part of DGS ION-2668 -->
 						<xs:enumeration value="Supplier"/>
 					</xs:restriction>
 				</xs:simpleType>
@@ -1937,6 +1973,12 @@
 		<xs:restriction base="xs:decimal">
 			<xs:totalDigits value="18"/>
 			<xs:fractionDigits value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PackageCodeSimpleType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="2"/>
+			<xs:maxLength value="17"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:simpleType name="TemperatureSimpleType">
