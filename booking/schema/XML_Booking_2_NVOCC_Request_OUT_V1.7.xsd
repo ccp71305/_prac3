@@ -1022,22 +1022,6 @@
 					<xs:element name="DetailsReferenceInformation" type="ReferenceInformationType" minOccurs="0" maxOccurs="9"/>
 					<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
 					<xs:element name="HazardousGoods" type="HazardousGoodsType" minOccurs="0" maxOccurs="99"/>
-					<!--AS part of DGS ION-2668 - START -->
-					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="Marks" minOccurs="0" maxOccurs="10">
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:minLength value="1"/>
-											<xs:maxLength value="35"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
-					<!--AS part of DGS ION-2668 - END -->
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -1049,22 +1033,6 @@
 					<xs:element name="DetailsReferenceInformation" type="ReferenceInformationType1" minOccurs="0" maxOccurs="9"/>
 					<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
 					<xs:element name="HazardousGoods" type="HazardousGoodsType" minOccurs="0" maxOccurs="99"/>
-					<!--AS part of DGS ION-2668 - START -->
-					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="Marks" minOccurs="0" maxOccurs="10">
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:minLength value="1"/>
-											<xs:maxLength value="35"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
-					<!--AS part of DGS ION-2668 - END -->
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -1894,8 +1862,6 @@
 						<xs:enumeration value="Subcontractor"/>
 						<xs:enumeration value="IntermediateStopOff"/>
 						<xs:enumeration value="EmptyPickUp"/>
-						<!--AS part of DGS ION-2668 -->
-						<xs:enumeration value="Supplier"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
