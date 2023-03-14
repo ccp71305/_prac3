@@ -10,7 +10,7 @@ public enum ContainerEventPreferences {
     excludedCarrierList("Do Not Send Outbound Status Events From Selected Carriers", Set.class),
     includeTransactionReferences("Include Selected Transaction References in Outbound Status Events", Set.class),
     includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes("Include Transshipment Ports in IFTSTA outbound and " +
-            "Multiple Location Type", Boolean.class),
+            "Multiple Location Types", Boolean.class),
     includeMultipleBLReferences("Include Multiple BL References", Boolean.class);
 
     private final String description;

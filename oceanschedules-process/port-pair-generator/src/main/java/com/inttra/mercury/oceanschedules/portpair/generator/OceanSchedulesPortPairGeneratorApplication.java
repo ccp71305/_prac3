@@ -4,6 +4,7 @@ import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
@@ -28,6 +29,7 @@ public class OceanSchedulesPortPairGeneratorApplication {
         InttraServer<OceanSchedulesPortPairGeneratorConfig> server = InttraServer.<OceanSchedulesPortPairGeneratorConfig>builder()
                 .configurationClass(OceanSchedulesPortPairGeneratorConfig.class)
                 .moduleGenerator(OceanSchedulesPortPairGeneratorModule::new)
+                .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .build();
 
         server.run(args);

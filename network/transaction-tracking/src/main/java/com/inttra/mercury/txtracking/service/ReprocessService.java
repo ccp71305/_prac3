@@ -3,6 +3,7 @@ package com.inttra.mercury.txtracking.service;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
@@ -10,16 +11,15 @@ import com.inttra.mercury.txtracking.model.MetaData;
 import com.inttra.mercury.txtracking.model.ReprocessData;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
 import com.inttra.mercury.txtracking.support.Json;
+import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
-import io.searchbox.core.Index;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.Update;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.json.JSONObject;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -120,8 +120,9 @@ public class ReprocessService {
     private String getWorkflowId(Message msg) {
         String workflowId = null;
         try {
-            JSONObject obj = new JSONObject(msg.getBody());
-            workflowId = obj.getString("workflowId");
+            // Decommisioned - Module will be removed in the future releases.
+            JsonNode node = JsonSupport.fromJson(msg.getBody(), JsonNode.class);
+            workflowId = node.get("workflowId").asText();
         } catch (Exception ex) {
             log.debug("Cannot find workflowId -" + ex);
         }

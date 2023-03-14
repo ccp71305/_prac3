@@ -169,9 +169,9 @@ public interface NetworkParticipantMapper {
           "WHERE Id = #{id}"})
     int update(NetworkParticipant networkParticipant);
 
-    @Update({"UPDATE NetworkParticipant SET ",
-            "name = #{name}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
-            "WHERE Id = #{id}"})
+    @Update({"UPDATE NetworkParticipant SET name = #{name}, " +
+            "name1 = #{name1}, name2 = #{name2}, lastModifiedDate = #{lastModifiedDateUtc}, " +
+            "lastModifiedBy = #{lastModifiedBy} WHERE Id = #{id}"})
     int updateCompanyName(NetworkParticipant networkParticipant);
 
 

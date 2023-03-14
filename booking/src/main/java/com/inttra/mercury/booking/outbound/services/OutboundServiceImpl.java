@@ -125,6 +125,7 @@ public class OutboundServiceImpl implements OutboundService {
     private final BookingConfig bookingConfig;
     private final EmailSenderConfig emailSenderConfig;
     private final PartyNameAddressFormatter partyNameAddressFormatter;
+    private final ServiceHelper serviceHelper;
 
 
     @Inject
@@ -148,7 +149,8 @@ public class OutboundServiceImpl implements OutboundService {
             IntegrationProfileFormatService integrationProfileFormatService,
             BookingConfig bookingConfig,
             EmailSenderConfig emailSenderConfig,
-            PartyNameAddressFormatter partyNameAddressFormatter) {
+            PartyNameAddressFormatter partyNameAddressFormatter,
+            ServiceHelper serviceHelper) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -169,6 +171,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.bookingConfig = bookingConfig;
         this.emailSenderConfig = emailSenderConfig;
         this.partyNameAddressFormatter = partyNameAddressFormatter;
+        this.serviceHelper = serviceHelper;
     }
 
     @Override
@@ -692,15 +695,15 @@ public class OutboundServiceImpl implements OutboundService {
         
         if (subscription != null && copyOfContract != null && !subscription.getEDIActions().isEmpty()) {
             if (!subscription.isPreferenceEnabled(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING)) {
-                ServiceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
+                serviceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
             }
     
             if (!subscription.isPreferenceEnabled(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI)) {
-                ServiceHelper.processSubscriptionPreference(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI, copyOfContract);
+                serviceHelper.processSubscriptionPreference(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI, copyOfContract);
             }
 
             if (!subscription.isPreferenceEnabled(INCLUDE_LATEST_DGS_IN_EDI)) {
-                ServiceHelper.processSubscriptionPreference(INCLUDE_LATEST_DGS_IN_EDI, copyOfContract);
+                serviceHelper.processSubscriptionPreference(INCLUDE_LATEST_DGS_IN_EDI, copyOfContract);
             }else{
                 ServiceHelper.modifyForBackwardCompatibility(copyOfContract);
             }
