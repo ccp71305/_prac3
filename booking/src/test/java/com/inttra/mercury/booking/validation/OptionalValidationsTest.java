@@ -49,21 +49,21 @@ import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.util.CollectionSupport;
+import io.dropwizard.setup.Environment;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
-
-import io.dropwizard.setup.Environment;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.times;
@@ -1610,5 +1610,238 @@ public class OptionalValidationsTest {
 		assertThat(ruleNames).isNotNull();
 		assertThat(ruleNames).isEmpty();
 		verify(ovServiceImpl, times(1)).getOptionalValidations(CARRIER_COMPANY_ID);
+	}
+
+	@Test
+	public void testDGSNetweightRequired_NoDGSHasNetWeight(){
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND};
+
+		for(BookingState state : states){
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+
+			Weight cargoNetWeight = new Weight();
+			cargoNetWeight.setWeightType(WeightType.KGM);
+			cargoNetWeight.setWeightValue("23.0");
+
+			// 1st outer package weight
+			PackageDetails outer1 = PackageDetails.builder()
+					.packageType(PackageType.OUTER)
+					.lineNumber(1)
+					.typeCode(PackageTypeCodeType.EDI.name())
+					.typeValue("CT")
+					.goodsNetWeight(cargoNetWeight).build();
+
+			// 2nd outer pack. has inner package. outer pack has weight
+			PackageDetails outer2 = PackageDetails.builder()
+					.packageType(PackageType.OUTER)
+					.lineNumber(2)
+					.typeCode(PackageTypeCodeType.EDI.name())
+					.typeValue("CT")
+					.goodsNetWeight(cargoNetWeight).build();
+
+			// inner package having same line number as 2nd outer package.
+			PackageDetails inner1 = PackageDetails.builder()
+					.packageType(PackageType.INNER)
+					.lineNumber(2)
+					.inTypeCode(PackageTypeCodeType.EDI.name())
+					.inTypeValue("BG")
+					.inCount(3402)
+					.goodsNetWeight(cargoNetWeight).build();
+
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+			OptionalValidations ov = new OptionalValidations(referenceDataService, Clock.systemUTC());
+
+			List<ValidationError<BookingRequestContract>> errors = ov.dgsNetWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
+
+			assertThat(errors).isEmpty();
+		}
+	}
+
+	@Test
+	public void testDGSNetweightRequired_DGSHasNetWeight(){
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND};
+
+		for(BookingState state : states){
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+
+			Weight cargoNetWeight = new Weight();
+			cargoNetWeight.setWeightType(WeightType.KGM);
+			cargoNetWeight.setWeightValue("23.0");
+
+			// 1st outer package weight
+			PackageDetails outer1 = PackageDetails.builder()
+					.packageType(PackageType.OUTER)
+					.lineNumber(1)
+					.typeCode(PackageTypeCodeType.EDI.name())
+					.typeValue("CT")
+					.goodsNetWeight(cargoNetWeight).build();
+
+			// 2nd outer pack. has inner package. outer pack has weight
+			PackageDetails outer2 = PackageDetails.builder()
+					.packageType(PackageType.OUTER)
+					.lineNumber(2)
+					.typeCode(PackageTypeCodeType.EDI.name())
+					.typeValue("CT")
+					.goodsNetWeight(cargoNetWeight).build();
+
+			// inner package having same line number as 2nd outer package.
+			PackageDetails inner1 = PackageDetails.builder()
+					.packageType(PackageType.INNER)
+					.lineNumber(2)
+					.inTypeCode(PackageTypeCodeType.EDI.name())
+					.inTypeValue("BG")
+					.inCount(3402)
+					.goodsNetWeight(cargoNetWeight).build();
+
+			DangerousGoods dgs = DangerousGoods.builder().code("XX").emsNumber("YY").emptyUncleanedReceptacle(true).
+					shippingName("name").imoCode1("bb").build();
+
+			List<DangerousGoods> dgsList = Arrays.asList(dgs);
+
+			inner1.setDangerousGoods(dgsList);
+
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+			OptionalValidations ov = new OptionalValidations(referenceDataService, Clock.systemUTC());
+
+			List<ValidationError<BookingRequestContract>> errors = ov.dgsNetWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
+
+			assertThat(errors).isEmpty();
+		}
+	}
+
+
+	@Test
+	public void testDGSNetweightRequired_DGSNoNetWeight(){
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND};
+
+
+		for(BookingState state : states){
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+
+			TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("TEST11").build();
+
+			contract.addTransactionParty(carrier);
+
+			Weight cargoNetWeight = new Weight();
+			cargoNetWeight.setWeightType(WeightType.KGM);
+			cargoNetWeight.setWeightValue("23.0");
+
+			// 1st outer package weight
+			PackageDetails outer1 = PackageDetails.builder()
+					.packageType(PackageType.OUTER)
+					.lineNumber(1)
+					.typeCode(PackageTypeCodeType.EDI.name())
+					.typeValue("CT")
+					.goodsNetWeight(cargoNetWeight).build();
+
+			// 2nd outer pack. has inner package. outer pack has weight
+			PackageDetails outer2 = PackageDetails.builder()
+					.packageType(PackageType.OUTER)
+					.lineNumber(2)
+					.typeCode(PackageTypeCodeType.EDI.name())
+					.typeValue("CT")
+					.goodsNetWeight(cargoNetWeight).build();
+
+			// inner package having same line number as 2nd outer package.
+			PackageDetails inner1 = PackageDetails.builder()
+					.packageType(PackageType.INNER)
+					.lineNumber(2)
+					.inTypeCode(PackageTypeCodeType.EDI.name())
+					.inTypeValue("BG")
+					.inCount(3402)
+					.build();
+
+			DangerousGoods dgs = DangerousGoods.builder().code("XX").emsNumber("YY").emptyUncleanedReceptacle(true).
+					shippingName("name").imoCode1("bb").build();
+
+			List<DangerousGoods> dgsList = Arrays.asList(dgs);
+
+			inner1.setDangerousGoods(dgsList);
+
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+
+
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+			Mockito.when(context.getCarrier()).thenReturn(carrier);
+
+			OptionalValidations ov = new OptionalValidations(referenceDataService, Clock.systemUTC());
+			List<ValidationError<BookingRequestContract>> errors = ov.dgsNetWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
+
+			assertThat(errors).isNotEmpty();
+			assertThat(errors.get(0).getCode()).isEqualTo(OptionalValidations.ERROR_233183);
+			errors.get(0).calcMessage(contract, context);
+			Assert.assertTrue(errors.get(0).getMessage().contains("TEST11"));
+
+		}
+	}
+
+
+	@Test
+	public void testDGSNetweightRequired_NoDGSNoNetWeight(){
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND};
+
+		for(BookingState state : states){
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+
+			Weight cargoNetWeight = new Weight();
+			cargoNetWeight.setWeightType(WeightType.KGM);
+			cargoNetWeight.setWeightValue("23.0");
+
+			// 1st outer package weight
+			PackageDetails outer1 = PackageDetails.builder()
+					.packageType(PackageType.OUTER)
+					.lineNumber(1)
+					.typeCode(PackageTypeCodeType.EDI.name())
+					.typeValue("CT")
+					.goodsNetWeight(cargoNetWeight).build();
+
+			// 2nd outer pack. has inner package. outer pack has weight
+			PackageDetails outer2 = PackageDetails.builder()
+					.packageType(PackageType.OUTER)
+					.lineNumber(2)
+					.typeCode(PackageTypeCodeType.EDI.name())
+					.typeValue("CT")
+					.goodsNetWeight(cargoNetWeight).build();
+
+			// inner package having same line number as 2nd outer package.
+			PackageDetails inner1 = PackageDetails.builder()
+					.packageType(PackageType.INNER)
+					.lineNumber(2)
+					.inTypeCode(PackageTypeCodeType.EDI.name())
+					.inTypeValue("BG")
+					.inCount(3402)
+					.build();
+
+
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+
+			OptionalValidations ov = new OptionalValidations(referenceDataService, Clock.systemUTC());
+
+			List<ValidationError<BookingRequestContract>> errors = ov.dgsNetWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
+
+			assertThat(errors).isEmpty();
+
+		}
 	}
 }
