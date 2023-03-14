@@ -13,8 +13,14 @@ import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.NotFoundException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * {@inheritDoc}
@@ -45,6 +51,8 @@ public class IntegrationProfileFormatDao {
 
     @Transactional
     public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        validateIntegrationProfileFormat(integrationProfileFormat);
+
         mapper.insert(integrationProfileFormat);
         int integrationProfileFormatId = integrationProfileFormat.getIntegrationProfileFormatId();
         integrationProfileFormat.setIntegrationProfileFormatId(integrationProfileFormatId);
@@ -60,8 +68,8 @@ public class IntegrationProfileFormatDao {
 
     @Transactional
     public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        validateIntegrationProfileFormat(integrationProfileFormat);
         integrationProfileFormat.setLastModifiedByDateUtc(new Date());
-
         mapper.update(integrationProfileFormat);
 
         if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
@@ -96,5 +104,60 @@ public class IntegrationProfileFormatDao {
 
     public List<SubscriptionIPF> getAllIntegrationProfileFormatsByModuleType(ModuleType moduleType) {
         return readOnlyMapper.selectAllByModuleCode(moduleType.name());
+    }
+
+    private void validateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        if(integrationProfileFormat != null) {
+            // todo - validations for integration profile format
+
+            List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributesForValidation = new ArrayList<>();
+            if(integrationProfileFormat.getIntegrationProfileFormatId() != 0) {
+                /**
+                 * For Updates : Fetch the IPF from DB and merge the Attributes.
+                 * These merge will exclude duplicates based on the Attribute ID.
+                 */
+                IntegrationProfileFormat integrationProfileFormatFromDB = mapper.selectById(integrationProfileFormat.getIntegrationProfileFormatId());
+                Stream.of(integrationProfileFormatFromDB.getIntegrationProfileFormatAttributes(), integrationProfileFormat.getIntegrationProfileFormatAttributes())
+                        .filter(Objects::nonNull)
+                        .flatMap(List::stream)
+                        .filter(Objects::nonNull)
+                        .forEach(ipfAttribute -> {
+                            if(ipfAttribute.getIntegrationProfileFormatAttributeId() == 0) {
+                                integrationProfileFormatAttributesForValidation.add(ipfAttribute); // New Entry.
+                            }
+                            else if (!integrationProfileFormatAttributesForValidation.stream().filter(att -> att.getIntegrationProfileFormatAttributeId() != 0)
+                                    .anyMatch(att -> att.getIntegrationProfileFormatAttributeId() == ipfAttribute.getIntegrationProfileFormatAttributeId())) {
+                                // existing entry (add only once)
+                                integrationProfileFormatAttributesForValidation.add(ipfAttribute);
+                            }
+                        });
+            }
+            else {
+                // For Add
+                integrationProfileFormatAttributesForValidation.addAll(integrationProfileFormat.getIntegrationProfileFormatAttributes());
+            }
+
+            // validations for integration profile format attributes
+            validateIntegrationProfileFormatAttributes(integrationProfileFormatAttributesForValidation);
+        }
+    }
+
+    /**
+     * Validate IntegrationProfileFormatAttributes
+     *  1. Validate single occurence of Attribute code.
+     * @param integrationProfileFormatAttributes
+     */
+    private void validateIntegrationProfileFormatAttributes(List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes) {
+        if(integrationProfileFormatAttributes != null) {
+            Map<String, Long> attributesGrouped = integrationProfileFormatAttributes.stream()
+                    .collect(Collectors.groupingBy(IntegrationProfileFormatAttribute::getCode, Collectors.counting()));
+            Set<Map.Entry<String, Long>> entrySetWithDuplicateAttributes = attributesGrouped.entrySet().stream()
+                    .filter(entry -> entry.getValue() != null && entry.getValue() > 1)
+                    .collect(Collectors.toSet());
+            if(entrySetWithDuplicateAttributes != null && !entrySetWithDuplicateAttributes.isEmpty()) {
+                String errorText = String.format("Duplicate entries found for attributes: %s",  entrySetWithDuplicateAttributes.stream().map(Map.Entry::getKey).collect(Collectors.joining(", ")));
+                throw new IllegalArgumentException(errorText);
+            }
+        }
     }
 }
