@@ -120,6 +120,9 @@ public class BKProtobufTransformer {
             }
         }
 
+        if (bookingRequest.getNumberOfSeaWayBills() != null && StringUtils.isNotBlank(bookingRequest.getNumberOfSeaWayBills())) {
+            bookingTransactionBuilder.setNumberOfSeawayBills(bookingRequest.getNumberOfSeaWayBills());
+        }
         List<TransactionParty> parties = bookingRequest.getParties();
         if (parties != null) {
             partyTransformer.transform(bookingTransactionBuilder, parties);
