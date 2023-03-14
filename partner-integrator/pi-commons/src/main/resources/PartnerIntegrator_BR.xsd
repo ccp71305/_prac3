@@ -2280,6 +2280,30 @@
 			<xs:maxLength value="1024"/>
 		</xs:restriction>
 	</xs:simpleType>
+	<xs:simpleType name="StringMax4CharType">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringMax5CharType">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringMax17CharType">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="17"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringMax35CharType">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="35"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringType">
+		<xs:restriction base="xs:string">
+		</xs:restriction>
+	</xs:simpleType>
 	<xs:simpleType name="UNDGNumberType">
 		<xs:restriction base="xs:integer">
 			<xs:pattern value="[0-9][0-9][0-9][0-9]"/>
@@ -2305,8 +2329,43 @@
 	</xs:simpleType>
 	<xs:simpleType name="Int18Type">
 		<xs:restriction base="xs:integer">
-			<xs:minInclusive value="0"/>
 			<xs:maxInclusive value="999999999999999999"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CodeListResponsibleAgency">
+		<xs:annotation>
+			<xs:documentation>Agencies Responsible for code list</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="IMO"/>
+			<xs:enumeration value="UNECE"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SegregationGroupCodes">
+		<xs:annotation>
+			<xs:documentation>Valid group codes</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="None"/>
+			<xs:enumeration value="SGG1"/>
+			<xs:enumeration value="SGG1a"/>
+			<xs:enumeration value="SGG2"/>
+			<xs:enumeration value="SGG3"/>
+			<xs:enumeration value="SGG4"/>
+			<xs:enumeration value="SGG5"/>
+			<xs:enumeration value="SGG6"/>
+			<xs:enumeration value="SGG7"/>
+			<xs:enumeration value="SGG8"/>
+			<xs:enumeration value="SGG9"/>
+			<xs:enumeration value="SGG10"/>
+			<xs:enumeration value="SGG11"/>
+			<xs:enumeration value="SGG12"/>
+			<xs:enumeration value="SGG13"/>
+			<xs:enumeration value="SGG14"/>
+			<xs:enumeration value="SGG15"/>
+			<xs:enumeration value="SGG16"/>
+			<xs:enumeration value="SGG17"/>
+			<xs:enumeration value="SGG18"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:complexType name="LabelValueType">
@@ -2517,6 +2576,13 @@
 			</xs:extension>
 		</xs:simpleContent>
 	</xs:complexType>
+	<xs:complexType name="PIDateType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Format" type="PIDateFormatValues" use="optional"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
 	<xs:complexType name="PIAirFlowType">
 		<xs:simpleContent>
 			<xs:extension base="PIMeaDecimalType">
@@ -2704,13 +2770,16 @@
 			<xs:element name="Marks" type="String35CharType" maxOccurs="50"/>
 		</xs:sequence>
 	</xs:complexType>
+	<!--DGS Changes agency type added start-->
 	<xs:complexType name="PIPackageTypeType">
 		<xs:simpleContent>
 			<xs:extension base="String35CharType">
 				<xs:attribute name="Code" type="String3CharType" use="optional"/>
+				<xs:attribute name="AgencyType" type="CodeListResponsibleAgency" use="optional"/>
 			</xs:extension>
 		</xs:simpleContent>
 	</xs:complexType>
+	<!--DGS Changes agency type added end-->
 	<xs:complexType name="PISplitGoodsType">
 		<xs:sequence>
 			<xs:element name="EquipmentIdentifier" type="String17CharType"/>
@@ -2723,6 +2792,13 @@
 		<xs:sequence>
 			<xs:element name="Name" type="String35CharType"/>
 			<xs:element name="Phone" type="String512CharType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIHazardousGoodsSegregationGroup">
+		<xs:sequence>
+			<xs:element name="Group" type="StringType" minOccurs="0"/>
+			<xs:element name="GroupCode" type="SegregationGroupCodes" minOccurs="0"/>
+			<xs:element name="Description" type="StringType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="PIEquipmentTypeType">
@@ -2813,6 +2889,7 @@
 				</xs:complexType>
 			</xs:element>
 			<xs:element name="ComplianceDetails" type="PIBKComplianceDetailsType" minOccurs="0"/>
+			<xs:element name="NoOfSeawayBills" type="StringType"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="PIBRDetailsType">
@@ -3118,7 +3195,7 @@
 			<xs:element name="TransportInLimitedQuantitiesIndicator" type="IndicatorTypeValues" minOccurs="0"/>
 			<xs:element name="MarinePollutantStatus" type="MarinePollutantStatusValues" minOccurs="0"/>
 			<xs:element name="AggregationState" type="AggregationStateValues" minOccurs="0"/>
-			<xs:element name="InhalantHazardIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="InhalantHazardIndicator" type="xs:string" minOccurs="0"/>
 			<xs:element name="EmptyUncleanReceptacleIndicator" type="IndicatorTypeValues" minOccurs="0"/>
 			<xs:element name="TechnicalName" type="String1024CharType" minOccurs="0"/>
 			<xs:element name="PlacardInformation" type="String1024CharType" minOccurs="0"/>
@@ -3132,6 +3209,33 @@
 			<xs:element name="AcidConcentration" type="PIAcidConcentrationType" minOccurs="0"/>
 			<xs:element name="SplitHazardousGoodsDetails" type="PIBRSplitHazardousGoodsType" minOccurs="0" maxOccurs="999"/>
 			<xs:element name="HazardousGoodsContacts" type="PIBKHazardousGoodsContactsType" minOccurs="0"/>
+			<!-- Added for DGS Changes DEC-2022 - START-->
+			<xs:element name="UNNumberVariant" type="StringMax4CharType" minOccurs="0"/>
+			<xs:element name="IsWaste" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="IsHot" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="SAPT" type="PITemperatureType" minOccurs="0"/>
+			<xs:element name="SADT" type="PITemperatureType" minOccurs="0"/>
+			<xs:element name="EmergencyTemperature" type="PITemperatureType" minOccurs="0"/>
+			<xs:element name="ControlTemperature" type="PITemperatureType" minOccurs="0"/>
+			<xs:element name="EndOfHoldingTime" type="PIDateType" minOccurs="0"/>
+			<xs:element name="ExceptedQuantity" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:enumeration value="E0"/>
+						<xs:enumeration value="E1"/>
+						<xs:enumeration value="E2"/>
+						<xs:enumeration value="E3"/>
+						<xs:enumeration value="E4"/>
+						<xs:enumeration value="E5"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="SegregationGroups" type="PIBKHazardousSegregationGroups" minOccurs="0"/>
+			<xs:element name="NANumberApplicable" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="ReportableQuantity" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="EmergencyResponseGuideNumber" type="StringMax5CharType" minOccurs="0"/>
+			<xs:element name="ThirdPartyEmergencySupportContractReference" type="StringMax17CharType" minOccurs="0"/>
+			<!-- Added for DGS Changes DEC-2022 - END-->
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="PIBRSplitHazardousGoodsType">
@@ -3145,6 +3249,11 @@
 	<xs:complexType name="PIBKHazardousGoodsContactsType">
 		<xs:sequence>
 			<xs:element name="Contact" type="PIHazardousGoodsContactType" maxOccurs="3"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBKHazardousSegregationGroups">
+		<xs:sequence>
+			<xs:element name="SegregationGroup" type="PIHazardousGoodsSegregationGroup" maxOccurs="4"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="PIBRCargoType">
@@ -3301,6 +3410,10 @@
 			<xs:element name="SpecialServices" type="PIBKSpecialServicesType" minOccurs="0"/>
 			<xs:element name="EquipmentOutOfGaugeDetails" type="PIOutOfGaugeDetailsType" minOccurs="0"/>
 			<xs:element name="EquipmentHaulage" type="PIBREquipHaulageType" minOccurs="0"/>
+			<!-- Added for DGS Changes DEC-2022 - START-->
+			<xs:element name="TypeAndAmountOfFumigant" type="StringMax35CharType" minOccurs="0" />
+			<xs:element name="FumigationDateAndTime" type="PIDateType" minOccurs="0" />
+			<!-- Added for DGS Changes DEC-2022 - END-->
 		</xs:sequence>
 	</xs:complexType>
 	<xs:simpleType name="PIBKServiceTypeValues">
