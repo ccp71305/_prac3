@@ -17,6 +17,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.ForbiddenException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -61,51 +62,16 @@ public class IntegrationProfileFormatDaoTest {
 
         integrationProfileDao.addIntegrationProfile(integrationProfile);
 
-        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
-                .code("ediId")
-                .value("TestInsert")
-                .createdDateUtc(new Date())
-                .createdBy("100")
-                .lastModifiedByDateUtc(new Date())
-                .lastModifiedBy("100")
-                .build();
-
-        List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes = new ArrayList<>();
-        integrationProfileFormatAttributes.add(integrationProfileFormatAttribute);
-
         expectedIntegrationProfileFormatResult = IntegrationProfileFormat.builder()
                 .integrationProfileId(integrationProfile.getIntegrationProfileId())
                 .formatId(122)
                 .transformer("APISimple")
+                .integrationProfileFormatAttributes(new ArrayList<>())
                 .active(true)
-                .integrationProfileFormatAttributes(integrationProfileFormatAttributes)
                 .createdDateUtc(new Date())
                 .createdBy("100")
                 .lastModifiedByDateUtc(new Date())
                 .lastModifiedBy("100").build();
-
-        IntegrationProfileFormatAttribute integrationProfileFormatAttribute1 = IntegrationProfileFormatAttribute.builder()
-                .code("filePattern")
-                .value("TestInsert")
-                .createdDateUtc(new Date())
-                .createdBy("100")
-                .lastModifiedByDateUtc(new Date())
-                .lastModifiedBy("100")
-                .build();
-
-        IntegrationProfileFormatAttribute integrationProfileFormatAttribute2 = IntegrationProfileFormatAttribute.builder()
-                .integrationProfileFormatAttributeId(7)
-                .code("ediId")
-                .value("TestInsertUpdate")
-                .createdDateUtc(new Date())
-                .createdBy("100")
-                .lastModifiedByDateUtc(new Date())
-                .lastModifiedBy("100")
-                .build();
-
-        List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes1 = new ArrayList<>();
-        integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute1);
-        integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute2);
 
     }
 
@@ -119,7 +85,16 @@ public class IntegrationProfileFormatDaoTest {
 
     @Test
     public void addIntegrationProfileFormat() throws Exception {
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
+                .code("ediId")
+                .value("TestInsert")
+                .createdDateUtc(new Date())
+                .createdBy("100")
+                .lastModifiedByDateUtc(new Date())
+                .lastModifiedBy("100")
+                .build();
         IntegrationProfileFormat integrationProfileFormatReq = JsonSupport.deepCopy(expectedIntegrationProfileFormatResult);
+        integrationProfileFormatReq.getIntegrationProfileFormatAttributes().add(integrationProfileFormatAttribute);
         IntegrationProfileFormat integrationProfile1 = persistenceLayer.addIntegrationProfileFormat(integrationProfileFormatReq);
 
         assertEquals(integrationProfileFormatReq.getIntegrationProfileId(), integrationProfile1.getIntegrationProfileId());
@@ -129,7 +104,16 @@ public class IntegrationProfileFormatDaoTest {
 
     @Test
     public void getIntegrationProfileFormatById() throws Exception {
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
+                .code("faIntegrationProfileFormatId")
+                .value("TestInsert")
+                .createdDateUtc(new Date())
+                .createdBy("100")
+                .lastModifiedByDateUtc(new Date())
+                .lastModifiedBy("100")
+                .build();
         IntegrationProfileFormat integrationProfileFormatReq = JsonSupport.deepCopy(expectedIntegrationProfileFormatResult);
+        integrationProfileFormatReq.getIntegrationProfileFormatAttributes().add(integrationProfileFormatAttribute);
         IntegrationProfileFormat integrationProfileFromDB = persistenceLayer.addIntegrationProfileFormat(integrationProfileFormatReq);
 
         IntegrationProfileFormat integrationProfileFormat1 = persistenceLayer.getIntegrationProfileFormatById(integrationProfileFromDB.getIntegrationProfileFormatId());
@@ -140,7 +124,16 @@ public class IntegrationProfileFormatDaoTest {
 
     @Test
     public void getIntegrationProfileFormat() throws Exception {
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
+                .code("faRequested")
+                .value("TestInsert")
+                .createdDateUtc(new Date())
+                .createdBy("100")
+                .lastModifiedByDateUtc(new Date())
+                .lastModifiedBy("100")
+                .build();
         IntegrationProfileFormat integrationProfileFormatReq = JsonSupport.deepCopy(expectedIntegrationProfileFormatResult);
+        integrationProfileFormatReq.getIntegrationProfileFormatAttributes().add(integrationProfileFormatAttribute);
         IntegrationProfileFormat integrationProfileFromDB = persistenceLayer.addIntegrationProfileFormat(integrationProfileFormatReq);
         integrationProfileFromDB.setDirectionCode("inbound");
 
@@ -152,7 +145,16 @@ public class IntegrationProfileFormatDaoTest {
 
     @Test
     public void updateIntegrationProfileFormat() throws Exception {
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
+                .code("fileArchivePath")
+                .value("TestInsert")
+                .createdDateUtc(new Date())
+                .createdBy("100")
+                .lastModifiedByDateUtc(new Date())
+                .lastModifiedBy("100")
+                .build();
         IntegrationProfileFormat integrationProfileFormatReq = JsonSupport.deepCopy(expectedIntegrationProfileFormatResult);
+        integrationProfileFormatReq.getIntegrationProfileFormatAttributes().add(integrationProfileFormatAttribute);
         IntegrationProfileFormat integrationProfileFromDB = persistenceLayer.addIntegrationProfileFormat(integrationProfileFormatReq);
         integrationProfileFromDB.setTransformer("API Update");
 
@@ -169,7 +171,7 @@ public class IntegrationProfileFormatDaoTest {
     public void getAllIntegrationProfileFormats() throws Exception {
         List<IntegrationProfileFormat> integrationProfileList = persistenceLayer.getAllIntegrationProfileFormats();
         //TODO Improve brittle test, depends on tables being empty prior to test suite. and before deleteIntegrationProfileFormat
-        assertEquals(5, integrationProfileList.size());
+        assertEquals(6, integrationProfileList.size());
     }
 
     @Test
@@ -181,27 +183,47 @@ public class IntegrationProfileFormatDaoTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void addEx() {
-        IntegrationProfileFormat integrationProfileFormatAddRequest = JsonSupport.deepCopy(expectedIntegrationProfileFormatResult);
-        // Add duplicate Attribute
-        integrationProfileFormatAddRequest.getIntegrationProfileFormatAttributes().add(IntegrationProfileFormatAttribute.builder()
-                .code("ediId")
+
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute1 = IntegrationProfileFormatAttribute.builder()
+                .code("fileDeliveryPath")
                 .value("TestInsert")
                 .createdDateUtc(new Date())
                 .createdBy("100")
                 .lastModifiedByDateUtc(new Date())
                 .lastModifiedBy("100")
-                .build());
+                .build();
+
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute2 = IntegrationProfileFormatAttribute.builder()
+                .code("fileDeliveryPath")
+                .value("TestInsert")
+                .createdDateUtc(new Date())
+                .createdBy("100")
+                .lastModifiedByDateUtc(new Date())
+                .lastModifiedBy("100")
+                .build();
+        IntegrationProfileFormat integrationProfileFormatAddRequest = JsonSupport.deepCopy(expectedIntegrationProfileFormatResult);
+        // Add duplicate Attribute
+        integrationProfileFormatAddRequest.getIntegrationProfileFormatAttributes().addAll(Arrays.asList(integrationProfileFormatAttribute1, integrationProfileFormatAttribute2));
         persistenceLayer.addIntegrationProfileFormat(integrationProfileFormatAddRequest);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void updateEx() {
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
+                .code("fileNameSuffix")
+                .value("TestInsert")
+                .createdDateUtc(new Date())
+                .createdBy("100")
+                .lastModifiedByDateUtc(new Date())
+                .lastModifiedBy("100")
+                .build();
         IntegrationProfileFormat integrationProfileFormatAddRequest = JsonSupport.deepCopy(expectedIntegrationProfileFormatResult);
+        integrationProfileFormatAddRequest.getIntegrationProfileFormatAttributes().add(integrationProfileFormatAttribute);
         IntegrationProfileFormat integrationProfileFormatFromDB = persistenceLayer.addIntegrationProfileFormat(integrationProfileFormatAddRequest);
 
         // Add duplicate Attribute
         integrationProfileFormatFromDB.getIntegrationProfileFormatAttributes().add(IntegrationProfileFormatAttribute.builder()
-                .code("ediId")
+                .code("fileNameSuffix")
                 .value("TestInsert")
                 .createdDateUtc(new Date())
                 .createdBy("100")
@@ -211,5 +233,24 @@ public class IntegrationProfileFormatDaoTest {
 
         persistenceLayer.updateIntegrationProfileFormat(integrationProfileFormatFromDB);
 
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void updateCodeEx() {
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
+                .code("groupSenderEDIId")
+                .value("TestInsert")
+                .createdDateUtc(new Date())
+                .createdBy("100")
+                .lastModifiedByDateUtc(new Date())
+                .lastModifiedBy("100")
+                .build();
+        IntegrationProfileFormat integrationProfileFormatAddRequest = JsonSupport.deepCopy(expectedIntegrationProfileFormatResult);
+        integrationProfileFormatAddRequest.getIntegrationProfileFormatAttributes().add(integrationProfileFormatAttribute);
+        IntegrationProfileFormat integrationProfileFormatFromDB = persistenceLayer.addIntegrationProfileFormat(integrationProfileFormatAddRequest);
+
+        // Add duplicate Attribute
+        integrationProfileFormatFromDB.getIntegrationProfileFormatAttributes().forEach(att -> att.setCode("receiverEDIId"));
+        persistenceLayer.updateIntegrationProfileFormat(integrationProfileFormatFromDB);
     }
 }

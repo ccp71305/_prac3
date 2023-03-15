@@ -12,8 +12,9 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -109,48 +110,62 @@ public class IntegrationProfileFormatDao {
     private void validateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         if(integrationProfileFormat != null) {
             // todo - validations for integration profile format
-
-            List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributesForValidation = new ArrayList<>();
             if(integrationProfileFormat.getIntegrationProfileFormatId() != 0) {
-                /**
-                 * For Updates : Fetch the IPF from DB and merge the Attributes.
-                 * These merge will exclude duplicates based on the Attribute ID.
-                 */
+                // For Update
                 IntegrationProfileFormat integrationProfileFormatFromDB = mapper.selectById(integrationProfileFormat.getIntegrationProfileFormatId());
-                Stream.of(integrationProfileFormatFromDB.getIntegrationProfileFormatAttributes(), integrationProfileFormat.getIntegrationProfileFormatAttributes())
-                        .filter(Objects::nonNull)
-                        .flatMap(List::stream)
-                        .filter(Objects::nonNull)
-                        .forEach(ipfAttribute -> {
-                            if(ipfAttribute.getIntegrationProfileFormatAttributeId() == 0) {
-                                integrationProfileFormatAttributesForValidation.add(ipfAttribute); // New Entry.
-                            }
-                            else if (!integrationProfileFormatAttributesForValidation.stream().filter(att -> att.getIntegrationProfileFormatAttributeId() != 0)
-                                    .anyMatch(att -> att.getIntegrationProfileFormatAttributeId() == ipfAttribute.getIntegrationProfileFormatAttributeId())) {
-                                // existing entry (add only once)
-                                integrationProfileFormatAttributesForValidation.add(ipfAttribute);
-                            }
-                        });
+                validateIntegrationProfileFormatAttributes(integrationProfileFormat.getIntegrationProfileFormatAttributes(),
+                        integrationProfileFormatFromDB.getIntegrationProfileFormatAttributes());
             }
             else {
                 // For Add
-                integrationProfileFormatAttributesForValidation.addAll(integrationProfileFormat.getIntegrationProfileFormatAttributes());
+                validateIntegrationProfileFormatAttributes(integrationProfileFormat.getIntegrationProfileFormatAttributes(), null);
             }
-
-            // validations for integration profile format attributes
-            validateIntegrationProfileFormatAttributes(integrationProfileFormatAttributesForValidation);
         }
     }
 
     /**
      * Validate IntegrationProfileFormatAttributes
-     *  1. Validate single occurence of Attribute code.
-     * @param integrationProfileFormatAttributes
+     * 1. prevent code updates.
+     * 2. prevent code duplicates
+     * @param ipfAttributeListFromReq
+     * @param ipfAttributeListFromDB
      */
-    private void validateIntegrationProfileFormatAttributes(List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes) {
-        if(integrationProfileFormatAttributes != null) {
-            Map<String, Long> attributesGrouped = integrationProfileFormatAttributes.stream()
+    private void validateIntegrationProfileFormatAttributes(List<IntegrationProfileFormatAttribute> ipfAttributeListFromReq, List<IntegrationProfileFormatAttribute> ipfAttributeListFromDB) {
+        if(ipfAttributeListFromReq != null) {
+
+            if(ipfAttributeListFromDB == null) {
+                ipfAttributeListFromDB = Collections.emptyList();
+            }
+
+            /**
+             * Validate to prevent code updates.
+             *  i.e., Same AttributeId in request and DB, but different code values.
+             */
+            if(ipfAttributeListFromDB.stream().anyMatch(dbAttribute ->
+                    ipfAttributeListFromReq.stream().anyMatch(reqAttribute ->
+                            dbAttribute.getIntegrationProfileFormatAttributeId() == reqAttribute.getIntegrationProfileFormatAttributeId()
+                                    && !dbAttribute.getCode().equals(reqAttribute.getCode())))) {
+                throw new ForbiddenException("Code Updates are not allowed.");
+            }
+
+            /**
+             * Validate to prevent code duplicates.
+             * i.e., Multiple Attributes with same code (irrespective of AttributeId)
+             */
+            List<Integer> requestAttributeIdList = ipfAttributeListFromReq.stream()
+                    .map(IntegrationProfileFormatAttribute::getIntegrationProfileFormatAttributeId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+
+
+            Map<String, Long> attributesGrouped = Stream.of(ipfAttributeListFromReq,  // List from request
+                    ipfAttributeListFromDB.stream().filter(dbAtt ->
+                            !requestAttributeIdList.contains(dbAtt.getIntegrationProfileFormatAttributeId())).collect(Collectors.toList())) // List from DB which was missing in request
+                    .filter(Objects::nonNull)
+                    .flatMap(List::stream)
+                    .filter(Objects::nonNull)
                     .collect(Collectors.groupingBy(IntegrationProfileFormatAttribute::getCode, Collectors.counting()));
+
             Set<Map.Entry<String, Long>> entrySetWithDuplicateAttributes = attributesGrouped.entrySet().stream()
                     .filter(entry -> entry.getValue() != null && entry.getValue() > 1)
                     .collect(Collectors.toSet());
