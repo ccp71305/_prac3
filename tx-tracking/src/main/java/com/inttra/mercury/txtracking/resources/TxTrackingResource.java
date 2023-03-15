@@ -13,11 +13,11 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
 import com.inttra.mercury.txtracking.report.ReportScheduler;
 import com.inttra.mercury.txtracking.report.ReportService;
-import com.inttra.mercury.txtracking.service.csv.CsvWriterService;
 import com.inttra.mercury.txtracking.service.ModuleType;
 import com.inttra.mercury.txtracking.service.ReprocessException;
 import com.inttra.mercury.txtracking.service.ReprocessService;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
+import com.inttra.mercury.txtracking.service.csv.CsvWriterService;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 
@@ -210,14 +210,15 @@ public class TxTrackingResource {
         response.setHeader("Content-Disposition", headerValue);
         response.setHeader("Access-Control-Allow-Origin", "*");
         MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
-        GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
 
-        if (ContextForDownload.containerEvent.toString().equalsIgnoreCase(context)) {
-            csvService.csvWriterForContainerEvents(response, queryParams);
-        } else if (ContextForDownload.requestBooking.toString().equalsIgnoreCase(context) ||
-                ContextForDownload.confirmBooking.toString().equalsIgnoreCase(context)) {
-            csvService.csvWriterForBooking(response, context, getWorkflowsRequest);
+        GetWorkflowsResult results = null;
+        if (ContextForDownload.containerEvent.name().equalsIgnoreCase(context)) {
+            results = searchByModuleType(ModuleType.ContainerEvent.getCode(), uriInfo);
+        } else if (ContextForDownload.requestBooking.name().equalsIgnoreCase(context) ||
+                ContextForDownload.confirmBooking.name().equalsIgnoreCase(context)) {
+            results = getWorkflows(uriInfo);
         }
+        csvService.csvWriter(response, context, results);
     }
 
 
