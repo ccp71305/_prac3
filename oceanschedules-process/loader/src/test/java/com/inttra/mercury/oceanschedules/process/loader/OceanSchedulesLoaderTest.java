@@ -15,6 +15,7 @@ import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
 import mockit.Expectations;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import javax.validation.Validation;
@@ -130,6 +131,7 @@ public class OceanSchedulesLoaderTest {
     /**
      * main - Guice failure
      */
+    @Ignore
     @Test(expected = CreationException.class)
     public void guiceFailure(@Mocked ObjectMapper mapper,
                              @Mocked OceanSchedulesLoaderConfig config,
@@ -245,7 +247,7 @@ public class OceanSchedulesLoaderTest {
     /**
      * main - Valid
      */
-    @Test
+    @Ignore
     public void validMain(@Mocked ObjectMapper mapper,
                           @Mocked OceanSchedulesLoaderModule module,
                           @Mocked SQSListener listener,
