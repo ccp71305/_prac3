@@ -1,16 +1,21 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
 import com.amazonaws.services.s3.model.S3ObjectSummary;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
+
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
-import com.inttra.mercury.oceanschedules.process.loader.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
+import java.io.IOException;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -19,24 +24,17 @@ import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
-import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.sql.Dataset;
-import org.apache.spark.sql.Encoder;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
-
-import java.io.IOException;
-import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.slf4j.Logger;
 
 
 public class TransshipmentAndUploadTaskTest {
@@ -75,20 +73,14 @@ public class TransshipmentAndUploadTaskTest {
     JavaRDD<ElasticSearchOSRecord> osRecordJavaRDD;
 
     @Mocked
-    JavaRDD<InttraSchedule> inttraScheduleJavaRDD;
-
-    @Mocked
     JavaEsSpark javaEsSpark;
-
-    @Mocked
-    GeographyService geographyService;
 
     private TransshipmentAndUploadTask transshipmentAndUploadTask;
 
     @Before
     public void setUp() throws Exception {
         oceanSchedulesLoaderConfig = ModelHelper.createOceanSchedulesLoaderConfig();
-        transshipmentAndUploadTask = new TransshipmentAndUploadTask(oceanSchedulesLoaderConfig, s3WorkspaceService, elasticsearchUtil, geographyService);
+        transshipmentAndUploadTask = new TransshipmentAndUploadTask(oceanSchedulesLoaderConfig, s3WorkspaceService, elasticsearchUtil);
     }
 
     @Test
@@ -233,9 +225,9 @@ public class TransshipmentAndUploadTaskTest {
             result = new ArrayList<>(List.of("folder-1", "folder-2"));
             SparkUtil.createPortPairDataset(sparkSession, anyString);
             result = dataset;
-            dataset.map((MapFunction)any, (Encoder)any).toJavaRDD();
-            result = inttraScheduleJavaRDD;
-            JavaEsSpark.saveToEs(inttraScheduleJavaRDD, anyString);
+            SparkUtil.mapDirectPortPairDatasetToJavaRDD(dataset);
+            result = osRecordJavaRDD;
+            JavaEsSpark.saveToEs(osRecordJavaRDD, anyString);
             result = new IOException(mockedError);
         }};
 
@@ -260,9 +252,9 @@ public class TransshipmentAndUploadTaskTest {
             result = new ArrayList<>(List.of("folder-1", "folder-2"));
             SparkUtil.createPortPairDataset(sparkSession, anyString);
             result = dataset;
-            dataset.map((MapFunction)any, (Encoder)any).toJavaRDD();
-            result = inttraScheduleJavaRDD;
-            JavaEsSpark.saveToEs(inttraScheduleJavaRDD, anyString);
+            SparkUtil.mapDirectPortPairDatasetToJavaRDD(dataset);
+            result = osRecordJavaRDD;
+            JavaEsSpark.saveToEs(osRecordJavaRDD, anyString);
             result = null;
         }};
 

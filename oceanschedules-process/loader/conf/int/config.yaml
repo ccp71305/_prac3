@@ -44,15 +44,3 @@ sparkConfig:
 
 eventHandlerConfig:
   errorQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_loader_dlq
-
-serviceDefinitions:
-  - name: auth
-    uri: https://api-alpha.inttra.com
-    clientId: /inttra/int/oceanschedules/admin/authclientid
-    clientSecret: /inttra/int/oceanschedules/admin/authclientsecret
-  - name: geography
-    uri: https://api-alpha.inttra.com/network/reference/geography
-  - name: geography-alias
-    uri: https://api-alpha.inttra.com/network/geography/aliases
-  - name: country
-    uri: https://api-alpha.inttra.com/network/reference/country

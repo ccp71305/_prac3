@@ -3,37 +3,31 @@ package com.inttra.mercury.oceanschedules.process.loader.tasks;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.S3Config;
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
-import com.inttra.mercury.oceanschedules.process.loader.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
-import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.sql.Dataset;
-import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 
 import java.io.FileNotFoundException;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * This class will
@@ -52,17 +46,14 @@ public class TransshipmentAndUploadTask {
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
     private final ElasticSearchUtil elasticsearchUtil;
-    private GeographyService geographyService;
 
     @Inject
     public TransshipmentAndUploadTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
                                       S3WorkspaceService s3WorkspaceService,
-                                      ElasticSearchUtil elasticsearchUtil,
-                                      GeographyService geographyService) {
+                                      ElasticSearchUtil elasticsearchUtil) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.s3WorkspaceService = s3WorkspaceService;
         this.elasticsearchUtil = elasticsearchUtil;
-        this.geographyService = geographyService;
     }
 
     /**
@@ -85,10 +76,7 @@ public class TransshipmentAndUploadTask {
             final ZonedDateTime processDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
-            if (elasticsearchUtil.carrierHasPreFetchIndex(scac)) {
-                elasticsearchUtil.assignAliasToMostRecentPreFetchIndex(scac);
-                elasticsearchUtil.deleteExpiredIndices(scac);
-            } else if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
+            if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
                 final String newIndexName = elasticsearchUtil.createCarrierDatetimeIndex(scac, processDateTime);
 
                 // delete index is exception is thrown
@@ -121,6 +109,45 @@ public class TransshipmentAndUploadTask {
             return false;
         }
         return true;
+    }
+
+    @Deprecated
+    private void createTransshipmentsAndUploadToES(String scac, String newIndexName) throws FileNotFoundException {
+        SparkConf conf = createSparkConf(scac, newIndexName);
+        try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
+            try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
+
+                JavaRDD<ElasticSearchOSRecord> esUpload;
+                Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
+
+                long portPairCount = portPairs.count();
+                log.info(String.format("Port Pairs being processed: %d", portPairCount));
+                if (portPairCount == 0) {
+                    log.warn("No port-pairs were found in source data.");
+                    esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
+                } else {
+                    createTransshipmentDataset(javaSparkContext, sparkSession);
+
+                    // Get carrier ID from port pairs
+                    String carrierId = SparkUtil.getCarrierIdFromPortPairs(portPairs);
+                    log.info(String.format("Carrier ID: %s", carrierId));
+
+                    // Get service transshipment port rows for the given carrier ID
+                    Dataset<Row> carrierServiceTSFilter = SparkUtil.createServiceTsPortForCarrier(sparkSession, carrierId);
+
+
+                    // If service transshipment port rows are found, then create transshipments and upload to elasticsearch
+                    // Otherwise upload to elasticsearch without transshipments
+                    if (carrierServiceTSFilter.count() > 0) {
+                        esUpload = SparkUtil.createDirectWithTransshipment(sparkSession);
+                    } else {
+                        esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
+                    }
+                }
+                log.info(String.format("Total Port Pairs being saved: %d", esUpload.count()));
+                JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
+            }
+        }
     }
 
     private SparkConf createSparkConf(String scac, String indexName) {
@@ -165,6 +192,15 @@ public class TransshipmentAndUploadTask {
         return subFolders.get(subFolders.size() - 1);
     }
 
+    @SuppressWarnings("unchecked")
+    private void createTransshipmentDataset(JavaSparkContext javaSparkContext, SparkSession sparkSession) {
+        S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
+        final String s3TransshipmentBucket = s3Config.getS3ConfigBucket();
+        final String s3TransshipmentFile = s3Config.getS3ServiceTranshipment();
+        String s3SourceFile = S3A_PREFIX + concatenateByS3PathDelimiter(s3TransshipmentBucket, s3TransshipmentFile);
+        SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, s3SourceFile);
+    }
+
     private String createSparkPath(String sourceBucket, String carrierSourceFolder) {
         String path = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierSourceFolder);
         return concatenateByS3PathDelimiter(path, "*") + S3WorkspaceService.S3_PATH_DELIMITER;
@@ -179,64 +215,13 @@ public class TransshipmentAndUploadTask {
         return path;
     }
 
-    private final MapFunction<Row, InttraSchedule> portPairToInttraAPIMap = (MapFunction<Row, InttraSchedule>) row -> {
-        Integer loadPortId = row.getAs("loadPortLocationId");
-        Geography loadPort = geographyService.getGeographyById(loadPortId).orElse(new Geography());
-
-        Integer destPortId = row.getAs("destinationPortLocationId");
-        Geography destPort = geographyService.getGeographyById(destPortId).orElse(new Geography());
-
-        String loadPortDepartureDate = row.getAs("loadPortDepartureDate");
-        String destPortArrivalDate = row.getAs("destinationPortArrivalDate");
-        LocalDateTime departureDate = null;
-        LocalDateTime arrivalDate = null;
-        int duration = 0;
-
-        if (loadPortDepartureDate != null && destPortArrivalDate != null) {
-            departureDate = LocalDateTime.parse(loadPortDepartureDate);
-            arrivalDate = LocalDateTime.parse(destPortArrivalDate);
-            duration = (int) Duration.between(departureDate.toLocalDate().atStartOfDay(), arrivalDate.toLocalDate().atStartOfDay()).plusDays(1).toDays();
-        }
-
-        return new InttraSchedule(
-                Objects.toString(row.getAs("shortenedScheduleId")),
-                row.getAs("scacCode"),
-                row.getAs("companyName"),
-                row.getAs("serviceName"),
-                row.getAs("vesselName"),
-                row.getAs("voyageNumber"),
-                row.getAs("lloydsNumber"),
-                row.getAs("loadPortUnLocCode"),
-                loadPort.getCountryName(),
-                loadPort.getLocationName(),
-                loadPort.getSubdivisionName(),
-                null,
-                row.getAs("destinationPortUnLocCode"),
-                destPort.getCountryName(),
-                destPort.getSubdivisionName(),
-                destPort.getLocationName(),
-                null,
-                departureDate,
-                arrivalDate,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                duration,
-                "direct",
-                Collections.emptyList());
-    };
-
     private void uploadToEs(String scac, String newIndexName) throws FileNotFoundException {
         SparkConf conf = createSparkConf(scac, newIndexName);
         try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
             try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
 
                 Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
-                JavaRDD<InttraSchedule> esUpload = portPairs.map(portPairToInttraAPIMap, Encoders.bean(InttraSchedule.class)).toJavaRDD();
+                JavaRDD<ElasticSearchOSRecord> esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
                 log.info(String.format("Total Port Pairs being saved: %d", esUpload.count()));
                 JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
             }

@@ -9,8 +9,6 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
-import com.google.inject.name.Names;
-import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
@@ -24,9 +22,6 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.OceanScheduleLoaderTask;
-
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
 import java.time.Clock;
 
 /**
@@ -55,14 +50,6 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
         bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());
         bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
         bind(Listener.class).to(SQSListener.class);
-
-        Client client = ClientBuilder.newClient();
-        bind(Client.class).toInstance(client);
-        this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
-            bind(ServiceDefinition.class)
-                    .annotatedWith(Names.named(serviceDefinition.getName()))
-                    .toInstance(serviceDefinition);
-        });
 
     }
 

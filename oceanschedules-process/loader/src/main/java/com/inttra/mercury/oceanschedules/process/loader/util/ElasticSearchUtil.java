@@ -6,7 +6,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.process.common.SharedUtil;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -47,9 +46,8 @@ public class ElasticSearchUtil {
     public static final String INDEX_DATE_FORMAT = "yyyyMMddHHmmss";
     public static final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
     private static final String OS_INDEX_RESOURCE_FILENAME = "OceanSchedulesElasticIndexDef.json";
-    private static final String INTTRA_OS_INDEX_RESOURCE_FILENAME = "InttraSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;
-    private static final int VALID_INDEX_COUNT = 2;
+    private static final int VALID_INDEX_COUNT = 3;
     private static final String IGNORABLE_FAILURE = "Cannot delete indices that are being snapshotted";
 
     private final JestClient jestClient;
@@ -181,7 +179,7 @@ public class ElasticSearchUtil {
     private void setOSMappingToIndex(String indexName) throws IOException {
         JestResult mappingResult = jestClient.execute(new PutMapping.Builder(indexName,
                 elasticSearchConfig.getEsResourceType(),
-                getIndexMapping(INTTRA_OS_INDEX_RESOURCE_FILENAME)).build());
+                getIndexMapping(OS_INDEX_RESOURCE_FILENAME)).build());
         if (!mappingResult.isSucceeded()) {
             throw new IOException(String.format("Unable to create mapping for index %s due to %s - with error message %s, and error code %s", indexName, mappingResult.getJsonString(), mappingResult.getErrorMessage(), mappingResult.getResponseCode()));
         }
@@ -312,34 +310,6 @@ public class ElasticSearchUtil {
         String alias = elasticSearchConfig.getEsAliasName();
         List<String> scacIndices = getMatchingIndices(INDEX_SEPARATOR + scac + INDEX_SEPARATOR);
         if (scacIndices != null && scacIndices.size() > 0) {
-            sortByAscendingOrder(scacIndices);
-            String lastIndexName = scacIndices.remove(scacIndices.size()-1);
-            removeAliasFromIndices(alias, scacIndices);
-            assignAlias(alias, lastIndexName);
-        }
-    }
-
-    /**
-     * Check if carrier has pre-fetch index
-     *
-     * @param scac - SCAC Code
-     * @throws IOException - Thrown when access to Elasticsearch fails
-     */
-    public boolean carrierHasPreFetchIndex(String scac) throws IOException {
-        List<String> scacIndices = getMatchingIndices(SharedUtil.PRE_FETCH_INDEX_PREFIX + INDEX_SEPARATOR + scac + INDEX_SEPARATOR);
-        return (scacIndices.size() > 0);
-    }
-
-    /**
-     * Assign alias to latest carrier pre-fetch index
-     *
-     * @param scac - SCAC Code
-     * @throws IOException - Thrown when access to Elasticsearch fails
-     */
-    public void assignAliasToMostRecentPreFetchIndex(String scac) throws IOException {
-        String alias = elasticSearchConfig.getEsAliasName();
-        List<String> scacIndices = getMatchingIndices(SharedUtil.PRE_FETCH_INDEX_PREFIX + INDEX_SEPARATOR + scac + INDEX_SEPARATOR);
-        if (scacIndices.size() > 0) {
             sortByAscendingOrder(scacIndices);
             String lastIndexName = scacIndices.remove(scacIndices.size()-1);
             removeAliasFromIndices(alias, scacIndices);

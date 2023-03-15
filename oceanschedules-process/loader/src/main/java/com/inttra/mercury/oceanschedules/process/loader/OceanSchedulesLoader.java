@@ -6,7 +6,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
 import lombok.extern.slf4j.Slf4j;
@@ -70,15 +69,11 @@ public class OceanSchedulesLoader {
         String configFile = args[0];
         OceanSchedulesLoaderConfig osLoaderConfig = loadConfig(configFile);
         validateConfig(osLoaderConfig, configFile);
-        AuthUtil.setClientIdAndClientSecret(osLoaderConfig.getServiceDefinitions(), AuthUtil.DEFAULT_AUTH_SERVICE_NAME);
         Listener sqsListener = null;
         try {
             final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(osLoaderConfig));
-            sqsListener = injector.getInstance(Listener.class);
+            sqsListener  = injector.getInstance(Listener.class);
             sqsListener.startup();
-        } catch (Exception e) {
-            e.printStackTrace();
-            log.error("Failed - {}", e.getMessage(), e);
         } finally {
             if (sqsListener != null ) {
                 sqsListener.shutdown();
