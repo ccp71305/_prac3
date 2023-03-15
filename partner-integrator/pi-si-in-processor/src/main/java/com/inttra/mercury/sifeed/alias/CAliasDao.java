@@ -9,6 +9,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class CAliasDao {
     private final DBI jdbi;
@@ -19,7 +21,7 @@ public class CAliasDao {
     }
 
 
-    public int getEntityIdByAlias(String alias, NAliasType aliasType,
+    public int getEntityIdByAlias(String alias, List<NAliasType> aliasTypes,
                                   int ownerEntityId, NEntityType entityType) throws EPersistence,
             EAliasNoDataFound {
         int entityId = 0;
@@ -33,14 +35,14 @@ public class CAliasDao {
             stmt = conn.prepareStatement(" SELECT ENTITY_ID FROM inttra.ALIAS_ENTITY AE, inttra.ALIAS A WHERE " +
                     " AE.alias_entity_id = A.alias_entity_id " +
                     " AND upper(A.ALIAS) = ? " +
-                    " AND AE.ALIAS_TYPE_ID = ? " +
+                    " AND AE.ALIAS_TYPE_ID in (?) " +
                     " AND AE.OWNER_ENTITY_ID= ? " +
                     " AND AE.OWNER_ENTITY_TYPE_ID= ? " +
                     " AND A.DELETED= ? ");
 
-
+            List<String> aliasTypeCodes = aliasTypes.stream().map(a->String.valueOf(a.getCode())).collect(Collectors.toList());
             stmt.setString(1, alias != null ? alias.toUpperCase() : alias);
-            stmt.setInt(2, aliasType.getCode());
+            stmt.setString(2, String.join(",", aliasTypeCodes));
             stmt.setInt(3, ownerEntityId);
             stmt.setInt(4, entityType.getCode());
             stmt.setInt(5, 0);
@@ -51,7 +53,7 @@ public class CAliasDao {
                 entityId = resultRow.getInt("ENTITY_ID");
             } else {
                 throw new EAliasNoDataFound("Entity Id not found. alias:"
-                        + alias + ", aliasType:" + aliasType
+                        + alias + ", aliasType:" + aliasTypeCodes
                         + ", ownerEntityId:" + ownerEntityId + ", entityType:"
                         + entityType);
             }
