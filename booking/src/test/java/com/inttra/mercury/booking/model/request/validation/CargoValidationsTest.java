@@ -37,8 +37,11 @@ import org.mockito.Mockito;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -1408,6 +1411,138 @@ public class CargoValidationsTest {
         assertThat(errors0).isNotEmpty();
         Assert.assertEquals( 1,errors0.size());
         Assert.assertEquals("997016",errors0.get(0).getCode() );
+
+    }
+
+    @Test
+    public void testInvalidPackageTypeHierarchy() {
+        PackageDetails outer = new PackageDetails();
+        outer.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        outer.setLineNumber(1);
+        outer.setTypeCode("IMO");
+        PackageDetails inner = new PackageDetails();
+        inner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        inner.setLineNumber(1);
+        inner.setInTypeCode("EDI");
+        PackageDetails outer2 = new PackageDetails();
+        outer2.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        outer2.setLineNumber(1);
+        outer2.setTypeCode("ShortName");
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        packages.add(inner);
+        packages.add(outer2);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(packages);
+        List<ValidationError> errors0 = new ArrayList<>();
+        Map<Integer, Set<com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType>> packageLineItem = new HashMap<>();
+        for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
+            PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
+            cargoValidations.populatePackageLineItem(packageLineItem,packageDetail);
+        }
+        cargoValidations.checkPackageTypeHierarchy(errors0, packageLineItem);
+        assertThat(errors0).isNotEmpty();
+        Assert.assertEquals( 1,errors0.size());
+        Assert.assertEquals(CargoValidations.ERROR_997017,errors0.get(0).getCode() );
+
+    }
+
+    @Test
+    public void testInvalidInInPackageTypeHierarchy() {
+        PackageDetails outer = new PackageDetails();
+        outer.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+        outer.setLineNumber(1);
+        outer.setTypeCode("IMO");
+        PackageDetails inner = new PackageDetails();
+        inner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+        inner.setLineNumber(2);
+        inner.setInTypeCode("EDI");
+        PackageDetails outer2 = new PackageDetails();
+        outer2.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        outer2.setLineNumber(2);
+        outer2.setTypeCode("ShortName");
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        packages.add(inner);
+        packages.add(outer2);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(packages);
+        List<ValidationError> errors0 = new ArrayList<>();
+        Map<Integer, Set<com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType>> packageLineItem = new HashMap<>();
+        for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
+            PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
+            cargoValidations.populatePackageLineItem(packageLineItem,packageDetail);
+        }
+        cargoValidations.checkPackageTypeHierarchy(errors0, packageLineItem);
+        assertThat(errors0).isNotEmpty();
+        Assert.assertEquals( 1,errors0.size());
+        Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(0).getCode() );
+
+    }
+
+    @Test
+    public void testValidPackageTypeHierarchy() {
+        PackageDetails outer = new PackageDetails();
+        outer.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+        outer.setLineNumber(1);
+        outer.setTypeCode("IMO");
+        PackageDetails inner = new PackageDetails();
+        inner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        inner.setLineNumber(1);
+        inner.setInTypeCode("EDI");
+        PackageDetails outer2 = new PackageDetails();
+        outer2.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        outer2.setLineNumber(1);
+        outer2.setTypeCode("ShortName");
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        packages.add(inner);
+        packages.add(outer2);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(packages);
+        List<ValidationError> errors0 = new ArrayList<>();
+        Map<Integer, Set<com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType>> packageLineItem = new HashMap<>();
+        for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
+            PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
+            cargoValidations.populatePackageLineItem(packageLineItem,packageDetail);
+        }
+        cargoValidations.checkPackageTypeHierarchy(errors0, packageLineItem);
+        assertThat(errors0).isEmpty();
+
+    }
+
+    @Test
+    public void testInvalidMultiPackageTypeHierarchy() {
+        PackageDetails outer = new PackageDetails();
+        outer.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        outer.setLineNumber(1);
+        outer.setTypeCode("IMO");
+        PackageDetails inner = new PackageDetails();
+        inner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        inner.setLineNumber(2);
+        inner.setInTypeCode("EDI");
+        PackageDetails outer2 = new PackageDetails();
+        outer2.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        outer2.setLineNumber(3);
+        outer2.setTypeCode("ShortName");
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        packages.add(inner);
+        packages.add(outer2);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(packages);
+        List<ValidationError> errors0 = new ArrayList<>();
+        Map<Integer, Set<com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType>> packageLineItem = new HashMap<>();
+        for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
+            PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
+            cargoValidations.populatePackageLineItem(packageLineItem,packageDetail);
+        }
+        cargoValidations.checkPackageTypeHierarchy(errors0, packageLineItem);
+        assertThat(errors0).isNotEmpty();
+        Assert.assertEquals( 3,errors0.size());
+        Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(0).getCode() );
+        Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(1).getCode() );
+        Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(2).getCode() );
 
     }
 }
