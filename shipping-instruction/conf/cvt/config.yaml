@@ -36,16 +36,11 @@ metrics:
       tags:
         - shipping-instruction:test            # Optional. Defaults to (empty)
       includes:                             # Optional. Defaults to (all).
-        - jvm.memory.heap.max
-          - jvm.memory.heap.used
-          - jvm.memory.total.max
-          - jvm.memory.total.used
-          - jvm.threads.*
-          - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
-          - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
-          - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
-          - com.inttra.mercury.shippinginstruction.resources.SIResource
-          - com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementResource
+        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
+        - com.inttra.mercury.shippinginstruction.resources.SIResource
+        - com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementResource
       expansions:                           # Optional. Defaults to (all).
         - COUNT
         - P99
