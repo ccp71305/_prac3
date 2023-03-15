@@ -29,9 +29,13 @@ import javax.validation.ConstraintViolation;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -71,9 +75,12 @@ public class CargoValidations {
     public static final String ERROR_997014 = "997014";
     public static final String ERROR_997015 = "997015";
     public static final String ERROR_997016 = "997016";
+    public static final String ERROR_997017 = "997017";
+    public static final String ERROR_997018 = "997018";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
+
     private final ValidationHelper validationHelper;
     private final ReferenceDataService referenceDataService;
     private final DGSApiValidations dgsApiValidations;
@@ -90,8 +97,16 @@ public class CargoValidations {
         List<ValidationError> errors = new ArrayList<>();
         List<String> splitContainerNumbers = new ArrayList<>();
         List<Integer> outerLineItemNumbers = new ArrayList<>();
+        Map<Integer, Set<com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType>> packageLineItem = new HashMap<>();
         for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
             PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
+
+            //line item number validation ION-3158
+            if (packageDetail.getPackageType() != null && packageDetail.getLineNumber()!=null) {
+                checkDuplicateLineItemNumber(packageDetail,errors, outerLineItemNumbers, index+1);
+            }
+
+            populatePackageLineItem(packageLineItem, packageDetail);
 
             // weight validation
             if (packageDetail.getGoodsGrossWeight() != null) {
@@ -187,17 +202,50 @@ public class CargoValidations {
                 });
             }
 
-            //line item number validation ION-3158
-            if (packageDetail.getPackageType() != null && packageDetail.getLineNumber()!=null) {
-                checkDuplicateLineItemNumber(packageDetail,errors, outerLineItemNumbers, index+1);
-            }
-
         }
+
+        //use packageLineItem to see if package type hierarchy is maintained
+        checkPackageTypeHierarchy(errors, packageLineItem);
 
         if (!splitContainerNumbers.isEmpty()) {
             matchSplitContainerNumber(splitContainerNumbers, bookingRequestContract, validationContext, errors);
         }
         return errors;
+    }
+
+    public void populatePackageLineItem(Map<Integer, Set<com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType>> packageLineItem, PackageDetails packageDetail) {
+        //gets all the package types available for a line number (OUTER,INNER,INNER INNER,SINGLELINE)
+        if(packageDetail.getLineNumber()!=null && packageDetail.getPackageType()!=null) {
+            if (packageLineItem.containsKey(packageDetail.getLineNumber())) {
+                packageLineItem.get(packageDetail.getLineNumber()).add(packageDetail.getPackageType());
+            }else{
+                Set<com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType> types = new HashSet<>();
+                types.add(packageDetail.getPackageType());
+                packageLineItem.put(packageDetail.getLineNumber(),types);
+            }
+        }
+    }
+
+    //ION-3159
+    public void checkPackageTypeHierarchy(List<ValidationError> errors, Map<Integer, Set<com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType>> packageLineItem) {
+        if(!packageLineItem.isEmpty()){
+            packageLineItem.forEach((key, val)->{
+                if(val.contains(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER)
+                && !val.contains(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER)){
+                    //INNER EXISTS WITHOUT OUTER FOR SAME LINE ITEM NUMBER
+                    errors.add(ValidationError.builder(messages, ERROR_997017)
+                            .cargoLineNumber(key)
+                            .build());
+                }else if(val.contains(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER)
+                && !val.contains(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER)){
+                    //INNER INNER EXISTS WITHOUT INNER FOR SAME LINE ITEM NUMBER
+                    errors.add(ValidationError.builder(messages, ERROR_997018)
+                            .cargoLineNumber(key)
+                            .build());
+                }
+
+            });
+        }
     }
 
     //ION-3158
