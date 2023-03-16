@@ -167,12 +167,6 @@
                 </property>
             </activation>
             <properties>
-                <maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
-                <maven.surefire.plugin.version>3.0.0</maven.surefire.plugin.version>
-                <maven.shade.plugin.version>3.4.1</maven.shade.plugin.version>
-                <maven.dependency.plugin.version>3.5.0</maven.dependency.plugin.version>
-                <maven.enforcer.plugin.version>3.2.1</maven.enforcer.plugin.version>
-
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.5</dropwizard.version>
                 <jackson.databind.version>2.14.2</jackson.databind.version>
