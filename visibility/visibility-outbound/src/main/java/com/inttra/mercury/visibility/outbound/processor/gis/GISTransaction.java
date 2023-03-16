@@ -36,6 +36,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -75,6 +76,17 @@ public class GISTransaction {
             TransportationDateType.EstimatedDepartureDate, "133",
             TransportationDateType.ActualDepartureDate, "186"
     );
+
+    private static final Set<ReferenceType> singleReferenceTypes =
+            new HashSet<>(Arrays.asList(ReferenceType.CarrierBookingReference,
+                    ReferenceType.ContractPartyReferenceNumber, ReferenceType.ConsigneeReferenceNumber,
+                    ReferenceType.ShipperReferenceNumber, ReferenceType.FreightForwarderRefNumber));
+
+    private static final Set<ReferenceType> referenceTypeOrder = new LinkedHashSet<>(singleReferenceTypes);
+    static {
+        referenceTypeOrder.add(ReferenceType.BillOfLadingNumber);
+        referenceTypeOrder.add(ReferenceType.PurchaseOrderNumber);
+    }
 
     private static final String DEFAULT_TRANSPORT_ID = "NONE";
     private final ParticipantService participantService;
@@ -268,8 +280,7 @@ public class GISTransaction {
         StringBuilder sb = new StringBuilder();
         int maxRefCount = (StatusEventFormat.ANSI == containerEventOutbound.getGisOutboundDetails().getOutboundFormat()) ? 29 : 30;
         maxRefCount = addVesselCoordinatesReferences(containerEventInbound, sb, maxRefCount);
-        maxRefCount = addReferences(containerEventOutbound, containerEventInbound, sb, maxRefCount);
-        addSealNumberReferences(containerEventOutbound, containerEventInbound, sb, maxRefCount);
+        addReferences(containerEventOutbound, containerEventInbound, sb, maxRefCount);
 
         return (sb.length() > 0)
                 ? sb.substring(0, sb.length()-1)
@@ -304,7 +315,6 @@ public class GISTransaction {
     }
 
     private int addReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, StringBuilder sb, int maxRefCount) {
-        Set<ReferenceType> singleReferences = new HashSet<>();
         Set<ReferenceType> includedReferences = getIncludedReferences(containerEventOutbound);
 
         // If includedReferences is empty, then only use CarrierBookingReference and BillOfLadingNumber from original inbound message
@@ -316,16 +326,97 @@ public class GISTransaction {
         } else {
             includedReferences.add(ReferenceType.CarrierBookingReference);
         }
+        boolean includeMultipleBLReferences =
+                Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeMultipleBLReferences.name(), "false"));
+        Map<ReferenceType, Set<Reference>> referenceMap = collectReferences(containerEventInbound,includedReferences, useMatchedReferences);
 
-        Iterator<Reference> references = containerEventInbound.getContainerEventSubmission().getReferences().iterator();
-        maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount, includedReferences);
-
-        if ( useMatchedReferences && containerEventInbound.getEnrichedProperties().getMatchedReferences() != null) {
-            references = containerEventInbound.getEnrichedProperties().getMatchedReferences().iterator();
-            maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount, includedReferences);
-        }
+        maxRefCount = buildReferenceStrings(sb, referenceMap, includeMultipleBLReferences, maxRefCount);
+        maxRefCount = addSealNumberReferences(containerEventOutbound, containerEventInbound, sb, maxRefCount);
 
         return maxRefCount;
+    }
+
+    private Map<ReferenceType, Set<Reference>> collectReferences(ContainerEvent containerEventInbound,
+                                                                 Set<ReferenceType> includedReferences,
+                                                                 boolean useMatchedReferences) {
+        Map<ReferenceType, Set<Reference>> references = containerEventInbound.getContainerEventSubmission().getReferences().stream()
+                .filter(reference -> !reference.isIgnoreForOutbound() && includedReferences.contains(reference.getReferenceType()))
+                        .collect(Collectors.groupingBy(Reference::getReferenceType, Collectors.toSet()));
+        if (useMatchedReferences) {
+            containerEventInbound.getEnrichedProperties().getMatchedReferences().stream()
+                    .filter(reference -> !reference.isIgnoreForOutbound() && includedReferences.contains(reference.getReferenceType()))
+                    .collect(Collectors.groupingBy(Reference::getReferenceType, Collectors.toSet())).forEach((key,
+                                                                                                              value) -> {
+                        if (references.containsKey(key)) {
+                            references.get(key).addAll(value);
+                        } else {
+                            references.put(key, value);
+                        }
+                    });
+        }
+        return references;
+    }
+
+    private int buildReferenceStrings(StringBuilder sb, Map<ReferenceType, Set<Reference>> referenceMap,
+                                      boolean isMultipleBlReferenceAllowed, int refCount) {
+        final int[] maxRefCount = {refCount};
+        Set<ReferenceType> singleReferences = new HashSet<>();
+        int allowedBLCount = isMultipleBlReferenceAllowed ? 9 : 1;
+        referenceTypeOrder.forEach(referenceType -> {
+            if (referenceMap.containsKey(referenceType)) {
+                Iterator<Reference> references = referenceMap.get(referenceType).iterator();
+                int blRefCounter = 0;
+                while (references.hasNext() && (maxRefCount[0] > 0)) {
+                    Reference reference = references.next();
+
+                    switch (reference.getReferenceType()) {
+                        case PurchaseOrderNumber:
+                            maxRefCount[0]--;
+                            sb.append(
+                                    String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                            , GISFileSegmentFormat.DSTSREF315.name()
+                                            , GIS_REFERENCE_QUALIFIER.get(reference.getReferenceType())
+                                            , reference.getReferenceValue())
+                            ).append("\n");
+                            break;
+
+                        case BillOfLadingNumber:
+                            if (blRefCounter < allowedBLCount) {
+                                maxRefCount[0]--;
+                                blRefCounter++;
+                                sb.append(
+                                        String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                                , GISFileSegmentFormat.DSTSREF315.name()
+                                                , GIS_REFERENCE_QUALIFIER.get(reference.getReferenceType())
+                                                , reference.getReferenceValue())
+                                ).append("\n");
+                            }
+                            break;
+                        case CarrierBookingReference:
+                        case ContractPartyReferenceNumber:
+                        case ConsigneeReferenceNumber:
+                        case ShipperReferenceNumber:
+                        case FreightForwarderRefNumber:
+                            if (!singleReferences.contains(reference.getReferenceType())) {
+                                maxRefCount[0]--;
+                                singleReferences.add(reference.getReferenceType());
+                                sb.append(
+                                        String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                                , GISFileSegmentFormat.DSTSREF315.name()
+                                                , GIS_REFERENCE_QUALIFIER.get(reference.getReferenceType())
+                                                , reference.getReferenceValue())
+                                ).append("\n");
+                            }
+                            break;
+                    }
+
+                }
+            }
+
+
+        });
+
+        return maxRefCount[0];
     }
 
     private Set<ReferenceType> getIncludedReferences(ContainerEventOutbound containerEventOutbound) {
@@ -338,49 +429,6 @@ public class GISTransaction {
                 : Arrays.stream(referenceList.split(","))
                 .map(ReferenceType::valueOf)
                 .collect(Collectors.toSet());
-    }
-
-    private int buildReferenceStrings(StringBuilder sb,
-                                      Set<ReferenceType> singleReferences,
-                                      Iterator<Reference> references,
-                                      int maxRefCount,
-                                      Set<ReferenceType> includedReferences) {
-        while (references.hasNext() && (maxRefCount > 0)) {
-            Reference reference = references.next();
-            if (!reference.isIgnoreForOutbound() &&
-                    includedReferences.contains(reference.getReferenceType())) {
-                switch (reference.getReferenceType()) {
-                    case PurchaseOrderNumber:
-                        maxRefCount--;
-                        sb.append(
-                                String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
-                                        , GISFileSegmentFormat.DSTSREF315.name()
-                                        , GIS_REFERENCE_QUALIFIER.get(reference.getReferenceType())
-                                        , reference.getReferenceValue())
-                        ).append("\n");
-                        break;
-
-                    case BillOfLadingNumber:
-                    case CarrierBookingReference:
-                    case ContractPartyReferenceNumber:
-                    case ConsigneeReferenceNumber:
-                    case ShipperReferenceNumber:
-                    case FreightForwarderRefNumber:
-                        if (!singleReferences.contains(reference.getReferenceType())) {
-                            maxRefCount--;
-                            singleReferences.add(reference.getReferenceType());
-                            sb.append(
-                                    String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
-                                            , GISFileSegmentFormat.DSTSREF315.name()
-                                            , GIS_REFERENCE_QUALIFIER.get(reference.getReferenceType())
-                                            , reference.getReferenceValue())
-                            ).append("\n");
-                        }
-                        break;
-                }
-            }
-        }
-        return maxRefCount;
     }
 
     private int addSealNumberReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, StringBuilder sb, int maxRefCount) {
@@ -528,7 +576,7 @@ public class GISTransaction {
                 .filter(transportationLocation -> shouldProcessLocationType(containerEventOutbound, transportationLocation, locationTypeCounter))
                 .flatMap(transportationLocation -> {
 
-                   String locationPart = buildTransportationLocation(containerEventOutbound, containerEventInbound, transportationLocation);
+                    String locationPart = buildTransportationLocation(containerEventOutbound, containerEventInbound, transportationLocation);
 
                     // Get valid transportation dates
                     Set<TransportationDate> transportationDates = Objects.requireNonNullElse(transportationLocation.getTransportationDates(), new HashSet<TransportationDate>())
@@ -539,9 +587,9 @@ public class GISTransaction {
                     if (transportationDates.isEmpty()) {
                         return Stream.of(locationPart +
                                 String.format(GISFileSegmentFormat.DTRANLOC315_DATE.getStringFormat()
-                                , ""
-                                , ""
-                                , ""));
+                                        , ""
+                                        , ""
+                                        , ""));
                     } else {
                         return transportationDates.stream()
                                 .map(transportationDate -> {
@@ -564,7 +612,7 @@ public class GISTransaction {
     }
 
     private static boolean shouldProcessLocationType(ContainerEventOutbound containerEventOutbound,
-                                               TransportationLocation transportationLocation, Map<LocationType, Integer> locationTypeCount) {
+                                                     TransportationLocation transportationLocation, Map<LocationType, Integer> locationTypeCount) {
         boolean shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes =
                 Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(), "false"));
         Integer locationTypeCounter = getLocationTypeCounter(locationTypeCount, transportationLocation);
@@ -627,8 +675,8 @@ public class GISTransaction {
         String isoCode = (resolvedContainerType == null)
                 ? equipmentDetail.getEquipmentSizeTypeCode()
                 : (Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.isoContainerCodeToGroupCode.name(), "false")))
-                    ? resolvedContainerType.getGroupCode()
-                    : resolvedContainerType.getTypeCode();
+                ? resolvedContainerType.getGroupCode()
+                : resolvedContainerType.getTypeCode();
         return String.format(GISFileSegmentFormat.DEQUIPM315.getStringFormat()
                 , GISFileSegmentFormat.DEQUIPM315.name()
                 , "CN"

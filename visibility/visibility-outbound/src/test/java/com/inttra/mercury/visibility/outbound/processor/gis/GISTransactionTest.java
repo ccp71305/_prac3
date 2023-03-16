@@ -6,6 +6,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
+import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventEnvelopeCode;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
@@ -152,9 +153,10 @@ public class GISTransactionTest {
                         reference.getReferenceType() == ReferenceType.BillOfLadingNumber ||
                         reference.getReferenceType() == ReferenceType.FreightForwarderRefNumber)
                 .count();
-
-        List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(expectedLines, transaction.size());
+        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BN")).isEqualTo(1);
+        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 PO")).isEqualTo(1);
+        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 SN")).isEqualTo(3);
+        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM")).isEqualTo(0);
     }
 
     @Test
@@ -341,5 +343,31 @@ public class GISTransactionTest {
             Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
             Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(2);
         }
+    }
+
+    @Test
+    public void testMultipleBLPreference() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(),""+ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL1").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL2").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL3").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL4").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL5").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL6").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL7").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL8").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL9").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL10").build());
+
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(9);
+
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(1);
     }
 }

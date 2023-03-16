@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.validation;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
-import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -96,6 +95,8 @@ public class OptionalValidations {
 
     static final String ERROR_233182 = "233182";
 
+	static final String ERROR_233183 = "233183";
+
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
 	public static final String SPOT_RATE_BOOKING_ALLOWED = "spotRateBookingAllowed";
@@ -104,6 +105,8 @@ public class OptionalValidations {
 
 	static final MessageSupport messages = new MessageSupport("OptionalValidations");
 	public static final String SMART_CONTAINER_ALLOWED = "smartContainerAllowed";
+
+	public static final String DGS_NET_WEIGHT_REQUIRED = "dgsNetWeightRequired";
 
 	private ReferenceDataService referenceDataService;
 	
@@ -571,5 +574,6 @@ public class OptionalValidations {
         }
         return errors;
     }
+
 
 }

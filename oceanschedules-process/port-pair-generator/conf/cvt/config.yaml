@@ -61,8 +61,8 @@ serviceDefinitions:
 
 portPairGeneratorConfig:
   inboundPortPairSqs:
-    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_cv_sqs_os_port_pair_generator
-    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_cv_sqs_os_port_pair_generator_dlq
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_os_port_pair_generator
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_os_port_pair_generator_dlq
     messagesPerRead: 10
     waitInSeconds: 10
     noMessageWaitIntervalInSeconds: 1
