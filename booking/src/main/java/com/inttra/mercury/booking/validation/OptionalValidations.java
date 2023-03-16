@@ -576,30 +576,4 @@ public class OptionalValidations {
     }
 
 
-	@ValidationRuleInfo(ruleName = DGS_NET_WEIGHT_REQUIRED)
-	public List<ValidationError<BookingRequestContract>> dgsNetWeightRequired(RuleParameters params, Contract contract, ValidationContext context, String validationType) {
-
-		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
-
-		if (contract instanceof BookingRequestContract) {
-
-			BookingRequestContract request = (BookingRequestContract)contract;
-
-			List<PackageDetails> packageDetails = request.calcPackageDetails();
-			if (packageDetails != null && !packageDetails.isEmpty()) {
-				for (PackageDetails packageDetail : packageDetails) {
-					//when a cargo has dangerous goods, cargo net weight becomes mandatory when this OV is chosen.
-					if (packageDetail!= null && packageDetail.hasDangerousGoods() && packageDetail.getGoodsNetWeight() == null ) {
-						errors.add(ValidationError.builder(messages, ERROR_233183).cargoLineNumber(packageDetail.getLineNumber()).validationType(validationType).build());
-					}
-				}
-			}
-		}
-
-		return errors;
-
-	}
-
-
-
 }
