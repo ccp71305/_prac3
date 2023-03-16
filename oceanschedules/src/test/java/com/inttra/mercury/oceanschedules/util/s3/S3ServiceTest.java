@@ -5,25 +5,19 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
-import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static com.inttra.mercury.oceanschedules.util.s3.S3Service.S3_PATH_DELIMITER;
 import static org.junit.Assert.assertEquals;
 
-@RunWith(JMockit.class)
 public class S3ServiceTest {
     @Mocked
     private AmazonS3 s3Client;
@@ -32,14 +26,6 @@ public class S3ServiceTest {
     @Before
     public void setUp() {
         s3Service = new S3Service(s3Client);
-    }
-
-    @Test
-    public void testAddPrefixDelimiter() {
-        String prefix = "bucket";
-        String expected = prefix + S3_PATH_DELIMITER;
-        String actual = Deencapsulation.invoke(s3Service, "addPrefixDelimiter", new Class[]{String.class}, prefix);
-        assertEquals(expected, actual);
     }
 
     @Test

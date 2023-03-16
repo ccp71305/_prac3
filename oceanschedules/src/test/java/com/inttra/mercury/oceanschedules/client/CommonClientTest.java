@@ -3,10 +3,8 @@ package com.inttra.mercury.oceanschedules.client;
 import com.inttra.mercury.oceanschedules.exception.CommonClientException;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
@@ -25,7 +23,6 @@ import java.util.function.Function;
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.junit.Assert.assertEquals;
 
-@RunWith(JMockit.class)
 public class CommonClientTest {
     @Mocked
     private Client client;

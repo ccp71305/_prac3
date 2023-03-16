@@ -10,10 +10,8 @@ import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.client.Client;
@@ -36,7 +34,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-@RunWith(JMockit.class)
 public class CmaClientTest {
     
     private static final String cmsResponseString = "[\n" +

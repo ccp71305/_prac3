@@ -3,16 +3,14 @@ package com.inttra.mercury.oceanschedules.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
-import com.inttra.mercury.oceanschedules.persistence.userData.model.ScheduleUserData;
-import com.inttra.mercury.oceanschedules.util.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.userData.UserDataDao;
 import com.inttra.mercury.oceanschedules.persistence.userData.UserDataMapper;
 import com.inttra.mercury.oceanschedules.persistence.userData.model.LocationSearch;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
-import mockit.integration.junit4.JMockit;
+import com.inttra.mercury.oceanschedules.util.UserDataType;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -29,7 +27,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@RunWith(JMockit.class)
 public class RecentSearchServiceTest {
 
     private RecentSearchService recentSearchService;

@@ -12,10 +12,8 @@ import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
@@ -35,7 +33,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-@RunWith(JMockit.class)
 public class ElasticSearchClientTest {
     private DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private ElasticSearchClient elasticSearchClient;

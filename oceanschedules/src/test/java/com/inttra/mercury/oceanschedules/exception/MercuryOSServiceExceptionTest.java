@@ -1,16 +1,14 @@
 package com.inttra.mercury.oceanschedules.exception;
 
-import java.util.UUID;
 import junit.framework.Assert;
-import mockit.integration.junit4.JMockit;
 import org.junit.Test;
-import org.junit.runner.RunWith;
+
+import java.util.UUID;
 
 /**
  * Test class for MercuryOSServiceException
  * 
  */
-@RunWith(JMockit.class)
 public class MercuryOSServiceExceptionTest {
 
     public MercuryOSServiceExceptionTest() {
