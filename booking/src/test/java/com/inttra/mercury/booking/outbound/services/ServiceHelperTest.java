@@ -19,8 +19,8 @@ public class ServiceHelperTest {
         contract.calcPackageDetails().forEach(packageDetails -> packageDetails.getDangerousGoods().forEach(dangerousGoods -> {
             assertThat(dangerousGoods).isNotNull();
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadp", null);
-            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("waste", false);
-            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("hot", false);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("waste", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("hot", null);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencySupportContractReference", null);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadp", null);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("sadt", null);
@@ -29,8 +29,8 @@ public class ServiceHelperTest {
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("endOfHoldingTime", null);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("exceptedQuantity", null);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("segregationGroup", null);
-            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("naNumberApplicable", false);
-            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("reportableQuantity", false);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("naNumberApplicable", null);
+            assertThat(dangerousGoods).hasFieldOrPropertyWithValue("reportableQuantity", null);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("emergencyResponseGuideNumber", null);
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("inhalantHazard", null);
         }));
