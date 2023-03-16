@@ -5,12 +5,12 @@ import com.inttra.mercury.common.exception.EPersistence;
 import org.skife.jdbi.v2.DBI;
 import org.skife.jdbi.v2.Handle;
 
+import java.sql.Array;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class CAliasDao {
     private final DBI jdbi;
@@ -19,7 +19,6 @@ public class CAliasDao {
     public CAliasDao(DBI jdbi) {
         this.jdbi = jdbi;
     }
-
 
     public int getEntityIdByAlias(String alias, List<NAliasType> aliasTypes,
                                   int ownerEntityId, NEntityType entityType) throws EPersistence,
@@ -40,9 +39,9 @@ public class CAliasDao {
                     " AND AE.OWNER_ENTITY_TYPE_ID= ? " +
                     " AND A.DELETED= ? ");
 
-            List<String> aliasTypeCodes = aliasTypes.stream().map(a->String.valueOf(a.getCode())).collect(Collectors.toList());
             stmt.setString(1, alias != null ? alias.toUpperCase() : alias);
-            stmt.setString(2, String.join(",", aliasTypeCodes));
+            Array aliasCodeArray = conn.createArrayOf("INTEGER", aliasTypes.stream().map(NAliasType::getCode).toArray());
+            stmt.setArray(2, aliasCodeArray);
             stmt.setInt(3, ownerEntityId);
             stmt.setInt(4, entityType.getCode());
             stmt.setInt(5, 0);
@@ -53,7 +52,7 @@ public class CAliasDao {
                 entityId = resultRow.getInt("ENTITY_ID");
             } else {
                 throw new EAliasNoDataFound("Entity Id not found. alias:"
-                        + alias + ", aliasType:" + aliasTypeCodes
+                        + alias + ", aliasType:" + aliasTypes
                         + ", ownerEntityId:" + ownerEntityId + ", entityType:"
                         + entityType);
             }
