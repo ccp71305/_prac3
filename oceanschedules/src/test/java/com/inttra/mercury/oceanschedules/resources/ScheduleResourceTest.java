@@ -6,10 +6,8 @@ import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleSearchService;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
@@ -26,7 +24,6 @@ import static org.junit.Assert.fail;
  * Unit tests for the ScheduleResource class
  * 
  */
-@RunWith(JMockit.class)
 public class ScheduleResourceTest {
     
     private ScheduleResource scheduleResource;

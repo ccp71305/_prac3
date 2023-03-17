@@ -1,13 +1,11 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.inttra.mercury.oceanschedules.persistence.vesselDetails.model.ScheduleVesselDetails;
+import com.inttra.mercury.oceanschedules.model.VesselDetails;
 import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsDao;
 import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsMapper;
-import com.inttra.mercury.oceanschedules.model.VesselDetails;
-import mockit.integration.junit4.JMockit;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.model.ScheduleVesselDetails;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.util.Optional;
 
@@ -16,7 +14,6 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@RunWith(JMockit.class)
 public class VesselDetailsServiceTest {
 
     /**
