@@ -55,6 +55,8 @@ public class ElasticSearchClientTest {
     @Mocked
     CarrierService carrierService;
 
+    @Mocked SearchResult searchResult;
+
     TestHelper helper = new TestHelper();
     OceanSchedulesConfig config = helper.createConfig();
 
@@ -64,7 +66,7 @@ public class ElasticSearchClientTest {
     }
 
     @Test
-    public void getSchedules(@Mocked SearchResult searchResult) {
+    public void getSchedules() {
         CarrierData cmduCarrier = helper.createCarrierData(CMDU_ID, CMDU);
         List<ElasticSearchSchedule> esSchedules = createEsSchedules(false);
         new Expectations() {{
@@ -93,7 +95,7 @@ public class ElasticSearchClientTest {
     }
 
     @Test
-    public void getSchedulesForExternalApiFailure(@Mocked SearchResult searchResult) {
+    public void getSchedulesForExternalApiFailure() {
         CarrierData cmduCarrier = helper.createCarrierData(CMDU_ID, CMDU);
         List<ElasticSearchSchedule> esSchedules = createEsSchedules(true);
         new Expectations() {{
@@ -150,7 +152,7 @@ public class ElasticSearchClientTest {
     }
 
     @Test
-    public void exceptionESRequest(@Mocked SearchResult searchResult) throws IOException {
+    public void exceptionESRequest() throws IOException {
         CarrierData cmduCarrier = helper.createCarrierData(CMDU_ID, CMDU);
         new Expectations() {{
             carrierService.getCarrierByScacCode(anyString); result = cmduCarrier;
@@ -163,7 +165,7 @@ public class ElasticSearchClientTest {
     }
 
     @Test
-    public void failedESRequest(@Mocked SearchResult searchResult) throws IOException {
+    public void failedESRequest() throws IOException {
         CarrierData cmduCarrier = helper.createCarrierData(CMDU_ID, CMDU);
         new Expectations() {{
             carrierService.getCarrierByScacCode(anyString); result = cmduCarrier;
