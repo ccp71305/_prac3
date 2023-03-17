@@ -20,7 +20,9 @@
         <google.protobuf.version>3.17.3</google.protobuf.version>
         <google.protobuf.format.version>1.4</google.protobuf.format.version>
         <lombok.version>1.18.6</lombok.version>
+        <!-- May need to downgrade DW if connection failures occur
         <local.dropwizard.version>2.0.21</local.dropwizard.version>
+        -->
     </properties>
 
     <dependencies>
@@ -54,6 +56,11 @@
                     <artifactId>javax.inject</artifactId>
                 </exclusion>
                 <exclusion>
+                    <groupId>com.amazonaws</groupId>
+                    <artifactId>aws-java-sdk-ssm</artifactId>
+                </exclusion>
+                <!-- May need to exclude if downgrading DW
+                <exclusion>
                     <groupId>io.dropwizard</groupId>
                     <artifactId>dropwizard-db</artifactId>
                 </exclusion>
@@ -69,31 +76,34 @@
                     <groupId>io.dropwizard</groupId>
                     <artifactId>dropwizard-assets</artifactId>
                 </exclusion>
-                <exclusion>
-                    <groupId>com.amazonaws</groupId>
-                    <artifactId>aws-java-sdk-ssm</artifactId>
-                </exclusion>
+                -->
             </exclusions>
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-core</artifactId>
-            <version>${local.dropwizard.version}</version>
+            <version>${dropwizard.version}</version>
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-client</artifactId>
-            <version>${local.dropwizard.version}</version>
+            <version>${dropwizard.version}</version>
         </dependency>
+        <!-- Downgrade to 4.0.5 if downgrading DW to 2.0.21 -->
         <dependency>
             <groupId>io.dropwizard.metrics</groupId>
             <artifactId>metrics-annotation</artifactId>
-            <version>4.0.5</version>
+            <version>4.2.17</version>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard.metrics</groupId>
+            <artifactId>metrics-core</artifactId>
+            <version>4.2.17</version>
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-testing</artifactId>
-            <version>${local.dropwizard.version}</version>
+            <version>${dropwizard.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
