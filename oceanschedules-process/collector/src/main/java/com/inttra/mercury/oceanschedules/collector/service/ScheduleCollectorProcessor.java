@@ -58,6 +58,7 @@ public class ScheduleCollectorProcessor {
                         processPortPair(portPair);
                     });
                 }
+                Thread.sleep(120000);
                 shutdownAndAwaitTermination(boundedBlockingThreadPool);
             }else{
                 log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ",configuration.getExternalServiceDefinition().getName());
