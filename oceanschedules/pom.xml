@@ -19,7 +19,6 @@
     <properties>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
         <jmockit.version>1.49</jmockit.version>
     </properties>
 
@@ -44,6 +43,11 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>cache-helper</artifactId>
             <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard.metrics</groupId>
+            <artifactId>metrics-core</artifactId>
+            <version>4.2.17</version>
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
@@ -199,7 +203,9 @@
                 <version>3.0.0-M3</version>
                 <configuration>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
-                    <argLine>${jvm.options}</argLine>
+                    <argLine>
+                        -javaagent:"${settings.localRepository}"/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar
+                    </argLine>
                 </configuration>
             </plugin>
             <plugin>

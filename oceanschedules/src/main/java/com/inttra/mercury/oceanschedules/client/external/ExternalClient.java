@@ -154,7 +154,8 @@ public abstract class ExternalClient<T> extends CommonClient implements External
                     getHeaders(),
                     responseType);
         } catch (CommonClientException e) {
-            log.error("{}, cause; {}", e.getMessage(), e.getCause().getMessage());
+            String cause = (e.getCause() != null) ? e.getCause().getMessage() : "no cause";
+            log.error("{}, cause: {}", e.getMessage(), cause);
         }
         return null;
     }

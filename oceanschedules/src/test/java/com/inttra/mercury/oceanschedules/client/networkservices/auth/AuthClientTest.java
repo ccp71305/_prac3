@@ -61,6 +61,13 @@ public class AuthClientTest {
 
     @Test
     public void newTokenWhenTokenIsInvalid() throws Exception {
+        new Expectations() {{
+            client.target(anyString); result = webTarget;
+            webTarget.request(); result = builder;
+            builder.header(anyString, any); result = builder;
+            builder.get(Token.class); result = token;
+        }};
+        authclient.newToken();
         assertNotNull(authclient.getToken());
 
         new Expectations() {{
@@ -77,6 +84,13 @@ public class AuthClientTest {
 
     @Test
     public void noNewToken() throws Exception {
+        new Expectations() {{
+            client.target(anyString); result = webTarget;
+            webTarget.request(); result = builder;
+            builder.header(anyString, any); result = builder;
+            builder.get(Token.class); result = token;
+        }};
+        authclient.newToken();
         assertNotNull(authclient.getToken());
 
         new Expectations() {{

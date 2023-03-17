@@ -19,7 +19,6 @@ import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
 import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
 import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
 import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
-import com.inttra.mercury.oceanschedules.client.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
@@ -36,12 +35,6 @@ public class OceanschedulesModule  extends AbstractModule {
 
     @Override
     protected void configure() {
-        try {
-            AuthUtil.setClientIdAndClientSecret(configuration.getMercuryServiceDefinitions(), "auth");
-        } catch (Exception e) {
-            throw new RuntimeException("Could not substitute auth clientID/clientSecret from AWS", e);
-        }
-
         bind(OceanSchedulesConfig.class).toInstance(configuration);
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
