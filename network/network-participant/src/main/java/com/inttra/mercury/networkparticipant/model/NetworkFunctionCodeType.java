@@ -26,7 +26,7 @@ public enum NetworkFunctionCodeType {
     NotifyParty2,
     AlliancePartner,
     PreferredPartner,
-    EBillProvider;
+    EBillOfLadingProvider;
 
 
     private static final List<NetworkFunctionCodeType> CARRIER_FUNCTION_CODE_TYPES = Arrays.asList(Carrier_VO, Carrier_NVO);
