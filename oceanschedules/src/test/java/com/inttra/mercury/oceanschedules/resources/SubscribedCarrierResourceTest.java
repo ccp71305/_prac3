@@ -6,9 +6,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
@@ -24,7 +22,6 @@ import static org.junit.Assert.assertEquals;
  * Unit tests for the TestCarrierResource class
  * 
  */
-@RunWith(JMockit.class)
 public class SubscribedCarrierResourceTest {
 
     private final static ObjectMapper objectMapper = new ObjectMapper();

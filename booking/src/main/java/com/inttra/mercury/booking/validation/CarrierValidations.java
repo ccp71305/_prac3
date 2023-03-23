@@ -135,7 +135,9 @@ public class CarrierValidations {
 
         Optional<OptionalValidation> dgsNetWeightRequiredRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(DGS_NET_WEIGHT_REQUIRED)).findFirst();
 
-        if (dgsNetWeightRequiredRule.isPresent()) {
+        if (dgsNetWeightRequiredRule.isPresent() && ( (dgsNetWeightRequiredRule.get().getConditions().isEmpty()||dgsNetWeightRequiredRule.get().getConditions()==null)
+        || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator())) ) {
+
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
                 for (PackageDetails packageDetail : packageDetails) {

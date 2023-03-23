@@ -93,8 +93,8 @@ elasticSearchConfig:
 mercuryServiceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
-    clientId: /inttra/int/oceanschedules/admin/authclientid
-    clientSecret: /inttra/int/oceanschedules/admin/authclientsecret
+    clientId: ${awsps:/inttra/int/oceanschedules/admin/authclientid}
+    clientSecret: ${awsps:/inttra/int/oceanschedules/admin/authclientsecret}
   - name: participants
     uri: https://api-alpha.inttra.com/network/reference/participants
   - name: geography

@@ -8,10 +8,8 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierType;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -29,7 +27,6 @@ import java.util.Set;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-@RunWith(JMockit.class)
 public class GeographyClientTest {
 
     private static final GenericType<List<Geography>> GEOGRAPHY_LIST_TYPE = new GenericType<List<Geography>>() {

@@ -1,17 +1,13 @@
 package com.inttra.mercury.oceanschedules.config;
 
-import mockit.Deencapsulation;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
-@RunWith(JMockit.class)
 public class S3ConfigTest {
 
     private static final String bucket = "bucket";
@@ -25,17 +21,6 @@ public class S3ConfigTest {
         s3Config.setOceanSchedulesPaths(paths);
     }
 
-    @Test
-    public void setOceanSchedulesBucket() {
-        String actualValue = Deencapsulation.getField(s3Config, "oceanSchedulesBucket");
-        assertEquals(bucket, actualValue);
-    }
-
-    @Test
-    public void setOceanSchedulesPaths() {
-        List<String> actualValue = Deencapsulation.getField(s3Config, "oceanSchedulesPaths");
-        assertEquals(paths, actualValue);
-    }
 
     @Test
     public void getOceanSchedulesBucket() {

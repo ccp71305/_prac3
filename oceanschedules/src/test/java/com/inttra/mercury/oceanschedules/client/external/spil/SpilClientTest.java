@@ -7,10 +7,8 @@ import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilResponse
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.client.Client;
@@ -26,7 +24,6 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
-@RunWith(JMockit.class)
 public class SpilClientTest {
     private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final TestHelper helper = new TestHelper();

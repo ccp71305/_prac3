@@ -12,10 +12,8 @@ import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
@@ -35,7 +33,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-@RunWith(JMockit.class)
 public class ElasticSearchClientTest {
     private DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private ElasticSearchClient elasticSearchClient;
@@ -58,6 +55,8 @@ public class ElasticSearchClientTest {
     @Mocked
     CarrierService carrierService;
 
+    @Mocked SearchResult searchResult;
+
     TestHelper helper = new TestHelper();
     OceanSchedulesConfig config = helper.createConfig();
 
@@ -67,7 +66,7 @@ public class ElasticSearchClientTest {
     }
 
     @Test
-    public void getSchedules(@Mocked SearchResult searchResult) {
+    public void getSchedules() {
         CarrierData cmduCarrier = helper.createCarrierData(CMDU_ID, CMDU);
         List<ElasticSearchSchedule> esSchedules = createEsSchedules(false);
         new Expectations() {{
@@ -96,7 +95,7 @@ public class ElasticSearchClientTest {
     }
 
     @Test
-    public void getSchedulesForExternalApiFailure(@Mocked SearchResult searchResult) {
+    public void getSchedulesForExternalApiFailure() {
         CarrierData cmduCarrier = helper.createCarrierData(CMDU_ID, CMDU);
         List<ElasticSearchSchedule> esSchedules = createEsSchedules(true);
         new Expectations() {{
@@ -153,7 +152,7 @@ public class ElasticSearchClientTest {
     }
 
     @Test
-    public void exceptionESRequest(@Mocked SearchResult searchResult) throws IOException {
+    public void exceptionESRequest() throws IOException {
         CarrierData cmduCarrier = helper.createCarrierData(CMDU_ID, CMDU);
         new Expectations() {{
             carrierService.getCarrierByScacCode(anyString); result = cmduCarrier;
@@ -166,7 +165,7 @@ public class ElasticSearchClientTest {
     }
 
     @Test
-    public void failedESRequest(@Mocked SearchResult searchResult) throws IOException {
+    public void failedESRequest() throws IOException {
         CarrierData cmduCarrier = helper.createCarrierData(CMDU_ID, CMDU);
         new Expectations() {{
             carrierService.getCarrierByScacCode(anyString); result = cmduCarrier;
