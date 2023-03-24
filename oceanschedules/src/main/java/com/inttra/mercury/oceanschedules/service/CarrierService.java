@@ -253,16 +253,18 @@ public class CarrierService {
     public PortPair addPortPair(PortPair portPair, String userId) throws WebApplicationException {
         validatePortPair(portPair);
 
-        portPair.setScac(portPair.getScac().toUpperCase());
-        portPair.setLoadPortUnCode(portPair.getLoadPortUnCode().toUpperCase());
-        portPair.setDestinationPortUnCode(portPair.getDestinationPortUnCode().toUpperCase());
+        portPair.setScac(portPair.getScac().toUpperCase().trim());
+        portPair.setLoadPortUnCode(portPair.getLoadPortUnCode().toUpperCase().trim());
+        portPair.setDestinationPortUnCode(portPair.getDestinationPortUnCode().toUpperCase().trim());
 
         PortPairRequestBuilder builder = portPairBuilderFactory.getBuilder(portPair.getScac());
-        String requestPayload = builder.buildJsonRequestFromPortPair(portPair);
-        portPair.setRequestPayload(requestPayload);
-
-        portPairDao.addPortPair(portPair, userId);
-        return verifyPortPairId(portPair.getId());
+        if (builder != null) {
+            String requestPayload = builder.buildJsonRequestFromPortPair(portPair);
+            portPair.setRequestPayload(requestPayload);
+            portPairDao.addPortPair(portPair, userId);
+            return verifyPortPairId(portPair.getId());
+        }
+        throw new WebApplicationException("Carrier not supported", Response.Status.BAD_REQUEST);
     }
 
     private void validatePortPair(PortPair portPair) {
