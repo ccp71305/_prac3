@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Data;
 
@@ -18,6 +19,10 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     @NotNull
     private DataSourceFactory database;
     
+    @Valid
+    @NotNull
+    private DynamoDbConfig dynamoDbConfig;
+
     @Valid
     private Map<String, String> surroundingPortMapping;
 

@@ -131,7 +131,7 @@ public class WeccClientTest {
         externalServiceDefinition.setRetry(1);
         externalServiceDefinition.setScacs(Arrays.asList(WECC));
         externalServiceDefinition.setUri(WECC_URI);
-        weccClient = new WeccClient(externalServiceDefinition, client, elasticSearchClient);
+        weccClient = new WeccClient(externalServiceDefinition, client, elasticSearchClient,null);
     }
 
     @Test

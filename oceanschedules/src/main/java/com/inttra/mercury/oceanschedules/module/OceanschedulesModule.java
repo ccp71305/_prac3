@@ -1,5 +1,8 @@
 package com.inttra.mercury.oceanschedules.module;
 
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
@@ -21,6 +24,7 @@ import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
 import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.dynamodb.DynamoSupport;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import io.dropwizard.setup.Environment;
 
@@ -74,5 +78,14 @@ public class OceanschedulesModule  extends AbstractModule {
 
         Multibinder<PortPairRequestBuilder> requestBuilderBinder = Multibinder.newSetBinder(binder(), PortPairRequestBuilder.class);
         requestBuilderBinder.addBinding().to(MaerskClient.class);
+
+        AmazonDynamoDB client = DynamoSupport.newClient(configuration.getDynamoDbConfig());
+        bind(AmazonDynamoDB.class).toInstance(client);
+
+        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoSupport.newDynamoDBMapperConfig(configuration.getDynamoDbConfig());
+        bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
+
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, configuration.getDynamoDbConfig(), dynamoDBMapperConfig);
+        bind(DynamoDBMapper.class).toInstance(mapper);
     }
 }

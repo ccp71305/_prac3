@@ -31,6 +31,10 @@ database:
   minSize: 5
   maxSize: 5
 
+dynamoDbConfig:
+  environment: inttra2_pr
+  sseEnabled: false
+
 logging:
   level: INFO
   loggers:
@@ -147,6 +151,7 @@ externalServiceDefinitions:
       - ANNU
       - APLU
       - CHNL
+    cacheExpiryMinutes: 240
   - name: spil
     uri: http://api.spil.co.id:6492/spilapi/api/services.json
     method: POST
@@ -166,6 +171,7 @@ externalServiceDefinitions:
     scacs:
       - SUDU
       - ANRM
+    cacheExpiryMinutes: 240
   - name: wecc
     uri: http://odyssey.weclines.com/Odyssey/seam/resource/rest/schedules
     queryParams:
@@ -175,6 +181,7 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - WECC
+    cacheExpiryMinutes: 240
   - name: msc
     uri: https://api.tech.msc.com/msc/ovconnectsch/routes/v1/sailingRoutes
     method: GET
@@ -183,6 +190,7 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - MSCU
+    cacheExpiryMinutes: 240
   - name: maersk-location
     uri: https://api.maersk.com/reference-data/locations
     method: GET
@@ -196,6 +204,7 @@ externalServiceDefinitions:
       - MCCQ
       - SEAU
       - SEJJ
+    cacheExpiryMinutes: 240
   - name: maersk-os
     uri: https://api.maersk.com/products/ocean-products
     method: GET
@@ -209,6 +218,7 @@ externalServiceDefinitions:
       - MCCQ
       - SEAU
       - SEJJ
+    cacheExpiryMinutes: 240
 
 
 mscAuthServiceDefinitions:

@@ -154,7 +154,7 @@ public class OneClientTest {
         externalServiceDefinition.setUri(URI);
         osConfig = new OceanSchedulesConfig();
         oneAuthClient = new OneAuthClient(client, osConfig);
-        oneClient = new OneClient(externalServiceDefinition, client, elasticSearchClient, oneAuthClient);
+        oneClient = new OneClient(externalServiceDefinition, client, elasticSearchClient, oneAuthClient,null);
 
         oneResponse = mapper.readValue(oneResponseString, new TypeReference<VslSkd>(){});
     }

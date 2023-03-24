@@ -1,21 +1,32 @@
 package com.inttra.mercury.oceanschedules.client.external;
 
 import com.amazonaws.util.IOUtils;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.inttra.mercury.oceanschedules.client.ExternalCommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
+import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
 import com.inttra.mercury.oceanschedules.exception.CommonClientException;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpStatus;
 import org.slf4j.MDC;
 
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
+import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
+import javax.ws.rs.core.CacheControl;
 import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
@@ -23,12 +34,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
@@ -38,6 +51,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.MDC_TAG_ID;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
+import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 /**
  * Provides access to external API
@@ -45,23 +59,30 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
  * T - carrier response type
  */
 @Slf4j
-public abstract class ExternalClient<T> extends CommonClient implements ExternalClientInterface {
+public abstract class ExternalClient<T> extends ExternalCommonClient implements ExternalClientInterface {
+    public static final String INPUT_SCACS = "scacs";
+    public static final String CARRIER_SCAC = "carrierScac";
+    public static final String CARRIER_CACHE_CONTROL = "CARRIER-CACHE-CONTROL";
     private final ObjectMapper objectMapper = new ObjectMapper();
     protected final ExternalServiceDefinition externalServiceDefinition;
     protected final ElasticSearchClient elasticSearchClient;
     protected final MultivaluedMap<String, Object> defaultHeaders = new MultivaluedHashMap<>();
     protected final MultivaluedMap<String, Object> defaultQueryParams = new MultivaluedHashMap<>();
-    private ExternalApi<T> externalApi;
+    protected RealTimeCacheDao realTimeCacheDao;
 
 
     public ExternalClient(ExternalServiceDefinition externalServiceDefinition,
                           Client client,
-                          ElasticSearchClient elasticSearchClient) {
+                          ElasticSearchClient elasticSearchClient,
+                          RealTimeCacheDao realTimeCacheDao) {
         super(client);
         this.externalServiceDefinition = externalServiceDefinition;
         this.elasticSearchClient = elasticSearchClient;
+        this.realTimeCacheDao =realTimeCacheDao;
         setDefaultQueryParams();
-        externalApi = buildRequestApi();
+        JavaTimeModule javaTimeModule = new JavaTimeModule();
+        objectMapper.registerModule(javaTimeModule);
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
     /**
@@ -124,35 +145,99 @@ public abstract class ExternalClient<T> extends CommonClient implements External
         final String mdcTagIdValue = MDC.get(MDC_TAG_ID);
         return requests.parallelStream()
                 .map(request -> {
+                    String cacheKey= buildCacheKey(request);
                     MDC.setContextMap(contextMap);
                     String id = mdcTagIdValue + " - " + counter.incrementAndGet();
                     MDC.put(MDC_TAG_ID, id);
-                    T carrierResponse = getCarrierResponse(request, responseType);
+                    String cacheValue=realTimeCacheDao.findByCacheKey(cacheKey);
+                    if(cacheValue!=null && StringUtils.isNotBlank(cacheValue)){
+                        try {
+                            log.info("Cache Hit for key  {} . Cache value {} ",cacheKey,cacheValue);
+                            List<InttraSchedule> cachedSchedules = objectMapper.readValue(cacheValue, new TypeReference<List<InttraSchedule>>() {});
+                            return cachedSchedules;
+                        } catch (JsonProcessingException e) {
+                            log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}",cacheKey,cacheValue,e);
+                        }
+                    }
+                    Map<String,Object> carrierResponseHeaders = new HashMap<>();
+                    T carrierResponse = getCarrierResponse(request, responseType,carrierResponseHeaders);
                     List<InttraSchedule> schedules = null;
-                    if (carrierResponse != null) {
+                    boolean errorResponse= false;
+                    if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
                         schedules = mapCarrierResponseToSchedules(carrierResponse);
-                    } else {
+                    } else if (errorResponse){
+                        schedules = new ArrayList<>();
+                    }else{
                         schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+
                     }
 
                     MDC.setContextMap(contextMap);
                     MDC.put(MDC_TAG_ID, mdcTagIdValue);
+                    cacheInttraSchedules(schedules,cacheKey,carrierResponseHeaders);
                     return schedules;
                 })
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
     }
 
-    protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType) {
+    private String buildCacheKey(Map<String, Object> request) {
+        MultivaluedMap<String, Object> carrierQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(request);
+        MultivaluedMap<String, Object> mergedCarrierQueryParams = combineCarrierAndRequestedParams(carrierQueryParams);
+        if(request.containsKey(INPUT_SCACS)){
+            String scacs= String.valueOf(request.get(INPUT_SCACS));
+            if(StringUtils.isNotEmpty(scacs)){
+                mergedCarrierQueryParams.add(CARRIER_SCAC,scacs);
+            }
+        }
+        Map<String, Object> sortedRequestParams = new TreeMap<>(mergedCarrierQueryParams);
+        String cacheKey=sortedRequestParams.toString();
+        return cacheKey;
+    }
+
+    private void cacheInttraSchedules(List<InttraSchedule> schedules, String cacheKey, Map<String, Object> carrierResponseHeaders) {
+
+        log.info("Start Caching for key {}. CarrierAPI response headers {} ", cacheKey, carrierResponseHeaders);
+        long writeTime = System.currentTimeMillis();
+        long expiryTime = 0;
+        if (externalServiceDefinition.isUseCacheControlHeader()) {
+            if (carrierResponseHeaders.containsKey(CARRIER_CACHE_CONTROL)) {
+                if (carrierResponseHeaders.get(CARRIER_CACHE_CONTROL) != null) {
+                    String cacheControlHeader = carrierResponseHeaders.get(CARRIER_CACHE_CONTROL).toString();
+                    CacheControl cacheControl = CacheControl.valueOf(cacheControlHeader);
+                    long maxAgeInSeconds = cacheControl.getMaxAge();
+                    expiryTime = writeTime + TimeUnit.SECONDS.toMillis(maxAgeInSeconds);
+                } else {
+                    expiryTime = writeTime + TimeUnit.MINUTES.toMillis(externalServiceDefinition.getCacheExpiryMinutes());
+                }
+            }
+        } else {
+            expiryTime = writeTime + TimeUnit.MINUTES.toMillis(externalServiceDefinition.getCacheExpiryMinutes());
+        }
+        RealTimeCache cache = new RealTimeCache();
+        cache.setExpiresOn(new Date(expiryTime));
+        cache.setWriteDateTime(new Date(writeTime));
+        cache.setHashKey(cacheKey);
+        cache.setCarrierConfigName(externalServiceDefinition.getName());
+        try {
+            cache.setInttraSchedules(objectMapper.writeValueAsString(schedules));
+        } catch (JsonProcessingException e) {
+            log.error("Exception creating cache value for request params {}  Exception {} ", cacheKey, e);
+        }
+
+        realTimeCacheDao.addCache(cache);
+    }
+
+    protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType, Map<String, Object> carrierResponseHeaders) {
         MultivaluedMap<String, Object> carrierQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(requestQueryParams);
         MultivaluedMap<String, Object> mergedCarrierQueryParams = combineCarrierAndRequestedParams(carrierQueryParams);
         try {
-            return externalApi.apply(
-                    externalServiceDefinition.getUri(),
-                    mergedCarrierQueryParams,
-                    externalServiceDefinition.getRetry(),
-                    getHeaders(),
-                    responseType);
+            if (HttpMethod.GET.equals(externalServiceDefinition.getMethod())) {
+                return get(externalServiceDefinition.getUri(), mergedCarrierQueryParams, externalServiceDefinition.getRetry(), getHeaders(), responseType, carrierResponseHeaders);
+            } else if (HttpMethod.POST.equals(externalServiceDefinition.getMethod())) {
+                return post(externalServiceDefinition.getUri(), mergedCarrierQueryParams, externalServiceDefinition.getRetry(), getHeaders(), responseType, carrierResponseHeaders);
+
+            }
         } catch (CommonClientException e) {
             String cause = (e.getCause() != null) ? e.getCause().getMessage() : "no cause";
             log.error("{}, cause: {}", e.getMessage(), cause);
@@ -177,19 +262,6 @@ public abstract class ExternalClient<T> extends CommonClient implements External
         }
     }
 
-    private ExternalApi<T>  buildRequestApi() {
-        String method = externalServiceDefinition.getMethod();
-        if (HttpMethod.GET.equalsIgnoreCase(method)) {
-            return (url, params, retries, headers, response) ->
-                    get(url, params, retries, headers, response);
-        } else if (HttpMethod.POST.equalsIgnoreCase(method)) {
-            return (url, payload, retries, headers, response) ->
-                    post(url, payload, retries, headers, response);
-        } else {
-            throw new IllegalArgumentException(String.format("Invalid method type %s was given for External Service Config %s", method, externalServiceDefinition.getName()));
-        }
-    }
-
     private void setDefaultQueryParams() {
         copyMapToMultivaluedMap(externalServiceDefinition.getQueryParams(), defaultQueryParams);
     }
@@ -209,22 +281,49 @@ public abstract class ExternalClient<T> extends CommonClient implements External
             }
         }
     }
-
     @Override
-    protected <T> T handleRequestAndResponse(final WebTarget webTarget,
+    protected <T,P> T handleRequestAndResponse(final WebTarget webTarget,
                                              final String method,
                                              final int retries,
                                              final MultivaluedMap<String, Object> headers,
-                                             final Function<Invocation.Builder, T> function,
-                                             final long startTime) {
+                                             MultivaluedMap<String, P> payload,
+                                             final GenericType<T> responseType,
+                                             final long startTime, Map<String, Object> carrierResponseHeaders) {
         Exception lastException = null;
         for (int i = 0; i < retries; i++) {
-            final Invocation.Builder request = prepareRequest(webTarget, headers);
+            Invocation.Builder request = prepareRequest(webTarget, headers);
             try {
-                T response = function.apply(request);
+                T response = null;
+                Response carrierResponse = null;
+                switch (method) {
+                    case HttpMethod.GET:
+                        carrierResponse = request.get(Response.class);
+                        break;
+                    case HttpMethod.POST:
+                        carrierResponse = request.post(Entity.entity(payload, APPLICATION_JSON), Response.class);
+                        break;
+                }
+
+                if (carrierResponse.getStatus() == HttpStatus.SC_OK) {
+                    response = (T) carrierResponse.readEntity(responseType);
+                } else if (carrierResponse.getStatus() == HttpStatus.SC_BAD_REQUEST || carrierResponse.getStatus() == HttpStatus.SC_NOT_FOUND){
+                    String responseMessage= carrierResponse.readEntity(String.class);
+                    log.error("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime), responseMessage);
+                    ErrorResponse emptyResponse = new ErrorResponse();
+                    emptyResponse.setHttpStatus(carrierResponse.getStatus());
+                    emptyResponse.setMessage(responseMessage);
+                    return (T) emptyResponse;
+                }else {
+                    throw new WebApplicationException(carrierResponse);
+                }
+                MultivaluedMap<String, Object> responseHeaders = carrierResponse.getHeaders();
+                carrierResponseHeaders.putAll(responseHeaders);
+                carrierResponseHeaders.put(CARRIER_CACHE_CONTROL, carrierResponse.getHeaderString(HttpHeaders.CACHE_CONTROL));
                 long durationInMillis = System.currentTimeMillis() - startTime;
                 log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis, response.toString());
                 return response;
+
+
             } catch (Exception e) {
                 long durationInMillis = System.currentTimeMillis() - startTime;
                 log.error("{} request made to {} took {} ms, with error {}"

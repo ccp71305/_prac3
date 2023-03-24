@@ -86,7 +86,7 @@ public class SpilClientTest {
         externalServiceDefinition.setScacs(Arrays.asList("SPNU"));
         externalServiceDefinition.setUri("http://api.spil.co.id:6492/spilapi/api/services.json");
 
-        spilClient = new SpilClient(externalServiceDefinition, client, elasticSearchClient);
+        spilClient = new SpilClient(externalServiceDefinition, client, elasticSearchClient,null);
         spilResponse = mapper.readValue(spilResponseString, SpilResponse.class);
     }
 

@@ -198,7 +198,7 @@ public class CmaClientTest {
         externalServiceDefinition.setRetry(1);
         externalServiceDefinition.setScacs(Arrays.asList(CMDU));
         externalServiceDefinition.setUri(URI);
-        cmaClient = new CmaClient(externalServiceDefinition, client, elasticSearchClient);
+        cmaClient = new CmaClient(externalServiceDefinition, client, elasticSearchClient,null);
 
         cmaResponse = mapper.readValue(cmsResponseString, new TypeReference<List<CmaResult>>(){});
     }

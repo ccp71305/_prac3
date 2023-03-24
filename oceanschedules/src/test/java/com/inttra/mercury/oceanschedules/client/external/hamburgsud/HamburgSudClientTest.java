@@ -124,7 +124,7 @@ public class HamburgSudClientTest {
         externalServiceDefinition.setRetry(1);
         externalServiceDefinition.setScacs(Arrays.asList(SUDU));
         externalServiceDefinition.setUri(uri);
-        hsClient = new HamburgSudClient(externalServiceDefinition, client, elasticSearchClient);
+        hsClient = new HamburgSudClient(externalServiceDefinition, client, elasticSearchClient,null);
     }
 
     @Test

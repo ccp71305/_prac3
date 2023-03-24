@@ -256,7 +256,7 @@ public class MscClientTest {
         externalServiceDefinition.setUri(URI);
         osConfig = new OceanSchedulesConfig();
         mscAuthClient = new MscAuthClient(client, osConfig);
-        mscClient = new MscClient(externalServiceDefinition, client, elasticSearchClient, mscAuthClient);
+        mscClient = new MscClient(externalServiceDefinition, client, elasticSearchClient, mscAuthClient,null);
 
         mscResponse = mapper.readValue(mscResponseString, new TypeReference<MSCScheduleRoot>(){});
     }
