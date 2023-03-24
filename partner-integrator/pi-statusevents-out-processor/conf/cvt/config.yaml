@@ -26,7 +26,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/participant/integrationProfile
   - name: integration-profile-format
     uri: https://api-test.inttra.com/network/participant/integrationProfile/format
-
+  - name: booking-service
+    uri: https://api-test.inttra.com/booking
 dynamoDbConfig:
   # specify read/write capacity, will be applied to all
   readCapacityUnits: 25

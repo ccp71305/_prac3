@@ -24,6 +24,21 @@
     </properties>
 
     <repositories>
+       <repository>
+            <id>pi-local-repo</id>
+            <name>pi-local-repo</name>
+            <url>file:${project.basedir}/lib</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </snapshots>
+        </repository>
         <repository>
             <id>booking-model-s3-release</id>
             <name>booking-model-s3-release</name>
@@ -32,6 +47,11 @@
     </repositories>
 
     <dependencies>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>visibility</artifactId>
+            <version>1.1.M</version>
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>booking</artifactId>

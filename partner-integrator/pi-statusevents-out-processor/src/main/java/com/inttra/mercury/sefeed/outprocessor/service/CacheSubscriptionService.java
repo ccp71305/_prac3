@@ -8,8 +8,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.common.messaging.RecoverableException;
 import com.inttra.mercury.common.networkservices.NetworkServicesException;
-import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

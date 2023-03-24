@@ -1,0 +1,309 @@
+{
+  "id": "ce:3cffa946-e434-41dd-a34a-3669fe0db1cf",
+  "bkInttraReferenceNumber": "2008541028",
+  "blNumber": "BK3_REQUEST-170323-BM6",
+  "bookingNumber": "EDIF1000052094ALL",
+  "containerEventSubmission": {
+    "transactionCreateDate": {
+      "dateValue": "2102092130",
+      "dateFormat": "YYMMDDHHMM"
+    },
+    "carrierScac": "CA20",
+    "eventTypeCode": "I",
+    "eventDateTime": {
+      "dateValue": "202303181605",
+      "dateFormat": "CCYYMMDDHHMM"
+    },
+    "eventLocation": {
+      "identifierType": "UnlocOrAlias",
+      "identifierValue": "INDEL",
+      "name": "DELHI"
+    },
+    "equipmentDetails": {
+      "equipmentReference": "MULB1000011",
+      "equipmentSizeTypeCode": "42GP",
+      "emptyIndicatorCode": "Empty",
+      "sealNumbers": [
+
+      ]
+    },
+    "references": [
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "BK3_REQUEST-170323-BM6",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "BK3_REQUEST-170323-BM3",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "CarrierBookingReference",
+        "referenceValue": "EDIF1000052094ALL",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "BK3_REQUEST-170323-BM5",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "BK3_REQUEST-170323-BM2",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "BK3_REQUEST-170323-BM1",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "BK3_REQUEST-170323-BM8",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "BK3_REQUEST-170323-BM7",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "BK3_REQUEST-170323-BM4",
+        "ignoreForOutbound": false
+      }
+    ],
+    "recipients": [
+
+    ],
+    "transportationDetails": {
+      "vesselDetails": {
+        "vesselName": "Vessel",
+        "imoNumber": null,
+        "mmsiNumber": null,
+        "vesselOperator": "CA20",
+        "vesselCountryFlag": null,
+        "lastKnownCoordinates": null
+      },
+      "voyageNumber": "Voyage",
+      "transportationLocations": [
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "USNYC",
+          "name": "UNITED STATES",
+          "locationType": "PlaceOfDelivery",
+          "transportationDates": [
+            {
+              "dateType": "EstimatedArrivalDate",
+              "dateTime": {
+                "dateValue": "202206011201",
+                "dateFormat": "CCYYMMDDHHMM"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        },
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "BEZEE",
+          "name": "BERLIN,GERMANY",
+          "locationType": "PortOfLoad",
+          "transportationDates": [
+            {
+              "dateType": "ActualDepartureDate",
+              "dateTime": {
+                "dateValue": "202206011208",
+                "dateFormat": "CCYYMMDDHHMM"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        },
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "INBOM",
+          "name": "MUMBAI",
+          "locationType": "PortOfDischarge",
+          "transportationDates": [
+            {
+              "dateType": "ActualArrivalDate",
+              "dateTime": {
+                "dateValue": "202207011259",
+                "dateFormat": "CCYYMMDDHHMM"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        },
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "CNSHA",
+          "name": "HAMBURG,GERMANY",
+          "locationType": "PlaceOfReceipt",
+          "transportationDates": [
+            {
+              "dateType": "EstimatedDepartureDate",
+              "dateTime": {
+                "dateValue": "202207011210",
+                "dateFormat": "CCYYMMDDHHMM"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        }
+      ]
+    },
+    "comments": [
+      "2217BIRKARTGLO"
+    ]
+  },
+  "createdDate": "2021-03-18T21:56:39.659428Z",
+  "enrichedProperties": {
+    "carrierNetworkParticipant": {
+      "id": 5304652,
+      "name": "TESTqaCARRIER EDIF",
+      "name1": "TESTqaCARRIER EDIF",
+      "name2": null,
+      "inttraCompanyId": "802435",
+      "globalParentId": null,
+      "address": [
+
+      ],
+      "scacCode": "CA20",
+      "moduleStatus": [
+        {
+          "id": 5129296,
+          "module": "Booking",
+          "migrated": 1,
+          "migratedDate": "2020-06-10 00:00:00"
+        }
+      ],
+      "globalId": null
+    },
+    "statusEventCode": {
+      "eventCode": "I",
+      "description": "Gate In",
+      "classifier": "ACT",
+      "active": true,
+      "createdDateUtc": "2021-05-24 01:35:55",
+      "createdBy": "Admin",
+      "lastModifiedDateUtc": "2021-05-24 01:35:55",
+      "lastModifiedBy": "Admin"
+    },
+    "eventLocationGeography": {
+      "locationName": "Delhi",
+      "countryName": "INDIA",
+      "unLocode": "INDEL",
+      "countryCode": null,
+      "subdivisionName": "Delhi"
+    },
+    "isoContainerType": {
+      "id": 2359,
+      "typeCode": "42GP",
+      "groupCode": "42GP",
+      "typeCategory": "Not Controlled",
+      "description": "Unventilated general purpose container - Openings at one or both ends",
+      "shortDescription": "40 Standard Dry (42GP)",
+      "oogFlag": false,
+      "listHeight": "8ft 6in",
+      "height": 8.5,
+      "listLength": "40ft",
+      "length": 40.0,
+      "listWidth": "8ft",
+      "width": 8.0,
+      "spareIndicator": false,
+      "nonStandardType": "8",
+      "displayFlag": false,
+      "displayCategory": "General Purpose",
+      "statusCode": "Active",
+      "teu": 2.0,
+      "lastModifiedDateUtc": "2018-02-27 16:59:38",
+      "lastModifiedBy": "Admin"
+    },
+    "transportationLocationGeography": {
+      "PortOfLoad : UnlocOrAlias : BEZEE": {
+        "locationName": "Zeebrugge",
+        "countryName": "BELGIUM",
+        "unLocode": "BEZEE",
+        "countryCode": null,
+        "subdivisionName": "West-Vlaanderen"
+      },
+      "PlaceOfDelivery : UnlocOrAlias : USNYC": {
+        "locationName": "New York",
+        "countryName": "UNITED STATES",
+        "unLocode": "USNYC",
+        "countryCode": null,
+        "subdivisionName": "New York"
+      },
+      "PortOfDischarge : UnlocOrAlias : INBOM": {
+        "locationName": "Mumbai (ex Bombay)",
+        "countryName": "INDIA",
+        "unLocode": "INBOM",
+        "countryCode": null,
+        "subdivisionName": "Maharashtra"
+      },
+      "PlaceOfReceipt : UnlocOrAlias : CNSHA": {
+        "locationName": "Shanghai Hongqiao International Apt",
+        "countryName": "CHINA",
+        "unLocode": "CNSHA",
+        "countryCode": null,
+        "subdivisionName": "Shanghai"
+      }
+    },
+    "matchedBookings": [
+      {
+        "bookingNumber": "2008541028",
+        "nonInttraBooking": false
+      }
+    ],
+    "matchedShippingInstructions": [
+
+    ],
+    "matchedBillOfLadings": [
+
+    ],
+    "recipientCompanyIds": [
+      "802445",
+      "877943",
+      "802443",
+      "802442",
+      "802438",
+      "802437",
+      "802435",
+      "1000",
+      "821200"
+    ],
+    "matchedReferences": [
+      {
+        "referenceType": "CarrierBookingReference",
+        "referenceValue": "EDIF1000052094ALL",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "ShipmentID",
+        "referenceValue": "DHABK3_REQUEST-17-03-23",
+        "ignoreForOutbound": false
+      }
+    ],
+    "subscriptions": null,
+    "requestedRecipients": [
+
+    ]
+  },
+  "equipmentIdentifier": "MULB1000011",
+  "expiresOn": 1773650449,
+  "lastModifiedDateUtc": "2023-03-17T08:40:50.828708Z",
+  "metaData": {
+    "workflowId": "e72768ab-91ec-49d5-b3f6-23a4d5bbd167",
+    "rootWorkflowId": "3c245dc1-bc0a-4aec-9a1d-1ad9c9ff973c",
+    "parentWorkflowId": "3c245dc1-bc0a-4aec-9a1d-1ad9c9ff973c",
+    "projections": {
+      "xlogId": "9000000000000000000237390147"
+    }
+  }
+}
