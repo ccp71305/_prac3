@@ -22,6 +22,7 @@ import java.util.Map;
 
 @Slf4j
 public class OutboundProcessor extends AbstractTask {
+    public static final String AWS_CONTAINER_EVENT_KEY = "ce:";
     private final ContainerEventDao dao;
     private final CacheSubscriptionService subscriptionService;
     private final AppianwayIntegrator appianwayIntegrator;
@@ -48,7 +49,7 @@ public class OutboundProcessor extends AbstractTask {
         log.info("Processing Visibility Container Event message with id :" + keyId);
         try {
             ContainerEvent containerEvent = getContainerEvent(keyId);
-            if (containerEvent != null) {
+            if (containerEvent != null && keyId.startsWith(AWS_CONTAINER_EVENT_KEY)) {
                 String payload = feedHandler.exportContainerEventAsXML(containerEvent);
                 log.info("PI XML for CE ID {} generated as {}", keyId, payload);
                 List<Subscription> allSubscriptionList = subscriptionService.getSubscriptions(containerEvent);
