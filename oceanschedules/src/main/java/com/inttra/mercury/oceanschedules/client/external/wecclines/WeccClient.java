@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.client.external.wecclines.model.WeccSch
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import lombok.extern.slf4j.Slf4j;
 
@@ -68,8 +69,8 @@ public class WeccClient extends ExternalClient<List<WeccSchedule>> {
     @Inject
     public WeccClient(@Named(WECC_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                       Client client,
-                      ElasticSearchClient elasticSearchClient) {
-        super(externalServiceDefinition, client, elasticSearchClient);
+                      ElasticSearchClient elasticSearchClient, RealTimeCacheDao realTimeCacheDao) {
+        super(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao);
     }
 
     @Override

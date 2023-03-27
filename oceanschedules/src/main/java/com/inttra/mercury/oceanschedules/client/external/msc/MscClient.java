@@ -14,6 +14,7 @@ import com.inttra.mercury.oceanschedules.client.external.msc.model.*;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
 import lombok.extern.slf4j.Slf4j;
 
 
@@ -48,8 +49,8 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
     public MscClient(@Named(MSC_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                      Client client,
                      ElasticSearchClient elasticSearchClient,
-                     MscAuthClient mscAuthClient) {
-        super(externalServiceDefinition, client, elasticSearchClient);
+                     MscAuthClient mscAuthClient, RealTimeCacheDao realTimeCacheDao) {
+        super(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao);
         this.mscAuthClient = mscAuthClient;
     }
 

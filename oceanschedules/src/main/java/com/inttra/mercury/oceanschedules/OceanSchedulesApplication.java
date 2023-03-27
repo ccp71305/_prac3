@@ -5,6 +5,7 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
+import com.inttra.mercury.oceanschedules.config.DynamoTableCommand;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.controller.RequestExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
@@ -69,6 +70,7 @@ public class OceanSchedulesApplication {
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .moduleGenerator(OceanschedulesModule::new)
                 .configurationClass(OceanSchedulesConfig.class)
+                .command(new DynamoTableCommand())
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-oceanschedules")

@@ -138,7 +138,7 @@ public class MarfretClientTest {
         externalServiceDefinition.setRetry(1);
         externalServiceDefinition.setScacs(Arrays.asList(MFUS));
         externalServiceDefinition.setUri(MF_URI);
-        mfClient = new MarfretClient(externalServiceDefinition, client, elasticSearchClient);
+        mfClient = new MarfretClient(externalServiceDefinition, client, elasticSearchClient,null);
     }
 
     @Test

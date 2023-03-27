@@ -21,6 +21,7 @@ import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSe
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import lombok.extern.slf4j.Slf4j;
 
@@ -76,8 +77,8 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     @Inject
     public CmaClient(@Named(CMA_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                      Client client,
-                     ElasticSearchClient elasticSearchClient) {
-        super(externalServiceDefinition, client, elasticSearchClient);
+                     ElasticSearchClient elasticSearchClient,RealTimeCacheDao realTimeCacheDao) {
+        super(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao);
     }
 
     @Override
