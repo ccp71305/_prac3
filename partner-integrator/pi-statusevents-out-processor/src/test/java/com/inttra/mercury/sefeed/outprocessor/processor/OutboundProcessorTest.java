@@ -34,7 +34,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -98,7 +97,7 @@ public class OutboundProcessorTest {
     }
 
     @Test
-    public void testExportForLegacy() throws Exception {
+    public void testExportForLegacy() {
         Message message = mock(Message.class);
         String data = loadResource().replace("ce:2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d", "2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d");
         when(message.getBody()).thenReturn(data);
