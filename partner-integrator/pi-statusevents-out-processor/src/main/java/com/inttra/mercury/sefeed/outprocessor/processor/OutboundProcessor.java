@@ -48,16 +48,18 @@ public class OutboundProcessor extends AbstractTask {
     public void processMessage(String keyId) {
         log.info("Processing Visibility Container Event message with id :" + keyId);
         try {
-            ContainerEvent containerEvent = getContainerEvent(keyId);
-            if (containerEvent != null && keyId.startsWith(AWS_CONTAINER_EVENT_KEY)) {
-                String payload = feedHandler.exportContainerEventAsXML(containerEvent);
-                log.info("PI XML for CE ID {} generated as {}", keyId, payload);
-                List<Subscription> allSubscriptionList = subscriptionService.getSubscriptions(containerEvent);
-                if (containerEvent.getEnrichedProperties() != null) {
-                    List<Subscription> subscriptionList = subscriptionHelper.filterSubscriptions(containerEvent, allSubscriptionList);
-                    appianwayIntegrator.outbound(payload, subscriptionList, keyId);
+            if (keyId.startsWith(AWS_CONTAINER_EVENT_KEY)) {
+                ContainerEvent containerEvent = getContainerEvent(keyId);
+                if (containerEvent != null && containerEvent.getEnrichedProperties() != null) {
+                    String payload = feedHandler.exportContainerEventAsXML(containerEvent);
+                    log.info("PI XML for CE ID {} generated as {}", keyId, payload);
+                    List<Subscription> allSubscriptionList = subscriptionService.getSubscriptions(containerEvent);
+                    if (containerEvent.getEnrichedProperties() != null) {
+                        List<Subscription> subscriptionList = subscriptionHelper.filterSubscriptions(containerEvent, allSubscriptionList);
+                        appianwayIntegrator.outbound(payload, subscriptionList, keyId);
+                    }
+                    log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
                 }
-                log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
             } else {
                 log.info("Message ignored with id :" + keyId);
             }

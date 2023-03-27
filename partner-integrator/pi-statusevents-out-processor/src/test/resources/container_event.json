@@ -286,7 +286,12 @@
       },
       {
         "referenceType": "ShipmentID",
-        "referenceValue": "DHABK3_REQUEST-17-03-23",
+        "referenceValue": "ABCD Shipment",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "FreightForwarderRefNumber",
+        "referenceValue": "XYZ forwarder REf#",
         "ignoreForOutbound": false
       }
     ],
