@@ -33,6 +33,8 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
@@ -91,5 +93,15 @@ public class OutboundProcessorTest {
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"BillOfLadingNumber\">")).isEqualTo(8);
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"BookingNumber\">")).isEqualTo(1);
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"ShipmentID\">")).isEqualTo(1);
+        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"FreightForwarderRefNumber\">")).isEqualTo(1);
+    }
+
+    @Test
+    public void testExportForLegacy() throws Exception {
+        Message message = mock(Message.class);
+        String data = loadResource().replace("ce:2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d", "2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d");
+        when(message.getBody()).thenReturn(data);
+        outboundProcessor.process(message, "queuename");
+        verify(dao, times(0)).load("2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d");
     }
 }
