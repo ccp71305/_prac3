@@ -245,4 +245,11 @@ public class MercuryCompanyService {
             }
         }
     }
+
+    public void upsertNetworkIdentifier(InttraPrincipal inttraPrincipal,  Identifier<NetworkParticipantIdentifierType> identifier, int networkParticipantId) {
+        identifier.setParentId(networkParticipantId);
+        identifier.setLastModifiedBy(inttraPrincipal.getName());
+        identifier.setLastModifiedDateUtc(new Date());
+        networkParticipantDao.upsertNetworkIdentifier(identifier);
+    }
 }
