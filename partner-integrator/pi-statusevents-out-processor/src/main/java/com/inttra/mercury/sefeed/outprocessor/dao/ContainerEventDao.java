@@ -2,10 +2,10 @@ package com.inttra.mercury.sefeed.outprocessor.dao;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;

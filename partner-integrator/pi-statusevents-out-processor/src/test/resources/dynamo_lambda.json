@@ -1,0 +1,3 @@
+{
+  "message":  "{\"eventID\":\"4d4c63708bd55463307efc3d68e53327\",\"eventName\":\"REMOVE\",\"eventVersion\":\"1.1\",\"eventSource\":\"aws:dynamodb\",\"awsRegion\":\"us-east-1\",\"dynamodb\":{\"approximateCreationDateTime\":1679668777000,\"keys\":{\"id\":{\"s\":\"ce:2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d\",\"n\":null,\"b\":null,\"m\":null,\"l\":null,\"null\":null,\"bool\":null,\"ss\":null,\"ns\":null,\"bs\":null}},\"newImage\":null,\"oldImage\":null,\"sequenceNumber\":\"8047109400000000002797170946\",\"sizeBytes\":38,\"streamViewType\":\"KEYS_ONLY\"},\"userIdentity\":{\"principalId\":\"dynamodb.amazonaws.com\",\"type\":\"Service\"},\"eventSourceARN\":\"arn:aws:dynamodb:us-east-1:642960533737:table/inttra2_qa_container_events/stream/2019-07-18T17:08:07.085\"}"
+}

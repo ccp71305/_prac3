@@ -1,0 +1,764 @@
+package com.inttra.mercury.sefeed.outprocessor.handler;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.booking.BookingService;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.common.schema.visibility.core.v1.EventCategoryValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.EventSourceValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.LocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.ReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentCodeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentTypeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventCodeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventDateType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventLocIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedTransactionIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedTransactionIdentifiersType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedTransactionTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccessType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierRoleValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTransactionTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIReportingEntityIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionContentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIShortLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.SETransLocDateDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.SETransLocDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.SETransLocLocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.TransLocCarriageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.TransLocModeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
+import com.inttra.mercury.common.util.CJAXBContextFactory;
+import com.inttra.mercury.common.util.CVisibilityConstants;
+import com.inttra.mercury.visibility.common.model.DateFormat;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
+import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
+import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
+import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDateType;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.inject.Singleton;
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
+import javax.xml.bind.Marshaller;
+import javax.xml.datatype.DatatypeConfigurationException;
+import javax.xml.datatype.DatatypeFactory;
+import javax.xml.datatype.XMLGregorianCalendar;
+import java.io.StringWriter;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.GregorianCalendar;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Singleton
+public class PISEFeedHandler {
+
+    private static final Set<String> ALLOWED_PARTIES = Arrays.stream(PIPartyIdentifierRoleValues.values()).map(Enum::name).collect(Collectors.toSet());
+
+    private static final Set<String> ALLOWED_REFERENCES = new HashSet<>(Arrays.asList(ReferenceType.CarrierBookingReference.name(), ReferenceType.BillOfLadingNumber.name(), ReferenceType.FreightForwarderRefNumber.name(), ReferenceType.ShipmentID.name()));
+    private final BookingService bookingService;
+
+    @Inject
+    public PISEFeedHandler(BookingService bookingService) {
+        this.bookingService = bookingService;
+    }
+
+    private static String getLocationSystemLiteral(Geography geography) {
+        StringBuilder locationSystemLiteral = new StringBuilder();
+        if (StringUtils.isNotBlank(geography.getLocationName())) {
+            locationSystemLiteral.append(geography.getLocationName());
+        }
+
+        if (StringUtils.isNotBlank(geography.getSubdivisionName())) {
+            if (locationSystemLiteral.length() > 0 && locationSystemLiteral.lastIndexOf(",") != locationSystemLiteral.length() - 1) {
+                locationSystemLiteral.append(", ");
+            }
+            locationSystemLiteral.append(geography.getSubdivisionName());
+        }
+
+        if (StringUtils.isNotBlank(geography.getCountryName())) {
+            if (locationSystemLiteral.length() > 0 && locationSystemLiteral.lastIndexOf(",") != locationSystemLiteral.length() - 1) {
+                locationSystemLiteral.append(", ");
+            }
+            locationSystemLiteral.append(geography.getCountryName());
+        }
+        return locationSystemLiteral.toString();
+    }
+
+    /**
+     * Method to get parties with access.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return PIPartiesWithAccessType
+     */
+    private PIPartiesWithAccessType getPartiesWithAccess(final ContainerEvent containerEvent) {
+        final PIPartiesWithAccessType partiesWithAccess = new PIPartiesWithAccessType();
+        final Set<String> bkMatchedParties = new HashSet<>();
+
+        ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
+        getBookingParties(enrichedProperties.getMatchedBookings()).entrySet().stream().filter(entry -> ALLOWED_PARTIES.contains(entry.getKey())).forEach(entry -> {
+            final PIPartyIdentifierType party = new PIPartyIdentifierType();
+            party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+            party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
+            party.setRole(PIPartyIdentifierRoleValues.fromValue(entry.getKey()));
+            party.setValue(entry.getValue());
+            partiesWithAccess.getPartyIdentifier().add(party);
+            bkMatchedParties.add(entry.getValue());
+
+        });
+
+        enrichedProperties.getRecipientCompanyIds().stream().filter(partyId -> !bkMatchedParties.contains(partyId)).forEach(partyId -> {
+            final PIPartyIdentifierType party = new PIPartyIdentifierType();
+            party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+            party.setValue(partyId);
+            partiesWithAccess.getPartyIdentifier().add(party);
+        });
+
+        enrichedProperties.getRequestedRecipients().forEach(fourFParty -> {
+            final PIPartyIdentifierType party = new PIPartyIdentifierType();
+            party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+            party.setTransactionType(PIPartyIdentifierTransactionTypeValues.FF);
+            party.setValue(fourFParty.getInttraCompanyId());
+            partiesWithAccess.getPartyIdentifier().add(party);
+        });
+
+        return partiesWithAccess;
+    }
+
+    /**
+     * Method to get SI matching data.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return List<PIMatchedCoreTransactionType>
+     */
+    private List<PIMatchedCoreTransactionType> getSIMatchData(final ContainerEvent containerEvent) {
+        List<PIMatchedCoreTransactionType> siMatchData = new ArrayList<>();
+        Set<String> matchedSIs = containerEvent.getEnrichedProperties().getMatchedShippingInstructions();
+        if (null != matchedSIs && !matchedSIs.isEmpty()) {
+            for (String matchedSIID : matchedSIs) {
+                final PIMatchedCoreTransactionType transactionType = new PIMatchedCoreTransactionType();
+                final PIMatchedTransactionIdentifiersType identifierType = new PIMatchedTransactionIdentifiersType();
+                transactionType.setType(PIMatchedTransactionTypeValues.SHIPPING_INSTRUCTION);
+                identifierType.setType(PIMatchedTransactionIdentifierTypeValues.INTTRA_REFERENCE);
+                identifierType.setValue(matchedSIID);
+                transactionType.setIdentifiers(identifierType);
+                siMatchData.add(transactionType);
+            }
+        }
+
+        return siMatchData;
+    }
+
+    /**
+     * Method to get BK matching data.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return List<PIMatchedCoreTransactionType>
+     */
+    private List<PIMatchedCoreTransactionType> getBKMatchData(final ContainerEvent containerEvent) {
+        final List<PIMatchedCoreTransactionType> bkMatchData = new ArrayList<>();
+        Set<MatchedBooking> matchedBookings = containerEvent.getEnrichedProperties().getMatchedBookings();
+        if (null != matchedBookings && !matchedBookings.isEmpty()) {
+            matchedBookings.forEach(bkTransaction -> {
+                final PIMatchedCoreTransactionType transactionType = new PIMatchedCoreTransactionType();
+                final PIMatchedTransactionIdentifiersType identifierType = new PIMatchedTransactionIdentifiersType();
+
+                transactionType.setType(PIMatchedTransactionTypeValues.BOOKING);
+                identifierType.setType(PIMatchedTransactionIdentifierTypeValues.INTTRA_REFERENCE);
+                identifierType.setValue(bkTransaction.getBookingNumber());
+                transactionType.setIdentifiers(identifierType);
+                bkMatchData.add(transactionType);
+            });
+        }
+
+        return bkMatchData;
+    }
+
+    /**
+     * Method to get Carriage Data.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return TransLocCarriageType
+     */
+    private TransLocCarriageType getCarriage(final ContainerEvent containerEvent) {
+        TransLocCarriageType carriage = new TransLocCarriageType();
+        ContainerEventSubmission submittedEvent = containerEvent.getContainerEventSubmission();
+        carriage.setCarrierSCAC(submittedEvent.getCarrierScac());
+        carriage.setMode(TransLocModeTypeValues.MARITIME_TRANSPORT);
+        TransLocVesselType vesselType = new TransLocVesselType();
+        //TODO Check Conveyance number, Transport Stage, lloyds code
+
+
+        VesselDetail vesselDetails = submittedEvent.getTransportationDetails().getVesselDetails();
+        if (null != vesselDetails && vesselDetails.getVesselCountryFlag() != null) {
+            PICountryCodeType countryCode = new PICountryCodeType();
+            countryCode.setType(PICountryCodeTypeValues.ISO);
+            countryCode.setValue(vesselDetails.getVesselCountryFlag());
+            vesselType.setVesselFlagCountryCode(countryCode);
+        }
+
+        if (null != vesselDetails && vesselDetails.getVesselName() != null && !vesselDetails.getVesselName().isEmpty()) {
+            vesselType.setVesselName(vesselDetails.getVesselName());
+            carriage.setVessel(vesselType);
+        }
+
+
+        return carriage;
+    }
+
+    /**
+     * Method to get Locations Data.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return PISETransLocLocationsType
+     */
+    private PISETransLocLocationsType getLocations(final ContainerEvent containerEvent) {
+        PISETransLocLocationsType location = null;
+        Map<String, Geography> enrichedLocations = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
+        if (null != enrichedLocations && !enrichedLocations.isEmpty()) {
+            List<PISETransLocLocationType> locations = getTransLocations(containerEvent);
+            if (!locations.isEmpty()) {
+                location = new PISETransLocLocationsType();
+                location.getLocationDetails().addAll(locations);
+            }
+        }
+        return location;
+    }
+
+    /**
+     * Gets the location.
+     */
+    private List<PISETransLocLocationType> getTransLocations(final ContainerEvent containerEvent) {
+        Map<String, Geography> locationMap = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
+        List<TransportationLocation> transportationLocations = containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations();
+        final List<PISETransLocLocationType> locations = new ArrayList<>();
+        if (null != transportationLocations && !transportationLocations.isEmpty()) {
+            transportationLocations.forEach(transportationLocation -> {
+                Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation.getLocationType());
+                if (geography.isPresent()) {
+                    PISETransLocLocationType transLocation = new PISETransLocLocationType();
+                    transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(transportationLocation.getLocationType().name())));
+                    transLocation.setLocation(getLocationValue(geography.get()));
+
+                    PISETransLocLocationType.LocationDates locationDates = getLocationDates(transportationLocation);
+                    if (!locationDates.getDate().isEmpty()) {
+                        transLocation.setLocationDates(locationDates);
+                    } else {
+                        transLocation.setLocationDates(null);
+                    }
+                    locations.add(transLocation);
+                }
+            });
+        }
+
+        return locations;
+    }
+
+    private Optional<Geography> getGeographyFromLocationType(Map<String, Geography> locationMap, LocationType locationType) {
+        if (locationMap != null && !locationMap.isEmpty() && locationType != null) {
+            Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.startsWith(locationType.name())).findFirst();
+            if (entryKey.isPresent()) {
+                return Optional.ofNullable(locationMap.get(entryKey.get()));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Gets the location dates.
+     *
+     * @param transportationLocation the TransportationLocation
+     * @return the location dates
+     */
+    private PISETransLocLocationType.LocationDates getLocationDates(final TransportationLocation transportationLocation) {
+        final PISETransLocLocationType.LocationDates locationDates = new PISETransLocLocationType.LocationDates();
+        transportationLocation.getTransportationDates().forEach(locationDate -> {
+            SETransLocDateDetailsType dateDetails = new SETransLocDateDetailsType();
+            dateDetails.setValue(locationDate.getDateTime().getDateValue());
+            dateDetails.setFormat(PIDateFormatValues.fromValue(locationDate.getDateTime().getDateFormat().toString()));
+            if (TransportationDateType.EstimatedDepartureDate == locationDate.getDateType()) {
+                dateDetails.setType(SETransLocDateTypeValues.ESTIMATED_DEPARTUREL_DATE);
+            } else {
+                dateDetails.setType(SETransLocDateTypeValues.fromValue(locationDate.getDateType().name()));
+            }
+            locationDates.getDate().add(dateDetails);
+        });
+
+        return locationDates;
+    }
+
+    /**
+     * Gets the location value.
+     *
+     * @param geography the Geography
+     * @return the location value
+     */
+    private PIShortLocationType getLocationValue(final Geography geography) {
+        PIShortLocationType locationValue = new PIShortLocationType();
+        locationValue.setCity(geography.getLocationName());
+        locationValue.setCountry(geography.getCountryName());
+        locationValue.setLocationIdentifier(getLocationIdentifier(geography));
+        locationValue.setLocationSystemLiteral(getLocationSystemLiteral(geography));
+        return locationValue;
+    }
+
+    /**
+     * Gets the location identifier.
+     *
+     * @param geography the Geography
+     * @return the location identifier
+     */
+    private PILocationIdentifierType getLocationIdentifier(final Geography geography) {
+        PILocationIdentifierType locationId = null;
+        String locationIdValue = geography.getUnLocode();
+
+        // Valid LocationIdentifierValue check
+        if (locationIdValue != null && locationIdValue.length() == 5) {
+            locationId = new PILocationIdentifierType();
+            locationId.setType(PILocationIdentifierTypeValues.UNLOC);
+            locationId.setValue(locationIdValue);
+        }
+
+        return locationId;
+    }
+
+    /**
+     * Gets the event type.
+     *
+     * @param containerEvent the event details
+     * @return the event type
+     */
+    private PIEventType getEventType(final ContainerEvent containerEvent) {
+        PIEventType eventType = null;
+        if (null != containerEvent) {
+            eventType = new PIEventType();
+            PIEventCodeType eventCode = new PIEventCodeType();
+            eventCode.setType(PIEventCodeTypeValues.INTTRA);
+
+            String eventCodeValue = containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode();
+
+            // Event code value maximum length check
+            if (null != eventCodeValue && eventCodeValue.length() <= 2) {
+                eventCode.setValue(eventCodeValue);
+            }
+
+            eventType.setDescription(containerEvent.getEnrichedProperties().getStatusEventCode().getDescription());
+            eventType.setEventCode(eventCode);
+        }
+
+        return eventType;
+    }
+
+    /**
+     * Gets the event location.
+     *
+     * @param containerEvent the event details
+     * @return the event location
+     */
+    private PIEventLocationType getEventLocation(final ContainerEvent containerEvent) {
+        PIEventLocationType eventLocation = new PIEventLocationType();
+        if (null != containerEvent) {
+            ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
+            Geography geography = enrichedProperties.getEventLocationGeography();
+            PILocationIdentifierType locationId = new PILocationIdentifierType();
+
+            String locationUNCodeValue = geography.getUnLocode();
+            // Event location Identifier value not null check
+            if (locationUNCodeValue != null && locationUNCodeValue.length() == 5) {
+                locationId.setType(PILocationIdentifierTypeValues.UNLOC);
+                locationId.setValue(locationUNCodeValue);
+                eventLocation.setLocationIdentifier(locationId);
+            }
+
+            String locationName = geography.getLocationName();
+            if (locationName != null && locationName.length() <= 70) {
+                eventLocation.setLocationName(locationName);
+            }
+
+            eventLocation.setLocationSystemLiteral(getLocationSystemLiteral(geography));
+            eventLocation.setLocationType(PIEventLocIdentifierTypeValues.CONTAINER_EVENT_LOCATION);
+        }
+
+        return eventLocation;
+    }
+
+    /**
+     * Gets the event date.
+     *
+     * @param containerEvent the event details
+     * @return the event dates
+     */
+    private List<PIEventDateType> getEventDates(final ContainerEvent containerEvent) {
+        ContainerEventSubmission inboundEvent = containerEvent.getContainerEventSubmission();
+        List<PIEventDateType> eventDates = new ArrayList<>();
+        if (inboundEvent.getEventDateTime() != null) {
+            PIEventDateType eventDateType = new PIEventDateType();
+            eventDateType.setType(PIEventDateTypeValues.EVENT_DATE);
+            eventDateType.setFormat(PIDateFormatValues.fromValue(inboundEvent.getEventDateTime().getDateFormat().toString()));
+            eventDateType.setValue(inboundEvent.getEventDateTime().getDateValue());
+            eventDates.add(eventDateType);
+        }
+
+        if (inboundEvent.getTransactionCreateDate() != null) {
+            PIEventDateType eventDateType = new PIEventDateType();
+            eventDateType.setType(PIEventDateTypeValues.MESSAGE_DATE);
+            if (DateFormat.YYMMDDHHMM == inboundEvent.getTransactionCreateDate().getDateFormat()) {
+                LocalDateTime localtime = inboundEvent.getTransactionCreateDate().getDateFormat().toLocalDateTime(inboundEvent.getTransactionCreateDate().getDateValue());
+                DateFormat.CCYYMMDD.toString(localtime);
+                eventDateType.setFormat(PIDateFormatValues.fromValue(DateFormat.CCYYMMDD.name()));
+                eventDateType.setValue(DateFormat.CCYYMMDD.toString(localtime));
+            } else {
+                eventDateType.setFormat(PIDateFormatValues.fromValue(inboundEvent.getTransactionCreateDate().getDateFormat().toString()));
+                eventDateType.setValue(inboundEvent.getTransactionCreateDate().getDateValue());
+            }
+            eventDates.add(eventDateType);
+        }
+        return eventDates;
+    }
+
+    /**
+     * Gets the event references.
+     *
+     * @param containerEvent the event details
+     * @return the event references
+     */
+    private PIEventDetailsType.EventReferences getEventReferences(final ContainerEvent containerEvent) {
+        PIEventDetailsType.EventReferences eventReferences = null;
+        Set<Reference> references = containerEvent.getEnrichedProperties().getMatchedReferences().stream().filter(reference -> ALLOWED_REFERENCES.contains(reference.getReferenceType().name())).collect(Collectors.toSet());
+        references.addAll(containerEvent.getContainerEventSubmission().getReferences().stream().filter(reference -> ALLOWED_REFERENCES.contains(reference.getReferenceType().name())).collect(Collectors.toSet()));
+        if (!references.isEmpty()) {
+            eventReferences = new PIEventDetailsType.EventReferences();
+            for (Reference reference : references) {
+                PIEventReferenceType eventRefType = new PIEventReferenceType();
+
+                ReferenceType referenceType = reference.getReferenceType();
+                String refTypeValue = ReferenceType.CarrierBookingReference == referenceType ? "BookingNumber" : referenceType.name();
+                eventRefType.setType(PIEventReferenceTypeValues.fromValue(ReferenceTypeValues.fromValue(refTypeValue)));
+                eventRefType.setValue(reference.getReferenceValue());
+                eventReferences.getReference().add(eventRefType);
+
+            }
+
+        }
+
+        return eventReferences;
+    }
+
+    /**
+     * Gets the equipment type.
+     *
+     * @param containerEvent the details
+     * @return the equipment type
+     */
+    private PIEquipmentTypeType getEquipmentType(final ContainerEvent containerEvent) {
+        PIEquipmentTypeType equipmentType = new PIEquipmentTypeType();
+        if (null != containerEvent && null != containerEvent.getEnrichedProperties()) {
+            ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
+            PIEquipmentCodeType equipCodeType = new PIEquipmentCodeType();
+            equipCodeType.setType(PIEquipmentCodeTypeValues.ISO);
+            equipCodeType.setValue(enrichedProperties.getIsoContainerType().getTypeCode());
+            equipmentType.setCode(equipCodeType);
+            equipmentType.setDescription(enrichedProperties.getIsoContainerType().getDescription());
+        }
+
+        return equipmentType;
+    }
+
+    /**
+     * Gets the event details.
+     *
+     * @param containerEvent the event details vo
+     * @return the event details
+     */
+    private PIEventDetailsType getEventDetails(final ContainerEvent containerEvent) {
+        ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
+        PIEventDetailsType eventDetails = new PIEventDetailsType();
+        PIEventLocationType eventLocDetails = getEventLocation(containerEvent);
+
+        eventDetails.setEventCategory(EventCategoryValues.CONTAINER_STATUS_EVENT);
+        eventDetails.setEventSource(EventSourceValues.PROVIDED_BY_CARRIER);
+        eventDetails.setEventLocation(eventLocDetails);
+
+        eventDetails.setEventReferences(getEventReferences(containerEvent));
+
+        eventDetails.setEventType(getEventType(containerEvent));
+        String reportingEntity = enrichedProperties.getCarrierNetworkParticipant().getName();
+        if (null != reportingEntity && !reportingEntity.isEmpty()) {
+            eventDetails.setReportingEntity(reportingEntity);
+        }
+
+        PIReportingEntityIdentifierType reportingEntityIdentifierType = new PIReportingEntityIdentifierType();
+        reportingEntityIdentifierType.setType("SCAC");
+        reportingEntityIdentifierType.setValue(enrichedProperties.getCarrierNetworkParticipant().getScacCode());
+        eventDetails.setReportingEntityIdentifier(reportingEntityIdentifierType);
+
+        eventDetails.getEventDate().addAll(getEventDates(containerEvent));
+
+        return eventDetails;
+    }
+
+
+    /**
+     * Gets the details.
+     *
+     * @param containerEvent the details vo
+     * @return the details
+     */
+    private PISETransactionDetailsType getDetails(final ContainerEvent containerEvent) {
+        PISETransactionDetailsType details = new PISETransactionDetailsType();
+        details.setEquipmentSizeType(getEquipmentType(containerEvent));
+        EmptyIndicatorCode emptyIndicatorCode = containerEvent.getContainerEventSubmission().getEquipmentDetails().getEmptyIndicatorCode();
+        String emptyIndicator = !EmptyIndicatorCode.Empty.name().equals(emptyIndicatorCode.name()) ? "True" : "False";
+        details.setFullIndicator(IndicatorTypeValues.fromValue(emptyIndicator));
+        details.setEquipmentIdentifier(containerEvent.getEquipmentIdentifier());
+        details.setEventDetails(getEventDetails(containerEvent));
+
+        return details;
+    }
+
+    /**
+     * Gets the transport.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return the transport
+     */
+    private PISETransLocType getTransport(final ContainerEvent containerEvent) {
+        PISETransLocType transport = null;
+        TransLocCarriageType carriage = getCarriage(containerEvent);
+        PISETransLocLocationsType locations = getLocations(containerEvent);
+
+        if (locations != null) {
+            transport = new PISETransLocType();
+            transport.setCarriage(carriage);
+            transport.setLocations(locations);
+        }
+
+        return transport;
+    }
+
+    /**
+     * Gets the transactions.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return the transactions
+     */
+    private PIMatchedCoreTransactionsType getTransactions(final ContainerEvent containerEvent) {
+        PIMatchedCoreTransactionsType transactions = null;
+        List<PIMatchedCoreTransactionType> bkTransaction = getBKMatchData(containerEvent);
+        List<PIMatchedCoreTransactionType> siTransaction = getSIMatchData(containerEvent);
+
+        if (!bkTransaction.isEmpty() || !siTransaction.isEmpty()) {
+            transactions = new PIMatchedCoreTransactionsType();
+            if (!bkTransaction.isEmpty()) {
+                transactions.getTransaction().addAll(bkTransaction);
+            }
+
+            if (!siTransaction.isEmpty()) {
+                transactions.getTransaction().addAll(siTransaction);
+            }
+        }
+
+
+        return transactions;
+    }
+
+    /**
+     * Gets the properties.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return the properties
+     */
+    private PISETransactionPropertiesType getProperties(final ContainerEvent containerEvent) {
+        PISETransactionPropertiesType properties = new PISETransactionPropertiesType();
+        properties.setMatchedCoreTransactions(getTransactions(containerEvent));
+        properties.setPartiesWithAccess(getPartiesWithAccess(containerEvent));
+        properties.setTransport(getTransport(containerEvent));
+
+        return properties;
+    }
+
+    /**
+     * Gets the content.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return the content
+     */
+    private PISETransactionContentType getContent(final ContainerEvent containerEvent) {
+        PISETransactionContentType content = new PISETransactionContentType();
+        content.setDetails(getDetails(containerEvent));
+        content.setProperties(getProperties(containerEvent));
+
+        return content;
+    }
+
+    /**
+     * Gets the kewill transactions.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return the kewill transactions
+     */
+    private ExportSEPartInt.Transactions getKewillTransactions(ContainerEvent containerEvent) {
+        ExportSEPartInt.Transactions transactions = new ExportSEPartInt.Transactions();
+        ExportPISETransactionType transaction = new ExportPISETransactionType();
+
+        transaction.setContent(getContent(containerEvent));
+        transaction.setContentSchemaVersion(CVisibilityConstants.STR_VISIBILITY_SCHEMA_VERSION);
+
+        transactions.setTransaction(transaction);
+
+        return transactions;
+
+    }
+
+    /**
+     * Gets the export se payload.
+     *
+     * @param containerEvent the ContainerEvent
+     * @return the export se payload
+     */
+    private ExportSEPartInt getExportSEPayload(ContainerEvent containerEvent) {
+        ExportSEPartInt exportSePayload = new ExportSEPartInt();
+
+        exportSePayload.setHeader(getHeader());
+        exportSePayload.setTransactions(getKewillTransactions(containerEvent));
+
+        return exportSePayload;
+    }
+
+    /**
+     * Generate Header for Payload.
+     *
+     * @return ExportCoreHeaderType
+     */
+    private ExportCoreHeaderType getHeader() {
+        ExportCoreHeaderType header = new ExportCoreHeaderType();
+        header.setPayloadId(UUID.randomUUID().toString());
+        header.setSenderId(CVisibilityConstants.INTTRA);
+        header.setDateTimeStamp(populateDateTimeStamp());
+
+        return header;
+    }
+
+    /**
+     * Method to populate current date time stamp.
+     *
+     * @return XMLGregorianCalendar
+     */
+    private XMLGregorianCalendar populateDateTimeStamp() {
+        GregorianCalendar date = new GregorianCalendar();
+        XMLGregorianCalendar xmlGregorianCalendar = null;
+        try {
+            xmlGregorianCalendar = DatatypeFactory.newInstance().newXMLGregorianCalendar(date);
+        } catch (DatatypeConfigurationException e) {
+            log.info(e.getMessage());
+        }
+        return xmlGregorianCalendar;
+    }
+
+    private Map<String, String> getBookingParties(final Set<MatchedBooking> matchedBookings) {
+        final Map<String, String> bkPartyMap = new HashMap<>();
+        if (matchedBookings != null && !matchedBookings.isEmpty()) {
+            matchedBookings.forEach(matchedBooking -> {
+                if (StringUtils.isNotBlank(matchedBooking.getBookingNumber())) {
+                    Optional<Booking> booking = bookingService.getBookingByInttraReference(matchedBooking.getBookingNumber());
+                    booking.ifPresent(value -> {
+                        BookingDetail latestCustomerVersion = value.getLatestCustomerBookingDetail();
+                        BookingDetail latestCarrierVersion = value.getLatestCarrierBookingDetail();
+                        if (latestCustomerVersion != null) {
+                            getPartiesFromBookingDetails(bkPartyMap, latestCustomerVersion);
+                        }
+
+                        if (latestCarrierVersion != null) {
+                            getPartiesFromBookingDetails(bkPartyMap, latestCarrierVersion);
+                        }
+                    });
+                }
+            });
+        }
+
+        return bkPartyMap;
+    }
+
+    private void getPartiesFromBookingDetails(Map<String, String> bkPartyMap, BookingDetail bookingDetail) {
+        bookingDetail.getEnrichedAttributes().getTransactionPartyList().stream().filter(party -> party.getPartyINTTRACompanyId() != null).forEach(party -> {
+            if (!bkPartyMap.containsKey(party.getPartyRole())) {
+                bkPartyMap.put(party.getPartyRole(), party.getPartyINTTRACompanyId());
+            }
+        });
+    }
+
+    /**
+     * Marshal annotated object.
+     *
+     * @return the string
+     */
+    public String exportContainerEventAsXML(ContainerEvent containerEvent) {
+        Object annotatedObject = getExportSEPayload(containerEvent);
+        StringWriter payloadWriter = new StringWriter();
+        String payload = null;
+        JAXBContext context;
+        Marshaller marshaller;
+
+        try {
+            context = CJAXBContextFactory.getPartnerIntJAXBContext();
+
+            marshaller = context.createMarshaller();
+            marshaller.setProperty(Marshaller.JAXB_FRAGMENT, false);
+            marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
+
+            //QC - Encoding declaration is specified explicitly
+            marshaller.setProperty(Marshaller.JAXB_ENCODING, "ISO-8859-1");
+
+            marshaller.marshal(annotatedObject, payloadWriter);
+            payload = payloadWriter.toString();
+        } catch (JAXBException e) {
+            log.error("XML Creation failed" + e.getMessage());
+        }
+
+        return payload;
+    }
+}
