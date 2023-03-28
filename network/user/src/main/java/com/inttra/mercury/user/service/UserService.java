@@ -382,6 +382,22 @@ public class UserService {
         if(!inttraPrincipal.getId().equals(String.valueOf(userId))) {
             throw new ForbiddenException("Only user can consent for the cookies");
         }
+
+        // validate Values
+        List<Map.Entry<CookieConsentAttributeType, Object>> invalidAttributeList = consentAttributes.entrySet().stream().filter(entry -> !entry.getValue().getClass().equals(entry.getKey().getValueType()))
+                .collect(Collectors.toList());
+        if(!invalidAttributeList.isEmpty()) {
+            String errorMessage =  invalidAttributeList.stream()
+                    .map(entry -> String.format("Cookie Consent Attribute %s accepts %s values, but received %s",
+                                                entry.getKey().name(),
+                                                entry.getKey().getValueType().getName(),
+                                                entry.getValue().toString())).collect(Collectors.joining(","));
+            throw new IllegalArgumentException(errorMessage);
+        }
+
+        if(consentAttributes.containsKey(CookieConsentAttributeType.Cookie_Consent)) {
+            throw new IllegalArgumentException("Cookie consent attribute : 'Cookie_Consent' is not allowed as parameter. It is set by default to true");
+        }
         mercuryUserService.upsertCookieConsentAttributes(userId, consentAttributes);
     }
 
