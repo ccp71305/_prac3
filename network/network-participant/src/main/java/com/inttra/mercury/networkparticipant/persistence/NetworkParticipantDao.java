@@ -306,4 +306,8 @@ public class NetworkParticipantDao {
     public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
         return readOnlyMapper.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
     }
+
+    public void upsertNetworkIdentifier(Identifier<NetworkParticipantIdentifierType> identifier) {
+        mapper.upsertIdentifier(identifier);
+    }
 }
