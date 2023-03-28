@@ -456,7 +456,7 @@ public class MercuryUserService {
     public void upsertCookieConsentAttributes(int userId, Map<CookieConsentAttributeType, Object> consentAttributes) {
         User user = getUserById(userId);
         Integer user_Id = user.isLegacyUser() ?  user.getLegacyUserId() : user.getUserId();
-        consentAttributes.putIfAbsent(CookieConsentAttributeType.Cookie_Consent, true); // default if missing
+        consentAttributes.put(CookieConsentAttributeType.Cookie_Consent, true); // force to true
         consentAttributes.entrySet().forEach(consentAttribute -> {
             UserAttribute userAttribute = UserAttribute.builder().userId(user_Id)
                     .legacyUser(user.isLegacyUser())
