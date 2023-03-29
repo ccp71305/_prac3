@@ -55,16 +55,6 @@ public class OutboundProcessorTest {
     @Mock
     private BookingService bookingService;
 
-    private static String loadResource() {
-        String value;
-        try (InputStream inputStream = OutboundProcessorTest.class.getClassLoader().getResourceAsStream("dynamo_lambda.json")) {
-            value = (inputStream == null) ? null : IOUtils.toString(inputStream, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        return value;
-    }
-
     private static Booking loadBooking() throws Exception {
         List<BookingDetail> bookingDetailList = TestUtil.loadBookingDetails("booking_request_details.json", new BookingRequestContract());
         bookingDetailList.addAll(TestUtil.loadBookingDetails("booking_confirm_details.json", new ConfirmPendingMessage()));
@@ -84,7 +74,7 @@ public class OutboundProcessorTest {
         when(bookingService.getBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString());
         Message message = mock(Message.class);
-        when(message.getBody()).thenReturn(loadResource());
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
         String xmlPayload = xmlCaptor.getValue();
         assertThat(xmlPayload).isNotBlank().contains("<Identifiers Type=\"INTTRAReference\">2008541028" +
@@ -97,9 +87,11 @@ public class OutboundProcessorTest {
     }
 
     @Test
-    public void testExportForLegacy() {
+    public void testExportForLegacy() throws Exception {
         Message message = mock(Message.class);
-        String data = loadResource().replace("ce:2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d", "2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d");
+        String data = TestUtil.loadResource("dynamo_lambda.json").replace("ce:2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d", "2dcf86af-ab0e-47c6" +
+                "-a2c4" +
+                "-0ca187ffb18d");
         when(message.getBody()).thenReturn(data);
         outboundProcessor.process(message, "queuename");
         verify(dao, never()).load("2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d");

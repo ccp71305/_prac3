@@ -1,5 +1,6 @@
 package com.inttra.mercury.sefeed.outprocessor.handler;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.BookingService;
 import com.inttra.mercury.booking.model.Booking;
@@ -704,7 +705,12 @@ public class PISEFeedHandler {
         if (matchedBookings != null && !matchedBookings.isEmpty()) {
             matchedBookings.forEach(matchedBooking -> {
                 if (StringUtils.isNotBlank(matchedBooking.getBookingNumber())) {
-                    Optional<Booking> booking = bookingService.getBookingByInttraReference(matchedBooking.getBookingNumber());
+                    Optional<Booking> booking = null;
+                    try {
+                        booking = bookingService.getBookingByInttraReference(matchedBooking.getBookingNumber());
+                    } catch (JsonProcessingException e) {
+                        throw new RuntimeException(e);
+                    }
                     booking.ifPresent(value -> {
                         BookingDetail latestCustomerVersion = value.getLatestCustomerBookingDetail();
                         BookingDetail latestCarrierVersion = value.getLatestCarrierBookingDetail();
