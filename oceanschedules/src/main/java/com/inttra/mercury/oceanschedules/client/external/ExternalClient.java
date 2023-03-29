@@ -201,15 +201,18 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         long writeTime = System.currentTimeMillis();
         long expiryTime = 0;
         if (externalServiceDefinition.isUseCacheControlHeader()) {
+            boolean carrierExpiryFound = false;
             if (carrierResponseHeaders.containsKey(CARRIER_CACHE_CONTROL)) {
                 if (carrierResponseHeaders.get(CARRIER_CACHE_CONTROL) != null) {
                     String cacheControlHeader = carrierResponseHeaders.get(CARRIER_CACHE_CONTROL).toString();
                     CacheControl cacheControl = CacheControl.valueOf(cacheControlHeader);
                     long maxAgeInSeconds = cacheControl.getMaxAge();
                     expiryTime = writeTime + TimeUnit.SECONDS.toMillis(maxAgeInSeconds);
-                } else {
-                    expiryTime = writeTime + TimeUnit.MINUTES.toMillis(externalServiceDefinition.getCacheExpiryMinutes());
+                    carrierExpiryFound = true;
                 }
+            }
+            if (!carrierExpiryFound) {
+                expiryTime = writeTime + TimeUnit.MINUTES.toMillis(externalServiceDefinition.getCacheExpiryMinutes());
             }
         } else {
             expiryTime = writeTime + TimeUnit.MINUTES.toMillis(externalServiceDefinition.getCacheExpiryMinutes());
