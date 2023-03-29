@@ -59,7 +59,7 @@ public class BookingFeedHandler extends CFeedHandler {
             /* Unmarshal harmonization pay load to object
              */
             bkHarmPayload = messageContext.getPayload();
-            log.info("bkHarmPayload::"+bkHarmPayload);
+            log.info("bkHarmPayload:::"+bkHarmPayload);
             if (!CBKFeedUtil.isEmpty(bkHarmPayload)) {
                 validateAdditionalSync = unmarshalPayloadToObject(
                         bkHarmPayload, ValidateAdditionalSync.class,

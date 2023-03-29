@@ -138,8 +138,8 @@ public class ServiceHelper {
                     if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
                         dangerousGoods.forEach(dangerousGoods1 -> {
                             dangerousGoods1.setUndgNumberVariant(null);
-                            dangerousGoods1.setWaste(false);
-                            dangerousGoods1.setHot(false);
+                            dangerousGoods1.setWaste(null);
+                            dangerousGoods1.setHot(null);
                             dangerousGoods1.setEmergencySupportContractReference(null);
                             dangerousGoods1.setSadp(null);
                             dangerousGoods1.setSadt(null);
@@ -149,8 +149,8 @@ public class ServiceHelper {
                             dangerousGoods1.setExceptedQuantity(null);
                             dangerousGoods1.setSegregationGroup(null);
                             dangerousGoods1.setSegregationGroups(null);
-                            dangerousGoods1.setNaNumberApplicable(false);
-                            dangerousGoods1.setReportableQuantity(false);
+                            dangerousGoods1.setNaNumberApplicable(null);
+                            dangerousGoods1.setReportableQuantity(null);
                             dangerousGoods1.setEmergencyResponseGuideNumber(null);
                             if (dangerousGoods1.getInhalantHazard() != null &&
                                     Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {

@@ -92,10 +92,10 @@ public class DangerousGoods {
     private List<SegregationGroup> segregationGroups;
 
     @ApiModelProperty(value = "Indicated if NA Number is applicable for US shipments. ")
-    private boolean naNumberApplicable;
+    private Boolean naNumberApplicable;
 
     @ApiModelProperty(value = "DG per US laws - sailing from/to US. ")
-    private boolean reportableQuantity;
+    private Boolean reportableQuantity;
 
     @ApiModelProperty(value = "US HAZ Substances. Emergency Response Guide Number is a 3-digit code. In some cases, " +
             "the letter ”P” follows the digits.")
@@ -158,10 +158,10 @@ public class DangerousGoods {
     private String shippingName;
 
     @ApiModelProperty(value = "True if waste is being shipped")
-    private boolean waste;
+    private Boolean waste;
 
     @ApiModelProperty(value = "True if shipped dangerous good is hot")
-    private boolean hot;
+    private Boolean hot;
 
     @ApiModelProperty(value = "True if hazardous goods in limited quantities")
     private boolean limitedQuantities;

@@ -11,10 +11,8 @@ import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.client.Client;
@@ -29,11 +27,10 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 
-@RunWith(JMockit.class)
 public class MscClientTest {
 
   private static final String mscResponseString =
@@ -259,7 +256,7 @@ public class MscClientTest {
         externalServiceDefinition.setUri(URI);
         osConfig = new OceanSchedulesConfig();
         mscAuthClient = new MscAuthClient(client, osConfig);
-        mscClient = new MscClient(externalServiceDefinition, client, elasticSearchClient, mscAuthClient);
+        mscClient = new MscClient(externalServiceDefinition, client, elasticSearchClient, mscAuthClient,null);
 
         mscResponse = mapper.readValue(mscResponseString, new TypeReference<MSCScheduleRoot>(){});
     }

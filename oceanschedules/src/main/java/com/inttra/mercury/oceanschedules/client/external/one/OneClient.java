@@ -14,6 +14,7 @@ import com.inttra.mercury.oceanschedules.client.external.one.model.VslSkd;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Client;
@@ -54,8 +55,8 @@ public class OneClient extends ExternalClient<VslSkd> {
     public OneClient(@Named(ONE_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                      Client client,
                      ElasticSearchClient elasticSearchClient,
-                     OneAuthClient oneAuthClient) {
-        super(externalServiceDefinition, client, elasticSearchClient);
+                     OneAuthClient oneAuthClient,RealTimeCacheDao realTimeCacheDao) {
+        super(externalServiceDefinition, client, elasticSearchClient, realTimeCacheDao);
         this.oneAuthClient = oneAuthClient;
     }
 
