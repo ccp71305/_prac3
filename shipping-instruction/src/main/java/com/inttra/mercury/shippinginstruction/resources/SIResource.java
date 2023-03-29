@@ -5,19 +5,14 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest;
-import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
-import com.inttra.mercury.shippinginstruction.service.SIInttraService;
 import com.inttra.mercury.shippinginstruction.service.SIService;
-import com.inttra.mercury.shippinginstruction.util.Constants;
-import io.dropwizard.validation.Validated;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.hibernate.validator.constraints.NotEmpty;
 
-import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
@@ -33,11 +28,6 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.io.IOException;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -62,6 +52,7 @@ public class SIResource {
     }
 
     @POST
+    @Timed
     @Path("/draft")
     @ApiOperation(value = "SI Draft Create")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
@@ -106,6 +97,7 @@ public class SIResource {
     }
 
     @PUT
+    @Timed
     @Path("/draft/")
     public Response updateSIID(@Context SecurityContext sc, SIUpdateRequest siUpdateRequest) {
         SIDraftResponse response = siService.getSIDraftByID(siUpdateRequest.getDraftID());
