@@ -415,11 +415,7 @@ public class PISEFeedHandler {
                 eventLocation.setLocationIdentifier(locationId);
             }
 
-            String locationName = geography.getLocationName();
-            if (locationName != null && locationName.length() <= 70) {
-                eventLocation.setLocationName(locationName);
-            }
-
+            eventLocation.setLocationName(geography.getLocationName());
             eventLocation.setLocationSystemLiteral(getLocationSystemLiteral(geography));
             eventLocation.setLocationType(PIEventLocIdentifierTypeValues.CONTAINER_EVENT_LOCATION);
         }
