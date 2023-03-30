@@ -813,26 +813,13 @@
 					<xs:element name="DetailsReferenceInformation" type="RequestInformationType" minOccurs="0" maxOccurs="9"/>
 					<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
 					<xs:element name="ReeferDetail" type="GoodsTemperatureControlInstructionType" minOccurs="0"/>
+					<!--AS part of DGS ION-2668 - START -->
+					<xs:element name="PackageMarks" type="PackageMarksType" minOccurs="0" maxOccurs="9"/>
+					<!--AS part of DGS ION-2668 - END -->
 					<xs:element name="HazardousGoods" type="HazardousGoodsType" minOccurs="0" maxOccurs="99"/>
 					<xs:element name="OutOfGaugeDimensions" type="DimensionsType" minOccurs="0"/>
 					<xs:element name="TransportableUnitDimensions" type="TransportableUnitDimensionsType" minOccurs="0"/>
 					<xs:element name="SplitGoodsDetails" type="SplitGoodsDetailType" minOccurs="0" maxOccurs="999"/>
-					<!--AS part of DGS ION-2668 - START -->
-					<xs:element name="PackageMarks"  minOccurs="0" maxOccurs="9">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="Marks" minOccurs="0" maxOccurs="10">
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:minLength value="1"/>
-											<xs:maxLength value="35"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
-					<!--AS part of DGS ION-2668 - END -->
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -1528,6 +1515,18 @@
 			<xs:enumeration value="SGG18"/>
 		</xs:restriction>
 	</xs:simpleType>
+	<xs:complexType name="PackageMarksType">
+		<xs:sequence>
+			<xs:element name="Marks" minOccurs="0" maxOccurs="10">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
 	<xs:complexType name="SplitGoodsDetailType">
 		<xs:sequence>
 			<xs:element name="EquipmentIdentifier">
