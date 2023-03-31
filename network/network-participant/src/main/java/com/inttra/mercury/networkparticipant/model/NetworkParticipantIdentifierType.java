@@ -4,5 +4,6 @@ public enum NetworkParticipantIdentifierType {
     inttraCompanyId,
     carrierId,
     scacCode,
-    externalCompanyId
+    externalCompanyId,
+    governmentTaxId
 }

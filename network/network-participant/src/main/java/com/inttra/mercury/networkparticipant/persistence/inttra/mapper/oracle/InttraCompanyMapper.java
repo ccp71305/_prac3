@@ -151,4 +151,11 @@ public interface InttraCompanyMapper {
           "(POSTAL_CODE_ID, GEOGRAPHY_AREA_ID) " +
           "VALUES (#{ia.postalCode, jdbcType=VARCHAR}, #{ia.geoArea, jdbcType=NUMERIC})")
   void createPostalCodeAndGeographyAreaIdCombo(@Param("ia")InttraAddress inttraAddress);
+
+  @Update({"UPDATE INTTRA.ES_COMPANY SET GOVERNMENT_ID = #{governmentId, jdbcType=NUMERIC},",
+          "LAST_MODIFIED_BY = #{lastModifiedBy, jdbcType=NUMERIC}",
+          "WHERE company_id = #{inttraCompanyId}"})
+  void updateCompanyGovernmentId(@Param("governmentId") String governmentId,
+                                 @Param("inttraCompanyId")Integer inttraCompanyId,
+                                 @Param("lastModifiedBy")Integer userId);
 }

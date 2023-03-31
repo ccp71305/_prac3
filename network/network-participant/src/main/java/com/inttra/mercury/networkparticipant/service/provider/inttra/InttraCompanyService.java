@@ -241,4 +241,8 @@ public class InttraCompanyService {
     private Long getInttraAddressId(Integer inttraCompanyId) {
         return inttraCompanyDao.getInttraAddressId(inttraCompanyId);
     }
+
+    public void updateGovernmentTaxId(InttraPrincipal inttraPrincipal, String governmentTaxId, Integer inttraCompanyId) {
+        inttraCompanyDao.updateGovernmentId(governmentTaxId, inttraCompanyId, inttraPrincipal.getLegacyId());
+    }
 }
