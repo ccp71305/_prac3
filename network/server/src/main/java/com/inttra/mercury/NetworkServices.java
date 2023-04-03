@@ -118,6 +118,7 @@ import com.inttra.mercury.rewards.resource.RewardsResource;
 import com.inttra.mercury.rewards.service.RewardsService;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
+import com.inttra.mercury.subscriptions.persistence.SubscriptionCustomizationConfigurationMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserMapper;
@@ -203,6 +204,7 @@ public class NetworkServices {
                 IntegrationProfileFormatMapper.class,
                 ConnectionRuleMapper.class,
                 CarrierConnectionMapper.class,
+                SubscriptionCustomizationConfigurationMapper.class,
                 ConnectionNotificationMapper.class);
 
         // Add mapper classes to XlogDB
