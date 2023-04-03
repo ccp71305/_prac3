@@ -701,7 +701,7 @@ public class PISEFeedHandler {
         if (matchedBookings != null && !matchedBookings.isEmpty()) {
             matchedBookings.forEach(matchedBooking -> {
                 if (StringUtils.isNotBlank(matchedBooking.getBookingNumber())) {
-                    Optional<Booking> booking = null;
+                    Optional<Booking> booking;
                     try {
                         booking = bookingService.getBookingByInttraReference(matchedBooking.getBookingNumber());
                     } catch (JsonProcessingException e) {
@@ -761,4 +761,6 @@ public class PISEFeedHandler {
             log.error("XML Creation failed" + e.getMessage());
         }
 
-        return payloa
+        return payload;
+    }
+}
