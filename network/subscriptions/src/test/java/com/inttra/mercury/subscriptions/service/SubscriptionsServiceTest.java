@@ -11,6 +11,8 @@ import com.inttra.mercury.subscriptions.model.Operator;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.model.ValueType;
+import com.inttra.mercury.subscriptions.model.SubscriptionCustomizationConfiguration;
+import com.inttra.mercury.subscriptions.persistence.SubscriptionCustomizationConfigurationRepository;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import org.junit.Assert;
 import org.junit.Before;
@@ -20,6 +22,7 @@ import org.mockito.Mockito;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -35,9 +38,14 @@ public class SubscriptionsServiceTest {
     private Subscription inactiveFtpIdSubscription;
     private SubscriptionsService subscriptionsService;
 
+    private SubscriptionCustomizationConfigurationRepository subscriptionCustomizationConfigurationRepository;
+    private SubscriptionCustomizationConfigurationService subscriptionCustomizationConfigurationService;
+
     @Before
     public void setUp() throws Exception {
         subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
+        subscriptionCustomizationConfigurationRepository = Mockito.mock(
+                SubscriptionCustomizationConfigurationRepository.class);
 
         activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -80,6 +88,8 @@ public class SubscriptionsServiceTest {
                 .build();
 
         subscriptionsService = new SubscriptionsService(subscriptionsDao);
+        subscriptionCustomizationConfigurationService = new SubscriptionCustomizationConfigurationService(
+                subscriptionCustomizationConfigurationRepository);
 
     }
 
@@ -230,5 +240,32 @@ public class SubscriptionsServiceTest {
         Assert.assertNotNull(inactiveSubscriptionList);
         Assert.assertEquals(1, inactiveSubscriptionList.size());
         Assert.assertEquals(inactiveFtpIdSubscription, inactiveSubscriptionList.get(0));
+    }
+
+    @Test
+    public void testGetAllCustomization() {
+
+        List<SubscriptionCustomizationConfiguration> subscriptionCustomizationConfigurationList = new ArrayList<>();
+        subscriptionCustomizationConfigurationList.add(new SubscriptionCustomizationConfiguration(1, "Test Customization 1", "Test Module", "Test Context",
+                                                                                                  "Customization Display Name", "Customization", false));
+
+        subscriptionCustomizationConfigurationList.add(new SubscriptionCustomizationConfiguration(2, "Test Customization 2", "Test Module", "Test Context",
+                                                                                                  "Customization Display Name", "Customization", false));
+
+        subscriptionCustomizationConfigurationList.add(new SubscriptionCustomizationConfiguration(3, "Test Customization 3", "Test Module", "Test Context",
+                                                                                                  "Customization Display Name", "Customization", false));
+
+        Mockito.when(subscriptionCustomizationConfigurationService.findCustomizationsByTypeModuleContext(
+                "Test Subscription", "Test Module", "Test Context")).thenReturn(
+                subscriptionCustomizationConfigurationList);
+
+
+        List<SubscriptionCustomizationConfiguration> result = subscriptionCustomizationConfigurationService.findCustomizationsByTypeModuleContext(
+                "Test Subscription", "Test Module", "Test Context");
+
+        Assert.assertEquals(subscriptionCustomizationConfigurationList.size(), result.size());
+        Assert.assertEquals(subscriptionCustomizationConfigurationList.get(0).getName(), result.get(0).getName());
+        Assert.assertEquals(subscriptionCustomizationConfigurationList.get(0).getModule(), result.get(0).getModule());
+        Assert.assertEquals(subscriptionCustomizationConfigurationList.get(0).getContext(), result.get(0).getContext());
     }
 }
