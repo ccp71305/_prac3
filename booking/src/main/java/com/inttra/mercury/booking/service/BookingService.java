@@ -1149,7 +1149,10 @@ public class BookingService {
                 tokenAccumulator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, detail.getInttraReferenceNumber());
                 tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_ID, detail.getBookingId());
                 tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_SEQUNCE_NR, detail.getSequenceNumber());
-                tokenAccumulator.put(EventGenerator.TOKEN_SPLIT, String.valueOf(detail.getPayload().isSplit()));                
+                tokenAccumulator.put(EventGenerator.TOKEN_SPLIT, String.valueOf(detail.getPayload().isSplit()));  
+                tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_ID, StringUtils.isNotBlank(detail.getCarrierId()) ? detail.getCarrierId() : "");
+                tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_ID, StringUtils.isNotBlank(detail.getCarrierScac()) ? detail.getCarrierScac() : "");
+                tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_ID, StringUtils.isNotBlank(detail.getCarrierName()) ? detail.getCarrierName() : "");
                 tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_REF, detail.getCarrierReferenceNumber());
                 tokenAccumulator.put(EventGenerator.TOKEN_CHANNEL, detail.getChannel().getDescription());
                 tokenAccumulator.put(EventGenerator.TOKEN_STATE, detail.getState().getDisplayCode());
