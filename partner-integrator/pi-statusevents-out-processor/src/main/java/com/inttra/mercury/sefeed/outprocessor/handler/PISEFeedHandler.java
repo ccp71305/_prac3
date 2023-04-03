@@ -415,7 +415,11 @@ public class PISEFeedHandler {
                 eventLocation.setLocationIdentifier(locationId);
             }
 
-            eventLocation.setLocationName(geography.getLocationName());
+            String locationName = geography.getLocationName();
+            if (locationName != null && locationName.length() <= 70) {
+                eventLocation.setLocationName(locationName);
+            }
+
             eventLocation.setLocationSystemLiteral(getLocationSystemLiteral(geography));
             eventLocation.setLocationType(PIEventLocIdentifierTypeValues.CONTAINER_EVENT_LOCATION);
         }
@@ -445,9 +449,9 @@ public class PISEFeedHandler {
             eventDateType.setType(PIEventDateTypeValues.MESSAGE_DATE);
             if (DateFormat.YYMMDDHHMM == inboundEvent.getTransactionCreateDate().getDateFormat()) {
                 LocalDateTime localtime = inboundEvent.getTransactionCreateDate().getDateFormat().toLocalDateTime(inboundEvent.getTransactionCreateDate().getDateValue());
-                DateFormat.CCYYMMDD.toString(localtime);
-                eventDateType.setFormat(PIDateFormatValues.fromValue(DateFormat.CCYYMMDD.name()));
-                eventDateType.setValue(DateFormat.CCYYMMDD.toString(localtime));
+                DateFormat.CCYYMMDDHHMM.toString(localtime);
+                eventDateType.setFormat(PIDateFormatValues.fromValue(DateFormat.CCYYMMDDHHMM.name()));
+                eventDateType.setValue(DateFormat.CCYYMMDDHHMM.toString(localtime));
             } else {
                 eventDateType.setFormat(PIDateFormatValues.fromValue(inboundEvent.getTransactionCreateDate().getDateFormat().toString()));
                 eventDateType.setValue(inboundEvent.getTransactionCreateDate().getDateValue());
@@ -761,6 +765,4 @@ public class PISEFeedHandler {
             log.error("XML Creation failed" + e.getMessage());
         }
 
-        return payload;
-    }
-}
+        return payloa
