@@ -231,15 +231,20 @@ public class PISEFeedHandler {
         carriage.setCarrierSCAC(submittedEvent.getCarrierScac());
         carriage.setMode(TransLocModeTypeValues.MARITIME_TRANSPORT);
         TransLocVesselType vesselType = new TransLocVesselType();
-        //TODO Check Conveyance number, Transport Stage, lloyds code
+        if (null != submittedEvent.getTransportationDetails()) {
+            carriage.setConveyanceNumber(submittedEvent.getTransportationDetails().getVoyageNumber());
+        }
 
 
         VesselDetail vesselDetails = submittedEvent.getTransportationDetails().getVesselDetails();
-        if (null != vesselDetails && vesselDetails.getVesselCountryFlag() != null) {
-            PICountryCodeType countryCode = new PICountryCodeType();
-            countryCode.setType(PICountryCodeTypeValues.ISO);
-            countryCode.setValue(vesselDetails.getVesselCountryFlag());
-            vesselType.setVesselFlagCountryCode(countryCode);
+        if (null != vesselDetails) {
+            vesselType.setLloydsCode(vesselDetails.getImoNumber());
+            if (vesselDetails.getVesselCountryFlag() != null) {
+                PICountryCodeType countryCode = new PICountryCodeType();
+                countryCode.setType(PICountryCodeTypeValues.ISO);
+                countryCode.setValue(vesselDetails.getVesselCountryFlag());
+                vesselType.setVesselFlagCountryCode(countryCode);
+            }
         }
 
         if (null != vesselDetails && vesselDetails.getVesselName() != null && !vesselDetails.getVesselName().isEmpty()) {
