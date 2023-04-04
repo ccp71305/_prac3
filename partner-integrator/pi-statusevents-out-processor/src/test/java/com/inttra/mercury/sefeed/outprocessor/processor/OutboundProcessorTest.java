@@ -83,7 +83,7 @@ public class OutboundProcessorTest {
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"BillOfLadingNumber\">")).isEqualTo(8);
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"BookingNumber\">")).isEqualTo(1);
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"ShipmentID\">")).isEqualTo(1);
-        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"FreightForwarderRefNumber\">")).isEqualTo(1);
+        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"FreightForwarderRefNumber\">")).isEqualTo(0);
         assertThat(StringUtils.countMatches(xmlPayload, "<ConveyanceNumber>Voyage</ConveyanceNumber>")).isEqualTo(1);
         assertThat(StringUtils.countMatches(xmlPayload, "<LloydsCode>IMO</LloydsCode>")).isEqualTo(1);
     }
