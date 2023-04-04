@@ -80,7 +80,7 @@
     "transportationDetails": {
       "vesselDetails": {
         "vesselName": "Vessel",
-        "imoNumber": null,
+        "imoNumber": "IMO",
         "mmsiNumber": null,
         "vesselOperator": "CA20",
         "vesselCountryFlag": null,
