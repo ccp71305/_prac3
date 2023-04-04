@@ -93,9 +93,7 @@ public class OutboundProcessor extends AbstractTask {
             log.error("Error processing Visibility Container Event message with id :" + keyId, ex);
             throw new RuntimeException(ex);
         } finally {
-            log.info("Sent to Tx-Tracking start");
             eventLogger.logCloseRunEvent(metaData, null, workflowId, null, PISE_OUT_PROCESSOR, LocalDateTime.now(), processingStatus, tokens);
-            log.info("Sent to Tx-Tracking");
         }
     }
 
