@@ -7,13 +7,14 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.common.messaging.SQSClient;
+import com.inttra.mercury.messaging.logging.EventLogger;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
 import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
 import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionHelper;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
@@ -22,13 +23,12 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
@@ -54,6 +54,8 @@ public class OutboundProcessorTest {
     private SubscriptionHelper subscriptionHelper;
     @Mock
     private BookingService bookingService;
+    @Mock
+    private EventLogger eventLogger;
 
     private static Booking loadBooking() throws Exception {
         List<BookingDetail> bookingDetailList = TestUtil.loadBookingDetails("booking_request_details.json", new BookingRequestContract());
@@ -64,7 +66,7 @@ public class OutboundProcessorTest {
     @Before
     public void setUp() {
         PISEFeedHandler feedHandler = new PISEFeedHandler(bookingService);
-        outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, subscriptionHelper, feedHandler);
+        outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, subscriptionHelper, feedHandler, eventLogger);
     }
 
     @Test
@@ -72,7 +74,8 @@ public class OutboundProcessorTest {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
         when(bookingService.getBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
-        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString());
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
