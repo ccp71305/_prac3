@@ -104,6 +104,7 @@ public class PISEFeedHandler {
     private static final Set<String> ALLOWED_PARTIES = Arrays.stream(PIPartyIdentifierRoleValues.values()).map(Enum::name).collect(Collectors.toSet());
 
     private static final Set<String> ALLOWED_REFERENCES = new HashSet<>(Arrays.asList(ReferenceType.CarrierBookingReference.name(), ReferenceType.BillOfLadingNumber.name()/*, ReferenceType.FreightForwarderRefNumber.name(), ReferenceType.ShipmentID.name()*/));
+    public static final String INTTRA_COMPANY_ID = "1000";
     private final BookingService bookingService;
 
     @Inject
@@ -155,7 +156,7 @@ public class PISEFeedHandler {
 
         });
 
-        enrichedProperties.getRecipientCompanyIds().stream().filter(partyId -> !bkMatchedParties.contains(partyId)).forEach(partyId -> {
+        enrichedProperties.getRecipientCompanyIds().stream().filter(partyId -> !bkMatchedParties.contains(partyId) && !INTTRA_COMPANY_ID.equals(partyId)).forEach(partyId -> {
             final PIPartyIdentifierType party = new PIPartyIdentifierType();
             party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
             party.setValue(partyId);
@@ -165,7 +166,7 @@ public class PISEFeedHandler {
         enrichedProperties.getRequestedRecipients().forEach(fourFParty -> {
             final PIPartyIdentifierType party = new PIPartyIdentifierType();
             party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
-            party.setTransactionType(PIPartyIdentifierTransactionTypeValues.FF);
+            //party.setTransactionType(PIPartyIdentifierTransactionTypeValues.FF);
             party.setValue(fourFParty.getInttraCompanyId());
             partiesWithAccess.getPartyIdentifier().add(party);
         });
@@ -231,7 +232,7 @@ public class PISEFeedHandler {
     private TransLocCarriageType getCarriage(final ContainerEvent containerEvent) {
         TransLocCarriageType carriage = new TransLocCarriageType();
         ContainerEventSubmission submittedEvent = containerEvent.getContainerEventSubmission();
-        carriage.setCarrierSCAC(submittedEvent.getCarrierScac());
+        //carriage.setCarrierSCAC(submittedEvent.getCarrierScac());
         carriage.setMode(TransLocModeTypeValues.MARITIME_TRANSPORT);
         TransLocVesselType vesselType = new TransLocVesselType();
         if (null != submittedEvent.getTransportationDetails()) {
@@ -292,7 +293,7 @@ public class PISEFeedHandler {
                         transportationLocations.get(key).stream().skip((long) transportationLocations.get(key).size() -1).findFirst();
                 if (item.isPresent()) {
                     TransportationLocation transportationLocation = item.get();
-                    Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation.getLocationType());
+                    Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation);
                     if (geography.isPresent()) {
                         PISETransLocLocationType transLocation = new PISETransLocLocationType();
                         transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(transportationLocation.getLocationType().name())));
@@ -313,9 +314,12 @@ public class PISEFeedHandler {
         return locations;
     }
 
-    private Optional<Geography> getGeographyFromLocationType(Map<String, Geography> locationMap, LocationType locationType) {
-        if (locationMap != null && !locationMap.isEmpty() && locationType != null) {
-            Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.startsWith(locationType.name())).findFirst();
+    private Optional<Geography> getGeographyFromLocationType(final Map<String, Geography> locationMap,
+                                                             final TransportationLocation location) {
+        if (locationMap != null && !locationMap.isEmpty() && location != null) {
+            String locationKey =
+                    location.getLocationType().name() + " : " + "UnlocOrAlias : "+location.getIdentifierValue();
+            Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.equals(locationKey)).findFirst();
             if (entryKey.isPresent()) {
                 return Optional.ofNullable(locationMap.get(entryKey.get()));
             }
@@ -514,7 +518,7 @@ public class PISEFeedHandler {
             equipCodeType.setType(PIEquipmentCodeTypeValues.ISO);
             equipCodeType.setValue(enrichedProperties.getIsoContainerType().getTypeCode());
             equipmentType.setCode(equipCodeType);
-            equipmentType.setDescription(enrichedProperties.getIsoContainerType().getDescription());
+            //equipmentType.setDescription(enrichedProperties.getIsoContainerType().getDescription());
         }
 
         return equipmentType;
