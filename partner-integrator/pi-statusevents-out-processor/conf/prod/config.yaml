@@ -87,3 +87,5 @@ metrics:
       transport:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
+
+txTrackingEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event_ce
