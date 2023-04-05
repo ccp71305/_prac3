@@ -106,9 +106,9 @@ public class CompanyResource {
     @Timed
     @Path("/{networkparticipantid}/companyidentifier")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
-    public void upsertNetworkIdentifier(@Context SecurityContext context, @NotNull Identifier<NetworkParticipantIdentifierType> identifier, @PathParam("networkparticipantid") Integer networkParticipantId) {
+    public Identifier<NetworkParticipantIdentifierType> upsertNetworkIdentifier(@Context SecurityContext context, @NotNull Identifier<NetworkParticipantIdentifierType> identifier, @PathParam("networkparticipantid") Integer networkParticipantId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal,networkParticipantId, identifier);
+        return companyService.createOrUpdateNetworkIdentifier(inttraPrincipal,networkParticipantId, identifier);
     }
 
 }

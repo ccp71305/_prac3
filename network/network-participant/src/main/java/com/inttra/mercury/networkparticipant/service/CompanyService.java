@@ -125,7 +125,7 @@ public class CompanyService {
     }
 
     @Transactional
-    public void createOrUpdateNetworkIdentifier(InttraPrincipal inttraPrincipal, int networkParticipantId, Identifier<NetworkParticipantIdentifierType> identifier) {
+    public Identifier<NetworkParticipantIdentifierType> createOrUpdateNetworkIdentifier(InttraPrincipal inttraPrincipal, int networkParticipantId, Identifier<NetworkParticipantIdentifierType> identifier) {
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
         if(networkParticipant == null) {
             throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
@@ -140,6 +140,8 @@ public class CompanyService {
         if(NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
             inttraCompanyService.updateGovernmentTaxId(inttraPrincipal, identifier.getValue(), networkParticipant.getInttraCompanyId());
         }
+
+        return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
     }
 
     public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal,boolean ofacOverride) {

@@ -70,6 +70,7 @@ public class CompanyServiceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.createOrUpdateNetworkIdentifier(inttraPrincipal , 101, identifier);
         verify(mercuryCompanyService, times(1)).getNetworkParticipantById(eq(101));
+        verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.scacCode));
         verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier), eq(101));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService, geographyService);
     }
@@ -88,6 +89,7 @@ public class CompanyServiceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.createOrUpdateNetworkIdentifier(inttraPrincipal , 101, identifier);
         verify(mercuryCompanyService, times(1)).getNetworkParticipantById(eq(101));
+        verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.governmentTaxId));
         verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier), eq(101));
         verify(inttraCompanyService, times(1)).updateGovernmentTaxId(eq(inttraPrincipal), eq(identifier.getValue()), eq(802441));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService, geographyService);
