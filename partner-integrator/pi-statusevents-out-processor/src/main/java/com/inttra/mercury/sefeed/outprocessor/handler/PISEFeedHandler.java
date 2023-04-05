@@ -735,7 +735,6 @@ public class PISEFeedHandler {
                         if (latestCarrierVersion != null) {
                             getPartiesFromBookingDetails(bkPartyMap, latestCarrierVersion, partiesWithAccess);
                         }
-
                         setShipmentID(content.getDetails().getEventDetails().getEventReferences().getReference(), value);
                     });
                 }
@@ -751,7 +750,8 @@ public class PISEFeedHandler {
                 bkPartyMap.put(party.getPartyRole(), party.getPartyINTTRACompanyId());
             } else {
                 String companyId = bkPartyMap.get(party.getPartyRole());
-                if (!companyId.equals(party.getPartyINTTRACompanyId())) {
+                Optional<PIPartyIdentifierType> existingParty = partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(party.getPartyINTTRACompanyId())).findFirst();
+                if (!companyId.equals(party.getPartyINTTRACompanyId()) && !existingParty.isPresent()) {
                     final PIPartyIdentifierType partyVO = new PIPartyIdentifierType();
                     partyVO.setValue(party.getPartyINTTRACompanyId());
                     partyVO.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
