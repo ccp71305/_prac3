@@ -250,6 +250,14 @@ public class MercuryCompanyService {
         identifier.setParentId(networkParticipantId);
         identifier.setLastModifiedBy(inttraPrincipal.getName());
         identifier.setLastModifiedDateUtc(new Date());
+
+        if(identifier.getEffectiveFromUtc() == null) {
+            identifier.setEffectiveFromUtc(new Date());
+        }
         networkParticipantDao.upsertNetworkIdentifier(identifier);
+    }
+
+    public Identifier<NetworkParticipantIdentifierType> getIdentifier(int networkParticipantId, NetworkParticipantIdentifierType networkParticipantIdentifierType) {
+        return networkParticipantDao.getIdentifier(networkParticipantId, networkParticipantIdentifierType.name());
     }
 }
