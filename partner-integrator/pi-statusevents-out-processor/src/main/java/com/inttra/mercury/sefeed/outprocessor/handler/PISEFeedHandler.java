@@ -101,10 +101,9 @@ import java.util.stream.Collectors;
 @Singleton
 public class PISEFeedHandler {
 
-    private static final Set<String> ALLOWED_PARTIES = Arrays.stream(PIPartyIdentifierRoleValues.values()).map(Enum::name).collect(Collectors.toSet());
-
-    private static final Set<String> ALLOWED_REFERENCES = new HashSet<>(Arrays.asList(ReferenceType.CarrierBookingReference.name(), ReferenceType.BillOfLadingNumber.name()/*, ReferenceType.FreightForwarderRefNumber.name(), ReferenceType.ShipmentID.name()*/));
     public static final String INTTRA_COMPANY_ID = "1000";
+    private static final Set<String> ALLOWED_PARTIES = Arrays.stream(PIPartyIdentifierRoleValues.values()).map(Enum::name).collect(Collectors.toSet());
+    private static final Set<String> ALLOWED_REFERENCES = new HashSet<>(Arrays.asList(ReferenceType.CarrierBookingReference.name(), ReferenceType.BillOfLadingNumber.name()/*, ReferenceType.FreightForwarderRefNumber.name(), ReferenceType.ShipmentID.name()*/));
     private final BookingService bookingService;
 
     @Inject
@@ -145,7 +144,7 @@ public class PISEFeedHandler {
         final Set<String> bkMatchedParties = new HashSet<>();
 
         ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
-        getBookingParties(enrichedProperties.getMatchedBookings(), content).entrySet().stream().filter(entry -> ALLOWED_PARTIES.contains(entry.getKey())).forEach(entry -> {
+        getBookingParties(enrichedProperties.getMatchedBookings(), content, partiesWithAccess).entrySet().stream().filter(entry -> ALLOWED_PARTIES.contains(entry.getKey())).forEach(entry -> {
             final PIPartyIdentifierType party = new PIPartyIdentifierType();
             party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
             party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
@@ -157,10 +156,13 @@ public class PISEFeedHandler {
         });
 
         enrichedProperties.getRecipientCompanyIds().stream().filter(partyId -> !bkMatchedParties.contains(partyId) && !INTTRA_COMPANY_ID.equals(partyId)).forEach(partyId -> {
-            final PIPartyIdentifierType party = new PIPartyIdentifierType();
-            party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
-            party.setValue(partyId);
-            partiesWithAccess.getPartyIdentifier().add(party);
+            Optional<PIPartyIdentifierType> existingParty = partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(partyId)).findFirst();
+            if (!existingParty.isPresent()) {
+                final PIPartyIdentifierType party = new PIPartyIdentifierType();
+                party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                party.setValue(partyId);
+                partiesWithAccess.getPartyIdentifier().add(party);
+            }
         });
 
         enrichedProperties.getRequestedRecipients().forEach(fourFParty -> {
@@ -284,13 +286,11 @@ public class PISEFeedHandler {
      */
     private List<PISETransLocLocationType> getTransLocations(final ContainerEvent containerEvent) {
         Map<String, Geography> locationMap = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
-        Map<LocationType,List<TransportationLocation>> transportationLocations =
-                containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().stream().collect(Collectors.groupingBy(TransportationLocation::getLocationType));
+        Map<LocationType, List<TransportationLocation>> transportationLocations = containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().stream().collect(Collectors.groupingBy(TransportationLocation::getLocationType));
         final List<PISETransLocLocationType> locations = new ArrayList<>();
         if (null != transportationLocations && !transportationLocations.isEmpty()) {
             transportationLocations.keySet().forEach(key -> {
-                Optional<TransportationLocation> item =
-                        transportationLocations.get(key).stream().skip((long) transportationLocations.get(key).size() -1).findFirst();
+                Optional<TransportationLocation> item = transportationLocations.get(key).stream().skip((long) transportationLocations.get(key).size() - 1).findFirst();
                 if (item.isPresent()) {
                     TransportationLocation transportationLocation = item.get();
                     Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation);
@@ -314,11 +314,9 @@ public class PISEFeedHandler {
         return locations;
     }
 
-    private Optional<Geography> getGeographyFromLocationType(final Map<String, Geography> locationMap,
-                                                             final TransportationLocation location) {
+    private Optional<Geography> getGeographyFromLocationType(final Map<String, Geography> locationMap, final TransportationLocation location) {
         if (locationMap != null && !locationMap.isEmpty() && location != null) {
-            String locationKey =
-                    location.getLocationType().name() + " : " + "UnlocOrAlias : "+location.getIdentifierValue();
+            String locationKey = location.getLocationType().name() + " : " + "UnlocOrAlias : " + location.getIdentifierValue();
             Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.equals(locationKey)).findFirst();
             if (entryKey.isPresent()) {
                 return Optional.ofNullable(locationMap.get(entryKey.get()));
@@ -715,7 +713,7 @@ public class PISEFeedHandler {
         return xmlGregorianCalendar;
     }
 
-    private Map<String, String> getBookingParties(final Set<MatchedBooking> matchedBookings, final PISETransactionContentType content) {
+    private Map<String, String> getBookingParties(final Set<MatchedBooking> matchedBookings, final PISETransactionContentType content, final PIPartiesWithAccessType partiesWithAccess) {
         final Map<String, String> bkPartyMap = new HashMap<>();
         if (matchedBookings != null && !matchedBookings.isEmpty()) {
             matchedBookings.forEach(matchedBooking -> {
@@ -730,12 +728,12 @@ public class PISEFeedHandler {
                         BookingDetail latestCustomerVersion = value.getLatestCustomerBookingDetail();
                         BookingDetail latestCarrierVersion = value.getLatestCarrierBookingDetail();
                         if (latestCustomerVersion != null) {
-                            getPartiesFromBookingDetails(bkPartyMap, latestCustomerVersion);
+                            getPartiesFromBookingDetails(bkPartyMap, latestCustomerVersion, partiesWithAccess);
                             setFrieghtForwarderReferenceNumber(content.getDetails().getEventDetails().getEventReferences().getReference(), value.getLatestCustomerContract());
                         }
 
                         if (latestCarrierVersion != null) {
-                            getPartiesFromBookingDetails(bkPartyMap, latestCarrierVersion);
+                            getPartiesFromBookingDetails(bkPartyMap, latestCarrierVersion, partiesWithAccess);
                         }
 
                         setShipmentID(content.getDetails().getEventDetails().getEventReferences().getReference(), value);
@@ -747,10 +745,18 @@ public class PISEFeedHandler {
         return bkPartyMap;
     }
 
-    private void getPartiesFromBookingDetails(Map<String, String> bkPartyMap, BookingDetail bookingDetail) {
+    private void getPartiesFromBookingDetails(Map<String, String> bkPartyMap, BookingDetail bookingDetail, final PIPartiesWithAccessType partiesWithAccess) {
         bookingDetail.getEnrichedAttributes().getTransactionPartyList().stream().filter(party -> party.getPartyINTTRACompanyId() != null).forEach(party -> {
             if (!bkPartyMap.containsKey(party.getPartyRole())) {
                 bkPartyMap.put(party.getPartyRole(), party.getPartyINTTRACompanyId());
+            } else {
+                String companyId = bkPartyMap.get(party.getPartyRole());
+                if (!companyId.equals(party.getPartyINTTRACompanyId())) {
+                    final PIPartyIdentifierType partyVO = new PIPartyIdentifierType();
+                    partyVO.setValue(party.getPartyINTTRACompanyId());
+                    partyVO.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                    partiesWithAccess.getPartyIdentifier().add(partyVO);
+                }
             }
         });
     }
