@@ -166,7 +166,8 @@ public class PISEFeedHandler {
         });
 
         enrichedProperties.getRequestedRecipients().forEach(fourFParty -> {
-            Optional<PIPartyIdentifierType> existingParty = partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(fourFParty)).findFirst();
+            Optional<PIPartyIdentifierType> existingParty =
+                    partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(fourFParty.getInttraCompanyId())).findFirst();
             if (!existingParty.isPresent()) {
                 final PIPartyIdentifierType party = new PIPartyIdentifierType();
                 party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
