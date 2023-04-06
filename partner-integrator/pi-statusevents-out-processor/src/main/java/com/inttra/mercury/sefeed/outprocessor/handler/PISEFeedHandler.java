@@ -166,11 +166,14 @@ public class PISEFeedHandler {
         });
 
         enrichedProperties.getRequestedRecipients().forEach(fourFParty -> {
-            final PIPartyIdentifierType party = new PIPartyIdentifierType();
-            party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
-            //party.setTransactionType(PIPartyIdentifierTransactionTypeValues.FF);
-            party.setValue(fourFParty.getInttraCompanyId());
-            partiesWithAccess.getPartyIdentifier().add(party);
+            Optional<PIPartyIdentifierType> existingParty = partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(fourFParty)).findFirst();
+            if (!existingParty.isPresent()) {
+                final PIPartyIdentifierType party = new PIPartyIdentifierType();
+                party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                //party.setTransactionType(PIPartyIdentifierTransactionTypeValues.FF);
+                party.setValue(fourFParty.getInttraCompanyId());
+                partiesWithAccess.getPartyIdentifier().add(party);
+            }
         });
 
         return partiesWithAccess;
