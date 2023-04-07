@@ -12,7 +12,7 @@
 
     <artifactId>providers</artifactId>
     <groupId>com.inttra.mercury</groupId>
-    <version>1.0</version>
+    <version>1.0.0</version>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>
@@ -45,6 +45,12 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>network-participant</artifactId>
             <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>integration-test-commons</artifactId>
+            <version>1.0</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

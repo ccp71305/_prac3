@@ -1,0 +1,136 @@
+package com.inttra.mercury.common.service;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.common.model.ProviderConfiguration;
+import com.inttra.mercury.common.model.ProviderConfigurationAttributeType;
+import com.inttra.mercury.common.model.ProviderType;
+import com.inttra.mercury.common.persistance.ProviderConfigurationDao;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class ProviderConfigurationService {
+
+    private ProviderConfigurationDao providerConfigurationDao;
+    private NetworkParticipantService networkParticipantService;
+
+    @Inject
+    public ProviderConfigurationService(ProviderConfigurationDao providerConfigurationDao, NetworkParticipantService networkParticipantService) {
+        this.providerConfigurationDao = providerConfigurationDao;
+        this.networkParticipantService = networkParticipantService;
+    }
+
+    public List<Map<String, Object>> getProviderConfigurations(ProviderType providerType) {
+        List<ProviderConfiguration> providerConfigurationsFromDB = providerConfigurationDao.getProviderConfigurations(providerType);
+        Map<Integer, List<ProviderConfiguration>> providerConfigurationGroupedByNetworkParticipant =
+                providerConfigurationsFromDB.stream().collect(Collectors.groupingBy(ProviderConfiguration::getNetworkParticipantId));
+        return providerConfigurationGroupedByNetworkParticipant.entrySet().stream()
+                .map(entry -> buildProviderConfigurations(entry.getValue()))
+                .collect(Collectors.toList());
+    }
+
+
+    /**
+     * Build Provider Configurations from DB
+     * 1. Group configuration by Attribute Type
+     * 2. Group configuration by Attribute Name
+     * based on the attribute name and value type, but the Config results map.
+     * @param providerConfigurationsFromDB
+     * @return
+     */
+    private Map<String, Object> buildProviderConfigurations(List<ProviderConfiguration> providerConfigurationsFromDB) {
+
+        Map<String, Object> configResults = new HashMap<>();
+
+        //Step 1: Group the results by AttributeType - TEXT, BOOLEAN, NETWORK_PARTICIPANT
+        Map<ProviderConfigurationAttributeType, List<ProviderConfiguration>> providerConfigurationGroupedByType =
+                providerConfigurationsFromDB.stream().collect(Collectors.groupingBy(prdConfig -> prdConfig.getAttributeType()));
+
+        // For each grouped(by Type) entry
+        providerConfigurationGroupedByType.entrySet().forEach(entry -> {
+            // Further group entries by Name
+            Map<String, List<ProviderConfiguration>> configurationValuesGroupedByName = entry.getValue().stream()
+                    .collect(Collectors.groupingBy(prdCfg -> prdCfg.getAttributeName()));
+
+            // For each grouped(by Name) entry
+            configurationValuesGroupedByName.entrySet().forEach(entryByName -> {
+
+                switch (entry.getKey()) {
+                    case TEXT:
+                        buildConfigurationsForText(entryByName.getValue(), configResults);
+                        break;
+
+                    case NETWORK_PARTICIPANT:
+                        buildConfigurationForNetworkParticipant(entryByName.getValue(), configResults);
+                        break;
+
+                    case BOOLEAN:
+                        buildConfigurationForBoolean(entryByName.getValue(), configResults);
+                        break;
+
+                    default:
+                        throw new IllegalArgumentException("Invalid Attribute type");
+                }
+            });
+        });
+
+        return configResults;
+    }
+
+    private void buildConfigurationsForText(List<ProviderConfiguration> providerConfigurationList, Map<String, Object> configResults) {
+        if(providerConfigurationList != null && !providerConfigurationList.isEmpty()) {
+            // Add single value
+            providerConfigurationList.stream()
+                    .filter(config -> !config.isMultiValued())
+                    .forEach(config -> configResults.put(config.getAttributeName(), config.getAttributeValue()));
+
+            if(providerConfigurationList.stream().anyMatch(ProviderConfiguration::isMultiValued)) {
+                configResults.put(providerConfigurationList.get(0).getAttributeName(), providerConfigurationList.stream()
+                        .map(ProviderConfiguration::getAttributeValue).collect(Collectors.toList()));
+            }
+        }
+    }
+
+    private void buildConfigurationForBoolean(List<ProviderConfiguration> providerConfigurationList, Map<String, Object> configResults) {
+        // Boolean configurations can not be in list. its always single valued.
+        if(providerConfigurationList != null && !providerConfigurationList.isEmpty()) {
+            providerConfigurationList.stream()
+                    .forEach(config -> configResults.put(config.getAttributeName(), Boolean.valueOf(config.getAttributeValue())));
+        }
+    }
+
+
+    private void buildConfigurationForNetworkParticipant(List<ProviderConfiguration> providerConfigurationList, Map<String, Object> configResults) {
+        if(providerConfigurationList != null && !providerConfigurationList.isEmpty()) {
+            // Add single value
+            providerConfigurationList.stream()
+                    .filter(config -> !config.isMultiValued())
+                    .forEach(config -> configResults.put(config.getAttributeName(), getNetworkParticipant(config.getAttributeValue())));
+
+            if(providerConfigurationList.stream().anyMatch(ProviderConfiguration::isMultiValued)) {
+                configResults.put(providerConfigurationList.get(0).getAttributeName(), providerConfigurationList.stream()
+                        .map(attribute -> getNetworkParticipant(attribute.getAttributeValue()))
+                        .collect(Collectors.toList()));
+            }
+        }
+    }
+
+    /**
+     * Get NetworkParticipant for given attribute value
+     * Attribute value is NetworkParticipantId
+     * @param attributeValue
+     * @return
+     */
+    private NetworkParticipant getNetworkParticipant(String attributeValue) {
+        int networkParticipantId = Integer.valueOf(attributeValue);
+        return networkParticipantService.getNetworkParticipantById(networkParticipantId).orElseThrow(() ->
+                new IllegalArgumentException("Invalid Np Id: provided"));
+    }
+
+}

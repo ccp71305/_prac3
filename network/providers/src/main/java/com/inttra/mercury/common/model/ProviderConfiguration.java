@@ -1,4 +1,4 @@
-package com.inttra.mercury.ebl.common.model;
+package com.inttra.mercury.common.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
 
 @Data
@@ -14,10 +15,13 @@ import javax.validation.constraints.Positive;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class EBLProviderConfiguration {
+public class ProviderConfiguration {
 
     @Positive
     private int networkParticipantId;
+
+    @NotNull
+    private ProviderConfigurationAttributeType attributeType;
 
     @NotEmpty
     private String attributeName;
