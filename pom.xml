@@ -600,6 +600,7 @@
         <module>tx-tracking</module>
         <module>self-service-reports/selfservicereportsengine</module>
         <module>booking-downstream-processor</module>
+        <module>network/providers</module>
     </modules>
 </project>
 
