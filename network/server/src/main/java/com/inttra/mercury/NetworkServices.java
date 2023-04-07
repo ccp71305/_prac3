@@ -21,6 +21,8 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
+import com.inttra.mercury.common.persistance.ProviderConfigurationMapper;
+import com.inttra.mercury.common.resource.ProviderConfigurationResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
@@ -205,7 +207,8 @@ public class NetworkServices {
                 ConnectionRuleMapper.class,
                 CarrierConnectionMapper.class,
                 SubscriptionCustomizationConfigurationMapper.class,
-                ConnectionNotificationMapper.class);
+                ConnectionNotificationMapper.class,
+                ProviderConfigurationMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -268,7 +271,8 @@ public class NetworkServices {
                 CustomerConnectionsResource.class,
                 ConnectionRulesResource.class,
                 CarrierConnectionsResource.class,
-                DGSResource.class));
+                DGSResource.class,
+                ProviderConfigurationResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
