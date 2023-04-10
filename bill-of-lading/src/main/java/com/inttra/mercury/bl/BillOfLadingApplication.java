@@ -15,19 +15,10 @@ public class BillOfLadingApplication {
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(EblProviderDocumentResource.class);
 
-//        List<ExceptionMapper> exceptionMappers = Lists.newArrayList(
-//                new RequestExceptionMapper(),
-//                new ServiceExceptionMapper(),
-//                new SecurityExceptionMapper(),
-//                new UnrecognizedPropertyExceptionMapper(),
-//                new ShipmentWebApplicationExceptionMapper());
-
         InttraServer<BillOfLadingConfig> server = InttraServer.<BillOfLadingConfig>builder()
                 .configurationClass(BillOfLadingConfig.class)
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
-//                .command(new DynamoShipmentTableCommand())
-//                .exceptionMappers(exceptionMappers)
                 .build();
 
         server.run(args);
