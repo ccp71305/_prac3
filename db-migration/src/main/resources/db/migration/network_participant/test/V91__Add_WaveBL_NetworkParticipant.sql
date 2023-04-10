@@ -9,7 +9,7 @@ VALUES((SELECT Id FROM Network.NetworkParticipant WHERE inttraCompanyId = 879888
 
 
 INSERT INTO Network.Identifier (NetworkParticipantId, `type`, effectiveFrom, effectiveUntil, value, lastModifiedDate, lastModifiedBy)
-VALUES((SELECT Id FROM Network.NetworkParticipant WHERE inttraCompanyId = 879888), 'inttraCompanyId', CURRENT_TIMESTAMP, NULL, '879887', CURRENT_TIMESTAMP, 'Admin');
+VALUES((SELECT Id FROM Network.NetworkParticipant WHERE inttraCompanyId = 879888), 'inttraCompanyId', CURRENT_TIMESTAMP, NULL, '879888', CURRENT_TIMESTAMP, 'Admin');
 
 INSERT INTO Network.NetworkFunction (networkParticipantId, functionCode, active, lastModifiedDate, lastModifiedBy)
 VALUES((SELECT Id FROM Network.NetworkParticipant WHERE inttraCompanyId = 879888), 'EBillOfLadingProvider', 1, CURRENT_TIMESTAMP, 'Admin');
