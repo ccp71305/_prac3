@@ -1,0 +1,65 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /bl
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+dynamoDbConfig:
+  environment: inttra_int_bl
+  
+dynamoDbTableConfig:
+  - tableName: e_bill_of_loading_documents
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - hashKey: inttraCompanyIdBillOfLading
+        indexName: inttraCompanyIdBillOfLadingIndex
+        sortKey:
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: true
+  timeout: 10s
+  connectionTimeout: 5s
+  retries: 1
+  
+securityResources:
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-beta.inttra.com
+    clientId: 1000-77730
+    clientSecret: ${awsps:/inttra2/qa/mercuryservices/shipping-instruction/authclientsecret}
+  - name: network-participant
+    uri: https://api-beta.inttra.com
