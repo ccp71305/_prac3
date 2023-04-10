@@ -1,10 +1,10 @@
 package com.inttra.mercury.bl.resources;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.bl.model.Json;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.service.EblProviderDocumentService;
 import com.inttra.mercury.bl.model.EblDocument;
-import com.inttra.mercury.bl.waveblclient.Json;
 import lombok.extern.java.Log;
 
 import javax.inject.Inject;
