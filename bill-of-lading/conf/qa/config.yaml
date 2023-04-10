@@ -2,7 +2,7 @@
 #  hardNofileLimit: 1000
 server:
   type: default
-  rootPath: /bill-of-lading
+  rootPath: /bl
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
