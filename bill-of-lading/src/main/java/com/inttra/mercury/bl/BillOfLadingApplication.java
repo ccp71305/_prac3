@@ -1,7 +1,7 @@
 package com.inttra.mercury.bl;
 
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.bl.config.EblProviderDocumentConfig;
+import com.inttra.mercury.bl.config.BillOfLadingConfig;
 import com.inttra.mercury.bl.resources.EblProviderDocumentResource;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 
@@ -22,8 +22,8 @@ public class BillOfLadingApplication {
 //                new UnrecognizedPropertyExceptionMapper(),
 //                new ShipmentWebApplicationExceptionMapper());
 
-        InttraServer<EblProviderDocumentConfig> server = InttraServer.<EblProviderDocumentConfig>builder()
-                .configurationClass(EblProviderDocumentConfig.class)
+        InttraServer<BillOfLadingConfig> server = InttraServer.<BillOfLadingConfig>builder()
+                .configurationClass(BillOfLadingConfig.class)
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
 //                .command(new DynamoShipmentTableCommand())

@@ -14,18 +14,7 @@ server:
 
 dynamoDbConfig:
   environment: inttra_int_bl
-  
-dynamoDbTableConfig:
-  - tableName: e_bill_of_loading_documents
-    readThroughput: 5
-    writeThroughput: 5
-    globalSecondaryIndexes:
-      - hashKey: inttraCompanyIdBillOfLading
-        indexName: inttraCompanyIdBillOfLadingIndex
-        sortKey:
-        projectionType: KEYS_ONLY
-        readThroughput: 5
-        writeThroughput: 5
+
 
 logging:
   level: INFO
@@ -58,7 +47,7 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com
-    clientId: 1000-8684
-    clientSecret: ${awsps:/inttra/int/mercuryservices/shipping-instruction/authclientsecret}
+    clientId: 1000-4815
+    clientSecret: bd3ee890a15c266745a36bc0170bf474ee11a2c0
   - name: network-participant
     uri: https://api-alpha.inttra.com

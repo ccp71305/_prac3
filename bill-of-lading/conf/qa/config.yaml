@@ -14,18 +14,6 @@ server:
 
 dynamoDbConfig:
   environment: inttra_int_bl
-  
-dynamoDbTableConfig:
-  - tableName: e_bill_of_loading_documents
-    readThroughput: 5
-    writeThroughput: 5
-    globalSecondaryIndexes:
-      - hashKey: inttraCompanyIdBillOfLading
-        indexName: inttraCompanyIdBillOfLadingIndex
-        sortKey:
-        projectionType: KEYS_ONLY
-        readThroughput: 5
-        writeThroughput: 5
 
 
 logging:
