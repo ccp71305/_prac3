@@ -1,7 +1,6 @@
 package com.inttra.mercury.sefeed.outprocessor.processor;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.inttra.mercury.booking.BookingService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -9,6 +8,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.sefeed.outprocessor.dao.BookingDao;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
 import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
@@ -53,7 +53,7 @@ public class OutboundProcessorTest {
     @Mock
     private SubscriptionHelper subscriptionHelper;
     @Mock
-    private BookingService bookingService;
+    private BookingDao bookingDao;
     @Mock
     private EventLogger eventLogger;
 
@@ -65,7 +65,7 @@ public class OutboundProcessorTest {
 
     @Before
     public void setUp() {
-        PISEFeedHandler feedHandler = new PISEFeedHandler(bookingService);
+        PISEFeedHandler feedHandler = new PISEFeedHandler(bookingDao);
         outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, subscriptionHelper, feedHandler, eventLogger);
     }
 
@@ -73,7 +73,7 @@ public class OutboundProcessorTest {
     public void testExportPIXML() throws Exception {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
-        when(bookingService.getBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
+        when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
                 any(MetaData.class), any(HashMap.class));
         Message message = mock(Message.class);
@@ -86,9 +86,22 @@ public class OutboundProcessorTest {
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"BillOfLadingNumber\">")).isEqualTo(8);
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"BookingNumber\">")).isEqualTo(1);
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"ShipmentID\">")).isEqualTo(1);
-        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"FreightForwarderRefNumber\">")).isEqualTo(0);
+        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"FreightForwarderRefNumber\">")).isZero();
         assertThat(StringUtils.countMatches(xmlPayload, "<ConveyanceNumber>Voyage</ConveyanceNumber>")).isEqualTo(1);
         assertThat(StringUtils.countMatches(xmlPayload, "<LloydsCode>IMO</LloydsCode>")).isEqualTo(1);
+    }
+
+    @Test
+    public void testExportForGPSEvents() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("gps_container_event.json");
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        String xmlPayload = xmlCaptor.getValue();
+        assertThat(xmlPayload).isNotBlank();
     }
 
     @Test

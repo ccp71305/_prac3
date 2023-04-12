@@ -1,0 +1,174 @@
+{
+  "id": "ce:MSCU-206TY407627-MSDU8119130",
+  "blNumber": "MEDUJN679504",
+  "bookingNumber": "206TY407627",
+  "containerEventSubmission": {
+    "transactionCreateDate": {
+      "dateValue": "20230412094513",
+      "dateFormat": "CCYYMMDDHHMMSS"
+    },
+    "carrierScac": "MSCU",
+    "eventTypeCode": "CI",
+    "eventDateTime": {
+      "dateValue": "202304120757",
+      "dateFormat": "CCYYMMDDHHMM"
+    },
+    "eventLocation": {
+      "identifierType": "UnlocOrAlias",
+      "identifierValue": "MYTPP",
+      "name": null
+    },
+    "equipmentDetails": {
+      "equipmentReference": "MSDU8119130",
+      "equipmentSizeTypeCode": "45G0",
+      "emptyIndicatorCode": "Laden",
+      "sealNumbers": null
+    },
+    "references": [
+      {
+        "referenceType": "BillOfLadingNumber",
+        "referenceValue": "MEDUJN679504",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "CarrierBookingReference",
+        "referenceValue": "206TY407627",
+        "ignoreForOutbound": false
+      }
+    ],
+    "recipients": null,
+    "transportationDetails": {
+      "vesselDetails": {
+        "vesselName": "NORTHERN DECISION",
+        "imoNumber": "9346017",
+        "mmsiNumber": null,
+        "vesselOperator": null,
+        "vesselCountryFlag": null,
+        "lastKnownCoordinates": {
+          "longitude": "121.8721",
+          "latitude": "39.0066"
+        }
+      },
+      "voyageNumber": null,
+      "transportationLocations": [
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "JPNGO",
+          "name": null,
+          "locationType": "PortOfLoad",
+          "transportationDates": null,
+          "ignoreForOutbound": false
+        },
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "MYTPP",
+          "name": null,
+          "locationType": "PortOfDischarge",
+          "transportationDates": null,
+          "ignoreForOutbound": false
+        }
+      ]
+    },
+    "comments": null
+  },
+  "createdDate": "2023-04-12T09:45:13.933037Z",
+  "enrichedProperties": {
+    "carrierNetworkParticipant": {
+      "id": 125,
+      "name": "MSC",
+      "name1": "MSC",
+      "name2": null,
+      "inttraCompanyId": "800541",
+      "globalParentId": null,
+      "address": [
+        {
+          "id": 96713,
+          "type": "Primary",
+          "street1": "40 Av. Eugene Pittard",
+          "postalCode": "CH-1206",
+          "city": "GENEVA",
+          "subdivision": "1234567891011",
+          "country": "SWITZERLAND",
+          "lastModifiedDateUtc": "2022-07-14 16:06:52",
+          "lastModifiedBy": "100737"
+        }
+      ],
+      "scacCode": "MSCU",
+      "moduleStatus": [
+        {
+          "id": 2,
+          "module": "Booking",
+          "migrated": 1,
+          "migratedDate": "2018-06-24 14:36:36"
+        }
+      ],
+      "globalId": null
+    },
+    "statusEventCode": {
+      "eventCode": "CI",
+      "description": "Last Known GPS Coordinates",
+      "classifier": "ACT",
+      "active": true,
+      "createdDateUtc": "2021-05-24 01:35:55",
+      "createdBy": "Admin",
+      "lastModifiedDateUtc": "2022-03-02 15:43:35",
+      "lastModifiedBy": "Admin"
+    },
+    "eventLocationGeography": {
+      "locationName": "Tanjung Pelepas",
+      "countryName": "MALAYSIA",
+      "unLocode": "MYTPP",
+      "countryCode": null,
+      "subdivisionName": "Johor"
+    },
+    "isoContainerType": {
+      "id": 1013,
+      "typeCode": "45G0",
+      "groupCode": "45GP",
+      "typeCategory": "Not Controlled",
+      "description": "Unventilated general purpose container - Openings at one or both ends",
+      "shortDescription": "40 High Cube (45G0)",
+      "oogFlag": false,
+      "listHeight": "9ft 6in",
+      "height": 9.5,
+      "listLength": "40ft",
+      "length": 40,
+      "listWidth": "8ft",
+      "width": 8,
+      "spareIndicator": false,
+      "nonStandardType": "9",
+      "displayFlag": true,
+      "displayCategory": "General Purpose",
+      "statusCode": "Active",
+      "teu": 2,
+      "lastModifiedDateUtc": "2018-02-27 16:59:38",
+      "lastModifiedBy": "Admin"
+    },
+    "transportationLocationGeography": {
+      "PortOfLoad : UnlocOrAlias : JPNGO": {
+        "locationName": "Nagoya, Aichi",
+        "countryName": "JAPAN",
+        "unLocode": "JPNGO",
+        "countryCode": null,
+        "subdivisionName": "Aiti [Aichi]"
+      },
+      "PortOfDischarge : UnlocOrAlias : MYTPP": {
+        "locationName": "Tanjung Pelepas",
+        "countryName": "MALAYSIA",
+        "unLocode": "MYTPP",
+        "countryCode": null,
+        "subdivisionName": "Johor"
+      }
+    },
+    "matchedBookings": null,
+    "matchedShippingInstructions": null,
+    "matchedBillOfLadings": null,
+    "recipientCompanyIds": null,
+    "matchedReferences": null,
+    "subscriptions": null,
+    "requestedRecipients": []
+  },
+  "equipmentIdentifier": "MSDU8119130",
+  "expiresOn": 1775900713,
+  "lastModifiedDateUtc": "2023-04-12T09:45:13.933042Z"
+}

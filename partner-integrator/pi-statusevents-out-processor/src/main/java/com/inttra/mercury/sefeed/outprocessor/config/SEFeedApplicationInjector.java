@@ -15,8 +15,6 @@ import com.google.inject.Provider;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
-import com.inttra.mercury.booking.BookingService;
-import com.inttra.mercury.booking.BookingServiceImpl;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.common.config.SQSConfig;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
@@ -109,7 +107,6 @@ public class SEFeedApplicationInjector extends AbstractModule {
         final TaskFactory taskFactory = message -> taskProvider.get();
         bind(Dispatcher.class).toInstance(new AsyncDispatcher(taskFactory, pickupSqsConfig.getMaxNumberOfMessages()));
         bind(WorkspaceService.class).to(S3WorkspaceService.class);
-        bind(BookingService.class).to(BookingServiceImpl.class);
 
         AmazonDynamoDB client = DynamoSupport.newClient(sePIApplicationConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
