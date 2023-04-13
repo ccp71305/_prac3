@@ -261,7 +261,7 @@ public class NetworkParticipantClient {
         carrierDataByCarrierId.clear();
         carrierDataByCarrierId.putAll(
                 osCarriers
-                        .stream()
+                        .stream().filter(carrierData -> carrierData.getCarrierId()!=null)
                         .collect(Collectors.toMap(CarrierData::getCarrierId, Function.identity())));
     }
 }
