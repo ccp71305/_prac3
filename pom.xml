@@ -601,6 +601,7 @@
         <module>self-service-reports/selfservicereportsengine</module>
         <module>booking-downstream-processor</module>
         <module>network/providers</module>
+        <module>bill-of-lading</module>
     </modules>
 </project>
 
