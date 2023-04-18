@@ -13,7 +13,6 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
 import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
-import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionHelper;
 import com.inttra.mercury.sefeed.outprocessor.support.Utils;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.util.JsonSupport;
@@ -40,19 +39,16 @@ public class OutboundProcessor extends AbstractTask {
     private final ContainerEventDao dao;
     private final CacheSubscriptionService subscriptionService;
     private final AppianwayIntegrator appianwayIntegrator;
-    private final SubscriptionHelper subscriptionHelper;
     private final PISEFeedHandler feedHandler;
-
     private final EventLogger eventLogger;
 
 
     @Inject
-    public OutboundProcessor(final SQSClient sqsClient, final ContainerEventDao dao, final CacheSubscriptionService subscriptionService, final AppianwayIntegrator appianwayIntegrator, final SubscriptionHelper subscriptionHelper, PISEFeedHandler feedHandler, EventLogger eventLogger) {
+    public OutboundProcessor(final SQSClient sqsClient, final ContainerEventDao dao, final CacheSubscriptionService subscriptionService, final AppianwayIntegrator appianwayIntegrator, PISEFeedHandler feedHandler, EventLogger eventLogger) {
         super(sqsClient);
         this.dao = dao;
         this.subscriptionService = subscriptionService;
         this.appianwayIntegrator = appianwayIntegrator;
-        this.subscriptionHelper = subscriptionHelper;
         this.feedHandler = feedHandler;
         this.eventLogger = eventLogger;
     }
@@ -74,12 +70,12 @@ public class OutboundProcessor extends AbstractTask {
                 ContainerEvent containerEvent = getContainerEvent(keyId);
                 if (containerEvent != null && containerEvent.getEnrichedProperties() != null) {
                     String payload = feedHandler.exportContainerEventAsXML(containerEvent);
+
                     tokens.put(TOKENS_PI_XML_PAYLOAD, payload);
                     tokens.put(TOKENS_BOOKING_NUMBER,containerEvent.getBookingNumber());
                     tokens.put(TOKENS_EQUIPMENT_IDENTIFIER,containerEvent.getEquipmentIdentifier());
-                    List<Subscription> allSubscriptionList = subscriptionService.getSubscriptions(containerEvent);
-                    if (containerEvent.getEnrichedProperties() != null) {
-                        List<Subscription> subscriptionList = subscriptionHelper.filterSubscriptions(containerEvent, allSubscriptionList);
+                    List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
+                    if (subscriptionList != null && !subscriptionList.isEmpty()) {
                         appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens);
                     }
                     log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
