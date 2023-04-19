@@ -442,4 +442,19 @@ public class UserServiceTest {
     consentAttributeRequests.put(CookieConsentAttributeType.Performance_Cookie_Consent, "ABC");
     userService.upsertCookieConsentAttributes(inttraPrincipal,10002, consentAttributeRequests);
   }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertCookieConsentEx3() {
+    when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(10002).companyId(800000).companyName("Inttra")
+            .firstName("Test").surName("User")
+            .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+            .roles(new HashSet<>(Arrays.asList("BOOKING_USER")))
+            .legacyUserId(10001)
+            .build());
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    Map<CookieConsentAttributeType, Object> consentAttributeRequests = new HashMap<>();
+    consentAttributeRequests.put(CookieConsentAttributeType.Functional_Cookie_Consent, false);
+    consentAttributeRequests.put(CookieConsentAttributeType.Performance_Cookie_Consent, true);
+    userService.upsertCookieConsentAttributes(inttraPrincipal,10002, consentAttributeRequests);
+  }
 }
