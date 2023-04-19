@@ -84,10 +84,10 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                     log.warn("DynamoDB Record not provided - Dynamodb Stream Record: {}, {}", dynamodbStreamRecord, sns.getMessage());
                     return true;
                 } else if (dynamodbStreamRecord.getDynamodb().getKeys() == null || dynamodbStreamRecord.getDynamodb().getKeys().size() == 0) {
-                    log.warn("No keys found for DynamoDB Record - {}, {}", dynamodbStreamRecord.getDynamodb(), sns.getMessage());
+                    log.warn("No keys found for DynamoDB Record - {}", dynamodbStreamRecord.getDynamodb());
                     return true;
                 } else if (!dynamodbStreamRecord.getDynamodb().getKeys().containsKey(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY)) {
-                    log.warn("No primary key id found for DynamoDB Record Keys - {}, {}", dynamodbStreamRecord.getDynamodb().getKeys(), sns.getMessage());
+                    log.warn("No primary key id found for DynamoDB Record Keys - {}", dynamodbStreamRecord.getDynamodb().getKeys());
                     return true;
                 }
 
