@@ -130,7 +130,6 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                         itemAsMap.put("metaData", metaData);
 
                         String containerEventJson = mapToString(itemAsMap);
-                        System.out.println(containerEventJson);
                         String s3Key = createS3Key(OffsetDateTime.now(ZoneOffset.UTC), dynamoDbId);
                         writeToS3(s3ArchiveBucket, s3Key, containerEventJson);
                         return true;
