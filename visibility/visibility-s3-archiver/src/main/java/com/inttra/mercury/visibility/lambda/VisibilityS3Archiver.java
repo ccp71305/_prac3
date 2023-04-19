@@ -111,23 +111,26 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                                 Map<String, Object> resolvedTransportationLocation = (Map<String, Object>) enrichedProperties.getOrDefault("transportationLocationGeography", null);
                                 if (resolvedTransportationLocation != null) {
                                     List<Map<String, Object>> transportationLocations = (List<Map<String, Object>>) transportationDetails.getOrDefault("transportationLocations", null);
-                                    transportationLocations.forEach(transportationLocationMap -> {
-                                        String locationType = (String) transportationLocationMap.getOrDefault("locationType", "null");
-                                        String identifierType = (String) transportationLocationMap.getOrDefault("identifierType", "null");
-                                        String identifierValue = (String) transportationLocationMap.getOrDefault("identifierValue", "null");
-                                        String key = locationType + " : " + identifierType + " : " + identifierValue;
-                                        Map<String, Object> resolvedLocation = (Map<String, Object>) resolvedTransportationLocation.getOrDefault(key, null);
-                                        transportationLocationMap.put("resolvedLocation", resolvedLocation);
-                                    });
-                                    enrichedProperties.remove("transportationLocationGeography");
+                                    if (transportationLocations != null) {
+                                        transportationLocations.forEach(transportationLocationMap -> {
+                                            String locationType = (String) transportationLocationMap.getOrDefault("locationType", "null");
+                                            String identifierType = (String) transportationLocationMap.getOrDefault("identifierType", "null");
+                                            String identifierValue = (String) transportationLocationMap.getOrDefault("identifierValue", "null");
+                                            String key = locationType + " : " + identifierType + " : " + identifierValue;
+                                            Map<String, Object> resolvedLocation = (Map<String, Object>) resolvedTransportationLocation.getOrDefault(key, null);
+                                            transportationLocationMap.put("resolvedLocation", resolvedLocation);
+                                        });
+                                    }
                                 }
                             }
+                            enrichedProperties.remove("transportationLocationGeography");
                         }
                         itemAsMap.put("containerEventSubmission", containerEventSubmission);
                         itemAsMap.put("enrichedProperties", enrichedProperties);
                         itemAsMap.put("metaData", metaData);
 
                         String containerEventJson = mapToString(itemAsMap);
+                        System.out.println(containerEventJson);
                         String s3Key = createS3Key(OffsetDateTime.now(ZoneOffset.UTC), dynamoDbId);
                         writeToS3(s3ArchiveBucket, s3Key, containerEventJson);
                         return true;
