@@ -2,6 +2,7 @@ package com.inttra.mercury.sefeed.outprocessor.handler;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.common.schema.visibility.core.v1.EventCategoryValues;
@@ -183,11 +184,16 @@ public class PISEFeedHandler {
 
     private static void getBookingParties(Booking booking, PIPartiesWithAccessType partiesWithAccess,
                                           Set<String> bkMatchedParties) {
-        if (booking!=null) {
+        if (booking != null) {
             final Set<String> addedRoles = new HashSet<>();
-            booking.calcAllHeaderPartiesFromEnrichedAttributes().stream().
-                    filter(party -> ALLOWED_PARTIES.contains(party.getPartyRole())
-                            && party.getPartyINTTRACompanyId() != null).forEach(party -> {
+            List<TransactionParty> bkParties;
+            if (booking.isCoreBooking()) {
+                bkParties = booking.calcAllHeaderParties();
+            } else {
+                bkParties = booking.calcAllHeaderPartiesFromEnrichedAttributes();
+            }
+            bkParties.stream().filter(party -> ALLOWED_PARTIES.contains(party.getPartyRole())
+                    && party.getPartyINTTRACompanyId() != null).forEach(party -> {
                 final PIPartyIdentifierType identifierType = new PIPartyIdentifierType();
                 identifierType.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
                 if (!addedRoles.contains(party.getPartyRole())) {
