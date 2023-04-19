@@ -23,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.ProcessingException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -94,12 +95,16 @@ public class ScheduleGeneratorProcessor {
             if (inttraSchedule.getLegs() == null || inttraSchedule.getLegs().isEmpty()) {
                 return List.of(createSinglePortPair(inttraSchedule,utcDateTime));
             } else {
-                return inttraSchedule.getLegs()
-                        .stream()
-                        .flatMap(startLeg -> inttraSchedule.getLegs()
-                                .stream()
-                                .map(endLeg -> createPortPair(inttraSchedule, startLeg, endLeg,utcDateTime)))
-                        .collect(Collectors.toList());
+                List<PortPairSchedule> portPairSchedules = new ArrayList<>();
+                for (int i = 0; i < inttraSchedule.getLegs().size(); i++) {
+                    InttraLeg startLeg = inttraSchedule.getLegs().get(i);
+                    for (int j = i; j < inttraSchedule.getLegs().size(); j++) {
+                        InttraLeg endLeg = inttraSchedule.getLegs().get(j);
+                        PortPairSchedule portPairSchedule = createPortPair(inttraSchedule, startLeg, endLeg, utcDateTime);
+                        portPairSchedules.add(portPairSchedule);
+                    }
+                }
+                return portPairSchedules;
             }
         } catch (Exception e) {
             log.error("Failed to create schedules for Scac: {} Origin Port: {}, Destination Port: {}",
