@@ -73,10 +73,11 @@ public class CompanyResourceTest {
     public static void before() {
         networkParticipantDao = mock(NetworkParticipantDao.class);
         inttraCompanyDao = mock(InttraCompanyDao.class);
-        mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao);
+        geographyService = mock(GeographyService.class);
+        mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao, geographyService);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
         complianceScreeningService = mock(ComplianceScreeningService.class);
-        geographyService = mock(GeographyService.class);
+
         companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);

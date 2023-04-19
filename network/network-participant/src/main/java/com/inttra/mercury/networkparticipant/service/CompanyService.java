@@ -131,7 +131,7 @@ public class CompanyService {
             throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
         }
 
-        mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, networkParticipant.getId());
+        mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, networkParticipant);
 
         /**
          * Only Update Government Tax Id to Oracle.
