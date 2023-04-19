@@ -10,15 +10,14 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 public class SubscriptionHelper {
 
-    public List<Subscription> filterSubscriptions(ContainerEvent containerEvent, List<Subscription> listSubscriptions) {
+    public static List<Subscription> filterSubscriptions(ContainerEvent containerEvent,
+                                                         List<Subscription> listSubscriptions) {
         List<Subscription> subscriptions = new ArrayList<>();
         Map<String, Object> valuesMap = new HashMap<>();
         List<String> transParties = getAllTransactionPartyId(containerEvent);
@@ -35,7 +34,7 @@ public class SubscriptionHelper {
         }
 
         List<String> partiesWO4F = getAllTransactionPartyIdWO4F(containerEvent);
-        if (partiesWO4F != null && !partiesWO4F.isEmpty()) {
+        if (!partiesWO4F.isEmpty()) {
             valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_WO4F_INTTRACOMPANYID, partiesWO4F);
         }
 
@@ -51,7 +50,7 @@ public class SubscriptionHelper {
         return subscriptions;
     }
 
-    private List<String> getAllTransactionPartyId(ContainerEvent containerEvent) {
+    private static List<String> getAllTransactionPartyId(ContainerEvent containerEvent) {
         ContainerEventEnrichedProperties enrichedAttributes = containerEvent.getEnrichedProperties();
         List<String> transactionParties = new ArrayList<>();
         if (enrichedAttributes != null && enrichedAttributes.getRecipientCompanyIds() != null && enrichedAttributes.getRequestedRecipients() != null) {
@@ -62,7 +61,7 @@ public class SubscriptionHelper {
         return Collections.emptyList();
     }
 
-    private List<String> getAllTransactionPartyIdWO4F(ContainerEvent containerEvent) {
+    private static List<String> getAllTransactionPartyIdWO4F(ContainerEvent containerEvent) {
         ContainerEventEnrichedProperties enrichedAttributes = containerEvent.getEnrichedProperties();
         if (enrichedAttributes != null && enrichedAttributes.getRecipientCompanyIds() != null) {
             return new ArrayList<>(enrichedAttributes.getRecipientCompanyIds());

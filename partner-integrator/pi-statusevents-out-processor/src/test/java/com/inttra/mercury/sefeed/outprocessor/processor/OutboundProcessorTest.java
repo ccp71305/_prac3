@@ -1,18 +1,19 @@
 package com.inttra.mercury.sefeed.outprocessor.processor;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.inttra.mercury.booking.BookingService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.common.messaging.SQSClient;
+import com.inttra.mercury.common.support.Json;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.sefeed.outprocessor.dao.BookingDao;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
 import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
-import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionHelper;
+import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import org.apache.commons.lang3.StringUtils;
@@ -23,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +36,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -51,9 +54,7 @@ public class OutboundProcessorTest {
     @Mock
     private AppianwayIntegrator appianwayIntegrator;
     @Mock
-    private SubscriptionHelper subscriptionHelper;
-    @Mock
-    private BookingService bookingService;
+    private BookingDao bookingDao;
     @Mock
     private EventLogger eventLogger;
 
@@ -64,16 +65,20 @@ public class OutboundProcessorTest {
     }
 
     @Before
-    public void setUp() {
-        PISEFeedHandler feedHandler = new PISEFeedHandler(bookingService);
-        outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, subscriptionHelper, feedHandler, eventLogger);
+    public void setUp() throws Exception {
+        Subscription subscription = Json.fromJsonString(TestUtil.loadResource("subscription_2.json"), Subscription.class);
+        List<Subscription> listSubscriptions = new ArrayList<>();
+        listSubscriptions.add(subscription);
+        when(subscriptionService.getSubscriptions(any())).thenReturn(listSubscriptions);
+        PISEFeedHandler feedHandler = new PISEFeedHandler(bookingDao);
+        outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, feedHandler, eventLogger);
     }
 
     @Test
     public void testExportPIXML() throws Exception {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
-        when(bookingService.getBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
+        when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
                 any(MetaData.class), any(HashMap.class));
         Message message = mock(Message.class);
@@ -86,9 +91,23 @@ public class OutboundProcessorTest {
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"BillOfLadingNumber\">")).isEqualTo(8);
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"BookingNumber\">")).isEqualTo(1);
         assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"ShipmentID\">")).isEqualTo(1);
-        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"FreightForwarderRefNumber\">")).isEqualTo(0);
+        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"FreightForwarderRefNumber\">")).isZero();
         assertThat(StringUtils.countMatches(xmlPayload, "<ConveyanceNumber>Voyage</ConveyanceNumber>")).isEqualTo(1);
         assertThat(StringUtils.countMatches(xmlPayload, "<LloydsCode>IMO</LloydsCode>")).isEqualTo(1);
+    }
+
+    @Test
+    public void testExportForGPSEvents() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("gps_container_event.json");
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        String xmlPayload = xmlCaptor.getValue();
+        System.out.println(xmlPayload);
+        assertThat(xmlPayload).isNotBlank();
     }
 
     @Test
@@ -100,5 +119,22 @@ public class OutboundProcessorTest {
         when(message.getBody()).thenReturn(data);
         outboundProcessor.process(message, "queuename");
         verify(dao, never()).load("2dcf86af-ab0e-47c6-a2c4-0ca187ffb18d");
+    }
+
+    @Test
+    public void testNoMatchedBookings() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
+        containerEvent.getEnrichedProperties().getMatchedBookings().clear();
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class));
+        String xmlPayload = xmlCaptor.getValue();
+        assertThat(StringUtils.countMatches(xmlPayload, "<Type>Booking</Type>")).isZero();
+        assertThat(StringUtils.countMatches(xmlPayload, "TransactionType=\"Booking\">")).isZero();
     }
 }
