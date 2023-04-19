@@ -310,31 +310,32 @@ public class PISEFeedHandler {
      */
     private List<PISETransLocLocationType> getTransLocations(final ContainerEvent containerEvent) {
         Map<String, Geography> locationMap = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
-        Map<LocationType, List<TransportationLocation>> transportationLocations = containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().stream().collect(Collectors.groupingBy(TransportationLocation::getLocationType));
         final List<PISETransLocLocationType> locations = new ArrayList<>();
-        if (null != transportationLocations && !transportationLocations.isEmpty()) {
-            transportationLocations.keySet().forEach(key -> {
-                Optional<TransportationLocation> item = transportationLocations.get(key).stream().skip((long) transportationLocations.get(key).size() - 1).findFirst();
-                if (item.isPresent()) {
-                    TransportationLocation transportationLocation = item.get();
-                    Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation);
-                    if (geography.isPresent()) {
-                        PISETransLocLocationType transLocation = new PISETransLocLocationType();
-                        transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(transportationLocation.getLocationType().name())));
-                        transLocation.setLocation(getLocationValue(geography.get()));
+        if (containerEvent.getContainerEventSubmission().getTransportationDetails() != null) {
+            Map<LocationType, List<TransportationLocation>> transportationLocations = containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().stream().collect(Collectors.groupingBy(TransportationLocation::getLocationType));
+            if (null != transportationLocations && !transportationLocations.isEmpty()) {
+                transportationLocations.keySet().forEach(key -> {
+                    Optional<TransportationLocation> item = transportationLocations.get(key).stream().skip((long) transportationLocations.get(key).size() - 1).findFirst();
+                    if (item.isPresent()) {
+                        TransportationLocation transportationLocation = item.get();
+                        Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation);
+                        if (geography.isPresent()) {
+                            PISETransLocLocationType transLocation = new PISETransLocLocationType();
+                            transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(transportationLocation.getLocationType().name())));
+                            transLocation.setLocation(getLocationValue(geography.get()));
 
-                        PISETransLocLocationType.LocationDates locationDates = getLocationDates(transportationLocation);
-                        if (!locationDates.getDate().isEmpty()) {
-                            transLocation.setLocationDates(locationDates);
-                        } else {
-                            transLocation.setLocationDates(null);
+                            PISETransLocLocationType.LocationDates locationDates = getLocationDates(transportationLocation);
+                            if (!locationDates.getDate().isEmpty()) {
+                                transLocation.setLocationDates(locationDates);
+                            } else {
+                                transLocation.setLocationDates(null);
+                            }
+                            locations.add(transLocation);
                         }
-                        locations.add(transLocation);
                     }
-                }
-            });
+                });
+            }
         }
-
         return locations;
     }
 
