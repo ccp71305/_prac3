@@ -74,13 +74,20 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 }
 
                 DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
-                if (dynamodbStreamRecord == null ||
-                        OperationType.REMOVE == OperationType.fromValue(dynamodbStreamRecord.getEventName()) ||
-                        dynamodbStreamRecord.getDynamodb() == null ||
-                        dynamodbStreamRecord.getDynamodb().getKeys() == null ||
-                        dynamodbStreamRecord.getDynamodb().getKeys().size() == 0 ||
-                        !dynamodbStreamRecord.getDynamodb().getKeys().containsKey(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY)) {
-                    log.warn("Invalid DynamoDB Event");
+                if (dynamodbStreamRecord == null) {
+                    log.warn("Invalid DynamoDB Event {}", sns.getMessage());
+                    return true;
+                } else if (OperationType.REMOVE == OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
+                    log.warn("Remove DynamoDB Event - skip archive");
+                    return true;
+                } else if (dynamodbStreamRecord.getDynamodb() == null) {
+                    log.warn("DynamoDB Record not provided");
+                    return true;
+                } else if (dynamodbStreamRecord.getDynamodb().getKeys() == null || dynamodbStreamRecord.getDynamodb().getKeys().size() == 0) {
+                    log.warn("No keys found for DynamoDB Record");
+                    return true;
+                } else if (!dynamodbStreamRecord.getDynamodb().getKeys().containsKey(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY)) {
+                    log.warn("No primary key id found for DynamoDB Record Keys - {}", dynamodbStreamRecord.getDynamodb().getKeys());
                     return true;
                 }
 
