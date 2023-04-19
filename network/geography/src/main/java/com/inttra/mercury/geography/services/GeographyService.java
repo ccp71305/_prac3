@@ -52,6 +52,14 @@ public class GeographyService {
         }
     }
 
+    public Optional<Country> getCountryByName(String countryName) {
+        try {
+            return countryDao.getCountry(Country.builder().standardName(countryName).build()).stream().findFirst();
+        } catch (IOException e) {
+            return Optional.empty();
+        }
+    }
+
     /**
      * Get Currency Code with INTTRA as default provider
      * @param countryId
