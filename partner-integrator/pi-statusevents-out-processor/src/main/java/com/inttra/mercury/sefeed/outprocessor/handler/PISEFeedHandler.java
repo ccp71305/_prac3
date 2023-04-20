@@ -711,11 +711,11 @@ public class PISEFeedHandler {
                 && !containerEvent.getEnrichedProperties().getMatchedBookings().isEmpty()) {
             MatchedBooking firstMatchedBooking =
                     containerEvent.getEnrichedProperties().getMatchedBookings().stream().findFirst().orElse(null);
+            log.info("Attempting to load Booking for Container Event id: " + containerEvent.getHashKey()+" from Dynamo DB  :" + (booking.isPresent()?  "Successful" : "Failed")+ " for booking ref# "+firstMatchedBooking.getBookingNumber());
             if (firstMatchedBooking != null) {
                 booking = bookingDao.findBookingByInttraReference(firstMatchedBooking.getBookingNumber());
+                log.info("Loaded Booking for Container Event id: " + containerEvent.getHashKey()+" from Dynamo DB  :" + (booking.isPresent()?  "Successful" : "Failed")+ " for booking ref# "+firstMatchedBooking.getBookingNumber());
             }
-
-            log.info("Loaded Booking for Container Event id: " + containerEvent.getHashKey()+" from Dynamo DB  :" + (booking.isPresent()?  "Successful" : "Failed")+ " for booking ref# "+firstMatchedBooking.getBookingNumber());
         }
         log.info("Fetching Booking Ended for  :" + containerEvent.getHashKey());
         return booking;
