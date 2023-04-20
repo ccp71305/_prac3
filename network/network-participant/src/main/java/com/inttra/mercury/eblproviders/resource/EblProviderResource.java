@@ -48,6 +48,11 @@ public class EblProviderResource {
             .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
             .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode()))
             .build());
+        availableEblProviders.add(CarrierEblProvider.builder()
+                .carrierScac("IGTC")
+                .eblProviders(List.of(EblProviderCode.WAVE_BL.getName()))
+                .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode()))
+                .build());
 
         availableEblProviders.add(CarrierEblProvider.builder()
                 .carrierScac("CA20")
