@@ -494,7 +494,7 @@ public class CarrierValidationsTest {
 
 			OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
 					.ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
-					.conditionOperator(ConditionOperator.OR)
+					.conditionOperator(ConditionOperator.AND)
 					.conditions(Collections.singletonList(Condition.builder().targetType(TargetType.CHANNEL)
 							.operator(Operator.IN).valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).build()))
 					.build();

@@ -512,7 +512,7 @@ public class PartyValidations {
   // spaces.
   public List<ValidationError> checkContactName(
       List<ValidationError> errors, Contact contact, PartyRole partyRole) {
-    if (contact.getName().matches(dotRegex)) {
+    if (StringUtils.isNotBlank(contact.getName()) && contact.getName().matches(dotRegex)) {
       errors.add(
           ValidationError.builder(messages, ERROR_200131)
               .partyRole(partyRole.getDescription())
@@ -527,9 +527,9 @@ public class PartyValidations {
   public List<ValidationError> checkContactNameExists(
       List<ValidationError> errors, Contact contact, PartyRole partyRole) {
 
-    if ((contact.getPhones().size() > 0
-            || contact.getEmails().size() > 0
-            || contact.getFaxes().size() > 0)
+    if (((contact.getPhones() != null && contact.getPhones().size() > 0)
+            || (contact.getEmails() != null && contact.getEmails().size() > 0)
+            || (contact.getFaxes() != null && contact.getFaxes().size() > 0))
         && (contact.getName() == null || contact.getName().isEmpty())) {
       errors.add(
           ValidationError.builder(messages, ERROR_200130)
