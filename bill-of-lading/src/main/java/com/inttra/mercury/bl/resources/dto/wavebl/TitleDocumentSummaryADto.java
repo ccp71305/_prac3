@@ -2,6 +2,7 @@ package com.inttra.mercury.bl.resources.dto.wavebl;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -10,6 +11,9 @@ import lombok.NoArgsConstructor;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TitleDocumentSummaryADto {
+    private String from;
+    private String to;
+    private String externalUserId;
     private String thirdPartyId;
     private String eblNumber;
     private String shipmentReference;
@@ -17,13 +21,13 @@ public class TitleDocumentSummaryADto {
     private String thirdPartyReferenceId;
     private String shipperName;
     private String consigneeName;
-    private String titileHolderName; //Will be provided only if the requesting Business Unit has the possession
+    private String titleHolderName; //Will be provided only if the requesting Business Unit has the possession
     private long timestamp; // Latest signature timestamp - Unix epoch with millisecond precision of when the title transaction was created
     private String status; // The status of this Document 	M	Not used by Inttra
     private UniqueDocumentLimitedActionsDto availableActions;
     private String documentId; // WaveBL document Id
+    @JsonSerialize(using= ByteArraySerializer.class)
     private byte[] document; // Base 64	M 	One of document or documentMachineData
     private byte[] documentMachineData;	// Base 64		For example: DCSA JSON file
     private String accessToken; // String	M	A temporary access Token that is assigned to the Integration user of this organization
-
 }
