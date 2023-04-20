@@ -6,10 +6,12 @@ import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
@@ -120,6 +122,26 @@ public class CompanyService {
             return updatedNetworkParticipant;
         }
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
+    }
+
+    @Transactional
+    public Identifier<NetworkParticipantIdentifierType> createOrUpdateNetworkIdentifier(InttraPrincipal inttraPrincipal, int networkParticipantId, Identifier<NetworkParticipantIdentifierType> identifier) {
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        if(networkParticipant == null) {
+            throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
+        }
+
+        mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, networkParticipant);
+
+        /**
+         * Only Update Government Tax Id to Oracle.
+         * Remaining fields are only applicable to Networks as of March 2023.
+         */
+        if(NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
+            inttraCompanyService.updateGovernmentTaxId(inttraPrincipal, identifier.getValue(), networkParticipant.getInttraCompanyId());
+        }
+
+        return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
     }
 
     public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal,boolean ofacOverride) {

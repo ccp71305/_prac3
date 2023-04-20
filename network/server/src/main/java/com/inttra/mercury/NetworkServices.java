@@ -21,6 +21,8 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
+import com.inttra.mercury.common.persistance.ProviderConfigurationMapper;
+import com.inttra.mercury.common.resource.ProviderConfigurationResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
@@ -118,6 +120,7 @@ import com.inttra.mercury.rewards.resource.RewardsResource;
 import com.inttra.mercury.rewards.service.RewardsService;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
+import com.inttra.mercury.subscriptions.persistence.SubscriptionCustomizationConfigurationMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserMapper;
@@ -203,7 +206,9 @@ public class NetworkServices {
                 IntegrationProfileFormatMapper.class,
                 ConnectionRuleMapper.class,
                 CarrierConnectionMapper.class,
-                ConnectionNotificationMapper.class);
+                SubscriptionCustomizationConfigurationMapper.class,
+                ConnectionNotificationMapper.class,
+                ProviderConfigurationMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -266,7 +271,8 @@ public class NetworkServices {
                 CustomerConnectionsResource.class,
                 ConnectionRulesResource.class,
                 CarrierConnectionsResource.class,
-                DGSResource.class));
+                DGSResource.class,
+                ProviderConfigurationResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

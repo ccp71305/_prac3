@@ -1,10 +1,10 @@
 package com.inttra.mercury.sefeed.outprocessor.handler;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Inject;
-import com.inttra.mercury.booking.BookingService;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.common.schema.visibility.core.v1.EventCategoryValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.EventSourceValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
@@ -57,6 +57,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.TransLocModeTypeVal
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
 import com.inttra.mercury.common.util.CJAXBContextFactory;
 import com.inttra.mercury.common.util.CVisibilityConstants;
+import com.inttra.mercury.sefeed.outprocessor.dao.BookingDao;
 import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
@@ -85,10 +86,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.GregorianCalendar;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -98,14 +99,15 @@ import java.util.stream.Collectors;
 @Singleton
 public class PISEFeedHandler {
 
+    public static final String INTTRA_COMPANY_ID = "1000";
     private static final Set<String> ALLOWED_PARTIES = Arrays.stream(PIPartyIdentifierRoleValues.values()).map(Enum::name).collect(Collectors.toSet());
+    private static final Set<String> ALLOWED_REFERENCES = new HashSet<>(Arrays.asList(ReferenceType.CarrierBookingReference.name(), ReferenceType.BillOfLadingNumber.name()/*, ReferenceType.FreightForwarderRefNumber.name(), ReferenceType.ShipmentID.name()*/));
 
-    private static final Set<String> ALLOWED_REFERENCES = new HashSet<>(Arrays.asList(ReferenceType.CarrierBookingReference.name(), ReferenceType.BillOfLadingNumber.name(), ReferenceType.FreightForwarderRefNumber.name(), ReferenceType.ShipmentID.name()));
-    private final BookingService bookingService;
+    private final BookingDao bookingDao;
 
     @Inject
-    public PISEFeedHandler(BookingService bookingService) {
-        this.bookingService = bookingService;
+    public PISEFeedHandler(BookingDao bookingDao) {
+        this.bookingDao = bookingDao;
     }
 
     private static String getLocationSystemLiteral(Geography geography) {
@@ -133,41 +135,77 @@ public class PISEFeedHandler {
     /**
      * Method to get parties with access.
      *
-     * @param containerEvent the ContainerEvent
+     * @param containerEvent Container Event
+     * @param booking Booking
      * @return PIPartiesWithAccessType
      */
-    private PIPartiesWithAccessType getPartiesWithAccess(final ContainerEvent containerEvent) {
+    private PIPartiesWithAccessType getPartiesWithAccess(final ContainerEvent containerEvent,
+                                                         final Booking booking) {
         final PIPartiesWithAccessType partiesWithAccess = new PIPartiesWithAccessType();
         final Set<String> bkMatchedParties = new HashSet<>();
 
         ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
-        getBookingParties(enrichedProperties.getMatchedBookings()).entrySet().stream().filter(entry -> ALLOWED_PARTIES.contains(entry.getKey())).forEach(entry -> {
-            final PIPartyIdentifierType party = new PIPartyIdentifierType();
-            party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
-            party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
-            party.setRole(PIPartyIdentifierRoleValues.fromValue(entry.getKey()));
-            party.setValue(entry.getValue());
-            partiesWithAccess.getPartyIdentifier().add(party);
-            bkMatchedParties.add(entry.getValue());
-
-        });
-
-        enrichedProperties.getRecipientCompanyIds().stream().filter(partyId -> !bkMatchedParties.contains(partyId)).forEach(partyId -> {
-            final PIPartyIdentifierType party = new PIPartyIdentifierType();
-            party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
-            party.setValue(partyId);
-            partiesWithAccess.getPartyIdentifier().add(party);
-        });
-
-        enrichedProperties.getRequestedRecipients().forEach(fourFParty -> {
-            final PIPartyIdentifierType party = new PIPartyIdentifierType();
-            party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
-            party.setTransactionType(PIPartyIdentifierTransactionTypeValues.FF);
-            party.setValue(fourFParty.getInttraCompanyId());
-            partiesWithAccess.getPartyIdentifier().add(party);
-        });
+        getBookingParties(booking, partiesWithAccess, bkMatchedParties);
+        getNonBookingMatchedParties(partiesWithAccess, bkMatchedParties, enrichedProperties);
+        get4FParties(partiesWithAccess, enrichedProperties);
 
         return partiesWithAccess;
+    }
+
+    private static void get4FParties(PIPartiesWithAccessType partiesWithAccess, ContainerEventEnrichedProperties enrichedProperties) {
+        if (enrichedProperties.getRequestedRecipients() != null) {
+            enrichedProperties.getRequestedRecipients().forEach(fourFParty -> {
+                Optional<PIPartyIdentifierType> existingParty =
+                        partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(fourFParty.getInttraCompanyId())).findFirst();
+                if (!existingParty.isPresent()) {
+                    final PIPartyIdentifierType party = new PIPartyIdentifierType();
+                    party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                    //party.setTransactionType(PIPartyIdentifierTransactionTypeValues.FF);
+                    party.setValue(fourFParty.getInttraCompanyId());
+                    partiesWithAccess.getPartyIdentifier().add(party);
+                }
+            });
+        }
+    }
+
+    private static void getNonBookingMatchedParties(PIPartiesWithAccessType partiesWithAccess, Set<String> bkMatchedParties, ContainerEventEnrichedProperties enrichedProperties) {
+        if (enrichedProperties.getRecipientCompanyIds() != null) {
+            enrichedProperties.getRecipientCompanyIds().stream().filter(partyId -> !bkMatchedParties.contains(partyId) && !INTTRA_COMPANY_ID.equals(partyId)).forEach(partyId -> {
+                Optional<PIPartyIdentifierType> existingParty = partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(partyId)).findFirst();
+                if (!existingParty.isPresent()) {
+                    final PIPartyIdentifierType party = new PIPartyIdentifierType();
+                    party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                    party.setValue(partyId);
+                    partiesWithAccess.getPartyIdentifier().add(party);
+                }
+            });
+        }
+    }
+
+    private static void getBookingParties(Booking booking, PIPartiesWithAccessType partiesWithAccess,
+                                          Set<String> bkMatchedParties) {
+        if (booking != null) {
+            final Set<String> addedRoles = new HashSet<>();
+            List<TransactionParty> bkParties;
+            if (booking.isCoreBooking()) {
+                bkParties = booking.calcAllHeaderParties();
+            } else {
+                bkParties = booking.calcAllHeaderPartiesFromEnrichedAttributes();
+            }
+            bkParties.stream().filter(party -> ALLOWED_PARTIES.contains(party.getPartyRole())
+                    && party.getPartyINTTRACompanyId() != null).forEach(party -> {
+                final PIPartyIdentifierType identifierType = new PIPartyIdentifierType();
+                identifierType.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                if (!addedRoles.contains(party.getPartyRole())) {
+                    identifierType.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
+                    identifierType.setRole(PIPartyIdentifierRoleValues.fromValue(party.getPartyRole()));
+                }
+                identifierType.setValue(party.getPartyINTTRACompanyId());
+                partiesWithAccess.getPartyIdentifier().add(identifierType);
+                bkMatchedParties.add(party.getPartyINTTRACompanyId());
+                addedRoles.add(party.getPartyRole());
+            });
+        }
     }
 
     /**
@@ -228,25 +266,28 @@ public class PISEFeedHandler {
     private TransLocCarriageType getCarriage(final ContainerEvent containerEvent) {
         TransLocCarriageType carriage = new TransLocCarriageType();
         ContainerEventSubmission submittedEvent = containerEvent.getContainerEventSubmission();
-        carriage.setCarrierSCAC(submittedEvent.getCarrierScac());
+        //carriage.setCarrierSCAC(submittedEvent.getCarrierScac());
         carriage.setMode(TransLocModeTypeValues.MARITIME_TRANSPORT);
         TransLocVesselType vesselType = new TransLocVesselType();
-        //TODO Check Conveyance number, Transport Stage, lloyds code
+        if (null != submittedEvent.getTransportationDetails()) {
+            carriage.setConveyanceNumber(submittedEvent.getTransportationDetails().getVoyageNumber());
 
+            VesselDetail vesselDetails = submittedEvent.getTransportationDetails().getVesselDetails();
+            if (null != vesselDetails) {
+                vesselType.setLloydsCode(vesselDetails.getImoNumber());
+                if (vesselDetails.getVesselCountryFlag() != null) {
+                    PICountryCodeType countryCode = new PICountryCodeType();
+                    countryCode.setType(PICountryCodeTypeValues.ISO);
+                    countryCode.setValue(vesselDetails.getVesselCountryFlag());
+                    vesselType.setVesselFlagCountryCode(countryCode);
+                }
+            }
 
-        VesselDetail vesselDetails = submittedEvent.getTransportationDetails().getVesselDetails();
-        if (null != vesselDetails && vesselDetails.getVesselCountryFlag() != null) {
-            PICountryCodeType countryCode = new PICountryCodeType();
-            countryCode.setType(PICountryCodeTypeValues.ISO);
-            countryCode.setValue(vesselDetails.getVesselCountryFlag());
-            vesselType.setVesselFlagCountryCode(countryCode);
+            if (null != vesselDetails && vesselDetails.getVesselName() != null && !vesselDetails.getVesselName().isEmpty()) {
+                vesselType.setVesselName(vesselDetails.getVesselName());
+                carriage.setVessel(vesselType);
+            }
         }
-
-        if (null != vesselDetails && vesselDetails.getVesselName() != null && !vesselDetails.getVesselName().isEmpty()) {
-            vesselType.setVesselName(vesselDetails.getVesselName());
-            carriage.setVessel(vesselType);
-        }
-
 
         return carriage;
     }
@@ -275,33 +316,39 @@ public class PISEFeedHandler {
      */
     private List<PISETransLocLocationType> getTransLocations(final ContainerEvent containerEvent) {
         Map<String, Geography> locationMap = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
-        List<TransportationLocation> transportationLocations = containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations();
         final List<PISETransLocLocationType> locations = new ArrayList<>();
-        if (null != transportationLocations && !transportationLocations.isEmpty()) {
-            transportationLocations.forEach(transportationLocation -> {
-                Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation.getLocationType());
-                if (geography.isPresent()) {
-                    PISETransLocLocationType transLocation = new PISETransLocLocationType();
-                    transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(transportationLocation.getLocationType().name())));
-                    transLocation.setLocation(getLocationValue(geography.get()));
+        if (containerEvent.getContainerEventSubmission().getTransportationDetails() != null) {
+            Map<LocationType, List<TransportationLocation>> transportationLocations = containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().stream().collect(Collectors.groupingBy(TransportationLocation::getLocationType));
+            if (null != transportationLocations && !transportationLocations.isEmpty()) {
+                transportationLocations.keySet().forEach(key -> {
+                    Optional<TransportationLocation> item = transportationLocations.get(key).stream().skip((long) transportationLocations.get(key).size() - 1).findFirst();
+                    if (item.isPresent()) {
+                        TransportationLocation transportationLocation = item.get();
+                        Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation);
+                        if (geography.isPresent()) {
+                            PISETransLocLocationType transLocation = new PISETransLocLocationType();
+                            transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(transportationLocation.getLocationType().name())));
+                            transLocation.setLocation(getLocationValue(geography.get()));
 
-                    PISETransLocLocationType.LocationDates locationDates = getLocationDates(transportationLocation);
-                    if (!locationDates.getDate().isEmpty()) {
-                        transLocation.setLocationDates(locationDates);
-                    } else {
-                        transLocation.setLocationDates(null);
+                            PISETransLocLocationType.LocationDates locationDates = getLocationDates(transportationLocation);
+                            if (!locationDates.getDate().isEmpty()) {
+                                transLocation.setLocationDates(locationDates);
+                            } else {
+                                transLocation.setLocationDates(null);
+                            }
+                            locations.add(transLocation);
+                        }
                     }
-                    locations.add(transLocation);
-                }
-            });
+                });
+            }
         }
-
         return locations;
     }
 
-    private Optional<Geography> getGeographyFromLocationType(Map<String, Geography> locationMap, LocationType locationType) {
-        if (locationMap != null && !locationMap.isEmpty() && locationType != null) {
-            Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.startsWith(locationType.name())).findFirst();
+    private Optional<Geography> getGeographyFromLocationType(final Map<String, Geography> locationMap, final TransportationLocation location) {
+        if (locationMap != null && !locationMap.isEmpty() && location != null) {
+            String locationKey = location.getLocationType().name() + " : " + "UnlocOrAlias : " + location.getIdentifierValue();
+            Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.equals(locationKey)).findFirst();
             if (entryKey.isPresent()) {
                 return Optional.ofNullable(locationMap.get(entryKey.get()));
             }
@@ -317,18 +364,19 @@ public class PISEFeedHandler {
      */
     private PISETransLocLocationType.LocationDates getLocationDates(final TransportationLocation transportationLocation) {
         final PISETransLocLocationType.LocationDates locationDates = new PISETransLocLocationType.LocationDates();
-        transportationLocation.getTransportationDates().forEach(locationDate -> {
-            SETransLocDateDetailsType dateDetails = new SETransLocDateDetailsType();
-            dateDetails.setValue(locationDate.getDateTime().getDateValue());
-            dateDetails.setFormat(PIDateFormatValues.fromValue(locationDate.getDateTime().getDateFormat().toString()));
-            if (TransportationDateType.EstimatedDepartureDate == locationDate.getDateType()) {
-                dateDetails.setType(SETransLocDateTypeValues.ESTIMATED_DEPARTUREL_DATE);
-            } else {
-                dateDetails.setType(SETransLocDateTypeValues.fromValue(locationDate.getDateType().name()));
-            }
-            locationDates.getDate().add(dateDetails);
-        });
-
+        if (transportationLocation.getTransportationDates() != null) {
+            transportationLocation.getTransportationDates().forEach(locationDate -> {
+                SETransLocDateDetailsType dateDetails = new SETransLocDateDetailsType();
+                dateDetails.setValue(locationDate.getDateTime().getDateValue());
+                dateDetails.setFormat(PIDateFormatValues.fromValue(locationDate.getDateTime().getDateFormat().toString()));
+                if (TransportationDateType.EstimatedDepartureDate == locationDate.getDateType()) {
+                    dateDetails.setType(SETransLocDateTypeValues.ESTIMATED_DEPARTUREL_DATE);
+                } else {
+                    dateDetails.setType(SETransLocDateTypeValues.fromValue(locationDate.getDateType().name()));
+                }
+                locationDates.getDate().add(dateDetails);
+            });
+        }
         return locationDates;
     }
 
@@ -340,8 +388,8 @@ public class PISEFeedHandler {
      */
     private PIShortLocationType getLocationValue(final Geography geography) {
         PIShortLocationType locationValue = new PIShortLocationType();
-        locationValue.setCity(geography.getLocationName());
-        locationValue.setCountry(geography.getCountryName());
+        //locationValue.setCity(geography.getLocationName());
+        //locationValue.setCountry(geography.getCountryName());
         locationValue.setLocationIdentifier(getLocationIdentifier(geography));
         locationValue.setLocationSystemLiteral(getLocationSystemLiteral(geography));
         return locationValue;
@@ -415,11 +463,7 @@ public class PISEFeedHandler {
                 eventLocation.setLocationIdentifier(locationId);
             }
 
-            String locationName = geography.getLocationName();
-            if (locationName != null && locationName.length() <= 70) {
-                eventLocation.setLocationName(locationName);
-            }
-
+            eventLocation.setLocationName(geography.getLocationName());
             eventLocation.setLocationSystemLiteral(getLocationSystemLiteral(geography));
             eventLocation.setLocationType(PIEventLocIdentifierTypeValues.CONTAINER_EVENT_LOCATION);
         }
@@ -449,9 +493,9 @@ public class PISEFeedHandler {
             eventDateType.setType(PIEventDateTypeValues.MESSAGE_DATE);
             if (DateFormat.YYMMDDHHMM == inboundEvent.getTransactionCreateDate().getDateFormat()) {
                 LocalDateTime localtime = inboundEvent.getTransactionCreateDate().getDateFormat().toLocalDateTime(inboundEvent.getTransactionCreateDate().getDateValue());
-                DateFormat.CCYYMMDD.toString(localtime);
-                eventDateType.setFormat(PIDateFormatValues.fromValue(DateFormat.CCYYMMDD.name()));
-                eventDateType.setValue(DateFormat.CCYYMMDD.toString(localtime));
+                DateFormat.CCYYMMDDHHMM.toString(localtime);
+                eventDateType.setFormat(PIDateFormatValues.fromValue(DateFormat.CCYYMMDDHHMM.name()));
+                eventDateType.setValue(DateFormat.CCYYMMDDHHMM.toString(localtime));
             } else {
                 eventDateType.setFormat(PIDateFormatValues.fromValue(inboundEvent.getTransactionCreateDate().getDateFormat().toString()));
                 eventDateType.setValue(inboundEvent.getTransactionCreateDate().getDateValue());
@@ -465,14 +509,16 @@ public class PISEFeedHandler {
      * Gets the event references.
      *
      * @param containerEvent the event details
+     * @param booking first matched booking
      * @return the event references
      */
-    private PIEventDetailsType.EventReferences getEventReferences(final ContainerEvent containerEvent) {
-        PIEventDetailsType.EventReferences eventReferences = null;
-        Set<Reference> references = containerEvent.getEnrichedProperties().getMatchedReferences().stream().filter(reference -> ALLOWED_REFERENCES.contains(reference.getReferenceType().name())).collect(Collectors.toSet());
-        references.addAll(containerEvent.getContainerEventSubmission().getReferences().stream().filter(reference -> ALLOWED_REFERENCES.contains(reference.getReferenceType().name())).collect(Collectors.toSet()));
+    private PIEventDetailsType.EventReferences getEventReferences(final ContainerEvent containerEvent,
+                                                                  final Booking booking) {
+        PIEventDetailsType.EventReferences eventReferences = new PIEventDetailsType.EventReferences();
+        //containerEvent.getEnrichedProperties().getMatchedReferences().stream()
+        // .filter(reference -> ALLOWED_REFERENCES.contains(reference.getReferenceType().name())).collect(Collectors.toSet());
+        Set<Reference> references = containerEvent.getContainerEventSubmission().getReferences().stream().filter(reference -> ALLOWED_REFERENCES.contains(reference.getReferenceType().name())).limit(10).collect(Collectors.toSet());
         if (!references.isEmpty()) {
-            eventReferences = new PIEventDetailsType.EventReferences();
             for (Reference reference : references) {
                 PIEventReferenceType eventRefType = new PIEventReferenceType();
 
@@ -481,9 +527,13 @@ public class PISEFeedHandler {
                 eventRefType.setType(PIEventReferenceTypeValues.fromValue(ReferenceTypeValues.fromValue(refTypeValue)));
                 eventRefType.setValue(reference.getReferenceValue());
                 eventReferences.getReference().add(eventRefType);
-
             }
+        }
 
+        //Set Shipment ID and Forwards Ref from first matched booking
+        if (booking != null) {
+            setFrieghtForwarderReferenceNumber(eventReferences.getReference(), booking.getLatestCustomerContract());
+            setShipmentID(eventReferences.getReference(), booking);
         }
 
         return eventReferences;
@@ -503,7 +553,7 @@ public class PISEFeedHandler {
             equipCodeType.setType(PIEquipmentCodeTypeValues.ISO);
             equipCodeType.setValue(enrichedProperties.getIsoContainerType().getTypeCode());
             equipmentType.setCode(equipCodeType);
-            equipmentType.setDescription(enrichedProperties.getIsoContainerType().getDescription());
+            //equipmentType.setDescription(enrichedProperties.getIsoContainerType().getDescription());
         }
 
         return equipmentType;
@@ -513,9 +563,10 @@ public class PISEFeedHandler {
      * Gets the event details.
      *
      * @param containerEvent the event details vo
+     * @param booking matched booking
      * @return the event details
      */
-    private PIEventDetailsType getEventDetails(final ContainerEvent containerEvent) {
+    private PIEventDetailsType getEventDetails(final ContainerEvent containerEvent, final Booking booking) {
         ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
         PIEventDetailsType eventDetails = new PIEventDetailsType();
         PIEventLocationType eventLocDetails = getEventLocation(containerEvent);
@@ -524,7 +575,7 @@ public class PISEFeedHandler {
         eventDetails.setEventSource(EventSourceValues.PROVIDED_BY_CARRIER);
         eventDetails.setEventLocation(eventLocDetails);
 
-        eventDetails.setEventReferences(getEventReferences(containerEvent));
+        eventDetails.setEventReferences(getEventReferences(containerEvent, booking));
 
         eventDetails.setEventType(getEventType(containerEvent));
         String reportingEntity = enrichedProperties.getCarrierNetworkParticipant().getName();
@@ -547,16 +598,18 @@ public class PISEFeedHandler {
      * Gets the details.
      *
      * @param containerEvent the details vo
+     * @param booking matched booking if available
      * @return the details
      */
-    private PISETransactionDetailsType getDetails(final ContainerEvent containerEvent) {
+    private PISETransactionDetailsType getDetails(final ContainerEvent containerEvent,
+                                                  final Booking booking) {
         PISETransactionDetailsType details = new PISETransactionDetailsType();
         details.setEquipmentSizeType(getEquipmentType(containerEvent));
         EmptyIndicatorCode emptyIndicatorCode = containerEvent.getContainerEventSubmission().getEquipmentDetails().getEmptyIndicatorCode();
         String emptyIndicator = !EmptyIndicatorCode.Empty.name().equals(emptyIndicatorCode.name()) ? "True" : "False";
         details.setFullIndicator(IndicatorTypeValues.fromValue(emptyIndicator));
         details.setEquipmentIdentifier(containerEvent.getEquipmentIdentifier());
-        details.setEventDetails(getEventDetails(containerEvent));
+        details.setEventDetails(getEventDetails(containerEvent, booking));
 
         return details;
     }
@@ -608,15 +661,17 @@ public class PISEFeedHandler {
     }
 
     /**
-     * Gets the properties.
+     * Get XML properties section populated
      *
-     * @param containerEvent the ContainerEvent
-     * @return the properties
+     * @param containerEvent Container Event
+     * @param booking Booking
+     * @return PISETransactionPropertiesType
      */
-    private PISETransactionPropertiesType getProperties(final ContainerEvent containerEvent) {
+    private PISETransactionPropertiesType getProperties(final ContainerEvent containerEvent,
+                                                        final Booking booking) {
         PISETransactionPropertiesType properties = new PISETransactionPropertiesType();
         properties.setMatchedCoreTransactions(getTransactions(containerEvent));
-        properties.setPartiesWithAccess(getPartiesWithAccess(containerEvent));
+        properties.setPartiesWithAccess(getPartiesWithAccess(containerEvent, booking));
         properties.setTransport(getTransport(containerEvent));
 
         return properties;
@@ -630,10 +685,24 @@ public class PISEFeedHandler {
      */
     private PISETransactionContentType getContent(final ContainerEvent containerEvent) {
         PISETransactionContentType content = new PISETransactionContentType();
-        content.setDetails(getDetails(containerEvent));
-        content.setProperties(getProperties(containerEvent));
+        Optional<Booking> booking = getFirstMatchedBooking(containerEvent);
+        content.setDetails(getDetails(containerEvent, booking.orElse(null)));
+        content.setProperties(getProperties(containerEvent, booking.orElse(null)));
 
         return content;
+    }
+
+    private Optional<Booking> getFirstMatchedBooking(final ContainerEvent containerEvent) {
+        Optional<Booking> booking = Optional.empty();
+        if (containerEvent.getEnrichedProperties().getMatchedBookings() != null
+                && !containerEvent.getEnrichedProperties().getMatchedBookings().isEmpty()) {
+            MatchedBooking firstMatchedBooking =
+                    containerEvent.getEnrichedProperties().getMatchedBookings().stream().findFirst().orElse(null);
+            if (firstMatchedBooking != null) {
+                booking = bookingDao.findBookingByInttraReference(firstMatchedBooking.getBookingNumber());
+            }
+        }
+        return booking;
     }
 
     /**
@@ -642,7 +711,7 @@ public class PISEFeedHandler {
      * @param containerEvent the ContainerEvent
      * @return the kewill transactions
      */
-    private ExportSEPartInt.Transactions getKewillTransactions(ContainerEvent containerEvent) {
+    private ExportSEPartInt.Transactions getKewillTransactions(final ContainerEvent containerEvent) {
         ExportSEPartInt.Transactions transactions = new ExportSEPartInt.Transactions();
         ExportPISETransactionType transaction = new ExportPISETransactionType();
 
@@ -661,7 +730,7 @@ public class PISEFeedHandler {
      * @param containerEvent the ContainerEvent
      * @return the export se payload
      */
-    private ExportSEPartInt getExportSEPayload(ContainerEvent containerEvent) {
+    private ExportSEPartInt getExportSEPayload(final ContainerEvent containerEvent) {
         ExportSEPartInt exportSePayload = new ExportSEPartInt();
 
         exportSePayload.setHeader(getHeader());
@@ -700,49 +769,12 @@ public class PISEFeedHandler {
         return xmlGregorianCalendar;
     }
 
-    private Map<String, String> getBookingParties(final Set<MatchedBooking> matchedBookings) {
-        final Map<String, String> bkPartyMap = new HashMap<>();
-        if (matchedBookings != null && !matchedBookings.isEmpty()) {
-            matchedBookings.forEach(matchedBooking -> {
-                if (StringUtils.isNotBlank(matchedBooking.getBookingNumber())) {
-                    Optional<Booking> booking = null;
-                    try {
-                        booking = bookingService.getBookingByInttraReference(matchedBooking.getBookingNumber());
-                    } catch (JsonProcessingException e) {
-                        throw new RuntimeException(e);
-                    }
-                    booking.ifPresent(value -> {
-                        BookingDetail latestCustomerVersion = value.getLatestCustomerBookingDetail();
-                        BookingDetail latestCarrierVersion = value.getLatestCarrierBookingDetail();
-                        if (latestCustomerVersion != null) {
-                            getPartiesFromBookingDetails(bkPartyMap, latestCustomerVersion);
-                        }
-
-                        if (latestCarrierVersion != null) {
-                            getPartiesFromBookingDetails(bkPartyMap, latestCarrierVersion);
-                        }
-                    });
-                }
-            });
-        }
-
-        return bkPartyMap;
-    }
-
-    private void getPartiesFromBookingDetails(Map<String, String> bkPartyMap, BookingDetail bookingDetail) {
-        bookingDetail.getEnrichedAttributes().getTransactionPartyList().stream().filter(party -> party.getPartyINTTRACompanyId() != null).forEach(party -> {
-            if (!bkPartyMap.containsKey(party.getPartyRole())) {
-                bkPartyMap.put(party.getPartyRole(), party.getPartyINTTRACompanyId());
-            }
-        });
-    }
-
     /**
      * Marshal annotated object.
      *
      * @return the string
      */
-    public String exportContainerEventAsXML(ContainerEvent containerEvent) {
+    public String exportContainerEventAsXML(final ContainerEvent containerEvent) {
         Object annotatedObject = getExportSEPayload(containerEvent);
         StringWriter payloadWriter = new StringWriter();
         String payload = null;
@@ -766,5 +798,39 @@ public class PISEFeedHandler {
         }
 
         return payload;
+    }
+
+    private void setFrieghtForwarderReferenceNumber(List<PIEventReferenceType> referenceList, Contract latestCustomerContract) {
+        if (latestCustomerContract != null) {
+            String frieghtForwarderReferenceNumber = getReferenceValue(latestCustomerContract.calcTransactionReferences());
+            if (StringUtils.isNotBlank(frieghtForwarderReferenceNumber) && referenceList != null) {
+                PIEventReferenceType frieghtForwarderReference = referenceList.stream().filter(Objects::nonNull).filter(ref -> PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER.equals(ref.getType())).findFirst().orElse(null);
+
+                if (frieghtForwarderReference != null) {
+                    frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
+                } else {
+                    frieghtForwarderReference = new PIEventReferenceType();
+                    frieghtForwarderReference.setType(PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
+                    frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
+                    referenceList.add(frieghtForwarderReference);
+                }
+            }
+        }
+    }
+
+    private String getReferenceValue(List<TransactionReference> referenceList) {
+        if (referenceList != null && !referenceList.isEmpty()) {
+            return referenceList.stream().filter(Objects::nonNull).filter(ref -> ref.calcReferenceType().equals(com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType.FreightForwarderRefNumber.name())).map(TransactionReference::getReferenceValue).findFirst().orElse(null);
+        }
+        return null;
+    }
+
+    private void setShipmentID(List<PIEventReferenceType> referenceList, Booking booking) {
+        if (booking.getShipmentId() != null) {
+            PIEventReferenceType shipmentIdReference = new PIEventReferenceType();
+            shipmentIdReference.setType(PIEventReferenceTypeValues.SHIPMENT_ID);
+            shipmentIdReference.setValue(booking.getShipmentId());
+            referenceList.add(shipmentIdReference);
+        }
     }
 }

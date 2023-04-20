@@ -1,0 +1,26 @@
+package com.inttra.mercury.bl;
+
+import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.bl.config.BillOfLadingConfig;
+import com.inttra.mercury.bl.resources.EblProviderDocumentResource;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class BillOfLadingApplication {
+
+    public static void main(final String[] args) throws Exception {
+
+        List<Class<?>> resourceList = new ArrayList<>();
+        resourceList.add(EblProviderDocumentResource.class);
+
+        InttraServer<BillOfLadingConfig> server = InttraServer.<BillOfLadingConfig>builder()
+                .configurationClass(BillOfLadingConfig.class)
+                .resources(resourceList)
+                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .build();
+
+        server.run(args);
+    }
+}

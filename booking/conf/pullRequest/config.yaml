@@ -90,33 +90,6 @@ serviceDefinitions:
 - name: dangerous-goods
   uri: https://api-alpha.inttra.com/network/dgs
 
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-  - type: datadog
-    host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-    tags:
-    - booking:local                      # Optional. Defaults to (empty)
-    #includes:                             # Optional. Defaults to (all).
-    #excludes:                             # Optional. Defaults to (none).
-    #prefix: inttra.local.booking          # Optional. Defaults to (none).
-    #expansions:                           # Optional. Defaults to (all).
-    #metricNameFormatter:                  # Optional. Default is "default".
-    #dynamicTagsCallback:                  # Optional. Defaults to (none).
-    transport:
-      type: http
-      apiKey: 6e7a9baece7a210a6b377b816338620a
-      #connectTimeout: <duration>          # Optional. Default is 5 seconds
-      #socketTimeout: <duration>           # Optional. Default is 5 seconds
-#    - type: log
-#      logger: metrics
-#      includes:
-#        - com.inttra.mercury.booking.resources.SearchResource.*
-#        - com.inttra.mercury.booking.elasticsearch.Searcher.*
-#        - com.inttra.mercury.booking.elasticsearch.Indexer.*
-#        - com.inttra.mercury.booking.outbound.*
-#      useRegexFilters: true
-
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator

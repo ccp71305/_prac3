@@ -58,7 +58,7 @@ public class VisibilityS3ArchiverTest {
 
     @Test
     public void successfulArchiveTest() {
-        Map<String, Object> containerEventMap = creatContainerEventMap();
+        Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
         new Expectations() {{
             dynamoDB.getTable(anyString);
             result = table;
@@ -77,7 +77,7 @@ public class VisibilityS3ArchiverTest {
 
     @Test
     public void modifiedItemTest() {
-        Map<String, Object> containerEventMap = creatContainerEventMap();
+        Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
         new Expectations() {{
             dynamoDB.getTable(anyString);
             result = table;
@@ -104,7 +104,7 @@ public class VisibilityS3ArchiverTest {
 
     @Test
     public void notCorrectContainerEventModel() {
-        Map<String, Object> containerEventMap = creatContainerEventMap();
+        Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
         containerEventMap.remove("containerEventSubmission");
         new Expectations() {{
             dynamoDB.getTable(anyString);
@@ -124,7 +124,7 @@ public class VisibilityS3ArchiverTest {
 
     @Test
     public void ignoreGPSEvent() {
-        Map<String, Object> containerEventMap = creatContainerEventMap();
+        Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
         String enrichedPropertiesJson = (String)containerEventMap.get("enrichedProperties");
         String newEnrichedPropertiesJson = enrichedPropertiesJson.replace("\"statusEventCode\":{\"eventCode\":\"A\"", "\"statusEventCode\":{\"eventCode\":\"" + ProcessingConstants.GPS_EVENT_CODE + "\"");
         containerEventMap.put("enrichedProperties", newEnrichedPropertiesJson);
@@ -141,6 +141,25 @@ public class VisibilityS3ArchiverTest {
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
         new Verifications() {{
             s3Client.putObject(anyString, anyString, anyString); times = 0;
+        }};
+    }
+
+    @Test
+    public void noTransportationPlan() {
+        Map<String, Object> containerEventMap = creatContainerEventMap("no_transportation.json");
+        new Expectations() {{
+            dynamoDB.getTable(anyString);
+            result = table;
+
+            table.getItem(anyString, anyString);
+            result = containerEventItem;
+
+            containerEventItem.asMap();
+            result = containerEventMap;
+        }};
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, "ce:d83c70be-b46a-4b64-8087-950d4307bdf2"), null));
+        new Verifications() {{
+            s3Client.putObject(anyString, anyString, anyString); times = 1;
         }};
     }
 
@@ -169,9 +188,9 @@ public class VisibilityS3ArchiverTest {
         return sqsEvent;
     }
 
-    private Map<String, Object> creatContainerEventMap() {
+    private Map<String, Object> creatContainerEventMap(String file) {
         Map<String, Object> map = null;
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("ce.json")) {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(file)) {
             if (inputStream != null) {
                 String json = IOUtils.toString(inputStream);
                 map = mapper.readValue(json, new TypeReference<Map<String, Object>>() {});

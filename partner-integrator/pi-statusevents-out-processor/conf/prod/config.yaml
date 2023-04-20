@@ -26,8 +26,6 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/participant/integrationProfile
   - name: integration-profile-format
     uri: https://api.inttra.com/network/participant/integrationProfile/format
-  - name: booking-service
-    uri: https://api.inttra.com/booking
 
 dynamoDbConfig:
   # specify read/write capacity, will be applied to all
@@ -87,3 +85,5 @@ metrics:
       transport:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
+
+txTrackingEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event_ce

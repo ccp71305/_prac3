@@ -113,7 +113,7 @@ public class NetworkParticipant {
     @JsonIgnore
     public String getCustomerPrimaryCountry() {
         if(this.address != null && !this.address.isEmpty()) {
-            this.address.get(0).getCountry();
+            return this.address.get(0).getCountry();
         }
         return null;
     }
