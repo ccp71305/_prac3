@@ -14,7 +14,7 @@ public class TitleDocumentSummaryADto {
     private String from;
     private String to;
     private String externalUserId;
-    private String thirdPartyId;
+    private Integer thirdPartyId;
     private String eblNumber;
     private String shipmentReference;
     private String shippersReference;
@@ -26,7 +26,6 @@ public class TitleDocumentSummaryADto {
     private String status; // The status of this Document 	M	Not used by Inttra
     private UniqueDocumentLimitedActionsDto availableActions;
     private String documentId; // WaveBL document Id
-    @JsonSerialize(using= ByteArraySerializer.class)
     private byte[] document; // Base 64	M 	One of document or documentMachineData
     private byte[] documentMachineData;	// Base 64		For example: DCSA JSON file
     private String accessToken; // String	M	A temporary access Token that is assigned to the Integration user of this organization
