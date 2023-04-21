@@ -1,13 +1,12 @@
 package com.inttra.mercury.bl.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.bl.model.DocumentDirection;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
-import com.inttra.mercury.bl.model.DocumentDirection;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import lombok.extern.slf4j.Slf4j;
-import org.bouncycastle.util.Arrays;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -15,10 +14,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
@@ -54,10 +51,10 @@ public class EblProviderDocumentService {
         eblDocument.setActionDateTime(actionDateTime);
         eblDocument.setStatus(titleDocumentSummaryADto.getStatus());
         try {
-            byte[] document = titleDocumentSummaryADto.getDocument();
-            if (!Arrays.isNullOrEmpty(document)) {
-                log.info("Size before compression : {}", document.length);
-                byte[] base64ZippedBytes = zipBytes(titleDocumentSummaryADto.getDocumentId() + ".pdf", document);
+            byte[] base64EncodedDocument = titleDocumentSummaryADto.getDocument();
+            if (base64EncodedDocument != null && base64EncodedDocument.length > 0) {
+                log.info("Size before compression : {}", base64EncodedDocument.length);
+                byte[] base64ZippedBytes = zipBytes(titleDocumentSummaryADto.getDocumentId() + ".pdf", base64EncodedDocument);
                 eblDocument.setDocument(base64ZippedBytes);
                 log.info("Size after compression : {}", base64ZippedBytes.length);
             } else {
@@ -94,6 +91,5 @@ public class EblProviderDocumentService {
                 .collect(Collectors.toList());
         eblProviderDocumentDao.save(eblDocuments);
     }
-
 
 }
