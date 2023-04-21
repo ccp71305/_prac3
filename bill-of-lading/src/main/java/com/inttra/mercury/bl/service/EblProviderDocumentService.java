@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
+import java.util.TimeZone;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -44,13 +46,23 @@ public class EblProviderDocumentService {
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         eblDocument.setShipperName(titleDocumentSummaryADto.getShipperName());
         eblDocument.setConsigneeName(titleDocumentSummaryADto.getConsigneeName());
-        ZonedDateTime utc = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp()).atZone(ZoneOffset.UTC);
-        eblDocument.setActionUtcDateTime(utc.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         eblDocument.setAccessToken(titleDocumentSummaryADto.getAccessToken());
         eblDocument.setDocumentId(titleDocumentSummaryADto.getDocumentId());
+        // to local date time
+        Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
+        LocalDateTime actionDateTime = LocalDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
+        eblDocument.setActionDateTime(actionDateTime);
+        eblDocument.setStatus(titleDocumentSummaryADto.getStatus());
         try {
-            byte[] base64ZippedBytes = zipBytes(titleDocumentSummaryADto.getDocumentId() + ".pdf", titleDocumentSummaryADto.getDocument());
-            eblDocument.setDocument(base64ZippedBytes);
+            byte[] document = titleDocumentSummaryADto.getDocument();
+            if (!Arrays.isNullOrEmpty(document)) {
+                log.info("Size before compression : {}", document.length);
+                byte[] base64ZippedBytes = zipBytes(titleDocumentSummaryADto.getDocumentId() + ".pdf", document);
+                eblDocument.setDocument(base64ZippedBytes);
+                log.info("Size after compression : {}", base64ZippedBytes.length);
+            } else {
+                throw new IllegalArgumentException("Document is empty");
+            }
         } catch (IOException e) {
             log.warn("Not able to zip file: " + e.getMessage(), e);
             throw new RuntimeException(e);
@@ -73,7 +85,6 @@ public class EblProviderDocumentService {
         return baos.toByteArray();
     }
 
-
     private void inactivateDocumentStatus(int inttraCompanyId) {
         // TODO: update current status for previous documents, get by inttra id , update current status to inactive when outgoing
         List<EblDocument> eblDocuments = new ArrayList<>();
@@ -83,5 +94,6 @@ public class EblProviderDocumentService {
                 .collect(Collectors.toList());
         eblProviderDocumentDao.save(eblDocuments);
     }
+
 
 }
