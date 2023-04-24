@@ -13,7 +13,9 @@ server:
       port: 8081
 
 dynamoDbConfig:
-  environment: inttra_int_bl
+  environment: inttra_qa_bl
+  readCapacityUnits: 5
+  writeCapacityUnits: 5
 
 
 logging:
