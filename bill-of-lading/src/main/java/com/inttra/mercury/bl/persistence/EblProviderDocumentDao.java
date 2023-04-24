@@ -36,10 +36,11 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
 
     public List<EblDocument> getAllDocumentsSummery() {
         DynamoDBScanExpression scanExpression = new DynamoDBScanExpression()
-                .withProjectionExpression("hashKey, inttraCompanyId, inttraUserId, fromCompanyId, " +
-                        "toCompanyId, eblNumber, carrierScac, carrierCompanyId, shipperCompanyId, consigneeName, " +
+                .withProjectionExpression("id, inttraCompanyId, inttraUserId, fromCompany, " +
+                        "eblNumber, carrierScac, carrierCompanyId, shipperCompanyId, consigneeName, " +
                         "consigneeCompanyId, accessToken, viewPermissions, titleHolderName, documentId, " +
-                        "documentType, portOfLoad, portOfDischarge, actionUtcDateTime, action");
+                        "documentType, portOfLoad, portOfDischarge, actionDateTime, documentDirection, " +
+                        "currentStatus, status");
         return dynamoDBMapper.scan(EblDocument.class, scanExpression);
     }
 

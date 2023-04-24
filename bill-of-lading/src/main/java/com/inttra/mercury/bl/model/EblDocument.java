@@ -94,12 +94,15 @@ public class EblDocument implements DynamoHashKey<String> {
     private LocalDateTime actionDateTime; // UTC
 
     @DynamoDBAttribute
+    @JsonIgnore
     private DocumentDirection documentDirection;
 
     @DynamoDBAttribute
+    @JsonIgnore
     private DocumentStatus currentStatus;
 
     @DynamoDBAttribute
+    @JsonIgnore
     private String status; // SENT_POSSESSION / ACCEPTED_OUT // Issued / Transferred / Surrendered
 
     @DynamoDBIgnore
