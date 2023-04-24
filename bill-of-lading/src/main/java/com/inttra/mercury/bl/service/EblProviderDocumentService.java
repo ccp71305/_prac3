@@ -92,4 +92,34 @@ public class EblProviderDocumentService {
         eblProviderDocumentDao.save(eblDocuments);
     }
 
+
+    public List<EblDocument> getAllEblDocumentSummery() {
+        List<EblDocument> eblDocuments = eblProviderDocumentDao.getAllDocumentsSummery();
+        // Should exclude bytes to reduce loads
+        if (!eblDocuments.isEmpty() && eblDocuments.get(0).getDocument() == null) {
+            throw new IllegalStateException("Should exclude document bytes to reduce loads!");
+        }
+        return eblProviderDocumentDao.getAllDocumentsSummery();
+    }
+
+    public List<EblDocument> getAllActiveEblDocument() {
+        // TODO: get all document with UNDER_POSSESSION status
+        return eblProviderDocumentDao.getAllDocumentsSummery();
+    }
+
+    public Optional<EblDocument> loadEblDocumentFile(String key) {
+        EblDocument hashKey = new EblDocument();
+        hashKey.setHashKey(key);
+        // TODO : unzip bytes
+        return eblProviderDocumentDao.findOne(hashKey);
+    }
+
+    private void fromEncodedBytesToFile(byte[] encodedBytes) throws IOException {
+        byte[] decodedBytes = Base64.getDecoder().decode(encodedBytes);
+        File f2 = new File("./out.pdf");
+        FileOutputStream fos = new FileOutputStream(f2);
+        fos.write(decodedBytes);
+        fos.flush();
+        fos.close();
+    }
 }
