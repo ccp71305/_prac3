@@ -32,7 +32,7 @@ import java.util.stream.Stream;
 @Slf4j
 public class CompanyService {
 
-    private static final String COMPANY_NAME_EXISTS_MSG = "Company is already exist for given name.";
+    private static final String COMPANY_NAME_EXISTS_MSG = "Company name already exists.";
     private static final String COMPANY_IS_CARRIER_MSG = "Carrier company name can not update.";
     private static final String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
     private static final String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
