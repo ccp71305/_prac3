@@ -419,4 +419,8 @@ public class UserService {
         User user = getUser(inttraPrincipal, userId);
         return mercuryUserService.getCookieConsentAttributes(user);
     }
+
+    public List<UserCompany> getUserCompanies(int userId) {
+        return mercuryUserService.getUserCompanies(userId);
+    }
 }
