@@ -16,26 +16,16 @@ public class DynamoDBCommand extends AbstractDynamoCommand<BillOfLadingConfig> {
     }
 
     @Override
-    protected void run(Bootstrap<BillOfLadingConfig> bootstrap, Namespace namespace, BillOfLadingConfig registrationConfig) throws Exception {
+    protected void run(Bootstrap<BillOfLadingConfig> bootstrap, Namespace namespace, BillOfLadingConfig config) throws Exception {
         this.execute((client, dynamoDBMapper, dynamoDBMapperConfig) -> {
 
             createTableAndWaitUntilActive(client,
                     dynamoDBMapper,
                     EblDocument.class,
-                    registrationConfig.getDynamoDbConfig().getReadCapacityUnits(),
-                    registrationConfig.getDynamoDbConfig().getWriteCapacityUnits(),
+                    config.getDynamoDbConfig().getReadCapacityUnits(),
+                    config.getDynamoDbConfig().getWriteCapacityUnits(),
                     EblDocument.getGSIProjections());
-            addGolbalSecondaryIndex(EblDocument.class,
-                    dynamoDBMapper,
-                    dynamoDBMapperConfig,
-                    client,
-                    5L,
-                    5L,
-                    EblDocument.getGSIProjections());
-            Predicate<Class<TimeToLive>> checkForTTL = ttlClazz -> ttlClazz.isAssignableFrom(EblDocument.class);
-            enableTimeToLive(client, dynamoDBMapper, EblDocument.class, checkForTTL, TimeToLive.EXPIRES_ON_ATTRIBUTE_NAME);
-            enableTableStreaming(client, dynamoDBMapper, EblDocument.class);
 
-        }, registrationConfig.getDynamoDbConfig());
+        }, config.getDynamoDbConfig());
     }
 }

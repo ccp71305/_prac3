@@ -14,6 +14,8 @@ server:
 
 dynamoDbConfig:
   environment: inttra_int_bl
+  readCapacityUnits: 5
+  writeCapacityUnits: 5
 
 
 logging:
