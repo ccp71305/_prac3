@@ -56,6 +56,7 @@ public class EblProviderDocumentResource {
             TitleDocumentSummaryADto titleDocumentSummaryADto) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         log.info("incoming document json : {}", JsonSupport.toJsonString(titleDocumentSummaryADto));
+        eblProviderDocumentService.validateDocument(titleDocumentSummaryADto);
         eblProviderDocumentService.saveIncomingDocument(titleDocumentSummaryADto);
         return Response.ok().build();
     }
@@ -68,6 +69,7 @@ public class EblProviderDocumentResource {
             TitleDocumentSummaryADto titleDocumentSummaryADto) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         log.info("outgoing document json : {}", JsonSupport.toJsonString(titleDocumentSummaryADto));
+        eblProviderDocumentService.validateDocument(titleDocumentSummaryADto);
         eblProviderDocumentService.saveOutgoingDocument(titleDocumentSummaryADto);
         return Response.ok().build();
     }

@@ -38,17 +38,34 @@ public class EblProviderDocumentService {
 
     public void saveIncomingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto) {
         log.info("Saving incoming document for {}", titleDocumentSummaryADto.getThirdPartyId());
-        validateDocument(titleDocumentSummaryADto);
         EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, DocumentDirection.INCOMING);
         eblProviderDocumentDao.save(eblDocument);
     }
 
     public void saveOutgoingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto) {
         log.info("Saving outgoing document for {}", titleDocumentSummaryADto.getThirdPartyId());
-        validateDocument(titleDocumentSummaryADto);
         EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, DocumentDirection.OUTGOING);
         inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
         eblProviderDocumentDao.save(eblDocument);
+    }
+
+    public void validateDocument(TitleDocumentSummaryADto titleDocumentSummaryADto) {
+        byte[] base64EncodedDocument = titleDocumentSummaryADto.getDocument();
+        if (base64EncodedDocument == null && base64EncodedDocument.length == 0) {
+            throw new BadRequestException("Document is empty");
+        }
+        if (titleDocumentSummaryADto.getThirdPartyId() == null) {
+            throw new BadRequestException("Inttra Company Id is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getDocumentId())) {
+            throw new BadRequestException("Document Id is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getEblNumber())) {
+            throw new BadRequestException("EBL Number is empty");
+        }
+        if (titleDocumentSummaryADto.getTimestamp() == null) {
+            throw new BadRequestException("Processing timestamp is empty");
+        }
     }
 
     private EblDocument mapToEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, DocumentDirection documentDirection) {
@@ -84,25 +101,6 @@ public class EblProviderDocumentService {
             throw new RuntimeException(e);
         }
         return eblDocument;
-    }
-
-    private void validateDocument(TitleDocumentSummaryADto titleDocumentSummaryADto) {
-        byte[] base64EncodedDocument = titleDocumentSummaryADto.getDocument();
-        if (base64EncodedDocument == null && base64EncodedDocument.length == 0) {
-            throw new BadRequestException("Document is empty");
-        }
-        if (titleDocumentSummaryADto.getThirdPartyId() == null) {
-            throw new BadRequestException("Inttra Company Id is empty");
-        }
-        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getDocumentId())) {
-            throw new BadRequestException("Document Id is empty");
-        }
-        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getEblNumber())) {
-            throw new BadRequestException("EBL Number is empty");
-        }
-        if (titleDocumentSummaryADto.getTimestamp() == null) {
-            throw new BadRequestException("Processing timestamp is empty");
-        }
     }
 
     private byte[] zipBytes(String filename, byte[] input) throws IOException {
