@@ -1,6 +1,5 @@
 package com.inttra.mercury.bl.service;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bl.model.Audit;
@@ -18,14 +17,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
-import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -121,7 +117,7 @@ public class EblProviderDocumentService {
     }
 
     private void inactivateDocumentStatus(String eblNumber, int documentOwnerCompanyId) {
-        List<EblDocument> eblDocuments = eblProviderDocumentDao.findStatusByEblNumberInttraId(eblNumber, documentOwnerCompanyId);
+        List<EblDocument> eblDocuments = eblProviderDocumentDao.findUnderPossessionByEblNumberAndInttraCompanyId(eblNumber, documentOwnerCompanyId);
         for (EblDocument document : eblDocuments) {
             document.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
             eblProviderDocumentDao.update(document);

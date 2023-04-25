@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, DynamoHashKey<String>> {
@@ -50,7 +49,7 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
         return dynamoDBMapper.scan(EblDocument.class, scanExpression);
     }
 
-    public List<EblDocument> findStatusByEblNumberInttraId(String eblNumber, int documentOwnerCompanyId) {
+    public List<EblDocument> findUnderPossessionByEblNumberAndInttraCompanyId(String eblNumber, int documentOwnerCompanyId) {
         Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(eblNumber));
         expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
