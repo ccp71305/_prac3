@@ -5,7 +5,7 @@ import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.service.EblProviderDocumentService;
 import com.inttra.mercury.util.JsonSupport;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -26,7 +26,7 @@ import java.util.List;
 @Path("/ebl")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@Log
+@Slf4j
 public class EblProviderDocumentResource {
 
     private EblProviderDocumentService eblProviderDocumentService;
@@ -53,7 +53,7 @@ public class EblProviderDocumentResource {
             @Context SecurityContext sc,
             TitleDocumentSummaryADto titleDocumentSummaryADto) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        log.info("incoming document json : " + JsonSupport.toJsonString(titleDocumentSummaryADto));
+        log.info("incoming document json : {}", JsonSupport.toJsonString(titleDocumentSummaryADto));
         eblProviderDocumentService.saveIncomingDocument(titleDocumentSummaryADto);
         return Response.ok().build();
     }
@@ -64,7 +64,7 @@ public class EblProviderDocumentResource {
             @Context SecurityContext sc,
             TitleDocumentSummaryADto titleDocumentSummaryADto) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        log.info("outgoing document json : " +JsonSupport.toJsonString(titleDocumentSummaryADto));
+        log.info("outgoing document json : {}", JsonSupport.toJsonString(titleDocumentSummaryADto));
         eblProviderDocumentService.saveOutgoingDocument(titleDocumentSummaryADto);
         return Response.ok().build();
     }
