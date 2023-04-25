@@ -3317,6 +3317,7 @@
 				</xs:complexType>
 			</xs:element>
 			<xs:element name="HazardousDetails" type="PIBRHazardousDetailsType" minOccurs="0" maxOccurs="99"/>
+			<xs:element name="GoodsNetWeight" type="PIWeightType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="PIOutOfGaugeDetailsType">
