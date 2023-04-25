@@ -87,15 +87,17 @@ public class EblProviderDocumentService {
     }
 
     private byte[] zipBytes(String filename, byte[] input) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        ZipOutputStream zos = new ZipOutputStream(baos);
-        ZipEntry entry = new ZipEntry(filename);
-        entry.setSize(input.length);
-        zos.putNextEntry(entry);
-        zos.write(input);
-        zos.closeEntry();
-        zos.close();
-        return baos.toByteArray();
+        try (
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            ZipOutputStream zipOutputStream = new ZipOutputStream(byteArrayOutputStream
+        )) {
+            ZipEntry entry = new ZipEntry(filename);
+            entry.setSize(input.length);
+            zipOutputStream.putNextEntry(entry);
+            zipOutputStream.write(input);
+            zipOutputStream.closeEntry();
+            return byteArrayOutputStream.toByteArray();
+        }
     }
 
     /**
