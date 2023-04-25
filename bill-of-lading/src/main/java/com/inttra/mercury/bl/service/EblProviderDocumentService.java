@@ -3,6 +3,7 @@ package com.inttra.mercury.bl.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.bl.model.DocumentDirection;
 import com.inttra.mercury.bl.model.DocumentStatus;
+import com.inttra.mercury.bl.model.DocumentType;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
@@ -15,7 +16,6 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
@@ -27,19 +27,31 @@ import java.util.zip.ZipOutputStream;
 @Slf4j
 public class EblProviderDocumentService {
 
-    private EblProviderDocumentDao eblProviderDocumentDao;
+    private final EblProviderDocumentDao eblProviderDocumentDao;
 
     @Inject
     public EblProviderDocumentService(EblProviderDocumentDao eblProviderDocumentDao) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
     }
 
-    public void saveDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, DocumentDirection documentDirection) {
-        int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
-        log.info("Saving document for {}", inttraCompanyId);
+    public void saveIncomingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto) {
+        log.info("Saving incoming document for {}", titleDocumentSummaryADto.getThirdPartyId());
+        EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, DocumentDirection.INCOMING);
+        eblProviderDocumentDao.save(eblDocument);
+    }
+
+    public void saveOutgoingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto) {
+        log.info("Saving outgoing document for {}", titleDocumentSummaryADto.getThirdPartyId());
+        EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, DocumentDirection.OUTGOING);
+        inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
+        eblProviderDocumentDao.save(eblDocument);
+    }
+
+    private EblDocument mapToEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, DocumentDirection documentDirection) {
         EblDocument eblDocument = new EblDocument();
+        int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
         eblDocument.setFromCompany(titleDocumentSummaryADto.getFrom());
-        eblDocument.setInttraCompanyId(inttraCompanyId);
+        eblDocument.setDocumentOwnerCompanyId(inttraCompanyId);
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         eblDocument.setShipperName(titleDocumentSummaryADto.getShipperName());
         eblDocument.setConsigneeName(titleDocumentSummaryADto.getConsigneeName());
@@ -49,6 +61,9 @@ public class EblProviderDocumentService {
         Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
         LocalDateTime actionDateTime = LocalDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
         eblDocument.setActionDateTime(actionDateTime);
+        eblDocument.setDocumentType(DocumentType.BASE_64_COMPRESSED_PDF);
+        eblDocument.setDocumentDirection(documentDirection);
+        eblDocument.setCurrentStatus(DocumentStatus.UNDER_POSSESSION);
         eblDocument.setStatus(titleDocumentSummaryADto.getStatus());
         try {
             byte[] base64EncodedDocument = titleDocumentSummaryADto.getDocument();
@@ -64,10 +79,7 @@ public class EblProviderDocumentService {
             log.warn("Not able to zip file: " + e.getMessage(), e);
             throw new RuntimeException(e);
         }
-        if (documentDirection == DocumentDirection.OUTBOUND) {
-            inactivateDocumentStatus(inttraCompanyId);
-        }
-        eblProviderDocumentDao.save(eblDocument);
+        return eblDocument;
     }
 
     private byte[] zipBytes(String filename, byte[] input) throws IOException {
@@ -82,7 +94,7 @@ public class EblProviderDocumentService {
         return baos.toByteArray();
     }
 
-    private void inactivateDocumentStatus(int inttraCompanyId) {
+    private void inactivateDocumentStatus(String eblNumber, int inttraCompanyId) {
         // TODO: update current status for previous documents, get by inttra id , update current status to inactive when outgoing
         List<EblDocument> eblDocuments = new ArrayList<>();
         eblDocuments = eblDocuments.stream()

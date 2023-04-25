@@ -1,10 +1,9 @@
 package com.inttra.mercury.bl.resources;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.bl.model.DocumentDirection;
+import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.service.EblProviderDocumentService;
-import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.java.Log;
 
@@ -55,7 +54,7 @@ public class EblProviderDocumentResource {
             TitleDocumentSummaryADto titleDocumentSummaryADto) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         log.info("incoming document json : " + JsonSupport.toJsonString(titleDocumentSummaryADto));
-        eblProviderDocumentService.saveDocument(titleDocumentSummaryADto, DocumentDirection.INBOUND);
+        eblProviderDocumentService.saveIncomingDocument(titleDocumentSummaryADto);
         return Response.ok().build();
     }
 
@@ -66,7 +65,7 @@ public class EblProviderDocumentResource {
             TitleDocumentSummaryADto titleDocumentSummaryADto) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         log.info("outgoing document json : " +JsonSupport.toJsonString(titleDocumentSummaryADto));
-        eblProviderDocumentService.saveDocument(titleDocumentSummaryADto, DocumentDirection.OUTBOUND);
+        eblProviderDocumentService.saveOutgoingDocument(titleDocumentSummaryADto);
         return Response.ok().build();
     }
 

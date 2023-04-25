@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperFieldModel;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTyped;
 import com.amazonaws.services.dynamodbv2.model.Projection;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -18,7 +19,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,13 +35,16 @@ public class EblDocument implements DynamoHashKey<String> {
     private String hashKey;
 
     @DynamoDBAttribute
-    private Integer inttraCompanyId;
+    private Integer documentOwnerCompanyId;
 
     @DynamoDBAttribute
     private String inttraUserId; // email addr / userId
 
     @DynamoDBAttribute
     private String fromCompany;
+
+    @DynamoDBAttribute
+    private String toCompany;
 
     @DynamoDBAttribute
     private String eblNumber;
@@ -77,9 +80,6 @@ public class EblDocument implements DynamoHashKey<String> {
     private String documentId;
 
     @DynamoDBAttribute
-    private String documentType; // incoming/outgoing
-
-    @DynamoDBAttribute
     private byte[] document; // zipped base 64
 
     @DynamoDBAttribute
@@ -94,10 +94,16 @@ public class EblDocument implements DynamoHashKey<String> {
     private LocalDateTime actionDateTime; // UTC
 
     @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
+    private DocumentType documentType;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
     @JsonIgnore
     private DocumentDirection documentDirection;
 
     @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
     @JsonIgnore
     private DocumentStatus currentStatus;
 
