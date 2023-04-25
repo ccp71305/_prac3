@@ -119,6 +119,7 @@ public class EblProviderDocumentService {
     private void inactivateDocumentStatus(String eblNumber, int documentOwnerCompanyId) {
         List<EblDocument> eblDocuments = eblProviderDocumentDao.findUnderPossessionByEblNumberAndInttraCompanyId(eblNumber, documentOwnerCompanyId);
         for (EblDocument document : eblDocuments) {
+            // update only currentStatus Field
             document.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
             eblProviderDocumentDao.update(document);
         }
@@ -126,7 +127,6 @@ public class EblProviderDocumentService {
 
     public List<EblDocument> getAllEblDocumentSummery() {
         List<EblDocument> eblDocuments = eblProviderDocumentDao.getAllDocumentsSummery();
-        // Should exclude bytes to reduce loads
         if (!eblDocuments.isEmpty() && eblDocuments.get(0).getDocument() == null) {
             throw new IllegalStateException("Should exclude document bytes to reduce loads!");
         }

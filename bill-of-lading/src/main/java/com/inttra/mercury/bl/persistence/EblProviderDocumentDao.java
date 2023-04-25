@@ -39,6 +39,9 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
         this.parameterStoreLookup = parameterStoreLookup;
     }
 
+    /**
+     * Optimize RCU by excluding large document bytes
+     */
     public List<EblDocument> getAllDocumentsSummery() {
         DynamoDBScanExpression scanExpression = new DynamoDBScanExpression()
                 .withProjectionExpression("id, inttraCompanyId, inttraUserId, fromCompany, " +
@@ -49,6 +52,10 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
         return dynamoDBMapper.scan(EblDocument.class, scanExpression);
     }
 
+    /**
+     * Get document by ebl number and inttra company id and filter with only under possession status
+     * GSI only return the currentStatus field for later update
+     */
     public List<EblDocument> findUnderPossessionByEblNumberAndInttraCompanyId(String eblNumber, int documentOwnerCompanyId) {
         Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(eblNumber));
