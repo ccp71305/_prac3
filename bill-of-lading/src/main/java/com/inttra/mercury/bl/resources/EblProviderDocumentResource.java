@@ -7,6 +7,7 @@ import com.inttra.mercury.bl.service.EblProviderDocumentService;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.Consumes;
@@ -48,6 +49,7 @@ public class EblProviderDocumentResource {
     }
 
     @POST
+    @RolesAllowed({"EBL_TRANSACT", "NETWORK_ADMIN"})
     @Path("/wavebl/incomingTitleDocument")
     public Response incomingTitleDocument(
             @Context SecurityContext sc,
@@ -59,6 +61,7 @@ public class EblProviderDocumentResource {
     }
 
     @POST
+    @RolesAllowed({"EBL_TRANSACT", "NETWORK_ADMIN"})
     @Path("/wavebl/outgoingTitleDocument")
     public Response outgoingTitleDocument(
             @Context SecurityContext sc,
