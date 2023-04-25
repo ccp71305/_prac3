@@ -11,6 +11,8 @@ import com.inttra.mercury.vas.model.cma.constants.VolumeUom;
 import com.inttra.mercury.vas.model.cma.constants.WeightUom;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
+import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
+import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
 import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
@@ -32,13 +34,21 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     @Mocked
     private NetworkParticipantClient networkParticipantClient;
 
+    @Mocked
+    ContainerTypeClient containerTypeClient;
+
     @Test
     public void mapValidRequest() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient,containerTypeClient);
         NetworkParticipant networkParticipant = createNetworkParticipant();
         new Expectations() {{
             networkParticipantClient.getByScacCode(SCAC);
             result = networkParticipant;
+        }};
+
+        new Expectations() {{
+            containerTypeClient.getContainerType("E");
+            result = ContainerType.builder().id(12).groupCode("XX").build();
         }};
 
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
@@ -63,6 +73,8 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
         assertEquals(inttraCargo.getHsCode(), cmaCargo.getCommodityCode());
         assertEquals(inttraCargo.getTotalNetWeight(), cmaCargo.getTotalNetWeight());
         assertEquals(WeightUom.KG, cmaCargo.getUomWeight());
+        assertEquals(inttraCargo.getIsoCode(),cmaCargo.getEquipmentIsoCode());
+        assertEquals("XX",cmaCargo.getEquipmentGroupIsoCode());
 
         assertEquals(inttraCargo.getTotalVolume(), cmaCargo.getVolume());
         assertEquals(VolumeUom.CM, cmaCargo.getUomVolume());
@@ -74,13 +86,13 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
 
     @Test(expected = WebApplicationException.class)
     public void mapNullRequest() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient,containerTypeClient);
         mapper.mapRequest(null, null);
     }
 
     @Test(expected = WebApplicationException.class)
     public void mapInvalidScac() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient,containerTypeClient);
         new Expectations() {{
             networkParticipantClient.getByScacCode(anyString);
             result = null;
@@ -91,7 +103,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
 
     @Test
     public void mapNullMovementType() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient,containerTypeClient);
         NetworkParticipant networkParticipant = createNetworkParticipant();
         new Expectations() {{
             networkParticipantClient.getByScacCode(anyString);
@@ -106,7 +118,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
 
     @Test
     public void mapInvalidLocale() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient,containerTypeClient);
         NetworkParticipant networkParticipant = createNetworkParticipant();
         new Expectations() {{
             networkParticipantClient.getByScacCode(anyString);
@@ -123,4 +135,5 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
         networkParticipant.setIdentifier(List.of(new ParticipantIdentifier("externalCompanyId", ANNU_ID)));
         return networkParticipant;
     }
+
 }

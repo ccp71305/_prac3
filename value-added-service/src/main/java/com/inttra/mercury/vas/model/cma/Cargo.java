@@ -13,6 +13,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Cargo {
     private String equipmentSizeType;
+    //added for v2 vas CMA ION-2755 - start
+    private String equipmentIsoCode;
+    private String equipmentGroupIsoCode;
+    //added for v2 vas CMA ION-2755 - end
     private Integer quantity;
     private String commodityCode;
     private Double totalNetWeight;
