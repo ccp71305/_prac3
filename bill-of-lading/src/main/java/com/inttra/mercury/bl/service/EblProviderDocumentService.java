@@ -63,7 +63,11 @@ public class EblProviderDocumentService {
         eblDocument.setActionDateTime(actionDateTime);
         eblDocument.setDocumentType(DocumentType.BASE_64_COMPRESSED_PDF);
         eblDocument.setDocumentDirection(documentDirection);
-        eblDocument.setCurrentStatus(DocumentStatus.UNDER_POSSESSION);
+        if (documentDirection == DocumentDirection.OUTGOING) {
+            eblDocument.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
+        } else {
+            eblDocument.setCurrentStatus(DocumentStatus.UNDER_POSSESSION);
+        }
         eblDocument.setStatus(titleDocumentSummaryADto.getStatus());
         try {
             byte[] base64EncodedDocument = titleDocumentSummaryADto.getDocument();
@@ -94,8 +98,10 @@ public class EblProviderDocumentService {
         return baos.toByteArray();
     }
 
+    /**
+     * TODO: update current status for previous documents update current status to OUT_OF_POSSESSION
+     */
     private void inactivateDocumentStatus(String eblNumber, int inttraCompanyId) {
-        // TODO: update current status for previous documents, get by inttra id , update current status to inactive when outgoing
         List<EblDocument> eblDocuments = new ArrayList<>();
         eblDocuments = eblDocuments.stream()
                 .filter(d -> d.getCurrentStatus() == DocumentStatus.UNDER_POSSESSION)
