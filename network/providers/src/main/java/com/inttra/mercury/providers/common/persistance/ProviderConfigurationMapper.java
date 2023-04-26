@@ -1,7 +1,7 @@
-package com.inttra.mercury.common.persistance;
+package com.inttra.mercury.providers.common.persistance;
 
-import com.inttra.mercury.common.model.ProviderConfiguration;
-import com.inttra.mercury.common.model.ProviderConfigurationAttributeType;
+import com.inttra.mercury.providers.common.model.ProviderConfiguration;
+import com.inttra.mercury.providers.common.model.ProviderConfigurationAttributeType;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;

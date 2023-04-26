@@ -1,8 +1,8 @@
-package com.inttra.mercury.common.persistance;
+package com.inttra.mercury.providers.common.persistance;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.common.model.ProviderConfiguration;
-import com.inttra.mercury.common.model.ProviderType;
+import com.inttra.mercury.providers.common.model.ProviderConfiguration;
+import com.inttra.mercury.providers.common.model.ProviderType;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.common.model;
+package com.inttra.mercury.providers.common.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
