@@ -71,6 +71,8 @@ public class EblProviderDocumentService {
         EblDocument eblDocument = new EblDocument();
         int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
         eblDocument.setFromCompany(titleDocumentSummaryADto.getFrom());
+        eblDocument.setToCompany(titleDocumentSummaryADto.getTo());
+        eblDocument.setUserId(titleDocumentSummaryADto.getExternalUserId());
         eblDocument.setDocumentOwnerCompanyId(inttraCompanyId);
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         eblDocument.setShipperName(titleDocumentSummaryADto.getShipperName());
@@ -95,6 +97,7 @@ public class EblProviderDocumentService {
             byte[] base64ZippedBytes = zipBytes(titleDocumentSummaryADto.getDocumentId() + ".pdf", base64EncodedDocument);
             eblDocument.setDocument(base64ZippedBytes);
             log.info("Size after compression : {}", base64ZippedBytes.length);
+                log.info("Size after compression : {}", base64ZippedBytes.length);
         } catch (IOException e) {
             log.warn("Not able to zip file: " + e.getMessage(), e);
             throw new RuntimeException(e);

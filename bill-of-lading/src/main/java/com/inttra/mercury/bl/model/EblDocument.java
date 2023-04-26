@@ -51,7 +51,7 @@ public class EblDocument implements DynamoHashKey<String> {
     private Integer documentOwnerCompanyId;
 
     @DynamoDBAttribute
-    private String inttraUserId; // email addr / userId
+    private String UserId;
 
     @DynamoDBAttribute
     private String fromCompany;
