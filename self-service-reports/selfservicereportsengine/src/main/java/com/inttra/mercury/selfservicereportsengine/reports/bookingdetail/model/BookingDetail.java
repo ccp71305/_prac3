@@ -101,99 +101,102 @@ public class BookingDetail {
     @Column(index = 20, header = "Last Reported Event", columnWidth = 25)
     private String lastReportedEvent;
 
-    @Column(index = 21, header = "Last Reported Event Date", columnWidth = 25)
+    @Column(index = 21, header = "Event Code", columnWidth = 25)
+    private String latestEventCode;
+
+    @Column(index = 22, header = "Last Reported Event Date", columnWidth = 25)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastReportedEventDate;
 
-    @Column(index = 22, header = "Last Reported Event Location", columnWidth = 35)
+    @Column(index = 23, header = "Last Reported Event Location", columnWidth = 35)
     private String lastReportedEventLocation;
 
-    @Column(index = 23, header = "First Requested Date", columnWidth = 25)
+    @Column(index = 24, header = "First Requested Date", columnWidth = 25)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date firstRevisionDate;
 
-    @Column(index = 24, header = "First Confirmation Date", columnWidth = 25)
+    @Column(index = 25, header = "First Confirmation Date", columnWidth = 25)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date firstConfirmationDate;
 
-    @Column(index = 25, header = "Last Confirmation Date", columnWidth = 25)
+    @Column(index = 26, header = "Last Confirmation Date", columnWidth = 25)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastConfirmationDate;
 
-    @Column(index = 26, header = "Revision Date", columnWidth = 25)
+    @Column(index = 27, header = "Revision Date", columnWidth = 25)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date revisionDate;
 
-    @Column(index = 27, header = "INTTRA Reference #", columnWidth = 25)
+    @Column(index = 28, header = "INTTRA Reference #", columnWidth = 25)
     private String inttraReferenceNumber;
 
-    @Column(index = 28, header = "Forwarder's Reference #", columnWidth = 25)
+    @Column(index = 29, header = "Forwarder's Reference #", columnWidth = 25)
     private String forwarderReferences;
 
-    @Column(index = 29, header = "Purchase Order #", columnWidth = 25)
+    @Column(index = 30, header = "Purchase Order #", columnWidth = 25)
     private String purchaseOrderReferences;
 
-    @Column(index = 30, header = "Contract #", columnWidth = 25)
+    @Column(index = 31, header = "Contract #", columnWidth = 25)
     private String contractNumbers;
 
-    @Column(index = 31, header = "Tariff #", columnWidth = 25)
+    @Column(index = 32, header = "Tariff #", columnWidth = 25)
     private String tariffNumbers;
 
-    @Column(index = 32, header = "Contract Party Reference #", columnWidth = 25)
+    @Column(index = 33, header = "Contract Party Reference #", columnWidth = 25)
     private String contractPartyReferences;
 
-    @Column(index = 33, header = "Consignee Reference #", columnWidth = 25)
+    @Column(index = 34, header = "Consignee Reference #", columnWidth = 25)
     private String consigneeReferences;
 
-    @Column(index = 34, header = "Booker Name", columnWidth = 35)
+    @Column(index = 35, header = "Booker Name", columnWidth = 35)
     private String bookerName;
 
-    @Column(index = 35, header = "Booker ID", columnWidth = 25)
+    @Column(index = 36, header = "Booker ID", columnWidth = 25)
     private String bookerCompanyId;
 
-    @Column(index = 36, header = "Shipper Name", columnWidth = 25)
+    @Column(index = 37, header = "Shipper Name", columnWidth = 25)
     private String shipperName;
 
-    @Column(index = 37, header = "Shipper ID", columnWidth = 25)
+    @Column(index = 38, header = "Shipper ID", columnWidth = 25)
     private String shipperCompanyId;
 
-    @Column(index = 38, header = "Consignee Name", columnWidth = 25)
+    @Column(index = 39, header = "Consignee Name", columnWidth = 25)
     private String consigneeName;
 
-    @Column(index = 39, header = "Consignee ID", columnWidth = 25)
+    @Column(index = 40, header = "Consignee ID", columnWidth = 25)
     private String consigneeCompanyId;
 
-    @Column(index = 40, header = "Contract Party Name", columnWidth = 25)
+    @Column(index = 41, header = "Contract Party Name", columnWidth = 25)
     private String contractPartyName;
 
-    @Column(index = 41, header = "Contract Party ID", columnWidth = 25)
+    @Column(index = 42, header = "Contract Party ID", columnWidth = 25)
     private String contractPartyCompanyId;
 
-    @Column(index = 42, header = "Main Notify Party Name", columnWidth = 25)
+    @Column(index = 43, header = "Main Notify Party Name", columnWidth = 25)
     private String mainNotifyPartyName;
 
-    @Column(index = 43, header = "Main Notify Party ID", columnWidth = 25)
+    @Column(index = 44, header = "Main Notify Party ID", columnWidth = 25)
     private String mainNotifyPartyCompanyId;
 
-    @Column(index = 44, header = "Additional Notify Party 1 Name", columnWidth = 35)
+    @Column(index = 45, header = "Additional Notify Party 1 Name", columnWidth = 35)
     private String additionalNotifyParty1Name;
 
-    @Column(index = 45, header = "Additional Notify Party 1  ID", columnWidth = 35)
+    @Column(index = 46, header = "Additional Notify Party 1  ID", columnWidth = 35)
     private String additionalNotifyParty1CompanyId;
 
-    @Column(index = 46, header = "Additional Notify Party 2 Name", columnWidth = 35)
+    @Column(index = 47, header = "Additional Notify Party 2 Name", columnWidth = 35)
     private String additionalNotifyParty2Name;
 
-    @Column(index = 47, header = "Additional Notify Party 2 ID", columnWidth = 35)
+    @Column(index = 48, header = "Additional Notify Party 2 ID", columnWidth = 35)
     private String additionalNotifyParty2CompanyId;
 
-    @Column(index = 48, header = "Forwarder Name", columnWidth = 25)
+    @Column(index = 49, header = "Forwarder Name", columnWidth = 25)
     private String forwarderName;
 
-    @Column(index = 49, header = "Forwarder ID", columnWidth = 25)
+    @Column(index = 50, header = "Forwarder ID", columnWidth = 25)
     private String forwarderCompanyId;
 
-    @Column(index = 50, header = "Booking Type", columnWidth = 25)
+    @Column(index = 51, header = "Booking Type", columnWidth = 25)
     private String bookingType;
 
     private int totalContainerCount;
