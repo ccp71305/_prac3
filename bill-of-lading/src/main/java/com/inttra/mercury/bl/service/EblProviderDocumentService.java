@@ -1,101 +1,135 @@
 package com.inttra.mercury.bl.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.DocumentDirection;
 import com.inttra.mercury.bl.model.DocumentStatus;
+import com.inttra.mercury.bl.model.DocumentType;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.BadRequestException;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
-import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 @Slf4j
 public class EblProviderDocumentService {
 
-    private EblProviderDocumentDao eblProviderDocumentDao;
+    private final EblProviderDocumentDao eblProviderDocumentDao;
 
     @Inject
     public EblProviderDocumentService(EblProviderDocumentDao eblProviderDocumentDao) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
     }
 
-    public void saveDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, DocumentDirection documentDirection) {
-        int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
-        log.info("Saving document for {}", inttraCompanyId);
+    public void saveIncomingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
+        log.info("Saving incoming document for {}", titleDocumentSummaryADto.getThirdPartyId());
+        EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.INCOMING);
+        eblProviderDocumentDao.save(eblDocument);
+    }
+
+    public void saveOutgoingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
+        log.info("Saving outgoing document for {}", titleDocumentSummaryADto.getThirdPartyId());
+        EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.OUTGOING);
+        inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
+        eblProviderDocumentDao.save(eblDocument);
+    }
+
+    public void validateDocument(TitleDocumentSummaryADto titleDocumentSummaryADto) {
+        byte[] base64EncodedDocument = titleDocumentSummaryADto.getDocument();
+        if (base64EncodedDocument == null && base64EncodedDocument.length == 0) {
+            throw new BadRequestException("Document is empty");
+        }
+        if (titleDocumentSummaryADto.getThirdPartyId() == null) {
+            throw new BadRequestException("Inttra Company Id is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getDocumentId())) {
+            throw new BadRequestException("Document Id is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getEblNumber())) {
+            throw new BadRequestException("EBL Number is empty");
+        }
+        if (titleDocumentSummaryADto.getTimestamp() == null) {
+            throw new BadRequestException("Processing timestamp is empty");
+        }
+    }
+
+    private EblDocument mapToEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit, DocumentDirection documentDirection) {
         EblDocument eblDocument = new EblDocument();
+        int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
         eblDocument.setFromCompany(titleDocumentSummaryADto.getFrom());
-        eblDocument.setInttraCompanyId(inttraCompanyId);
+        eblDocument.setToCompany(titleDocumentSummaryADto.getTo());
+        eblDocument.setUserId(titleDocumentSummaryADto.getExternalUserId());
+        eblDocument.setDocumentOwnerCompanyId(inttraCompanyId);
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         eblDocument.setShipperName(titleDocumentSummaryADto.getShipperName());
         eblDocument.setConsigneeName(titleDocumentSummaryADto.getConsigneeName());
         eblDocument.setAccessToken(titleDocumentSummaryADto.getAccessToken());
         eblDocument.setDocumentId(titleDocumentSummaryADto.getDocumentId());
-        // to local date time
         Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
-        LocalDateTime actionDateTime = LocalDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
+        OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
         eblDocument.setActionDateTime(actionDateTime);
+        eblDocument.setAudit(audit);
+        eblDocument.setDocumentType(DocumentType.WAVEBL_BASE_64_COMPRESSED_PDF);
+        eblDocument.setDocumentDirection(documentDirection);
+        if (documentDirection == DocumentDirection.OUTGOING) {
+            eblDocument.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
+        } else {
+            eblDocument.setCurrentStatus(DocumentStatus.UNDER_POSSESSION);
+        }
         eblDocument.setStatus(titleDocumentSummaryADto.getStatus());
         try {
             byte[] base64EncodedDocument = titleDocumentSummaryADto.getDocument();
-            if (base64EncodedDocument != null && base64EncodedDocument.length > 0) {
-                log.info("Size before compression : {}", base64EncodedDocument.length);
-                byte[] base64ZippedBytes = zipBytes(titleDocumentSummaryADto.getDocumentId() + ".pdf", base64EncodedDocument);
-                eblDocument.setDocument(base64ZippedBytes);
+            log.info("Size before compression : {}", base64EncodedDocument.length);
+            byte[] base64ZippedBytes = zipBytes(titleDocumentSummaryADto.getDocumentId() + ".pdf", base64EncodedDocument);
+            eblDocument.setDocument(base64ZippedBytes);
+            log.info("Size after compression : {}", base64ZippedBytes.length);
                 log.info("Size after compression : {}", base64ZippedBytes.length);
-            } else {
-                throw new IllegalArgumentException("Document is empty");
-            }
         } catch (IOException e) {
             log.warn("Not able to zip file: " + e.getMessage(), e);
             throw new RuntimeException(e);
         }
-        if (documentDirection == DocumentDirection.OUTBOUND) {
-            inactivateDocumentStatus(inttraCompanyId);
-        }
-        eblProviderDocumentDao.save(eblDocument);
+        return eblDocument;
     }
 
     private byte[] zipBytes(String filename, byte[] input) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        ZipOutputStream zos = new ZipOutputStream(baos);
-        ZipEntry entry = new ZipEntry(filename);
-        entry.setSize(input.length);
-        zos.putNextEntry(entry);
-        zos.write(input);
-        zos.closeEntry();
-        zos.close();
-        return baos.toByteArray();
+        try (
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            ZipOutputStream zipOutputStream = new ZipOutputStream(byteArrayOutputStream
+        )) {
+            ZipEntry entry = new ZipEntry(filename);
+            entry.setSize(input.length);
+            zipOutputStream.putNextEntry(entry);
+            zipOutputStream.write(input);
+            zipOutputStream.closeEntry();
+            return byteArrayOutputStream.toByteArray();
+        }
     }
 
-    private void inactivateDocumentStatus(int inttraCompanyId) {
-        // TODO: update current status for previous documents, get by inttra id , update current status to inactive when outgoing
-        List<EblDocument> eblDocuments = new ArrayList<>();
-        eblDocuments = eblDocuments.stream()
-                .filter(d -> d.getCurrentStatus() == DocumentStatus.UNDER_POSSESSION)
-                .peek(d -> d.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION))
-                .collect(Collectors.toList());
-        eblProviderDocumentDao.save(eblDocuments);
+    private void inactivateDocumentStatus(String eblNumber, int documentOwnerCompanyId) {
+        List<EblDocument> eblDocuments = eblProviderDocumentDao.findUnderPossessionByEblNumberAndInttraCompanyId(eblNumber, documentOwnerCompanyId);
+        for (EblDocument document : eblDocuments) {
+            // update only currentStatus Field
+            document.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
+            eblProviderDocumentDao.update(document);
+        }
     }
-
 
     public List<EblDocument> getAllEblDocumentSummery() {
         List<EblDocument> eblDocuments = eblProviderDocumentDao.getAllDocumentsSummery();
-        // Should exclude bytes to reduce loads
         if (!eblDocuments.isEmpty() && eblDocuments.get(0).getDocument() == null) {
             throw new IllegalStateException("Should exclude document bytes to reduce loads!");
         }

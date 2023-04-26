@@ -2,12 +2,9 @@ package com.inttra.mercury.bl.dynamodb;
 
 import com.inttra.mercury.bl.config.BillOfLadingConfig;
 import com.inttra.mercury.bl.model.EblDocument;
-import com.inttra.mercury.dynamo.respository.TimeToLive;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
-
-import java.util.function.Predicate;
 
 public class DynamoDBCommand extends AbstractDynamoCommand<BillOfLadingConfig> {
 
@@ -24,6 +21,14 @@ public class DynamoDBCommand extends AbstractDynamoCommand<BillOfLadingConfig> {
                     EblDocument.class,
                     config.getDynamoDbConfig().getReadCapacityUnits(),
                     config.getDynamoDbConfig().getWriteCapacityUnits(),
+                    EblDocument.getGSIProjections());
+
+            addGolbalSecondaryIndex(EblDocument.class,
+                    dynamoDBMapper,
+                    dynamoDBMapperConfig,
+                    client,
+                    5L,
+                    5L,
                     EblDocument.getGSIProjections());
 
         }, config.getDynamoDbConfig());

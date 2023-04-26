@@ -1,13 +1,14 @@
 package com.inttra.mercury.bl.resources;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.bl.model.DocumentDirection;
+import com.inttra.mercury.bl.model.Audit;
+import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.service.EblProviderDocumentService;
-import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.util.JsonSupport;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.Consumes;
@@ -27,7 +28,7 @@ import java.util.List;
 @Path("/ebl")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@Log
+@Slf4j
 public class EblProviderDocumentResource {
 
     private EblProviderDocumentService eblProviderDocumentService;
@@ -49,24 +50,30 @@ public class EblProviderDocumentResource {
     }
 
     @POST
+    @RolesAllowed({"EBL_TRANSACT", "NETWORK_ADMIN"})
     @Path("/wavebl/incomingTitleDocument")
     public Response incomingTitleDocument(
             @Context SecurityContext sc,
             TitleDocumentSummaryADto titleDocumentSummaryADto) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        log.info("incoming document json : " + JsonSupport.toJsonString(titleDocumentSummaryADto));
-        eblProviderDocumentService.saveDocument(titleDocumentSummaryADto, DocumentDirection.INBOUND);
+        log.info("incoming document json : {}", JsonSupport.toJsonString(titleDocumentSummaryADto));
+        Audit audit = new Audit(actor);
+        eblProviderDocumentService.validateDocument(titleDocumentSummaryADto);
+        eblProviderDocumentService.saveIncomingDocument(titleDocumentSummaryADto, audit);
         return Response.ok().build();
     }
 
     @POST
+    @RolesAllowed({"EBL_TRANSACT", "NETWORK_ADMIN"})
     @Path("/wavebl/outgoingTitleDocument")
     public Response outgoingTitleDocument(
             @Context SecurityContext sc,
             TitleDocumentSummaryADto titleDocumentSummaryADto) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        log.info("outgoing document json : " +JsonSupport.toJsonString(titleDocumentSummaryADto));
-        eblProviderDocumentService.saveDocument(titleDocumentSummaryADto, DocumentDirection.OUTBOUND);
+        log.info("outgoing document json : {}", JsonSupport.toJsonString(titleDocumentSummaryADto));
+        Audit audit = new Audit(actor);
+        eblProviderDocumentService.validateDocument(titleDocumentSummaryADto);
+        eblProviderDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, audit);
         return Response.ok().build();
     }
 

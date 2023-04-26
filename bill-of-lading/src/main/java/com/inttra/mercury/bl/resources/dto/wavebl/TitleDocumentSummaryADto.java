@@ -22,7 +22,7 @@ public class TitleDocumentSummaryADto {
     private String shipperName;
     private String consigneeName;
     private String titleHolderName; //Will be provided only if the requesting Business Unit has the possession
-    private long timestamp; // Latest signature timestamp - Unix epoch with millisecond precision of when the title transaction was created
+    private Long timestamp; // Latest signature timestamp - Unix epoch with millisecond precision of when the title transaction was created
     private String status; // The status of this Document 	M	Not used by Inttra
     private UniqueDocumentLimitedActionsDto availableActions;
     private String documentId; // WaveBL document Id
