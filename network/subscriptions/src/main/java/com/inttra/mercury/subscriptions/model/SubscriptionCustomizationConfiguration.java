@@ -15,5 +15,5 @@ public class SubscriptionCustomizationConfiguration {
     private String context;
     private String displayName;
     private String name;
-    private boolean isCarrierSCACsRequired;
+    private boolean isCarrierSCACsPresent;
 }

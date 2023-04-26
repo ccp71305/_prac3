@@ -8,7 +8,9 @@ import java.util.List;
 
 public interface SubscriptionCustomizationConfigurationMapper {
 
-    @Select({"SELECT * FROM subscription_customization_configuration WHERE subscription_type = #{subscription_type} AND module = #{module} AND context = #{context}"})
-    List<SubscriptionCustomizationConfiguration> findCustomizationsByTypeModuleContext(@Param("subscription_type") String subscriptionType, @Param("module") String module, @Param("context") String context);
+    @Select({"SELECT * FROM subscription_customization_configuration WHERE subscriptionType = #{subscriptionType} AND module = #{module} AND context = #{context}"})
+    List<SubscriptionCustomizationConfiguration> findCustomizationsByTypeModuleContext(@Param("subscriptionType") String subscriptionType, @Param("module") String module, @Param("context") String context);
 
+    @Select({"SELECT * FROM subscription_customization_configuration WHERE name = #{name}"})
+    List<SubscriptionCustomizationConfiguration> getCustomizationByName(@Param("name")String name);
 }

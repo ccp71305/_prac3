@@ -17,4 +17,8 @@ public class SubscriptionCustomizationConfigurationRepository {
     public List<SubscriptionCustomizationConfiguration> findCustomizationsByTypeModuleContext(String subscriptionType, String module, String context) {
         return mapper.findCustomizationsByTypeModuleContext(subscriptionType, module, context);
     }
+
+    public boolean isCustomizationExist(String name) {
+        return mapper.getCustomizationByName(name).size() > 0;
+    }
 }

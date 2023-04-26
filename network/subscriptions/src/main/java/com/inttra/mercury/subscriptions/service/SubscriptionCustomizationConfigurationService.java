@@ -20,4 +20,8 @@ public class SubscriptionCustomizationConfigurationService {
     public List<SubscriptionCustomizationConfiguration> findCustomizationsByTypeModuleContext(String type, String module, String context) {
         return subscriptionCustomizationConfigurationRepository.findCustomizationsByTypeModuleContext(type, module, context);
     }
+
+    public boolean isCustomizationExist(String name) {
+        return subscriptionCustomizationConfigurationRepository.isCustomizationExist(name);
+    }
 }

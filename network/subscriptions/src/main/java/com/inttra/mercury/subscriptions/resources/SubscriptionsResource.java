@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.subscriptions.model.Customization;
 import com.inttra.mercury.subscriptions.model.SubscriptionCustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
@@ -31,8 +32,10 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Singleton
 @Path("/subscription")
@@ -42,6 +45,8 @@ import java.util.Optional;
 public class SubscriptionsResource {
 
     private static final String EITHER_INTTRA_COMPANY_ID_OR_EDI_FTP_ID_ID_IS_MANDATORY = "Either InttraCompanyId or EDI ID or FTP ID is mandatory";
+    private static final String CUSTOMIZATIONS_ARE_NOT_AVAILABLE = " customizations are not available";
+    private static final String CUSTOMIZATION_IS_NOT_AVAILABLE = " customization is not available";
     private SubscriptionsService subscriptionsService;
     private SubscriptionCustomizationConfigurationService subscriptionCustomizationConfigurationService;
 
@@ -61,8 +66,27 @@ public class SubscriptionsResource {
             throw new WebApplicationException(EITHER_INTTRA_COMPANY_ID_OR_EDI_FTP_ID_ID_IS_MANDATORY, Response.Status.BAD_REQUEST);
         }
 
+        validateCustomization(subscription.getCustomizations());
+
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
         return subscriptionsService.createOrUpdate(actor, subscription);
+    }
+
+    private void validateCustomization(List<Customization> customizations) {
+        if (customizations.size() > 0) {
+            List<String> unValidCustomizationList = new ArrayList<>();
+            customizations.forEach(customization -> {
+              if (!subscriptionCustomizationConfigurationService.isCustomizationExist(customization.getName())) {
+                  unValidCustomizationList.add(customization.getName());
+              }
+            });
+            if (unValidCustomizationList.size() > 0 ) {
+                throw new WebApplicationException(unValidCustomizationList.stream()
+                      .collect(Collectors.joining(",")) +
+                      (unValidCustomizationList.size() == 1 ? CUSTOMIZATION_IS_NOT_AVAILABLE : CUSTOMIZATIONS_ARE_NOT_AVAILABLE),
+                      Response.Status.BAD_REQUEST);
+            }
+        }
     }
 
     @POST
