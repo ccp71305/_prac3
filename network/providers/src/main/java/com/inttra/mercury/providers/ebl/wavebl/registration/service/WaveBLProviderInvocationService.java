@@ -26,6 +26,18 @@ public class WaveBLProviderInvocationService extends ProviderInvocationService {
 
     @Override
     protected void providerSpecificProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
+        /**
+         * case 1: Positive
+         *  Update status to 'SUBMITTED'
+         *
+         *  case 1: Negative -> Validation Error from WaveBL / Service not found.
+         *      Create -  WaveBLInttraResponse
+         *                  Add error details
+         *                  Update status  - failed
+         *           UpdateResponse(providerInvocation);
+         *
+         *
+         */
 
     }
 
