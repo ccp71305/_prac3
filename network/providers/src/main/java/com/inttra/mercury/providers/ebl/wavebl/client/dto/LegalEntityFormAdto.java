@@ -1,4 +1,4 @@
-package com.inttra.mercury.ebl.waveblclient.dto;
+package com.inttra.mercury.providers.ebl.wavebl.client.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
