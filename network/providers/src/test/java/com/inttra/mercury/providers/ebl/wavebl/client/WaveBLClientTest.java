@@ -9,6 +9,7 @@ import com.inttra.mercury.providers.ebl.wavebl.client.dto.WaveBLRegistrationForm
 import com.inttra.mercury.providers.ebl.wavebl.client.dto.WaveBLResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.client.JerseyClientBuilder;
+import org.junit.Assert;
 import org.junit.Test;
 
 import javax.ws.rs.client.Client;
@@ -17,12 +18,11 @@ import java.util.Optional;
 @Slf4j
 public class WaveBLClientTest {
 
-    @Test
+    //@Test
     public void registerConsignee() {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
-        //jerseyClient.register(new LoggingFilter());
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 
         WaveBLRegistrationFormRequestDto waveBlRegistrationFormRequestDto = new WaveBLRegistrationFormRequestDto();
@@ -62,6 +62,8 @@ public class WaveBLClientTest {
 
         String invitationCode = "wave25854";
         Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
+        Assert.assertEquals(response.get().getErrorMessage(), "The third party id is already registered on Wave BL");
+        Assert.assertEquals(response.get().getErrorCode(), 10);
         log.info("response {}", response);
     }
 
@@ -70,7 +72,6 @@ public class WaveBLClientTest {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
-        //jerseyClient.register(new LoggingFilter());
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 
         WaveBLRegistrationFormRequestDto waveBlRegistrationFormRequestDto = new WaveBLRegistrationFormRequestDto();
@@ -118,7 +119,6 @@ public class WaveBLClientTest {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
-        //jerseyClient.register(new LoggingFilter());
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 
         WaveBLRegistrationFormRequestDto waveBlRegistrationFormRequestDto = new WaveBLRegistrationFormRequestDto();
