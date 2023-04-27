@@ -53,7 +53,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- for JWT client -->
+        <!-- JWT client -->
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcprov-jdk15on</artifactId>

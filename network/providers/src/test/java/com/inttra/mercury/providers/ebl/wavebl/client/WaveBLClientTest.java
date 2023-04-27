@@ -1,7 +1,6 @@
 package com.inttra.mercury.providers.ebl.wavebl.client;
 
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.providers.ebl.wavebl.client.WaveBlClient;
 import com.inttra.mercury.providers.ebl.wavebl.client.dto.Invitation;
 import com.inttra.mercury.providers.ebl.wavebl.client.dto.LegalEntityFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.client.dto.OrganizationFormAdto;
@@ -10,6 +9,7 @@ import com.inttra.mercury.providers.ebl.wavebl.client.dto.WaveBLRegistrationForm
 import com.inttra.mercury.providers.ebl.wavebl.client.dto.WaveBLResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.client.JerseyClientBuilder;
+import org.junit.Test;
 
 import javax.ws.rs.client.Client;
 import java.util.Optional;
@@ -17,7 +17,7 @@ import java.util.Optional;
 @Slf4j
 public class WaveBLClientTest {
 
-    //@Test
+    @Test
     public void registerConsignee() {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
