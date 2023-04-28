@@ -188,6 +188,7 @@ public class PISEFeedHandler {
                                           Set<String> bkMatchedParties) {
         if (booking != null) {
             final Set<String> addedRoles = new HashSet<>();
+            final Set<String> bkCompaniesWithoutRole = new HashSet<>();
             List<TransactionParty> bkParties;
             if (booking.isCoreBooking()) {
                 bkParties = booking.calcAllHeaderParties();
@@ -202,6 +203,13 @@ public class PISEFeedHandler {
                     identifierType.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
                     identifierType.setRole(PIPartyIdentifierRoleValues.fromValue(party.getPartyRole()));
                 }
+                if (identifierType.getRole() == null) {
+                    if(bkCompaniesWithoutRole.contains(party.getPartyINTTRACompanyId())) {
+                        return;
+                    }
+                    bkCompaniesWithoutRole.add(party.getPartyINTTRACompanyId());
+                }
+
                 identifierType.setValue(party.getPartyINTTRACompanyId());
                 partiesWithAccess.getPartyIdentifier().add(identifierType);
                 bkMatchedParties.add(party.getPartyINTTRACompanyId());
