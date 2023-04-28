@@ -171,7 +171,7 @@ public class ScheduleGeneratorProcessor {
         PortPairSchedule portPairSchedule = new PortPairSchedule();
         portPairSchedule.setInterchangeTimestamp(utcDateTime);
         portPairSchedule.setDocumentTimestamp(utcDateTime);
-        portPairSchedule.setActionType(ActionType.REPLACE.getAttribute());
+        portPairSchedule.setActionType(ActionType.REISSUE.getAttribute());
         portPairSchedule.setScacCode(inttraSchedule.getScac());
 
         portPairSchedule.setScacCode(inttraSchedule.getScac());
