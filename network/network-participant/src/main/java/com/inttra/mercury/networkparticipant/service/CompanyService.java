@@ -29,6 +29,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsAdmin;
+
 @Slf4j
 public class CompanyService {
 
@@ -104,10 +106,16 @@ public class CompanyService {
     }
 
     @Transactional
-    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
-
+    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal, boolean ofacOverride) {
         if (networkParticipant != null && networkParticipant.getId() > 0) {
             validateCompanyName(networkParticipant);
+
+            /**
+             * Validate if the loggedInUser is either
+             * INTTRA Admin
+             * COMPANY ADMIN of the same company that he/she is trying to update.
+             */
+            validateLoggedInUserAsAdmin(inttraPrincipal, networkParticipant);
 
             //ION-889
             if(!ofacOverride) {
@@ -144,12 +152,18 @@ public class CompanyService {
         return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
     }
 
-    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal, boolean ofacOverride) {
 
         if (address != null && networkParticipantId != null) {
             NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
-
             validateCompanyAddress(address, np);
+
+            /**
+             * Validate if the loggedInUser is either
+             * INTTRA Admin
+             * COMPANY ADMIN of the same company that he/she is trying to update.
+             */
+            validateLoggedInUserAsAdmin(inttraPrincipal, np);
 
             //ION-889
             if(!ofacOverride) {
@@ -265,5 +279,4 @@ public class CompanyService {
             return null;
         }
     }
-
 }
