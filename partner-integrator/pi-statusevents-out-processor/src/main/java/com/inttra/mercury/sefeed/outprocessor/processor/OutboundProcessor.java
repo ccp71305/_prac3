@@ -1,6 +1,7 @@
 package com.inttra.mercury.sefeed.outprocessor.processor;
 
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
@@ -55,7 +56,10 @@ public class OutboundProcessor extends AbstractTask {
 
     @Override
     public void process(final Message message, final String pickupQueueUrl) {
-        processMessage(getKey(message));
+        String containerEventId = getKey(message);
+        if (null != containerEventId) {
+            processMessage(containerEventId);
+        }
     }
 
     public void processMessage(String keyId) {
@@ -100,10 +104,16 @@ public class OutboundProcessor extends AbstractTask {
         SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
         DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
         Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-        if (!keys.containsKey("id")) {
-            throw new RuntimeException("id key not found.");
+        switch (OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
+            case MODIFY:
+                if (!keys.containsKey("id")) {
+                    throw new RuntimeException("id key not found.");
+                }
+                return keys.get("id").getS();
+            default:
+                log.info("Ignoring the non-modify events for container event with  :" +  keys.get("id").getS() +" for event "+dynamodbStreamRecord.getEventName());
         }
-        return keys.get("id").getS();
+       return null;
     }
 
     private ContainerEvent getContainerEvent(String keyId) {
