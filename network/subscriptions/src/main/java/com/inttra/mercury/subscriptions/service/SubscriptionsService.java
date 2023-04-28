@@ -14,6 +14,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -108,7 +109,7 @@ public class SubscriptionsService {
             throw new IllegalArgumentException("Invalid email Address");
         }
 
-        if (subscription.getCustomizations().size() > 0) {
+        if (Objects.nonNull(subscription.getCustomizations()) && subscription.getCustomizations().size() > 0) {
             List<String> inValidCustomizationList = customizationConfigurationDAO.findCustomizations().stream()
                     .filter(configName -> subscription.getCustomizations().stream()
                             .anyMatch(customization -> customization.getName().equals(configName)))
