@@ -7,13 +7,13 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class SubscriptionCustomizationConfiguration {
+public class CustomizationConfiguration {
 
     private Integer id;
-    private String subscriptionType;
+    private String subscriptionIdentifier;
     private String module;
     private String context;
     private String displayName;
     private String name;
-    private boolean isCarrierSCACsPresent;
+    private boolean areCarrierScacsRequired;
 }
