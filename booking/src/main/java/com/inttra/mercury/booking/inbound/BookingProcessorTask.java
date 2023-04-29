@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
@@ -69,10 +70,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -101,6 +104,8 @@ public class BookingProcessorTask {
 	public static final String ERROR_213002 = "213002";
 	public static final String ERROR_215053 = "215053";
 	public static final MessageSupport messages = new MessageSupport("BookingState");
+	
+	public static final String NETWORK_RETRY_FAILURE_SEARCH_STRING = "Could not connect / retrieve";
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
@@ -160,6 +165,7 @@ public class BookingProcessorTask {
     	MetaData metaData = null;
     	Event inbound = null;
     	boolean success = true;
+		boolean reprocessInbFailure = false;
     	Map<String, String> tokens = new HashMap<>();
     	tokens.put(EventGenerator.TOKEN_IGNORED, "false");
     	try {
@@ -243,12 +249,15 @@ public class BookingProcessorTask {
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (InternalException e) {
+			log.error("InternalException occurred", e);
     		log.error(e.getMessage());
+		    reprocessInbFailure = logExceptionDetails(e, metaData);
     		success = false;
     		outboundService.processInternalError(e.getContract(), e, metaData);
     		return new BookingResult(CollectionSupport.list(new CodedExceptionImpl(BookingExceptionMapper.CODE_000200, e.getMessage())));
     	} catch (Exception e) {
     		log.error("Unexpected exception occurred", e);
+		    reprocessInbFailure = logExceptionDetails(e, metaData);
     		success = false;
     		InternalException internalException = new InternalException("Unexpected exception occurred.", e);
     		outboundService.processInternalError(null, internalException, metaData);
@@ -258,11 +267,109 @@ public class BookingProcessorTask {
     			eventLogger.logCloseRunEvent(inbound, metaData, success, tokens);
     		} finally {
     			// Errors count as processed, no reason to retry message.
-    			successCallback.accept(message);
+			    // except Network API failures
+			    if(!reprocessInbFailure) {
+					// delete the message from SQS if it is not retryable
+				    successCallback.accept(message);
+			    }else{
+				    /** 
+				     * In production, during EDI Inbound processing, we can encounter an InternalException or UncheckedExecutionException, due to Network API failing from "HTTP 502 Bad Gateway" even after 5 capped exponential retries.
+				     * In such cases, the <code>reprocessInbFailure</code> flag will be evaluated to true and 
+				     * the inbound EDI message will remain in SQS for automatic re-processing (not deleted) 
+				     * 
+				     * After the visibility timeout of 2 min, another Consumer thread will then pick up this message from the SQS.  This will give additional opportunities for the message to get auto re-processed and not cause an Inbound failure.
+				     * 
+				     */
+					log.info("Message not deleted. Will be retried by a consumer thread after visibility timeout. Filename = {}, Message id = {}, Workflow id = {}", 
+							metaData.getFileName(),
+							metaData.getMessageId(),
+							metaData.getWorkflowId());
+			    }
     		}
     	}
     }
 
+	private boolean logExceptionDetails(Exception ex, MetaData metadata){
+		boolean retVal = false;
+		if(metadata != null) {
+			String messageId = metadata.getMessageId();
+			String workflowId = metadata.getWorkflowId();
+			String rootWorkFlowId = metadata.getRootWorkflowId();
+
+			String rawMsg = ex.getMessage();
+
+			Optional<String> inbS3fnameOpt = metadata.getProjections().entrySet().stream()
+					.filter(x -> x.getKey().equalsIgnoreCase("inboundS3FileName"))
+					.map(x -> x.getValue())
+					.findFirst();
+			Optional<String> mftOpt = metadata.getProjections().entrySet().stream()
+					.filter(x -> x.getKey().equalsIgnoreCase("mftId"))
+					.map(x -> x.getValue())
+					.findFirst();
+			Optional<String> ediOpt = metadata.getProjections().entrySet().stream()
+					.filter(x -> x.getKey().equalsIgnoreCase("ediId"))
+					.map(x -> x.getValue())
+					.findFirst();
+			Optional<String> ipIdOpt = metadata.getProjections().entrySet().stream()
+					.filter(x -> x.getKey().equalsIgnoreCase("integrationProfileId"))
+					.map(x -> x.getValue())
+					.findFirst();
+			Optional<String> contextCodeOpt = metadata.getProjections().entrySet().stream()
+					.filter(x -> x.getKey().equalsIgnoreCase("contextCode"))
+					.map(x -> x.getValue())
+					.findFirst();
+			log.info("Exception details to determine if this is a Network API failure, and if this should be retried :");
+			log.error("Exception message = {}", rawMsg);
+			log.error("Context code = {}", (contextCodeOpt.isPresent() ? contextCodeOpt.get() : ""));
+			log.error("Message id = {}, Inbound S3 file = {}", messageId, (inbS3fnameOpt.isPresent() ? inbS3fnameOpt.get() : ""));
+			log.error("FTP id = {}, EDI id = {}", (mftOpt.isPresent() ? mftOpt.get() : ""), (ediOpt.isPresent() ? ediOpt.get() : ""));
+			log.error("Workflow id = {}, Root workflow id = {}", workflowId, rootWorkFlowId);
+
+			if (ex instanceof InternalException) {
+				/**
+				 * Network API calls exhausted after 5 retries and NetworkServiceClient throws InternalException
+				 */
+				final String parsedMessage = ex.getMessage();
+				final Throwable lastException = ((InternalException) ex).getException();
+
+				log.error("InternalException message = {}", parsedMessage);
+
+				if (lastException != null) {
+					log.error("Nested exception message for InternalException = {}", lastException.getMessage()); // this is usually "HTTP 502 Bad Gateway"
+				}
+				//search string is "Could not connect / retrieve"
+				if (exceptionPredicate(parsedMessage, x -> x.contains(NETWORK_RETRY_FAILURE_SEARCH_STRING))) {
+					retVal = true;
+				}
+			}
+
+			if (ex instanceof UncheckedExecutionException) {
+
+				// Guava cache re-throws as UncheckedExecutionException and wraps the InternalException thrown by NetworkServiceClient as the cause 
+				// when NetworkServiceClient fails to connect to Network API  
+				final String parsedMessage = ex.getMessage();
+				final Throwable lastException = ex.getCause();
+
+				log.error("UncheckedExecutionException message = {}", parsedMessage);
+
+				if (lastException != null) {
+					// Could not connect / retrieve " + path  + " from network after " +maxRetries + " retries.
+					log.error("Nested exception message for UncheckedExecutionException = {}", lastException.getMessage());
+					if (exceptionPredicate(lastException.getMessage(), x -> x.contains(NETWORK_RETRY_FAILURE_SEARCH_STRING))) {
+						retVal = true;
+					}
+				}
+			}
+		}else{
+			log.info("MetaData is null");
+		}
+		return retVal;
+	}
+	
+	private boolean exceptionPredicate(String exceptionString, Predicate<String> predicateFilter){
+		return predicateFilter.test(exceptionString);
+	}
+	
     private BookingResult executeRAC(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
 		if (Channel.DESKTOP != customerRequest.getChannel()) {

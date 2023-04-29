@@ -80,7 +80,7 @@ public class MigrationLogic {
                 return true;
             } else {
                 if(bookings.get(bookings.size() -1).isCoreBooking()) {
-                    log.info("Dropping message for booker {} shipmentId {}", request.getBookerId(), request.getShipmentId());
+                    log.info("Dropping message for booker {} shipmentId {}", bookerId, request.getShipmentId());
                     return false;
                 } else  {
                     return true;
