@@ -76,7 +76,7 @@ public class WaveBlClient {
         jwtHeader.put("alg", "RS512");
         jwtHeader.put("typ", "JWT");
         String json = JsonSupport.toJsonString(payload);
-        log.info("JSON: {}", json);
+        log.debug("JSON: {}", json);
 
         try {
             RSAPrivateKey rsaPrivateKey = rsa.getPrivateKey();
@@ -85,7 +85,7 @@ public class WaveBlClient {
                     .withHeader(jwtHeader)
                     .withPayload(JsonSupport.fromJson(json, HashMap.class))
                     .sign(Algorithm.RSA512(rsaPrivateKey));
-            log.info("JWT Token : {}", jwtToken);
+            log.debug("JWT Token : {}", jwtToken);
             return jwtToken;
         } catch (Exception e) {
             throw new RuntimeException("Error when generate token", e);
