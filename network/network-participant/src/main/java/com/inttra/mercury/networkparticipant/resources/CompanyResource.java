@@ -81,7 +81,7 @@ public class CompanyResource {
     @PUT
     @Timed
     @Path("/companyname")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public NetworkParticipant updateCompanyName(@Context SecurityContext context,
                                                 @Valid @NotNull NetworkParticipant networkParticipant,
                                                 @DefaultValue("false") @QueryParam("ofacOverride") boolean ofacOverride) {
@@ -92,7 +92,7 @@ public class CompanyResource {
     @PUT
     @Timed
     @Path("/companyaddress/{networkparticipantid}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public Address updateCompanyAddress(@Context SecurityContext context,
                                         @Valid @NotNull Address address,
                                         @NotNull @PathParam("networkparticipantid") Integer networkParticipantId,

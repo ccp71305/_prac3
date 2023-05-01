@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Collections;
@@ -28,6 +29,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsAdmin;
 
 @Slf4j
 public class CompanyService {
@@ -104,10 +107,17 @@ public class CompanyService {
     }
 
     @Transactional
-    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
-
+    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal, boolean ofacOverride) {
         if (networkParticipant != null && networkParticipant.getId() > 0) {
             validateCompanyName(networkParticipant);
+
+            /**
+             * Access Validation
+             * Validate if the loggedIn User is either inttra admin or company admin
+             * Check for parent child relation-ship between the logged-User Np and Networkparticipant that is updated
+             */
+            NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+            validateCompanyRelationship(loggedInUserNp, networkParticipant);
 
             //ION-889
             if(!ofacOverride) {
@@ -144,12 +154,20 @@ public class CompanyService {
         return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
     }
 
-    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal, boolean ofacOverride) {
 
         if (address != null && networkParticipantId != null) {
             NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
-
             validateCompanyAddress(address, np);
+
+            /**
+             * Access Validation
+             * Validate if the loggedIn User is either inttra admin or company admin
+             * Check for parent child relation-ship between the logged-User Np and Networkparticipant that is updated
+             */
+            NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+            validateCompanyRelationship(loggedInUserNp, np);
+
 
             //ION-889
             if(!ofacOverride) {
@@ -266,4 +284,18 @@ public class CompanyService {
         }
     }
 
+    private void validateCompanyRelationship(NetworkParticipant parentNetworkParticipant, NetworkParticipant relatedNetworkParticipant) {
+        if(parentNetworkParticipant.isINTTRA()) {
+            return;
+        }
+
+        if(parentNetworkParticipant.getId() == relatedNetworkParticipant.getId()) {
+            return;
+        }
+
+        if(mercuryCompanyService.checkIfParentChildRelationshipExists(parentNetworkParticipant.getId(), relatedNetworkParticipant.getId())) {
+            return;
+        }
+        throw new ForbiddenException(String.format("User from %s is not allowed to perform the action on %s", parentNetworkParticipant.getInttraCompanyId(), relatedNetworkParticipant.getInttraCompanyId()));
+    }
 }
