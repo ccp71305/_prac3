@@ -1,9 +1,9 @@
-package com.inttra.mercury.common.resource;
+package com.inttra.mercury.providers.common.resource;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.common.model.ProviderType;
-import com.inttra.mercury.common.service.ProviderConfigurationService;
+import com.inttra.mercury.providers.common.model.ProviderType;
+import com.inttra.mercury.providers.common.service.ProviderConfigurationService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.Valid;

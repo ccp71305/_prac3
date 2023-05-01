@@ -1,10 +1,7 @@
-package com.inttra.mercury.common.service;
+package com.inttra.mercury.providers.common.service;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
-import com.inttra.mercury.common.model.ProviderType;
-import com.inttra.mercury.common.persistance.ProviderConfigurationDao;
-import com.inttra.mercury.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -18,6 +15,9 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.providers.common.model.ProviderType;
+import com.inttra.mercury.providers.common.persistance.ProviderConfigurationDao;
+import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;

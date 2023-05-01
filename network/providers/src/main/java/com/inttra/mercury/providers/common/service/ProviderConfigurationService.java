@@ -1,10 +1,10 @@
-package com.inttra.mercury.common.service;
+package com.inttra.mercury.providers.common.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.common.model.ProviderConfiguration;
-import com.inttra.mercury.common.model.ProviderConfigurationAttributeType;
-import com.inttra.mercury.common.model.ProviderType;
-import com.inttra.mercury.common.persistance.ProviderConfigurationDao;
+import com.inttra.mercury.providers.common.model.ProviderConfiguration;
+import com.inttra.mercury.providers.common.model.ProviderConfigurationAttributeType;
+import com.inttra.mercury.providers.common.model.ProviderType;
+import com.inttra.mercury.providers.common.persistance.ProviderConfigurationDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.slf4j.Slf4j;

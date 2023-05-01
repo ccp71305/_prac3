@@ -21,8 +21,9 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
-import com.inttra.mercury.common.persistance.ProviderConfigurationMapper;
-import com.inttra.mercury.common.resource.ProviderConfigurationResource;
+import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
+import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
+import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
@@ -114,6 +115,7 @@ import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.partnerships.service.PartnershipInttraService;
 import com.inttra.mercury.partnerships.service.PartnershipService;
+import com.inttra.mercury.providers.common.resource.ProviderResource;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
@@ -208,7 +210,8 @@ public class NetworkServices {
                 CarrierConnectionMapper.class,
                 SubscriptionCustomizationConfigurationMapper.class,
                 ConnectionNotificationMapper.class,
-                ProviderConfigurationMapper.class);
+                ProviderConfigurationMapper.class,
+                ProviderInvocationMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -272,7 +275,8 @@ public class NetworkServices {
                 ConnectionRulesResource.class,
                 CarrierConnectionsResource.class,
                 DGSResource.class,
-                ProviderConfigurationResource.class));
+                ProviderConfigurationResource.class,
+                ProviderResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -359,6 +363,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
                 .moduleGenerator((c, e) -> new CarrierConnectionsModule(c, e))
+                .moduleGenerator((c, e) -> new ProviderModule(c, e))
                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                 .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
                 .build();
