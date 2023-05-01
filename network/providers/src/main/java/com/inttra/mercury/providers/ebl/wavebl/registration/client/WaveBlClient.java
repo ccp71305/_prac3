@@ -5,6 +5,8 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRegistrationFormRequestDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
@@ -26,15 +28,17 @@ import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
+@Singleton
 public class WaveBlClient {
 
+    private static final String WAVE_BL_SERVICE_KEY = "wavebl-registration-by-jwt";
     private final Client jerseyClient;
     private final String waveBlRegistrationUrl;
 
     private RSA rsa = new RSA();
 
     @Inject
-    public WaveBlClient(Client jerseyClient, ServiceDefinition serviceDefinition) {
+    public WaveBlClient(Client jerseyClient, @Named(WAVE_BL_SERVICE_KEY) ServiceDefinition serviceDefinition) {
         this.jerseyClient = jerseyClient;
         this.waveBlRegistrationUrl = serviceDefinition.getUri();
     }

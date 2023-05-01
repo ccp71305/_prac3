@@ -168,6 +168,8 @@ serviceDefinitions:
   - name: paycargo-signup
     uri: https://apitest.paycargo.com/signup
     retryCount: 1
+  - name: wavebl-registration-by-jwt
+    uri: https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT
 
 subscriptionConfig:
   saltKey: /inttra2/qa/subscriptions/salt
