@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocationStatus;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,9 +15,12 @@ import java.util.stream.Collectors;
 @Slf4j
 public class WaveBLProviderInvocationService extends ProviderInvocationService {
 
+    private WaveBlClient waveBlClient;
+
     @Inject
-    public WaveBLProviderInvocationService() {
+    public WaveBLProviderInvocationService(WaveBlClient waveBlClient) {
         super();
+        this.waveBlClient = waveBlClient;
     }
 
     @Override
