@@ -132,6 +132,16 @@ public class Utils {
         AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
     }
 
+    public static void validateLoggedInUserAsAdmin(InttraPrincipal loggedInUser,List<Integer> relatedInttraCompanyIdList) {
+        Map<String, String> rolesCompanyIdMap = new HashMap<>();
+        rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
+        relatedInttraCompanyIdList.stream().filter(inttraCompanyId -> inttraCompanyId != null && inttraCompanyId > 0)
+                .forEach(inttraCompanyId -> {
+                    rolesCompanyIdMap.put(COMPANY_USER_ADMIN_ROLE, inttraCompanyId.toString());
+                });
+        AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
+    }
+
     /**
      * Logged In User must either be an Inttra Admin
      * Or must have carrier approval roles.

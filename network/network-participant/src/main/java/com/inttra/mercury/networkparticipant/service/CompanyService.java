@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Collections;
@@ -111,11 +112,12 @@ public class CompanyService {
             validateCompanyName(networkParticipant);
 
             /**
-             * Validate if the loggedInUser is either
-             * INTTRA Admin
-             * COMPANY ADMIN of the same company that he/she is trying to update.
+             * Access Validation
+             * Validate if the loggedIn User is either inttra admin or company admin
+             * Check for parent child relation-ship between the logged-User Np and Networkparticipant that is updated
              */
-            validateLoggedInUserAsAdmin(inttraPrincipal, networkParticipant);
+            NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+            validateCompanyRelationship(loggedInUserNp, networkParticipant);
 
             //ION-889
             if(!ofacOverride) {
@@ -159,11 +161,13 @@ public class CompanyService {
             validateCompanyAddress(address, np);
 
             /**
-             * Validate if the loggedInUser is either
-             * INTTRA Admin
-             * COMPANY ADMIN of the same company that he/she is trying to update.
+             * Access Validation
+             * Validate if the loggedIn User is either inttra admin or company admin
+             * Check for parent child relation-ship between the logged-User Np and Networkparticipant that is updated
              */
-            validateLoggedInUserAsAdmin(inttraPrincipal, np);
+            NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+            validateCompanyRelationship(loggedInUserNp, np);
+
 
             //ION-889
             if(!ofacOverride) {
@@ -278,5 +282,20 @@ public class CompanyService {
         }else {
             return null;
         }
+    }
+
+    private void validateCompanyRelationship(NetworkParticipant parentNetworkParticipant, NetworkParticipant relatedNetworkParticipant) {
+        if(parentNetworkParticipant.isINTTRA()) {
+            return;
+        }
+
+        if(parentNetworkParticipant.getId() == relatedNetworkParticipant.getId()) {
+            return;
+        }
+
+        if(mercuryCompanyService.checkIfParentChildRelationshipExists(parentNetworkParticipant.getId(), relatedNetworkParticipant.getId())) {
+            return;
+        }
+        throw new ForbiddenException(String.format("User from %s is not allowed to perform the action on %s", parentNetworkParticipant.getInttraCompanyId(), relatedNetworkParticipant.getInttraCompanyId()));
     }
 }

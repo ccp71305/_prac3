@@ -1,6 +1,7 @@
 package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
 import com.google.common.base.Strings;
+import com.google.common.base.Supplier;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.geography.model.Country;
@@ -19,6 +20,7 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyCreationReques
 import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.text.WordUtils;
 
@@ -327,5 +329,19 @@ public class MercuryCompanyService {
                 throw new IllegalArgumentException(String.format("Government Tax Id cannot exceed %s characters", MAX_LENGTH_GOVERNMENT_TAX_ID));
             }
         }
+    }
+
+    public Supplier<Optional<NetworkParticipant>> getLoggedInUserNetworkParticipantSupplier(InttraPrincipal inttraPrincipal) {
+        if (inttraPrincipal.getNetworkParticipantId() != null && inttraPrincipal.getNetworkParticipantId() > 0) {
+            return () -> Optional.ofNullable(networkParticipantDao.getNetworkParticipantById(inttraPrincipal.getNetworkParticipantId()));
+        }
+        return () -> Optional.ofNullable(networkParticipantDao.getNetworkParticipantByInttraCompanyId(inttraPrincipal.getCompanyId().toString()));
+    }
+
+    public boolean checkIfParentChildRelationshipExists(int parentNetworkParticipantId, int childNetworkParticipantId) {
+        if(parentNetworkParticipantId == childNetworkParticipantId) {
+            return true;
+        }
+        return CollectionSupport.collectionHas(networkParticipantDao.getChildrenNetworkParticipantIds(parentNetworkParticipantId), childNetworkParticipantId);
     }
 }
