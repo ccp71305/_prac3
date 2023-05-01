@@ -1,16 +1,16 @@
-package com.inttra.mercury.providers.ebl.wavebl.client;
+package com.inttra.mercury.providers.ebl.wavebl.registration.client;
 
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.providers.ebl.wavebl.client.dto.Invitation;
-import com.inttra.mercury.providers.ebl.wavebl.client.dto.LegalEntityFormAdto;
-import com.inttra.mercury.providers.ebl.wavebl.client.dto.OrganizationFormAdto;
-import com.inttra.mercury.providers.ebl.wavebl.client.dto.UserFormAdto;
-import com.inttra.mercury.providers.ebl.wavebl.client.dto.WaveBLRegistrationFormRequestDto;
-import com.inttra.mercury.providers.ebl.wavebl.client.dto.WaveBLResponse;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Invitation;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.LegalEntityFormAdto;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.OrganizationFormAdto;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.UserFormAdto;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRegistrationFormRequestDto;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.client.JerseyClientBuilder;
 import org.junit.Assert;
-import org.junit.Test;
 
 import javax.ws.rs.client.Client;
 import java.util.Optional;

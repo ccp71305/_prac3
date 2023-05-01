@@ -1,4 +1,4 @@
-package com.inttra.mercury.providers.ebl.wavebl.client;
+package com.inttra.mercury.providers.ebl.wavebl.registration.client;
 
 import com.amazonaws.util.IOUtils;
 import com.auth0.jwt.JWT;
@@ -6,8 +6,8 @@ import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.google.inject.Inject;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.providers.ebl.wavebl.client.dto.WaveBLRegistrationFormRequestDto;
-import com.inttra.mercury.providers.ebl.wavebl.client.dto.WaveBLResponse;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRegistrationFormRequestDto;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
