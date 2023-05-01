@@ -35,7 +35,7 @@ public class NetworkServiceIntegrationTest {
         return bookingServer.getInjector().getInstance(clazz);
     }
 
-    @BeforeGroups(groups = {"networkservicestub", "networkservicesstub2"})
+    @BeforeGroups(groups = {"networkservicestub", "networkservicestub2"})
     public static void init() throws Exception {
 
     	wireMockServerSupport = new WireMockServerSupport();
@@ -51,7 +51,7 @@ public class NetworkServiceIntegrationTest {
         bookingServer.run("server", config.getAbsolutePath());
     }
 
-    @AfterGroups(groups = {"networkservicestub", "networkservicesstub2"})
+    @AfterGroups(groups = {"networkservicestub", "networkservicestub2"})
     public static void destroy() throws Exception {
         if (wireMockServerSupport != null) {
             try {
