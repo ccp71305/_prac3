@@ -8,9 +8,11 @@ import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.service.UserService;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -26,10 +28,12 @@ import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSec
 public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
 
     private NetworkParticipantService networkParticipantService;
+    private UserService userService;
 
     @Inject
-    public SecondaryCompanyOptionsBuilder(NetworkParticipantService networkParticipantService) {
+    public SecondaryCompanyOptionsBuilder(NetworkParticipantService networkParticipantService, UserService userService) {
         this.networkParticipantService = networkParticipantService;
+        this.userService = userService;
     }
 
     /**
@@ -63,6 +67,11 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
                     .collect(Collectors.toSet());
         }
         return resultOptions;
+    }
+
+    private List<UserCompany> getUserCompanies(int userId) {
+        return Optional.ofNullable(userService.getUserCompanies(userId))
+                .orElse(Collections.emptyList());
     }
 
     /**
@@ -104,24 +113,16 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
      */
     @Override
     public Set<Option> getOptionForUser(String token, User user) {
-        Set<Integer> linkedCompanies = new HashSet<>();
-        if (user.getLinkedCompanies() != null) {
-            linkedCompanies.addAll(user.getLinkedCompanies());
-        }
-        linkedCompanies.add(user.getCompanyId());
-        return linkedCompanies.stream()
-                .map(inttraCompanyID -> getRelatedNetworkParticipantList(linkedCompanies.stream()
-                        .map(companyId -> companyId.toString())
-                        .collect(Collectors.toList())))
-                .flatMap(List::stream)
+        List<UserCompany> userCompanies = getUserCompanies(user.getUserId());
+        return userCompanies.stream()
                 .filter(Objects::nonNull)
-                .map(networkParticipant ->
-                                Option.builder()
-                                        .id(networkParticipant.getInttraCompanyId().toString())
-                                        .name(networkParticipant.getInttraCompanyId().toString())
-                                        .description(networkParticipant.getName())
-                                        .build()
-                        ).collect(Collectors.toSet());
+                .filter(userCompany -> !userCompany.getPreferred())
+                .map(userCompany -> Option.builder()
+                        .id(userCompany.getInttraCompanyId().toString())
+                        .name(userCompany.getInttraCompanyId().toString())
+                        .description(userCompany.getCompanyName())
+                        .build())
+                .collect(Collectors.toSet());
     }
 
     /**

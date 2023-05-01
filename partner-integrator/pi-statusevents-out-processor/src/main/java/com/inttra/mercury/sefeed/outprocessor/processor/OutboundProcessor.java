@@ -59,6 +59,7 @@ public class OutboundProcessor extends AbstractTask {
     }
 
     public void processMessage(String keyId) {
+        log.info("Starting processing of visibility Container Event message with id :" + keyId);
         String workflowId = UUID.randomUUID().toString();
         boolean processingStatus = false;
         Map<String, String> tokens = new HashMap<>();
@@ -68,6 +69,7 @@ public class OutboundProcessor extends AbstractTask {
         try {
             if (keyId.startsWith(AWS_CONTAINER_EVENT_KEY)) {
                 ContainerEvent containerEvent = getContainerEvent(keyId);
+                log.info("Fetched Container Event from DB with Id :" + keyId);
                 if (containerEvent != null && containerEvent.getEnrichedProperties() != null) {
                     String payload = feedHandler.exportContainerEventAsXML(containerEvent);
 

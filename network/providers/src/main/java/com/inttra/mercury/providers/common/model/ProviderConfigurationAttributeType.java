@@ -1,4 +1,4 @@
-package com.inttra.mercury.common.model;
+package com.inttra.mercury.providers.common.model;
 
 public enum ProviderConfigurationAttributeType {
     TEXT,

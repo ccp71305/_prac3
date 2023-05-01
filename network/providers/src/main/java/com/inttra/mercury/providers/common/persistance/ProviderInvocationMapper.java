@@ -1,0 +1,58 @@
+package com.inttra.mercury.providers.common.persistance;
+
+import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderType;
+import com.inttra.mercury.providers.common.model.RequestType;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+
+public interface ProviderInvocationMapper {
+
+    @Insert("INSERT INTO Network.ProviderInvocation " +
+            "(providerType, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy) \n" +
+            " VALUES( #{pi.providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{pi.providerNetworkParticipantId, jdbcType=INTEGER}, " +
+            " #{pi.requestorNetworkParticipantId, jdbcType=INTEGER}, #{pi.requestType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{pi.requestId}, " +
+            " #{pi.request, typeHandler=com.inttra.mercury.providers.common.model.ProviderRequestTypeHandler}, #{pi.status}, " +
+            " #{pi.response, typeHandler=com.inttra.mercury.providers.common.model.ProviderResponseTypeHandler}, #{pi.responseId}, " +
+            " #{pi.active, jdbcType=BOOLEAN}, CURRENT_TIMESTAMP, #{pi.createdBy}, CURRENT_TIMESTAMP, #{pi.lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    void insertProviderInvocation(@Param("pi") ProviderInvocation providerInvocation);
+
+    @Select("SELECT Id, providerType, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
+            " request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ProviderInvocation where Id = #{id}")
+    @Results(id = "ProviderInvocationResult", value = {
+            @Result(column = "Id", property = "id"),
+            @Result(column = "providerType", property = "providerType", javaType = ProviderType.class),
+            @Result(column = "providerNetworkParticipantId", property = "providerNetworkParticipantId"),
+            @Result(column = "requestorNetworkParticipantId", property = "requestorNetworkParticipantId"),
+            @Result(column = "requestType", property = "requestType", javaType = RequestType.class),
+            @Result(column = "requestId", property = "requestId"),
+            @Result(column = "request", property = "request", typeHandler = com.inttra.mercury.providers.common.model.ProviderRequestTypeHandler.class),
+            @Result(column = "status", property = "status"),
+            @Result(column = "response", property = "response", typeHandler = com.inttra.mercury.providers.common.model.ProviderResponseTypeHandler.class),
+            @Result(column = "responseId", property = "responseId"),
+            @Result(column = "active", property = "active", javaType = Boolean.class),
+            @Result(column = "createdDate", property = "createdDate"),
+            @Result(column = "createdBy", property = "createdBy"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+    })
+    ProviderInvocation getProviderInvocationById(@Param("id") int id);
+
+    @Update("UPDATE Network.ProviderInvocation SET status=#{pi.status} , " +
+            " response=#{pi.response, typeHandler=com.inttra.mercury.providers.common.model.ProviderResponseTypeHandler}, " +
+            " responseId=#{pi.responseId}, lastModifiedDate=CURRENT_TIMESTAMP, " +
+            " lastModifiedBy=#{pi.lastModifiedBy} WHERE Id= #{pi.id}")
+    void updateProviderInvocationResponse(@Param("pi") ProviderInvocation providerInvocation);
+
+    @Update("UPDATE Network.ProviderInvocation SET status=#{pi.status} , " +
+            " lastModifiedDate=CURRENT_TIMESTAMP, " +
+            " lastModifiedBy=#{pi.lastModifiedBy} WHERE Id= #{pi.id}")
+    void updateProviderInvocationStatus(@Param("pi") ProviderInvocation providerInvocation);
+}

@@ -243,6 +243,10 @@ public class MercuryUserService {
                 .collect(Collectors.toSet());
     }
 
+    public List<UserCompany> getUserCompanies(int userId) {
+        return userDao.getUserCompanies(userId, true);
+    }
+
     public void addUserCompany(UserCompany userCompany, int userId) {
         userCompany.setUserId(userId);
         userDao.addUserCompany(userCompany);
