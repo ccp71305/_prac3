@@ -3,9 +3,11 @@ package com.inttra.mercury.providers.ebl.wavebl.registration.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.IntegrationResponse;
 import com.inttra.mercury.providers.ebl.wavebl.registration.service.WaveBLProviderInvocationService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -28,9 +30,11 @@ public class WaveBLProviderInvocationResource {
         this.invocationService = invocationService;
     }
 
+    @Path("/integratedWaveBusinessUnit")
+    @RolesAllowed({"EBL_REG", "NETWORK_ADMIN"})
     @POST
     @Timed
-    public void postWaveBLResponse(@Context SecurityContext securityContext) {
+    public void postWaveBLResponse(@Context SecurityContext securityContext, IntegrationResponse integrationResponse) {
         // Todo: Add implementation
     }
 }
