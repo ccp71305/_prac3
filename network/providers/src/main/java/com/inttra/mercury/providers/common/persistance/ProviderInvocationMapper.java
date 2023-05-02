@@ -11,6 +11,8 @@ import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+
 public interface ProviderInvocationMapper {
 
     @Insert("INSERT INTO Network.ProviderInvocation " +
@@ -44,6 +46,13 @@ public interface ProviderInvocationMapper {
             @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
     ProviderInvocation getProviderInvocationById(@Param("id") int id);
+
+    @Select("SELECT Id, providerType, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
+            " request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ProviderInvocation where providerType = #{providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler} " +
+            " and requestorNetworkParticipantId = #{requestorNetworkParticipantId}")
+    List<ProviderInvocation> getProviderInvocations(@Param("providerType") ProviderType providerType,
+                                                    @Param("requestorNetworkParticipantId") int requestorNetworkParticipantId);
 
     @Update("UPDATE Network.ProviderInvocation SET status=#{pi.status} , " +
             " response=#{pi.response, typeHandler=com.inttra.mercury.providers.common.model.ProviderResponseTypeHandler}, " +

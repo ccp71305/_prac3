@@ -21,12 +21,13 @@ public class ProviderServiceTest {
 
     private ProviderService providerService;
     private ProviderInvocationService providerInvocationService = mock(TestProviderInvocationService.class);
+    private ProviderInvocationGenericService providerInvocationGenericService = mock(ProviderInvocationGenericService.class);
 
     @Before
     public void setUp() throws Exception {
         Map<String, ProviderInvocationService> providerInvocationServiceHashMap = new HashMap<>();
         providerInvocationServiceHashMap.put(String.format("%s_%s", ProviderType.EBillOfLadingProvider.name(), "TestBL"), providerInvocationService);
-        providerService = new ProviderService(providerInvocationServiceHashMap);
+        providerService = new ProviderService(providerInvocationServiceHashMap, providerInvocationGenericService);
     }
 
     @Test
