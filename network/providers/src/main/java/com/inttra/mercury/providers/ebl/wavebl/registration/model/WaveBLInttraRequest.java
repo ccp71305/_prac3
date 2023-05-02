@@ -22,6 +22,9 @@ import java.util.List;
 public class WaveBLInttraRequest implements ProviderRequest {
 
     @NotEmpty
+    private int requestorCompanyId;
+
+    @NotEmpty
     private String industry;
 
     @NotEmpty
@@ -49,9 +52,16 @@ public class WaveBLInttraRequest implements ProviderRequest {
 
     private boolean termAndConditionsAccepted;
 
+    @JsonIgnore
+    private String requestId;
+
     @Override
     @JsonIgnore
     public String getRequestId() {
-        return null;
+        return this.requestId;
+    }
+
+    public void setRequestId(String requestId) {
+        this.requestId = requestId;
     }
 }
