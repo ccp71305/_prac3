@@ -145,7 +145,7 @@ public class DangerousGoods {
     private String packagingInformation;
 
     @ApiModelProperty(value = "True for Empty, Uncleaned Receptacle selection")
-    private boolean emptyUncleanedReceptacle;
+    private Boolean emptyUncleanedReceptacle;
 
     private HazMatSubstanceType substanceType;
 
@@ -164,7 +164,7 @@ public class DangerousGoods {
     private Boolean hot;
 
     @ApiModelProperty(value = "True if hazardous goods in limited quantities")
-    private boolean limitedQuantities;
+    private Boolean limitedQuantities;
 
     @Size(max = 1024, message = ERROR_999990)
     private String technicalName;
