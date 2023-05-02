@@ -47,9 +47,8 @@ public class EblDocument implements DynamoHashKey<String> {
     private String eblNumber;
 
     @DynamoDBAttribute
-    @DynamoDBTyped(DynamoDBMapperFieldModel.DynamoDBAttributeType.N)
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = EBL_NUMBER_INTTRA_ID_INDEX)
-    private Integer documentOwnerCompanyId;
+    private String documentOwnerCompanyId;
 
     @DynamoDBAttribute
     private String UserId;
@@ -70,13 +69,13 @@ public class EblDocument implements DynamoHashKey<String> {
     private String shipperName;
 
     @DynamoDBAttribute
-    private Integer shipperCompanyId;
+    private String shipperCompanyId;
 
     @DynamoDBAttribute
     private String consigneeName;
 
     @DynamoDBAttribute
-    private Integer consigneeCompanyId;
+    private String consigneeCompanyId;
 
     @DynamoDBAttribute
     private String accessToken;

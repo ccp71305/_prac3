@@ -73,7 +73,7 @@ public class EblProviderDocumentService {
         eblDocument.setFromCompany(titleDocumentSummaryADto.getFrom());
         eblDocument.setToCompany(titleDocumentSummaryADto.getTo());
         eblDocument.setUserId(titleDocumentSummaryADto.getExternalUserId());
-        eblDocument.setDocumentOwnerCompanyId(inttraCompanyId);
+        eblDocument.setDocumentOwnerCompanyId(String.valueOf(inttraCompanyId));
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         eblDocument.setShipperName(titleDocumentSummaryADto.getShipperName());
         eblDocument.setConsigneeName(titleDocumentSummaryADto.getConsigneeName());
@@ -119,7 +119,7 @@ public class EblProviderDocumentService {
         }
     }
 
-    private void inactivateDocumentStatus(String eblNumber, int documentOwnerCompanyId) {
+    private void inactivateDocumentStatus(String eblNumber, String documentOwnerCompanyId) {
         List<EblDocument> eblDocuments = eblProviderDocumentDao.findUnderPossessionByEblNumberAndInttraCompanyId(eblNumber, documentOwnerCompanyId);
         for (EblDocument document : eblDocuments) {
             // update only currentStatus Field

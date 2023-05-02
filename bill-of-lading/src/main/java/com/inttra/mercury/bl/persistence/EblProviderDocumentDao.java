@@ -56,10 +56,10 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
      * Get document by ebl number and inttra company id and filter with only under possession status
      * GSI only return the currentStatus field for later update
      */
-    public List<EblDocument> findUnderPossessionByEblNumberAndInttraCompanyId(String eblNumber, int documentOwnerCompanyId) {
+    public List<EblDocument> findUnderPossessionByEblNumberAndInttraCompanyId(String eblNumber, String documentOwnerCompanyId) {
         Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(eblNumber));
-        expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
+        expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(String.valueOf(documentOwnerCompanyId)));
         expressionAttributeValues.put(":currentStatus", new AttributeValue().withS(DocumentStatus.UNDER_POSSESSION.name()));
         return query(EblDocument.EBL_NUMBER_INTTRA_ID_INDEX, expressionAttributeValues,
                 "eblNumber = :hashKeyValue and documentOwnerCompanyId = :sortKeyValue",
