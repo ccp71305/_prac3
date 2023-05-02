@@ -11,6 +11,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.google.common.base.Strings;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,6 +37,8 @@ public class Subscription implements DynamoHashKey<String> {
     public static final String SUBSCRIPTION_EDI_ID_INDEX = "edi_id_index";
     public static final String SUBSCRIPTION_MODULE_INDEX = "module_index";
     public static final String SUBSCRIPTION_FTP_ID_INDEX = "ftp_id_index";
+
+    public static final String SUBSCRIPTION_IDENTIFIER_COMPANY = "company";
 
 
     @DynamoDBHashKey(attributeName = "hashKey")
@@ -146,6 +149,24 @@ public class Subscription implements DynamoHashKey<String> {
         return  actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
                 .collect(Collectors.toList());
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public SubscriptionIdentifierType getSubscriptionIdentifier() {
+        if(this.inttraCompanyId != null && this.inttraCompanyId > 0) {
+            return SubscriptionIdentifierType.INTTRACompanyId;
+        }
+
+        if(Strings.isNullOrEmpty(this.ediId)) {
+            return SubscriptionIdentifierType.EdiId;
+        }
+
+        if(Strings.isNullOrEmpty(this.ftpId)) {
+            return SubscriptionIdentifierType.FtpId;
+        }
+
+        return SubscriptionIdentifierType.INTTRACompanyId; //Default to INTTRACompanyId
     }
 
 }
