@@ -22,7 +22,7 @@ import static org.testng.Assert.fail;
 public class NetworkServiceClientTest extends NetworkServiceIntegrationTest {
 
 
-    @Test(enabled = false, groups = {"networkservicestub"}, expectedExceptions = UncheckedExecutionException.class)
+    @Test(groups = {"networkservicestub2"}, expectedExceptions = UncheckedExecutionException.class)
     public void retryTest_with_cache_networkAPI_504(){
         stubForPositiveAuthResponse();
         Geography geography = Geography.builder().locationId(206161)
@@ -43,7 +43,7 @@ public class NetworkServiceClientTest extends NetworkServiceIntegrationTest {
         verify(3, getRequestedFor(urlEqualTo("/network/reference/geography/ADSCO3")));
     }
 
-    @Test(groups = {"networkservicestub"}, expectedExceptions = InternalException.class)
+    @Test(groups = {"networkservicestub2"}, expectedExceptions = InternalException.class)
     public void retryTest_with_no_cache_networkAPI_504(){
         stubForPositiveAuthResponse();
 

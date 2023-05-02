@@ -1012,7 +1012,7 @@ public class OutboundServiceImpl implements OutboundService {
         } else {
             // Internal email is configured in booking config.
             // if this is empty then it is either not configured or has been blacklisted
-            log.info("Internal Email [%s] is blacklisted or not configured", emailSenderConfig.getInternalEmails());
+            log.info("Internal Email {} is blacklisted or not configured", emailSenderConfig.getInternalEmails());
         }
         publishErrorsToTracking(inputContract, metaData, null, tokenAccumalator, event, exception);
     }
