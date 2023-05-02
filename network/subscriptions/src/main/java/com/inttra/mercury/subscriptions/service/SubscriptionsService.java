@@ -6,25 +6,29 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
-import com.inttra.mercury.subscriptions.model.Action;
-import com.inttra.mercury.subscriptions.model.Audit;
-import com.inttra.mercury.subscriptions.model.ContextCode;
-import com.inttra.mercury.subscriptions.model.ModuleType;
-import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.*;
+import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDAO;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class SubscriptionsService {
 
+    private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
+
     private SubscriptionsDao subscriptionsDao;
+    private CustomizationConfigurationDAO customizationConfigurationDAO;
 
     @Inject
-    public SubscriptionsService(SubscriptionsDao subscriptionsDao) {
+    public SubscriptionsService(SubscriptionsDao subscriptionsDao, CustomizationConfigurationDAO customizationConfigurationDAO) {
         this.subscriptionsDao = subscriptionsDao;
+        this.customizationConfigurationDAO = customizationConfigurationDAO;
     }
 
     public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
@@ -104,6 +108,18 @@ public class SubscriptionsService {
         if(emailBasedActions.stream().anyMatch(emailAction -> isInvalidEmail(emailAction.getRefId()))) {
             throw new IllegalArgumentException("Invalid email Address");
         }
+
+        if (Objects.nonNull(subscription.getCustomizations()) && subscription.getCustomizations().size() > 0) {
+            List<String> inValidCustomizationList = customizationConfigurationDAO.findCustomizations().stream()
+                    .filter(configName -> subscription.getCustomizations().stream()
+                            .anyMatch(customization -> customization.getName().equals(configName)))
+                    .collect(Collectors.toList());
+
+            if (inValidCustomizationList.size() > 0 ) {
+                throw new IllegalArgumentException(inValidCustomizationList.stream().collect(Collectors.joining(","))
+                                                          + CUSTOMIZATIONS_NOT_AVAILABLE);
+            }
+        }
     }
 
     private boolean isInvalidEmail(String emailString) {
@@ -111,4 +127,7 @@ public class SubscriptionsService {
     }
 
 
+    public List<CustomizationConfiguration> findCustomizations(String subscriptionIdentifier, String module, String context) {
+        return customizationConfigurationDAO.findCustomizations(subscriptionIdentifier, module, context);
+    }
 }

@@ -4,10 +4,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.subscriptions.model.SubscriptionCustomizationConfiguration;
+import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.service.SubscriptionCustomizationConfigurationService;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
@@ -42,13 +41,12 @@ import java.util.Optional;
 public class SubscriptionsResource {
 
     private static final String EITHER_INTTRA_COMPANY_ID_OR_EDI_FTP_ID_ID_IS_MANDATORY = "Either InttraCompanyId or EDI ID or FTP ID is mandatory";
+
     private SubscriptionsService subscriptionsService;
-    private SubscriptionCustomizationConfigurationService subscriptionCustomizationConfigurationService;
 
     @Inject
-    public SubscriptionsResource(SubscriptionsService subscriptionsService, SubscriptionCustomizationConfigurationService customizationService) {
+    public SubscriptionsResource(SubscriptionsService subscriptionsService) {
         this.subscriptionsService = subscriptionsService;
-        this.subscriptionCustomizationConfigurationService = customizationService;
     }
 
     @PUT
@@ -90,11 +88,11 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/subscriptioncustomizationconfigs")
-    public List<SubscriptionCustomizationConfiguration> getSubscriptionCustomizationConfiguration(@QueryParam("subscriptionType") String subscriptionType,
-                                                                                                  @QueryParam("moduleType") String module,
-                                                                                                  @QueryParam("context") String context) {
+    public List<CustomizationConfiguration> getSubscriptionCustomizationConfiguration(@QueryParam("subscriptionType") String subscriptionType,
+                                                                                      @QueryParam("moduleType") String module,
+                                                                                      @QueryParam("context") String context) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionCustomizationConfigurationService.findCustomizationsByTypeModuleContext(subscriptionType, moduleType.name(), context);
+        return subscriptionsService.findCustomizations(subscriptionType, moduleType.name(), context);
     }
 
     @GET

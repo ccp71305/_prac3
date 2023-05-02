@@ -11,8 +11,8 @@ import com.inttra.mercury.subscriptions.model.Operator;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.model.ValueType;
-import com.inttra.mercury.subscriptions.model.SubscriptionCustomizationConfiguration;
-import com.inttra.mercury.subscriptions.persistence.SubscriptionCustomizationConfigurationRepository;
+import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
+import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDAO;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import org.junit.Assert;
 import org.junit.Before;
@@ -38,14 +38,13 @@ public class SubscriptionsServiceTest {
     private Subscription inactiveFtpIdSubscription;
     private SubscriptionsService subscriptionsService;
 
-    private SubscriptionCustomizationConfigurationRepository subscriptionCustomizationConfigurationRepository;
-    private SubscriptionCustomizationConfigurationService subscriptionCustomizationConfigurationService;
+    private CustomizationConfigurationDAO customizationConfigurationDAO;
 
     @Before
     public void setUp() throws Exception {
         subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
-        subscriptionCustomizationConfigurationRepository = Mockito.mock(
-                SubscriptionCustomizationConfigurationRepository.class);
+        customizationConfigurationDAO = Mockito.mock(
+                CustomizationConfigurationDAO.class);
 
         activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -87,9 +86,7 @@ public class SubscriptionsServiceTest {
                 .actions(Collections.singletonList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("tesinactivet@inttra.com").build()))
                 .build();
 
-        subscriptionsService = new SubscriptionsService(subscriptionsDao);
-        subscriptionCustomizationConfigurationService = new SubscriptionCustomizationConfigurationService(
-                subscriptionCustomizationConfigurationRepository);
+        subscriptionsService = new SubscriptionsService(subscriptionsDao, customizationConfigurationDAO);
 
     }
 
@@ -245,27 +242,27 @@ public class SubscriptionsServiceTest {
     @Test
     public void testGetAllCustomization() {
 
-        List<SubscriptionCustomizationConfiguration> subscriptionCustomizationConfigurationList = new ArrayList<>();
-        subscriptionCustomizationConfigurationList.add(new SubscriptionCustomizationConfiguration(1, "Test Customization 1", "Test Module", "Test Context",
-                                                                                                  "Customization Display Name", "Customization", false));
+        List<CustomizationConfiguration> customizationConfigurationList = new ArrayList<>();
+        customizationConfigurationList.add(new CustomizationConfiguration(1, "Test Customization 1", "Test Module", "Test Context",
+                                                                          "Customization Display Name", "Customization", false));
 
-        subscriptionCustomizationConfigurationList.add(new SubscriptionCustomizationConfiguration(2, "Test Customization 2", "Test Module", "Test Context",
-                                                                                                  "Customization Display Name", "Customization", false));
+        customizationConfigurationList.add(new CustomizationConfiguration(2, "Test Customization 2", "Test Module", "Test Context",
+                                                                          "Customization Display Name", "Customization", false));
 
-        subscriptionCustomizationConfigurationList.add(new SubscriptionCustomizationConfiguration(3, "Test Customization 3", "Test Module", "Test Context",
-                                                                                                  "Customization Display Name", "Customization", false));
+        customizationConfigurationList.add(new CustomizationConfiguration(3, "Test Customization 3", "Test Module", "Test Context",
+                                                                          "Customization Display Name", "Customization", false));
 
-        Mockito.when(subscriptionCustomizationConfigurationService.findCustomizationsByTypeModuleContext(
+        Mockito.when(subscriptionsService.findCustomizations(
                 "Test Subscription", "Test Module", "Test Context")).thenReturn(
-                subscriptionCustomizationConfigurationList);
+                customizationConfigurationList);
 
 
-        List<SubscriptionCustomizationConfiguration> result = subscriptionCustomizationConfigurationService.findCustomizationsByTypeModuleContext(
+        List<CustomizationConfiguration> result = subscriptionsService.findCustomizations(
                 "Test Subscription", "Test Module", "Test Context");
 
-        Assert.assertEquals(subscriptionCustomizationConfigurationList.size(), result.size());
-        Assert.assertEquals(subscriptionCustomizationConfigurationList.get(0).getName(), result.get(0).getName());
-        Assert.assertEquals(subscriptionCustomizationConfigurationList.get(0).getModule(), result.get(0).getModule());
-        Assert.assertEquals(subscriptionCustomizationConfigurationList.get(0).getContext(), result.get(0).getContext());
+        Assert.assertEquals(customizationConfigurationList.size(), result.size());
+        Assert.assertEquals(customizationConfigurationList.get(0).getName(), result.get(0).getName());
+        Assert.assertEquals(customizationConfigurationList.get(0).getModule(), result.get(0).getModule());
+        Assert.assertEquals(customizationConfigurationList.get(0).getContext(), result.get(0).getContext());
     }
 }
