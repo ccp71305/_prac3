@@ -11,6 +11,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.google.common.base.Strings;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +23,7 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Data
@@ -36,6 +38,8 @@ public class Subscription implements DynamoHashKey<String> {
     public static final String SUBSCRIPTION_EDI_ID_INDEX = "edi_id_index";
     public static final String SUBSCRIPTION_MODULE_INDEX = "module_index";
     public static final String SUBSCRIPTION_FTP_ID_INDEX = "ftp_id_index";
+
+    public static final String SUBSCRIPTION_IDENTIFIER_COMPANY = "company";
 
 
     @DynamoDBHashKey(attributeName = "hashKey")
@@ -147,5 +151,36 @@ public class Subscription implements DynamoHashKey<String> {
                 .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
                 .collect(Collectors.toList());
     }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public SubscriptionIdentifierType getSubscriptionIdentifier() {
+        if(this.inttraCompanyId != null && this.inttraCompanyId > 0) {
+            return SubscriptionIdentifierType.INTTRACompanyId;
+        }
+
+        if(Strings.isNullOrEmpty(this.ediId)) {
+            return SubscriptionIdentifierType.EdiId;
+        }
+
+        if(Strings.isNullOrEmpty(this.ftpId)) {
+            return SubscriptionIdentifierType.FtpId;
+        }
+
+        return SubscriptionIdentifierType.INTTRACompanyId; //Default to INTTRACompanyId
+    }
+
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getFirstContextCode() {
+        if(this.conditions != null) {
+            return this.conditions.stream().filter(Objects::nonNull).filter(condition -> TargetType.CONTEXT_CODE.equals(condition.getTargetType()))
+                    .map(Condition::getValues).flatMap(List::stream).findFirst().orElse(null);
+        }
+        return null;
+    }
+
+
 
 }
