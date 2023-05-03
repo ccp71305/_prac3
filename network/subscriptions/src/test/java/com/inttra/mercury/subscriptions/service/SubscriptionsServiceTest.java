@@ -12,7 +12,7 @@ import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.model.ValueType;
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
-import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationdao;
+import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import org.junit.Assert;
 import org.junit.Before;
@@ -38,13 +38,13 @@ public class SubscriptionsServiceTest {
     private Subscription inactiveFtpIdSubscription;
     private SubscriptionsService subscriptionsService;
 
-    private CustomizationConfigurationdao customizationConfigurationDAO;
+    private CustomizationConfigurationDao customizationConfigurationDAO;
 
     @Before
     public void setUp() throws Exception {
         subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
         customizationConfigurationDAO = Mockito.mock(
-                CustomizationConfigurationdao.class);
+                CustomizationConfigurationDao.class);
 
         activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())

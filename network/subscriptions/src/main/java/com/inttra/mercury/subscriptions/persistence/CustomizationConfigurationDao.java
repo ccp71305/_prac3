@@ -5,12 +5,12 @@ import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import javax.inject.Inject;
 import java.util.List;
 
-public class CustomizationConfigurationdao {
+public class CustomizationConfigurationDao {
 
     private final CustomizationConfigurationMapper mapper;
 
     @Inject
-    public CustomizationConfigurationdao(CustomizationConfigurationMapper mapper) {
+    public CustomizationConfigurationDao(CustomizationConfigurationMapper mapper) {
         this.mapper = mapper;
     }
 

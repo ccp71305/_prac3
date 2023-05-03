@@ -23,6 +23,7 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Data
@@ -168,5 +169,18 @@ public class Subscription implements DynamoHashKey<String> {
 
         return SubscriptionIdentifierType.INTTRACompanyId; //Default to INTTRACompanyId
     }
+
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getFirstContextCode() {
+        if(this.conditions != null) {
+            return this.conditions.stream().filter(Objects::nonNull).filter(condition -> TargetType.CONTEXT_CODE.equals(condition.getTargetType()))
+                    .map(Condition::getValues).flatMap(List::stream).findFirst().orElse(null);
+        }
+        return null;
+    }
+
+
 
 }

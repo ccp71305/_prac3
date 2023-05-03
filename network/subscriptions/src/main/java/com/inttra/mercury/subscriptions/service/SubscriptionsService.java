@@ -13,7 +13,7 @@ import com.inttra.mercury.subscriptions.model.Customization;
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationdao;
+import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
 import java.util.ArrayList;
@@ -27,10 +27,10 @@ public class SubscriptionsService {
     private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
 
     private SubscriptionsDao subscriptionsDao;
-    private CustomizationConfigurationdao customizationConfigurationdao;
+    private CustomizationConfigurationDao customizationConfigurationdao;
 
     @Inject
-    public SubscriptionsService(SubscriptionsDao subscriptionsDao, CustomizationConfigurationdao customizationConfigurationDAO) {
+    public SubscriptionsService(SubscriptionsDao subscriptionsDao, CustomizationConfigurationDao customizationConfigurationDAO) {
         this.subscriptionsDao = subscriptionsDao;
         this.customizationConfigurationdao = customizationConfigurationDAO;
     }
@@ -113,12 +113,11 @@ public class SubscriptionsService {
             throw new IllegalArgumentException("Invalid email Address");
         }
 
-        if (Objects.nonNull(subscription.getCustomizations()) && subscription.getCustomizations().isEmpty()) {
-
+        if (Objects.nonNull(subscription.getCustomizations()) && !subscription.getCustomizations().isEmpty()) {
             List<CustomizationConfiguration> customizationConfigurationList =
                     customizationConfigurationdao.findCustomizations(subscription.getSubscriptionIdentifier().name(),
                             subscription.getModuleType().name(),
-                            subscription.getContextCode().name());
+                            Strings.nullToEmpty(subscription.getFirstContextCode()));
 
             List<String> inValidCustomizationList = subscription.getCustomizations().stream()
                                                     .filter(Objects::nonNull)
@@ -126,7 +125,7 @@ public class SubscriptionsService {
                                                     .map(Customization::getName)
                                                     .collect(Collectors.toList());
 
-            if (inValidCustomizationList.isEmpty()) {
+            if (!inValidCustomizationList.isEmpty()) {
                 throw new IllegalArgumentException(inValidCustomizationList.stream().collect(Collectors.joining(","))
                                                           + CUSTOMIZATIONS_NOT_AVAILABLE);
             }
@@ -134,9 +133,12 @@ public class SubscriptionsService {
     }
 
     private boolean validCustomization(Customization customizationToValidate, List<CustomizationConfiguration> acceptedCustomizationConfigurations) {
+        if(acceptedCustomizationConfigurations == null || acceptedCustomizationConfigurations.isEmpty()) {
+            return false;
+        }
         return acceptedCustomizationConfigurations.stream()
                 .filter(Objects::nonNull)
-                .anyMatch(customizationConfiguration -> customizationConfiguration.getName().equalsIgnoreCase(customizationConfiguration.getName()));
+                .anyMatch(customizationConfiguration -> customizationConfiguration.getName().equalsIgnoreCase(customizationToValidate.getName()));
     }
 
     private boolean isInvalidEmail(String emailString) {
