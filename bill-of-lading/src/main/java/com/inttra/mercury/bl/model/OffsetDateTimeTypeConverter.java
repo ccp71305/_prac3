@@ -8,7 +8,8 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
+
+import static com.inttra.mercury.bl.model.EblDocument.ACTION_DATE_TIME_FORMATTER;
 
 public class OffsetDateTimeTypeConverter extends StdDeserializer<OffsetDateTime> implements DynamoDBTypeConverter<String, OffsetDateTime> {
 
@@ -22,17 +23,17 @@ public class OffsetDateTimeTypeConverter extends StdDeserializer<OffsetDateTime>
 
     @Override
     public String convert(OffsetDateTime offsetDateTime) {
-        return offsetDateTime.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        return offsetDateTime.format(ACTION_DATE_TIME_FORMATTER);
     }
 
     @Override
     public OffsetDateTime unconvert(String dateString) {
-        return OffsetDateTime.parse(dateString, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        return OffsetDateTime.parse(dateString, ACTION_DATE_TIME_FORMATTER);
     }
 
 
     @Override
     public OffsetDateTime deserialize(JsonParser parser, DeserializationContext context) throws IOException, JsonProcessingException {
-        return OffsetDateTime.parse(parser.getText(), DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        return OffsetDateTime.parse(parser.getText(), ACTION_DATE_TIME_FORMATTER);
     }
 }

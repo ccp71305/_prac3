@@ -22,6 +22,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -34,6 +35,8 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @DynamoDBTable(tableName = "ebl_documents")
 public class EblDocument implements DynamoHashKey<String> {
+
+    public static final DateTimeFormatter ACTION_DATE_TIME_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
     public static final String EBL_NUMBER_INTTRA_ID_INDEX = "ebl_number_inttra_company_id_index";
     public static final String INTTRA_ID_ACTION_DATE_INDEX = "inttra_id_action_date_index";

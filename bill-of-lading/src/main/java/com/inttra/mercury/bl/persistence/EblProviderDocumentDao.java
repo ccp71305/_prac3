@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.bl.model.EblDocument.ACTION_DATE_TIME_FORMATTER;
+
 @Slf4j
 public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, DynamoHashKey<String>> {
 
@@ -49,8 +51,8 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
     public List<EblDocument> getDocumentsSummery(int documentOwnerCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, DocumentStatus currentStatus) {
         Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         expressionAttributeValues.put(":documentOwnerCompanyId", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
-        expressionAttributeValues.put(":fromDate", new AttributeValue().withS(fromDate.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)));
-        expressionAttributeValues.put(":toDate", new AttributeValue().withS(toDate.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)));
+        expressionAttributeValues.put(":fromDate", new AttributeValue().withS(fromDate.format(ACTION_DATE_TIME_FORMATTER)));
+        expressionAttributeValues.put(":toDate", new AttributeValue().withS(toDate.format(ACTION_DATE_TIME_FORMATTER)));
         expressionAttributeValues.put(":documentDirection", new AttributeValue().withS(DocumentDirection.INCOMING.name()));
 
         String filterExpression;
