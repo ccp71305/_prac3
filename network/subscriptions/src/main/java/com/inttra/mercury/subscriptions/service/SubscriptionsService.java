@@ -108,18 +108,6 @@ public class SubscriptionsService {
         if(emailBasedActions.stream().anyMatch(emailAction -> isInvalidEmail(emailAction.getRefId()))) {
             throw new IllegalArgumentException("Invalid email Address");
         }
-
-        if (Objects.nonNull(subscription.getCustomizations()) && subscription.getCustomizations().size() > 0) {
-            List<String> inValidCustomizationList = customizationConfigurationDAO.findCustomizations().stream()
-                    .filter(configName -> subscription.getCustomizations().stream()
-                            .anyMatch(customization -> customization.getName().equals(configName)))
-                    .collect(Collectors.toList());
-
-            if (inValidCustomizationList.size() > 0 ) {
-                throw new IllegalArgumentException(inValidCustomizationList.stream().collect(Collectors.joining(","))
-                                                          + CUSTOMIZATIONS_NOT_AVAILABLE);
-            }
-        }
     }
 
     private boolean isInvalidEmail(String emailString) {
