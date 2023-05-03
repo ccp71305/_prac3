@@ -7,10 +7,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 public class OffsetDateTimeTypeConverter extends StdDeserializer<OffsetDateTime> implements DynamoDBTypeConverter<String, OffsetDateTime> {
@@ -25,22 +22,17 @@ public class OffsetDateTimeTypeConverter extends StdDeserializer<OffsetDateTime>
 
     @Override
     public String convert(OffsetDateTime offsetDateTime) {
-        return offsetDateTime != null ? offsetDateTime.format(DateTimeFormatter.ISO_DATE_TIME) : null;
+        return offsetDateTime.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
     @Override
-    public OffsetDateTime unconvert(String date) {
-        try {
-            return date != null ? OffsetDateTime.parse(date, DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null;
-        } catch (Exception e) {
-            //For backward compatibility with existing test data.
-            return OffsetDateTime.of(LocalDate.parse(date, DateTimeFormatter.ISO_DATE), LocalTime.MIDNIGHT, ZoneOffset.UTC);
-        }
+    public OffsetDateTime unconvert(String dateString) {
+        return OffsetDateTime.parse(dateString, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
 
     @Override
     public OffsetDateTime deserialize(JsonParser parser, DeserializationContext context) throws IOException, JsonProcessingException {
-        return (parser != null) ? unconvert(parser.getText()) : null;
+        return OffsetDateTime.parse(parser.getText(), DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 }

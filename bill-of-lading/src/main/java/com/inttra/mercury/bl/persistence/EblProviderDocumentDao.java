@@ -2,10 +2,11 @@ package com.inttra.mercury.bl.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.inttra.mercury.bl.config.BillOfLadingConfig;
+import com.inttra.mercury.bl.model.DocumentDirection;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.config.ParameterStoreLookup;
@@ -15,9 +16,12 @@ import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, DynamoHashKey<String>> {
@@ -42,27 +46,46 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
     /**
      * Optimize RCU by excluding large document bytes
      */
-    public List<EblDocument> getAllDocumentsSummery() {
-        DynamoDBScanExpression scanExpression = new DynamoDBScanExpression()
-                .withProjectionExpression("id, inttraCompanyId, inttraUserId, fromCompany, " +
-                        "eblNumber, carrierScac, carrierCompanyId, shipperCompanyId, consigneeName, " +
-                        "consigneeCompanyId, accessToken, viewPermissions, titleHolderName, documentId, " +
-                        "documentType, portOfLoad, portOfDischarge, actionDateTime, documentDirection, " +
-                        "currentStatus, status");
-        return dynamoDBMapper.scan(EblDocument.class, scanExpression);
+    public List<EblDocument> getDocumentsSummery(int documentOwnerCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, DocumentStatus currentStatus) {
+        Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        expressionAttributeValues.put(":documentOwnerCompanyId", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
+        expressionAttributeValues.put(":fromDate", new AttributeValue().withS(fromDate.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)));
+        expressionAttributeValues.put(":toDate", new AttributeValue().withS(toDate.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)));
+        expressionAttributeValues.put(":documentDirection", new AttributeValue().withS(DocumentDirection.INCOMING.name()));
+
+        String filterExpression;
+        if (currentStatus != null) {
+            expressionAttributeValues.put(":currentStatus", new AttributeValue().withS(currentStatus.name()));
+            filterExpression = "currentStatus = :currentStatus and documentDirection = :documentDirection";
+        } else {
+            filterExpression = "documentDirection = :documentDirection";
+        }
+        List<EblDocument> ids = query(EblDocument.INTTRA_ID_ACTION_DATE_INDEX, expressionAttributeValues,
+                "documentOwnerCompanyId = :documentOwnerCompanyId and actionDateTime BETWEEN :fromDate and :toDate",
+                filterExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+
+        List<EblDocument> eblDocuments = ids.stream().map(id -> {
+                 DynamoDBQueryExpression<EblDocument> queryExpression = new DynamoDBQueryExpression<EblDocument>()
+                        .withHashKeyValues(id)
+                        .withLimit(1);
+                List<EblDocument> ebl = dynamoDBMapper.query(EblDocument.class, queryExpression);
+                return ebl.get(0);
+            }).collect(Collectors.toList());
+
+        return eblDocuments.stream().peek(d -> d.setDocument(null)).collect(Collectors.toList());
     }
 
     /**
      * Get document by ebl number and inttra company id and filter with only under possession status
      * GSI only return the currentStatus field for later update
      */
-    public List<EblDocument> findUnderPossessionByEblNumberAndInttraCompanyId(String eblNumber, String documentOwnerCompanyId) {
+    public List<EblDocument> findUnderPossessionByEblNumberAndInttraCompanyId(String eblNumber, int documentOwnerCompanyId) {
         Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(eblNumber));
-        expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(String.valueOf(documentOwnerCompanyId)));
+        expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
         expressionAttributeValues.put(":currentStatus", new AttributeValue().withS(DocumentStatus.UNDER_POSSESSION.name()));
         return query(EblDocument.EBL_NUMBER_INTTRA_ID_INDEX, expressionAttributeValues,
-                "eblNumber = :hashKeyValue and documentOwnerCompanyId = :sortKeyValue",
+                "eblNumber = :eblNumber and documentOwnerCompanyId = :documentOwnerCompanyId",
                  "currentStatus = :currentStatus", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
     }
 
