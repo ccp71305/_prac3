@@ -75,6 +75,16 @@ public class OutboundProcessorTest {
     }
 
     @Test
+    public void testInsertEvent() throws Exception {
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda_insert.json"));
+        outboundProcessor.process(message, "queuename");
+        verify(dao,never()).load(any());
+        verify(bookingDao,never()).findBookingByInttraReference(any());
+        verify(appianwayIntegrator,never()).outbound(anyString(),anyList(),anyString(),any(MetaData.class),any());
+    }
+
+    @Test
     public void testExportPIXML() throws Exception {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);

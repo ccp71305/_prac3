@@ -128,7 +128,7 @@
                       "Condition": {
                         "ArnEquals": {
                           "aws:SourceArn": {
-                            "Ref": "TableStreamSNSTopic"
+                            "Ref": "TableStreamAllEventsSNSTopic"
                           }
                         }
                       }
@@ -153,7 +153,7 @@
                 },
                 "Protocol": "sqs",
                 "TopicArn": {
-                    "Ref" : "TableStreamSNSTopic"
+                    "Ref" : "TableStreamAllEventsSNSTopic"
                 }
             }
         },
