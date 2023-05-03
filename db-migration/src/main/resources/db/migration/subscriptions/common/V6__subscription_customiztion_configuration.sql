@@ -7,7 +7,7 @@ CREATE TABLE Network.Subscription_Customization_Configuration (
                                                           `context` VARCHAR(255),
                                                           `displayName` VARCHAR(255),
                                                           `name` VARCHAR(255),
-                                                          `areCarrierScacsRequired` INT,
+                                                          `areCarrierScacsRequired` BIT,
                                                           `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
                                                           `createdBy` varchar(35) DEFAULT NULL,
                                                           `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
