@@ -18,8 +18,4 @@ public class CustomizationConfigurationDAO {
         return mapper.findCustomizations(subscriptionIdentifier, module, context);
     }
 
-    public List<String> findCustomizations() {
-        return mapper.findCustomizations();
-    }
-
 }

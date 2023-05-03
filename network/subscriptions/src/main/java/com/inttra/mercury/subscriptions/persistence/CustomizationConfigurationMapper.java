@@ -11,6 +11,4 @@ public interface CustomizationConfigurationMapper {
     @Select({"SELECT * FROM subscription_customization_configuration WHERE subscriptionIdentifier = #{subscriptionIdentifier} AND module = #{module} AND context = #{context}"})
     List<CustomizationConfiguration> findCustomizations(@Param("subscriptionIdentifier") String subscriptionIdentifier, @Param("module") String module, @Param("context") String context);
 
-    @Select({"SELECT name FROM subscription_customization_configuration"})
-    List<String> findCustomizations();
 }
