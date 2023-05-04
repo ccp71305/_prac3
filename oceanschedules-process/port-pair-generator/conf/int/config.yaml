@@ -74,7 +74,8 @@ portPairGeneratorConfig:
     keepThreadAliveAfterExecutionInSeconds: 2
 
   outboundBucket: inttra-int-osng-workspace
-  outboundPath: os/staging
+  outboundPath: os/portpairgen
+  stagingPath: os/staging
   carrierConfigs:
     - name : maersk
       scacs:
