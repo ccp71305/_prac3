@@ -1164,6 +1164,20 @@
 			</xs:extension>
 		</xs:simpleContent>
 	</xs:complexType>
+	<xs:complexType name="SimpleTemperatureType">
+		<xs:simpleContent>
+			<xs:extension base="xs:decimal">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="CEL"/>
+							<xs:enumeration value="FAH"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
 	<xs:complexType name="AirflowType">
 		<xs:simpleContent>
 			<xs:extension base="AirflowSimpleType">
@@ -1337,10 +1351,10 @@
 			</xs:element>
 			<xs:element name="IsWaste" type="xs:boolean" minOccurs="0"/>
 			<xs:element name="IsHot" type="xs:boolean" minOccurs="0"/>
-			<xs:element name="SAPT" type="TemperatureType" minOccurs="0"/>
-			<xs:element name="SADT" type="TemperatureType" minOccurs="0"/>
-			<xs:element name="EmergencyTemperature" type="TemperatureType" minOccurs="0"/>
-			<xs:element name="ControlTemperature" type="TemperatureType" minOccurs="0"/>
+			<xs:element name="SAPT" type="SimpleTemperatureType" minOccurs="0"/>
+			<xs:element name="SADT" type="SimpleTemperatureType" minOccurs="0"/>
+			<xs:element name="EmergencyTemperature" type="SimpleTemperatureType" minOccurs="0"/>
+			<xs:element name="ControlTemperature" type="SimpleTemperatureType" minOccurs="0"/>
 			<xs:element name="EndOfHoldingTime" type="DateCodeType" minOccurs="0"/>
 			<xs:element name="ExceptedQuantity" minOccurs="0">
 				<xs:simpleType>
