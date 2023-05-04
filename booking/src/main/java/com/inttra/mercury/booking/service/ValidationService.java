@@ -150,10 +150,6 @@ public class ValidationService {
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             enrichPartyContactInfoFromContract(carrierParty, contract); // to update contacts for carrier party during Req Amend
 
-            /**
-             * TODO Temp code below for retry QA testing. Delete after QA 
-             */
-            throwTempException(bookerParty, contract.getTransactionLocations());
 
             resolvedParties.add(bookerParty);
             resolvedParties.add(carrierParty);
@@ -555,56 +551,4 @@ public class ValidationService {
         }
     }
     
-    private void throwTempException(Party bookerParty, List<Location> transactionLocations){
-        /**  
-         * ////////////////////////////////////////////////////////////////
-         * Temporary code for QA testing to simulate Network Retry failure.
-         * TODO DELETE after QA verification
-         * ////////////////////////////////////////////////////////////////
-         * 
-         * InternalException or UncheckedExecutionException thrown with equal psuedo-random probability when the 
-         * booking message has Booker party = 1002223 and Place of Delivery = ZWZMZ
-         * 
-         * The exception will be caught and validated in BookingProcessorTask and the message will not be deleted from SQS so that it gets picked up for re-processing. 
-         * 
-         * Note, in QA, as the same message will get picked up for processing again, after visibility timeout, it will fail again (same data and the exception will trigger again) 
-         * In QA environment, this will continue for 5 times (aws sqs setting) and message will go into DLQ
-         * 
-         * TODO DELETE this method and its invocation once QA verifies that 
-         * 1) only with this pre-determined dataset of 
-         * Booker party = 1002223 and delivery location = ZWZMZ, the message is retried, till it goes into DLQ.
-         * 
-         * 2) Valid Messages without this dataset should get processed and no retries happen for such messages.
-         * 
-         * 3) Messages without this dataset, but with Invalid data (like duplicate shipment id etc) should fail as expected and should not get retried for re-processing.
-         *
-         */
-        
-        Optional<String> locType = Optional.empty();
-        
-        if(transactionLocations != null) {
-            locType = transactionLocations.stream()
-                    .filter(x -> x.getLocationType().getLocationFunctionCode() == 7)
-                    .map(x -> x.getIdentifierValue()).findFirst();
-        }
-        
-        if(StringUtils.isNotBlank(bookerParty.getPartyId()) 
-                && bookerParty.getPartyId().equalsIgnoreCase("1002223")
-                //&& bookerParty.getPartyId().equalsIgnoreCase("1002223")
-                && (locType.isPresent() ? locType.get().equalsIgnoreCase("ZWZMZ") : false)
-        ){
-            Random random = new Random();
-            int randomInt = random.nextInt(2); // will result in 0 or 1 with equal probability
-            log.info("randomInt is {}", randomInt);
-            ServerErrorException lastException = new ServerErrorException(502);
-            
-            if(randomInt == 1) {
-                InternalException cause = new InternalException("Could not connect / retrieve https://api.inttra.com/network/reference/participants/166966 from network after 5 retries", lastException, null);
-                throw new UncheckedExecutionException(cause);
-            }
-            else{ // default 
-                throw new InternalException("Could not connect / retrieve https://api.inttra.com/network/reference/participants/166965 from network after 5 retries", lastException, null);
-            }
-        }
-    }
 }
