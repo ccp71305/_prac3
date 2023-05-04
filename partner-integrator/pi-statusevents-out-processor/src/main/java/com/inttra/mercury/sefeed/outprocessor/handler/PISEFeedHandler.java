@@ -145,9 +145,7 @@ public class PISEFeedHandler {
         final Set<String> bkMatchedParties = new HashSet<>();
 
         ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
-        log.info("Populating BK Parties Started for  :" + containerEvent.getHashKey());
         getBookingParties(booking, partiesWithAccess, bkMatchedParties);
-        log.info("Populating BK Parties Ended for  :" + containerEvent.getHashKey());
         getNonBookingMatchedParties(partiesWithAccess, bkMatchedParties, enrichedProperties);
         get4FParties(partiesWithAccess, enrichedProperties);
 
@@ -250,13 +248,8 @@ public class PISEFeedHandler {
      * @return List<PIMatchedCoreTransactionType>
      */
     private List<PIMatchedCoreTransactionType> getBKMatchData(final ContainerEvent containerEvent, final Booking booking) {
-        log.info("Populating BK Match Data started for  :" + containerEvent.getHashKey());
         final List<PIMatchedCoreTransactionType> bkMatchData = new ArrayList<>();
         if (null != booking) {
-            if (containerEvent.getEnrichedProperties().getMatchedBookings() != null) {
-                log.info("Matched Booking for  :" + containerEvent.getHashKey() + " are " + containerEvent.getEnrichedProperties().getMatchedBookings().stream().map(MatchedBooking::getBookingNumber).collect(Collectors.toList()));
-            }
-            log.info("Considering only booking with ref# " + booking.getInttraReferenceNumber() + " for :" + containerEvent.getHashKey());
             final PIMatchedCoreTransactionType transactionType = new PIMatchedCoreTransactionType();
             final PIMatchedTransactionIdentifiersType identifierType = new PIMatchedTransactionIdentifiersType();
 
@@ -267,7 +260,6 @@ public class PISEFeedHandler {
             bkMatchData.add(transactionType);
         }
 
-        log.info("Populating BK Match Data ended for  :" + containerEvent.getHashKey());
         return bkMatchData;
     }
 
@@ -333,7 +325,7 @@ public class PISEFeedHandler {
         final List<PISETransLocLocationType> locations = new ArrayList<>();
         if (containerEvent.getContainerEventSubmission().getTransportationDetails() != null) {
             Map<LocationType, List<TransportationLocation>> transportationLocations = containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().stream().collect(Collectors.groupingBy(TransportationLocation::getLocationType));
-            if (null != transportationLocations && !transportationLocations.isEmpty()) {
+            if (!transportationLocations.isEmpty()) {
                 transportationLocations.keySet().forEach(key -> {
                     Optional<TransportationLocation> item = transportationLocations.get(key).stream().skip((long) transportationLocations.get(key).size() - 1).findFirst();
                     if (item.isPresent()) {
@@ -617,7 +609,6 @@ public class PISEFeedHandler {
      */
     private PISETransactionDetailsType getDetails(final ContainerEvent containerEvent,
                                                   final Booking booking) {
-        log.info("Populating Details Started for  :" + containerEvent.getHashKey());
         PISETransactionDetailsType details = new PISETransactionDetailsType();
         details.setEquipmentSizeType(getEquipmentType(containerEvent));
         EmptyIndicatorCode emptyIndicatorCode = containerEvent.getContainerEventSubmission().getEquipmentDetails().getEmptyIndicatorCode();
@@ -625,7 +616,6 @@ public class PISEFeedHandler {
         details.setFullIndicator(IndicatorTypeValues.fromValue(emptyIndicator));
         details.setEquipmentIdentifier(containerEvent.getEquipmentIdentifier());
         details.setEventDetails(getEventDetails(containerEvent, booking));
-        log.info("Populating Details Ended for  :" + containerEvent.getHashKey());
 
         return details;
     }
@@ -686,12 +676,10 @@ public class PISEFeedHandler {
      */
     private PISETransactionPropertiesType getProperties(final ContainerEvent containerEvent,
                                                         final Booking booking) {
-        log.info("Populating Content Ended for  :" + containerEvent.getHashKey());
         PISETransactionPropertiesType properties = new PISETransactionPropertiesType();
         properties.setMatchedCoreTransactions(getTransactions(containerEvent, booking));
         properties.setPartiesWithAccess(getPartiesWithAccess(containerEvent, booking));
         properties.setTransport(getTransport(containerEvent));
-        log.info("Populating Properties Ended for  :" + containerEvent.getHashKey());
         return properties;
     }
 
@@ -702,30 +690,24 @@ public class PISEFeedHandler {
      * @return the content
      */
     private PISETransactionContentType getContent(final ContainerEvent containerEvent) {
-        log.info("Populating Content Started for  :" + containerEvent.getHashKey());
         PISETransactionContentType content = new PISETransactionContentType();
         Optional<Booking> booking = getFirstMatchedBooking(containerEvent);
         content.setDetails(getDetails(containerEvent, booking.orElse(null)));
         content.setProperties(getProperties(containerEvent, booking.orElse(null)));
-        log.info("Populating Content Ended for  :" + containerEvent.getHashKey());
 
         return content;
     }
 
     private Optional<Booking> getFirstMatchedBooking(final ContainerEvent containerEvent) {
-        log.info("Fetching Booking Started for  :" + containerEvent.getHashKey());
         Optional<Booking> booking = Optional.empty();
         if (containerEvent.getEnrichedProperties().getMatchedBookings() != null
                 && !containerEvent.getEnrichedProperties().getMatchedBookings().isEmpty()) {
             MatchedBooking firstMatchedBooking =
                     containerEvent.getEnrichedProperties().getMatchedBookings().stream().findFirst().orElse(null);
-            log.info("Attempting to load Booking for Container Event id: " + containerEvent.getHashKey()+" from Dynamo DB  :" + (booking.isPresent()?  "Successful" : "Failed")+ " for booking ref# "+firstMatchedBooking.getBookingNumber());
             if (firstMatchedBooking != null) {
                 booking = bookingDao.findBookingByInttraReference(firstMatchedBooking.getBookingNumber());
-                log.info("Loaded Booking for Container Event id: " + containerEvent.getHashKey()+" from Dynamo DB  :" + (booking.isPresent()?  "Successful" : "Failed")+ " for booking ref# "+firstMatchedBooking.getBookingNumber());
             }
         }
-        log.info("Fetching Booking Ended for  :" + containerEvent.getHashKey());
         return booking;
     }
 
