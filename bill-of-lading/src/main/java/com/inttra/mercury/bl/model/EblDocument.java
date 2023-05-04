@@ -33,7 +33,7 @@ import java.util.Map;
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@DynamoDBTable(tableName = "ebl_documents")
+@DynamoDBTable(tableName = "ebl_document")
 public class EblDocument implements DynamoHashKey<String> {
 
     public static final DateTimeFormatter ACTION_DATE_TIME_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
