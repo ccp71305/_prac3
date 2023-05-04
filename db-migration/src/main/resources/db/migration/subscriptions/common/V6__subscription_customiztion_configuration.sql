@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS Network.subscription_customization_configuration;
 DROP TABLE IF EXISTS Network.Subscription_Customization_Configuration;
 
 CREATE TABLE Network.Subscription_Customization_Configuration (
