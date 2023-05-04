@@ -11,7 +11,8 @@ public enum SparkConfigKeys {
     SPARK_KRYOSERIALIZER_BUFFER("spark.kryoserializer.buffer"),
     SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER("spark.hadoop.fs.s3a.aws.credentials.provider"),
     SPARK_SERIALIZER("spark.serializer"),
-    SPARK_EXECUTOR_INSTANCE("spark.executor.instance"),
+    SPARK_EXECUTOR_INSTANCE("spark.executor.instance"),// outdated in spark 3.4.0
+    SPARK_EXECUTOR_INSTANCES("spark.executor.instances"),
     SPARK_EXECUTOR_CORES("spark.executor.cores"),
     SPARK_LOCAL_TEMP("spark.local.dir"),
     ES_RESOURCE("es.resource"),
@@ -30,7 +31,7 @@ public enum SparkConfigKeys {
 
     ;
 
-    private String key;
+    public final String key;
 
     SparkConfigKeys(String key) {
         this.key = key;

@@ -13,7 +13,10 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
+import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.outbound.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.ExportPreferenceValidatorBuilder;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
@@ -120,21 +123,38 @@ public class ExportService implements Serializable {
         this.exportAdapterFactory = exportAdapterFactory;
         this.s3WorkspaceService = s3WorkspaceService;
 
-        sparkConf = new SparkConf().setAppName("OsOutboundProcess").setMaster("yarn");
-        sparkConf.set("spark.executor.instances", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorInstances());
-        sparkConf.set("spark.executor.cores", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorCores());
-        sparkConf.set("spark.executor.memory", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorMemory());
-        sparkConf.set("spark.driver.maxResultSize", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDriverMaxResultSize());
-        sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDynamicAllocation());
+        sparkConf = new SparkConf().setAppName("OsOutboundProcess").setMaster(SparkConfigDefaultValues.SPARK_MASTER.getDefaultValue());
+        SparkConfig sparkConfig= oceanSchedulesOutboundProcessorConfiguration.getSparkConfig();
+        sparkConf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCES.key, sparkConfig.getExecutorInstances());
+        sparkConf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.key, sparkConfig.getExecutorCores());
+        sparkConf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.key, sparkConfig.getExecutorMemory());
+        sparkConf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.key, sparkConfig.getDriverMaxResultSize());
+        sparkConf.set("spark.dynamicAllocation.enabled", sparkConfig.getDynamicAllocation());
         // cleanup worker directories, check every 5 minutes
         sparkConf.set("spark.worker.cleanup.enabled", "true");
         sparkConf.set("spark.worker.cleanup.interval", "600");
         sparkConf.set("spark.executor.memoryOverhead","1000");
         sparkConf.set("spark.driver.memoryOverhead","1000");
-        sparkConf.set("spark.yarn.am.memoryOverhead","1000");
         sparkConf.set("spark.sql.jsonGenerator.ignoreNullFields", "false");
         LogManager.getLogger("org").setLevel(Level.ERROR);
         LogManager.getLogger("akka").setLevel(Level.ERROR);
+        sparkConf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), sparkConfig.getDriverMemory());
+
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), sparkConfig.getHadoopFsS3aFastUpload());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), sparkConfig.getHadoopValidateOutputSpecs());
+        sparkConf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), sparkConfig.getKryoserializerBuffer());
+
+        if (!Strings.isNullOrEmpty(sparkConfig.getTempDir())) {
+            sparkConf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), sparkConfig.getTempDir());
+        }
+
+        // Non yaml configurable
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_THREADS_MAX.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_THREADS_MAX.getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_SERIALIZER.key, SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
+
     }
 
     public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String outboundProcessingDate, String fullDateFolder, String deltaDateFolder, String rootWorkflowId) throws Exception {
