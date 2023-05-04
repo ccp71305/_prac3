@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 @Slf4j
@@ -104,14 +105,13 @@ public class OutboundProcessor extends AbstractTask {
         SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
         DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
         Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-        switch (OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
-            case MODIFY:
-                if (!keys.containsKey("id")) {
-                    throw new RuntimeException("id key not found.");
-                }
-                return keys.get("id").getS();
-            default:
-                log.info("Ignoring the non-modify events for container event with  :" +  keys.get("id").getS() +" for event "+dynamodbStreamRecord.getEventName());
+        if (Objects.requireNonNull(OperationType.fromValue(dynamodbStreamRecord.getEventName())) == OperationType.MODIFY) {
+            if (!keys.containsKey("id")) {
+                throw new RuntimeException("id key not found.");
+            }
+            return keys.get("id").getS();
+        } else {
+            log.info(String.format("Ignoring the non-modify events for container event with  :%s for event %s", keys.get("id").getS(), dynamodbStreamRecord.getEventName()));
         }
        return null;
     }
