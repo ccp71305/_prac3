@@ -184,9 +184,8 @@ public class Utils {
             if(childCompanyNetworkParticipantIds != null && childCompanyNetworkParticipantIds.contains(networkParticipantId)) {
                 return;
             }
+            throw new ForbiddenException("User is not authorized to perform this action");
         }
-
-        throw new ForbiddenException("User is not authorized to perform this action");
     }
 
     public static void addSharedAliasDataFieldToConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, String sharedAlias) {
