@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderRequest;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.service.ProviderService;
 import lombok.extern.slf4j.Slf4j;
@@ -45,9 +46,9 @@ public class ProviderResource {
     @Timed
     @Path("/")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
-    public ProviderInvocation process(@Context SecurityContext securityContext, @Valid @NotNull ProviderInvocation providerInvocation) {
+    public ProviderInvocation process(@Context SecurityContext securityContext, @Valid @NotNull ProviderRequest providerRequest) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        return providerService.processProviderInvocation(inttraPrincipal, providerInvocation);
+        return providerService.processProviderInvocation(inttraPrincipal, providerRequest);
     }
 
     @GET

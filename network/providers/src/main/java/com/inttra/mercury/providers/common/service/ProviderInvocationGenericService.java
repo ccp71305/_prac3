@@ -9,7 +9,11 @@ import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForReadAccess;
 
@@ -32,7 +36,19 @@ public class ProviderInvocationGenericService {
         validateLoggedInUserForReadAccess(inttraPrincipal, requestorNetworkParticipantId,
                 () -> networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId()));
 
-        return dao.getProviderInvocations(providerType, requestorNetworkParticipantId);
-    }
+        List<ProviderInvocation> providerInvocationList = dao.getProviderInvocations(providerType, requestorNetworkParticipantId);
 
+        // Group by ProviderNetworkParticipantId
+        Map<Integer, List<ProviderInvocation>> invocationGroupedByProviderNpId = providerInvocationList.stream().collect(Collectors.groupingBy(ProviderInvocation::getProviderNetworkParticipantId));
+
+        // Sort (desc) by LastModified and Get latest One from each group.
+        return invocationGroupedByProviderNpId.values().stream()
+                .map(pInvocationList ->
+                        pInvocationList.stream()
+                                .sorted(Comparator.comparing(ProviderInvocation::getLastModifiedDate).reversed())
+                                .findFirst()
+                                .orElse(null))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
 }
