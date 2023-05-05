@@ -8,6 +8,7 @@ import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
+import com.inttra.mercury.oceanschedules.portpair.generator.service.S3MergeService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -34,7 +35,15 @@ public class OceanSchedulesPortPairGeneratorApplication {
 
         server.run(args);
         startListeners(server);
+        mergeS3Files(server);
         System.exit(0);
+    }
+
+    private static void mergeS3Files(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) {
+        Injector injector = server.getInjector();
+        S3MergeService s3MergeService= injector.getInstance(S3MergeService.class);
+        s3MergeService.mergeFiles();
+
     }
 
     private static void startListeners(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) throws Exception {

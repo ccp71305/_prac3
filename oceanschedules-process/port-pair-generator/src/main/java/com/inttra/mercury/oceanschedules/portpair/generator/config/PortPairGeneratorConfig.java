@@ -13,5 +13,6 @@ public class PortPairGeneratorConfig {
     private ThreadPoolConfig inboundPortPairThreadPoolConfig;
     private String outboundBucket;
     private String outboundPath;
+    private String stagingPath;
     private List<CarrierConfig> carrierConfigs;
 }
