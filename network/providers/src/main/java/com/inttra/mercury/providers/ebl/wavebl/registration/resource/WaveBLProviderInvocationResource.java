@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.IntegrationResponse;
-import com.inttra.mercury.providers.ebl.wavebl.registration.service.WaveBLProviderInvocationService;
+import com.inttra.mercury.providers.ebl.wavebl.registration.service.WaveBLProviderRegistrationService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -23,10 +23,10 @@ import javax.ws.rs.core.SecurityContext;
 @Slf4j
 public class WaveBLProviderInvocationResource {
 
-    private WaveBLProviderInvocationService invocationService;
+    private WaveBLProviderRegistrationService invocationService;
 
     @Inject
-    public WaveBLProviderInvocationResource(WaveBLProviderInvocationService invocationService) {
+    public WaveBLProviderInvocationResource(WaveBLProviderRegistrationService invocationService) {
         this.invocationService = invocationService;
     }
 

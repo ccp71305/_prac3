@@ -2,9 +2,9 @@ package com.inttra.mercury.providers.ebl.wavebl.registration.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.providers.common.model.ProviderRequest;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.providers.common.model.ProviderRequest;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,16 +12,17 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 import java.util.List;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class WaveBLInttraRequest implements ProviderRequest {
+@AllArgsConstructor
+@NoArgsConstructor
+public class WaveBLInttraRegisterRequest extends ProviderRequest {
 
-    @NotEmpty
+    @Positive
     private int requestorCompanyId;
 
     @NotEmpty

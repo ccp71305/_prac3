@@ -8,17 +8,26 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class TestProviderRequest implements ProviderRequest {
+public class TestProviderRequest extends ProviderRequest {
 
     private String firstName;
 
     private String lastName;
 
     private String country;
+
+    @Override
+    public int getProviderNetworkParticipantId() {
+        return this.providerNetworkParticipantId;
+    }
+
+    public String getMessageIdentifier() {
+        return this.messageIdentifier;
+    }
 
     @Override
     public String getRequestId() {

@@ -4,6 +4,7 @@ import com.amazonaws.util.IOUtils;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -20,7 +21,6 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.Form;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
 import java.io.InputStream;
 import java.security.interfaces.RSAPrivateKey;
 import java.util.HashMap;
@@ -58,10 +58,17 @@ public class WaveBlClient {
             Response response = e.getResponse();
             if (response != null && response.getEntity() != null) {
                 if (response.getEntity() instanceof InputStream) {
+                    String responseStr = null;
                     try {
-                        result = JsonSupport.fromJson(IOUtils.toString((InputStream) response.getEntity()), WaveBLResponse.class);
-                    } catch (IOException ee) {
-                        log.warn("Could not read response.getEntity() as an InputStream: {}", response.getEntity());
+                        responseStr = IOUtils.toString((InputStream) response.getEntity());
+                        result = JsonSupport.fromJson(responseStr, WaveBLResponse.class);
+                    } catch (Exception ee) {
+                        log.warn("Could not read response.getEntity() as an InputStream: {}", Strings.nullToEmpty(responseStr));
+                        result = WaveBLResponse.builder()
+                                .errorCode(e.getResponse().getStatus())
+                                .errorMessage(Strings.nullToEmpty(responseStr))
+                                .exception(e.getMessage())
+                                .build();
                     }
                 } else {
                     result = JsonSupport.fromJson(response.readEntity(String.class), WaveBLResponse.class);

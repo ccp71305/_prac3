@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.providers.common.model.ProviderIdentifierType;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
@@ -55,7 +56,7 @@ public class ProviderInvocationServiceTest {
     public void process() {
         ProviderInvocation invocation = ProviderInvocation.builder()
                 .providerType(ProviderType.EBillOfLadingProvider)
-                .providerId("TestBL")
+                .providerId(ProviderIdentifierType.TestProvider)
                 .providerNetworkParticipantId(128)
                 .requestorNetworkParticipantId(129)
                 .requestType(RequestType.Register)
