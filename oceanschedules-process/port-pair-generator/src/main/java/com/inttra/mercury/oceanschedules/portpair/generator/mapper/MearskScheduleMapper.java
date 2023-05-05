@@ -151,9 +151,29 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                     } catch (Exception e) {
                         log.error("Did not create INTTRA Schedule from Maersk Schedule: {}", transportSchedule, e);
                     }
-                    return inttraSchedule;
+                    if (validInttraSchedule(inttraSchedule)) {
+                        return inttraSchedule;
+                    } else {
+                        log.info("Ignoring InttraSchedule {} due to validation failure", inttraSchedule);
+                        return null;
+                    }
                 })
                 .filter(Objects::nonNull);
+    }
+
+    private boolean validInttraSchedule(InttraSchedule inttraSchedule) {
+        boolean valid = true;
+        if (inttraSchedule.getOriginDepartureDate() == null || inttraSchedule.getDestinationArrivalDate() == null) {
+            valid = false;
+        }
+        if (inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 0) {
+            for (InttraLeg inttraLeg : inttraSchedule.getLegs()) {
+                if (inttraLeg.getDepartureDepartureDate() == null || inttraLeg.getArrivalArrivalDate() == null) {
+                    valid = false;
+                }
+            }
+        }
+        return valid;
     }
 
     private List<InttraLeg> mapMaerskLegsToInttraLegs(List<TransportLeg> transportLegs) {
