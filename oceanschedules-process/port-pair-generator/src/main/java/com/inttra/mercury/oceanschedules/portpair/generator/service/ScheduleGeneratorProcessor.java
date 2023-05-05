@@ -148,9 +148,9 @@ public class ScheduleGeneratorProcessor {
         portPairSchedule.setLoadPortLocationId(inttraSchedule.getOriginLocationId());
         portPairSchedule.setLoadPortName(inttraSchedule.getOriginCityName());
         portPairSchedule.setLoadPortDepartureDate(inttraSchedule.getOriginDepartureDate());
-        portPairSchedule.setLoadPortActualDepartureIndicator(inttraSchedule.getOriginDepartureDateActual());
+        portPairSchedule.setLoadPortActualDepartureIndicator(toBooleanDefaultIfNull(inttraSchedule.getOriginDepartureDateActual(),false));
         portPairSchedule.setLoadPortArrivalDate(inttraSchedule.getOriginArrivalDate());
-        portPairSchedule.setLoadPortActualArrivalIndicator(inttraSchedule.getOriginArrivalDateActual());
+        portPairSchedule.setLoadPortActualArrivalIndicator(toBooleanDefaultIfNull(inttraSchedule.getOriginArrivalDateActual(),false));
 
         //TODO: Find out if this ok to default to Port Of Load
         portPairSchedule.setDestinationPortType(PortType.PORT_OF_DISCHARGE.getAttribute());
@@ -158,15 +158,24 @@ public class ScheduleGeneratorProcessor {
         portPairSchedule.setDestinationPortLocationId(inttraSchedule.getDestinationLocationId());
         portPairSchedule.setDestinationPortName(inttraSchedule.getDestinationCityName());
         portPairSchedule.setDestinationPortArrivalDate(inttraSchedule.getDestinationArrivalDate());
-        portPairSchedule.setDestinationPortActualArrivalIndicator(inttraSchedule.getDestinationArrivalDateActual());
+        portPairSchedule.setDestinationPortActualArrivalIndicator(toBooleanDefaultIfNull(inttraSchedule.getDestinationArrivalDateActual(),false));
         portPairSchedule.setDestinationPortDepartureDate(inttraSchedule.getDestinationDepartureDate());
-        portPairSchedule.setDestinationPortActualDepartureIndicator(inttraSchedule.getDestinationDepartureDateActual());
+        portPairSchedule.setDestinationPortActualDepartureIndicator(toBooleanDefaultIfNull(inttraSchedule.getDestinationDepartureDateActual(),false));
         portPairSchedule.setValidLloydsNumber(SharedUtil.isLloydsCodeValid(portPairSchedule.getLloydsNumber()));
 
         // set shortenedScheduleId and hashString;
         setScheduleId(portPairSchedule);
         return portPairSchedule;
     }
+
+
+    public  boolean toBooleanDefaultIfNull(Boolean bool, boolean valueIfNull) {
+        if (bool == null) {
+            return valueIfNull;
+        }
+        return bool.booleanValue() ? true : false;
+    }
+
     private PortPairSchedule createPortPair(InttraSchedule inttraSchedule, InttraLeg startLeg, InttraLeg endLeg, LocalDateTime utcDateTime) {
         PortPairSchedule portPairSchedule = new PortPairSchedule();
         portPairSchedule.setInterchangeTimestamp(utcDateTime);
@@ -210,9 +219,9 @@ public class ScheduleGeneratorProcessor {
         portPairSchedule.setDestinationPortLocationId(endLeg.getArrivalLocationId());
         portPairSchedule.setDestinationPortName(endLeg.getArrivalCityName());
         portPairSchedule.setDestinationPortArrivalDate(endLeg.getArrivalArrivalDate());
-        portPairSchedule.setDestinationPortActualArrivalIndicator(endLeg.getArrivalArrivalDateActual());
+        portPairSchedule.setDestinationPortActualArrivalIndicator(toBooleanDefaultIfNull(endLeg.getArrivalArrivalDateActual(),false));
         portPairSchedule.setDestinationPortDepartureDate(endLeg.getArrivalDepartureDate());
-        portPairSchedule.setDestinationPortActualDepartureIndicator(endLeg.getArrivalDepartureDateActual());
+        portPairSchedule.setDestinationPortActualDepartureIndicator(toBooleanDefaultIfNull(endLeg.getArrivalDepartureDateActual(),false));
         portPairSchedule.setValidLloydsNumber(SharedUtil.isLloydsCodeValid(portPairSchedule.getLloydsNumber()));
 
         // set shortenedScheduleId and hashString;
