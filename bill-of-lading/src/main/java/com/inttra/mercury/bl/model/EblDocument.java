@@ -118,7 +118,27 @@ public class EblDocument implements DynamoHashKey<String> {
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
     @JsonIgnore
-    private DocumentType documentType;
+    private DocumentType documentType = DocumentType.PDF;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
+    @JsonIgnore
+    private DatastoreType datastoreType = DatastoreType.DYNAMODB;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
+    @JsonIgnore
+    private CompressorType compressorType = CompressorType.NONE;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
+    @JsonIgnore
+    private EblProviderCode eblProviderCode = EblProviderCode.WAVE_BL;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
+    @JsonIgnore
+    private EncodeType encodeType = EncodeType.BASE_64;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum

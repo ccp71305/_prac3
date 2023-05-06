@@ -1,0 +1,98 @@
+package com.inttra.mercury.bl.resources;
+
+import com.google.common.base.Strings;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.bl.model.EblDocument;
+import com.inttra.mercury.bl.service.CommonDocumentService;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import javax.ws.rs.BadRequestException;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Collections;
+import java.util.List;
+
+@Singleton
+@Path("/ebl/documents")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
+public class EblDocumentCommonResource {
+
+    public static final int MAX_DAYS_RANGE = 90;
+    private final CommonDocumentService commonDocumentService;
+
+    @Inject
+    public EblDocumentCommonResource(CommonDocumentService commonDocumentService) {
+        this.commonDocumentService = commonDocumentService;
+    }
+
+    @GET
+    // TODO : add role
+    @Path("/summary")
+    public List<EblDocument> getEblProviderDocuments(
+            @Context SecurityContext sc,
+            @QueryParam("fromDate") String fromDate,
+            @QueryParam("toDate") String toDate,
+            @QueryParam("onlyMyPossession") boolean onlyMyPossession) {
+        InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        if (Strings.isNullOrEmpty(fromDate) || Strings.isNullOrEmpty(toDate)) {
+            throw new BadRequestException("fromDate and toDate parameter is mandatory");
+        }
+        DateTimeFormatter isoFormat = DateTimeFormatter.ISO_DATE_TIME;
+        OffsetDateTime fromUTCDate = OffsetDateTime.parse(fromDate + "T00:00:00Z", isoFormat);
+        OffsetDateTime toUTCDate = OffsetDateTime.parse(toDate + "T23:59:59Z", isoFormat);
+        if (toUTCDate.minusDays(MAX_DAYS_RANGE).isAfter(fromUTCDate)) {
+            throw new BadRequestException("Date range is more than 90 days");
+        }
+        return commonDocumentService.getEblDocumentSummery(actor.getCompanyId(), fromUTCDate, toUTCDate, onlyMyPossession);
+    }
+
+    @GET
+    // TODO : add role
+    @Path("/history/{eblNumber}")
+    public List<EblDocument> getEblProviderDocuments(
+            @Context SecurityContext sc,
+            @PathParam("eblNumber") String eblNumber) {
+        InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return Collections.emptyList();
+    }
+
+    @GET
+    // TODO : add role
+    @Path("/file/{id}")
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response getEblDocuments(
+            @Context SecurityContext sc,
+            @PathParam("id") String id) {
+        InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        if (Strings.isNullOrEmpty(id)) {
+            throw new BadRequestException("id is mandatory");
+        }
+        EblDocument document = commonDocumentService.loadEblDocumentFile(actor.getCompanyId(), id);
+        if (document == null) {
+            throw new NotFoundException("document not found for " + id);
+        }
+        InputStream inputStream = new ByteArrayInputStream(document.getDocument());
+        String fileName = document.getEblNumber() + document.getDocumentType().getFileSuffix();
+        return Response.ok(inputStream)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+                .build();
+    }
+}
