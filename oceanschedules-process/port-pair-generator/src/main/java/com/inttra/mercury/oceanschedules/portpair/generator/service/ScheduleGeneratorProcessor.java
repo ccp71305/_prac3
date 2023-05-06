@@ -209,7 +209,7 @@ public class ScheduleGeneratorProcessor {
         portPairSchedule.setLoadPortLocationId(startLeg.getDepartureLocationId());
         portPairSchedule.setLoadPortName(startLeg.getDepartureCityName());
         portPairSchedule.setLoadPortDepartureDate(startLeg.getDepartureDepartureDate());
-        portPairSchedule.setLoadPortActualDepartureIndicator(startLeg.getDepartureDepartureDateActual());
+        portPairSchedule.setLoadPortActualDepartureIndicator(toBooleanDefaultIfNull(startLeg.getDepartureDepartureDateActual(),false));
         portPairSchedule.setLoadPortArrivalDate(startLeg.getDepartureArrivalDate());
         portPairSchedule.setLoadPortActualArrivalIndicator(startLeg.getDepartureArrivalDateActual());
 
