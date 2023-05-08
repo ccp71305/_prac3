@@ -435,7 +435,7 @@
             </dependencies>
         </profile>
         <profile>
-            <id>current</id>
+            <id>jdk11-ext-commons</id>
             <!-- Used for applications using external commons dependency -->
             <properties>
                 <!-- These properties are used for transitive dependencies only
