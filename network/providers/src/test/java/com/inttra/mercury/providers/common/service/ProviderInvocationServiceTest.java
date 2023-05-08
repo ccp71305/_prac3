@@ -6,6 +6,7 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.providers.common.model.ProviderIdentifierType;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderRequest;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
@@ -54,13 +55,17 @@ public class ProviderInvocationServiceTest {
 
     @Test
     public void process() {
+        ProviderRequest providerRequest = TestProviderRequest.builder().firstName("John").lastName("Smith").country("USA").build();
+        providerRequest.setMessageIdentifier("EBillOfLadingProvider|TestProvider|Register|Request");
+        providerRequest.setProviderNetworkParticipantId(128);
+
         ProviderInvocation invocation = ProviderInvocation.builder()
                 .providerType(ProviderType.EBillOfLadingProvider)
                 .providerId(ProviderIdentifierType.TestProvider)
                 .providerNetworkParticipantId(128)
                 .requestorNetworkParticipantId(129)
                 .requestType(RequestType.Register)
-                .request(TestProviderRequest.builder().firstName("John").lastName("Smith").country("USA").build())
+                .request(providerRequest)
                 .active(true)
                 .createdBy("Admin")
                 .lastModifiedBy("Admin")
