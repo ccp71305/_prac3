@@ -12,12 +12,10 @@ import com.inttra.mercury.vas.model.cma.constants.MovementType;
 import com.inttra.mercury.vas.model.cma.constants.VolumeUom;
 import com.inttra.mercury.vas.model.cma.constants.WeightUom;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
-import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -36,13 +34,9 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
     private final static LocalTime LOCAL_START_OF_DAY = LocalTime.of(0, 0, 0, 0);
     private final NetworkParticipantClient networkParticipantClient;
 
-    private final ContainerTypeClient containerTypeClient;
-
     @Inject
-    public InttraToCmaValueAddedServiceRequestMapper(NetworkParticipantClient networkParticipantClient,
-                                                     ContainerTypeClient containerTypeClient) {
+    public InttraToCmaValueAddedServiceRequestMapper(NetworkParticipantClient networkParticipantClient) {
         this.networkParticipantClient = networkParticipantClient;
-        this.containerTypeClient = containerTypeClient;
     }
 
     /**
@@ -234,20 +228,25 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
                             .map(inttraContainer -> {
                                 Cargo cargo = new Cargo();
                                 cargo.setCommodityCode(inttraContainer.getHsCode());
-                                cargo.setEquipmentSizeType(inttraContainer.getIsoCode());
+                                //commented as part of moving to CMA VAS V2 ION-2755
+                               // cargo.setEquipmentSizeType(inttraContainer.getIsoCode());
                                 cargo.setHazardous(inttraContainer.isHazardous());
                                 cargo.setOversize(inttraContainer.isOverSized());
-                                cargo.setRefrigerated(inttraContainer.isRefrigerated());
-                                cargo.setShipperOwned(inttraContainer.isShipperOwned());
-                                cargo.setQuantity(inttraContainer.getQuantity());
+                                //renamed as part of moving to CMA VAS V2 ION-2755 - start
+                                cargo.setReefer(inttraContainer.isRefrigerated());
+                                cargo.setShipperOwnedContainer(inttraContainer.isShipperOwned());
+                                cargo.setNumberOfPackages(inttraContainer.getQuantity());
+                                //renamed as part of moving to CMA VAS V2 ION-2755 - end
                                 cargo.setTotalNetWeight(inttraContainer.getTotalNetWeight());
-                                cargo.setUomWeight(mapCmaWeightUom(inttraContainer.getTotalNetWeightUom()));
+
+                                //renamed as part of moving to CMA VAS V2 ION-2755
+                                cargo.setWeightUom(mapCmaWeightUom(inttraContainer.getTotalNetWeightUom()));
                                 cargo.setVolume(inttraContainer.getTotalVolume());
-                                cargo.setUomVolume(mapCmaVolumeUom(inttraContainer.getTotalVolumeUom()));
-                                //for CMA VAS V2 ION-2755 - start
+
+                                //renamed as part of moving to CMA VAS V2 ION-2755
+                                cargo.setVolumeUom(mapCmaVolumeUom(inttraContainer.getTotalVolumeUom()));
+                                ////added as part of moving to CMA VAS V2 ION-2755
                                 cargo.setEquipmentIsoCode(inttraContainer.getIsoCode());
-                                cargo.setEquipmentGroupIsoCode(containerGroupCode(inttraContainer.getIsoCode()));
-                                //for CMA VAS V2 ION-2755 - end
                                 return cargo;
                             })
                             .collect(Collectors.toList())
@@ -285,9 +284,4 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         return cmaVolumeUom;
     }
 
-    //to get the container group iso code ION-2755
-    private String containerGroupCode(String isoCode) {
-        String groupCode = containerTypeClient.getContainerType(isoCode).getGroupCode();
-        return StringUtils.isNotBlank(groupCode) ? groupCode : isoCode;
-    }
 }
