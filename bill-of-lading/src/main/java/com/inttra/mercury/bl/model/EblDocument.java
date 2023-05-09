@@ -107,7 +107,7 @@ public class EblDocument implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @JsonIgnore
-    private int documentSize;
+    private Integer documentSize;
 
     @DynamoDBAttribute
     private String portOfLoad;
