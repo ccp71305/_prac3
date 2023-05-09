@@ -21,6 +21,7 @@ public class TitleDocumentSummaryADto {
     private String thirdPartyReferenceId;
     private String shipperName;
     private String consigneeName;
+    private String issuerName;
     private String titleHolderName; //Will be provided only if the requesting Business Unit has the possession
     private Long timestamp; // Latest signature timestamp - Unix epoch with millisecond precision of when the title transaction was created
     private String status; // The status of this Document 	M	Not used by Inttra

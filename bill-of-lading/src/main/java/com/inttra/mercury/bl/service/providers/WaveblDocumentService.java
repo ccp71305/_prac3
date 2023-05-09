@@ -92,6 +92,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         eblDocument.setShipperName(titleDocumentSummaryADto.getShipperName());
         eblDocument.setConsigneeName(titleDocumentSummaryADto.getConsigneeName());
+        //eblDocument.setCarrierCompanyName(titleDocumentSummaryADto.getIssuerName());
         eblDocument.setAccessToken(titleDocumentSummaryADto.getAccessToken());
         Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
         OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());

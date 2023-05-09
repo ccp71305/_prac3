@@ -83,8 +83,8 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
      */
     public List<EblDocument> findUnderPossessionByEblNumberAndInttraCompanyId(String eblNumber, int documentOwnerCompanyId) {
         Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(eblNumber));
-        expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
+        expressionAttributeValues.put(":eblNumber", new AttributeValue().withS(eblNumber));
+        expressionAttributeValues.put(":documentOwnerCompanyId", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
         expressionAttributeValues.put(":currentStatus", new AttributeValue().withS(DocumentStatus.UNDER_POSSESSION.name()));
         return query(EblDocument.EBL_NUMBER_INTTRA_ID_INDEX, expressionAttributeValues,
                 "eblNumber = :eblNumber and documentOwnerCompanyId = :documentOwnerCompanyId",
