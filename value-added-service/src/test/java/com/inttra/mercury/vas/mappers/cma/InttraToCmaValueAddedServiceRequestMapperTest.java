@@ -58,7 +58,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
 
         Container inttraCargo = inttraValueAddedServiceRequest.getContainers().get(0);
         Cargo cmaCargo = cmaRequest.getCargoes().get(0);
-        assertEquals(inttraCargo.getIsoCode(), cmaCargo.getEquipmentSizeType());
+        assertEquals(inttraCargo.getIsoCode(), cmaCargo.getEquipmentIsoCode());
         assertEquals(inttraCargo.getQuantity(), cmaCargo.getNumberOfPackages());
         assertEquals(inttraCargo.getHsCode(), cmaCargo.getCommodityCode());
         assertEquals(inttraCargo.getTotalNetWeight(), cmaCargo.getTotalNetWeight());
