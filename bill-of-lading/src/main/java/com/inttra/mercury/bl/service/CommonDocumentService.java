@@ -48,7 +48,7 @@ public class CommonDocumentService {
                     return EblDocument.builder()
                             .hashKey(d.getHashKey())
                             .eblNumber(d.getEblNumber())
-                            .documentId(d.getDocumentId())
+                            .thirdPartyDocumentId(d.getThirdPartyDocumentId())
                             .document(encodedBytes)
                             .build();
                 })

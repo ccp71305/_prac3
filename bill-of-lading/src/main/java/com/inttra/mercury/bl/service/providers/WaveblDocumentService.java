@@ -74,7 +74,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                         .thirdPartyId(String.valueOf(d.getDocumentOwnerCompanyId()))
                         .externalUserId(d.getUserId())
                         //.userEmail("testqa.shipper@shipper2.com")
-                        .documentId(d.getDocumentId())
+                        .documentId(d.getThirdPartyDocumentId())
                         .timestamp(String.valueOf(d.getActionDateTime().toEpochSecond()))
                         .build())
                 .map(this::generateLightWaveToken)
@@ -98,7 +98,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
         eblDocument.setActionDateTime(actionDateTime);
         eblDocument.setAudit(audit);
-        eblDocument.setDocumentId(titleDocumentSummaryADto.getDocumentId());
+        eblDocument.setThirdPartyDocumentId(titleDocumentSummaryADto.getDocumentId());
         eblDocument.setDocumentType(DocumentType.PDF);
         eblDocument.setDatastoreType(DatastoreType.DYNAMODB);
         eblDocument.setCompressorType(CompressorType.NONE);
