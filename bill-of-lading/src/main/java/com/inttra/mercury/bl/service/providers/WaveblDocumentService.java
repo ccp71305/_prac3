@@ -1,5 +1,6 @@
 package com.inttra.mercury.bl.service.providers;
 
+import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -28,6 +29,7 @@ import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
+import java.util.UUID;
 
 @Slf4j
 @Singleton
@@ -49,11 +51,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     public EblDocument saveIncomingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
         log.info("Saving incoming document for {}", titleDocumentSummaryADto.getThirdPartyId());
         EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.INCOMING);
-        EblDocument document = eblProviderDocumentDao.save(eblDocument);
-//        String id = eblDocument.getHashKey();
-//        amazonS3.putObject("inttra-int-s3-eblDocuments-s3archive", id, titleDocumentSummaryADto.getDocument());
-//        log.info("wrote content to location: s3://inttra-int-s3-eblDocuments-s3archive/{}", id);
-        return document;
+        return saveEblDocument(eblDocument);
     }
 
     @Override
@@ -61,7 +59,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         log.info("Saving outgoing document for {}", titleDocumentSummaryADto.getThirdPartyId());
         EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.OUTGOING);
         inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
-        return eblProviderDocumentDao.save(eblDocument);
+        return saveEblDocument(eblDocument);
     }
 
     @Override
@@ -80,6 +78,23 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 .map(this::generateLightWaveToken)
                 .map(t -> "https://inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=" + t)
                 .orElse(null);
+    }
+
+    private EblDocument saveEblDocument(EblDocument eblDocument) {
+        // TODO : handle file in s3 bucket
+        String s3fileId = UUID.randomUUID().toString();
+//        String id = eblDocument.getHashKey();
+//        amazonS3.putObject("inttra-int-s3-eblDocuments-s3archive", id, titleDocumentSummaryADto.getDocument());
+//        log.info("wrote content to location: s3://inttra-int-s3-eblDocuments-s3archive/{}", id);
+
+        try {
+            return eblProviderDocumentDao.save(eblDocument);
+        // TODO : remove this
+        } catch (AmazonDynamoDBException e) {
+            log.error("File size is too big", e);
+            eblDocument.setDocument(null);
+            return eblProviderDocumentDao.save(eblDocument);
+        }
     }
 
     private EblDocument mapToEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit, DocumentDirection documentDirection) {
