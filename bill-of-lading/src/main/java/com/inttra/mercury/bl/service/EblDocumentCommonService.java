@@ -13,13 +13,13 @@ import java.util.List;
 
 @Slf4j
 @Singleton
-public class CommonDocumentService {
+public class EblDocumentCommonService {
 
     private final EblProviderDocumentDao eblProviderDocumentDao;
     private static final RSA rsa = new RSA();
 
     @Inject
-    public CommonDocumentService(EblProviderDocumentDao eblProviderDocumentDao) {
+    public EblDocumentCommonService(EblProviderDocumentDao eblProviderDocumentDao) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
 //        amazonS3 = AmazonS3ClientBuilder.standard()
 //                .withClientConfiguration(new ClientConfiguration()

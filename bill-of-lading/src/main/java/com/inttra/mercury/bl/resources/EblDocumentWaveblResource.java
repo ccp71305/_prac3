@@ -29,12 +29,12 @@ import javax.ws.rs.core.SecurityContext;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
-public class WaveblDocumentResource {
+public class EblDocumentWaveblResource {
 
     private final WaveblDocumentService waveblDocumentService;
 
     @Inject
-    public WaveblDocumentResource(WaveblDocumentService waveblDocumentService) {
+    public EblDocumentWaveblResource(WaveblDocumentService waveblDocumentService) {
         this.waveblDocumentService = waveblDocumentService;
     }
 

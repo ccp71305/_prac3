@@ -3,7 +3,7 @@ package com.inttra.mercury.bl.resources;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.bl.model.EblDocument;
-import com.inttra.mercury.bl.service.CommonDocumentService;
+import com.inttra.mercury.bl.service.EblDocumentCommonService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -36,11 +36,11 @@ import java.util.List;
 public class EblDocumentCommonResource {
 
     public static final int MAX_DAYS_RANGE = 90;
-    private final CommonDocumentService commonDocumentService;
+    private final EblDocumentCommonService eblDocumentCommonService;
 
     @Inject
-    public EblDocumentCommonResource(CommonDocumentService commonDocumentService) {
-        this.commonDocumentService = commonDocumentService;
+    public EblDocumentCommonResource(EblDocumentCommonService eblDocumentCommonService) {
+        this.eblDocumentCommonService = eblDocumentCommonService;
     }
 
     @GET
@@ -61,7 +61,7 @@ public class EblDocumentCommonResource {
         if (toUTCDate.minusDays(MAX_DAYS_RANGE).isAfter(fromUTCDate)) {
             throw new BadRequestException("Date range is more than 90 days");
         }
-        return commonDocumentService.getEblDocumentSummery(actor.getCompanyId(), fromUTCDate, toUTCDate, onlyMyPossession);
+        return eblDocumentCommonService.getEblDocumentSummery(actor.getCompanyId(), fromUTCDate, toUTCDate, onlyMyPossession);
     }
 
     @GET
@@ -85,8 +85,8 @@ public class EblDocumentCommonResource {
         if (Strings.isNullOrEmpty(id)) {
             throw new BadRequestException("id is mandatory");
         }
-        EblDocument document = commonDocumentService.loadEblDocumentFile(actor.getCompanyId(), id);
-        if (document == null) {
+        EblDocument document = eblDocumentCommonService.loadEblDocumentFile(actor.getCompanyId(), id);
+        if (document == null || document.getDocument() == null) {
             throw new NotFoundException("document not found for " + id);
         }
         InputStream inputStream = new ByteArrayInputStream(document.getDocument());
