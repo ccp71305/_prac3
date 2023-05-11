@@ -163,15 +163,29 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
 
     private boolean validInttraSchedule(InttraSchedule inttraSchedule) {
         boolean valid = true;
-        if (inttraSchedule.getOriginDepartureDate() == null || inttraSchedule.getDestinationArrivalDate() == null) {
-            valid = false;
-        }
-        if (inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 0) {
-            for (InttraLeg inttraLeg : inttraSchedule.getLegs()) {
-                if (inttraLeg.getDepartureDepartureDate() == null || inttraLeg.getArrivalArrivalDate() == null) {
-                    valid = false;
+        if (inttraSchedule != null) {
+            if (inttraSchedule.getOriginUnloc() == null || inttraSchedule.getDestinationUnloc() == null) {
+                valid = false;
+            }
+            if (inttraSchedule.getOriginDepartureDate() == null || inttraSchedule.getDestinationArrivalDate() == null) {
+                valid = false;
+            }
+            if (inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 0) {
+                for (InttraLeg inttraLeg : inttraSchedule.getLegs()) {
+                    if (inttraLeg != null) {
+                        if (inttraLeg.getArrivalUnloc() == null || inttraLeg.getDepartureUnloc() == null) {
+                            valid = false;
+                        }
+                        if (inttraLeg.getDepartureDepartureDate() == null || inttraLeg.getArrivalArrivalDate() == null) {
+                            valid = false;
+                        }
+                    } else {
+                        valid = false;
+                    }
                 }
             }
+        } else {
+            valid = false;
         }
         return valid;
     }
