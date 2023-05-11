@@ -163,15 +163,19 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
 
     private boolean validInttraSchedule(InttraSchedule inttraSchedule) {
         boolean valid = true;
-        if (inttraSchedule.getOriginDepartureDate() == null || inttraSchedule.getDestinationArrivalDate() == null) {
-            valid = false;
-        }
-        if (inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 0) {
-            for (InttraLeg inttraLeg : inttraSchedule.getLegs()) {
-                if (inttraLeg.getDepartureDepartureDate() == null || inttraLeg.getArrivalArrivalDate() == null) {
-                    valid = false;
+        if(inttraSchedule!=null) {
+            if (inttraSchedule.getOriginDepartureDate() == null || inttraSchedule.getDestinationArrivalDate() == null) {
+                valid = false;
+            }
+            if (inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 0) {
+                for (InttraLeg inttraLeg : inttraSchedule.getLegs()) {
+                    if (inttraLeg.getDepartureDepartureDate() == null || inttraLeg.getArrivalArrivalDate() == null) {
+                        valid = false;
+                    }
                 }
             }
+        }else{
+            valid=false;
         }
         return valid;
     }
