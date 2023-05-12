@@ -3,7 +3,8 @@ package com.inttra.mercury.bl.model;
 public enum DocumentType {
 
     WAVEBL_BASE_64_COMPRESSED_PDF(".pdf"), // TODO :remove this
-    PDF(".pdf"),;
+    PDF(".pdf"),
+    JSON(".json");
 
     private String fileSuffix;
 

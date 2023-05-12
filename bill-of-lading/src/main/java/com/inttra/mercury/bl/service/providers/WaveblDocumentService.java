@@ -1,6 +1,9 @@
 package com.inttra.mercury.bl.service.providers;
 
+import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -22,6 +25,7 @@ import com.inttra.mercury.bl.resources.dto.wavebl.LightWavePayload;
 import com.inttra.mercury.bl.service.RSA;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ArrayUtils;
 
 import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
@@ -37,14 +41,15 @@ public class WaveblDocumentService implements EblProviderDocumentService {
 
     private final EblProviderDocumentDao eblProviderDocumentDao;
     private static final RSA rsa = new RSA();
+    private final AmazonS3 amazonS3;
 
     @Inject
     public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
-//        amazonS3 = AmazonS3ClientBuilder.standard()
-//                .withClientConfiguration(new ClientConfiguration()
-//                .withMaxErrorRetry(5))
-//                .build();
+        this.amazonS3 = AmazonS3ClientBuilder.standard()
+                .withClientConfiguration(new ClientConfiguration()
+                .withMaxErrorRetry(5))
+                .build();
     }
 
     @Override
@@ -100,6 +105,8 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     private EblDocument mapToEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit, DocumentDirection documentDirection) {
         EblDocument eblDocument = new EblDocument();
         int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
+        // common fields
+        eblDocument.setEblProviderCode(EblProviderCode.WAVE_BL);
         eblDocument.setFromCompany(titleDocumentSummaryADto.getFrom());
         eblDocument.setToCompany(titleDocumentSummaryADto.getTo());
         eblDocument.setUserId(titleDocumentSummaryADto.getExternalUserId());
@@ -107,27 +114,36 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         eblDocument.setShipperName(titleDocumentSummaryADto.getShipperName());
         eblDocument.setConsigneeName(titleDocumentSummaryADto.getConsigneeName());
-        //eblDocument.setCarrierCompanyName(titleDocumentSummaryADto.getIssuerName());
+        eblDocument.setCarrierName(titleDocumentSummaryADto.getIssuerName());
         eblDocument.setAccessToken(titleDocumentSummaryADto.getAccessToken());
         Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
         OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
         eblDocument.setActionDateTime(actionDateTime);
         eblDocument.setAudit(audit);
-        eblDocument.setThirdPartyDocumentId(titleDocumentSummaryADto.getDocumentId());
-        eblDocument.setDocumentType(DocumentType.PDF);
-        eblDocument.setDatastoreType(DatastoreType.DYNAMODB);
-        eblDocument.setCompressorType(CompressorType.NONE);
-        eblDocument.setEblProviderCode(EblProviderCode.WAVE_BL);
-        eblDocument.setEncodeType(EncodeType.BASE_64);
-        eblDocument.setDocumentDirection(documentDirection);
-        eblDocument.setDocument(titleDocumentSummaryADto.getDocument());
-        eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocument().length);
+
+        // status fields
         if (documentDirection == DocumentDirection.OUTGOING) {
             eblDocument.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
         } else {
             eblDocument.setCurrentStatus(DocumentStatus.UNDER_POSSESSION);
         }
         eblDocument.setThirdPartyStatus(titleDocumentSummaryADto.getStatus());
+
+        // document related fields
+        eblDocument.setThirdPartyDocumentId(titleDocumentSummaryADto.getDocumentId());
+        eblDocument.setDatastoreType(DatastoreType.DYNAMODB);
+        eblDocument.setCompressorType(CompressorType.NONE);
+        eblDocument.setEncodeType(EncodeType.BASE_64);
+        eblDocument.setDocumentDirection(documentDirection);
+        if (ArrayUtils.isEmpty(titleDocumentSummaryADto.getDocument())) {
+            eblDocument.setDocument(titleDocumentSummaryADto.getDocumentMachineData());
+            eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocumentMachineData().length);
+            eblDocument.setDocumentType(DocumentType.JSON);
+        } else {
+            eblDocument.setDocument(titleDocumentSummaryADto.getDocument());
+            eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocument().length);
+            eblDocument.setDocumentType(DocumentType.PDF);
+        }
         return eblDocument;
     }
 

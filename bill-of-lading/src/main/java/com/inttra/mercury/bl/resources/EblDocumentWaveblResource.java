@@ -8,6 +8,7 @@ import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.service.providers.WaveblDocumentService;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ArrayUtils;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
@@ -88,8 +89,9 @@ public class EblDocumentWaveblResource {
 
     private void validateDocument(TitleDocumentSummaryADto titleDocumentSummaryADto) {
         byte[] base64EncodedDocument = titleDocumentSummaryADto.getDocument();
-        if (base64EncodedDocument == null || base64EncodedDocument.length == 0) {
-            throw new BadRequestException("Document is empty");
+        byte[] base64EncodedDocumentMachineData = titleDocumentSummaryADto.getDocumentMachineData();
+        if (ArrayUtils.isEmpty(base64EncodedDocument) && ArrayUtils.isEmpty(base64EncodedDocumentMachineData)) {
+            throw new BadRequestException("Document and DocumentMachineData are empty");
         }
         if (titleDocumentSummaryADto.getThirdPartyId() == null) {
             throw new BadRequestException("Inttra Company Id is empty");
