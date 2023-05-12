@@ -4,9 +4,11 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
+import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.List;
@@ -44,12 +46,21 @@ public class EblDocumentCommonService {
         return eblProviderDocumentDao.findOne(hashKey)
                 .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
                 .map(d -> {
-                    byte[] encodedBytes = Base64.getDecoder().decode(d.getDocument());
+                    byte[] bytes = d.getDocument();
+                    if (d.getEncodeType() != EncodeType.NONE) {
+                        try {
+                            bytes = Base64.getDecoder().decode(d.getDocument());
+                        } catch (Exception e) {
+                            log.warn("Unable to decode document");
+                            bytes = d.getDocument();
+                        }
+                    }
                     return EblDocument.builder()
                             .hashKey(d.getHashKey())
                             .eblNumber(d.getEblNumber())
+                            .documentType(d.getDocumentType())
                             .thirdPartyDocumentId(d.getThirdPartyDocumentId())
-                            .document(encodedBytes)
+                            .document(bytes)
                             .build();
                 })
                 .orElse(null);

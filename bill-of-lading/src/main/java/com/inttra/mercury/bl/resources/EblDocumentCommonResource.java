@@ -30,8 +30,6 @@ import java.util.List;
 
 @Singleton
 @Path("/ebl/documents")
-@Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class EblDocumentCommonResource {
 
@@ -46,6 +44,7 @@ public class EblDocumentCommonResource {
     @GET
     // TODO : add role
     @Path("/summary")
+    @Produces(MediaType.APPLICATION_JSON)
     public List<EblDocument> getEblProviderDocuments(
             @Context SecurityContext sc,
             @QueryParam("fromDate") String fromDate,
@@ -67,6 +66,7 @@ public class EblDocumentCommonResource {
     @GET
     // TODO : add role
     @Path("/history/{eblNumber}")
+    @Produces(MediaType.APPLICATION_JSON)
     public List<EblDocument> getEblProviderDocuments(
             @Context SecurityContext sc,
             @PathParam("eblNumber") String eblNumber) {

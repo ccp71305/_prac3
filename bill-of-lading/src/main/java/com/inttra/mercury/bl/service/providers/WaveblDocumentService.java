@@ -30,6 +30,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
@@ -133,13 +134,25 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setThirdPartyDocumentId(titleDocumentSummaryADto.getDocumentId());
         eblDocument.setDatastoreType(DatastoreType.DYNAMODB);
         eblDocument.setCompressorType(CompressorType.NONE);
-        eblDocument.setEncodeType(EncodeType.BASE_64);
         eblDocument.setDocumentDirection(documentDirection);
+        eblDocument.setEncodeType(EncodeType.BASE_64);
         if (ArrayUtils.isEmpty(titleDocumentSummaryADto.getDocument())) {
+            try {
+                Base64.getDecoder().decode(titleDocumentSummaryADto.getDocumentMachineData());
+            } catch (Exception e) {
+                log.debug("Unable to decode");
+                eblDocument.setEncodeType(EncodeType.NONE);
+            }
             eblDocument.setDocument(titleDocumentSummaryADto.getDocumentMachineData());
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocumentMachineData().length);
             eblDocument.setDocumentType(DocumentType.JSON);
         } else {
+            try {
+                Base64.getDecoder().decode(titleDocumentSummaryADto.getDocument());
+            } catch (Exception e) {
+                log.debug("Unable to decode");
+                eblDocument.setEncodeType(EncodeType.NONE);
+            }
             eblDocument.setDocument(titleDocumentSummaryADto.getDocument());
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocument().length);
             eblDocument.setDocumentType(DocumentType.PDF);
