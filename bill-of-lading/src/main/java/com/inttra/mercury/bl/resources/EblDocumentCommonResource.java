@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.service.EblDocumentCommonService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ArrayUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -85,14 +86,15 @@ public class EblDocumentCommonResource {
         if (Strings.isNullOrEmpty(id)) {
             throw new BadRequestException("id is mandatory");
         }
-        EblDocument document = eblDocumentCommonService.loadEblDocumentFile(actor.getCompanyId(), id);
-        if (document == null || document.getDocument() == null) {
-            throw new NotFoundException("document not found for " + id);
+        EblDocument eblDocument = eblDocumentCommonService.loadEblDocumentFile(actor.getCompanyId(), id);
+        if (eblDocument == null || ArrayUtils.isEmpty(eblDocument.getDocument())) {
+            return Response.noContent().build();
+        } else {
+            InputStream inputStream = new ByteArrayInputStream(eblDocument.getDocument());
+            String fileName = eblDocument.getEblNumber() + eblDocument.getDocumentType().getFileSuffix();
+            return Response.ok(inputStream)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+                    .build();
         }
-        InputStream inputStream = new ByteArrayInputStream(document.getDocument());
-        String fileName = document.getEblNumber() + document.getDocumentType().getFileSuffix();
-        return Response.ok(inputStream)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
-                .build();
     }
 }
