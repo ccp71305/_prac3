@@ -25,6 +25,7 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -98,7 +99,7 @@ public class EblDocument implements DynamoHashKey<String> {
     private String accessToken;
 
     @DynamoDBAttribute
-    private String viewPermissions; // view document / take action?
+    private List<String> viewPermissions; // view document / take action?
 
     @DynamoDBAttribute
     @JsonIgnore
