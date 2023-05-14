@@ -1,4 +1,4 @@
-package com.inttra.mercury.bl.service;
+package com.inttra.mercury.bl.service.providers;
 
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.EblDocument;

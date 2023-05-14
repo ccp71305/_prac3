@@ -22,7 +22,6 @@ import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.resources.dto.wavebl.LightWavePayload;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
-import com.inttra.mercury.bl.service.EblProviderDocumentService;
 import com.inttra.mercury.bl.service.RSA;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
