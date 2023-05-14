@@ -20,5 +20,5 @@ public class LightWavePayload {
     private String externalUserId;
     private String accessToken;
     private String userEmail;
-    private String timestamp;
+    private String timestamp; // millisecond
 }

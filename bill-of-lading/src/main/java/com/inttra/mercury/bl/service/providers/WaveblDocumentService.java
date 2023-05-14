@@ -79,7 +79,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                         .externalUserId(d.getUserId())
                         //.userEmail("testqa.shipper@shipper2.com")
                         .documentId(d.getThirdPartyDocumentId())
-                        .timestamp(String.valueOf(d.getActionDateTime().toEpochSecond()))
+                        .timestamp(String.valueOf(d.getActionDateTime().toEpochSecond() * 1000))
                         .build())
                 .map(this::generateLightWaveToken)
                 .map(t -> "https://inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=" + t)
