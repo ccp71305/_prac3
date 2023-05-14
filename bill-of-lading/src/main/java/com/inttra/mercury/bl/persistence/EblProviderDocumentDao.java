@@ -17,7 +17,6 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,16 +64,7 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
         List<EblDocument> ids = query(EblDocument.INTTRA_ID_ACTION_DATE_INDEX, expressionAttributeValues,
                 "documentOwnerCompanyId = :documentOwnerCompanyId and actionDateTime BETWEEN :fromDate and :toDate",
                 filterExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
-
-        List<EblDocument> eblDocuments = ids.stream().map(id -> {
-                 DynamoDBQueryExpression<EblDocument> queryExpression = new DynamoDBQueryExpression<EblDocument>()
-                        .withHashKeyValues(id)
-                        .withLimit(1);
-                List<EblDocument> ebl = dynamoDBMapper.query(EblDocument.class, queryExpression);
-                return ebl.get(0);
-            }).collect(Collectors.toList());
-
-        return eblDocuments.stream().peek(d -> d.setDocument(null)).collect(Collectors.toList());
+        return findByIds(ids);
     }
 
     /**
@@ -89,6 +79,28 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
         return query(EblDocument.EBL_NUMBER_INTTRA_ID_INDEX, expressionAttributeValues,
                 "eblNumber = :eblNumber and documentOwnerCompanyId = :documentOwnerCompanyId",
                  "currentStatus = :currentStatus", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+    }
+
+    public List<EblDocument> findByEblNumberAndInttraCompanyId(String eblNumber, int documentOwnerCompanyId) {
+        Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        expressionAttributeValues.put(":eblNumber", new AttributeValue().withS(eblNumber));
+        expressionAttributeValues.put(":documentOwnerCompanyId", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
+        List<EblDocument> ids = query(EblDocument.EBL_NUMBER_INTTRA_ID_INDEX, expressionAttributeValues,
+                "eblNumber = :eblNumber and documentOwnerCompanyId = :documentOwnerCompanyId",
+                null, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+        return findByIds(ids);
+    }
+
+    private List<EblDocument> findByIds(List<EblDocument> ids) {
+        return ids.stream().map(id -> {
+                DynamoDBQueryExpression<EblDocument> queryExpression = new DynamoDBQueryExpression<EblDocument>()
+                        .withHashKeyValues(id)
+                        .withLimit(1);
+                List<EblDocument> ebl = dynamoDBMapper.query(EblDocument.class, queryExpression);
+                ebl.get(0).setDocument(null);
+                return ebl.get(0);
+            })
+            .collect(Collectors.toList());
     }
 
 }
