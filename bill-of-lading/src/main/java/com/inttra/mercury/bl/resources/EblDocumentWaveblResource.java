@@ -122,6 +122,8 @@ public class EblDocumentWaveblResource {
         if (titleDocumentSummaryADto.getTimestamp() == null) {
             throw new BadRequestException("Processing timestamp is empty");
         }
+
+        // TODO : more validations from docs
     }
 
 }
