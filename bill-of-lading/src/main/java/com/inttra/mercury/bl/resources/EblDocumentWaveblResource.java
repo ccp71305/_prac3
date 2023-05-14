@@ -24,6 +24,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Base64;
 
 @Singleton
 @Path("/ebl/wavebl")
@@ -92,6 +93,22 @@ public class EblDocumentWaveblResource {
         byte[] base64EncodedDocumentMachineData = titleDocumentSummaryADto.getDocumentMachineData();
         if (ArrayUtils.isEmpty(base64EncodedDocument) && ArrayUtils.isEmpty(base64EncodedDocumentMachineData)) {
             throw new BadRequestException("Document and DocumentMachineData are empty");
+        }
+        if (!ArrayUtils.isEmpty(base64EncodedDocument)) {
+            try {
+                Base64.getDecoder().decode(base64EncodedDocument);
+            } catch (Exception e) {
+                log.error("Unable to decode document");
+                throw new BadRequestException("Not able to decode document");
+            }
+        }
+        if (!ArrayUtils.isEmpty(base64EncodedDocumentMachineData)) {
+            try {
+                Base64.getDecoder().decode(base64EncodedDocumentMachineData);
+            } catch (Exception e) {
+                log.error("Unable to decode documentMachineData");
+                throw new BadRequestException("Not able to decode documentMachineData");
+            }
         }
         if (titleDocumentSummaryADto.getThirdPartyId() == null) {
             throw new BadRequestException("Inttra Company Id is empty");
