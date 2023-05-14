@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
+import com.inttra.mercury.bl.model.EblProviderCode;
 import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import lombok.extern.slf4j.Slf4j;
@@ -17,10 +18,12 @@ import java.util.List;
 public class EblDocumentCommonService {
 
     private final EblProviderDocumentDao eblProviderDocumentDao;
+    private final ActionStatusTranslator actionStatusTranslator;
 
     @Inject
-    public EblDocumentCommonService(EblProviderDocumentDao eblProviderDocumentDao) {
+    public EblDocumentCommonService(EblProviderDocumentDao eblProviderDocumentDao, ActionStatusTranslator actionStatusTranslator) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
+        this.actionStatusTranslator = actionStatusTranslator;
 //        amazonS3 = AmazonS3ClientBuilder.standard()
 //                .withClientConfiguration(new ClientConfiguration()
 //                .withMaxErrorRetry(5))
@@ -40,7 +43,12 @@ public class EblDocumentCommonService {
 
     public List<EblDocument> getEblDocumentHistory(String eblNumber, int inttraCompanyId) {
         //TODO : return action status enrichment
-        return eblProviderDocumentDao.findByEblNumberAndInttraCompanyId(eblNumber, inttraCompanyId);
+        List<EblDocument> eblDocuments = eblProviderDocumentDao.findByEblNumberAndInttraCompanyId(eblNumber, inttraCompanyId);
+        if (!eblDocuments.isEmpty()) {
+            EblProviderCode eblProviderCode = eblDocuments.get(0).getEblProviderCode();
+            actionStatusTranslator.transformActionStatus(eblDocuments, eblProviderCode);
+        }
+        return eblDocuments;
     }
 
     public EblDocument loadEblDocumentFile(int inttraCompanyId, String key) {
