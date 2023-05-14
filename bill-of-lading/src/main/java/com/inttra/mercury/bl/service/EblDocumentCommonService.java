@@ -8,7 +8,6 @@ import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.List;
@@ -18,7 +17,6 @@ import java.util.List;
 public class EblDocumentCommonService {
 
     private final EblProviderDocumentDao eblProviderDocumentDao;
-    private static final RSA rsa = new RSA();
 
     @Inject
     public EblDocumentCommonService(EblProviderDocumentDao eblProviderDocumentDao) {
@@ -40,6 +38,11 @@ public class EblDocumentCommonService {
         return list;
     }
 
+    public List<EblDocument> getEblDocumentHistory(String eblNumber, int inttraCompanyId) {
+        //TODO : return action status enrichment
+        return eblProviderDocumentDao.findByEblNumberAndInttraCompanyId(eblNumber, inttraCompanyId);
+    }
+
     public EblDocument loadEblDocumentFile(int inttraCompanyId, String key) {
         EblDocument hashKey = new EblDocument();
         hashKey.setHashKey(key);
@@ -51,7 +54,7 @@ public class EblDocumentCommonService {
                         try {
                             bytes = Base64.getDecoder().decode(d.getDocument());
                         } catch (Exception e) {
-                            log.warn("Unable to decode document");
+                            log.warn("Unable to decode document when load eblDocument");
                             bytes = d.getDocument();
                         }
                     }

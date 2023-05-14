@@ -7,12 +7,12 @@ import com.inttra.mercury.bl.service.EblDocumentCommonService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.BadRequestException;
-import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
-import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -26,7 +26,6 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
 import java.util.List;
 
 @Singleton
@@ -68,11 +67,11 @@ public class EblDocumentCommonResource {
     // TODO : add role
     @Path("/history/{eblNumber}")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<EblDocument> getEblProviderDocuments(
+    public List<EblDocument> getEblProviderDocumentsHistory(
             @Context SecurityContext sc,
             @PathParam("eblNumber") String eblNumber) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return Collections.emptyList();
+        return eblDocumentCommonService.getEblDocumentHistory(eblNumber, actor.getCompanyId());
     }
 
     @GET
@@ -96,5 +95,18 @@ public class EblDocumentCommonResource {
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
                     .build();
         }
+    }
+
+    /**
+     * TODO : update document in case of prod data issue
+     */
+    @POST
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Path("/update/{id}")
+    public EblDocument updateDocument(
+            @Context SecurityContext sc,
+            EblDocument eblDocument) {
+
+        return eblDocument;
     }
 }
