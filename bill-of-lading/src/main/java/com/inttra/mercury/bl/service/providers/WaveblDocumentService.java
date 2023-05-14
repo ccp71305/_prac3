@@ -7,6 +7,7 @@ import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.bl.model.Audit;
@@ -113,9 +114,14 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setUserId(titleDocumentSummaryADto.getExternalUserId());
         eblDocument.setDocumentOwnerCompanyId(inttraCompanyId);
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
-        eblDocument.setShipperName(titleDocumentSummaryADto.getShipperName());
-        eblDocument.setConsigneeName(titleDocumentSummaryADto.getConsigneeName());
-        eblDocument.setCarrierName(titleDocumentSummaryADto.getIssuerName());
+        String shipperName = titleDocumentSummaryADto.getShipperName();
+        eblDocument.setShipperName(shipperName);
+        String consigneeName = titleDocumentSummaryADto.getConsigneeName();
+        eblDocument.setConsigneeName(consigneeName);
+        String issuerName = titleDocumentSummaryADto.getIssuerName();
+        if (!Strings.isNullOrEmpty(issuerName) && !issuerName.equals(shipperName) && !issuerName.equals(consigneeName)) {
+            eblDocument.setCarrierName(titleDocumentSummaryADto.getIssuerName());
+        }
         eblDocument.setAccessToken(titleDocumentSummaryADto.getAccessToken());
         Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
         OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
@@ -137,22 +143,10 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setDocumentDirection(documentDirection);
         eblDocument.setEncodeType(EncodeType.BASE_64);
         if (ArrayUtils.isEmpty(titleDocumentSummaryADto.getDocument())) {
-            try {
-                Base64.getDecoder().decode(titleDocumentSummaryADto.getDocumentMachineData());
-            } catch (Exception e) {
-                log.debug("Unable to decode");
-                eblDocument.setEncodeType(EncodeType.NONE);
-            }
             eblDocument.setDocument(titleDocumentSummaryADto.getDocumentMachineData());
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocumentMachineData().length);
             eblDocument.setDocumentType(DocumentType.JSON);
         } else {
-            try {
-                Base64.getDecoder().decode(titleDocumentSummaryADto.getDocument());
-            } catch (Exception e) {
-                log.debug("Unable to decode");
-                eblDocument.setEncodeType(EncodeType.NONE);
-            }
             eblDocument.setDocument(titleDocumentSummaryADto.getDocument());
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocument().length);
             eblDocument.setDocumentType(DocumentType.PDF);
