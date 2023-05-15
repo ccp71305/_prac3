@@ -1,0 +1,58 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /bl
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+dynamoDbConfig:
+  environment: inttra2_test_bl
+  readCapacityUnits: 5
+  writeCapacityUnits: 5
+
+s3ArchiveBucket: inttra-cv-s3-eblDocuments
+
+logging:
+  level: INFO
+  loggers:
+    "com.inttra.mercury":
+      level: INFO
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: true
+  timeout: 10s
+  connectionTimeout: 5s
+  retries: 1
+  
+securityResources:
+  oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
+  userInfoUri: https://api-test.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-test.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-test.inttra.com
+    clientId: 1000-16149
+    clientSecret: ${awsps:/inttra2/cvt/mercuryservices/shipping-instruction/authclientsecret}
+  - name: network-participant
+    uri: https://api-test.inttra.com
