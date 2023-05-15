@@ -2,6 +2,7 @@ package com.inttra.mercury.bl;
 
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.bl.config.BillOfLadingConfig;
+import com.inttra.mercury.bl.config.BillOfLadingInjector;
 import com.inttra.mercury.bl.dynamodb.DynamoDBCommand;
 import com.inttra.mercury.bl.resources.EblDocumentCommonResource;
 import com.inttra.mercury.bl.resources.EblDocumentWaveblResource;
@@ -19,6 +20,7 @@ public class BillOfLadingApplication {
         resourceList.add(EblDocumentCommonResource.class);
 
         InttraServer<BillOfLadingConfig> server = InttraServer.<BillOfLadingConfig>builder()
+                .moduleGenerator(BillOfLadingInjector::generator)
                 .configurationClass(BillOfLadingConfig.class)
                 .command(new DynamoDBCommand())
                 .resources(resourceList)

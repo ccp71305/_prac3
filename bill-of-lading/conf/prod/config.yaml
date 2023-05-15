@@ -56,3 +56,5 @@ serviceDefinitions:
     clientSecret: ${awsps:/inttra2/prod/mercuryservices/shipping-instruction/authclientsecret}
   - name: network-participant
     uri: https://api.inttra.com
+  - name: wavebl-action-page
+    uri: https://inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=

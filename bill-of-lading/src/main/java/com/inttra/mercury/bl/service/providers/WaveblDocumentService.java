@@ -10,6 +10,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.bl.config.BillOfLadingConfig;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.CompressorType;
 import com.inttra.mercury.bl.model.DatastoreType;
@@ -23,10 +24,12 @@ import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.resources.dto.wavebl.LightWavePayload;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.service.RSA;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
+import com.google.inject.name.Named;
 import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -42,14 +45,15 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     private final EblProviderDocumentDao eblProviderDocumentDao;
     private static final RSA rsa = new RSA();
     private final AmazonS3 amazonS3;
+    private final ServiceDefinition waveblServiceDefinition;
 
     @Inject
-    public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao) {
+    public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao,
+                                 AmazonS3 amazonS3,
+                                 @Named("wavebl-action-page") ServiceDefinition waveblServiceDefinition) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
-        this.amazonS3 = AmazonS3ClientBuilder.standard()
-                .withClientConfiguration(new ClientConfiguration()
-                .withMaxErrorRetry(5))
-                .build();
+        this.amazonS3 = amazonS3;
+        this.waveblServiceDefinition = waveblServiceDefinition;
     }
 
     @Override
@@ -81,7 +85,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                         .timestamp(String.valueOf(d.getActionDateTime().toEpochSecond() * 1000))
                         .build())
                 .map(this::generateLightWaveToken)
-                .map(t -> "https://inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=" + t)
+                .map(t -> waveblServiceDefinition.getUri() + t)
                 .orElse(null);
     }
 
