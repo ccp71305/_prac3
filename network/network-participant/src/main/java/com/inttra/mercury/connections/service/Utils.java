@@ -12,6 +12,7 @@ import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.CommonConstants;
 import com.inttra.mercury.validator.AccountValidator;
 
 import javax.ws.rs.ForbiddenException;
@@ -161,6 +162,30 @@ public class Utils {
         NetworkParticipant networkParticipant = networkParticipantSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
         validateLoggedInUserAsAdmin(loggedInUser, networkParticipant);
         return networkParticipant;
+    }
+
+    /**
+     * Validation access. Allowed for
+     * 1. INTTRA Admin
+     * 2. User should belong to the Same company
+     * 3. User should be part of the parent company
+     */
+    public static void validateLoggedInUserForReadAccess(InttraPrincipal loggedInUser, int networkParticipantId, Supplier<List<Integer>> childNetworkParticipantIdListSupplier) {
+        if(loggedInUser.getCompanyId().equals(CommonConstants.INTTRA_COMPANY_ID_INTEGER)) {
+            validateLoggedInUserAsINTTRAAdmin(loggedInUser);
+        }
+        else {
+            // User should belong to same company
+            if(loggedInUser.getNetworkParticipantId() == networkParticipantId) {
+                return;
+            }
+
+            List<Integer> childCompanyNetworkParticipantIds = childNetworkParticipantIdListSupplier.get();
+            if(childCompanyNetworkParticipantIds != null && childCompanyNetworkParticipantIds.contains(networkParticipantId)) {
+                return;
+            }
+            throw new ForbiddenException("User is not authorized to perform this action");
+        }
     }
 
     public static void addSharedAliasDataFieldToConnectionRequest(CarrierConnectionRequest carrierConnectionRequest, String sharedAlias) {

@@ -1,0 +1,94 @@
+{
+  "messageIdentifier": "EBillOfLadingProvider|WaveBL|Register|Request",
+  "address": {
+    "id": 0,
+    "city": "Parsippany",
+    "type": "Primary",
+    "country": "UNITED STATES",
+    "street1": "14 Sylvan Way1",
+    "street2": "wwwww",
+    "street3": "Parsippany Library",
+    "postalCode": "07054",
+    "subdivision": "NEW JERSEY"
+  },
+  "industry": "Exporter",
+  "lastName": "Gonthkar",
+  "firstName": "Sandeep",
+  "companyName": "TESTqaSHIPPER (EDIF)",
+  "phoneNumber": "20399920329",
+  "emailAddress": "sandeep.gonthkar@e2open.com",
+  "governmentTaxId": "12342323",
+  "associatedCarriers": [
+    {
+      "id": 120,
+      "name": "MAERSK LINE",
+      "name1": "MAERSK LINE",
+      "status": "Active",
+      "address": [
+        {
+          "id": 554,
+          "city": "COPENHAGEN(KOBENHAVN)",
+          "type": "Primary",
+          "country": "DENMARK",
+          "street1": "Esplanaden 50",
+          "postalCode": "1098 K",
+          "geoLocationId": "234871",
+          "lastModifiedBy": "NetworkAdmin",
+          "lastModifiedDateUtc": "2021-06-14 21:13:11"
+        }
+      ],
+      "contact": {
+        "id": 88,
+        "surname": "MSL",
+        "firstName": "MSL",
+        "mobilePhone": "DELETE !",
+        "emailAddress": "cenecompro@maersk.com",
+        "primaryPhone": "+45 33633363",
+        "lastModifiedBy": "NetworkAdmin",
+        "lastModifiedDateUtc": "2021-06-14 21:13:11"
+      },
+      "globalId": "100086",
+      "scacCode": "MAEU",
+      "createdBy": "Admin",
+      "identifier": [
+        {
+          "type": "carrierId",
+          "value": "1",
+          "lastModifiedBy": "NetworkAdmin",
+          "effectiveFromUtc": "2018-06-15 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00"
+        },
+        {
+          "type": "inttraCompanyId",
+          "value": "800000",
+          "lastModifiedBy": "NetworkAdmin",
+          "effectiveFromUtc": "2018-06-15 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00"
+        },
+        {
+          "type": "scacCode",
+          "value": "MAEU",
+          "lastModifiedBy": "NetworkAdmin",
+          "effectiveFromUtc": "2018-06-15 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00"
+        }
+      ],
+      "registered": true,
+      "headquarter": true,
+      "moduleStatus": [],
+      "createdDateUtc": "2017-08-18 12:00:00",
+      "lastModifiedBy": "956778",
+      "inttraCompanyId": 800000,
+      "networkFunction": [
+        {
+          "functionCode": "Carrier_VO",
+          "lastModifiedBy": "NetworkAdmin",
+          "lastModifiedDateUtc": "2021-06-14 21:13:10"
+        }
+      ],
+      "lastModifiedDateUtc": "2023-03-28 08:18:30"
+    }
+  ],
+  "requestorCompanyId": 802441,
+  "termAndConditionsAccepted": true
+}

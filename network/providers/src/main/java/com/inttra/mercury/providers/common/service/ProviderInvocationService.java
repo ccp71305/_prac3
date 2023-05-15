@@ -3,7 +3,10 @@ package com.inttra.mercury.providers.common.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderType;
+import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,15 +15,11 @@ import java.util.List;
 
 @Slf4j
 @NoArgsConstructor
+@AllArgsConstructor // All args constructor for testing only
 public abstract class ProviderInvocationService {
 
     @Inject
     private ProviderInvocationDao dao;
-
-    @Inject
-    public ProviderInvocationService(ProviderInvocationDao providerInvocationDao) {
-        this.dao = providerInvocationDao;
-    }
 
     /**
      *  Provider Invocation Implementation
@@ -98,5 +97,13 @@ public abstract class ProviderInvocationService {
     protected void updateInvocationStatus(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
         providerInvocation.setLastModifiedBy(inttraPrincipal.getId());
         dao.updateProviderInvocationStatus(providerInvocation);
+    }
+
+    protected ProviderInvocation findProviderInvocation(ProviderType providerType,
+                                                        int providerNetworkParticipantId,
+                                                        int requestorNetworkParticipantId,
+                                                        RequestType requestType,
+                                                        String status) {
+        return dao.findProviderInvocation(providerType, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, status);
     }
 }
