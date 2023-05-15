@@ -2,6 +2,7 @@ package com.inttra.mercury.bl.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
@@ -75,6 +76,11 @@ public class EblDocumentCommonService {
                             .build();
                 })
                 .orElse(null);
+    }
+
+    public EblDocument updateDocument(EblDocument eblDocument, Audit audit) {
+        eblDocument.setAudit(audit);
+        return eblProviderDocumentDao.update(eblDocument);
     }
 
 }

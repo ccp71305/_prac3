@@ -7,12 +7,10 @@ import com.inttra.mercury.bl.service.EblDocumentCommonService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
-import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.GET;
-import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -97,16 +95,28 @@ public class EblDocumentCommonResource {
         }
     }
 
-    /**
-     * TODO : update document in case of prod data issue
-     */
-    @POST
-    @RolesAllowed({"NETWORK_ADMIN"})
-    @Path("/update/{id}")
-    public EblDocument updateDocument(
-            @Context SecurityContext sc,
-            EblDocument eblDocument) {
-
-        return eblDocument;
-    }
+//    /**
+//     * TODO : update document in case of prod data issue
+//     */
+//    @POST
+//    //@RolesAllowed({"NETWORK_ADMIN"})
+//    @Path("/update/{id}/{fieldName}/{value}")
+//    public EblDocument updateDocument(
+//            @Context SecurityContext sc,
+//            @PathParam("id") String id,
+//            @PathParam("fieldName") String fieldName,
+//            @PathParam("value") String value) {
+//        InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+//        EblDocument eblDocument = new EblDocument();
+//        eblDocument.setHashKey(id);
+//        try {
+//            Field field = eblDocument.getClass().getDeclaredField(fieldName);
+//            field.setAccessible(true);
+//            field.set(eblDocument, value);
+//            return eblDocumentCommonService.updateDocument(eblDocument, new Audit(actor));
+//        } catch (Exception e) {
+//            log.error("able able to set value for " + id, e);
+//            throw new NotFoundException("not able to set value for " + id);
+//        }
+//    }
 }
