@@ -50,8 +50,8 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: https://api.inttra.com/auth
-    clientId: ${awsps:/inttra2/pr/oceanschedules/admin/authclientid}
-    clientSecret: ${awsps:/inttra2/pr/oceanschedules/admin/authclientsecret}
+    clientId: ${awsps:/inttra2/prod/oceanschedules/admin/authclientid}
+    clientSecret: ${awsps:/inttra2/prod/oceanschedules/admin/authclientsecret}
   - name: network-participants
     uri: https://api.inttra.com/network/reference/participants
   - name: geography
