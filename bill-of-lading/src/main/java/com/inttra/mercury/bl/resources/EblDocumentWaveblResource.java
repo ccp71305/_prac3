@@ -122,8 +122,27 @@ public class EblDocumentWaveblResource {
         if (titleDocumentSummaryADto.getTimestamp() == null) {
             throw new BadRequestException("Processing timestamp is empty");
         }
-
-        // TODO : more validations from docs
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getStatus())) {
+            throw new BadRequestException("Status is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getConsigneeName())) {
+            throw new BadRequestException("ConsigneeName is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getShipperName())) {
+            throw new BadRequestException("ShipperName is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getIssuerName())) {
+            throw new BadRequestException("IssuerName is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getFrom())) {
+            throw new BadRequestException("From is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getTo())) {
+            throw new BadRequestException("To is empty");
+        }
+        if (Strings.isNullOrEmpty(titleDocumentSummaryADto.getAccessToken())) {
+            throw new BadRequestException("AccessToken is empty");
+        }
     }
 
 }
