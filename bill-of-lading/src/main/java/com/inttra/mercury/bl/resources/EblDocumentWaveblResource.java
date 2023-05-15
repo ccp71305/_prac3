@@ -2,6 +2,7 @@ package com.inttra.mercury.bl.resources;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
@@ -46,11 +47,11 @@ public class EblDocumentWaveblResource {
     public String getLightWaveUrl(
             @Context SecurityContext sc,
             @PathParam("id") String id) {
-        InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        User user = (User) sc.getUserPrincipal();
         if (Strings.isNullOrEmpty(id)) {
             throw new BadRequestException("id is mandatory");
         }
-        return waveblDocumentService.generateActionPageUrl(actor.getCompanyId(), id);
+        return waveblDocumentService.generateActionPageUrl(user.getCompanyId(), user.getLoginName(), id);
     }
 
     @POST

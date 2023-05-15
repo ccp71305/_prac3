@@ -72,15 +72,14 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     }
 
     @Override
-    public String generateActionPageUrl(int inttraCompanyId, String key) {
+    public String generateActionPageUrl(int inttraCompanyId, String inttraUserId, String key) {
         return eblProviderDocumentDao.findOne(EblDocument.builder().hashKey(key).build())
-                .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
+              //  .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
                 .map(d -> LightWavePayload.builder()
                         .thirdParty("INTTRA")
                         .accessToken(d.getAccessToken())
                         .thirdPartyId(String.valueOf(d.getDocumentOwnerCompanyId()))
-                        .externalUserId(d.getUserId())
-                        //.userEmail("testqa.shipper@shipper2.com")
+                        .externalUserId(inttraUserId)
                         .documentId(d.getThirdPartyDocumentId())
                         .timestamp(String.valueOf(d.getActionDateTime().toEpochSecond() * 1000))
                         .build())
