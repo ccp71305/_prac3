@@ -30,6 +30,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
 import com.google.inject.name.Named;
+
+import javax.ws.rs.NotFoundException;
 import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -74,7 +76,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     @Override
     public String generateActionPageUrl(int inttraCompanyId, String inttraUserId, String key) {
         return eblProviderDocumentDao.findOne(EblDocument.builder().hashKey(key).build())
-              //  .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
+                .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
                 .map(d -> LightWavePayload.builder()
                         .thirdParty("INTTRA")
                         .accessToken(d.getAccessToken())
@@ -85,7 +87,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                         .build())
                 .map(this::generateLightWaveToken)
                 .map(t -> waveblServiceDefinition.getUri() + t)
-                .orElse(null);
+                .orElseThrow(() -> new NotFoundException("Not matching record found for company " + inttraCompanyId + " and key " + key));
     }
 
     private EblDocument saveEblDocument(EblDocument eblDocument) {
