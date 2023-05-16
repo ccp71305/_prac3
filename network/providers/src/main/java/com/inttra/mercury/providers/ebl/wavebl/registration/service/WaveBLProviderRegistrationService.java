@@ -76,7 +76,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         WaveBLRegistrationFormRequestDto waveBlRegistrationFormRequestDto = new WaveBLRegistrationFormRequestDto();
         waveBlRegistrationFormRequestDto.setThirdPartyId(String.valueOf(request.getRequestorCompanyId()));
         waveBlRegistrationFormRequestDto.setThirdParty("INTTRA");
-        waveBlRegistrationFormRequestDto.setRequestToken(request.getRequestId());
+        waveBlRegistrationFormRequestDto.setRequestToken(providerInvocation.getRequestId());
         waveBlRegistrationFormRequestDto.setCampaign("Generic Wave Form");
 
         OrganizationFormAdto organizationFormAdto = new OrganizationFormAdto();
@@ -115,7 +115,8 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
             invitations.add(invitation);
         }
         waveBlRegistrationFormRequestDto.setInvitations(invitations.toArray(Invitation[]::new));
-        Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, request.getRequestId());
+        String invitationCode = "wave" + providerInvocation.getId();
+        Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
         providerInvocation.setStatus(WaveBLInvocationStatus.FAILED.name());
         optionalWaveBLResponse.ifPresent(response -> {
             log.info("wave bl response {}", response);
