@@ -1,16 +1,13 @@
 package com.inttra.mercury.bl.service.providers;
 
-import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
 import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.bl.config.BillOfLadingConfig;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.CompressorType;
 import com.inttra.mercury.bl.model.DatastoreType;
@@ -122,6 +119,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         String consigneeName = titleDocumentSummaryADto.getConsigneeName();
         eblDocument.setConsigneeName(consigneeName);
         String issuerName = titleDocumentSummaryADto.getIssuerName();
+        eblDocument.setIssuerName(issuerName);
         if (!Strings.isNullOrEmpty(issuerName) && !issuerName.equals(shipperName) && !issuerName.equals(consigneeName)) {
             eblDocument.setCarrierName(titleDocumentSummaryADto.getIssuerName());
         }
