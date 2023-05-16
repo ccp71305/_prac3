@@ -2,7 +2,11 @@ package com.inttra.mercury.providers.common.persistance;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderType;
+import com.inttra.mercury.providers.common.model.RequestType;
 import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
 
 @Slf4j
 public class ProviderInvocationDao {
@@ -28,5 +32,17 @@ public class ProviderInvocationDao {
 
     public void updateProviderInvocationStatus(ProviderInvocation providerInvocation) {
         mapper.updateProviderInvocationStatus(providerInvocation);
+    }
+
+    public List<ProviderInvocation> getProviderInvocations(ProviderType providerType, int requestorNetworkParticipantId) {
+        return mapper.getProviderInvocations(providerType, requestorNetworkParticipantId);
+    }
+
+    public ProviderInvocation findProviderInvocation(ProviderType providerType,
+                                                     int providerNetworkParticipantId,
+                                                     int requestorNetworkParticipantId,
+                                                     RequestType requestType,
+                                                     String status) {
+        return mapper.findProviderInvocation(providerType, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, status);
     }
 }

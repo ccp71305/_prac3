@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Invitation;
@@ -13,10 +14,13 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Organizat
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.UserFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRegistrationFormRequestDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
-import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRequest;
+import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRegisterRequest;
+import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraResponse;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocationStatus;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.ValidationException;
+import javax.ws.rs.ProcessingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -25,25 +29,50 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
-public class WaveBLProviderInvocationService extends ProviderInvocationService {
+public class WaveBLProviderRegistrationService extends ProviderInvocationService {
 
     public static final int SUCCESS_CODE = 0;
     private WaveBlClient waveBlClient;
 
     @Inject
-    public WaveBLProviderInvocationService(WaveBlClient waveBlClient) {
+    public WaveBLProviderRegistrationService(WaveBlClient waveBlClient) {
         super();
         this.waveBlClient = waveBlClient;
     }
 
     @Override
     protected void preProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
+        if(providerInvocation == null) {
+            throw new IllegalArgumentException("Provider Invocation cannot be empty");
+        }
+
+        if(!RequestType.Register.equals(providerInvocation.getRequestType())) {
+            throw new IllegalArgumentException("Request type has to be Register");
+        }
+
+        if(isRequestSubmitted(providerInvocation)) {
+            throw new ValidationException("Integration with WaveBL is already completed.");
+        }
+
         providerInvocation.setRequestId(UUID.randomUUID().toString());
+    }
+
+    private boolean isRequestSubmitted(ProviderInvocation providerInvocation) {
+        return (findProviderInvocation(providerInvocation.getProviderType(),
+                providerInvocation.getProviderNetworkParticipantId(),
+                providerInvocation.getRequestorNetworkParticipantId(),
+                RequestType.Register,
+                WaveBLInvocationStatus.SUBMITTED.name()) != null) ||
+                (findProviderInvocation(providerInvocation.getProviderType(),
+                        providerInvocation.getProviderNetworkParticipantId(),
+                        providerInvocation.getRequestorNetworkParticipantId(),
+                        RequestType.Connect,
+                        WaveBLInvocationStatus.CONNECTED.name()) != null);
     }
 
     @Override
     protected void providerSpecificProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-        WaveBLInttraRequest request = (WaveBLInttraRequest) providerInvocation.getRequest();
+        WaveBLInttraRegisterRequest request = (WaveBLInttraRegisterRequest) providerInvocation.getRequest();
         WaveBLRegistrationFormRequestDto waveBlRegistrationFormRequestDto = new WaveBLRegistrationFormRequestDto();
         waveBlRegistrationFormRequestDto.setThirdPartyId(String.valueOf(request.getRequestorCompanyId()));
         waveBlRegistrationFormRequestDto.setThirdParty("INTTRA");
@@ -90,7 +119,7 @@ public class WaveBLProviderInvocationService extends ProviderInvocationService {
         providerInvocation.setStatus(WaveBLInvocationStatus.FAILED.name());
         optionalWaveBLResponse.ifPresent(response -> {
             log.info("wave bl response {}", response);
-            providerInvocation.setResponse(response);
+            providerInvocation.setResponse(WaveBLInttraResponse.builder().waveBLResponse(response).build());
             if (response.getErrorCode() == SUCCESS_CODE) {
                 providerInvocation.setStatus(WaveBLInvocationStatus.SUBMITTED.name());
             }
@@ -100,7 +129,9 @@ public class WaveBLProviderInvocationService extends ProviderInvocationService {
 
     @Override
     protected void postProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-
+        if(WaveBLInvocationStatus.FAILED.name().equals(providerInvocation.getStatus())) {
+            throw new ProcessingException(providerInvocation.getErrorText());
+        }
     }
 
     @Override

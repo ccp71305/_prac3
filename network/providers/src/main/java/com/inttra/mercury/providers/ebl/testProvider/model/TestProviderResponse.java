@@ -8,11 +8,11 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@AllArgsConstructor
 @Builder
-@NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class TestProviderResponse implements ProviderResponse {
+@AllArgsConstructor
+@NoArgsConstructor
+public class TestProviderResponse extends ProviderResponse {
 
     private String status;
 

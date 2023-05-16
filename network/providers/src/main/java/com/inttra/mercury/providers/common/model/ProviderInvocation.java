@@ -2,12 +2,12 @@ package com.inttra.mercury.providers.common.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
 import java.util.Date;
@@ -19,14 +19,13 @@ import java.util.Date;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ProviderInvocation {
 
-    @Positive
     private int id;
 
     @NotNull
     private ProviderType providerType;
 
-    @NotEmpty
-    private String providerId;
+    @NotNull
+    private ProviderIdentifierType providerId;
 
     @Positive
     private int providerNetworkParticipantId;
@@ -40,11 +39,13 @@ public class ProviderInvocation {
     private String requestId;
 
     @NotNull
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private ProviderRequest request;
 
     @NotNull
     private String status;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private ProviderResponse response;
 
     private String responseId;
@@ -60,4 +61,12 @@ public class ProviderInvocation {
     private Date lastModifiedDate;
 
     private String lastModifiedBy;
+
+    @JsonProperty(value = "errorText", access = JsonProperty.Access.READ_ONLY)
+    public String getErrorText() {
+        if(response != null) {
+            return response.getErrorText();
+        }
+        return null;
+    }
 }

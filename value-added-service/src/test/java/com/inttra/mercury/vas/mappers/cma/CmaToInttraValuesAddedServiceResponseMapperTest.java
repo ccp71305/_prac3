@@ -57,7 +57,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"taxRate\": null,\n" +
             "   \"taxName\": null,\n" +
             "   \"currencyName\": \"US Dollar\",\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  }\n" +
             " ],\n" +
             " \"blPricedVas\": [\n" +
@@ -119,7 +119,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"taxRate\": null,\n" +
             "   \"taxName\": null,\n" +
             "   \"currencyName\": \"US Dollar\",\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  }\n" +
             " ],\n" +
             " \"blPricedVas\": [\n" +
@@ -166,7 +166,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 150,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"XXXX\",\n" +
@@ -179,7 +179,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 125,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"CVS01\",\n" +
@@ -192,7 +192,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 49,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"CVS02\",\n" +
@@ -205,7 +205,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 98,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"DTC01\",\n" +
@@ -218,7 +218,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 25,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"SEA07\",\n" +
@@ -231,7 +231,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"FIX\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 300,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"GUA05\",\n" +
@@ -244,7 +244,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 150,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"CAR84\",\n" +
@@ -257,7 +257,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 500,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  }\n" +
             " ],\n" +
             " \"blPricedVas\": [\n" +
@@ -405,7 +405,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
                 .findFirst()
                 .orElse(null);
         assertNotNull(inttraContainerPricedOffer);
-        assertEquals(cmatContainerPricedVas.getEquipmentSizeType(), inttraContainerPricedOffer.getContainerIsoCode());
+        assertEquals(cmatContainerPricedVas.getEquipmentIsoCode(), inttraContainerPricedOffer.getContainerIsoCode());
         assertEquals(cmatContainerPricedVas.getQuantity(), inttraContainerPricedOffer.getQuantity());
         assertEquals(cmatContainerPricedVas.getCurrencyCode(), inttraContainerPricedOffer.getCurrencyCode());
         assertEquals(cmatContainerPricedVas.getRate(), inttraContainerPricedOffer.getRate());
