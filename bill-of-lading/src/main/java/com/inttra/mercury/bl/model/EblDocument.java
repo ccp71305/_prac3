@@ -96,13 +96,18 @@ public class EblDocument implements DynamoHashKey<String> {
     private Integer consigneeCompanyId;
 
     @DynamoDBAttribute
+    private String shipmentReference;
+
+    @DynamoDBAttribute
+    private String shippersReference;
+
+    @DynamoDBAttribute
     private String accessToken;
 
     @DynamoDBAttribute
     private List<String> viewPermissions; // view document / take action?
 
     @DynamoDBAttribute
-    @JsonIgnore
     private String titleHolderName;
 
     @DynamoDBAttribute
@@ -142,7 +147,6 @@ public class EblDocument implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    @JsonIgnore
     private EblProviderCode eblProviderCode = EblProviderCode.WAVE_BL;
 
     @DynamoDBAttribute

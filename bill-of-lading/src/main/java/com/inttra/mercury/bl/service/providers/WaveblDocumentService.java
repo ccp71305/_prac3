@@ -125,11 +125,16 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         if (!Strings.isNullOrEmpty(issuerName) && !issuerName.equals(shipperName) && !issuerName.equals(consigneeName)) {
             eblDocument.setCarrierName(titleDocumentSummaryADto.getIssuerName());
         }
+        eblDocument.setTitleHolderName(titleDocumentSummaryADto.getTitleHolderName());
         eblDocument.setAccessToken(titleDocumentSummaryADto.getAccessToken());
         Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
         OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
         eblDocument.setActionDateTime(actionDateTime);
         eblDocument.setAudit(audit);
+
+        // references
+        eblDocument.setShipmentReference(titleDocumentSummaryADto.getShipmentReference());
+        eblDocument.setShippersReference(titleDocumentSummaryADto.getShippersReference());
 
         // status fields
         if (documentDirection == DocumentDirection.OUTGOING) {
