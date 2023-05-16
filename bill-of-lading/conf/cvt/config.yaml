@@ -57,4 +57,4 @@ serviceDefinitions:
   - name: network-participant
     uri: https://api-test.inttra.com
   - name: wavebl-action-page
-    uri: https://inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
+    uri: https://dummy-inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
