@@ -83,7 +83,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                         .thirdPartyId(String.valueOf(d.getDocumentOwnerCompanyId()))
                         .externalUserId(inttraUserId)
                         .documentId(d.getThirdPartyDocumentId())
-                        .timestamp(String.valueOf(d.getActionDateTime().toEpochSecond() * 1000))
+                        .timestamp(String.valueOf(System.currentTimeMillis()))
                         .build())
                 .map(this::generateLightWaveToken)
                 .map(t -> waveblServiceDefinition.getUri() + t)
