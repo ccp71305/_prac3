@@ -58,18 +58,18 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
 
         Container inttraCargo = inttraValueAddedServiceRequest.getContainers().get(0);
         Cargo cmaCargo = cmaRequest.getCargoes().get(0);
-        assertEquals(inttraCargo.getIsoCode(), cmaCargo.getEquipmentSizeType());
-        assertEquals(inttraCargo.getQuantity(), cmaCargo.getQuantity());
+        assertEquals(inttraCargo.getIsoCode(), cmaCargo.getEquipmentIsoCode());
+        assertEquals(inttraCargo.getQuantity(), cmaCargo.getNumberOfPackages());
         assertEquals(inttraCargo.getHsCode(), cmaCargo.getCommodityCode());
         assertEquals(inttraCargo.getTotalNetWeight(), cmaCargo.getTotalNetWeight());
-        assertEquals(WeightUom.KG, cmaCargo.getUomWeight());
+        assertEquals(WeightUom.KG, cmaCargo.getWeightUom());
 
         assertEquals(inttraCargo.getTotalVolume(), cmaCargo.getVolume());
-        assertEquals(VolumeUom.CM, cmaCargo.getUomVolume());
+        assertEquals(VolumeUom.CM, cmaCargo.getVolumeUom());
         assertEquals(inttraCargo.isHazardous(), cmaCargo.getHazardous());
         assertEquals(inttraCargo.isOverSized(), cmaCargo.getOversize());
-        assertEquals(inttraCargo.isRefrigerated(), cmaCargo.getRefrigerated());
-        assertEquals(inttraCargo.isShipperOwned(), cmaCargo.getShipperOwned());
+        assertEquals(inttraCargo.isRefrigerated(), cmaCargo.getReefer());
+        assertEquals(inttraCargo.isShipperOwned(), cmaCargo.getShipperOwnedContainer());
     }
 
     @Test(expected = WebApplicationException.class)
