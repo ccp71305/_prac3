@@ -16,10 +16,8 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTMLATTACHMENT;
-import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVENEWLINECHARACTERS;
-import static com.inttra.mercury.subscription.SubscriptionPreferences.DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -84,6 +82,23 @@ public class Subscription {
         return actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.APERAK_EDI))
                 .collect(Collectors.toList());
+    }
+
+    public boolean hasWatermillAperak() {
+
+        if(actions.stream().filter(action->action.getActionType()==ActionType.APERAK_WATERMILL)
+                .findAny().isPresent())
+        {
+            return true;
+        }
+        return false;
+    }
+
+    public List<Action> getWatermillAperakActions() {
+
+        return actions.stream().filter(action->action.getActionType()==ActionType.APERAK_WATERMILL)
+                .collect(Collectors.toList());
+
     }
 
     public ConditionOperator getConditionOperator() {

@@ -668,7 +668,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                         //Send INTTRA Accepted APERAK to submitter if subscription exists
                         if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
-                            actionsPerformed.addAll(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
+                            actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
 
                         actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
@@ -957,7 +957,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                     //Send INTTRA Rejected APERAK if subscription exists
                     if (IsPartyTheBookerForSubscription(party, subscription)) {
-                        sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
+                        sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
                     }
                 }
             }
@@ -1279,13 +1279,13 @@ public class OutboundServiceImpl implements OutboundService {
                 || action.getActionType() == ActionType.APERAK_EDI);
     }
 
-    private List<Action> sendOutboundAperakEdi(Contract enrichedContract,
+    private List<Action> sendOutboundAperak(Contract enrichedContract,
                                                MultivaluedHashMap<String, ValidationMessage> errors,
                                                Event event,
                                                Subscription subscription,
                                                MetaData metaData,
                                                Map<String, String> tokenAccumalator) {
-        if (!subscription.getAperakActions().isEmpty()) {
+        if (!subscription.getAperakActions().isEmpty() || subscription.hasWatermillAperak()) {
             AperakMessage aperakMessage = Json.fromJsonString(Json.toJsonString(enrichedContract), AperakMessage.class);
             aperakMessage.setBookingState(enrichedContract.getBookingStateValue());
             if (errors != null && errors.size() > 0) {
@@ -1294,6 +1294,7 @@ public class OutboundServiceImpl implements OutboundService {
                 aperakMessage.setErrors(listOfErrors);
             }
 
+            metaData.getProjections().put(MetaData.Projection.APERAK_ACTION, "true");
             return sendAperakMessageToTransformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
         }
         return Collections.emptyList();
@@ -1306,14 +1307,18 @@ public class OutboundServiceImpl implements OutboundService {
         log.info("APERAK ==> IB file ediId: " + ediId);
         log.info("APERAK ==> IB file ftpID: " + mftId);
 
-        for (Action action : subscription.getAperakActions()) {
-            if (matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
+        List<Action> aperakActions = subscription.getAperakActions();
+        aperakActions.addAll(subscription.getWatermillAperakActions());
+
+        for (Action action : aperakActions) {
+            if (transformerService.isWatermillAperak(action) || matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
                         metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());
+
             }
         }
-        return subscription.getAperakActions();
+        return aperakActions;
     }
 
     /**
@@ -1351,7 +1356,8 @@ public class OutboundServiceImpl implements OutboundService {
             try {
                 if (Strings.isNullOrEmpty(action.getRefId())) {
                     log.error("URL not provided in Web Hook Subscription");
-                } else {
+                }
+                else {
                     webHookService.postToWebHookUrl(action, inputContract);
                 }
             } catch (Exception ex) {

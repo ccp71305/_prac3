@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.SOContract;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
@@ -28,13 +29,16 @@ public class TransformerService {
     private S3WorkspaceService s3Service;
     private IntegrationProfileFormatService integrationProfileFormatService;
 
+    private WatermillConfig watermillConfig;
+
     @Inject
     public TransformerService(AppianWayConfig appianWayConfig, SQSClient sqsClient, S3WorkspaceService s3WorkspaceService,
-                              IntegrationProfileFormatService integrationProfileFormatService) {
+                              IntegrationProfileFormatService integrationProfileFormatService, WatermillConfig watermillConfig) {
         this.appianWayConfig = appianWayConfig;
         this.sqsClient = sqsClient;
         this.s3Service = s3WorkspaceService;
         this.integrationProfileFormatService = integrationProfileFormatService;
+        this.watermillConfig = watermillConfig;
     }
 
     public Map<String, String> sendToTransformer(Object payload,
@@ -76,10 +80,21 @@ public class TransformerService {
                     metaData.getProjections().remove(MetaData.Projection.DISTRIBUTOR_REST);
                     metaData.getProjections().remove(MetaData.Projection.SUBSCRIPTION_ID);
                 }
+                if(isWatermillAperak(action)){
+                    sqsUrl = watermillConfig.getWatermillSQS();
+                }
                 sendToSqs(metaData, sqsUrl, action);
             }
         }
         return tokenAccumulator;
+    }
+
+    public boolean isWatermillAperak(Action action) {
+
+        if(action.getActionType()==ActionType.APERAK_WATERMILL){
+            return true;
+        }
+        return false;
     }
 
     public void sendToSqs(MetaData metaData,
