@@ -70,7 +70,7 @@ public class ProviderService {
                 .providerType(ProviderType.from(identifierPartsArr[0]))
                 .providerId(ProviderIdentifierType.from(identifierPartsArr[1]))
                 .providerNetworkParticipantId(providerRequest.getProviderNetworkParticipantId())
-                .requestorNetworkParticipantId(inttraPrincipal.getNetworkParticipantId())
+                .requestorNetworkParticipantId(providerRequest.getRequestorNetworkParticipantId())
                 .requestType(RequestType.from(identifierPartsArr[2]))
                 .request(providerRequest)
                 .status(STATUS_INITIATED)

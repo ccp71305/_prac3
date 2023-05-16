@@ -2,7 +2,7 @@ package com.inttra.mercury.providers.common.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForReadAccess;
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForAccess;
 
 /**
  * Generic Implementation
@@ -24,16 +24,16 @@ import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserF
 public class ProviderInvocationGenericService {
 
     private ProviderInvocationDao dao;
-    private NetworkParticipantService networkParticipantService;
+    private NetworkParticipantReadService networkParticipantService;
 
     @Inject
-    public ProviderInvocationGenericService(ProviderInvocationDao dao, NetworkParticipantService networkParticipantService) {
+    public ProviderInvocationGenericService(ProviderInvocationDao dao, NetworkParticipantReadService networkParticipantService) {
         this.dao = dao;
         this.networkParticipantService = networkParticipantService;
     }
 
     public List<ProviderInvocation> getInvocations(InttraPrincipal inttraPrincipal, @NotNull ProviderType providerType, int requestorNetworkParticipantId) {
-        validateLoggedInUserForReadAccess(inttraPrincipal, requestorNetworkParticipantId,
+        validateLoggedInUserForAccess(inttraPrincipal, requestorNetworkParticipantId,
                 () -> networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId()));
 
         List<ProviderInvocation> providerInvocationList = dao.getProviderInvocations(providerType, requestorNetworkParticipantId);

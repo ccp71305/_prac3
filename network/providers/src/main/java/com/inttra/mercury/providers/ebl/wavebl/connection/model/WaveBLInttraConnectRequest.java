@@ -8,16 +8,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.Positive;
-
 @Data
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 @AllArgsConstructor
 @NoArgsConstructor
-public class WaveBLConnectRequest extends ProviderRequest {
+public class WaveBLInttraConnectRequest extends ProviderRequest {
 
-    @Positive
     private int requestorCompanyId;
 
     @JsonIgnore

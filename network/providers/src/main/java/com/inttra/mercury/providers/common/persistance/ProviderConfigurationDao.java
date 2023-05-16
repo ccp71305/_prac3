@@ -22,4 +22,8 @@ public class ProviderConfigurationDao {
         return mapper.getProviderConfigurations(providerType.name());
     }
 
+    public List<ProviderConfiguration> getProviderConfigurationsByProviderId(@NotNull ProviderType providerType, int providerId) {
+        return mapper.getProviderConfigurationsByProviderId(providerType.name(), providerId);
+    }
+
 }

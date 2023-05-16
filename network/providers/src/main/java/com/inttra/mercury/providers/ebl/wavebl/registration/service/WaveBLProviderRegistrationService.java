@@ -20,6 +20,7 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocati
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.ValidationException;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ProcessingException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,6 +46,12 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         if(providerInvocation == null) {
             throw new IllegalArgumentException("Provider Invocation cannot be empty");
         }
+
+        NetworkParticipant requestorNetworkParticipant = getNetworkParticipantById(providerInvocation.getRequestorNetworkParticipantId())
+                .orElseThrow(() -> new NotFoundException("Requestor Network Participant not found."));
+
+        // set inttra companyId
+        ((WaveBLInttraRegisterRequest) providerInvocation.getRequest()).setRequestorCompanyId(requestorNetworkParticipant.getInttraCompanyId());
 
         if(!RequestType.Register.equals(providerInvocation.getRequestType())) {
             throw new IllegalArgumentException("Request type has to be Register");
