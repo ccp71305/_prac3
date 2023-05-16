@@ -20,10 +20,10 @@ dynamoDbConfig:
 s3ArchiveBucket: inttra-pr-s3-eblDocuments
 
 logging:
-  level: INFO
+  level: ERROR
   loggers:
     "com.inttra.mercury":
-      level: E
+      level: ERROR
     "org.eclipse.jetty":
       level: ERROR
     "org.apache.http":
@@ -57,4 +57,4 @@ serviceDefinitions:
   - name: network-participant
     uri: https://api.inttra.com
   - name: wavebl-action-page
-    uri: https://inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
+    uri: https://dummy-inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
