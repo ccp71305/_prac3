@@ -133,7 +133,6 @@ public class CountryDao {
     }
 
     public List<Country> getAllCountryToExport() {
-        System.out.println("countryData getAllCountryToExport ");
         return mapper.selectAllCountryToExport();
     }
 }
