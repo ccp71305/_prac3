@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
 import java.util.Date;
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
@@ -51,6 +52,10 @@ public class ProviderInvocation {
     private String responseId;
 
     private boolean active;
+
+    // These attributes must be custom populated by every time and will not be persisted in DB.
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Map<String, String> dynamicAttributes;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDate;

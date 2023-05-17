@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderRequest;
-import com.inttra.mercury.providers.ebl.wavebl.connection.model.WaveBLConnectRequest;
+import com.inttra.mercury.providers.ebl.wavebl.connection.model.WaveBLInttraConnectRequest;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRegisterRequest;
 import lombok.Data;
 
@@ -20,7 +20,7 @@ import lombok.Data;
  */
 @JsonSubTypes({
         @JsonSubTypes.Type(value = WaveBLInttraRegisterRequest.class, name = "EBillOfLadingProvider|WaveBL|Register|Request"),
-        @JsonSubTypes.Type(value = WaveBLConnectRequest.class, name = "EBillOfLadingProvider|WaveBL|Connect|Request"),
+        @JsonSubTypes.Type(value = WaveBLInttraConnectRequest.class, name = "EBillOfLadingProvider|WaveBL|Connect|Request"),
         @JsonSubTypes.Type(value = TestProviderRequest.class, name = "EBillOfLadingProvider|TestProvider|Register|Request")
 })
 @Data
@@ -32,4 +32,6 @@ public abstract class ProviderRequest {
     public abstract String getRequestId();
 
     protected int providerNetworkParticipantId;
+
+    protected int requestorNetworkParticipantId;
 }
