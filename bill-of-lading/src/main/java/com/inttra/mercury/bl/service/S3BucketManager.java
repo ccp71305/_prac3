@@ -22,7 +22,20 @@ public class S3BucketManager {
     private final AmazonS3 amazonS3;
     private final String s3ArchiveBucket;
     private static final String FILE_PATH = "file";
-    // TODO: ETL job
+
+    /**
+     * TODO: ETL job
+     * lambda will listen to below jobs that trigger from PUT object.
+     * Check if possible to trigger on etl subfolder only.
+     *
+     * arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_ebldocuments
+     * arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_ebldocuments
+     * arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_ebldocuments
+     *
+     * https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ebldocuments
+     * https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ebldocuments
+     * https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ebldocuments
+     */
     private static final String ETL_PATH = "etl";
 
     @Inject
@@ -48,8 +61,12 @@ public class S3BucketManager {
         return eblDocument.getDocument();
     }
 
-    public String getFileS3Location(String s3Key) {
-        return "s3://" + s3ArchiveBucket + "/" + s3Key;
+    public String toS3FullURI(String s3Key) {
+        if (s3Key == null) {
+            return null;
+        } else {
+            return "s3://" + s3ArchiveBucket + "/" + s3Key;
+        }
     }
 
     private String read(InputStream input, Charset charset) throws IOException {
