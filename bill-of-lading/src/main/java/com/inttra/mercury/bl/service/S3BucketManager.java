@@ -45,7 +45,7 @@ public class S3BucketManager {
     }
 
     public String getFileS3Location(String s3Key) {
-        return "s3://" + s3ArchiveBucket + "/" + FILE_PATH+ "/" + s3Key;
+        return "s3://" + s3ArchiveBucket + "/" + s3Key;
     }
 
     private String read(InputStream input, Charset charset) throws IOException {
