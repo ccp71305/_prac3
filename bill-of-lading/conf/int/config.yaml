@@ -18,7 +18,7 @@ dynamoDbConfig:
   writeCapacityUnits: 5
 
 
-s3ArchiveBucket: inttra-int-s3-eblDocuments
+s3ArchiveBucket: inttra-int-s3-ebldocuments
 
 logging:
   level: ERROR

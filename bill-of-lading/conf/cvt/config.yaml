@@ -17,7 +17,7 @@ dynamoDbConfig:
   readCapacityUnits: 5
   writeCapacityUnits: 5
 
-s3ArchiveBucket: inttra-cv-s3-eblDocuments
+s3ArchiveBucket: inttra2-cv-s3-ebldocuments
 
 logging:
   level: INFO
