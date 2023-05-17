@@ -22,8 +22,8 @@ import java.util.Date;
 @Builder
 @Data
 @GroupHeaders(value = {
-        @GroupHeader(rowIndex = 0, title = "SOURCE: BOOKING", mergeCells = true, mergeCellsStartAt = "A1", mergeCellsEndAt = "Q1"),
-        @GroupHeader(rowIndex = 0, title = "SOURCE: CONTAINER EVENTS", mergeCells = true, mergeCellsStartAt = "R1", mergeCellsEndAt = "W1"),
+        @GroupHeader(rowIndex = 0, title = "SOURCE: BOOKING", mergeCells = true, mergeCellsStartAt = "A1", mergeCellsEndAt = "O1"),
+        @GroupHeader(rowIndex = 0, title = "SOURCE: CONTAINER EVENTS", mergeCells = true, mergeCellsStartAt = "P1", mergeCellsEndAt = "W1"),
         @GroupHeader(rowIndex = 0, title = "SOURCE: BOOKING", mergeCells = true, mergeCellsStartAt = "X1", mergeCellsEndAt = "AZ1")
 })
 public class BookingDetail {
