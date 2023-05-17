@@ -74,25 +74,21 @@ public class EblDocument implements DynamoHashKey<String> {
     private String carrierName;
 
     @DynamoDBAttribute
-    @JsonIgnore
     private String carrierScac;
 
     @DynamoDBAttribute
-    @JsonIgnore
     private Integer carrierCompanyId;
 
     @DynamoDBAttribute
     private String shipperName;
 
     @DynamoDBAttribute
-    @JsonIgnore
     private Integer shipperCompanyId;
 
     @DynamoDBAttribute
     private String consigneeName;
 
     @DynamoDBAttribute
-    @JsonIgnore
     private Integer consigneeCompanyId;
 
     @DynamoDBAttribute
@@ -117,11 +113,9 @@ public class EblDocument implements DynamoHashKey<String> {
     private String thirdPartyDocumentId;
 
     @DynamoDBAttribute
-    @JsonIgnore
     private byte[] document; // base 64
 
     @DynamoDBAttribute
-    @JsonIgnore
     private Integer documentSize;
 
     @DynamoDBAttribute
@@ -135,12 +129,10 @@ public class EblDocument implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    @JsonIgnore
     private DocumentType documentType = DocumentType.PDF;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    @JsonIgnore
     private DatastoreType datastoreType = DatastoreType.DYNAMODB;
 
     @DynamoDBAttribute
@@ -148,7 +140,6 @@ public class EblDocument implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    @JsonIgnore
     private CompressorType compressorType = CompressorType.NONE;
 
     @DynamoDBAttribute
@@ -157,17 +148,14 @@ public class EblDocument implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    @JsonIgnore
     private EncodeType encodeType = EncodeType.BASE_64;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    @JsonIgnore
     private DocumentDirection documentDirection;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    @JsonIgnore
     private DocumentStatus currentStatus;
 
     @DynamoDBAttribute
