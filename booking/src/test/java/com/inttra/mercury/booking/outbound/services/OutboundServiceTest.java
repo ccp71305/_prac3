@@ -1917,7 +1917,10 @@ public class OutboundServiceTest {
         projections.put(MetaData.Projection.EDIID, "SCANSHIPPING");
         projections.put(MetaData.Projection.MFT_ID, "s0637752");
     
-        MetaData metadata = MetaData.builder().projections(projections).build();
+        MetaData metadata = new MetaData();
+        metadata.setProjections(projections);
+        /**setting manually - Lombok @Builder is primarily meant for
+         immutables (and uses either Collections.unmodifiableList or Guava's ImmutableList**/
         
         Event event = mock(Event.class);
     
