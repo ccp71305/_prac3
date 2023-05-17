@@ -648,7 +648,7 @@ Booking confirmations are given subject to customer providing the correct cargo 
    6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
 
 If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
-http://www.inttra.com
+https://www.inttra.com
 
 Thank you for using INTTRA.
 
