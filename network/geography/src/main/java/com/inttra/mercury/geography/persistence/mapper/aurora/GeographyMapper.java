@@ -168,4 +168,21 @@ public interface GeographyMapper {
 
     @Select({"SELECT standardName FROM Location where Id = #{id}"})
     String getLocationNameById(Integer id);
+
+    @Select("SELECT " +
+            "l.`Id`, AS locationId" +
+            "l.`standardName` AS locationName, " +
+            "l.`countryReferenceId` AS countryReference, " +
+            "l.`subdivisionReferenceId` AS subdivisionReference, " +
+            "l.`statusCode` AS status, " +
+            "l.`createdDate`, " +
+            "l.`createdBy`, " +
+            "l.`lastModifiedDate`, " +
+            "l.`lastModifiedBy`, " +
+            "GROUP_CONCAT(CONCAT(li.`type`, '-', li.`value`) SEPARATOR '|') AS locationIdentifiers " +
+            "FROM `Location` l " +
+            "JOIN `LocationIdentifier` li " +
+            "WHERE l.Id = li.locationReferenceId " +
+            "GROUP BY l.`Id`")
+    List<Geography> getAllGeographyToExport();
 }

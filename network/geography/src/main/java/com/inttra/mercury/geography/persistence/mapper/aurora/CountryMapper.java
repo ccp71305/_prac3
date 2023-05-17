@@ -130,4 +130,19 @@ public interface CountryMapper {
           "WHERE 1 = 1")
     int deleteAllAka();
 
+
+    @Select("SELECT " +
+            "c.`Id`, " +
+            "c.`standardName`, " +
+            "c.`statusCode` AS status, " +
+            "c.`createdDate`, " +
+            "c.`createdBy`, " +
+            "c.`lastModifiedDate`, " +
+            "c.`lastModifiedBy`, " +
+            "GROUP_CONCAT(ci.`type` SEPARATOR '|') AS countryIdentifiers " +
+            "FROM `Country` c " +
+            "JOIN `CountryIdentifier` ci " +
+            "WHERE c.Id = ci.countryReferenceId " +
+            "GROUP BY c.`Id`")
+    List<Country> selectAllCountryToExport();
 }

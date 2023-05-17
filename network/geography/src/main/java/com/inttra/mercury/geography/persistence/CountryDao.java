@@ -131,4 +131,9 @@ public class CountryDao {
     public Optional<CountryBasics> getCountryByCode(String countryCode) {
         return Optional.ofNullable(mapperReadOnly.getCountryBasicsFromCode(countryCode));
     }
+
+    public List<Country> getAllCountryToExport() {
+        System.out.println("countryData getAllCountryToExport ");
+        return mapper.selectAllCountryToExport();
+    }
 }

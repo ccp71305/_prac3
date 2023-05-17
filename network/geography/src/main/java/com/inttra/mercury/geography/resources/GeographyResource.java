@@ -5,12 +5,13 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.geography.model.Continent;
-import com.inttra.mercury.geography.model.CustomLocation;
-import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.geography.excel.ExcelWriter;
+import com.inttra.mercury.geography.excel.ResultSheet;
+import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.CustomLocationSearchService;
 import com.inttra.mercury.geography.services.GeographySearchService;
+import com.inttra.mercury.geography.services.GeographyService;
 import com.mysql.cj.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,20 +23,14 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
+import javax.ws.rs.core.*;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 
 /**
@@ -53,14 +48,17 @@ public class GeographyResource {
     private final GeographyDao persistenceLayer;
     private final GeographySearchService geographySearchService;
     private final CustomLocationSearchService customLocationSearchService;
+    private final GeographyService geographyService;
 
     @Inject
     public GeographyResource(GeographyDao persistenceLayer,
                              GeographySearchService geographySearchService,
-                             CustomLocationSearchService customLocationSearchService) {
+                             CustomLocationSearchService customLocationSearchService,
+                             GeographyService geographyService) {
         this.persistenceLayer = persistenceLayer;
         this.geographySearchService = geographySearchService;
         this.customLocationSearchService = customLocationSearchService;
+        this.geographyService = geographyService;
     }
 
     @GET
@@ -174,5 +172,19 @@ public class GeographyResource {
     @Path("/search/{id}")
     public Optional<Geography> getByGeographyCode(@PathParam("id") Integer id) {
             return persistenceLayer.getById(id);
+    }
+
+    @GET
+    @Timed
+    @Path("/export")
+    @Produces("application/vnd.ms-excel")
+    //role need to add
+    public Response exportGeographyData() {
+
+        byte[] excelBytes = this.geographyService.getGeographyDataToExport();
+        return  Response.ok(excelBytes)
+                .header("Content-Type", "application/vnd.ms-excel")
+                .header("Content-Disposition", "attachment; filename=geomasterdata.xlsx")
+                .build();
     }
 }

@@ -56,7 +56,7 @@ public class GeographyResourceTest {
         cache = mock(PartnerCustomLocationCacheImpl.class);
         dao = mock(PartnerCustomLocationDao.class);
         customLocationSearchService = new CustomLocationSearchService(cache,dao);
-        instance = new GeographyResource(persistenceLayer, geographySearchService, customLocationSearchService);
+        instance = new GeographyResource(persistenceLayer, geographySearchService, customLocationSearchService, null);
         context = mock(SecurityContext.class);
 
         // stubbing

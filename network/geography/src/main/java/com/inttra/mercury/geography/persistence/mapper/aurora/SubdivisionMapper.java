@@ -131,4 +131,18 @@ public interface SubdivisionMapper {
           "WHERE 1 = 1")
     int deleteAllAka();
 
+    @Select("SELECT " +
+            "s.`Id`, " +
+            "s.`standardName`, " +
+            "s.`statusCode` AS status, " +
+            "s.`createdDate`, " +
+            "s.`createdBy`, " +
+            "s.`lastModifiedDate`, " +
+            "s.`lastModifiedBy`, " +
+            "GROUP_CONCAT(CONCAT(si.`type`, '-', si.`value`) SEPARATOR '|') AS subdivisionIdentifiers " +
+            "FROM `Subdivision` s " +
+            "JOIN `SubdivisionIdentifier` si " +
+            "WHERE s.Id = si.subdivisionReferenceId " +
+            "GROUP BY s.`Id`")
+    List<Subdivision> selectAllSubDivisionToExport();
 }
