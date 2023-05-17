@@ -108,7 +108,7 @@ public class EblDocumentCommonResource {
             throw new BadRequestException("id is mandatory");
         }
         EblDocument eblDocument = eblDocumentCommonService.getEblDocumentFileLocation(actor.getCompanyId(), id);
-        if (eblDocument == null || ArrayUtils.isEmpty(eblDocument.getDocument())) {
+        if (eblDocument == null) {
             throw new NotFoundException("record not found");
         }
         return Response.ok(eblDocument)

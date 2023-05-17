@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -35,13 +36,11 @@ public class EblDocumentCommonService {
 
     public List<EblDocument> getEblDocumentSummery(int inttraCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, boolean myPossessionOnly) {
         //TODO : return enrichment for details
-        List<EblDocument> list;
-        if (myPossessionOnly) {
-            list = eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, DocumentStatus.UNDER_POSSESSION);
-        } else {
-            list = eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, null);
-        }
-        return list;
+        DocumentStatus currentStatus = myPossessionOnly ? DocumentStatus.UNDER_POSSESSION : null;
+        return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, currentStatus)
+                .stream()
+                .peek(d -> d.setS3Location(s3BucketManager.toS3FullURI(d.getS3Location())))
+                .collect(Collectors.toList());
     }
 
     public List<EblDocument> getEblDocumentHistory(String eblNumber, int inttraCompanyId) {
@@ -82,11 +81,12 @@ public class EblDocumentCommonService {
                     if (Strings.isNullOrEmpty(d.getS3Location())) {
                         throw new NotFoundException("s3 location not found");
                     }
-                    String fileLocation = s3BucketManager.getFileS3Location(d.getS3Location());
+                    String fileLocation = s3BucketManager.toS3FullURI(d.getS3Location());
                     return EblDocument.builder()
                             .hashKey(d.getHashKey())
                             .eblNumber(d.getEblNumber())
                             .documentType(d.getDocumentType())
+                            .datastoreType(DatastoreType.S3)
                             .thirdPartyDocumentId(d.getThirdPartyDocumentId())
                             .s3Location(fileLocation)
                             .build();
