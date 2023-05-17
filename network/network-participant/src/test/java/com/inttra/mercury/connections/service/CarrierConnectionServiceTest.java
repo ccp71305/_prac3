@@ -111,7 +111,7 @@ public class CarrierConnectionServiceTest {
     @Before
     public void setUp() throws Exception {
         networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class));
-        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class));
+        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class), null);
         connectionsAuditTrailService = mock(ConnectionsAuditTrailService.class);
         connRulesService = new ConnectionRulesService(networkParticipantService, geographyService, connectionsAuditTrailService, databaseRule.getInstance(ConnectionRuleDao.class));
         connInttraDao = mock(ConnectionInttraRepository.class);

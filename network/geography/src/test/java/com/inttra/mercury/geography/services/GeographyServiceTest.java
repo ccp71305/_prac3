@@ -34,7 +34,7 @@ public class GeographyServiceTest {
         subdivisionDao = mock(SubdivisionDao.class);
         countryDao = mock(CountryDao.class);
         countrySearchService = mock(CountrySearchService.class);
-        geographyService = new GeographyService(geographyDao, subdivisionDao, countryDao, countrySearchService);
+        geographyService = new GeographyService(geographyDao, subdivisionDao, countryDao, countrySearchService, null);
 
         CurrencyCode cc01 = CurrencyCode.builder()
                 .id(1)

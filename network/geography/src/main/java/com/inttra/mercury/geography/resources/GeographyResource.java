@@ -181,10 +181,6 @@ public class GeographyResource {
     //role need to add
     public Response exportGeographyData() {
 
-        byte[] excelBytes = this.geographyService.getGeographyDataToExport();
-        return  Response.ok(excelBytes)
-                .header("Content-Type", "application/vnd.ms-excel")
-                .header("Content-Disposition", "attachment; filename=geomasterdata.xlsx")
-                .build();
+         return this.geographyService.getGeographyDataToExport();
     }
 }

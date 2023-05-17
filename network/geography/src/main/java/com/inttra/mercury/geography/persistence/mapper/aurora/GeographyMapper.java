@@ -170,7 +170,7 @@ public interface GeographyMapper {
     String getLocationNameById(Integer id);
 
     @Select("SELECT " +
-            "l.`Id`, AS locationId" +
+            "l.`Id` AS locationId, " +
             "l.`standardName` AS locationName, " +
             "l.`countryReferenceId` AS countryReference, " +
             "l.`subdivisionReferenceId` AS subdivisionReference, " +

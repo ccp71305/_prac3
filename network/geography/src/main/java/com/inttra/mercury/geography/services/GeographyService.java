@@ -149,37 +149,32 @@ public class GeographyService {
         return geographyDao.getAllGeographyToExport();
     }
 
-    public byte[] getGeographyDataToExport() {
+    public Response getGeographyDataToExport() {
+
+        byte[] excelBytes = new byte[]{};
 
         try {
-            List<Country> countryData = this.getAllCountryToExport();
-            ResultSheet countrySheet = ResultSheet.builder()
-                    .name("Country")
-                    .rowsOffSet(1)
-                    .results(Arrays.asList(countryData.toArray()))
-                    .headerClass(Country.class)
-                    .build();
+            ResultSheet countrySheet = this.getResultSheet("Country", 1, this.getAllCountryToExport(), Country.class);
+            ResultSheet subDivisionSheet = this.getResultSheet("Sub-Division", 1, this.getAllSubDivisionToExport(), Subdivision.class);
+            ResultSheet locationsSheet = this.getResultSheet("Locations", 1, this.getAllGeographyToExport(), Geography.class);
 
-            List<Subdivision> subDivisionData =  this.getAllSubDivisionToExport();
-            ResultSheet subDivisionSheet = ResultSheet.builder()
-                    .name("Sub-Division")
-                    .rowsOffSet(1)
-                    .results(Arrays.asList(subDivisionData.toArray()))
-                    .headerClass(Subdivision.class)
-                    .build();
+            excelBytes = excelWriter.write(Arrays.asList(countrySheet, subDivisionSheet, locationsSheet));
 
-            List<Geography> locationData =  this.getAllGeographyToExport();
-            ResultSheet locationsSheet = ResultSheet.builder()
-                    .name("Locations")
-                    .rowsOffSet(1)
-                    .results(Arrays.asList(locationData.toArray()))
-                    .headerClass(Geography.class)
-                    .build();
-
-            return excelWriter.write(Arrays.asList(countrySheet, subDivisionSheet, locationsSheet));
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return null;
+        return Response.ok(excelBytes)
+                .header("Content-Type", "application/vnd.ms-excel")
+                .header("Content-Disposition", "attachment; filename=geomasterdata.xlsx")
+                .build();
+    }
+
+    private ResultSheet getResultSheet(String sheetName, int rowsOffSet, List<?> results, Class<?> headerClass) {
+        return ResultSheet.builder()
+                .name(sheetName)
+                .rowsOffSet(rowsOffSet)
+                .results(Arrays.asList(results.toArray()))
+                .headerClass(headerClass)
+                .build();
     }
 }
