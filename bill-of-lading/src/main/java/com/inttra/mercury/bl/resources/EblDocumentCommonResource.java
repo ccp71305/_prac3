@@ -11,6 +11,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -74,9 +75,9 @@ public class EblDocumentCommonResource {
 
     @GET
     // TODO : add role
-    @Path("/file/{id}")
+    @Path("/downloadfile/{id}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
-    public Response getEblDocuments(
+    public Response downloadEblDocuments(
             @Context SecurityContext sc,
             @PathParam("id") String id) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
@@ -95,4 +96,22 @@ public class EblDocumentCommonResource {
         }
     }
 
+    @GET
+    // TODO : add role
+    @Path("/filelocation/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getFileLocation(
+            @Context SecurityContext sc,
+            @PathParam("id") String id) {
+        InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        if (Strings.isNullOrEmpty(id)) {
+            throw new BadRequestException("id is mandatory");
+        }
+        EblDocument eblDocument = eblDocumentCommonService.getEblDocumentFileLocation(actor.getCompanyId(), id);
+        if (eblDocument == null || ArrayUtils.isEmpty(eblDocument.getDocument())) {
+            throw new NotFoundException("record not found");
+        }
+        return Response.ok(eblDocument)
+                    .build();
+    }
 }

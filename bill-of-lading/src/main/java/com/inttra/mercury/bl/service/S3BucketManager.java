@@ -41,6 +41,10 @@ public class S3BucketManager {
         return read(s3Object.getObjectContent(), Charset.defaultCharset());
     }
 
+    public String getS3Location(String s3Key) {
+        return "s3://" + s3ArchiveBucket + "/" + s3Key;
+    }
+
     private String read(InputStream input, Charset charset) throws IOException {
         byte[] byteArray = IOUtils.toByteArray(input);
         return new String(byteArray, charset);

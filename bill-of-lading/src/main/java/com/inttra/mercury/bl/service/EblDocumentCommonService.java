@@ -1,5 +1,6 @@
 package com.inttra.mercury.bl.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.bl.model.Audit;
@@ -11,6 +12,7 @@ import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotFoundException;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
@@ -22,7 +24,6 @@ public class EblDocumentCommonService {
 
     private final EblProviderDocumentDao eblProviderDocumentDao;
     private final ActionStatusTranslator actionStatusTranslator;
-
     private final S3BucketManager filePersistenceManager;
 
     @Inject
@@ -59,19 +60,41 @@ public class EblDocumentCommonService {
         return eblProviderDocumentDao.findOne(hashKey)
                 .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
                 .map(d -> {
-                    byte[] bytes = loadAndDecode(d);
+                    byte[] bytes = downloadAndDecode(d);
                     return EblDocument.builder()
                             .hashKey(d.getHashKey())
                             .eblNumber(d.getEblNumber())
                             .documentType(d.getDocumentType())
                             .thirdPartyDocumentId(d.getThirdPartyDocumentId())
                             .document(bytes)
+                            .s3Location(d.getS3Location())
                             .build();
                 })
                 .orElse(null);
     }
 
-    private byte[] loadAndDecode(EblDocument d) {
+    public EblDocument getEblDocumentFileLocation(int inttraCompanyId, String key) {
+        EblDocument hashKey = new EblDocument();
+        hashKey.setHashKey(key);
+        return eblProviderDocumentDao.findOne(hashKey)
+                .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
+                .map(d -> {
+                    if (Strings.isNullOrEmpty(d.getS3Location())) {
+                        throw new NotFoundException("s3 location not found");
+                    }
+                    String fileLocation = filePersistenceManager.getS3Location(d.getS3Location());
+                    return EblDocument.builder()
+                            .hashKey(d.getHashKey())
+                            .eblNumber(d.getEblNumber())
+                            .documentType(d.getDocumentType())
+                            .thirdPartyDocumentId(d.getThirdPartyDocumentId())
+                            .s3Location(fileLocation)
+                            .build();
+                })
+                .orElse(null);
+    }
+
+    private byte[] downloadAndDecode(EblDocument d) {
         byte[] bytes = new byte[]{};
         if (d.getDatastoreType() == DatastoreType.DYNAMODB) {
             bytes = d.getDocument();

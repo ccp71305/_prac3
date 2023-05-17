@@ -140,6 +140,8 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setCompressorType(CompressorType.NONE);
         eblDocument.setDocumentDirection(documentDirection);
         eblDocument.setEncodeType(EncodeType.BASE_64);
+
+        // TODO: check with wave bl how to get DocumentType
         byte[] documentBytes = null;
         if (ArrayUtils.isEmpty(titleDocumentSummaryADto.getDocument())) {
             documentBytes = titleDocumentSummaryADto.getDocumentMachineData();
@@ -157,7 +159,6 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         } else if (DatastoreType.DYNAMODB == eblDocument.getDatastoreType()) {
             eblDocument.setDocument(documentBytes);
         }
-
         return eblDocument;
     }
 
