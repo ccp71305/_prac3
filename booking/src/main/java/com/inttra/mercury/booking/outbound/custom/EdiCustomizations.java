@@ -558,4 +558,48 @@ public class EdiCustomizations {
 
     }
 
+    /**
+     *
+     * Customization logic :
+     *if there is more than one main carriage present, then the end location from the
+     * last main carriage is set into the first main carriage.
+     * Vessel/voyage and other details from the first main carriage is retained
+     */
+
+    private void mainCarriageCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+
+        switch (contract.getBookingStateValue()) {
+            case REQUEST:
+            case AMEND:
+            case CANCEL:
+                BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
+                List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
+                if (bookingRequestContract.getTransportLegs() != null) {
+                    List<Leg> mainCarriages = getLegsByType(transportLegs, TransportStageType.MainCarriage);
+
+                    if (mainCarriages.size() > 1) {
+                        Leg fistMainLeg = mainCarriages.get(0);
+                        TransportLeg lastMainLeg = mainCarriages.get(mainCarriages.size() - 1);
+                        fistMainLeg.setEndLocation(lastMainLeg.getEndLocation());
+
+                        List<Leg> legs = new ArrayList<>();
+                        List<Leg> preCarriages = getLegsByType(transportLegs, TransportStageType.PreCarriage);
+                        List<Leg> onCarriages = getLegsByType(transportLegs, TransportStageType.OnCarriage);
+
+                        if (preCarriages.size() > 0) {
+                            legs.addAll(preCarriages);
+                        }
+
+                        legs.add(fistMainLeg);
+
+                        if (onCarriages.size() > 0) {
+                            legs.addAll(onCarriages);
+                        }
+
+                        bookingRequestContract.setTransportLegs(legs);
+                    }
+                }
+        }
+    }
+
 }
