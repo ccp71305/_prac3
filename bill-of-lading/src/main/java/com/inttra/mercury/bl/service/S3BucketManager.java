@@ -20,6 +20,9 @@ public class S3BucketManager {
 
     private final AmazonS3 amazonS3;
     private final String s3ArchiveBucket;
+    private static final String FILE_PATH = "file";
+    // TODO: ETL job
+    private static final String ETL_PATH = "etl";
 
     @Inject
     public S3BucketManager(AmazonS3 amazonS3, @Named("s3ArchiveBucket") String s3ArchiveBucket) {
@@ -29,7 +32,7 @@ public class S3BucketManager {
 
     public String saveEblDocumentIntoS3(EblProviderCode eblProviderCode, int inttraCompanyId, byte[] fileBytes) {
         String uuid = UUID.randomUUID().toString();
-        String s3Key = eblProviderCode.name() + "/" + inttraCompanyId + "/" + uuid;
+        String s3Key = FILE_PATH + "/" + eblProviderCode.name() + "/" + inttraCompanyId + "/" + uuid;
         amazonS3.putObject(s3ArchiveBucket, s3Key, new String(fileBytes));
         log.info("Wrote s3 to location: {}/{}", s3ArchiveBucket, s3Key);
         return s3Key;
@@ -41,8 +44,8 @@ public class S3BucketManager {
         return read(s3Object.getObjectContent(), Charset.defaultCharset());
     }
 
-    public String getS3Location(String s3Key) {
-        return "s3://" + s3ArchiveBucket + "/" + s3Key;
+    public String getFileS3Location(String s3Key) {
+        return "s3://" + s3ArchiveBucket + "/" + FILE_PATH+ "/" + s3Key;
     }
 
     private String read(InputStream input, Charset charset) throws IOException {

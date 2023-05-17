@@ -24,13 +24,13 @@ public class EblDocumentCommonService {
 
     private final EblProviderDocumentDao eblProviderDocumentDao;
     private final ActionStatusTranslator actionStatusTranslator;
-    private final S3BucketManager filePersistenceManager;
+    private final S3BucketManager s3BucketManager;
 
     @Inject
     public EblDocumentCommonService(EblProviderDocumentDao eblProviderDocumentDao, ActionStatusTranslator actionStatusTranslator, S3BucketManager s3BucketManager) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
         this.actionStatusTranslator = actionStatusTranslator;
-        this.filePersistenceManager = s3BucketManager;
+        this.s3BucketManager = s3BucketManager;
     }
 
     public List<EblDocument> getEblDocumentSummery(int inttraCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, boolean myPossessionOnly) {
@@ -82,7 +82,7 @@ public class EblDocumentCommonService {
                     if (Strings.isNullOrEmpty(d.getS3Location())) {
                         throw new NotFoundException("s3 location not found");
                     }
-                    String fileLocation = filePersistenceManager.getS3Location(d.getS3Location());
+                    String fileLocation = s3BucketManager.getFileS3Location(d.getS3Location());
                     return EblDocument.builder()
                             .hashKey(d.getHashKey())
                             .eblNumber(d.getEblNumber())
@@ -100,7 +100,7 @@ public class EblDocumentCommonService {
             bytes = d.getDocument();
         } else if (d.getDatastoreType() == DatastoreType.S3){
             try {
-                bytes = filePersistenceManager.getEblDocumentFromS3(d.getS3Location()).getBytes();
+                bytes = s3BucketManager.getEblDocumentFromS3(d.getS3Location()).getBytes();
             } catch (IOException e) {
                 log.error("Error when load file", e);
             }
