@@ -6,7 +6,8 @@ import com.amazonaws.util.IOUtils;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.bl.model.EblProviderCode;
+import com.inttra.mercury.bl.model.EblDocument;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -30,18 +31,21 @@ public class S3BucketManager {
         this.s3ArchiveBucket = s3ArchiveBucket;
     }
 
-    public String saveEblDocumentIntoS3(EblProviderCode eblProviderCode, int inttraCompanyId, byte[] fileBytes) {
+    public String saveEblDocumentIntoS3(EblDocument eblDocument) {
         String uuid = UUID.randomUUID().toString();
-        String s3Key = FILE_PATH + "/" + eblProviderCode.name() + "/" + inttraCompanyId + "/" + uuid;
-        amazonS3.putObject(s3ArchiveBucket, s3Key, new String(fileBytes));
+        String s3Key = FILE_PATH + "/" + eblDocument.getEblProviderCode().name() + "/" + eblDocument.getDocumentOwnerCompanyId() + "/" + uuid;
+        String jsonStr = JsonSupport.toJson(eblDocument);
+        amazonS3.putObject(s3ArchiveBucket, s3Key, jsonStr);
         log.info("Wrote s3 to location: {}/{}", s3ArchiveBucket, s3Key);
         return s3Key;
     }
 
-    public String getEblDocumentFromS3(String s3Key) throws IOException {
+    public byte[] getEblDocumentFromS3(String s3Key) throws IOException {
         log.info("Get s3 from location: {}/{}", s3ArchiveBucket, s3Key);
         S3Object s3Object = amazonS3.getObject(s3ArchiveBucket, s3Key);
-        return read(s3Object.getObjectContent(), Charset.defaultCharset());
+        String jsonStr = read(s3Object.getObjectContent(), Charset.defaultCharset());
+        EblDocument eblDocument  = JsonSupport.fromJson(jsonStr, EblDocument.class);
+        return eblDocument.getDocument();
     }
 
     public String getFileS3Location(String s3Key) {

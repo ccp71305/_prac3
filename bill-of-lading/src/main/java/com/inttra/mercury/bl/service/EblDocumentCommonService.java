@@ -100,7 +100,7 @@ public class EblDocumentCommonService {
             bytes = d.getDocument();
         } else if (d.getDatastoreType() == DatastoreType.S3){
             try {
-                bytes = s3BucketManager.getEblDocumentFromS3(d.getS3Location()).getBytes();
+                bytes = s3BucketManager.getEblDocumentFromS3(d.getS3Location());
             } catch (IOException e) {
                 log.error("Error when load file", e);
             }

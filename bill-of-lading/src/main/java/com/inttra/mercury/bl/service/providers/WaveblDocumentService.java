@@ -1,12 +1,12 @@
 package com.inttra.mercury.bl.service.providers;
 
-import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.google.inject.name.Named;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.CompressorType;
 import com.inttra.mercury.bl.model.DatastoreType;
@@ -19,14 +19,12 @@ import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.resources.dto.wavebl.LightWavePayload;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
-import com.inttra.mercury.bl.service.S3BucketManager;
 import com.inttra.mercury.bl.service.RSA;
+import com.inttra.mercury.bl.service.S3BucketManager;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
-
-import com.google.inject.name.Named;
 
 import javax.ws.rs.NotFoundException;
 import java.security.interfaces.RSAPrivateKey;
@@ -58,15 +56,17 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     public EblDocument saveIncomingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
         log.info("Saving incoming document for {}", titleDocumentSummaryADto.getThirdPartyId());
         EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.INCOMING);
-        return saveEblDocument(eblDocument);
+        saveAsJsonFileIntoS3(eblDocument);
+        return eblProviderDocumentDao.save(eblDocument);
     }
 
     @Override
     public EblDocument saveOutgoingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
         log.info("Saving outgoing document for {}", titleDocumentSummaryADto.getThirdPartyId());
         EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.OUTGOING);
+        saveAsJsonFileIntoS3(eblDocument);
         inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
-        return saveEblDocument(eblDocument);
+        return eblProviderDocumentDao.save(eblDocument);
     }
 
     @Override
@@ -84,17 +84,6 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 .map(this::generateLightWaveToken)
                 .map(t -> waveblServiceDefinition.getUri() + t)
                 .orElseThrow(() -> new NotFoundException("Not matching record found for company " + inttraCompanyId + " and key " + key));
-    }
-
-    private EblDocument saveEblDocument(EblDocument eblDocument) {
-        try {
-            return eblProviderDocumentDao.save(eblDocument);
-        // TODO : remove this
-        } catch (AmazonDynamoDBException e) {
-            log.error("File size is too big", e);
-            eblDocument.setDocument(null);
-            return eblProviderDocumentDao.save(eblDocument);
-        }
     }
 
     private EblDocument mapToEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit, DocumentDirection documentDirection) {
@@ -142,22 +131,15 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setEncodeType(EncodeType.BASE_64);
 
         // TODO: check with wave bl how to get DocumentType
-        byte[] documentBytes = null;
+        eblDocument.setDatastoreType(DatastoreType.DYNAMODB);
         if (ArrayUtils.isEmpty(titleDocumentSummaryADto.getDocument())) {
-            documentBytes = titleDocumentSummaryADto.getDocumentMachineData();
+            eblDocument.setDocument(titleDocumentSummaryADto.getDocumentMachineData());
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocumentMachineData().length);
             eblDocument.setDocumentType(DocumentType.JSON);
         } else {
-            documentBytes = titleDocumentSummaryADto.getDocument();
+            eblDocument.setDocument(titleDocumentSummaryADto.getDocument());
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocument().length);
             eblDocument.setDocumentType(DocumentType.PDF);
-        }
-        eblDocument.setDatastoreType(DatastoreType.S3);
-        if (DatastoreType.S3 == eblDocument.getDatastoreType()) {
-            String location = s3BucketManager.saveEblDocumentIntoS3(EblProviderCode.WAVE_BL, eblDocument.getDocumentOwnerCompanyId(), documentBytes);
-            eblDocument.setS3Location(location);
-        } else if (DatastoreType.DYNAMODB == eblDocument.getDatastoreType()) {
-            eblDocument.setDocument(documentBytes);
         }
         return eblDocument;
     }
@@ -189,6 +171,16 @@ public class WaveblDocumentService implements EblProviderDocumentService {
             return jwtToken;
         } catch (Exception e) {
             throw new RuntimeException("Error when generate token", e);
+        }
+    }
+
+    private void saveAsJsonFileIntoS3(EblDocument eblDocument) {
+        eblDocument.setDatastoreType(DatastoreType.S3);
+        if (DatastoreType.S3 == eblDocument.getDatastoreType()) {
+            String location = s3BucketManager.saveEblDocumentIntoS3(eblDocument);
+            // remove document before saving into DB to avoid large data
+            eblDocument.setDocument(null);
+            eblDocument.setS3Location(location);
         }
     }
 
