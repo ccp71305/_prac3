@@ -1268,7 +1268,8 @@ public class OutboundServiceImpl implements OutboundService {
                 || action.getActionType() == ActionType.EMAIL
                 || action.getActionType() == ActionType.WEBHOOK
                 || action.getActionType() == ActionType.EDI_WEBHOOK
-                || action.getActionType() == ActionType.APERAK_EDI);
+                || action.getActionType() == ActionType.APERAK_EDI
+                || action.getActionType() == ActionType.APERAK_WATERMILL);
     }
 
     private boolean failurePredicate(List<Action> actions) {
@@ -1276,7 +1277,8 @@ public class OutboundServiceImpl implements OutboundService {
             return false;
         }
         return actions.stream().anyMatch(action -> action.getActionType() == ActionType.ERROR_EMAIL
-                || action.getActionType() == ActionType.APERAK_EDI);
+                || action.getActionType() == ActionType.APERAK_EDI
+                || action.getActionType() == ActionType.APERAK_WATERMILL);
     }
 
     private List<Action> sendOutboundAperak(Contract enrichedContract,
