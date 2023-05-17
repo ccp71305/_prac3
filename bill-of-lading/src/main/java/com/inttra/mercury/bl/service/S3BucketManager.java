@@ -3,6 +3,7 @@ package com.inttra.mercury.bl.service;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.util.IOUtils;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -21,6 +22,7 @@ public class S3BucketManager {
 
     private final AmazonS3 amazonS3;
     private final String s3ArchiveBucket;
+    private final String S3_ARCHIVE_PREFIX;
     private static final String FILE_PATH = "file";
 
     /**
@@ -42,6 +44,7 @@ public class S3BucketManager {
     public S3BucketManager(AmazonS3 amazonS3, @Named("s3ArchiveBucket") String s3ArchiveBucket) {
         this.amazonS3 = amazonS3;
         this.s3ArchiveBucket = s3ArchiveBucket;
+        this.S3_ARCHIVE_PREFIX = "s3://" + s3ArchiveBucket + "/";
     }
 
     public String saveEblDocumentIntoS3(EblDocument eblDocument) {
@@ -49,23 +52,28 @@ public class S3BucketManager {
         String s3Key = FILE_PATH + "/" + eblDocument.getEblProviderCode().name() + "/" + eblDocument.getDocumentOwnerCompanyId() + "/" + uuid;
         String jsonStr = JsonSupport.toJson(eblDocument);
         amazonS3.putObject(s3ArchiveBucket, s3Key, jsonStr);
-        log.info("Wrote s3 to location: {}/{}", s3ArchiveBucket, s3Key);
-        return s3Key;
+        String fullUri = toS3FullURI(s3Key);
+        log.info("Wrote s3 to uri: {}", fullUri);
+        return fullUri;
     }
 
-    public byte[] getEblDocumentFromS3(String s3Key) throws IOException {
-        log.info("Get s3 from location: {}/{}", s3ArchiveBucket, s3Key);
+    public byte[] getEblDocumentFromS3(String locationURI) throws IOException {
+        log.info("Get s3 from uri: {}", locationURI);
+        if (Strings.isNullOrEmpty(locationURI)) {
+            throw new IllegalArgumentException("location uri can not be empty");
+        }
+        String s3Key = locationURI.replace(S3_ARCHIVE_PREFIX, "");
         S3Object s3Object = amazonS3.getObject(s3ArchiveBucket, s3Key);
         String jsonStr = read(s3Object.getObjectContent(), Charset.defaultCharset());
         EblDocument eblDocument  = JsonSupport.fromJson(jsonStr, EblDocument.class);
         return eblDocument.getDocument();
     }
 
-    public String toS3FullURI(String s3Key) {
+    private String toS3FullURI(String s3Key) {
         if (s3Key == null) {
             return null;
         } else {
-            return "s3://" + s3ArchiveBucket + "/" + s3Key;
+            return S3_ARCHIVE_PREFIX + s3Key;
         }
     }
 
