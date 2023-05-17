@@ -1,7 +1,6 @@
 package com.inttra.mercury.bl.service.providers;
 
 import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
-import com.amazonaws.services.s3.AmazonS3;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -20,6 +19,7 @@ import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.resources.dto.wavebl.LightWavePayload;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
+import com.inttra.mercury.bl.service.S3BucketManager;
 import com.inttra.mercury.bl.service.RSA;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
@@ -35,24 +35,23 @@ import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
-import java.util.UUID;
 
 @Slf4j
 @Singleton
 public class WaveblDocumentService implements EblProviderDocumentService {
 
     private final EblProviderDocumentDao eblProviderDocumentDao;
+    private final S3BucketManager s3BucketManager;
     private static final RSA rsa = new RSA();
-    private final AmazonS3 amazonS3;
     private final ServiceDefinition waveblServiceDefinition;
 
     @Inject
     public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao,
-                                 AmazonS3 amazonS3,
-                                 @Named("wavebl-action-page") ServiceDefinition waveblServiceDefinition) {
+                                 @Named("wavebl-action-page") ServiceDefinition waveblServiceDefinition,
+                                 S3BucketManager s3BucketManager) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
-        this.amazonS3 = amazonS3;
         this.waveblServiceDefinition = waveblServiceDefinition;
+        this.s3BucketManager = s3BucketManager;
     }
 
     @Override
@@ -88,12 +87,6 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     }
 
     private EblDocument saveEblDocument(EblDocument eblDocument) {
-        // TODO : handle file in s3 bucket
-        String s3fileId = UUID.randomUUID().toString();
-//        String id = eblDocument.getHashKey();
-//        amazonS3.putObject("inttra-int-s3-eblDocuments-s3archive", id, titleDocumentSummaryADto.getDocument());
-//        log.info("wrote content to location: s3://inttra-int-s3-eblDocuments-s3archive/{}", id);
-
         try {
             return eblProviderDocumentDao.save(eblDocument);
         // TODO : remove this
@@ -144,19 +137,27 @@ public class WaveblDocumentService implements EblProviderDocumentService {
 
         // document related fields
         eblDocument.setThirdPartyDocumentId(titleDocumentSummaryADto.getDocumentId());
-        eblDocument.setDatastoreType(DatastoreType.DYNAMODB);
         eblDocument.setCompressorType(CompressorType.NONE);
         eblDocument.setDocumentDirection(documentDirection);
         eblDocument.setEncodeType(EncodeType.BASE_64);
+        byte[] documentBytes = null;
         if (ArrayUtils.isEmpty(titleDocumentSummaryADto.getDocument())) {
-            eblDocument.setDocument(titleDocumentSummaryADto.getDocumentMachineData());
+            documentBytes = titleDocumentSummaryADto.getDocumentMachineData();
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocumentMachineData().length);
             eblDocument.setDocumentType(DocumentType.JSON);
         } else {
-            eblDocument.setDocument(titleDocumentSummaryADto.getDocument());
+            documentBytes = titleDocumentSummaryADto.getDocument();
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocument().length);
             eblDocument.setDocumentType(DocumentType.PDF);
         }
+        eblDocument.setDatastoreType(DatastoreType.S3);
+        if (DatastoreType.S3 == eblDocument.getDatastoreType()) {
+            String location = s3BucketManager.saveEblDocumentIntoS3(EblProviderCode.WAVE_BL, eblDocument.getDocumentOwnerCompanyId(), documentBytes);
+            eblDocument.setS3Location(location);
+        } else if (DatastoreType.DYNAMODB == eblDocument.getDatastoreType()) {
+            eblDocument.setDocument(documentBytes);
+        }
+
         return eblDocument;
     }
 

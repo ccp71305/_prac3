@@ -33,6 +33,8 @@ public class BillOfLadingInjector extends AbstractModule {
                             .toInstance(sd));
         }
 
+        bind(String.class).annotatedWith(Names.named("s3ArchiveBucket")).toInstance(config.getS3ArchiveBucket());
+
         AmazonS3 s3 = AmazonS3ClientBuilder.standard()
                 .withClientConfiguration(new ClientConfiguration()
                 .withMaxErrorRetry(5))

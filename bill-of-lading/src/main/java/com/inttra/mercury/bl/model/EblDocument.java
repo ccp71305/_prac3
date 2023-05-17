@@ -144,6 +144,10 @@ public class EblDocument implements DynamoHashKey<String> {
     private DatastoreType datastoreType = DatastoreType.DYNAMODB;
 
     @DynamoDBAttribute
+    @JsonIgnore
+    private String s3Location;
+
+    @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
     @JsonIgnore
     private CompressorType compressorType = CompressorType.NONE;

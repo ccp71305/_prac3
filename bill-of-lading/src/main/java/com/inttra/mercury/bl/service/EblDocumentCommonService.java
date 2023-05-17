@@ -3,6 +3,7 @@ package com.inttra.mercury.bl.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.bl.model.Audit;
+import com.inttra.mercury.bl.model.DatastoreType;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
@@ -10,6 +11,7 @@ import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.List;
@@ -21,14 +23,13 @@ public class EblDocumentCommonService {
     private final EblProviderDocumentDao eblProviderDocumentDao;
     private final ActionStatusTranslator actionStatusTranslator;
 
+    private final S3BucketManager filePersistenceManager;
+
     @Inject
-    public EblDocumentCommonService(EblProviderDocumentDao eblProviderDocumentDao, ActionStatusTranslator actionStatusTranslator) {
+    public EblDocumentCommonService(EblProviderDocumentDao eblProviderDocumentDao, ActionStatusTranslator actionStatusTranslator, S3BucketManager s3BucketManager) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
         this.actionStatusTranslator = actionStatusTranslator;
-//        amazonS3 = AmazonS3ClientBuilder.standard()
-//                .withClientConfiguration(new ClientConfiguration()
-//                .withMaxErrorRetry(5))
-//                .build();
+        this.filePersistenceManager = s3BucketManager;
     }
 
     public List<EblDocument> getEblDocumentSummery(int inttraCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, boolean myPossessionOnly) {
@@ -58,15 +59,7 @@ public class EblDocumentCommonService {
         return eblProviderDocumentDao.findOne(hashKey)
                 .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
                 .map(d -> {
-                    byte[] bytes = d.getDocument();
-                    if (d.getEncodeType() != EncodeType.NONE) {
-                        try {
-                            bytes = Base64.getDecoder().decode(d.getDocument());
-                        } catch (Exception e) {
-                            log.warn("Unable to decode document when load eblDocument");
-                            bytes = d.getDocument();
-                        }
-                    }
+                    byte[] bytes = loadAndDecode(d);
                     return EblDocument.builder()
                             .hashKey(d.getHashKey())
                             .eblNumber(d.getEblNumber())
@@ -76,6 +69,28 @@ public class EblDocumentCommonService {
                             .build();
                 })
                 .orElse(null);
+    }
+
+    private byte[] loadAndDecode(EblDocument d) {
+        byte[] bytes = new byte[]{};
+        if (d.getDatastoreType() == DatastoreType.DYNAMODB) {
+            bytes = d.getDocument();
+        } else if (d.getDatastoreType() == DatastoreType.S3){
+            try {
+                bytes = filePersistenceManager.getEblDocumentFromS3(d.getS3Location()).getBytes();
+            } catch (IOException e) {
+                log.error("Error when load file", e);
+            }
+        }
+        if (d.getEncodeType() != EncodeType.NONE) {
+            try {
+                bytes = Base64.getDecoder().decode(bytes);
+            } catch (Exception e) {
+                log.warn("Unable to decode document when load eblDocument");
+                bytes = d.getDocument();
+            }
+        }
+        return bytes;
     }
 
     public EblDocument updateDocument(EblDocument eblDocument, Audit audit) {

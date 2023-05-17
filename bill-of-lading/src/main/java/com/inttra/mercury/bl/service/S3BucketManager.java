@@ -1,0 +1,48 @@
+package com.inttra.mercury.bl.service;
+
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.S3Object;
+import com.amazonaws.util.IOUtils;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
+import com.inttra.mercury.bl.model.EblProviderCode;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.Charset;
+import java.util.UUID;
+
+@Singleton
+@Slf4j
+public class S3BucketManager {
+
+    private final AmazonS3 amazonS3;
+    private final String s3ArchiveBucket;
+
+    @Inject
+    public S3BucketManager(AmazonS3 amazonS3, @Named("s3ArchiveBucket") String s3ArchiveBucket) {
+        this.amazonS3 = amazonS3;
+        this.s3ArchiveBucket = s3ArchiveBucket;
+    }
+
+    public String saveEblDocumentIntoS3(EblProviderCode eblProviderCode, int inttraCompanyId, byte[] fileBytes) {
+        String uuid = UUID.randomUUID().toString();
+        String s3Key = eblProviderCode.name() + "/" + inttraCompanyId + "/" + uuid;
+        amazonS3.putObject(s3ArchiveBucket, s3Key, new String(fileBytes));
+        log.info("Wrote s3 to location: {}/{}", s3ArchiveBucket, s3Key);
+        return s3Key;
+    }
+
+    public String getEblDocumentFromS3(String s3Key) throws IOException {
+        log.info("Get s3 from location: {}/{}", s3ArchiveBucket, s3Key);
+        S3Object s3Object = amazonS3.getObject(s3ArchiveBucket, s3Key);
+        return read(s3Object.getObjectContent(), Charset.defaultCharset());
+    }
+
+    private String read(InputStream input, Charset charset) throws IOException {
+        byte[] byteArray = IOUtils.toByteArray(input);
+        return new String(byteArray, charset);
+    }
+}
