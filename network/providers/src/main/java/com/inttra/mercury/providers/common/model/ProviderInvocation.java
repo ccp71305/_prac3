@@ -3,6 +3,7 @@ package com.inttra.mercury.providers.common.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.base.Strings;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -73,5 +74,17 @@ public class ProviderInvocation {
             return response.getErrorText();
         }
         return null;
+    }
+
+    @JsonProperty(value = "responseId", access = JsonProperty.Access.READ_ONLY)
+    public String getResponseId() {
+        if(!Strings.isNullOrEmpty(this.responseId)) {
+            return this.responseId;
+        }
+
+        if(response != null) {
+            this.responseId = this.response.getResponseId();
+        }
+        return this.responseId;
     }
 }
