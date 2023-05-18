@@ -58,11 +58,7 @@ public class WaveBLInttraResponse extends ProviderResponse {
     }
 
     @Override
-    @JsonIgnore
     public String getMessageIdentifier() {
-        if(Strings.isNullOrEmpty(super.getMessageIdentifier())) {
-            this.setMessageIdentifier(WAVE_BL_REGISTER_RESPONSE);
-        }
-        return this.getMessageIdentifier();
+        return WAVE_BL_REGISTER_RESPONSE;
     }
 }

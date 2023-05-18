@@ -19,6 +19,11 @@ public class TestProviderResponse extends ProviderResponse {
     private String responseReferenceId;
 
     @Override
+    public String getMessageIdentifier() {
+        return "TestProvider-Response";
+    }
+
+    @Override
     public String getResponseId() {
         return responseReferenceId;
     }

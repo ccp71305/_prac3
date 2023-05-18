@@ -116,6 +116,7 @@ import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.partnerships.service.PartnershipInttraService;
 import com.inttra.mercury.partnerships.service.PartnershipService;
 import com.inttra.mercury.providers.common.resource.ProviderResource;
+import com.inttra.mercury.providers.ebl.wavebl.common.resource.WaveBLResponseResource;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
@@ -276,7 +277,8 @@ public class NetworkServices {
                 CarrierConnectionsResource.class,
                 DGSResource.class,
                 ProviderConfigurationResource.class,
-                ProviderResource.class));
+                ProviderResource.class,
+                WaveBLResponseResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

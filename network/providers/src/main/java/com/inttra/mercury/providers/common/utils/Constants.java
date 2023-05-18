@@ -18,6 +18,7 @@ public class Constants {
     public static final String WAVE_BL_REGISTER_RESPONSE = String.format(RESPONSE_TYPE_PATTERN, ProviderType.EBillOfLadingProvider.name(), ProviderIdentifierType.WaveBL, RequestType.Register.name());
     public static final String WAVE_BL_CONNECT_RESPONSE = String.format(RESPONSE_TYPE_PATTERN, ProviderType.EBillOfLadingProvider.name(), ProviderIdentifierType.WaveBL, RequestType.Connect.name());
 
+    public static final String WAVE_BL_INTEGRATION_RESPONSE = String.format(RESPONSE_TYPE_PATTERN, ProviderType.EBillOfLadingProvider.name(), ProviderIdentifierType.WaveBL, "Integration");
 
 
 }

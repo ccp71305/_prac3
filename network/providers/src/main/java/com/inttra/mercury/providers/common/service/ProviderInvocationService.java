@@ -6,7 +6,6 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
-import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
@@ -113,12 +112,10 @@ public abstract class ProviderInvocationService {
         dao.updateProviderInvocationStatus(providerInvocation);
     }
 
-    protected ProviderInvocation findProviderInvocation(ProviderType providerType,
+    protected List<ProviderInvocation> getProviderInvocationByPartnership(ProviderType providerType,
                                                         int providerNetworkParticipantId,
-                                                        int requestorNetworkParticipantId,
-                                                        RequestType requestType,
-                                                        String status) {
-        return dao.findProviderInvocation(providerType, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, status);
+                                                        int requestorNetworkParticipantId) {
+        return dao.getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
     }
 
     protected Map<String, Object> getProviderConfigurationByProviderId(ProviderType providerType, int providerNetworkParticipantId) {
