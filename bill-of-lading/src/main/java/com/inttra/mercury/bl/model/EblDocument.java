@@ -158,10 +158,10 @@ public class EblDocument implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
+    @JsonIgnore
     private DocumentStatus currentStatus;
 
     @DynamoDBAttribute
-    @JsonIgnore
     private String thirdPartyStatus;
 
 //    @DynamoDBIgnore

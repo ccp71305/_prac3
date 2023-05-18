@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Singleton
@@ -48,15 +49,23 @@ public class S3BucketManager {
     }
 
     public String saveEblDocumentIntoS3(EblDocument eblDocument) {
-        if (eblDocument.getHashKey() == null) {
-            throw new IllegalArgumentException("id is required");
+        if (eblDocument.getHashKey() == null || eblDocument.getEblProviderCode() == null || eblDocument.getActionDateTime() == null) {
+            throw new IllegalArgumentException("fields is required");
         }
-        String s3Key = FILE_PATH + "/" + eblDocument.getEblProviderCode().name() + "/" + eblDocument.getDocumentOwnerCompanyId() + "/" + eblDocument.getHashKey();
+        String s3Key = getS3Key(eblDocument);
+        String fullUri = toS3FullURI(s3Key);
         String jsonStr = JsonSupport.toJson(eblDocument);
         amazonS3.putObject(s3ArchiveBucket, s3Key, jsonStr);
-        String fullUri = toS3FullURI(s3Key);
         log.info("Wrote s3 to uri: {}", fullUri);
         return fullUri;
+    }
+
+    private String getS3Key(EblDocument eblDocument) {
+        OffsetDateTime actionDateTime = eblDocument.getActionDateTime();
+        return FILE_PATH + "/" + eblDocument.getEblProviderCode().name()
+                + "/" + eblDocument.getDocumentOwnerCompanyId()
+                + "/" + actionDateTime.getYear() + "/" + actionDateTime.getMonth().getValue() + "/" + actionDateTime.getDayOfMonth() + "/" + actionDateTime.getHour()
+                + "/" + eblDocument.getHashKey();
     }
 
     public byte[] getEblDocumentFromS3(String locationURI) throws IOException {
