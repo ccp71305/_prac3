@@ -10,5 +10,4 @@ public interface EblProviderDocumentService {
 
     EblDocument saveOutgoingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit);
 
-    String generateActionPageUrl(int inttraCompanyId, String inttraUserId, String key);
 }

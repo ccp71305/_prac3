@@ -20,9 +20,9 @@ dynamoDbConfig:
 s3ArchiveBucket: inttra2-qa-s3-ebldocuments
 
 logging:
-  level: INFO
+  level: ERROR
   loggers:
-    "com.inttra.mercury":
+    "com.inttra.mercury.bl":
       level: INFO
     "org.eclipse.jetty":
       level: ERROR

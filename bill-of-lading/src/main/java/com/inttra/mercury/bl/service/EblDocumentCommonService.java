@@ -6,9 +6,9 @@ import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.DatastoreType;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
-import com.inttra.mercury.bl.model.EblProviderCode;
 import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
+import com.inttra.mercury.bl.persistence.S3BucketManager;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -35,16 +35,6 @@ public class EblDocumentCommonService {
         //TODO : return enrichment for details
         DocumentStatus currentStatus = myPossessionOnly ? DocumentStatus.UNDER_POSSESSION : null;
         return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, currentStatus);
-    }
-
-    public List<EblDocument> getEblDocumentHistory(String eblNumber, int inttraCompanyId) {
-        //TODO : return action status enrichment
-        List<EblDocument> eblDocuments = eblProviderDocumentDao.findByEblNumberAndInttraCompanyId(eblNumber, inttraCompanyId);
-        if (!eblDocuments.isEmpty()) {
-            EblProviderCode eblProviderCode = eblDocuments.get(0).getEblProviderCode();
-            actionStatusTranslator.transformActionStatus(eblDocuments, eblProviderCode);
-        }
-        return eblDocuments;
     }
 
     public EblDocument loadEblDocumentFile(int inttraCompanyId, String key) {

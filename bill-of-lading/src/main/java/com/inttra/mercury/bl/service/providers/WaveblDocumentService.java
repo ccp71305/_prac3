@@ -20,7 +20,7 @@ import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.resources.dto.wavebl.LightWavePayload;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.service.RSA;
-import com.inttra.mercury.bl.service.S3BucketManager;
+import com.inttra.mercury.bl.persistence.S3BucketManager;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -57,6 +57,9 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     public EblDocument saveIncomingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
         log.info("Saving incoming document for {}", titleDocumentSummaryADto.getThirdPartyId());
         EblDocument eblDocument = newEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.INCOMING);
+
+        // Persist files
+        populateDynamodbFileFields(titleDocumentSummaryADto, eblDocument);
         saveAsJsonFileIntoS3(eblDocument);
         return eblProviderDocumentDao.save(eblDocument);
     }
@@ -65,38 +68,33 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     public EblDocument saveOutgoingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
         log.info("Saving outgoing document for {}", titleDocumentSummaryADto.getThirdPartyId());
         EblDocument eblDocument = newEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.OUTGOING);
-        saveAsJsonFileIntoS3(eblDocument);
-        inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
-        return eblProviderDocumentDao.save(eblDocument);
-    }
 
-    @Override
-    public String generateActionPageUrl(int inttraCompanyId, String inttraUserId, String key) {
-        return eblProviderDocumentDao.findOne(EblDocument.builder().hashKey(key).build())
-                .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
-                .map(d -> LightWavePayload.builder()
-                        .thirdParty("INTTRA")
-                        .accessToken(d.getAccessToken())
-                        .thirdPartyId(String.valueOf(d.getDocumentOwnerCompanyId()))
-                        .externalUserId(inttraUserId)
-                        .documentId(d.getThirdPartyDocumentId())
-                        .timestamp(String.valueOf(System.currentTimeMillis()))
-                        .build())
-                .map(this::generateLightWaveToken)
-                .map(t -> waveblServiceDefinition.getUri() + t)
-                .orElseThrow(() -> new NotFoundException("Not matching record found for company " + inttraCompanyId + " and key " + key));
+        // Persist files
+        populateDynamodbFileFields(titleDocumentSummaryADto, eblDocument);
+        saveAsJsonFileIntoS3(eblDocument);
+        eblDocument = eblProviderDocumentDao.save(eblDocument);
+        inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
+        return eblDocument;
     }
 
     private EblDocument newEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit, DocumentDirection documentDirection) {
         EblDocument eblDocument = new EblDocument();
         int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
-        // common fields
-        eblDocument.setHashKey(getNewId());
-        eblDocument.setEblProviderCode(EblProviderCode.WAVE_BL);
+        eblDocument.setHashKey(getNewHashKeyId());
+
+        // User Data
         eblDocument.setFromCompany(titleDocumentSummaryADto.getFrom());
         eblDocument.setToCompany(titleDocumentSummaryADto.getTo());
-        eblDocument.setUserId(titleDocumentSummaryADto.getExternalUserId());
+        eblDocument.setActionUserId(titleDocumentSummaryADto.getExternalUserId());
+        eblDocument.setRegisteredUserId(titleDocumentSummaryADto.getThirdPartyReferenceId());
         eblDocument.setDocumentOwnerCompanyId(inttraCompanyId);
+        Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
+        OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
+        eblDocument.setActionDateTime(actionDateTime);
+        eblDocument.setAudit(audit);
+
+        // Transaction Meta Data
+        eblDocument.setEblProviderCode(EblProviderCode.WAVE_BL);
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         String shipperName = titleDocumentSummaryADto.getShipperName();
         eblDocument.setShipperName(shipperName);
@@ -109,85 +107,75 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         }
         eblDocument.setTitleHolderName(titleDocumentSummaryADto.getTitleHolderName());
         eblDocument.setAccessToken(titleDocumentSummaryADto.getAccessToken());
-        Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
-        OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
-        eblDocument.setActionDateTime(actionDateTime);
-        eblDocument.setAudit(audit);
 
-        // references
+        // References data
         eblDocument.setShipmentReference(titleDocumentSummaryADto.getShipmentReference());
         eblDocument.setShippersReference(titleDocumentSummaryADto.getShippersReference());
 
-        // status fields
+        // Status fields
+        eblDocument.setDocumentDirection(documentDirection);
         if (documentDirection == DocumentDirection.OUTGOING) {
             eblDocument.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
         } else {
             eblDocument.setCurrentStatus(DocumentStatus.UNDER_POSSESSION);
         }
         eblDocument.setThirdPartyStatus(titleDocumentSummaryADto.getStatus());
+        return eblDocument;
+    }
 
-        // document related fields
+    private void populateDynamodbFileFields(TitleDocumentSummaryADto titleDocumentSummaryADto, EblDocument eblDocument) {
         eblDocument.setThirdPartyDocumentId(titleDocumentSummaryADto.getDocumentId());
         eblDocument.setCompressorType(CompressorType.NONE);
-        eblDocument.setDocumentDirection(documentDirection);
         eblDocument.setEncodeType(EncodeType.BASE_64);
 
-        // TODO: check with wave bl how to get DocumentType
         eblDocument.setDatastoreType(DatastoreType.DYNAMODB);
+        // Wavebl DCSA Json data
         if (ArrayUtils.isEmpty(titleDocumentSummaryADto.getDocument())) {
             eblDocument.setDocument(titleDocumentSummaryADto.getDocumentMachineData());
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocumentMachineData().length);
             eblDocument.setDocumentType(DocumentType.JSON);
+
+        // PDF file document data
         } else {
             eblDocument.setDocument(titleDocumentSummaryADto.getDocument());
             eblDocument.setDocumentSize(titleDocumentSummaryADto.getDocument().length);
             eblDocument.setDocumentType(DocumentType.PDF);
         }
-        return eblDocument;
     }
 
-    private String getNewId() {
+    /**
+     * public for mockup
+     */
+    public String getCurrentMilliTimestamp() {
+        return String.valueOf(System.currentTimeMillis());
+    }
+
+    /**
+     * public for mockup
+     */
+    public String getNewHashKeyId() {
         return UUID.randomUUID().toString();
     }
 
     private void inactivateDocumentStatus(String eblNumber, int documentOwnerCompanyId) {
         eblProviderDocumentDao.findUnderPossessionByEblNumberAndInttraCompanyId(eblNumber, documentOwnerCompanyId)
-            .forEach(d ->
-                eblProviderDocumentDao.update(EblDocument.builder()
-                    .hashKey(d.getHashKey())
-                    .currentStatus(DocumentStatus.OUT_OF_POSSESSION)
-                    .build()));
+            .forEach(d -> {
+                if (d.getCurrentStatus() == DocumentStatus.UNDER_POSSESSION) {
+                    eblProviderDocumentDao.update(EblDocument.builder()
+                        .hashKey(d.getHashKey())
+                        .currentStatus(DocumentStatus.OUT_OF_POSSESSION)
+                        .build());
+                }
+            });
     }
 
-    private String generateLightWaveToken(LightWavePayload payload) {
-        Map<String, Object> jwtHeader = new HashMap<>();
-        jwtHeader.put("alg", "RS512");
-        jwtHeader.put("typ", "JWT");
-        String json = JsonSupport.toJsonString(payload);
-        log.debug("JSON: {}", json);
-
-        try {
-            RSAPrivateKey rsaPrivateKey = rsa.getPrivateKey();
-            JWTCreator.Builder jwtBuilder = JWT.create();
-            String jwtToken = jwtBuilder
-                    .withHeader(jwtHeader)
-                    .withPayload(JsonSupport.fromJson(json, HashMap.class))
-                    .sign(Algorithm.RSA512(rsaPrivateKey));
-            log.debug("JWT Token : {}", jwtToken);
-            return jwtToken;
-        } catch (Exception e) {
-            throw new RuntimeException("Error when generate token", e);
-        }
-    }
 
     private void saveAsJsonFileIntoS3(EblDocument eblDocument) {
+        String s3Uri = s3BucketManager.saveEblDocumentIntoS3(eblDocument);
         eblDocument.setDatastoreType(DatastoreType.S3);
-        if (DatastoreType.S3 == eblDocument.getDatastoreType()) {
-            String location = s3BucketManager.saveEblDocumentIntoS3(eblDocument);
-            // remove document before saving into DB to avoid large data
-            eblDocument.setDocument(null);
-            eblDocument.setS3Location(location);
-        }
+        // remove document before saving into DB to avoid large data
+        eblDocument.setDocument(null);
+        eblDocument.setS3Location(s3Uri);
     }
 
 }

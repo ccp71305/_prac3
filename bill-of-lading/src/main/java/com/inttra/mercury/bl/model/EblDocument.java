@@ -64,7 +64,10 @@ public class EblDocument implements DynamoHashKey<String> {
     private OffsetDateTime actionDateTime;
 
     @DynamoDBAttribute
-    private String userId;
+    private String actionUserId;
+
+    @DynamoDBAttribute
+    private String registeredUserId;
 
     @DynamoDBAttribute
     private String fromCompany;
@@ -94,13 +97,13 @@ public class EblDocument implements DynamoHashKey<String> {
     private Integer consigneeCompanyId;
 
     @DynamoDBAttribute
-    private String shipmentReference;
-
-    @DynamoDBAttribute
     private String issuerName;
 
     @DynamoDBAttribute
     private String shippersReference;
+
+    @DynamoDBAttribute
+    private String shipmentReference;
 
     @DynamoDBAttribute
     private String accessToken;
@@ -131,26 +134,26 @@ public class EblDocument implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    private DocumentType documentType = DocumentType.PDF;
+    private DocumentType documentType;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    private DatastoreType datastoreType = DatastoreType.DYNAMODB;
+    private DatastoreType datastoreType;
 
     @DynamoDBAttribute
     private String s3Location;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    private CompressorType compressorType = CompressorType.NONE;
+    private CompressorType compressorType;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    private EblProviderCode eblProviderCode = EblProviderCode.WAVE_BL;
+    private EblProviderCode eblProviderCode;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    private EncodeType encodeType = EncodeType.BASE_64;
+    private EncodeType encodeType;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum

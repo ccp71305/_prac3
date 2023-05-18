@@ -16,8 +16,4 @@ public class CargoXDocumentService implements EblProviderDocumentService {
         return null;
     }
 
-    @Override
-    public String generateActionPageUrl(int inttraCompanyId, String inttraUserId, String key) {
-        return null;
-    }
 }
