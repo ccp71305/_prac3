@@ -33,6 +33,7 @@ import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
+import java.util.UUID;
 
 @Slf4j
 @Singleton
@@ -55,7 +56,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     @Override
     public EblDocument saveIncomingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
         log.info("Saving incoming document for {}", titleDocumentSummaryADto.getThirdPartyId());
-        EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.INCOMING);
+        EblDocument eblDocument = newEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.INCOMING);
         saveAsJsonFileIntoS3(eblDocument);
         return eblProviderDocumentDao.save(eblDocument);
     }
@@ -63,7 +64,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     @Override
     public EblDocument saveOutgoingDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit) {
         log.info("Saving outgoing document for {}", titleDocumentSummaryADto.getThirdPartyId());
-        EblDocument eblDocument = mapToEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.OUTGOING);
+        EblDocument eblDocument = newEblDocument(titleDocumentSummaryADto, audit, DocumentDirection.OUTGOING);
         saveAsJsonFileIntoS3(eblDocument);
         inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
         return eblProviderDocumentDao.save(eblDocument);
@@ -86,10 +87,11 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 .orElseThrow(() -> new NotFoundException("Not matching record found for company " + inttraCompanyId + " and key " + key));
     }
 
-    private EblDocument mapToEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit, DocumentDirection documentDirection) {
+    private EblDocument newEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit, DocumentDirection documentDirection) {
         EblDocument eblDocument = new EblDocument();
         int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
         // common fields
+        eblDocument.setHashKey(getNewId());
         eblDocument.setEblProviderCode(EblProviderCode.WAVE_BL);
         eblDocument.setFromCompany(titleDocumentSummaryADto.getFrom());
         eblDocument.setToCompany(titleDocumentSummaryADto.getTo());
@@ -142,6 +144,10 @@ public class WaveblDocumentService implements EblProviderDocumentService {
             eblDocument.setDocumentType(DocumentType.PDF);
         }
         return eblDocument;
+    }
+
+    private String getNewId() {
+        return UUID.randomUUID().toString();
     }
 
     private void inactivateDocumentStatus(String eblNumber, int documentOwnerCompanyId) {

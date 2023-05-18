@@ -48,8 +48,10 @@ public class S3BucketManager {
     }
 
     public String saveEblDocumentIntoS3(EblDocument eblDocument) {
-        String uuid = UUID.randomUUID().toString();
-        String s3Key = FILE_PATH + "/" + eblDocument.getEblProviderCode().name() + "/" + eblDocument.getDocumentOwnerCompanyId() + "/" + uuid;
+        if (eblDocument.getHashKey() == null) {
+            throw new IllegalArgumentException("id is required");
+        }
+        String s3Key = FILE_PATH + "/" + eblDocument.getEblProviderCode().name() + "/" + eblDocument.getDocumentOwnerCompanyId() + "/" + eblDocument.getHashKey();
         String jsonStr = JsonSupport.toJson(eblDocument);
         amazonS3.putObject(s3ArchiveBucket, s3Key, jsonStr);
         String fullUri = toS3FullURI(s3Key);
