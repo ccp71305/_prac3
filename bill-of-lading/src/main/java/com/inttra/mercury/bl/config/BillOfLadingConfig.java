@@ -6,11 +6,6 @@ import lombok.Data;
 
 @Data
 public class BillOfLadingConfig extends ApplicationConfiguration {
-
     private DynamoDbConfig dynamoDbConfig;
-
-    public DynamoDbConfig getDynamoDbConfig() {
-        return dynamoDbConfig;
-    }
-
+    private String s3ArchiveBucket;
 }
