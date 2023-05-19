@@ -10,13 +10,78 @@ import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 
+import javax.ws.rs.NotFoundException;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @Slf4j
 public class WaveblDocumentServiceTest {
+
+    @Test
+    public void testGenerateActionPageUrl() {
+        // setup
+        EblProviderDocumentDao eblProviderDocumentDao = mock(EblProviderDocumentDao.class);
+        ServiceDefinition serviceDefinition = new ServiceDefinition();
+        serviceDefinition.setUri("/provideruri?token=");
+        S3BucketManager s3BucketManager = mock(S3BucketManager.class);
+        when(eblProviderDocumentDao.findOne(EblDocument.builder().hashKey("abc-def").build()))
+                .thenReturn(Optional.of(EblDocument.builder()
+                        .documentOwnerCompanyId(123)
+                        .accessToken("token")
+                        .actionUserId("123@inttra.com")
+                        .thirdPartyDocumentId("documentId")
+                        .hashKey("abc-def").build()));
+
+        // execute
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager);
+        WaveblDocumentService spyWaveblDocumentService = spy(waveblDocumentService);
+        when(spyWaveblDocumentService.getCurrentMilliTimestamp()).thenReturn("123");
+        String url1 = spyWaveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
+        log.info(url1);
+
+        // assert
+        String expectedTokenUrl = "/provideruri?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzUxMiJ9.eyJ0aGlyZFBhcnR5IjoiSU5UVFJBIiwidGhpcmRQYXJ0eUlkIjoiMTIzIiwiZXh0ZXJuYWxVc2VySWQiOiIxMjNAaW50dHJhLmNvbSIsImRvY3VtZW50SWQiOiJkb2N1bWVudElkIiwiYWNjZXNzVG9rZW4iOiJ0b2tlbiIsInRpbWVzdGFtcCI6IjEyMyJ9.AggviC1D-3JZkeya2OPzqfHCyGzxLSItwCqxY4grLIM08DxClr64DQ3dYqiJ_L9e5L2ov-j5VVuF0JdD-Pahgr1UxCZpjnVFkOTVvTM0_jBmOQoqnP0vNOxB1uJponYyEXja_5gCz39blM2Njd2539vgkFEWGzDLOMfiYS7VykjswrmuJC-Sye6OIxS-Ue2Lr4vVAVBXS0vzrSwJDhiCNKkyPsMw7kUGCuRpUjTKu4W7chMC1TA9ri_3_Coj0o4WDjN_fkDVzCnKOJ_py6ICOpFkDG3qxZL0WgROOZY8KaGYIb5u1x6Ue5uNk0Joed7J3np8puk701G0wRlcoLqEjw";
+        assert(url1.equals(expectedTokenUrl));
+
+        // execute and return a different timestamp
+        when(spyWaveblDocumentService.getCurrentMilliTimestamp()).thenReturn("456");
+        String url2 = spyWaveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
+        log.info(url2);
+
+        // assert not equal
+        assert(!url2.equals(expectedTokenUrl));
+    }
+
+    @Test
+    public void testGenerateActionPageUrlNotFound() {
+        // setup
+        EblProviderDocumentDao eblProviderDocumentDao = mock(EblProviderDocumentDao.class);
+        ServiceDefinition serviceDefinition = new ServiceDefinition();
+        serviceDefinition.setUri("/provideruri?token=");
+        S3BucketManager s3BucketManager = mock(S3BucketManager.class);
+        when(eblProviderDocumentDao.findOne(EblDocument.builder().hashKey("abc-def").build()))
+                .thenReturn(Optional.of(EblDocument.builder()
+                        .documentOwnerCompanyId(234)
+                        .accessToken("token")
+                        .actionUserId("123@inttra.com")
+                        .thirdPartyDocumentId("documentId")
+                        .hashKey("abc-def").build()));
+
+        // execute
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager);
+        boolean thrown = false;
+        try {
+            String url = waveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
+            log.info(url);
+        } catch (NotFoundException e) {
+            thrown = true;
+            assert (e.getMessage().equals("Not matching record found for company 123 and key abc-def"));
+        }
+        assert(thrown);
+    }
 
     @Test
     public void testSaveOutgoing() {

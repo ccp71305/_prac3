@@ -61,6 +61,16 @@ public class EblDocumentCommonResource {
         return eblDocumentCommonService.getEblDocumentSummery(actor.getCompanyId(), fromUTCDate, toUTCDate, onlyMyPossession);
     }
 
+    @GET
+    // TODO : add role
+    @Path("/history/{eblNumber}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<EblDocument> getEblProviderDocumentsHistory(
+            @Context SecurityContext sc,
+            @PathParam("eblNumber") String eblNumber) {
+        InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return eblDocumentCommonService.getEblDocumentHistory(eblNumber, actor.getCompanyId());
+    }
 
     @GET
     // TODO : add role
