@@ -555,7 +555,7 @@ public class OutboundServiceImpl implements OutboundService {
         
         if(subscriptionList != null && !subscriptionList.isEmpty()) {
             List<Subscription> resultSubscriptionList = new ArrayList<>();
-    
+
             // Get values from Booking.
             Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking, detail);
     
@@ -575,7 +575,7 @@ public class OutboundServiceImpl implements OutboundService {
             List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
             log.info("Subscriptions count after condition evaluation (Grouped ){} ", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size());
             resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
-            
+
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
@@ -667,7 +667,12 @@ public class OutboundServiceImpl implements OutboundService {
                         }
 
                         //Send INTTRA Accepted APERAK to submitter if subscription exists
-                        if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
+                        if (booker.isPresent() && subscription.getInttraCompanyId()
+                                .equals(Integer.parseInt(booker.get().getPartyId()))
+                                    && !actionsPerformed.stream()
+                                .anyMatch(action->action.getActionType() == ActionType.APERAK_EDI
+                                        || action.getActionType() == ActionType.APERAK_WATERMILL)){
+
                             actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
 
@@ -690,7 +695,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return actionsPerformed;
     }
-    
+
     private void checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract) {
         
         if (subscription != null && copyOfContract != null && !subscription.getEDIActions().isEmpty()) {
@@ -931,6 +936,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             //Send Emails.
             if (subscriptionList != null) {
+                boolean aperakDone = false;
                 for (Subscription subscription : subscriptionList) {
                     List<Action> actions = subscription.getErrorEmailActions();
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
@@ -956,7 +962,7 @@ public class OutboundServiceImpl implements OutboundService {
                     }
 
                     //Send INTTRA Rejected APERAK if subscription exists
-                    if (IsPartyTheBookerForSubscription(party, subscription)) {
+                    if (IsPartyTheBookerForSubscription(party, subscription) && !aperakDone) {
                         sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
                     }
                 }
