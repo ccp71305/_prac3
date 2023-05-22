@@ -63,7 +63,7 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
     private boolean isRequestSubmitted(ProviderType providerType, int providerNetworkParticipantId, int requestorNetworkParticipantId) {
         List<ProviderInvocation> providerInvocationListFromDB = getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
         if(providerInvocationListFromDB == null || providerInvocationListFromDB.isEmpty()) {
-            return true;
+            return false;
         }
         return providerInvocationListFromDB.stream()
                 .anyMatch(pInvocation -> !WaveBLInvocationStatus.FAILED.name().equalsIgnoreCase(pInvocation.getStatus()));
