@@ -142,7 +142,7 @@ public class GeoLocationManagementService {
     }
 
 
-    private ResultSheet getResultSheet(String sheetName, int rowsOffSet, List<?> results, Class<?> headerClass) {
+    ResultSheet getResultSheet(String sheetName, int rowsOffSet, List<?> results, Class<?> headerClass) {
         return ResultSheet.builder()
                 .name(sheetName)
                 .rowsOffSet(rowsOffSet)
