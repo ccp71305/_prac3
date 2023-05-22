@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.Positive;
 
 @Data
 @NoArgsConstructor
@@ -19,9 +18,7 @@ public class ExcelConfiguration {
     @Valid
     private String tempFileStorageLocation;
 
-    @Positive
     private int deleteTempFileAfterIntervalInSeconds = 600;
 
-    @Positive
     private int tempFileProcessorInvocationInMinutes = 60;
 }
