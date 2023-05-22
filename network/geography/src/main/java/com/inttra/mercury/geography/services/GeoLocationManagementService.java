@@ -53,14 +53,33 @@ public class GeoLocationManagementService {
             @Override
             public void write(OutputStream output) throws IOException, WebApplicationException {
                 Workbook workbook = excelWriter.createWorkbook();
+
                 ResultSheet countrySheet = getResultSheet("Country", 1, getAllCountryToExport(), CountryDetail.class);
                 excelWriter.writeToSheet(workbook, countrySheet);
 
                 ResultSheet subDivisionSheet = getResultSheet("Sub-Division", 1, getAllSubDivisionToExport(), SubdivisionDetail.class);
                 excelWriter.writeToSheet(workbook, subDivisionSheet);
 
-                ResultSheet locationSheet = getResultSheet("Locations", 1, getAllLocationsToExport(), LocationDetail.class);
-                excelWriter.writeToSheet(workbook, locationSheet);
+                //due to location data is more than 110k we are writing in chunks
+                int counter = 0;
+                int offset = 0;
+                int rowsOffSet = 1;
+                while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+                    counter++;
+                    List<LocationDetail> locationData = getAllLocationsToExport(offset);
+                    if (locationData.size() > 0) {
+                        ResultSheet locationSheet = getResultSheet("Locations", rowsOffSet, locationData, LocationDetail.class);
+                        if ((offset == 0)) {
+                            excelWriter.writeToSheet(workbook, locationSheet);
+                        } else {
+                            excelWriter.writeToExisingSheet(workbook, locationSheet, 2);
+                        }
+                        offset = offset + locationData.size();
+                        rowsOffSet = rowsOffSet + locationData.size();
+                    } else {
+                        break;
+                    }
+                }
 
                 workbook.write(output);
                 output.flush();
@@ -81,6 +100,9 @@ public class GeoLocationManagementService {
 
     public List<SubdivisionDetail> getAllSubDivisionToExport() {
         return subdivisionDao.getAllSubDivisionToExport();
+    }
+    public List<LocationDetail> getAllLocationsToExport (int offset) {
+        return locationDao.getAllLocationsToExportWithLimit(BATCH_SIZE_FOR_EXPORTS, offset);
     }
 
     public List<LocationDetail> getAllLocationsToExport() {

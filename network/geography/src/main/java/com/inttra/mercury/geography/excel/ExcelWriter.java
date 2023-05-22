@@ -50,10 +50,6 @@ public class ExcelWriter {
      * Custom temp location is configured refer ReportEngineAppModule.java for Temp file settings.
      */
     public byte[] write(List<ResultSheet> resultSheets) {
-        //Workbook work = new HSSFWorkbook();
-        //Workbook wor = new SXSSFWorkbook();
-        //Workbook wo = new XSSFWorkbook();
-        //Workbook w = new DeferredSXSSFWorkbook();
         try(Workbook workbook = new SXSSFWorkbook()) {
             resultSheets.stream().forEach(resultSheet -> writeToSheet(workbook, resultSheet));
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
@@ -107,6 +103,47 @@ public class ExcelWriter {
             throw new RuntimeException("Error while writing to excel sheet" + resultSheet.getName(), ex );
         }
     }
+
+    public void writeToExisingSheet(Workbook workbook, ResultSheet resultSheet, int sheetNumber) {
+        try {
+            Sheet sheet = workbook.getSheetAt(sheetNumber);
+            if (sheet == null) {
+                throw new IllegalArgumentException("No sheet available in template with the name: " + resultSheet.getName());
+            }
+
+            Row row = null;
+            Cell cell = null;
+            int rowIndex = resultSheet.getRowsOffSet();
+            for (Object object : resultSheet.getResults()) {
+                row = sheet.createRow(rowIndex++);
+
+                for (Field field : object.getClass().getDeclaredFields()) {
+                    Column columnAnnotation = field.getAnnotation(Column.class);
+                    if(columnAnnotation != null) {
+                        Object value = new PropertyDescriptor(field.getName(), field.getDeclaringClass()).getReadMethod().invoke(object);
+                        cell = row.createCell(columnAnnotation.index());
+                        if (value != null) {
+                            if (value instanceof String) {
+                                cell.setCellValue((String) value);
+                            } else if (value instanceof Double) {
+                                cell.setCellValue((Double) value);
+                            } else if (value instanceof Integer) {
+                                cell.setCellValue((Integer) value);
+                            } else if (value instanceof java.util.Date) {
+                                cell.setCellValue(DEFAULT_DATE_FORMATTER.format((java.util.Date) value));
+                            } else if (value instanceof Boolean) {
+                                cell.setCellValue((Boolean) value);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception ex) {
+            throw new RuntimeException("Error while writing to excel sheet" + resultSheet.getName(), ex );
+        }
+    }
+
 
     private void addHeader(Class<?> headerClass, Sheet workSheet, int nextHeaderRow) {
         if (headerClass != null) {
