@@ -81,9 +81,10 @@ public class TransformerService {
                     metaData.getProjections().remove(MetaData.Projection.SUBSCRIPTION_ID);
                 }
                 if(isWatermillAperak(action)){
-                    sqsUrl = watermillConfig.getWatermillSQS();
+                    sqsUrl = watermillConfig.getAperakWatermillSQS();
                 }
                 sendToSqs(metaData, sqsUrl, action);
+                tokenAccumulator.put(EventGenerator.DROP_OFF_QUEUE,sqsUrl);
             }
         }
         return tokenAccumulator;
@@ -91,10 +92,7 @@ public class TransformerService {
 
     public boolean isWatermillAperak(Action action) {
 
-        if(action.getActionType()==ActionType.APERAK_WATERMILL){
-            return true;
-        }
-        return false;
+        return (action.getActionType()==ActionType.APERAK_WATERMILL);
     }
 
     public void sendToSqs(MetaData metaData,

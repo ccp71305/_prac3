@@ -86,12 +86,7 @@ public class Subscription {
 
     public boolean hasWatermillAperak() {
 
-        if(actions.stream().filter(action->action.getActionType()==ActionType.APERAK_WATERMILL)
-                .findAny().isPresent())
-        {
-            return true;
-        }
-        return false;
+        return actions.stream().anyMatch(action->action.getActionType()==ActionType.APERAK_WATERMILL);
     }
 
     public List<Action> getWatermillAperakActions() {

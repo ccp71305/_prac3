@@ -11,7 +11,7 @@ public class WatermillConfig {
 
     @NotNull
     @NotEmpty
-    private String watermillSQS;
+    private String   aperakWatermillSQS;
 
 
 }
