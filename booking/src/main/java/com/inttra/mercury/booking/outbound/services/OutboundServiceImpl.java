@@ -1312,7 +1312,7 @@ public class OutboundServiceImpl implements OutboundService {
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
         String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
 
-        log.info("APERAK ==> IB file ediId: " + ediId);
+        log.info(" ==> IB file ediId: " + ediId);
         log.info("APERAK ==> IB file ftpID: " + mftId);
 
         List<Action> aperakActions = subscription.getAperakActions();
@@ -1555,8 +1555,8 @@ public class OutboundServiceImpl implements OutboundService {
 
         /*if aperak action has already been performed in a previous subscription then it would have been sent
         to watermill already no need to evaluate aperak_watermill action */
-        if( actionsPerformed.stream().anyMatch(action->action.getActionType() == ActionType.APERAK_WATERMILL
-                || action.getActionType() == ActionType.APERAK_EDI) || aperakDone){
+        if( (actionsPerformed != null && actionsPerformed.stream().anyMatch(action->action.getActionType() == ActionType.APERAK_WATERMILL
+                || action.getActionType() == ActionType.APERAK_EDI)) || aperakDone){
             subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL);
         }else { /* if the same subscription has both edi and watermill aperak actions then watermill need not be evaluated */
             subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL
