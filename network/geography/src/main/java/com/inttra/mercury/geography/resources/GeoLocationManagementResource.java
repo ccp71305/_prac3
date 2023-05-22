@@ -30,19 +30,10 @@ public class GeoLocationManagementResource {
 
     @GET
     @Timed
-    @Path("/exportchunks")
-    @Produces("application/vnd.ms-excel")
-    //role need to add
-    public Response exportGeographyDataInChunks() {
-        return this.geoLocationManagementService.getGeographyDataToExport(true);
-    }
-
-    @GET
-    @Timed
     @Path("/export")
     @Produces("application/vnd.ms-excel")
     //role need to add
     public Response exportGeographyData() {
-        return this.geoLocationManagementService.getGeographyDataToExport(false);
+        return this.geoLocationManagementService.getGeographyDataToExport();
     }
 }

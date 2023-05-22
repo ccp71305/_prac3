@@ -107,10 +107,6 @@ public class SubdivisionDao {
         return mapper.deleteAll();
     }
 
-    public List<SubdivisionDetail> getAllSubDivisionToExportWithLimit(int limit, int offset) {
-        return mapper.selectAllSubDivisionToExportWithLimit(limit, offset);
-    }
-
     public List<SubdivisionDetail> getAllSubDivisionToExport() {
         return mapper.selectAllSubDivisionToExport();
     }

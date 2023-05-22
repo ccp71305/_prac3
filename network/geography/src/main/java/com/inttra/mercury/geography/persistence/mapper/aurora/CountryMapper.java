@@ -135,23 +135,6 @@ public interface CountryMapper {
             "FROM Network.Country c " +
             "JOIN Network.CountryIdentifier ci " +
             "WHERE c.Id = ci.countryReferenceId " +
-            "GROUP BY ci.countryReferenceId " +
-            "LIMIT #{limit} OFFSET #{offset}")
-    List<CountryDetail> selectAllCountryToExportWithLimit(@Param("limit") int limit, @Param("offset") int offset);
-
-
-    @Select("SELECT " +
-            "c.Id, " +
-            "c.standardName, " +
-            "c.statusCode AS status, " +
-            "c.createdDate, " +
-            "c.createdBy, " +
-            "c.lastModifiedDate, " +
-            "c.lastModifiedBy, " +
-            "GROUP_CONCAT(CONCAT(ci.type, '-', ci.value) SEPARATOR '|') AS countryIdentifiers " +
-            "FROM Network.Country c " +
-            "JOIN Network.CountryIdentifier ci " +
-            "WHERE c.Id = ci.countryReferenceId " +
             "GROUP BY ci.countryReferenceId ")
     List<CountryDetail> selectAllCountryToExport();
 }

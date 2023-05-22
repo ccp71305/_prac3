@@ -47,22 +47,19 @@ public class GeoLocationManagementService {
         this.excelWriter = excelWriter;
     }
 
-    public Response getGeographyDataToExport(boolean inChunks) {
+    public Response getGeographyDataToExport() {
 
         StreamingOutput streamingOutput = new StreamingOutput() {
             @Override
             public void write(OutputStream output) throws IOException, WebApplicationException {
-
                 Workbook workbook = excelWriter.createWorkbook();
-                ResultSheet countrySheet = getResultSheet("Country", 1,
-                                                          inChunks ? getAllCountryToExportInChunks() : getAllCountryToExport(), CountryDetail.class);
-                ResultSheet subDivisionSheet = getResultSheet("Sub-Division", 1,
-                                                              inChunks ? getAllSubDivisionToExportInChunks() : getAllSubDivisionToExport(), SubdivisionDetail.class);
-                ResultSheet locationSheet = getResultSheet("Locations", 1,
-                                                           inChunks ? getAllLocationsToExportInChunks() : getAllLocationsToExport(), LocationDetail.class);
-
+                ResultSheet countrySheet = getResultSheet("Country", 1, getAllCountryToExport(), CountryDetail.class);
                 excelWriter.writeToSheet(workbook, countrySheet);
+
+                ResultSheet subDivisionSheet = getResultSheet("Sub-Division", 1, getAllSubDivisionToExport(), SubdivisionDetail.class);
                 excelWriter.writeToSheet(workbook, subDivisionSheet);
+
+                ResultSheet locationSheet = getResultSheet("Locations", 1, getAllLocationsToExport(), LocationDetail.class);
                 excelWriter.writeToSheet(workbook, locationSheet);
 
                 workbook.write(output);
@@ -77,41 +74,16 @@ public class GeoLocationManagementService {
                 .build();
     }
 
-    public List<CountryDetail> getAllCountryToExportInChunks() {
-        List<CountryDetail> countryData = new LinkedList<>();
-        int counter = 0;
-        int offset = 0;
-        while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
-            counter++;
-            List<CountryDetail> tempData = countryDao.getAllCountryToExportWithLimit(BATCH_SIZE_FOR_EXPORTS, offset);
-            if (tempData.size() > 0) {
-                countryData.addAll(tempData);
-                offset = offset + tempData.size();
-            } else {
-                break;
-            }
-        }
-        return countryData;
+
+    public List<CountryDetail> getAllCountryToExport() {
+        return countryDao.getAllCountryToExport();
     }
 
-    public List<SubdivisionDetail> getAllSubDivisionToExportInChunks() {
-        List<SubdivisionDetail> subdivisionData = new LinkedList<>();
-        int counter = 0;
-        int offset = 0;
-        while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
-            counter++;
-            List<SubdivisionDetail> tempData = subdivisionDao.getAllSubDivisionToExportWithLimit(BATCH_SIZE_FOR_EXPORTS, offset);
-            if (tempData.size() > 0) {
-                subdivisionData.addAll(tempData);
-                offset = offset + tempData.size();
-            } else {
-                break;
-            }
-        }
-        return subdivisionData;
+    public List<SubdivisionDetail> getAllSubDivisionToExport() {
+        return subdivisionDao.getAllSubDivisionToExport();
     }
 
-    public List<LocationDetail> getAllLocationsToExportInChunks() {
+    public List<LocationDetail> getAllLocationsToExport() {
         List<LocationDetail> locationData = new LinkedList<>();
         int counter = 0;
         int offset = 0;
@@ -126,19 +98,6 @@ public class GeoLocationManagementService {
             }
         }
         return locationData;
-    }
-
-
-    public List<CountryDetail> getAllCountryToExport() {
-        return countryDao.getAllCountryToExport();
-    }
-
-    public List<SubdivisionDetail> getAllSubDivisionToExport() {
-        return subdivisionDao.getAllSubDivisionToExport();
-    }
-
-    public List<LocationDetail> getAllLocationsToExport() {
-        return locationDao.getAllLocationsToExport();
     }
 
 

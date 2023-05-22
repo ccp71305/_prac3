@@ -30,17 +30,9 @@ public class GeoLocationManagementResourceTest {
         geoLocationManagementResource = new GeoLocationManagementResource(geoLocationManagementService);
 
         expectedResponse = Response.ok().build();
-        when(geoLocationManagementService.getGeographyDataToExport(true)).thenReturn(expectedResponse);
-        when(geoLocationManagementService.getGeographyDataToExport(false)).thenReturn(expectedResponse);
-        when(geoLocationManagementResource.exportGeographyDataInChunks()).thenReturn(expectedResponse);
+        when(geoLocationManagementService.getGeographyDataToExport()).thenReturn(expectedResponse);
         when(geoLocationManagementResource.exportGeographyData()).thenReturn(expectedResponse);
 
-    }
-
-    @Test
-    public void testExportGeographyDataInChunks() {
-        Response actualResponse = geoLocationManagementResource.exportGeographyDataInChunks();
-        assertEquals(expectedResponse, actualResponse);
     }
 
     @Test

@@ -133,8 +133,4 @@ public class LocationDao {
     public List<LocationDetail> getAllLocationsToExportWithLimit(int limit, int offset) {
         return mapper.getAllLocationsToExportWithLimit(limit, offset);
     }
-
-    public List<LocationDetail> getAllLocationsToExport() {
-        return mapper.getAllLocationsToExport();
-    }
 }
