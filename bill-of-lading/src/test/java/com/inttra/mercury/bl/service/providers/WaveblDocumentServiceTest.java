@@ -13,8 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 
 import javax.ws.rs.NotFoundException;
-import java.io.IOException;
-import java.security.GeneralSecurityException;
 import java.security.interfaces.RSAPrivateKey;
 import java.util.List;
 import java.util.Optional;
