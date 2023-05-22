@@ -121,18 +121,33 @@ public interface SubdivisionMapper {
     int deleteAllAka();
 
     @Select("SELECT " +
-            "s.`Id`, " +
-            "s.`standardName`, " +
-            "s.`statusCode` AS status, " +
-            "s.`createdDate`, " +
-            "s.`createdBy`, " +
-            "s.`lastModifiedDate`, " +
-            "s.`lastModifiedBy`, " +
-            "GROUP_CONCAT(CONCAT(si.`type`, '-', si.`value`) SEPARATOR '|') AS subdivisionIdentifiers " +
-            "FROM `Subdivision` s " +
-            "JOIN `SubdivisionIdentifier` si " +
+            "s.Id, " +
+            "s.standardName, " +
+            "s.statusCode AS status, " +
+            "s.createdDate, " +
+            "s.createdBy, " +
+            "s.lastModifiedDate, " +
+            "s.lastModifiedBy, " +
+            "GROUP_CONCAT(CONCAT(si.type, '-', si.value) SEPARATOR '|') AS subdivisionIdentifiers " +
+            "FROM Network.Subdivision s " +
+            "JOIN Network.SubdivisionIdentifier si " +
             "WHERE s.Id = si.subdivisionReferenceId " +
-            "GROUP BY s.`Id` "+
+            "GROUP BY si.subdivisionReferenceId "+
             "LIMIT #{limit} OFFSET #{offset}")
-    List<SubdivisionDetail> selectAllSubDivisionToExport(@Param("limit") int limit, @Param("offset") int offset);
+    List<SubdivisionDetail> selectAllSubDivisionToExportWithLimit(@Param("limit") int limit, @Param("offset") int offset);
+
+    @Select("SELECT " +
+            "s.Id, " +
+            "s.standardName, " +
+            "s.statusCode AS status, " +
+            "s.createdDate, " +
+            "s.createdBy, " +
+            "s.lastModifiedDate, " +
+            "s.lastModifiedBy, " +
+            "GROUP_CONCAT(CONCAT(si.type, '-', si.value) SEPARATOR '|') AS subdivisionIdentifiers " +
+            "FROM Network.Subdivision s " +
+            "JOIN Network.SubdivisionIdentifier si " +
+            "WHERE s.Id = si.subdivisionReferenceId " +
+            "GROUP BY si.subdivisionReferenceId ")
+    List<SubdivisionDetail> selectAllSubDivisionToExport();
 }

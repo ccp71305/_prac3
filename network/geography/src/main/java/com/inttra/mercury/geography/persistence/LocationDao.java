@@ -130,7 +130,11 @@ public class LocationDao {
         return mapper.deleteAll();
     }
 
-    public List<LocationDetail> getAllGeographyToExport(int limit, int offset) {
-        return mapper.getAllGeographyToExport(limit, offset);
+    public List<LocationDetail> getAllLocationsToExportWithLimit(int limit, int offset) {
+        return mapper.getAllLocationsToExportWithLimit(limit, offset);
+    }
+
+    public List<LocationDetail> getAllLocationsToExport() {
+        return mapper.getAllLocationsToExport();
     }
 }

@@ -147,20 +147,37 @@ public interface LocationMapper {
     int deleteAllLocationFunction();
 
     @Select("SELECT " +
-            "l.`Id` AS locationId, " +
-            "l.`standardName` AS locationName, " +
-            "l.`countryReferenceId` AS countryReference, " +
-            "l.`subdivisionReferenceId` AS subdivisionReference, " +
-            "l.`statusCode` AS status, " +
-            "l.`createdDate`, " +
-            "l.`createdBy`, " +
-            "l.`lastModifiedDate`, " +
-            "l.`lastModifiedBy`, " +
-            "GROUP_CONCAT(CONCAT(li.`type`, '-', li.`value`) SEPARATOR '|') AS locationIdentifiers " +
-            "FROM `Location` l " +
-            "JOIN `LocationIdentifier` li " +
+            "l.Id AS locationId, " +
+            "l.standardName AS locationName, " +
+            "l.countryReferenceId AS countryReference, " +
+            "l.subdivisionReferenceId AS subdivisionReference, " +
+            "l.statusCode AS status, " +
+            "l.createdDate, " +
+            "l.createdBy, " +
+            "l.lastModifiedDate, " +
+            "l.lastModifiedBy, " +
+            "GROUP_CONCAT(CONCAT(li.type, '-', li.value) SEPARATOR '|') AS locationIdentifiers " +
+            "FROM Network.Location l " +
+            "JOIN Network.LocationIdentifier li " +
             "WHERE l.Id = li.locationReferenceId " +
-            "GROUP BY l.`Id` " +
+            "GROUP BY li.locationReferenceId " +
             "LIMIT #{limit} OFFSET #{offset}")
-    List<LocationDetail> getAllGeographyToExport(@Param("limit") int limit, @Param("offset") int offset);
+    List<LocationDetail> getAllLocationsToExportWithLimit(@Param("limit") int limit, @Param("offset") int offset);
+
+    @Select("SELECT " +
+            "l.Id AS locationId, " +
+            "l.standardName AS locationName, " +
+            "l.countryReferenceId AS countryReference, " +
+            "l.subdivisionReferenceId AS subdivisionReference, " +
+            "l.statusCode AS status, " +
+            "l.createdDate, " +
+            "l.createdBy, " +
+            "l.lastModifiedDate, " +
+            "l.lastModifiedBy, " +
+            "GROUP_CONCAT(CONCAT(li.type, '-', li.value) SEPARATOR '|') AS locationIdentifiers " +
+            "FROM Network.Location l " +
+            "JOIN Network.LocationIdentifier li " +
+            "WHERE l.Id = li.locationReferenceId " +
+            "GROUP BY li.locationReferenceId")
+    List<LocationDetail> getAllLocationsToExport();
 }

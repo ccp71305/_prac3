@@ -8,7 +8,6 @@ import com.inttra.mercury.geography.model.CountryDetail;
 import com.inttra.mercury.geography.model.LocationDetail;
 import com.inttra.mercury.geography.model.SubdivisionDetail;
 import com.inttra.mercury.geography.persistence.CountryDao;
-import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import lombok.extern.slf4j.Slf4j;
@@ -55,9 +54,12 @@ public class GeoLocationManagementService {
             public void write(OutputStream output) throws IOException, WebApplicationException {
 
                 Workbook workbook = excelWriter.createWorkbook();
-                ResultSheet countrySheet = getResultSheet("Country", 1, getAllCountryToExport(inChunks), CountryDetail.class);
-                ResultSheet subDivisionSheet = getResultSheet("Sub-Division", 1, getAllSubDivisionToExport(inChunks), SubdivisionDetail.class);
-                ResultSheet locationSheet = getResultSheet("Locations", 1, getAllGeographyToExport(inChunks), LocationDetail.class);
+                ResultSheet countrySheet = getResultSheet("Country", 1,
+                                                          inChunks ? getAllCountryToExportInChunks() : getAllCountryToExport(), CountryDetail.class);
+                ResultSheet subDivisionSheet = getResultSheet("Sub-Division", 1,
+                                                              inChunks ? getAllSubDivisionToExportInChunks() : getAllSubDivisionToExport(), SubdivisionDetail.class);
+                ResultSheet locationSheet = getResultSheet("Locations", 1,
+                                                           inChunks ? getAllLocationsToExportInChunks() : getAllLocationsToExport(), LocationDetail.class);
 
                 excelWriter.writeToSheet(workbook, countrySheet);
                 excelWriter.writeToSheet(workbook, subDivisionSheet);
@@ -75,13 +77,13 @@ public class GeoLocationManagementService {
                 .build();
     }
 
-    public List<CountryDetail> getAllCountryToExport(boolean inChunks) {
+    public List<CountryDetail> getAllCountryToExportInChunks() {
         List<CountryDetail> countryData = new LinkedList<>();
         int counter = 0;
         int offset = 0;
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            List<CountryDetail> tempData = countryDao.getAllCountryToExport(BATCH_SIZE_FOR_EXPORTS, offset);
+            List<CountryDetail> tempData = countryDao.getAllCountryToExportWithLimit(BATCH_SIZE_FOR_EXPORTS, offset);
             if (tempData.size() > 0) {
                 countryData.addAll(tempData);
                 offset = offset + tempData.size();
@@ -92,13 +94,13 @@ public class GeoLocationManagementService {
         return countryData;
     }
 
-    public List<SubdivisionDetail> getAllSubDivisionToExport(boolean inChunks) {
+    public List<SubdivisionDetail> getAllSubDivisionToExportInChunks() {
         List<SubdivisionDetail> subdivisionData = new LinkedList<>();
         int counter = 0;
         int offset = 0;
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            List<SubdivisionDetail> tempData = subdivisionDao.getAllSubDivisionToExport(BATCH_SIZE_FOR_EXPORTS, offset);
+            List<SubdivisionDetail> tempData = subdivisionDao.getAllSubDivisionToExportWithLimit(BATCH_SIZE_FOR_EXPORTS, offset);
             if (tempData.size() > 0) {
                 subdivisionData.addAll(tempData);
                 offset = offset + tempData.size();
@@ -109,13 +111,13 @@ public class GeoLocationManagementService {
         return subdivisionData;
     }
 
-    public List<LocationDetail> getAllGeographyToExport(boolean inChunks) {
+    public List<LocationDetail> getAllLocationsToExportInChunks() {
         List<LocationDetail> locationData = new LinkedList<>();
         int counter = 0;
         int offset = 0;
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            List<LocationDetail> tempData = locationDao.getAllGeographyToExport(BATCH_SIZE_FOR_EXPORTS, offset);
+            List<LocationDetail> tempData = locationDao.getAllLocationsToExportWithLimit(BATCH_SIZE_FOR_EXPORTS, offset);
             if (tempData.size() > 0) {
                 locationData.addAll(tempData);
                 offset = offset + tempData.size();
@@ -125,6 +127,20 @@ public class GeoLocationManagementService {
         }
         return locationData;
     }
+
+
+    public List<CountryDetail> getAllCountryToExport() {
+        return countryDao.getAllCountryToExport();
+    }
+
+    public List<SubdivisionDetail> getAllSubDivisionToExport() {
+        return subdivisionDao.getAllSubDivisionToExport();
+    }
+
+    public List<LocationDetail> getAllLocationsToExport() {
+        return locationDao.getAllLocationsToExport();
+    }
+
 
     private ResultSheet getResultSheet(String sheetName, int rowsOffSet, List<?> results, Class<?> headerClass) {
         return ResultSheet.builder()

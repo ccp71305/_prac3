@@ -127,7 +127,11 @@ public class CountryDao {
         return Optional.ofNullable(mapperReadOnly.getCountryBasicsFromCode(countryCode));
     }
 
-    public List<CountryDetail> getAllCountryToExport(int limit, int offset) {
-        return mapper.selectAllCountryToExport(limit, offset);
+    public List<CountryDetail> getAllCountryToExportWithLimit(int limit, int offset) {
+        return mapper.selectAllCountryToExportWithLimit(limit, offset);
+    }
+
+    public List<CountryDetail> getAllCountryToExport() {
+        return mapper.selectAllCountryToExport();
     }
 }
