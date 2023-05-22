@@ -50,10 +50,10 @@ public class ExcelWriter {
      * Custom temp location is configured refer ReportEngineAppModule.java for Temp file settings.
      */
     public byte[] write(List<ResultSheet> resultSheets) {
-        Workbook work = new HSSFWorkbook();
-        Workbook wor = new SXSSFWorkbook();
-        Workbook wo = new XSSFWorkbook();
-        Workbook w = new DeferredSXSSFWorkbook();
+        //Workbook work = new HSSFWorkbook();
+        //Workbook wor = new SXSSFWorkbook();
+        //Workbook wo = new XSSFWorkbook();
+        //Workbook w = new DeferredSXSSFWorkbook();
         try(Workbook workbook = new SXSSFWorkbook()) {
             resultSheets.stream().forEach(resultSheet -> writeToSheet(workbook, resultSheet));
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
@@ -66,7 +66,7 @@ public class ExcelWriter {
         }
     }
 
-    private void writeToSheet(Workbook workbook, ResultSheet resultSheet) {
+    public void writeToSheet(Workbook workbook, ResultSheet resultSheet) {
         try {
             Sheet sheet = workbook.createSheet(resultSheet.getName());
             if (sheet == null) {
@@ -210,5 +210,9 @@ public class ExcelWriter {
      */
     private static int calculateColumnWidth(int columnWidthInCharacters) {
         return columnWidthInCharacters * 256;
+    }
+
+    public Workbook createWorkbook() {
+        return new SXSSFWorkbook();
     }
 }

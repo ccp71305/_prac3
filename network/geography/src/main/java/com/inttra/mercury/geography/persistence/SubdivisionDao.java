@@ -1,13 +1,9 @@
 package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.geography.model.Country;
-import com.inttra.mercury.geography.model.GeographyIdentifier;
-import com.inttra.mercury.geography.model.Subdivision;
-import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
+import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
@@ -111,7 +107,7 @@ public class SubdivisionDao {
         return mapper.deleteAll();
     }
 
-    public List<Subdivision> getAllSubDivisionToExport() {
-        return mapper.selectAllSubDivisionToExport();
+    public List<SubdivisionDetail> getAllSubDivisionToExport(int limit, int offset) {
+        return mapper.selectAllSubDivisionToExport(limit, offset);
     }
 }

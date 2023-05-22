@@ -70,6 +70,7 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.CustomLocationResource;
 import com.inttra.mercury.geography.resources.GeographyResource;
+import com.inttra.mercury.geography.resources.GeoLocationManagementResource;
 import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.PartnerCustomLocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
@@ -240,6 +241,7 @@ public class NetworkServices {
                 CustomLocationResource.class,
                 PartnerCustomLocationResource.class,
                 GeographyResource.class,
+                GeoLocationManagementResource.class,
                 FormatResource.class,
                 IntegrationProfileResource.class,
                 IntegrationProfileFormatResource.class,

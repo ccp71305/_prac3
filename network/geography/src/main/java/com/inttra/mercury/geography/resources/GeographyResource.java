@@ -5,8 +5,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.geography.excel.ExcelWriter;
-import com.inttra.mercury.geography.excel.ResultSheet;
 import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.CustomLocationSearchService;
@@ -25,7 +23,6 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.*;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -48,17 +45,14 @@ public class GeographyResource {
     private final GeographyDao persistenceLayer;
     private final GeographySearchService geographySearchService;
     private final CustomLocationSearchService customLocationSearchService;
-    private final GeographyService geographyService;
 
     @Inject
     public GeographyResource(GeographyDao persistenceLayer,
                              GeographySearchService geographySearchService,
-                             CustomLocationSearchService customLocationSearchService,
-                             GeographyService geographyService) {
+                             CustomLocationSearchService customLocationSearchService) {
         this.persistenceLayer = persistenceLayer;
         this.geographySearchService = geographySearchService;
         this.customLocationSearchService = customLocationSearchService;
-        this.geographyService = geographyService;
     }
 
     @GET
@@ -174,13 +168,4 @@ public class GeographyResource {
             return persistenceLayer.getById(id);
     }
 
-    @GET
-    @Timed
-    @Path("/export")
-    @Produces("application/vnd.ms-excel")
-    //role need to add
-    public Response exportGeographyData() {
-
-         return this.geographyService.getGeographyDataToExport();
-    }
 }

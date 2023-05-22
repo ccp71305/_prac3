@@ -3,9 +3,6 @@ package com.inttra.mercury.geography.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.inttra.mercury.geography.excel.Column;
-import com.inttra.mercury.geography.excel.GroupHeader;
-import com.inttra.mercury.geography.excel.GroupHeaders;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.search.Searchable;
 import lombok.*;
@@ -39,7 +36,6 @@ public class Country implements Searchable {
     /**
      * id - Unique Identifier of the Country
      */
-    @Column(index = 0, header = "CountryId", columnWidth = 25)
     private int id;
 
     /**
@@ -48,7 +44,6 @@ public class Country implements Searchable {
     @Size(max = 256)
     @NotBlank
     @NotEmpty
-    @Column(index = 1, header = "StandardName", columnWidth = 25)
     private String standardName;
 
     private String latitude;
@@ -61,7 +56,6 @@ public class Country implements Searchable {
 
     @NotBlank
     @NotEmpty
-    @Column(index = 2, header = "Status", columnWidth = 25)
     protected String status;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
@@ -71,31 +65,18 @@ public class Country implements Searchable {
     protected String statusBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    @Column(index = 3, header = "CreatedDate", columnWidth = 25)
     protected Date createdDateUtc;
 
     @Size(max = 35)
-    @Column(index = 4, header = "CreatedBy", columnWidth = 25)
     protected String createdBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    @Column(index = 5, header = "LastModifiedDate", columnWidth = 25)
     protected Date lastModifiedDateUtc;
 
     @Size(max = 35)
-    @Column(index = 6, header = "LastModifiedBy", columnWidth = 25)
     protected String lastModifiedBy;
 
     private Long version;
-
-    @Column(index = 7, header = "Identifiers", columnWidth = 25)
-    protected String countryIdentifiers;
-
-    @Column(index = 8, header = "AlternameNames", columnWidth = 25)
-    private String alternameNames;
-
-    @Column(index = 9, header = "Action", columnWidth = 25)
-    private String countryAction = "Export";
 
     @JsonIgnore
     public String getSearchString() {

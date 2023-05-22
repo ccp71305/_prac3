@@ -1,19 +1,8 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
-import com.inttra.mercury.geography.model.GeographyIdentifier;
-import com.inttra.mercury.geography.model.Subdivision;
-import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
+import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.model.Aka;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Many;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.SelectProvider;
-import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -143,6 +132,7 @@ public interface SubdivisionMapper {
             "FROM `Subdivision` s " +
             "JOIN `SubdivisionIdentifier` si " +
             "WHERE s.Id = si.subdivisionReferenceId " +
-            "GROUP BY s.`Id`")
-    List<Subdivision> selectAllSubDivisionToExport();
+            "GROUP BY s.`Id` "+
+            "LIMIT #{limit} OFFSET #{offset}")
+    List<SubdivisionDetail> selectAllSubDivisionToExport(@Param("limit") int limit, @Param("offset") int offset);
 }

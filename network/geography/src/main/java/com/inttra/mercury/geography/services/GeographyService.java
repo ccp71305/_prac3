@@ -3,17 +3,13 @@ package com.inttra.mercury.geography.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.geography.excel.ExcelWriter;
-import com.inttra.mercury.geography.excel.ResultSheet;
 import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.Response;
-import java.io.IOException;
-import java.util.Arrays;
+import java.io.*;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,20 +18,21 @@ import java.util.Optional;
 public class GeographyService {
 
     private static final String DEFAULT_PROVIDER_INTTRA = "INTTRA";
+    private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
+    private static final int BATCH_SIZE_FOR_EXPORTS = 5000;
 
     private GeographyDao geographyDao;
     private SubdivisionDao subdivisionDao;
     private CountryDao countryDao;
     private CountrySearchService countrySearchService;
-    private ExcelWriter excelWriter;
 
     @Inject
-    public GeographyService(GeographyDao geographyDao, SubdivisionDao subdivisionDao, CountryDao countryDao, CountrySearchService countrySearchService, ExcelWriter excelWriter) {
+    public GeographyService(GeographyDao geographyDao, SubdivisionDao subdivisionDao, CountryDao countryDao,
+                            CountrySearchService countrySearchService) {
         this.geographyDao = geographyDao;
         this.subdivisionDao = subdivisionDao;
         this.countryDao = countryDao;
         this.countrySearchService =  countrySearchService;
-        this.excelWriter = excelWriter;
     }
 
     public Subdivision getSubdivision(Subdivision subdivision) {
@@ -137,44 +134,4 @@ public class GeographyService {
         return countryDao.getCountryByCode(countryCode);
     }
 
-    public List<Country> getAllCountryToExport() throws IOException {
-         return countryDao.getAllCountryToExport();
-    }
-
-    public List<Subdivision> getAllSubDivisionToExport() throws IOException {
-        return subdivisionDao.getAllSubDivisionToExport();
-    }
-
-    public List<Geography> getAllGeographyToExport() throws IOException {
-        return geographyDao.getAllGeographyToExport();
-    }
-
-    public Response getGeographyDataToExport() {
-
-        byte[] excelBytes = new byte[]{};
-
-        try {
-            ResultSheet countrySheet = this.getResultSheet("Country", 1, this.getAllCountryToExport(), Country.class);
-            ResultSheet subDivisionSheet = this.getResultSheet("Sub-Division", 1, this.getAllSubDivisionToExport(), Subdivision.class);
-            ResultSheet locationsSheet = this.getResultSheet("Locations", 1, this.getAllGeographyToExport(), Geography.class);
-
-            excelBytes = excelWriter.write(Arrays.asList(countrySheet, subDivisionSheet, locationsSheet));
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return Response.ok(excelBytes)
-                .header("Content-Type", "application/vnd.ms-excel")
-                .header("Content-Disposition", "attachment; filename=geomasterdata.xlsx")
-                .build();
-    }
-
-    private ResultSheet getResultSheet(String sheetName, int rowsOffSet, List<?> results, Class<?> headerClass) {
-        return ResultSheet.builder()
-                .name(sheetName)
-                .rowsOffSet(rowsOffSet)
-                .results(Arrays.asList(results.toArray()))
-                .headerClass(headerClass)
-                .build();
-    }
 }

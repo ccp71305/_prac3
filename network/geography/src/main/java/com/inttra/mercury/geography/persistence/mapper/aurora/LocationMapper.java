@@ -1,20 +1,8 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
-import com.inttra.mercury.geography.model.GeographyIdentifier;
-import com.inttra.mercury.geography.model.Location;
-import com.inttra.mercury.geography.model.LocationFunction;
-import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.model.Aka;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Many;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.SelectProvider;
-import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -158,4 +146,21 @@ public interface LocationMapper {
           "WHERE 1 = 1")
     int deleteAllLocationFunction();
 
+    @Select("SELECT " +
+            "l.`Id` AS locationId, " +
+            "l.`standardName` AS locationName, " +
+            "l.`countryReferenceId` AS countryReference, " +
+            "l.`subdivisionReferenceId` AS subdivisionReference, " +
+            "l.`statusCode` AS status, " +
+            "l.`createdDate`, " +
+            "l.`createdBy`, " +
+            "l.`lastModifiedDate`, " +
+            "l.`lastModifiedBy`, " +
+            "GROUP_CONCAT(CONCAT(li.`type`, '-', li.`value`) SEPARATOR '|') AS locationIdentifiers " +
+            "FROM `Location` l " +
+            "JOIN `LocationIdentifier` li " +
+            "WHERE l.Id = li.locationReferenceId " +
+            "GROUP BY l.`Id` " +
+            "LIMIT #{limit} OFFSET #{offset}")
+    List<LocationDetail> getAllGeographyToExport(@Param("limit") int limit, @Param("offset") int offset);
 }

@@ -2,18 +2,10 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CountryDetail;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.model.Aka;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Many;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.SelectProvider;
-import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -143,6 +135,7 @@ public interface CountryMapper {
             "FROM `Country` c " +
             "JOIN `CountryIdentifier` ci " +
             "WHERE c.Id = ci.countryReferenceId " +
-            "GROUP BY c.`Id`")
-    List<Country> selectAllCountryToExport();
+            "GROUP BY c.`Id` " +
+            "LIMIT #{limit} OFFSET #{offset}")
+    List<CountryDetail> selectAllCountryToExport(@Param("limit") int limit, @Param("offset") int offset);
 }

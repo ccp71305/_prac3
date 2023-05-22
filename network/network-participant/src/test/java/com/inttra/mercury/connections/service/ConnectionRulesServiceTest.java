@@ -91,7 +91,7 @@ public class ConnectionRulesServiceTest {
     @Before
     public void setUp() throws Exception {
         networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class));
-        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class), null);
+        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class));
         connAuditTrailService = mock(ConnectionsAuditTrailService.class);
         connRulesDao = mock(ConnectionRuleDao.class);
         rulesService = new ConnectionRulesService(networkParticipantService, geographyService, connAuditTrailService, connRulesDao);

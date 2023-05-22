@@ -1,12 +1,7 @@
 package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.geography.model.Country;
-import com.inttra.mercury.geography.model.CountryBasics;
-import com.inttra.mercury.geography.model.CountryIdentifierType;
-import com.inttra.mercury.geography.model.CurrencyCode;
-import com.inttra.mercury.geography.model.GeographyIdentifier;
-import com.inttra.mercury.geography.model.Region;
+import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.model.Aka;
@@ -132,7 +127,7 @@ public class CountryDao {
         return Optional.ofNullable(mapperReadOnly.getCountryBasicsFromCode(countryCode));
     }
 
-    public List<Country> getAllCountryToExport() {
-        return mapper.selectAllCountryToExport();
+    public List<CountryDetail> getAllCountryToExport(int limit, int offset) {
+        return mapper.selectAllCountryToExport(limit, offset);
     }
 }
