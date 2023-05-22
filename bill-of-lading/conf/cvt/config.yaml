@@ -58,3 +58,4 @@ serviceDefinitions:
     uri: https://api-test.inttra.com
   - name: wavebl-action-page
     uri: https://dummy-inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
+    clientSecret: '${awsps:/inttra2/cv/mercuryservices/billoflading/waveblapiprivatekey}'

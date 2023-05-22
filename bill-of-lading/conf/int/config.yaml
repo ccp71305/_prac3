@@ -59,3 +59,4 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
   - name: wavebl-action-page
     uri: https://inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
+    clientSecret: '${awsps:/inttra/int/mercuryservices/billoflading/waveblapiprivatekey}'
