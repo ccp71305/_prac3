@@ -220,3 +220,8 @@ txReportConfig:
 connectionNotificationServiceConfig:
   invokeNotificationTimeIntervalInHours: 6
   numberOfBatchesToPoll: 10
+
+excelConfiguration:
+  tempFileStorageLocation: /network/temp
+  deleteTempFileAfterIntervalInSeconds: 600
+  tempFileProcessorInvocationInMinutes: 60

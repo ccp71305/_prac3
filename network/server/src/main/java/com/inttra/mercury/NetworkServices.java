@@ -21,6 +21,7 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
+import com.inttra.mercury.excel.module.ExcelModule;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
@@ -366,8 +367,10 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
                 .moduleGenerator((c, e) -> new CarrierConnectionsModule(c, e))
                 .moduleGenerator((c, e) -> new ProviderModule(c, e))
+                .moduleGenerator((c, e) -> new ExcelModule(c.getExcelConfiguration(), e))
                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                 .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
+                .postSetupHook((c, e, i) -> ExcelModule.startTempFilePurgeProcessor(c.getExcelConfiguration(), e, i))
                 .build();
 
         server.run(args);
