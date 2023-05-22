@@ -668,10 +668,9 @@ public class OutboundServiceImpl implements OutboundService {
 
                         //Send INTTRA Accepted APERAK to submitter if subscription exists
                         if (booker.isPresent() && subscription.getInttraCompanyId()
-                                .equals(Integer.parseInt(booker.get().getPartyId()))
-                                    && !actionsPerformed.stream()
-                                .anyMatch(action->action.getActionType() == ActionType.APERAK_EDI
-                                        || action.getActionType() == ActionType.APERAK_WATERMILL)){
+                                .equals(Integer.parseInt(booker.get().getPartyId()))){
+
+                            filterWatermillAperaks(actionsPerformed, subscription,false);
 
                             actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
@@ -962,7 +961,8 @@ public class OutboundServiceImpl implements OutboundService {
                     }
 
                     //Send INTTRA Rejected APERAK if subscription exists
-                    if (IsPartyTheBookerForSubscription(party, subscription) && !aperakDone) {
+                    if (IsPartyTheBookerForSubscription(party, subscription)) {
+                        filterWatermillAperaks(null,subscription,aperakDone);
                         sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
                     }
                 }
@@ -1549,4 +1549,19 @@ public class OutboundServiceImpl implements OutboundService {
             return false;
         }
     }
+
+
+    private static void filterWatermillAperaks(List<Action> actionsPerformed, Subscription subscription,boolean aperakDone) {
+
+        /*if aperak action has already been performed in a previous subscription then it would have been sent
+        to watermill already no need to evaluate aperak_watermill action */
+        if( actionsPerformed.stream().anyMatch(action->action.getActionType() == ActionType.APERAK_WATERMILL
+                || action.getActionType() == ActionType.APERAK_EDI) || aperakDone){
+            subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL);
+        }else { /* if the same subscription has both edi and watermill aperak actions then watermill need not be evaluated */
+            subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL
+                    && subscription.getActions().stream().anyMatch(ediAct -> ediAct.getActionType()==ActionType.APERAK_EDI));
+        }
+    }
+
 }
