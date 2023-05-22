@@ -1,16 +1,21 @@
 package com.inttra.mercury.bl.service.providers;
 
+import com.amazonaws.util.Base64;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.persistence.S3BucketManager;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
+import com.inttra.mercury.bl.service.RSA;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 
 import javax.ws.rs.NotFoundException;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.security.interfaces.RSAPrivateKey;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,11 +26,15 @@ import static org.mockito.Mockito.*;
 public class WaveblDocumentServiceTest {
 
     @Test
-    public void testGenerateActionPageUrl() {
+    public void testGenerateActionPageUrl() throws Exception {
         // setup
         EblProviderDocumentDao eblProviderDocumentDao = mock(EblProviderDocumentDao.class);
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("/provideruri?token=");
+        RSA rsa = new RSA();
+        RSAPrivateKey privateKey = rsa.getPrivateKey();
+        serviceDefinition.setClientSecret(new String(Base64.encode(privateKey.getEncoded())));
+
         S3BucketManager s3BucketManager = mock(S3BucketManager.class);
         when(eblProviderDocumentDao.findOne(EblDocument.builder().hashKey("abc-def").build()))
                 .thenReturn(Optional.of(EblDocument.builder()
