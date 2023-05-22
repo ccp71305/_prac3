@@ -77,6 +77,23 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         return eblDocument;
     }
 
+    @Override
+    public String generateActionPageUrl(int inttraCompanyId, String inttraUserId, String key) {
+        return eblProviderDocumentDao.findOne(EblDocument.builder().hashKey(key).build())
+                .filter(d -> inttraCompanyId == d.getDocumentOwnerCompanyId())
+                .map(d -> LightWavePayload.builder()
+                        .thirdParty("INTTRA")
+                        .accessToken(d.getAccessToken())
+                        .thirdPartyId(String.valueOf(d.getDocumentOwnerCompanyId()))
+                        .externalUserId(inttraUserId)
+                        .documentId(d.getThirdPartyDocumentId())
+                        .timestamp(getCurrentMilliTimestamp())
+                        .build())
+                .map(this::generateLightWaveToken)
+                .map(t -> waveblServiceDefinition.getUri() + t)
+                .orElseThrow(() -> new NotFoundException("Not matching record found for company " + inttraCompanyId + " and key " + key));
+    }
+
     private EblDocument newEblDocument(TitleDocumentSummaryADto titleDocumentSummaryADto, Audit audit, DocumentDirection documentDirection) {
         EblDocument eblDocument = new EblDocument();
         int inttraCompanyId = titleDocumentSummaryADto.getThirdPartyId();
@@ -169,6 +186,26 @@ public class WaveblDocumentService implements EblProviderDocumentService {
             });
     }
 
+    private String generateLightWaveToken(LightWavePayload payload) {
+        Map<String, Object> jwtHeader = new HashMap<>();
+        jwtHeader.put("alg", "RS512");
+        jwtHeader.put("typ", "JWT");
+        String json = JsonSupport.toJsonString(payload);
+        log.debug("JSON: {}", json);
+
+        try {
+            RSAPrivateKey rsaPrivateKey = rsa.getPrivateKey();
+            JWTCreator.Builder jwtBuilder = JWT.create();
+            String jwtToken = jwtBuilder
+                    .withHeader(jwtHeader)
+                    .withPayload(JsonSupport.fromJson(json, HashMap.class))
+                    .sign(Algorithm.RSA512(rsaPrivateKey));
+            log.debug("JWT Token : {}", jwtToken);
+            return jwtToken;
+        } catch (Exception e) {
+            throw new RuntimeException("Error when generate token", e);
+        }
+    }
 
     private void saveAsJsonFileIntoS3(EblDocument eblDocument) {
         String s3Uri = s3BucketManager.saveEblDocumentIntoS3(eblDocument);
