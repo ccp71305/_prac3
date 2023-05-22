@@ -5,11 +5,12 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.geography.model.Continent;
+import com.inttra.mercury.geography.model.CustomLocation;
+import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.CustomLocationSearchService;
 import com.inttra.mercury.geography.services.GeographySearchService;
-import com.inttra.mercury.geography.services.GeographyService;
 import com.mysql.cj.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,13 +22,20 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.*;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 
 
 /**
@@ -167,5 +175,4 @@ public class GeographyResource {
     public Optional<Geography> getByGeographyCode(@PathParam("id") Integer id) {
             return persistenceLayer.getById(id);
     }
-
 }

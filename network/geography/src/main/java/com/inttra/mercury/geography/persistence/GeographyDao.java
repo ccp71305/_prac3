@@ -212,8 +212,4 @@ public class GeographyDao {
     public String getLocationNameById(Integer id) {
         return mapper.getLocationNameById(id);
     }
-
-    public List<Geography> getAllGeographyToExport() {
-        return mapper.getAllGeographyToExport();
-    }
 }

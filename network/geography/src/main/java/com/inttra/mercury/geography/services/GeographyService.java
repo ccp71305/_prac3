@@ -3,13 +3,17 @@ package com.inttra.mercury.geography.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryBasics;
+import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.Region;
+import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.*;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,8 +22,6 @@ import java.util.Optional;
 public class GeographyService {
 
     private static final String DEFAULT_PROVIDER_INTTRA = "INTTRA";
-    private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
-    private static final int BATCH_SIZE_FOR_EXPORTS = 5000;
 
     private GeographyDao geographyDao;
     private SubdivisionDao subdivisionDao;
@@ -27,8 +29,7 @@ public class GeographyService {
     private CountrySearchService countrySearchService;
 
     @Inject
-    public GeographyService(GeographyDao geographyDao, SubdivisionDao subdivisionDao, CountryDao countryDao,
-                            CountrySearchService countrySearchService) {
+    public GeographyService(GeographyDao geographyDao, SubdivisionDao subdivisionDao, CountryDao countryDao, CountrySearchService countrySearchService) {
         this.geographyDao = geographyDao;
         this.subdivisionDao = subdivisionDao;
         this.countryDao = countryDao;
@@ -133,5 +134,4 @@ public class GeographyService {
     public Optional<CountryBasics> getCountryByCode(String countryCode) {
         return countryDao.getCountryByCode(countryCode);
     }
-
 }

@@ -64,6 +64,7 @@ public class Subdivision {
 
     private Long version;
 
+
     @JsonIgnore
     public String getISOAlpha2Code() {
         if(identifiers != null) {
