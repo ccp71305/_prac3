@@ -15,13 +15,12 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.StreamingOutput;
 import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.List;
 
 
 @Slf4j
 @Singleton
-public class GeoLocationManagementService {
+public class GeographyManagementService {
 
     private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
     private static final int BATCH_SIZE_FOR_EXPORTS = 5000;
@@ -33,10 +32,10 @@ public class GeoLocationManagementService {
 
 
     @Inject
-    public GeoLocationManagementService(CountryDao countryDao,
-                                        SubdivisionDao subdivisionDao,
-                                        LocationDao locationDao,
-                                        ExcelWriter excelWriter) {
+    public GeographyManagementService(CountryDao countryDao,
+                                      SubdivisionDao subdivisionDao,
+                                      LocationDao locationDao,
+                                      ExcelWriter excelWriter) {
         this.countryDao = countryDao;
         this.subdivisionDao = subdivisionDao;
         this.locationDao = locationDao;

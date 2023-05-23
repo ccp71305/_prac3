@@ -3,7 +3,7 @@ package com.inttra.mercury.geography.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.geography.services.GeoLocationManagementService;
+import com.inttra.mercury.geography.services.GeographyManagementService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -18,13 +18,13 @@ import javax.ws.rs.core.Response;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
-public class GeoLocationManagementResource {
+public class GeographyManagementResource {
 
-    private final GeoLocationManagementService geoLocationManagementService;
+    private final GeographyManagementService geographyManagementService;
 
     @Inject
-    public GeoLocationManagementResource(GeoLocationManagementService geoLocationManagementService) {
-        this.geoLocationManagementService = geoLocationManagementService;
+    public GeographyManagementResource(GeographyManagementService geographyManagementService) {
+        this.geographyManagementService = geographyManagementService;
     }
 
 
@@ -34,6 +34,6 @@ public class GeoLocationManagementResource {
     @Produces("application/vnd.ms-excel")
     //role need to add
     public Response exportGeographyData() {
-        return this.geoLocationManagementService.getGeographyDataToExport();
+        return this.geographyManagementService.getGeographyDataToExport();
     }
 }

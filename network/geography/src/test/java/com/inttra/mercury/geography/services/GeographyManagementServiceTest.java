@@ -2,7 +2,6 @@ package com.inttra.mercury.geography.services;
 
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
-import com.inttra.mercury.geography.services.GeoLocationManagementService;
 import com.inttra.mercury.geography.model.CountryDetail;
 import com.inttra.mercury.geography.model.LocationDetail;
 import com.inttra.mercury.geography.model.SubdivisionDetail;
@@ -26,7 +25,7 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
-public class GeoLocationManagementServiceTest {
+public class GeographyManagementServiceTest {
 
     @Mock
     private CountryDao countryDao;
@@ -40,7 +39,7 @@ public class GeoLocationManagementServiceTest {
     @Mock
     private ExcelWriter excelWriter;
 
-    private GeoLocationManagementService geoLocationManagementService;
+    private GeographyManagementService geographyManagementService;
 
     @Before
     public void setUp() {
@@ -49,7 +48,7 @@ public class GeoLocationManagementServiceTest {
         locationDao = mock(LocationDao.class);
         excelWriter = mock(ExcelWriter.class);
 
-        geoLocationManagementService = new GeoLocationManagementService(countryDao, subdivisionDao, locationDao, excelWriter);
+        geographyManagementService = new GeographyManagementService(countryDao, subdivisionDao, locationDao, excelWriter);
     }
 
     @Test
@@ -62,7 +61,7 @@ public class GeoLocationManagementServiceTest {
         when(subdivisionDao.getAllSubDivisionToExport()).thenReturn(subdivisionList);
         when(locationDao.getAllLocationsToExportWithLimit(anyInt(), anyInt())).thenReturn(locationList);
 
-        Response response = geoLocationManagementService.getGeographyDataToExport();
+        Response response = geographyManagementService.getGeographyDataToExport();
 
         assertNotNull(response);
         assertEquals("application/vnd.ms-excel", response.getHeaderString("Content-Type"));
@@ -77,7 +76,7 @@ public class GeoLocationManagementServiceTest {
         List<CountryDetail> countryList = Arrays.asList(new CountryDetail(), new CountryDetail());
         when(countryDao.getAllCountryToExport()).thenReturn(countryList);
 
-        List<CountryDetail> result = geoLocationManagementService.getAllCountryToExport();
+        List<CountryDetail> result = geographyManagementService.getAllCountryToExport();
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -88,7 +87,7 @@ public class GeoLocationManagementServiceTest {
         List<SubdivisionDetail> subdivisionList = Collections.singletonList(new SubdivisionDetail());
         when(subdivisionDao.getAllSubDivisionToExport()).thenReturn(subdivisionList);
 
-        List<SubdivisionDetail> result = geoLocationManagementService.getAllSubDivisionToExport();
+        List<SubdivisionDetail> result = geographyManagementService.getAllSubDivisionToExport();
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -99,7 +98,7 @@ public class GeoLocationManagementServiceTest {
         List<LocationDetail> locationList = Arrays.asList(new LocationDetail(), new LocationDetail());
         when(locationDao.getAllLocationsToExportWithLimit(anyInt(), anyInt())).thenReturn(locationList);
 
-        List<LocationDetail> result = geoLocationManagementService.getAllLocationsToExport(0);
+        List<LocationDetail> result = geographyManagementService.getAllLocationsToExport(0);
 
         assertNotNull(result);
         assertEquals(2, result.size());
