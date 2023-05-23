@@ -2,7 +2,7 @@ package com.inttra.mercury.geography.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.inttra.mercury.geography.excel.Column;
+import com.inttra.mercury.excel.impl.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,12 +33,6 @@ public class SubdivisionDetail {
     @NotEmpty
     @Column(index = 3, header = "StatusCode", columnWidth = 25)
     private String status;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date statusDateUtc;
-
-    @Size(max = 35)
-    private String statusBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     @Column(index = 4, header = "CreatedDate", columnWidth = 25)

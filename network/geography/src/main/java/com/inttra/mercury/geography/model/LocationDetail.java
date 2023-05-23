@@ -2,7 +2,7 @@ package com.inttra.mercury.geography.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.inttra.mercury.geography.excel.Column;
+import com.inttra.mercury.excel.impl.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

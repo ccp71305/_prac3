@@ -1,5 +1,7 @@
 package com.inttra.mercury.geography.services;
 
+import com.inttra.mercury.excel.impl.ExcelWriter;
+import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.geography.services.GeoLocationManagementService;
 import com.inttra.mercury.geography.model.CountryDetail;
 import com.inttra.mercury.geography.model.LocationDetail;
@@ -7,27 +9,20 @@ import com.inttra.mercury.geography.model.SubdivisionDetail;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
-import com.inttra.mercury.geography.excel.ExcelWriter;
-import com.inttra.mercury.geography.excel.ResultSheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.StreamingOutput;
-import java.io.IOException;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
+import static junit.framework.TestCase.assertNotNull;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -58,45 +53,55 @@ public class GeoLocationManagementServiceTest {
     }
 
     @Test
-    public void testGetAllLocationsToExportInChunks() {
-        List<LocationDetail> locationData = new ArrayList<>();
-        when(locationDao.getAllLocationsToExportWithLimit(anyInt(), anyInt())).thenReturn(locationData);
-        List<LocationDetail> actualData = geoLocationManagementService.getAllLocationsToExport();
-        assertEquals(locationData, actualData);
+    public void testGetGeographyDataToExport() {
+        List<CountryDetail> countryList = new ArrayList<>();
+        List<SubdivisionDetail> subdivisionList = new ArrayList<>();
+        List<LocationDetail> locationList = new ArrayList<>();
+
+        when(countryDao.getAllCountryToExport()).thenReturn(countryList);
+        when(subdivisionDao.getAllSubDivisionToExport()).thenReturn(subdivisionList);
+        when(locationDao.getAllLocationsToExportWithLimit(anyInt(), anyInt())).thenReturn(locationList);
+
+        Response response = geoLocationManagementService.getGeographyDataToExport();
+
+        assertNotNull(response);
+        assertEquals("application/vnd.ms-excel", response.getHeaderString("Content-Type"));
+        assertEquals("attachment; filename=geomasterdata.xlsx", response.getHeaderString("Content-Disposition"));
+
+        verify(excelWriter, times(2)).writeToSheet(any(ResultSheet.class));
+        verify(excelWriter).getWorkBookAsStreaming();
     }
 
     @Test
     public void testGetAllCountryToExport() {
-        List<CountryDetail> countryData = new ArrayList<>();
-        when(countryDao.getAllCountryToExport()).thenReturn(countryData);
-        List<CountryDetail> actualData = geoLocationManagementService.getAllCountryToExport();
-        assertEquals(countryData, actualData);
+        List<CountryDetail> countryList = Arrays.asList(new CountryDetail(), new CountryDetail());
+        when(countryDao.getAllCountryToExport()).thenReturn(countryList);
+
+        List<CountryDetail> result = geoLocationManagementService.getAllCountryToExport();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
     }
 
     @Test
     public void testGetAllSubDivisionToExport() {
-        List<SubdivisionDetail> subdivisionData = new ArrayList<>();
-        when(subdivisionDao.getAllSubDivisionToExport()).thenReturn(subdivisionData);
-        List<SubdivisionDetail> actualData = geoLocationManagementService.getAllSubDivisionToExport();
-        assertEquals(subdivisionData, actualData);
+        List<SubdivisionDetail> subdivisionList = Collections.singletonList(new SubdivisionDetail());
+        when(subdivisionDao.getAllSubDivisionToExport()).thenReturn(subdivisionList);
+
+        List<SubdivisionDetail> result = geoLocationManagementService.getAllSubDivisionToExport();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
     }
 
     @Test
-    public void testGetResultSheet() {
-        String sheetName = "Sheet";
-        int rowsOffSet = 1;
-        List<Object> results = new ArrayList<>();
-        Class<?> headerClass = Object.class;
+    public void testGetAllLocationsToExport() {
+        List<LocationDetail> locationList = Arrays.asList(new LocationDetail(), new LocationDetail());
+        when(locationDao.getAllLocationsToExportWithLimit(anyInt(), anyInt())).thenReturn(locationList);
 
-        ResultSheet expectedSheet = ResultSheet.builder()
-                .name(sheetName)
-                .rowsOffSet(rowsOffSet)
-                .results(results)
-                .headerClass(headerClass)
-                .build();
+        List<LocationDetail> result = geoLocationManagementService.getAllLocationsToExport(0);
 
-        ResultSheet actualSheet = geoLocationManagementService.getResultSheet(sheetName, rowsOffSet, results, headerClass);
-
-        assertEquals(expectedSheet, actualSheet);
+        assertNotNull(result);
+        assertEquals(2, result.size());
     }
 }
