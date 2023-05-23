@@ -194,7 +194,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         log.debug("JSON: {}", json);
 
         try {
-            RSAPrivateKey rsaPrivateKey = rsa.getPrivateKey();
+            RSAPrivateKey rsaPrivateKey = rsa.getPrivateKeyFromString(waveblServiceDefinition.getClientSecret());
             JWTCreator.Builder jwtBuilder = JWT.create();
             String jwtToken = jwtBuilder
                     .withHeader(jwtHeader)
