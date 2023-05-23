@@ -14,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
-import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Singleton
 @Slf4j
@@ -63,11 +63,11 @@ public class S3BucketManager {
         if (eblDocument.getHashKey() == null || eblDocument.getEblProviderCode() == null || eblDocument.getActionDateTime() == null) {
             throw new IllegalStateException("Required fields to generate s3key are empty");
         }
-        OffsetDateTime actionDateTime = eblDocument.getActionDateTime();
+        String creationDateStr = DateTimeFormatter.ofPattern("yyyy-MM-dd").format(eblDocument.getAudit().getCreatedDateUtc());
         return ARCHIVE_FILE_TYPE
                 + "/" + eblDocument.getEblProviderCode().name()
                 + "/" + eblDocument.getDocumentOwnerCompanyId()
-                + "/" + actionDateTime.getYear() + "/" + actionDateTime.getMonth().getValue() + "/" + actionDateTime.getDayOfMonth() + "/" + actionDateTime.getHour()
+                + "/" + creationDateStr
                 + "/" + eblDocument.getHashKey();
     }
 
