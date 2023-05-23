@@ -2,25 +2,35 @@ package com.inttra.mercury.providers.common.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForAccess;
 
 @Slf4j
 @NoArgsConstructor
+@AllArgsConstructor // All args constructor for testing only
 public abstract class ProviderInvocationService {
 
     @Inject
     private ProviderInvocationDao dao;
 
     @Inject
-    public ProviderInvocationService(ProviderInvocationDao providerInvocationDao) {
-        this.dao = providerInvocationDao;
-    }
+    private ProviderConfigurationService configurationService;
+
+    @Inject
+    private NetworkParticipantReadService networkParticipantReadService;
 
     /**
      *  Provider Invocation Implementation
@@ -36,7 +46,7 @@ public abstract class ProviderInvocationService {
      */
     public ProviderInvocation process(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
         log.info("Provider Invocation Stated.");
-        processStandardValidations(providerInvocation);
+        processStandardValidations(inttraPrincipal, providerInvocation);
 
         log.info("Provider Invocation Pre-process.");
         preProcess(inttraPrincipal, providerInvocation);
@@ -77,12 +87,14 @@ public abstract class ProviderInvocationService {
      * Process Standard Validations on ProviderInvocation object.
      * @param providerInvocation
      */
-    private void processStandardValidations(ProviderInvocation providerInvocation) {
+    private void processStandardValidations(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
 
-
+        // Validates parent child relation-ship
+        validateLoggedInUserForAccess(inttraPrincipal, providerInvocation.getRequestorNetworkParticipantId(),
+                () -> networkParticipantReadService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId()));
     }
 
-    private ProviderInvocation getProviderInvocation(int id) {
+    protected ProviderInvocation getProviderInvocation(int id) {
         return dao.getProviderInvocationById(id);
     }
 
@@ -98,5 +110,23 @@ public abstract class ProviderInvocationService {
     protected void updateInvocationStatus(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
         providerInvocation.setLastModifiedBy(inttraPrincipal.getId());
         dao.updateProviderInvocationStatus(providerInvocation);
+    }
+
+    protected List<ProviderInvocation> getProviderInvocationByPartnership(ProviderType providerType,
+                                                        int providerNetworkParticipantId,
+                                                        int requestorNetworkParticipantId) {
+        return dao.getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
+    }
+
+    protected Map<String, Object> getProviderConfigurationByProviderId(ProviderType providerType, int providerNetworkParticipantId) {
+        return configurationService.getProviderConfigurationByProviderId(providerType, providerNetworkParticipantId);
+    }
+
+    protected Optional<NetworkParticipant> getNetworkParticipantById(int networkParticipantId) {
+        return networkParticipantReadService.getNetworkParticipantById(networkParticipantId);
+    }
+
+    protected Optional<NetworkParticipant> getNetworkParticipantByINTTRACompanyId(int inttraCompanyId) {
+        return networkParticipantReadService.getNetworkParticipantByINTTRACompanyId(inttraCompanyId);
     }
 }

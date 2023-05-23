@@ -228,16 +228,25 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
                             .map(inttraContainer -> {
                                 Cargo cargo = new Cargo();
                                 cargo.setCommodityCode(inttraContainer.getHsCode());
-                                cargo.setEquipmentSizeType(inttraContainer.getIsoCode());
+                                //commented as part of moving to CMA VAS V2 ION-2755
+                               // cargo.setEquipmentSizeType(inttraContainer.getIsoCode());
                                 cargo.setHazardous(inttraContainer.isHazardous());
                                 cargo.setOversize(inttraContainer.isOverSized());
-                                cargo.setRefrigerated(inttraContainer.isRefrigerated());
-                                cargo.setShipperOwned(inttraContainer.isShipperOwned());
-                                cargo.setQuantity(inttraContainer.getQuantity());
+                                //renamed as part of moving to CMA VAS V2 ION-2755 - start
+                                cargo.setReefer(inttraContainer.isRefrigerated());
+                                cargo.setShipperOwnedContainer(inttraContainer.isShipperOwned());
+                                cargo.setNumberOfPackages(inttraContainer.getQuantity());
+                                //renamed as part of moving to CMA VAS V2 ION-2755 - end
                                 cargo.setTotalNetWeight(inttraContainer.getTotalNetWeight());
-                                cargo.setUomWeight(mapCmaWeightUom(inttraContainer.getTotalNetWeightUom()));
+
+                                //renamed as part of moving to CMA VAS V2 ION-2755
+                                cargo.setWeightUom(mapCmaWeightUom(inttraContainer.getTotalNetWeightUom()));
                                 cargo.setVolume(inttraContainer.getTotalVolume());
-                                cargo.setUomVolume(mapCmaVolumeUom(inttraContainer.getTotalVolumeUom()));
+
+                                //renamed as part of moving to CMA VAS V2 ION-2755
+                                cargo.setVolumeUom(mapCmaVolumeUom(inttraContainer.getTotalVolumeUom()));
+                                ////added as part of moving to CMA VAS V2 ION-2755
+                                cargo.setEquipmentIsoCode(inttraContainer.getIsoCode());
                                 return cargo;
                             })
                             .collect(Collectors.toList())
@@ -274,4 +283,5 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
         return cmaVolumeUom;
     }
+
 }

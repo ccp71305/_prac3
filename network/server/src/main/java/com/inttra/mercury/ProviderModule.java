@@ -4,7 +4,8 @@ import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
 import com.inttra.mercury.providers.common.utils.Constants;
-import com.inttra.mercury.providers.ebl.wavebl.registration.service.WaveBLProviderInvocationService;
+import com.inttra.mercury.providers.ebl.wavebl.connection.service.WaveBLProviderConnectionService;
+import com.inttra.mercury.providers.ebl.wavebl.registration.service.WaveBLProviderRegistrationService;
 import io.dropwizard.setup.Environment;
 
 public class ProviderModule extends AbstractModule {
@@ -22,6 +23,7 @@ public class ProviderModule extends AbstractModule {
     @Override
     protected void configure() {
         MapBinder<String, ProviderInvocationService> providerInvocationServiceMapBinder = MapBinder.newMapBinder(binder(), String.class, ProviderInvocationService.class);
-        providerInvocationServiceMapBinder.addBinding(Constants.EBL_PROVIDER_WAVE_BL_IDENTIFIER).to(WaveBLProviderInvocationService.class);
+        providerInvocationServiceMapBinder.addBinding(Constants.EBL_WAVE_BL_REGISTER_SERVICE).to(WaveBLProviderRegistrationService.class);
+        providerInvocationServiceMapBinder.addBinding(Constants.EBL_WAVE_BL_CONNECTION_SERVICE).to(WaveBLProviderConnectionService.class);
     }
 }

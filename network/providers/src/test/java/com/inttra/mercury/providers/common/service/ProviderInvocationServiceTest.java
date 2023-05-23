@@ -4,9 +4,14 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
+import com.inttra.mercury.providers.common.model.ProviderIdentifierType;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderRequest;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
+import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderRequest;
@@ -34,7 +39,7 @@ public class ProviderInvocationServiceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ProviderInvocationMapper.class),
+            Arrays.asList(ProviderInvocationMapper.class, ProviderConfigurationMapper.class, NetworkParticipantReadOnlyMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );
@@ -42,7 +47,9 @@ public class ProviderInvocationServiceTest {
     @Before
     public void setUp() throws Exception {
         ProviderInvocationDao dao = databaseRule.getInstance(ProviderInvocationDao.class);
-        testProviderInvocationService = new TestProviderInvocationService(dao);
+        ProviderConfigurationService configurationService = mock(ProviderConfigurationService.class);
+        NetworkParticipantReadService networkParticipantReadService = mock(NetworkParticipantReadService.class);
+        testProviderInvocationService = new TestProviderInvocationService(dao, configurationService, networkParticipantReadService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
                 .firstName("Test").surName("User")
@@ -53,13 +60,17 @@ public class ProviderInvocationServiceTest {
 
     @Test
     public void process() {
+        ProviderRequest providerRequest = TestProviderRequest.builder().firstName("John").lastName("Smith").country("USA").build();
+        providerRequest.setMessageIdentifier("EBillOfLadingProvider|TestProvider|Register|Request");
+        providerRequest.setProviderNetworkParticipantId(128);
+
         ProviderInvocation invocation = ProviderInvocation.builder()
                 .providerType(ProviderType.EBillOfLadingProvider)
-                .providerId("TestBL")
+                .providerId(ProviderIdentifierType.TestProvider)
                 .providerNetworkParticipantId(128)
                 .requestorNetworkParticipantId(129)
                 .requestType(RequestType.Register)
-                .request(TestProviderRequest.builder().firstName("John").lastName("Smith").country("USA").build())
+                .request(providerRequest)
                 .active(true)
                 .createdBy("Admin")
                 .lastModifiedBy("Admin")

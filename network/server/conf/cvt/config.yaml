@@ -189,6 +189,8 @@ serviceDefinitions:
   - name: paycargo-signup
     uri: https://apitest.paycargo.com/signup
     retryCount: 1
+  - name: wavebl-registration-by-jwt
+    uri: https://dummy-inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT
 
 subscriptionConfig:
   saltKey: /inttra2/cvt/subscriptions/salt
@@ -218,3 +220,8 @@ txReportConfig:
 connectionNotificationServiceConfig:
   invokeNotificationTimeIntervalInHours: 6
   numberOfBatchesToPoll: 10
+
+excelConfiguration:
+  tempFileStorageLocation: /network/temp
+  deleteTempFileAfterIntervalInSeconds: 600
+  tempFileProcessorInvocationInMinutes: 60

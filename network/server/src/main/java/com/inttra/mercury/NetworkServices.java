@@ -21,6 +21,7 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
+import com.inttra.mercury.excel.module.ExcelModule;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
@@ -117,6 +118,7 @@ import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.partnerships.service.PartnershipInttraService;
 import com.inttra.mercury.partnerships.service.PartnershipService;
 import com.inttra.mercury.providers.common.resource.ProviderResource;
+import com.inttra.mercury.providers.ebl.wavebl.common.resource.WaveBLResponseResource;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
@@ -278,7 +280,8 @@ public class NetworkServices {
                 CarrierConnectionsResource.class,
                 DGSResource.class,
                 ProviderConfigurationResource.class,
-                ProviderResource.class));
+                ProviderResource.class,
+                WaveBLResponseResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -366,8 +369,10 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
                 .moduleGenerator((c, e) -> new CarrierConnectionsModule(c, e))
                 .moduleGenerator((c, e) -> new ProviderModule(c, e))
+                .moduleGenerator((c, e) -> new ExcelModule(c.getExcelConfiguration(), e))
                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                 .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
+                .postSetupHook((c, e, i) -> ExcelModule.startTempFilePurgeProcessor(c.getExcelConfiguration(), e, i))
                 .build();
 
         server.run(args);

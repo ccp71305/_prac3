@@ -1,6 +1,7 @@
 package com.inttra.mercury.providers.common.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderResponse;
@@ -16,8 +17,10 @@ public class TestProviderInvocationService extends ProviderInvocationService {
     public static final String TEST_INV_REFERENCE = "ASJSK192882";
     public static final String TEST_REQUEST_ID = "123456789";
 
-    public TestProviderInvocationService(ProviderInvocationDao providerInvocationDao) {
-        super(providerInvocationDao);
+    public TestProviderInvocationService(ProviderInvocationDao providerInvocationDao,
+                                         ProviderConfigurationService configurationService,
+                                         NetworkParticipantReadService networkParticipantReadService) {
+        super(providerInvocationDao, configurationService, networkParticipantReadService);
     }
 
     @Override

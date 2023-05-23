@@ -14,6 +14,7 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationDao;
@@ -33,7 +34,7 @@ import static org.mockito.Mockito.mock;
 
 public class ProviderConfigurationServiceTest {
 
-    private static NetworkParticipantService networkParticipantService;
+    private static NetworkParticipantReadService networkParticipantService;
     private static ProviderConfigurationService providerConfigurationService;
 
     @ClassRule
@@ -60,7 +61,7 @@ public class ProviderConfigurationServiceTest {
         GLVParticipantDao glvParticipantDao = mock(GLVParticipantDao.class);
         ProviderConfigurationDao providerConfigurationDao = databaseRule.getInstance(ProviderConfigurationDao.class);
 
-        networkParticipantService = new NetworkParticipantService(networkParticipantDao, entitlementsDao, glvParticipantDao);
+        networkParticipantService = new NetworkParticipantReadService(new NetworkParticipantService(networkParticipantDao, entitlementsDao, glvParticipantDao));
         providerConfigurationService = new ProviderConfigurationService(providerConfigurationDao, networkParticipantService);
 
     }

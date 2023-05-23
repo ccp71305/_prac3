@@ -18,15 +18,19 @@ dynamoDbConfig:
   writeCapacityUnits: 5
 
 
+s3ArchiveBucket: inttra-int-s3-ebldocuments
+
 logging:
-  level: INFO
+  level: ERROR
   loggers:
+    "com.inttra.mercury":
+      level: INFO
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
     "org.apache.http":
-      level: INFO
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
-      level: INFO
+      level: ERROR
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
@@ -53,3 +57,5 @@ serviceDefinitions:
     clientSecret: bd3ee890a15c266745a36bc0170bf474ee11a2c0
   - name: network-participant
     uri: https://api-alpha.inttra.com
+  - name: wavebl-action-page
+    uri: https://inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=

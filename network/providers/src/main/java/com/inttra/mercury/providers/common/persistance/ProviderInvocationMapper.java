@@ -7,23 +7,38 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+
 public interface ProviderInvocationMapper {
 
     @Insert("INSERT INTO Network.ProviderInvocation " +
-            "(providerType, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy) \n" +
-            " VALUES( #{pi.providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{pi.providerNetworkParticipantId, jdbcType=INTEGER}, " +
-            " #{pi.requestorNetworkParticipantId, jdbcType=INTEGER}, #{pi.requestType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{pi.requestId}, " +
-            " #{pi.request, typeHandler=com.inttra.mercury.providers.common.model.ProviderRequestTypeHandler}, #{pi.status}, " +
-            " #{pi.response, typeHandler=com.inttra.mercury.providers.common.model.ProviderResponseTypeHandler}, #{pi.responseId}, " +
-            " #{pi.active, jdbcType=BOOLEAN}, CURRENT_TIMESTAMP, #{pi.createdBy}, CURRENT_TIMESTAMP, #{pi.lastModifiedBy})")
+            " (providerType, providerId, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, " +
+            " requestId, request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy) " +
+            " VALUES( " +
+            " #{pi.providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+            " #{pi.providerId, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+            " #{pi.providerNetworkParticipantId, jdbcType=INTEGER}, " +
+            " #{pi.requestorNetworkParticipantId, jdbcType=INTEGER}, " +
+            " #{pi.requestType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+            " #{pi.requestId}, " +
+            " #{pi.request, typeHandler=com.inttra.mercury.providers.common.model.ProviderRequestTypeHandler}, " +
+            " #{pi.status}, " +
+            " #{pi.response, typeHandler=com.inttra.mercury.providers.common.model.ProviderResponseTypeHandler}, " +
+            " #{pi.responseId}, " +
+            " #{pi.active, jdbcType=BOOLEAN}, " +
+            " CURRENT_TIMESTAMP, " +
+            " #{pi.createdBy}, " +
+            " CURRENT_TIMESTAMP, " +
+            " #{pi.lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertProviderInvocation(@Param("pi") ProviderInvocation providerInvocation);
 
-    @Select("SELECT Id, providerType, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
+    @Select("SELECT Id, providerType, providerId, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
             " request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
             " FROM Network.ProviderInvocation where Id = #{id}")
     @Results(id = "ProviderInvocationResult", value = {
@@ -45,6 +60,25 @@ public interface ProviderInvocationMapper {
     })
     ProviderInvocation getProviderInvocationById(@Param("id") int id);
 
+    @Select("SELECT Id, providerType, providerId, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
+            " request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ProviderInvocation where providerType = #{providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler} " +
+            " and requestorNetworkParticipantId = #{requestorNetworkParticipantId}")
+    @ResultMap("ProviderInvocationResult")
+    List<ProviderInvocation> getProviderInvocations(@Param("providerType") ProviderType providerType,
+                                                    @Param("requestorNetworkParticipantId") int requestorNetworkParticipantId);
+
+    @Select("SELECT Id, providerType, providerId, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
+            " request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ProviderInvocation where " +
+            " providerType = #{providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler} " +
+            " and providerNetworkParticipantId = #{providerNetworkParticipantId} " +
+            " and requestorNetworkParticipantId = #{requestorNetworkParticipantId}")
+    @ResultMap("ProviderInvocationResult")
+    List<ProviderInvocation> getProviderInvocationByPartnership(@Param("providerType") ProviderType providerType,
+                                                      @Param("providerNetworkParticipantId") int providerNetworkParticipantId,
+                                                      @Param("requestorNetworkParticipantId") int requestorNetworkParticipantId);
+
     @Update("UPDATE Network.ProviderInvocation SET status=#{pi.status} , " +
             " response=#{pi.response, typeHandler=com.inttra.mercury.providers.common.model.ProviderResponseTypeHandler}, " +
             " responseId=#{pi.responseId}, lastModifiedDate=CURRENT_TIMESTAMP, " +
@@ -55,4 +89,12 @@ public interface ProviderInvocationMapper {
             " lastModifiedDate=CURRENT_TIMESTAMP, " +
             " lastModifiedBy=#{pi.lastModifiedBy} WHERE Id= #{pi.id}")
     void updateProviderInvocationStatus(@Param("pi") ProviderInvocation providerInvocation);
+
+    @Select("SELECT Id, providerType, providerId, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
+            " request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ProviderInvocation where providerType = #{providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler} " +
+            " and requestId = #{requestId} LIMIT 1")
+    @ResultMap("ProviderInvocationResult")
+    ProviderInvocation getProviderInvocationByRequestId(@Param("providerType") ProviderType providerType,
+                                                    @Param("requestId") String requestId);
 }

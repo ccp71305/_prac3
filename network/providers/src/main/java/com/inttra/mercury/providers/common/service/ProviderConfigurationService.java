@@ -1,12 +1,12 @@
 package com.inttra.mercury.providers.common.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderConfiguration;
 import com.inttra.mercury.providers.common.model.ProviderConfigurationAttributeType;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationDao;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
@@ -18,10 +18,10 @@ import java.util.stream.Collectors;
 public class ProviderConfigurationService {
 
     private ProviderConfigurationDao providerConfigurationDao;
-    private NetworkParticipantService networkParticipantService;
+    private NetworkParticipantReadService networkParticipantService;
 
     @Inject
-    public ProviderConfigurationService(ProviderConfigurationDao providerConfigurationDao, NetworkParticipantService networkParticipantService) {
+    public ProviderConfigurationService(ProviderConfigurationDao providerConfigurationDao, NetworkParticipantReadService networkParticipantService) {
         this.providerConfigurationDao = providerConfigurationDao;
         this.networkParticipantService = networkParticipantService;
     }
@@ -33,6 +33,11 @@ public class ProviderConfigurationService {
         return providerConfigurationGroupedByNetworkParticipant.entrySet().stream()
                 .map(entry -> buildProviderConfigurations(entry.getValue()))
                 .collect(Collectors.toList());
+    }
+
+    public Map<String, Object> getProviderConfigurationByProviderId(ProviderType providerType, int providerNetworkParticipantId) {
+        List<ProviderConfiguration> providerConfigurationsFromDB = providerConfigurationDao.getProviderConfigurationsByProviderId(providerType, providerNetworkParticipantId);
+        return buildProviderConfigurations(providerConfigurationsFromDB);
     }
 
 
@@ -128,9 +133,7 @@ public class ProviderConfigurationService {
      * @return
      */
     private NetworkParticipant getNetworkParticipant(String attributeValue) {
-        int networkParticipantId = Integer.valueOf(attributeValue);
-        return networkParticipantService.getNetworkParticipantById(networkParticipantId).orElseThrow(() ->
+        return networkParticipantService.getNetworkParticipantById(Integer.valueOf(attributeValue)).orElseThrow(() ->
                 new IllegalArgumentException("Invalid Np Id: provided"));
     }
-
 }
