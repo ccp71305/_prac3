@@ -41,19 +41,19 @@ public class GeographyManagementServiceTest {
         List<SubdivisionDetail> subdivisionData = Arrays.asList(new SubdivisionDetail(), new SubdivisionDetail());
         List<LocationDetail> locationData1 = Arrays.asList(new LocationDetail(), new LocationDetail());
         List<LocationDetail> locationData2 = Arrays.asList(new LocationDetail());
-        when(geographyManagementDao.getAllCountryToExport()).thenReturn(countryData);
-        when(geographyManagementDao.getAllSubDivisionToExport()).thenReturn(subdivisionData);
-        when(geographyManagementDao.getAllLocationsToExportWithLimit(5000, 0)).thenReturn(locationData1);
-        when(geographyManagementDao.getAllLocationsToExportWithLimit(5000, 2)).thenReturn(locationData2);
-        when(geographyManagementDao.getAllLocationsToExportWithLimit(5000, 3)).thenReturn(Collections.emptyList());
+        when(geographyManagementDao.getAllCountry()).thenReturn(countryData);
+        when(geographyManagementDao.getAllSubDivision()).thenReturn(subdivisionData);
+        when(geographyManagementDao.getBatchedLocations(5000, 0)).thenReturn(locationData1);
+        when(geographyManagementDao.getBatchedLocations(5000, 2)).thenReturn(locationData2);
+        when(geographyManagementDao.getBatchedLocations(5000, 3)).thenReturn(Collections.emptyList());
 
         StreamingOutput streamingOutput = geographyManagementService.getGeographyDataToExport();
 
         assertNotNull(streamingOutput);
-        verify(geographyManagementDao).getAllCountryToExport();
-        verify(geographyManagementDao).getAllSubDivisionToExport();
-        verify(geographyManagementDao).getAllLocationsToExportWithLimit(5000, 0);
-        verify(geographyManagementDao).getAllLocationsToExportWithLimit(5000, 2);
-        verify(geographyManagementDao).getAllLocationsToExportWithLimit(5000, 3);
+        verify(geographyManagementDao).getAllCountry();
+        verify(geographyManagementDao).getAllSubDivision();
+        verify(geographyManagementDao).getBatchedLocations(5000, 0);
+        verify(geographyManagementDao).getBatchedLocations(5000, 2);
+        verify(geographyManagementDao).getBatchedLocations(5000, 3);
     }
 }

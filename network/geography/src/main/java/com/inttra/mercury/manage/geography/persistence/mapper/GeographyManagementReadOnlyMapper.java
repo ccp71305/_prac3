@@ -26,7 +26,7 @@ public interface GeographyManagementReadOnlyMapper {
             "JOIN Network.CountryIdentifier ci " +
             "WHERE c.Id = ci.countryReferenceId " +
             "GROUP BY ci.countryReferenceId ")
-    List<CountryDetail> selectAllCountryToExport();
+    List<CountryDetail> getAllCountry();
 
 
     @Select("SELECT " +
@@ -43,7 +43,7 @@ public interface GeographyManagementReadOnlyMapper {
             "JOIN Network.SubdivisionIdentifier si " +
             "WHERE s.Id = si.subdivisionReferenceId " +
             "GROUP BY si.subdivisionReferenceId ")
-    List<SubdivisionDetail> selectAllSubDivisionToExport();
+    List<SubdivisionDetail> getAllSubDivision();
 
 
     @Select("SELECT " +
@@ -62,5 +62,5 @@ public interface GeographyManagementReadOnlyMapper {
             "WHERE l.Id = li.locationReferenceId " +
             "GROUP BY li.locationReferenceId " +
             "LIMIT #{limit} OFFSET #{offset}")
-    List<LocationDetail> getAllLocationsToExportWithLimit(@Param("limit") int limit, @Param("offset") int offset);
+    List<LocationDetail> getBatchedLocations(@Param("limit") int limit, @Param("offset") int offset);
 }

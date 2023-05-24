@@ -16,15 +16,15 @@ public class GeographyManagementDao {
     @Inject
     private GeographyManagementReadOnlyMapper readOnlyMapper;
 
-    public List<CountryDetail> getAllCountryToExport() {
-        return readOnlyMapper.selectAllCountryToExport();
+    public List<CountryDetail> getAllCountry() {
+        return readOnlyMapper.getAllCountry();
     }
 
-    public List<LocationDetail> getAllLocationsToExportWithLimit(int limit, int offset) {
-        return readOnlyMapper.getAllLocationsToExportWithLimit(limit, offset);
+    public List<LocationDetail> getBatchedLocations(int limit, int offset) {
+        return readOnlyMapper.getBatchedLocations(limit, offset);
     }
 
-    public List<SubdivisionDetail> getAllSubDivisionToExport() {
-        return readOnlyMapper.selectAllSubDivisionToExport();
+    public List<SubdivisionDetail> getAllSubDivision() {
+        return readOnlyMapper.getAllSubDivision();
     }
 }

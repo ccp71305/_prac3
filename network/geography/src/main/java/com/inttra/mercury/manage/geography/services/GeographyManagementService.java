@@ -43,7 +43,7 @@ public class GeographyManagementService {
         excelWriter.writeToSheet(ResultSheet.builder()
                                          .name(COUNTRY_SHEET_NAME)
                                          .rowsOffSet(ROW_OFFSET)
-                                         .results(Arrays.asList(geographyManagementDao.getAllCountryToExport().toArray()))
+                                         .results(Arrays.asList(geographyManagementDao.getAllCountry().toArray()))
                                          .headerClass(CountryDetail.class)
                                          .addHeaders(true)
                                          .build());
@@ -52,7 +52,7 @@ public class GeographyManagementService {
         excelWriter.writeToSheet(ResultSheet.builder()
                                          .name(SUBDIVISION_SHEET_NAME)
                                          .rowsOffSet(ROW_OFFSET)
-                                         .results(Arrays.asList(geographyManagementDao.getAllSubDivisionToExport().toArray()))
+                                         .results(Arrays.asList(geographyManagementDao.getAllSubDivision().toArray()))
                                          .headerClass(SubdivisionDetail.class)
                                          .addHeaders(true)
                                          .build());
@@ -65,7 +65,7 @@ public class GeographyManagementService {
 
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            List<LocationDetail> locationData = geographyManagementDao.getAllLocationsToExportWithLimit(BATCH_SIZE_FOR_EXPORTS, offset);
+            List<LocationDetail> locationData = geographyManagementDao.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset);
             if (!locationData.isEmpty()) {
                 excelWriter.writeToSheet(ResultSheet.builder()
                                                  .name(LOCATION_SHEET_NAME)
