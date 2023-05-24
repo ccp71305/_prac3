@@ -2,9 +2,11 @@ package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationFunction;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
-import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.model.Aka;
 import org.mybatis.guice.transactional.Transactional;
 

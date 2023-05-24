@@ -1,10 +1,14 @@
 package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryBasics;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Region;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
-import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.model.Aka;
 import org.mybatis.guice.transactional.Transactional;
 

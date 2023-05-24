@@ -1,9 +1,10 @@
 package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
-import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.model.Aka;
 import org.mybatis.guice.transactional.Transactional;
 
