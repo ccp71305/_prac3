@@ -3,7 +3,6 @@ package com.inttra.mercury.manage.geography.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.excel.impl.Column;
-import com.inttra.mercury.geography.model.GeographyActionType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -57,5 +56,5 @@ public class SubdivisionDetail {
 
     @NotNull
     @Column(index = 10, header = "Action", columnWidth = 10)
-    protected String action = String.valueOf(GeographyActionType.EXPORT);
+    protected String action;
 }

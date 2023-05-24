@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
+import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
@@ -12,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.core.StreamingOutput;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Slf4j
@@ -43,7 +45,13 @@ public class GeographyManagementService {
         excelWriter.writeToSheet(ResultSheet.builder()
                                          .name(COUNTRY_SHEET_NAME)
                                          .rowsOffSet(ROW_OFFSET)
-                                         .results(Arrays.asList(geographyManagementDao.getAllCountry().toArray()))
+                                         .results(Arrays.asList(
+                                                 geographyManagementDao.getAllCountry()
+                                                 .stream()
+                                                 .map(countryDetail -> {
+                                                     countryDetail.setAction(String.valueOf(GeographyActionType.EXPORT));
+                                                     return countryDetail;
+                                                 }).collect(Collectors.toList()).toArray()))
                                          .headerClass(CountryDetail.class)
                                          .addHeaders(true)
                                          .build());
@@ -52,7 +60,12 @@ public class GeographyManagementService {
         excelWriter.writeToSheet(ResultSheet.builder()
                                          .name(SUBDIVISION_SHEET_NAME)
                                          .rowsOffSet(ROW_OFFSET)
-                                         .results(Arrays.asList(geographyManagementDao.getAllSubDivision().toArray()))
+                                         .results(Arrays.asList(
+                                                  geographyManagementDao.getAllSubDivision()
+                                                  .stream().map(countryDetail -> {
+                                                     countryDetail.setAction(String.valueOf(GeographyActionType.EXPORT));
+                                                     return countryDetail;
+                                                  }).collect(Collectors.toList()).toArray()))
                                          .headerClass(SubdivisionDetail.class)
                                          .addHeaders(true)
                                          .build());
@@ -65,7 +78,12 @@ public class GeographyManagementService {
 
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            List<LocationDetail> locationData = geographyManagementDao.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset);
+            List<LocationDetail> locationData = geographyManagementDao.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset)
+                                                    .stream()
+                                                    .map(countryDetail -> {
+                                                        countryDetail.setAction(String.valueOf(GeographyActionType.EXPORT));
+                                                        return countryDetail;
+                                                    }).collect(Collectors.toList());
             if (!locationData.isEmpty()) {
                 excelWriter.writeToSheet(ResultSheet.builder()
                                                  .name(LOCATION_SHEET_NAME)

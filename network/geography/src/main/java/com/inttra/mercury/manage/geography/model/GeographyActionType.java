@@ -1,4 +1,4 @@
-package com.inttra.mercury.geography.model;
+package com.inttra.mercury.manage.geography.model;
 
 public enum GeographyActionType {
 
