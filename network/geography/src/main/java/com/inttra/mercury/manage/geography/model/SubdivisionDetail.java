@@ -49,12 +49,12 @@ public class SubdivisionDetail {
     private String lastModifiedBy;
 
     @Column(index = 8, header = "Identifiers", columnWidth = 50)
-    protected String identifiers;
+    private String identifiers;
 
     @Column(index = 9, header = "AlternameNames", columnWidth = 20)
     private String alternameNames;
 
     @NotNull
     @Column(index = 10, header = "Action", columnWidth = 10)
-    protected String action;
+    private String action;
 }

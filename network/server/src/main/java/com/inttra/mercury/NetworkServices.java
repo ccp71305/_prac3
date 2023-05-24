@@ -22,7 +22,7 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.excel.module.ExcelModule;
-import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementReadOnlyMapper;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
@@ -182,7 +182,6 @@ public class NetworkServices {
                 OptionalValidationDefinitionMapper.class,
                 ModuleReadOnlyMapper.class,
                 CountryMapperReadOnly.class,
-                GeographyManagementReadOnlyMapper.class,
                 NetworkParticipantReadOnlyMapper.class,
                 DGSMapper.class,
                 DGSPackageTypeMapper.class));
@@ -193,6 +192,7 @@ public class NetworkServices {
                 ConnectionsMapper.class,
                 PartnershipMapper.class,
                 GeographyMapper.class,
+                GeographyManagementMapper.class,
                 FormatMapper.class,
                 UIConfigurationMapper.class,
                 CountryMapper.class,

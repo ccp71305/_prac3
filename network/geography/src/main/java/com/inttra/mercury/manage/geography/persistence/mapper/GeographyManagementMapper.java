@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-public interface GeographyManagementReadOnlyMapper {
+public interface GeographyManagementMapper {
 
     @Select("SELECT " +
             "c.Id, " +

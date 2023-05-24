@@ -4,14 +4,14 @@ import com.google.inject.Inject;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
-import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementReadOnlyMapper;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
 
 import java.util.List;
 
 public class GeographyManagementDao {
 
     @Inject
-    private GeographyManagementReadOnlyMapper readOnlyMapper;
+    private GeographyManagementMapper readOnlyMapper;
 
     public List<CountryDetail> getAllCountry() {
         return readOnlyMapper.getAllCountry();

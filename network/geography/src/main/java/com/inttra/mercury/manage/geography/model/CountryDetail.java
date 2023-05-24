@@ -27,31 +27,31 @@ public class CountryDetail {
     private String standardName;
 
     @Column(index = 2, header = "Status", columnWidth = 10)
-    protected String status;
+    private String status;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     @Column(index = 3, header = "CreatedDate", columnWidth = 24)
-    protected Date createdDate;
+    private Date createdDate;
 
     @Size(max = 35)
     @Column(index = 4, header = "CreatedBy", columnWidth = 15)
-    protected String createdBy;
+    private String createdBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     @Column(index = 5, header = "LastModifiedDate", columnWidth = 24)
-    protected Date lastModifiedDate;
+    private Date lastModifiedDate;
 
     @Size(max = 35)
     @Column(index = 6, header = "LastModifiedBy", columnWidth = 15)
-    protected String lastModifiedBy;
+    private String lastModifiedBy;
 
     @Column(index = 7, header = "Identifiers", columnWidth = 50)
-    protected String identifiers;
+    private String identifiers;
 
     @Column(index = 8, header = "AlternameNames", columnWidth = 20)
     private String alternameNames;
 
     @NotNull
     @Column(index = 9, header = "Action", columnWidth = 10)
-    protected String action;
+    private String action;
 }
