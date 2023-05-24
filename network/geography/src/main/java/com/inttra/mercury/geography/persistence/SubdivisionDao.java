@@ -6,6 +6,7 @@ import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;

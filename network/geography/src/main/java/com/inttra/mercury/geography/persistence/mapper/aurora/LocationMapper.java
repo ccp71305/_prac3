@@ -157,4 +157,5 @@ public interface LocationMapper {
     @Delete("DELETE FROM `LocationFunction` " +
           "WHERE 1 = 1")
     int deleteAllLocationFunction();
+
 }

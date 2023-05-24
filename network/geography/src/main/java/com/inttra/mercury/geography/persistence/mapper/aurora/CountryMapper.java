@@ -129,4 +129,5 @@ public interface CountryMapper {
     @Delete("DELETE FROM `CountryAKA` " +
           "WHERE 1 = 1")
     int deleteAllAka();
+
 }

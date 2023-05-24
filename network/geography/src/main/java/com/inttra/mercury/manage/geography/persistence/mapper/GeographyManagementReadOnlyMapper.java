@@ -8,9 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-/**
- * Persist Network Participant to MySQL using MyBatis
- */
 public interface GeographyManagementReadOnlyMapper {
 
     @Select("SELECT " +

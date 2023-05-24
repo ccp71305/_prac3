@@ -130,4 +130,5 @@ public interface SubdivisionMapper {
     @Delete("DELETE FROM `SubdivisionAKA` " +
           "WHERE 1 = 1")
     int deleteAllAka();
+
 }

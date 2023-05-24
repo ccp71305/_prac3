@@ -8,9 +8,6 @@ import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagemen
 
 import java.util.List;
 
-/**
- * {@inheritDoc}
- */
 public class GeographyManagementDao {
 
     @Inject
