@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.model.Aka;
 import org.apache.ibatis.annotations.*;
 
@@ -119,19 +120,4 @@ public interface SubdivisionMapper {
     @Delete("DELETE FROM `SubdivisionAKA` " +
           "WHERE 1 = 1")
     int deleteAllAka();
-
-    @Select("SELECT " +
-            "s.Id, " +
-            "s.standardName, " +
-            "s.statusCode AS status, " +
-            "s.createdDate, " +
-            "s.createdBy, " +
-            "s.lastModifiedDate, " +
-            "s.lastModifiedBy, " +
-            "GROUP_CONCAT(CONCAT(si.type, '-', si.value) SEPARATOR '|') AS subdivisionIdentifiers " +
-            "FROM Network.Subdivision s " +
-            "JOIN Network.SubdivisionIdentifier si " +
-            "WHERE s.Id = si.subdivisionReferenceId " +
-            "GROUP BY si.subdivisionReferenceId ")
-    List<SubdivisionDetail> selectAllSubDivisionToExport();
 }

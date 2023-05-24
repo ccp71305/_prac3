@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
+import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.model.Aka;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -125,9 +126,5 @@ public class CountryDao {
 
     public Optional<CountryBasics> getCountryByCode(String countryCode) {
         return Optional.ofNullable(mapperReadOnly.getCountryBasicsFromCode(countryCode));
-    }
-
-    public List<CountryDetail> getAllCountryToExport() {
-        return mapper.selectAllCountryToExport();
     }
 }

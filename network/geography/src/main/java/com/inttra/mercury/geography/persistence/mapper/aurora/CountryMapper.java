@@ -2,7 +2,7 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
-import com.inttra.mercury.geography.model.CountryDetail;
+import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.model.Aka;
 import org.apache.ibatis.annotations.*;
@@ -121,20 +121,4 @@ public interface CountryMapper {
     @Delete("DELETE FROM `CountryAKA` " +
           "WHERE 1 = 1")
     int deleteAllAka();
-
-
-    @Select("SELECT " +
-            "c.Id, " +
-            "c.standardName, " +
-            "c.statusCode AS status, " +
-            "c.createdDate, " +
-            "c.createdBy, " +
-            "c.lastModifiedDate, " +
-            "c.lastModifiedBy, " +
-            "GROUP_CONCAT(CONCAT(ci.type, '-', ci.value) SEPARATOR '|') AS countryIdentifiers " +
-            "FROM Network.Country c " +
-            "JOIN Network.CountryIdentifier ci " +
-            "WHERE c.Id = ci.countryReferenceId " +
-            "GROUP BY ci.countryReferenceId ")
-    List<CountryDetail> selectAllCountryToExport();
 }

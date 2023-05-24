@@ -3,6 +3,7 @@ package com.inttra.mercury.geography.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
+import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.model.Aka;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -105,9 +106,5 @@ public class SubdivisionDao {
         mapper.deleteAllIdentifiers();
         mapper.deleteAllAka();
         return mapper.deleteAll();
-    }
-
-    public List<SubdivisionDetail> getAllSubDivisionToExport() {
-        return mapper.selectAllSubDivisionToExport();
     }
 }

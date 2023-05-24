@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.model.Aka;
 import org.apache.ibatis.annotations.*;
 
@@ -145,22 +146,4 @@ public interface LocationMapper {
     @Delete("DELETE FROM `LocationFunction` " +
           "WHERE 1 = 1")
     int deleteAllLocationFunction();
-
-    @Select("SELECT " +
-            "l.Id AS locationId, " +
-            "l.standardName AS locationName, " +
-            "l.countryReferenceId AS countryReference, " +
-            "l.subdivisionReferenceId AS subdivisionReference, " +
-            "l.statusCode AS status, " +
-            "l.createdDate, " +
-            "l.createdBy, " +
-            "l.lastModifiedDate, " +
-            "l.lastModifiedBy, " +
-            "GROUP_CONCAT(CONCAT(li.type, '-', li.value) SEPARATOR '|') AS locationIdentifiers " +
-            "FROM Network.Location l " +
-            "JOIN Network.LocationIdentifier li " +
-            "WHERE l.Id = li.locationReferenceId " +
-            "GROUP BY li.locationReferenceId " +
-            "LIMIT #{limit} OFFSET #{offset}")
-    List<LocationDetail> getAllLocationsToExportWithLimit(@Param("limit") int limit, @Param("offset") int offset);
 }

@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
+import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.model.Aka;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -128,9 +129,5 @@ public class LocationDao {
         mapper.deleteAllAka();
         mapper.deleteAllLocationFunction();
         return mapper.deleteAll();
-    }
-
-    public List<LocationDetail> getAllLocationsToExportWithLimit(int limit, int offset) {
-        return mapper.getAllLocationsToExportWithLimit(limit, offset);
     }
 }
