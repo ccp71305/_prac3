@@ -1,15 +1,11 @@
 package com.inttra.mercury.manage.geography.services;
 
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
-import com.inttra.mercury.geography.persistence.CountryDao;
-import com.inttra.mercury.geography.persistence.LocationDao;
-import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,7 +15,6 @@ import java.util.List;
 
 
 @Slf4j
-@Singleton
 public class GeographyManagementService {
 
     private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;

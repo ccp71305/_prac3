@@ -21,6 +21,9 @@ import javax.ws.rs.core.StreamingOutput;
 @Slf4j
 public class GeographyManagementResource {
 
+    private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
+    private static final String GEO_MASTER_DATA_FILE_NAME = "GeoMasterData.xlsx";
+
     private final GeographyManagementService geographyManagementService;
 
     @Inject
@@ -32,14 +35,14 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/export")
-    @Produces("application/vnd.ms-excel")
+    @Produces(APPLICATION_EXCEL)
     //role need to add
     public Response exportGeographyData() {
         StreamingOutput streamingOutput = this.geographyManagementService.getGeographyDataToExport();
 
         return Response.ok(streamingOutput)
-                .header("Content-Type", "application/vnd.ms-excel")
-                .header("Content-Disposition", "attachment; filename=GeoMasterData.xlsx")
+                .header("Content-Type", APPLICATION_EXCEL)
+                .header("Content-Disposition", "attachment; filename=" + GEO_MASTER_DATA_FILE_NAME)
                 .build();
     }
 }
