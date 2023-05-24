@@ -22,6 +22,7 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.excel.module.ExcelModule;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
@@ -71,6 +72,7 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.CustomLocationResource;
 import com.inttra.mercury.geography.resources.GeographyResource;
+import com.inttra.mercury.manage.geography.resources.GeographyManagementResource;
 import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.PartnerCustomLocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
@@ -190,6 +192,7 @@ public class NetworkServices {
                 ConnectionsMapper.class,
                 PartnershipMapper.class,
                 GeographyMapper.class,
+                GeographyManagementMapper.class,
                 FormatMapper.class,
                 UIConfigurationMapper.class,
                 CountryMapper.class,
@@ -242,6 +245,7 @@ public class NetworkServices {
                 CustomLocationResource.class,
                 PartnerCustomLocationResource.class,
                 GeographyResource.class,
+                GeographyManagementResource.class,
                 FormatResource.class,
                 IntegrationProfileResource.class,
                 IntegrationProfileFormatResource.class,
