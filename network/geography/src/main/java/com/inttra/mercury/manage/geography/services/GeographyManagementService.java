@@ -1,6 +1,11 @@
 package com.inttra.mercury.manage.geography.services;
 
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.s3.model.ObjectMetadata;
+import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
@@ -9,8 +14,11 @@ import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.StreamingOutput;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,8 +36,11 @@ public class GeographyManagementService {
 
     private static final int ROW_OFFSET = 1;
 
-    private final GeographyManagementDao geographyManagementDao;
+    private static final long MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
+    private static final String ALLOWED_EXTENSION = "xlsx";
+    private static final String S3_BUCKET_NAME = "inttra-int-network-geomaster";
 
+    private final GeographyManagementDao geographyManagementDao;
 
     @Inject
     public GeographyManagementService(GeographyManagementDao geographyManagementDao) {
@@ -109,5 +120,36 @@ public class GeographyManagementService {
         }*/
 
         return streamingOutput;
+    }
+
+    public void uploadGeographyData(InttraPrincipal loggedInUser, InputStream fileInputStream, FormDataContentDisposition fileDetail) {
+        validateUploadedFile(fileInputStream, fileDetail);
+        uploadFileInAmazonS3(fileInputStream, fileDetail);
+    }
+
+    private void uploadFileInAmazonS3(InputStream fileInputStream, FormDataContentDisposition fileDetail) {
+        AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
+        String s3ObjectKey = fileDetail.getFileName();
+        ObjectMetadata metadata = new ObjectMetadata();
+        metadata.setContentLength(fileDetail.getSize());
+        // s3Client.putObject(new PutObjectRequest(S3_BUCKET_NAME_try, s3ObjectKey, fileInputStream, metadata));
+        s3Client.putObject(S3_BUCKET_NAME, s3ObjectKey, fileInputStream, metadata);
+
+    }
+
+    private void validateUploadedFile(InputStream fileInputStream, FormDataContentDisposition fileDetail) {
+        if (fileInputStream == null || fileDetail == null) {
+            throw new IllegalArgumentException("No file uploaded");
+        }
+
+        if (fileDetail.getSize() > MAX_FILE_SIZE) {
+            throw new IllegalArgumentException("File size exceeds the allowed limit");
+        }
+
+        String fileName = fileDetail.getFileName();
+        String fileExtension = fileName.substring(fileName.lastIndexOf(".") + 1);
+        if (!fileExtension.equalsIgnoreCase(ALLOWED_EXTENSION)) {
+            throw new IllegalArgumentException("Invalid file extension. Only " + ALLOWED_EXTENSION + " files are allowed");
+        }
     }
 }
