@@ -170,7 +170,7 @@ public class Utils {
      * 2. User should belong to the Same company
      * 3. User should be part of the parent company
      */
-    public static void validateLoggedInUserForReadAccess(InttraPrincipal loggedInUser, int networkParticipantId, Supplier<List<Integer>> childNetworkParticipantIdListSupplier) {
+    public static void validateLoggedInUserForAccess(InttraPrincipal loggedInUser, int networkParticipantId, Supplier<List<Integer>> childNetworkParticipantIdListSupplier) {
         if(loggedInUser.getCompanyId().equals(CommonConstants.INTTRA_COMPANY_ID_INTEGER)) {
             validateLoggedInUserAsINTTRAAdmin(loggedInUser);
         }

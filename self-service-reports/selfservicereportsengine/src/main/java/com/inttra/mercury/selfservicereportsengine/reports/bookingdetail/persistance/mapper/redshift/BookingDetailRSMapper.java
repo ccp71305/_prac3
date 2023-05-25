@@ -40,6 +40,7 @@ public interface BookingDetailRSMapper {
             @Result(property = "lastEventVessel", column = "latest_event_vessel"),
             @Result(property = "lastEventVoyage", column = "latest_event_voyage"),
             @Result(property = "lastReportedEvent", column = "latest_event_typedesc"),
+            @Result(property = "lastEventCode", column = "latest_event_typecode"),
             @Result(property = "lastReportedEventDate", column = "latest_event_date"),
             @Result(property = "lastReportedEventLocation", column = "latest_event_location"),
             @Result(property = "firstRevisionDate", column = "first_revision_date"),

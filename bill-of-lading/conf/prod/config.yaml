@@ -1,0 +1,60 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /bl
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+dynamoDbConfig:
+  environment: inttra2_prod_bl
+  readCapacityUnits: 5
+  writeCapacityUnits: 5
+
+s3ArchiveBucket: inttra2-pr-s3-ebldocuments
+
+logging:
+  level: ERROR
+  loggers:
+    "com.inttra.mercury":
+      level: ERROR
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: true
+  timeout: 10s
+  connectionTimeout: 5s
+  retries: 1
+  
+securityResources:
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com
+    clientId: 1000-87622
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/shipping-instruction/authclientsecret}
+  - name: network-participant
+    uri: https://api.inttra.com
+  - name: wavebl-action-page
+    uri: https://dummy-inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
