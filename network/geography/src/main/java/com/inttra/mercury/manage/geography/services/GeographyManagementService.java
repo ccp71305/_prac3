@@ -66,13 +66,7 @@ public class GeographyManagementService {
         excelWriter.writeToSheet(ResultSheet.builder()
                                          .name(COUNTRY_SHEET_NAME)
                                          .rowsOffSet(ROW_OFFSET)
-                                         .results(Arrays.asList(
-                                                 geographyManagementDao.getAllCountry()
-                                                 .stream()
-                                                 .map(countryDetail -> {
-                                                     countryDetail.setAction(String.valueOf(GeographyActionType.EXPORT));
-                                                     return countryDetail;
-                                                 }).collect(Collectors.toList()).toArray()))
+                                         .results(Arrays.asList(getCountryData().toArray()))
                                          .headerClass(CountryDetail.class)
                                          .addHeaders(true)
                                          .build());
@@ -81,12 +75,7 @@ public class GeographyManagementService {
         excelWriter.writeToSheet(ResultSheet.builder()
                                          .name(SUBDIVISION_SHEET_NAME)
                                          .rowsOffSet(ROW_OFFSET)
-                                         .results(Arrays.asList(
-                                                  geographyManagementDao.getAllSubDivision()
-                                                  .stream().map(countryDetail -> {
-                                                     countryDetail.setAction(String.valueOf(GeographyActionType.EXPORT));
-                                                     return countryDetail;
-                                                  }).collect(Collectors.toList()).toArray()))
+                                         .results(Arrays.asList(getSubdivisionData().toArray()))
                                          .headerClass(SubdivisionDetail.class)
                                          .addHeaders(true)
                                          .build());
@@ -99,12 +88,7 @@ public class GeographyManagementService {
 
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            List<LocationDetail> locationData = geographyManagementDao.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset)
-                                                    .stream()
-                                                    .map(countryDetail -> {
-                                                        countryDetail.setAction(String.valueOf(GeographyActionType.EXPORT));
-                                                        return countryDetail;
-                                                    }).collect(Collectors.toList());
+            List<LocationDetail> locationData = getLocationData(offset);
             if (!locationData.isEmpty()) {
                 excelWriter.writeToSheet(ResultSheet.builder()
                                                  .name(LOCATION_SHEET_NAME)
@@ -143,8 +127,6 @@ public class GeographyManagementService {
         amazonS3.putObject(geo_Management_s3_bucketName, fileName, fileToUpload);
     }
 
-
-
     private void validateUploadedFile(FormDataContentDisposition fileDetail, long fileSizeInBytes) {
         if (fileSizeInBytes > MAX_FILE_SIZE) {
             throw new IllegalArgumentException("File size exceeds the allowed limit");
@@ -153,5 +135,32 @@ public class GeographyManagementService {
         if (!ALLOWED_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileDetail.getFileName()))) {
             throw new IllegalArgumentException("Invalid file extension. Only " + ALLOWED_EXTENSION + " files are allowed");
         }
+    }
+  
+    private List<CountryDetail> getCountryData() {
+        return geographyManagementDao.getAllCountry()
+                .stream()
+                .map(countryDetail -> {
+                    countryDetail.setAction(GeographyActionType.EXPORT);
+                    return countryDetail;
+                }).collect(Collectors.toList());
+    }
+
+    private List<SubdivisionDetail> getSubdivisionData() {
+        return geographyManagementDao.getAllSubDivision()
+                .stream()
+                .map(subdivisionDetail -> {
+                    subdivisionDetail.setAction(GeographyActionType.EXPORT);
+                    return subdivisionDetail;
+                }).collect(Collectors.toList());
+    }
+
+    private List<LocationDetail> getLocationData(int offset) {
+        return geographyManagementDao.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset)
+                .stream()
+                .map(locationDetail -> {
+                    locationDetail.setAction(GeographyActionType.EXPORT);
+                    return locationDetail;
+                }).collect(Collectors.toList());
     }
 }
