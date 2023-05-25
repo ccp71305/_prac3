@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.DatastoreType;
+import com.inttra.mercury.bl.model.DocumentDirection;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
@@ -33,9 +34,11 @@ public class EblDocumentCommonService {
     }
 
     public List<EblDocument> getEblDocumentSummery(int inttraCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, boolean myPossessionOnly) {
-        //TODO : return enrichment for details
-        DocumentStatus currentStatus = myPossessionOnly ? DocumentStatus.UNDER_POSSESSION : null;
-        return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, currentStatus);
+        if (myPossessionOnly) {
+            return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, DocumentDirection.INCOMING, DocumentStatus.UNDER_POSSESSION);
+        } else {
+            return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, null, null);
+        }
     }
 
     public List<EblDocument> getEblDocumentHistory(String eblNumber, int inttraCompanyId) {
