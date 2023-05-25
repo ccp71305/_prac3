@@ -130,11 +130,7 @@ public class GeographyManagementService {
     private void uploadFileInAmazonS3(InputStream fileInputStream, FormDataContentDisposition fileDetail) {
         AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
         String s3ObjectKey = fileDetail.getFileName();
-        ObjectMetadata metadata = new ObjectMetadata();
-        metadata.setContentLength(fileDetail.getSize());
-        // s3Client.putObject(new PutObjectRequest(S3_BUCKET_NAME_try, s3ObjectKey, fileInputStream, metadata));
-        s3Client.putObject(S3_BUCKET_NAME, s3ObjectKey, fileInputStream, metadata);
-
+        s3Client.putObject(S3_BUCKET_NAME, s3ObjectKey, fileInputStream, new ObjectMetadata());
     }
 
     private void validateUploadedFile(InputStream fileInputStream, FormDataContentDisposition fileDetail) {
