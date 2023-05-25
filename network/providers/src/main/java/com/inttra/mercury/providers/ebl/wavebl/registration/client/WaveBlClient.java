@@ -34,6 +34,7 @@ public class WaveBlClient {
     private static final String WAVE_BL_SERVICE_KEY = "wavebl-registration-by-jwt";
     private final Client jerseyClient;
     private final String waveBlRegistrationUrl;
+    private final ServiceDefinition serviceDefinition;
 
     private RSA rsa = new RSA();
 
@@ -41,6 +42,7 @@ public class WaveBlClient {
     public WaveBlClient(Client jerseyClient, @Named(WAVE_BL_SERVICE_KEY) ServiceDefinition serviceDefinition) {
         this.jerseyClient = jerseyClient;
         this.waveBlRegistrationUrl = serviceDefinition.getUri();
+        this.serviceDefinition = serviceDefinition;
     }
 
     public Optional<WaveBLResponse> registerWaveBlBusinessUnit(WaveBLRegistrationFormRequestDto payload, String invitationCode) {
@@ -86,7 +88,7 @@ public class WaveBlClient {
         log.debug("JSON: {}", json);
 
         try {
-            RSAPrivateKey rsaPrivateKey = rsa.getPrivateKey();
+            RSAPrivateKey rsaPrivateKey = rsa.getPrivateKeyFromString(serviceDefinition.getClientSecret());
             JWTCreator.Builder jwtBuilder = JWT.create();
             String jwtToken = jwtBuilder
                     .withHeader(jwtHeader)
