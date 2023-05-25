@@ -53,5 +53,5 @@ public class CountryDetail {
 
     @NotNull
     @Column(index = 9, header = "Action", columnWidth = 10)
-    private String action;
+    private GeographyActionType action;
 }

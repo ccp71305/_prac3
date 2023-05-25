@@ -57,6 +57,6 @@ public class LocationDetail {
 
     @NotNull
     @Column(index = 11, header = "Action", columnWidth = 10)
-    private String action;
+    private GeographyActionType action;
 
 }
