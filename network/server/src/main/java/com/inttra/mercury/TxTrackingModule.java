@@ -1,7 +1,5 @@
 package com.inttra.mercury;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.common.collect.ImmutableList;
@@ -38,7 +36,6 @@ public class TxTrackingModule extends AbstractModule {
         bind(TxReportConfig.class).toInstance(networkServicesConfig.getTxReportConfig());
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().build());
         bind(Clock.class).toInstance(Clock.systemUTC());
-        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().build());
         environment.jersey().register(MultiPartFeature.class);
 
         MapBinder<ModuleType, ModuleSearch> moduleSearchBinder = MapBinder.newMapBinder(binder(), ModuleType.class, ModuleSearch.class);

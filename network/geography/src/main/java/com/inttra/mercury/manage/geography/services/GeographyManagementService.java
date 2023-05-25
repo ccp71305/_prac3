@@ -1,9 +1,6 @@
 package com.inttra.mercury.manage.geography.services;
 
 import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.s3.model.ObjectMetadata;
-import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.ExcelWriter;
@@ -14,14 +11,22 @@ import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.compress.utils.FileNameUtils;
+import org.apache.commons.io.FileUtils;
+import org.apache.poi.util.TempFile;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 
-import javax.ws.rs.core.Response;
+import javax.inject.Named;
 import javax.ws.rs.core.StreamingOutput;
+import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.manage.geography.model.Constants.GEO_MANAGEMENT_FILE_STORAGE;
 
 
 @Slf4j
@@ -38,13 +43,18 @@ public class GeographyManagementService {
 
     private static final long MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
     private static final String ALLOWED_EXTENSION = "xlsx";
-    private static final String S3_BUCKET_NAME = "inttra-int-network-geomaster";
 
     private final GeographyManagementDao geographyManagementDao;
+    private final AmazonS3 amazonS3;
+    private final String geo_Management_s3_bucketName;
 
     @Inject
-    public GeographyManagementService(GeographyManagementDao geographyManagementDao) {
+    public GeographyManagementService(GeographyManagementDao geographyManagementDao,
+                                      AmazonS3 amazonS3,
+                                      @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
         this.geographyManagementDao = geographyManagementDao;
+        this.amazonS3 = amazonS3;
+        this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
     }
 
     public StreamingOutput getGeographyDataToExport() {
@@ -122,29 +132,25 @@ public class GeographyManagementService {
         return streamingOutput;
     }
 
-    public void uploadGeographyData(InttraPrincipal loggedInUser, InputStream fileInputStream, FormDataContentDisposition fileDetail) {
-        validateUploadedFile(fileInputStream, fileDetail);
-        uploadFileInAmazonS3(fileInputStream, fileDetail);
+    public void uploadGeographyData(InttraPrincipal loggedInUser, InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) throws IOException {
+        validateUploadedFile(fileDetail, fileSizeInBytes);
+        File tempImportFile =  TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
+        FileUtils.copyInputStreamToFile(fileInputStream, tempImportFile);
+        uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
     }
 
-    private void uploadFileInAmazonS3(InputStream fileInputStream, FormDataContentDisposition fileDetail) {
-        AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
-        String s3ObjectKey = fileDetail.getFileName();
-        s3Client.putObject(S3_BUCKET_NAME, s3ObjectKey, fileInputStream, new ObjectMetadata());
+    private void uploadFileInAmazonS3(File fileToUpload, String fileName) throws IOException {
+        amazonS3.putObject(geo_Management_s3_bucketName, fileName, fileToUpload);
     }
 
-    private void validateUploadedFile(InputStream fileInputStream, FormDataContentDisposition fileDetail) {
-        if (fileInputStream == null || fileDetail == null) {
-            throw new IllegalArgumentException("No file uploaded");
-        }
 
-        if (fileDetail.getSize() > MAX_FILE_SIZE) {
+
+    private void validateUploadedFile(FormDataContentDisposition fileDetail, long fileSizeInBytes) {
+        if (fileSizeInBytes > MAX_FILE_SIZE) {
             throw new IllegalArgumentException("File size exceeds the allowed limit");
         }
 
-        String fileName = fileDetail.getFileName();
-        String fileExtension = fileName.substring(fileName.lastIndexOf(".") + 1);
-        if (!fileExtension.equalsIgnoreCase(ALLOWED_EXTENSION)) {
+        if (!ALLOWED_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileDetail.getFileName()))) {
             throw new IllegalArgumentException("Invalid file extension. Only " + ALLOWED_EXTENSION + " files are allowed");
         }
     }

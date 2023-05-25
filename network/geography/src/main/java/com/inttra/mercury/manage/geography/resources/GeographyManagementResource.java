@@ -1,14 +1,20 @@
 package com.inttra.mercury.manage.geography.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.manage.geography.services.GeographyManagementService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -19,6 +25,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.StreamingOutput;
+import java.io.IOException;
 import java.io.InputStream;
 
 @Singleton
@@ -60,11 +67,23 @@ public class GeographyManagementResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     //role need to add
     public Response uploadGeographyData(@Context SecurityContext securityContext,
-                                        @FormDataParam("file") InputStream uploadedInputStream,
-                                        @FormDataParam("file") FormDataContentDisposition fileDetail) {
+                                        @Context HttpServletRequest request,
+                                        @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
+                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws ServletException, IOException {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        this.geographyManagementService.uploadGeographyData(loggedInUser, uploadedInputStream, fileDetail);
+
+        this.geographyManagementService.uploadGeographyData(loggedInUser, uploadedInputStream, fileDetail, getContentLengthInBytes(request));
 
         return Response.status(Response.Status.OK).entity("File uploaded successfully").build();
+    }
+
+    private long getContentLengthInBytes(HttpServletRequest request) {
+        if(request != null) {
+            String value = request.getHeader("Content-Length");
+            if(!Strings.isNullOrEmpty(value) && NumberUtils.isNumber(value)) {
+                return NumberUtils.toLong(value);
+            }
+        }
+        return 0L;
     }
 }

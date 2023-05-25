@@ -9,6 +9,7 @@ import com.inttra.mercury.connections.model.ConnectionNotificationServiceConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.excel.config.ExcelConfiguration;
 import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
+import com.inttra.mercury.manage.geography.model.GeographyManagementConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
@@ -100,6 +101,12 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Getter
     @Setter
     private ExcelConfiguration excelConfiguration;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private GeographyManagementConfig geographyManagementConfig;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
