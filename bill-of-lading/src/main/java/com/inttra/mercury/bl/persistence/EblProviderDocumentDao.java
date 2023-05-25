@@ -5,11 +5,9 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
-import com.inttra.mercury.bl.config.BillOfLadingConfig;
 import com.inttra.mercury.bl.model.DocumentDirection;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -27,13 +25,9 @@ import static com.inttra.mercury.bl.model.EblDocument.ACTION_DATE_TIME_FORMATTER
 @Slf4j
 public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, DynamoHashKey<String>> {
 
-    private final ParameterStoreLookup parameterStoreLookup;
-
     @Inject
     public EblProviderDocumentDao(DynamoDBMapper dynamoDBMapper,
-                                  DynamoDBMapperConfig dynamoDBMapperConfig,
-                                  BillOfLadingConfig billOfLadingConfig,
-                                  ParameterStoreLookup parameterStoreLookup) {
+                                  DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper,
             dynamoDBMapperConfig,
             DynamoRepositoryConfig
@@ -41,26 +35,29 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
                 .domainType(EblDocument.class)
                 .build()
         );
-        this.parameterStoreLookup = parameterStoreLookup;
     }
 
     /**
      * Optimize RCU by excluding large document bytes
      */
-    public List<EblDocument> getDocumentsSummery(int documentOwnerCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, DocumentStatus currentStatus) {
+    public List<EblDocument> getDocumentsSummery(int documentOwnerCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, DocumentDirection documentDirection, DocumentStatus currentStatus) {
         Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         expressionAttributeValues.put(":documentOwnerCompanyId", new AttributeValue().withN(String.valueOf(documentOwnerCompanyId)));
         expressionAttributeValues.put(":fromDate", new AttributeValue().withS(fromDate.format(ACTION_DATE_TIME_FORMATTER)));
         expressionAttributeValues.put(":toDate", new AttributeValue().withS(toDate.format(ACTION_DATE_TIME_FORMATTER)));
-        expressionAttributeValues.put(":documentDirection", new AttributeValue().withS(DocumentDirection.INCOMING.name()));
 
         String filterExpression;
-        if (currentStatus != null) {
+        if (currentStatus != null && documentDirection != null) {
             expressionAttributeValues.put(":currentStatus", new AttributeValue().withS(currentStatus.name()));
+            expressionAttributeValues.put(":documentDirection", new AttributeValue().withS(documentDirection.name()));
             filterExpression = "currentStatus = :currentStatus and documentDirection = :documentDirection";
-        } else {
+        } else if (documentDirection != null){
+            expressionAttributeValues.put(":documentDirection", new AttributeValue().withS(documentDirection.name()));
             filterExpression = "documentDirection = :documentDirection";
+        } else {
+            filterExpression = null;
         }
+
         List<EblDocument> ids = query(EblDocument.INTTRA_ID_ACTION_DATE_INDEX, expressionAttributeValues,
                 "documentOwnerCompanyId = :documentOwnerCompanyId and actionDateTime BETWEEN :fromDate and :toDate",
                 filterExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
