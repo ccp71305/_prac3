@@ -82,9 +82,7 @@ public class OutboundProcessor extends AbstractTask {
                     tokens.put(TOKENS_BOOKING_NUMBER,containerEvent.getBookingNumber());
                     tokens.put(TOKENS_EQUIPMENT_IDENTIFIER,containerEvent.getEquipmentIdentifier());
                     List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
-                    if (subscriptionList != null && !subscriptionList.isEmpty()) {
-                        appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens);
-                    }
+                    appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens);
                     log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
                     processingStatus = true;
                 }
