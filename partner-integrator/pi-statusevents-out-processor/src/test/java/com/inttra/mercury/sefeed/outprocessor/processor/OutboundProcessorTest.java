@@ -110,14 +110,11 @@ public class OutboundProcessorTest {
     public void testExportForGPSEvents() throws Exception {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("gps_container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
-        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
-        String xmlPayload = xmlCaptor.getValue();
-        System.out.println(xmlPayload);
-        assertThat(xmlPayload).isNotBlank();
+        verify(appianwayIntegrator, never()).outbound(any(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class));
     }
 
     @Test

@@ -38,6 +38,8 @@ public class OutboundProcessor extends AbstractTask {
     public static final String TOKENS_BOOKING_NUMBER = "bookingNumber";
     public static final String TOKENS_EQUIPMENT_IDENTIFIER = "equipmentIdentifier";
     public static final String TOKEN_EXCEPTION = "exception";
+    public static final String GPS_EVENT_CODE = "CI";
+    public static final String TOKENS_EVENT_CODE = "eventCode";
     private final ContainerEventDao dao;
     private final CacheSubscriptionService subscriptionService;
     private final AppianwayIntegrator appianwayIntegrator;
@@ -81,10 +83,15 @@ public class OutboundProcessor extends AbstractTask {
                     tokens.put(TOKENS_PI_XML_PAYLOAD, payload);
                     tokens.put(TOKENS_BOOKING_NUMBER,containerEvent.getBookingNumber());
                     tokens.put(TOKENS_EQUIPMENT_IDENTIFIER,containerEvent.getEquipmentIdentifier());
+                    tokens.put(TOKENS_EVENT_CODE,containerEvent.getContainerEventSubmission().getEventTypeCode());
                     List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
-                    appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens);
-                    log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
-                    processingStatus = true;
+                    if (!GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getContainerEventSubmission().getEventTypeCode())) {
+                        appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens);
+                        log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
+                        processingStatus = true;
+                    } else {
+                        tokens.put(IGNORED_TOKEN, Boolean.TRUE.toString());
+                    }
                 }
             } else {
                 tokens.put(IGNORED_TOKEN, Boolean.TRUE.toString());
