@@ -7,8 +7,6 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -85,7 +83,6 @@ public class RSA {
     public byte[] encryptByPublicKey(byte[] message, RSAPublicKey publicKey)
             throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
         Cipher cipher = Cipher.getInstance("RSA");
-        SecretKey secretKey = new SecretKeySpec(publicKey.getEncoded(), "RSA");
         cipher.init(Cipher.ENCRYPT_MODE, publicKey);
         return cipher.doFinal(message);
     }
@@ -93,7 +90,6 @@ public class RSA {
     public byte[] decryptByPrivateKey(byte[] message, RSAPrivateKey privateKey)
             throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
         Cipher cipher = Cipher.getInstance("RSA");
-        SecretKey secretKey = new SecretKeySpec(privateKey.getEncoded(), "RSA");
         cipher.init(Cipher.DECRYPT_MODE, privateKey);
         return cipher.doFinal(message);
     }
