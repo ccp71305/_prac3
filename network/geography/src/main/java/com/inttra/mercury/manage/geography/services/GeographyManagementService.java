@@ -125,7 +125,7 @@ public class GeographyManagementService {
         try {
             reader = new ExcelReader(tempImportFile, 5000);
             validateUploadedFileContent(reader);
-            //uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
+            uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
             readAndSaveData(reader);
         } catch (InvalidFormatException e) {
             log.error("Error while creating or reading by excel reader");
