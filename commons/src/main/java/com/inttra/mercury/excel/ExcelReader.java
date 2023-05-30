@@ -40,7 +40,7 @@ public class ExcelReader {
     public ResultSheet readFromSheet(ResultSheet resultSheet) {
         XSSFSheet excelSheet = (XSSFSheet) this._workBook.getSheet(resultSheet.getName());
         int excelSheetIndex = this._workBook.getSheetIndex(resultSheet.getName());
-        if (resultSheet.getRowsOffSet() < excelSheet.getLastRowNum()) {
+        if (excelSheet.getLastRowNum() > resultSheet.getRowsOffSet()) {
             int counter = 0;
             Integer offset = resultSheet.getRowsOffSet();
             List<Object> results = resultSheet.getResults();
@@ -61,6 +61,10 @@ public class ExcelReader {
                                 field.set(result,  cell != null ? ((int) cell.getNumericCellValue()) : 0);
                             } else if (fieldClass == Date.class) {
                                 field.set(result, cell != null ?  (DEFAULT_DATE_FORMATTER.parse(cell.getStringCellValue())) : null);
+                            } else if (fieldClass.isEnum()) {
+                                String cellValue = cell != null ? cell.getStringCellValue() : "";
+                                Enum<?> enumValue = Enum.valueOf((Class<Enum>) fieldClass, cellValue);
+                                field.set(result, enumValue);
                             } else {
                                 field.set(result, null);
                             }

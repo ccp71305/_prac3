@@ -17,9 +17,9 @@ public class Constants {
     public static final String[] COUNTRY_SHEET_COLUMN = { "CountryId", "StandardName", "Status", "CreatedDate",
             "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
 
-    public static final String[] SUBDIVISION_SHEET_COLUMN = { "CountryId", "StandardName", "CountryReferenceId", "Status", "CreatedDate",
+    public static final String[] SUBDIVISION_SHEET_COLUMN = { "SubdivisionId", "StandardName", "CountryReferenceId", "Status", "CreatedDate",
             "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
 
-    public static final String[] LOCATION_SHEET_COLUMN = { "CountryId", "StandardName", "CountryReferenceId", "SubdivisionReferenceId", "Status", "CreatedDate",
+    public static final String[] LOCATION_SHEET_COLUMN = { "LocationId", "StandardName", "CountryReferenceId", "SubdivisionReferenceId", "Status", "CreatedDate",
             "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
 }
