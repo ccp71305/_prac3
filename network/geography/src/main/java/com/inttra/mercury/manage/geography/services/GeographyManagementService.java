@@ -3,6 +3,7 @@ package com.inttra.mercury.manage.geography.services;
 import com.amazonaws.services.s3.AmazonS3;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.excel.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
@@ -13,6 +14,7 @@ import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FileUtils;
+import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.util.TempFile;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 
@@ -21,28 +23,26 @@ import javax.ws.rs.core.StreamingOutput;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.manage.geography.model.Constants.ALLOWED_UPLOAD_FILE_EXTENSION;
+import static com.inttra.mercury.manage.geography.model.Constants.BATCH_SIZE_FOR_EXPORTS;
+import static com.inttra.mercury.manage.geography.model.Constants.COUNTRY_SHEET_NAME;
 import static com.inttra.mercury.manage.geography.model.Constants.GEO_MANAGEMENT_FILE_STORAGE;
+import static com.inttra.mercury.manage.geography.model.Constants.LOCATION_SHEET_NAME;
+import static com.inttra.mercury.manage.geography.model.Constants.MAX_ITERATIONS_FOR_EXPORTS;
+import static com.inttra.mercury.manage.geography.model.Constants.MAX_UPLOAD_FILE_SIZE;
+import static com.inttra.mercury.manage.geography.model.Constants.ROW_OFFSET;
+import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_NAME;
+import static com.inttra.mercury.manage.geography.model.Constants.TOTAL_SHEET;
 
 
 @Slf4j
 public class GeographyManagementService {
-
-    private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
-    private static final int BATCH_SIZE_FOR_EXPORTS = 5000;
-
-    private static final String COUNTRY_SHEET_NAME = "Country";
-    private static final String SUBDIVISION_SHEET_NAME = "Sub-Division";
-    private static final String LOCATION_SHEET_NAME = "Locations";
-
-    private static final int ROW_OFFSET = 1;
-
-    private static final long MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
-    private static final String ALLOWED_EXTENSION = "xlsx";
 
     private final GeographyManagementDao geographyManagementDao;
     private final AmazonS3 amazonS3;
@@ -120,7 +120,88 @@ public class GeographyManagementService {
         validateUploadedFile(fileDetail, fileSizeInBytes);
         File tempImportFile =  TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(fileInputStream, tempImportFile);
-        uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
+
+        ExcelReader reader = null;
+        try {
+            reader = new ExcelReader(tempImportFile, 5000);
+            validateUploadedFileContent(reader);
+            //uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
+            readAndSaveData(reader);
+        } catch (InvalidFormatException e) {
+            log.error("Error while creating or reading by excel reader");
+        } finally {
+            if (reader != null) {
+                try {
+                    reader.close();
+                } catch (Exception e) {
+                    log.error("Error while closing excel reader");
+                }
+            }
+        }
+    }
+
+    private void readAndSaveData(ExcelReader reader) {
+        readAndSaveCountryData(reader);
+        readAndSaveSubDivisionData(reader);
+        readAndSaveLocationData(reader);
+    }
+
+    private void validateUploadedFileContent(ExcelReader reader) {
+        if (TOTAL_SHEET != reader.getNumberOfSheets()) {
+            throw new IllegalArgumentException("File not having required number of sheets.");
+        }
+
+        if (reader.validateSheetNames(Arrays.asList(COUNTRY_SHEET_NAME, SUBDIVISION_SHEET_NAME, LOCATION_SHEET_NAME))) {
+            throw new IllegalArgumentException("File having incorrect sheet names.");
+        }
+    }
+
+    private void readAndSaveCountryData(ExcelReader reader) {
+        int rowOffSet = 1;
+        while (!reader.getEndOfSheet(reader.getSheetIndex(COUNTRY_SHEET_NAME))) {
+            ResultSheet resultSheet = ResultSheet.builder()
+                                        .name(COUNTRY_SHEET_NAME)
+                                        .rowsOffSet(rowOffSet)
+                                        .results(new ArrayList<>())
+                                        .headerClass(CountryDetail.class)
+                                        .addHeaders(true)
+                                        .build();
+
+            resultSheet = reader.readFromSheet(resultSheet);
+            rowOffSet = rowOffSet + resultSheet.getResults().size();
+        }
+    }
+
+    private void readAndSaveLocationData(ExcelReader reader) {
+        int rowOffSet = 1;
+        while (!reader.getEndOfSheet(reader.getSheetIndex(LOCATION_SHEET_NAME))) {
+            ResultSheet resultSheet = ResultSheet.builder()
+                    .name(LOCATION_SHEET_NAME)
+                    .rowsOffSet(rowOffSet)
+                    .results(new ArrayList<>())
+                    .headerClass(LocationDetail.class)
+                    .addHeaders(true)
+                    .build();
+
+            resultSheet = reader.readFromSheet(resultSheet);
+            rowOffSet = rowOffSet + resultSheet.getResults().size();
+        }
+    }
+
+    private void readAndSaveSubDivisionData(ExcelReader reader) {
+        int rowOffSet = 1;
+        while (!reader.getEndOfSheet(reader.getSheetIndex(SUBDIVISION_SHEET_NAME))) {
+            ResultSheet resultSheet = ResultSheet.builder()
+                    .name(SUBDIVISION_SHEET_NAME)
+                    .rowsOffSet(rowOffSet)
+                    .results(new ArrayList<>())
+                    .headerClass(SubdivisionDetail.class)
+                    .addHeaders(true)
+                    .build();
+
+            resultSheet = reader.readFromSheet(resultSheet);
+            rowOffSet = rowOffSet + resultSheet.getResults().size();
+        }
     }
 
     private void uploadFileInAmazonS3(File fileToUpload, String fileName) throws IOException {
@@ -128,12 +209,12 @@ public class GeographyManagementService {
     }
 
     private void validateUploadedFile(FormDataContentDisposition fileDetail, long fileSizeInBytes) {
-        if (fileSizeInBytes > MAX_FILE_SIZE) {
+        if (fileSizeInBytes > MAX_UPLOAD_FILE_SIZE) {
             throw new IllegalArgumentException("File size exceeds the allowed limit");
         }
 
-        if (!ALLOWED_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileDetail.getFileName()))) {
-            throw new IllegalArgumentException("Invalid file extension. Only " + ALLOWED_EXTENSION + " files are allowed");
+        if (!ALLOWED_UPLOAD_FILE_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileDetail.getFileName()))) {
+            throw new IllegalArgumentException("Invalid file extension. Only " + ALLOWED_UPLOAD_FILE_EXTENSION + " files are allowed");
         }
     }
   

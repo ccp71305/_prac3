@@ -1,5 +1,25 @@
 package com.inttra.mercury.manage.geography.model;
 
 public class Constants {
+    public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
+    public static final int BATCH_SIZE_FOR_EXPORTS = 5000;
+    public static final int TOTAL_SHEET = 3;
+    public static final int ROW_OFFSET = 1;
+
+    public static final long MAX_UPLOAD_FILE_SIZE = 20 * 1024 * 1024; // 20MB
+
+    public static final String ALLOWED_UPLOAD_FILE_EXTENSION = "xlsx";
+    public static final String COUNTRY_SHEET_NAME = "Country";
+    public static final String SUBDIVISION_SHEET_NAME = "Sub-Division";
+    public static final String LOCATION_SHEET_NAME = "Locations";
     public static final String GEO_MANAGEMENT_FILE_STORAGE = "GEO_MANAGEMENT_FILE_STORAGE";
+
+    public static final String[] COUNTRY_SHEET_COLUMN = { "CountryId", "StandardName", "Status", "CreatedDate",
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
+
+    public static final String[] SUBDIVISION_SHEET_COLUMN = { "CountryId", "StandardName", "CountryReferenceId", "Status", "CreatedDate",
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
+
+    public static final String[] LOCATION_SHEET_COLUMN = { "CountryId", "StandardName", "CountryReferenceId", "SubdivisionReferenceId", "Status", "CreatedDate",
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
 }
