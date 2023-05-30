@@ -669,8 +669,8 @@ public class OutboundServiceImpl implements OutboundService {
                         //Send INTTRA Accepted APERAK to submitter if subscription exists
                         if (booker.isPresent() && subscription.getInttraCompanyId()
                                 .equals(Integer.parseInt(booker.get().getPartyId()))){
-
-                            filterWatermillAperaks(actionsPerformed, subscription,false);
+                            //no need to filter aperaks if only watermill aperaks go to watermill sqs
+                           // filterWatermillAperaks(actionsPerformed, subscription,false);
 
                             actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
@@ -962,7 +962,8 @@ public class OutboundServiceImpl implements OutboundService {
 
                     //Send INTTRA Rejected APERAK if subscription exists
                     if (IsPartyTheBookerForSubscription(party, subscription)) {
-                        filterWatermillAperaks(null,subscription,aperakDone);
+                        //no need to filter aperaks if only watermill aperaks go to watermill sqs
+                       // filterWatermillAperaks(null,subscription,aperakDone);
                         sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
                     }
                 }
