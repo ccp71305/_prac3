@@ -51,8 +51,8 @@ public class SubdivisionDetail {
     @Column(index = 8, header = "Identifiers", columnWidth = 50)
     private String identifiers;
 
-    @Column(index = 9, header = "AlternameNames", columnWidth = 20)
-    private String alternameNames;
+    @Column(index = 9, header = "AlternateNames", columnWidth = 20)
+    private String alternateNames;
 
     @NotNull
     @Column(index = 10, header = "Action", columnWidth = 10)

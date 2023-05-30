@@ -15,11 +15,11 @@ public class Constants {
     public static final String GEO_MANAGEMENT_FILE_STORAGE = "GEO_MANAGEMENT_FILE_STORAGE";
 
     public static final String[] COUNTRY_SHEET_COLUMN = { "CountryId", "StandardName", "Status", "CreatedDate",
-            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
 
     public static final String[] SUBDIVISION_SHEET_COLUMN = { "SubdivisionId", "StandardName", "CountryReferenceId", "Status", "CreatedDate",
-            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
 
     public static final String[] LOCATION_SHEET_COLUMN = { "LocationId", "StandardName", "CountryReferenceId", "SubdivisionReferenceId", "Status", "CreatedDate",
-            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternameNames", "Action"};
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
 }

@@ -52,8 +52,8 @@ public class LocationDetail {
     @Column(index = 9, header = "Identifiers", columnWidth = 50)
     private String identifiers;
 
-    @Column(index = 10, header = "AlternameNames", columnWidth = 20)
-    private String alternameNames;
+    @Column(index = 10, header = "AlternateNames", columnWidth = 20)
+    private String alternateNames;
 
     @NotNull
     @Column(index = 11, header = "Action", columnWidth = 10)
