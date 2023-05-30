@@ -59,6 +59,16 @@ public class ExcelReader {
                                 field.set(result, cell != null ? cell.getStringCellValue() : "");
                             } else if (fieldClass == int.class) {
                                 field.set(result,  cell != null ? ((int) cell.getNumericCellValue()) : 0);
+                            } else if (fieldClass == double.class) {
+                                field.set(result,  cell != null ? cell.getNumericCellValue() : 0);
+                            } else if (fieldClass == boolean.class) {
+                                field.set(result,  cell != null ?  cell.getBooleanCellValue() : false);
+                            } else if (fieldClass == Integer.class) {
+                                field.set(result,  cell != null ? Integer.valueOf((int) cell.getNumericCellValue()) : 0);
+                            } else if (fieldClass == Double.class) {
+                                field.set(result,  cell != null ? Double.valueOf(cell.getNumericCellValue()) : 0);
+                            } else if (fieldClass == Boolean.class) {
+                                field.set(result,  cell != null ?  Boolean.valueOf(cell.getBooleanCellValue()) : false);
                             } else if (fieldClass == Date.class) {
                                 field.set(result, cell != null ?  (DEFAULT_DATE_FORMATTER.parse(cell.getStringCellValue())) : null);
                             } else if (fieldClass.isEnum()) {
