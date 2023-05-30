@@ -16,7 +16,7 @@ import javax.inject.Inject;
 import java.util.List;
 import java.util.Optional;
 
-import static com.inttra.mercury.manage.geography.model.GeographyStagingDetail.GSI_GEOGRAPHY_TYPE_STATUS;
+import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_STATUS;
 
 @Slf4j
 public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyStagingDetail, DynamoHashKey<String>> {

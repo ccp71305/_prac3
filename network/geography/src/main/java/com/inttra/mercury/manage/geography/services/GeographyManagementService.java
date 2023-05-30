@@ -8,9 +8,14 @@ import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
+import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
+import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
+import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
+import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
+import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FileUtils;
@@ -23,6 +28,9 @@ import javax.ws.rs.core.StreamingOutput;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -48,14 +56,17 @@ import static com.inttra.mercury.manage.geography.model.Constants.TOTAL_SHEET;
 public class GeographyManagementService {
 
     private final GeographyManagementDao geographyManagementDao;
+    private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final AmazonS3 amazonS3;
     private final String geo_Management_s3_bucketName;
 
     @Inject
     public GeographyManagementService(GeographyManagementDao geographyManagementDao,
+                                      GeographyStagingDetailDao geographyStagingDetailDao,
                                       AmazonS3 amazonS3,
                                       @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
         this.geographyManagementDao = geographyManagementDao;
+        this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.amazonS3 = amazonS3;
         this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
     }
@@ -128,8 +139,8 @@ public class GeographyManagementService {
         try {
             reader = new ExcelReader(tempImportFile, 5000);
             validateFileContent(reader);
-            uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
-            readAndSaveData(reader);
+            String filePath = uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
+            readAndSaveData(reader, filePath);
         } catch (InvalidFormatException e) {
             log.error("Error while creating or reading by excel reader");
         } finally {
@@ -143,10 +154,10 @@ public class GeographyManagementService {
         }
     }
 
-    private void readAndSaveData(ExcelReader reader) {
-        readAndSaveCountryData(reader);
-        readAndSaveSubDivisionData(reader);
-        readAndSaveLocationData(reader);
+    private void readAndSaveData(ExcelReader reader, String filePath) {
+        readAndSaveCountryData(reader, filePath);
+        readAndSaveSubDivisionData(reader, filePath);
+        readAndSaveLocationData(reader, filePath);
     }
 
     private void validateFileContent(ExcelReader reader) {
@@ -163,7 +174,7 @@ public class GeographyManagementService {
         }
     }
 
-    private void readAndSaveCountryData(ExcelReader reader) {
+    private void readAndSaveCountryData(ExcelReader reader, String filePath) {
         int rowOffSet = 1;
         while (!reader.getEndOfSheet(reader.getSheetIndex(COUNTRY_SHEET_NAME))) {
             ResultSheet resultSheet = ResultSheet.builder()
@@ -175,27 +186,13 @@ public class GeographyManagementService {
                                         .build();
 
             resultSheet = reader.readFromSheet(resultSheet);
+            saveCountryData(resultSheet.getResults(), filePath);
             rowOffSet = rowOffSet + resultSheet.getResults().size();
         }
     }
 
-    private void readAndSaveLocationData(ExcelReader reader) {
-        int rowOffSet = 1;
-        while (!reader.getEndOfSheet(reader.getSheetIndex(LOCATION_SHEET_NAME))) {
-            ResultSheet resultSheet = ResultSheet.builder()
-                    .name(LOCATION_SHEET_NAME)
-                    .rowsOffSet(rowOffSet)
-                    .results(new ArrayList<>())
-                    .headerClass(LocationDetail.class)
-                    .addHeaders(true)
-                    .build();
 
-            resultSheet = reader.readFromSheet(resultSheet);
-            rowOffSet = rowOffSet + resultSheet.getResults().size();
-        }
-    }
-
-    private void readAndSaveSubDivisionData(ExcelReader reader) {
+    private void readAndSaveSubDivisionData(ExcelReader reader, String filePath) {
         int rowOffSet = 1;
         while (!reader.getEndOfSheet(reader.getSheetIndex(SUBDIVISION_SHEET_NAME))) {
             ResultSheet resultSheet = ResultSheet.builder()
@@ -207,12 +204,132 @@ public class GeographyManagementService {
                     .build();
 
             resultSheet = reader.readFromSheet(resultSheet);
+            saveSubDivisionData(resultSheet.getResults(), filePath);
             rowOffSet = rowOffSet + resultSheet.getResults().size();
         }
     }
 
-    private void uploadFileInAmazonS3(File fileToUpload, String fileName) throws IOException {
-        amazonS3.putObject(geo_Management_s3_bucketName, fileName, fileToUpload);
+    private void readAndSaveLocationData(ExcelReader reader, String filePath) {
+        int rowOffSet = 1;
+        while (!reader.getEndOfSheet(reader.getSheetIndex(LOCATION_SHEET_NAME))) {
+            ResultSheet resultSheet = ResultSheet.builder()
+                    .name(LOCATION_SHEET_NAME)
+                    .rowsOffSet(rowOffSet)
+                    .results(new ArrayList<>())
+                    .headerClass(LocationDetail.class)
+                    .addHeaders(true)
+                    .build();
+
+            resultSheet = reader.readFromSheet(resultSheet);
+            saveLocationData(resultSheet.getResults(), filePath);
+            rowOffSet = rowOffSet + resultSheet.getResults().size();
+        }
+    }
+
+    private void saveCountryData(List<Object> results, String filePath) {
+        List<CountryDetail> countryDetailList = results.stream()
+                .map(obj -> (CountryDetail) obj)
+                .filter(countryDetail -> !countryDetail.getAction().equals(GeographyActionType.EXPORT))
+                .collect(Collectors.toList());
+
+        countryDetailList.forEach(countryDetail -> {
+            List<GeographyIdentifier> identifiers = getIdentifiers(countryDetail.getIdentifiers());
+            GeographyStagingDetail geographyStagingDetail = GeographyStagingDetail.builder()
+                                                   .countryId(countryDetail.getId())
+                                                   .standardName(countryDetail.getStandardName())
+                                                   .status(GeographyImportStatus.STAGED)
+                                                   .identifiers(identifiers)
+                                                   .type(GeographyType.Country)
+                                                   .createdDate(countryDetail.getCreatedDate().toInstant().atOffset(ZoneOffset.UTC))
+                                                   .createdBy(countryDetail.getCreatedBy())
+                                                   .lastModifiedDate(countryDetail.getLastModifiedDate().toInstant().atOffset(ZoneOffset.UTC))
+                                                   .lastModifiedBy(countryDetail.getLastModifiedBy())
+                                                   .action(countryDetail.getAction())
+                                                   .importFileLocation(filePath)
+                                                   .build();
+            validateGeographyStagingDetail(geographyStagingDetail);
+            geographyStagingDetailDao.save(geographyStagingDetail);
+        });
+
+    }
+
+    private void saveSubDivisionData(List<Object> results, String filePath) {
+        List<SubdivisionDetail> subdivisionDetailList = results.stream()
+                .map(obj -> (SubdivisionDetail) obj)
+                .filter(subdivisionDetail -> !subdivisionDetail.getAction().equals(GeographyActionType.EXPORT))
+                .collect(Collectors.toList());
+
+        subdivisionDetailList.forEach(subdivisionDetail -> {
+            List<GeographyIdentifier> identifiers = getIdentifiers(subdivisionDetail.getIdentifiers());
+            GeographyStagingDetail geographyStagingDetail = GeographyStagingDetail.builder()
+                                                   .subdivisionId(subdivisionDetail.getId())
+                                                   .countryId(subdivisionDetail.getCountryReferenceId())
+                                                   .standardName(subdivisionDetail.getStandardName())
+                                                   .status(GeographyImportStatus.STAGED)
+                                                   .identifiers(identifiers)
+                                                   .createdDate(subdivisionDetail.getCreatedDate().toInstant().atOffset(ZoneOffset.UTC))
+                                                   .createdBy(subdivisionDetail.getCreatedBy())
+                                                   .lastModifiedDate(subdivisionDetail.getLastModifiedDate().toInstant().atOffset(ZoneOffset.UTC))
+                                                   .lastModifiedBy(subdivisionDetail.getLastModifiedBy())
+                                                   .action(subdivisionDetail.getAction())
+                                                   .importFileLocation(filePath)
+                                                   .build();
+            validateGeographyStagingDetail(geographyStagingDetail);
+            geographyStagingDetailDao.save(geographyStagingDetail);
+        });
+    }
+
+    private void saveLocationData(List<Object> results, String filePath) {
+        List<LocationDetail> locationDetailList = results.stream()
+                .map(obj -> (LocationDetail) obj)
+                .filter(locationDetail -> !locationDetail.getAction().equals(GeographyActionType.EXPORT))
+                .collect(Collectors.toList());
+
+        locationDetailList.forEach(locationDetail -> {
+            List<GeographyIdentifier> identifiers = getIdentifiers(locationDetail.getIdentifiers());
+            GeographyStagingDetail geographyStagingDetail = GeographyStagingDetail.builder()
+                                                   .locationId(locationDetail.getLocationId())
+                                                   .subdivisionId(locationDetail.getSubdivisionReferenceId())
+                                                   .countryId(locationDetail.getCountryReferenceId())
+                                                   .standardName(locationDetail.getStandardName())
+                                                   .status(GeographyImportStatus.STAGED)
+                                                   .identifiers(identifiers)
+                                                   .createdDate(locationDetail.getCreatedDate().toInstant().atOffset(ZoneOffset.UTC))
+                                                   .createdBy(locationDetail.getCreatedBy())
+                                                   .lastModifiedDate(locationDetail.getLastModifiedDate().toInstant().atOffset(ZoneOffset.UTC))
+                                                   .lastModifiedBy(locationDetail.getLastModifiedBy())
+                                                   .action(locationDetail.getAction())
+                                                   .importFileLocation(filePath)
+                                                   .build();
+            validateGeographyStagingDetail(geographyStagingDetail);
+            geographyStagingDetailDao.save(geographyStagingDetail);
+        });
+    }
+
+    private void validateGeographyStagingDetail(GeographyStagingDetail detail) {
+        //(countryDetail.getId() == 0 || identifiers.isEmpty()) ? GeographyImportStatus.FAILED : GeographyImportStatus.STAGED
+        //(subdivisionDetail.getId() == 0 || identifiers.isEmpty()) ? GeographyImportStatus.FAILED : GeographyImportStatus.STAGED
+        //(locationDetail.getLocationId() == 0 || identifiers.isEmpty()) ? GeographyImportStatus.FAILED : GeographyImportStatus.STAGED
+        //check duplicate record
+        //if duplicate mark status as duplicate data
+    }
+
+    private List<GeographyIdentifier> getIdentifiers(String value) {
+        List<GeographyIdentifier> results = new ArrayList<>();
+        String[] identifiers = value.split("\\|");
+        for (String identifier: identifiers) {
+            String[] typeAndValue = identifier.split("-");
+            results.add(GeographyIdentifier.builder().type(typeAndValue[0]).value(typeAndValue[1]).build());
+        }
+        return results;
+    }
+
+    private String uploadFileInAmazonS3(File fileToUpload, String fileName) {
+        String fileNameAppender = LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMDDHHMM"));
+        String yearDir = LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY"));
+        String filePath = "importfiles/" + yearDir + "/" + fileName.substring(0, fileName.lastIndexOf('.')) + "-" + fileNameAppender + ".xlsx";
+        amazonS3.putObject(geo_Management_s3_bucketName, filePath, fileToUpload);
+        return "s3://" + geo_Management_s3_bucketName + "/" + filePath;
     }
 
     private void validateFile(FormDataContentDisposition fileDetail, long fileSizeInBytes) {

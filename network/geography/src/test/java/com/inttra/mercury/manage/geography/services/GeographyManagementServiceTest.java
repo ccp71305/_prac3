@@ -5,6 +5,7 @@ import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
+import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -26,6 +27,9 @@ public class GeographyManagementServiceTest {
     @Mock
     private GeographyManagementDao geographyManagementDao;
 
+    @Mock
+    private GeographyStagingDetailDao geographyStagingDetailDao;
+
     private GeographyManagementService geographyManagementService;
 
     @Mock
@@ -33,7 +37,7 @@ public class GeographyManagementServiceTest {
 
     @Before
     public void setUp() {
-        geographyManagementService = new GeographyManagementService(geographyManagementDao, amazonS3, "");
+        geographyManagementService = new GeographyManagementService(geographyManagementDao, geographyStagingDetailDao, amazonS3, "");
     }
 
     @Test
