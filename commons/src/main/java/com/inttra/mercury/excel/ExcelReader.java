@@ -25,8 +25,6 @@ public class ExcelReader {
 
     private final int batchSize;
 
-    private int lastReadRowNumber;
-
     private boolean[] endOfSheet;
 
     public boolean getEndOfSheet(int index) {
