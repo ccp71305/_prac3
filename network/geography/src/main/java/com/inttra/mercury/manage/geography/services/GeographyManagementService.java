@@ -31,12 +31,15 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.manage.geography.model.Constants.ALLOWED_UPLOAD_FILE_EXTENSION;
 import static com.inttra.mercury.manage.geography.model.Constants.BATCH_SIZE_FOR_EXPORTS;
+import static com.inttra.mercury.manage.geography.model.Constants.COUNTRY_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.COUNTRY_SHEET_NAME;
 import static com.inttra.mercury.manage.geography.model.Constants.GEO_MANAGEMENT_FILE_STORAGE;
+import static com.inttra.mercury.manage.geography.model.Constants.LOCATION_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.LOCATION_SHEET_NAME;
 import static com.inttra.mercury.manage.geography.model.Constants.MAX_ITERATIONS_FOR_EXPORTS;
 import static com.inttra.mercury.manage.geography.model.Constants.MAX_UPLOAD_FILE_SIZE;
 import static com.inttra.mercury.manage.geography.model.Constants.ROW_OFFSET;
+import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_NAME;
 import static com.inttra.mercury.manage.geography.model.Constants.TOTAL_SHEET;
 
@@ -117,14 +120,14 @@ public class GeographyManagementService {
     }
 
     public void uploadGeographyData(InttraPrincipal loggedInUser, InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) throws IOException {
-        validateUploadedFile(fileDetail, fileSizeInBytes);
+        validateFile(fileDetail, fileSizeInBytes);
         File tempImportFile =  TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(fileInputStream, tempImportFile);
 
         ExcelReader reader = null;
         try {
             reader = new ExcelReader(tempImportFile, 5000);
-            validateUploadedFileContent(reader);
+            validateFileContent(reader);
             uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
             readAndSaveData(reader);
         } catch (InvalidFormatException e) {
@@ -146,13 +149,17 @@ public class GeographyManagementService {
         readAndSaveLocationData(reader);
     }
 
-    private void validateUploadedFileContent(ExcelReader reader) {
+    private void validateFileContent(ExcelReader reader) {
         if (TOTAL_SHEET != reader.getNumberOfSheets()) {
             throw new IllegalArgumentException("File not having required number of sheets.");
         }
 
         if (reader.validateSheetNames(Arrays.asList(COUNTRY_SHEET_NAME, SUBDIVISION_SHEET_NAME, LOCATION_SHEET_NAME))) {
             throw new IllegalArgumentException("File having incorrect sheet names.");
+        }
+
+        if (reader.validateSheetsColumns(Arrays.asList(COUNTRY_SHEET_COLUMN, SUBDIVISION_SHEET_COLUMN, LOCATION_SHEET_COLUMN))) {
+            throw new IllegalArgumentException("File having incorrect sheet columns.");
         }
     }
 
@@ -208,7 +215,7 @@ public class GeographyManagementService {
         amazonS3.putObject(geo_Management_s3_bucketName, fileName, fileToUpload);
     }
 
-    private void validateUploadedFile(FormDataContentDisposition fileDetail, long fileSizeInBytes) {
+    private void validateFile(FormDataContentDisposition fileDetail, long fileSizeInBytes) {
         if (fileSizeInBytes > MAX_UPLOAD_FILE_SIZE) {
             throw new IllegalArgumentException("File size exceeds the allowed limit");
         }

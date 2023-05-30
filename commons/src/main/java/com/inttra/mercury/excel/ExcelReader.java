@@ -104,11 +104,22 @@ public class ExcelReader {
 
     public boolean validateSheetNames(List<String> sheetNames) {
         for (String sheetName: sheetNames) {
-            if (this._workBook.getSheetIndex(sheetName) <= 0) {
+            if (this._workBook.getSheetIndex(sheetName) == -1) {
                 return true;
             }
         }
         return false;
     }
 
+    public boolean validateSheetsColumns(List<String[]> columns) {
+        for (int i = 0; i < getNumberOfSheets(); i++) {
+            XSSFRow row = (XSSFRow) this._workBook.getSheetAt(i).getRow(0);
+            for (int j = row.getFirstCellNum(); j < row.getLastCellNum(); j++) {
+                if(! row.getCell(j).getStringCellValue().equals(columns.get(i)[j])) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }
