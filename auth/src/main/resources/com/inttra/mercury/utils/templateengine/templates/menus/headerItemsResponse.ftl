@@ -7,7 +7,7 @@
         childItems:
           - itemName: myCompanyAccount
             itemLabel: ${langBundle['header.label.myCompanysAccount']}
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile
+            itemLinkUrl: ${environmentConfig.myAdminPortalURL}/company
           - itemName: myCompanyUsers
             itemLabel: ${langBundle['header.label.adminCompanysUsersLabel']}
             itemLinkUrl: ${environmentConfig.myAdminPortalURL}
@@ -86,7 +86,7 @@
     childItems: 
       - itemName: companyName
         itemLabel: ${(companyName)!}
-        itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile
+        itemLinkUrl: ${environmentConfig.myAdminPortalURL}/company
       - itemName: companyLocation
         itemLabel: ${(companyLocation)!}
       - itemName: inttraCompanyId
