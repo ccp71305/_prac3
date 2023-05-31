@@ -130,7 +130,7 @@ public class GeographyManagementService {
         return streamingOutput;
     }
 
-    public void uploadGeographyData(InttraPrincipal loggedInUser, InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) throws IOException {
+    public void uploadGeographyData(InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) throws IOException {
         validateFile(fileDetail, fileSizeInBytes);
         File tempImportFile =  TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(fileInputStream, tempImportFile);

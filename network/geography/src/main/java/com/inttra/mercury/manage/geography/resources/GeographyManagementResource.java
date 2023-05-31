@@ -72,7 +72,7 @@ public class GeographyManagementResource {
                                         @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws ServletException, IOException {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
-        this.geographyManagementService.uploadGeographyData(loggedInUser, uploadedInputStream, fileDetail, getContentLengthInBytes(request));
+        this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
 
         return Response.status(Response.Status.OK).entity("File uploaded successfully").build();
     }
