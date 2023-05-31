@@ -35,15 +35,16 @@ public class RSA {
         }
     }
 
-    private RSAPrivateKey getPrivateKeyFromString(String key) throws IOException, GeneralSecurityException {
+    public RSAPrivateKey getPrivateKeyFromString(String key) throws IOException, GeneralSecurityException {
         String privateKeyPEM = key;
         privateKeyPEM = privateKeyPEM.replace("\r|\n", "");
         privateKeyPEM = privateKeyPEM.replace("-----BEGIN PRIVATE KEY-----", "");
         privateKeyPEM = privateKeyPEM.replace("-----END PRIVATE KEY-----", "");
-        byte[] encoded = Base64.decodeBase64(privateKeyPEM);
+        byte[] decoded = Base64.decodeBase64(privateKeyPEM);
         KeyFactory kf = KeyFactory.getInstance("RSA");
-        PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(encoded);
+        PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(decoded);
         RSAPrivateKey privKey = (RSAPrivateKey) kf.generatePrivate(keySpec);
         return privKey;
     }
+
 }

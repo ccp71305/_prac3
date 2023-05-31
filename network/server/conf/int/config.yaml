@@ -167,6 +167,7 @@ serviceDefinitions:
     retryCount: 1
   - name: wavebl-registration-by-jwt
     uri: https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT
+    clientSecret: '${awsps:/inttra/int/mercuryservices/billoflading/waveblapiprivatekey}'
 
 subscriptionConfig:
   saltKey: /inttra/int/subscriptions/salt

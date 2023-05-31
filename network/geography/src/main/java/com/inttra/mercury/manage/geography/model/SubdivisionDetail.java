@@ -56,5 +56,5 @@ public class SubdivisionDetail {
 
     @NotNull
     @Column(index = 10, header = "Action", columnWidth = 10)
-    private String action;
+    private GeographyActionType action;
 }
