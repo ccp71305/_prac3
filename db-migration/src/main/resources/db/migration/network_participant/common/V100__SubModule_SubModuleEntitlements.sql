@@ -13,8 +13,8 @@ CREATE TABLE `Network`.`SubModule` (
                                        `lastModifiedBy` varchar(35) DEFAULT NULL,
                                        PRIMARY KEY (`id`),
                                        UNIQUE KEY `idx_u_module_submodule` (`module`,`submodule`),
-                                       KEY `idx_module_sub_module` (`module`,`submodule`),
-                                       CONSTRAINT `module_submodule_ibfx1` FOREIGN KEY (`module`) REFERENCES `Network`.`Module` (`code`)
+                                       KEY `idx_module_sub_module` (`module`,`submodule`)
+                                       -- ,CONSTRAINT `module_submodule_ibfx1` FOREIGN KEY (`module`) REFERENCES `Module` (`code`)
                                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO Network.SubModule (module, submodule, description, active, lastModifiedDate, lastModifiedBy)
