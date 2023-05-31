@@ -10,6 +10,8 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.SubModule;
+import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -156,6 +158,20 @@ public class NetworkParticipantServiceTest {
     }
 
     @Test
+    public void getSubModuleEntitlements() {
+        List<Entitlement> entitlementsfromDB = Arrays.asList(Entitlement.builder().module(ModuleType.ContainerEvent)
+                .subModules(Collections.singletonList(SubModuleEntitlement.builder()
+                        .subModule("PremiumVisibility")
+                        .build()))
+                .build());
+        given(entitlementsDao.getEntitlements(200)).willReturn(entitlementsfromDB);
+        List<Entitlement> entitlementList = networkParticipantService.getEntitlements(200);
+        Assert.assertNotNull(entitlementList);
+        Assert.assertEquals(3, entitlementList.size());
+        Assert.assertEquals("PremiumVisibility", entitlementList.get(0).getSubModules().get(0).getSubModule());
+    }
+
+    @Test
     public void getParticipantAttributeByNetworkParticipantId() {
         NetworkParticipantAttribute participantAttribute = NetworkParticipantAttribute.builder()
                 .networkParticipantId(200)
@@ -185,6 +201,25 @@ public class NetworkParticipantServiceTest {
         networkParticipantService.addParticipantAttribute(inttraPrincipal, participantAttribute);
         verify(networkParticipantDao, times(1)).addParticipantAttribute(any(NetworkParticipantAttribute.class));
         verifyNoMoreInteractions(networkParticipantDao);
+    }
+
+    @Test
+    public void addSubModuleEntitlement() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(200).inttraCompanyId(802441).build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(networkParticipant);
+        given(entitlementsDao.getAllSubmodules()).willReturn(Arrays.asList(SubModule.builder().id(1).module(ModuleType.ContainerEvent)
+                .subModule("PremiumVisibility")
+                .build()));
+        networkParticipantService.addSubModuleEntitlement(inttraPrincipal, ModuleType.ContainerEvent, SubModuleEntitlement.builder()
+                .subModule("PremiumVisibility")
+                .networkParticipantId(200)
+                .build());
+        verify(networkParticipantDao, times(1)).getNetworkParticipantById(eq(200));
+        verify(entitlementsDao, times(1)).getAllSubmodules();
+        verify(entitlementsDao, times(1)).getEntitlements(eq(200));
+        verify(entitlementsDao, times(1)).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
+        verifyNoMoreInteractions(networkParticipantDao, entitlementsDao);
     }
 
     @Test

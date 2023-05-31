@@ -16,6 +16,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
+import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
@@ -210,7 +211,6 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/entitlements")
-    @RolesAllowed({"NETWORK_ADMIN"})
     public List<Entitlement> getEntitlements(@QueryParam("networkParticipantId") int networkParticipantId) {
         if (networkParticipantId == 0) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -221,12 +221,13 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/entitlementsbyidentifier")
-    @RolesAllowed({"NETWORK_ADMIN"})
     public List<Entitlement> getEntitlementsByIdentifier(@NotNull @QueryParam("identifierType") IdentifierType identifierType, @QueryParam("identifiervalue") String identifierValue) {
         IdentifierType.validateIdentifierValue(identifierType, identifierValue);
         switch (identifierType) {
             case NetworkParticipantId:
                 return networkParticipantService.getEntitlements(Integer.valueOf(identifierValue));
+            case InttraCompanyId:
+                return networkParticipantService.getEntitlements(identifierValue);
             case EdiId:
                 return networkParticipantService.getAllEntitlements();
             case FtpId:
@@ -243,6 +244,17 @@ public class NetworkParticipantResource {
     public void addEntitlement(@NotNull @Valid Entitlement entitlement) {
         getNetworkParticipant(entitlement.getNetworkParticipantId());
         networkParticipantService.addEntitlement(entitlement);
+    }
+
+    @POST
+    @Timed
+    @Path("/{module}/submoduleentitlements")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void addSubModuleEntitlement(@Context SecurityContext securityContext,
+                                        @PathParam("module") ModuleType moduleType,
+                                        @NotNull @Valid SubModuleEntitlement subModuleEntitlement) {
+        final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        networkParticipantService.addSubModuleEntitlement(inttraPrincipal, moduleType, subModuleEntitlement);
     }
 
     @POST
