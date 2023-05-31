@@ -2197,9 +2197,11 @@ public class OutboundServiceTest {
         List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail0, subscriptionHashKey, null);
 
         Assert.assertNotNull(actionsPerformed);
-        Assert.assertEquals(actionsPerformed.size(), 2);
+        Assert.assertEquals(actionsPerformed.size(), 3);
         Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.APERAK_EDI, "371", null, null)));
         Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.APERAK_EDI, "432", null, null)));
+        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.APERAK_WATERMILL, "APERAK", null, null)));
+
 
     }
 }
