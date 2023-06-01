@@ -6,6 +6,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.model.ParticipantIdentifier;
+import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.IdentifierType;
@@ -24,9 +26,11 @@ import org.apache.commons.lang3.StringUtils;
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
@@ -248,13 +252,62 @@ public class NetworkParticipantResource {
 
     @POST
     @Timed
-    @Path("/{module}/submoduleentitlements")
+    @Path("/{module}/submoduleentitlement")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void addSubModuleEntitlement(@Context SecurityContext securityContext,
-                                        @PathParam("module") ModuleType moduleType,
+    public SubModuleEntitlement addSubModuleEntitlement(@Context SecurityContext securityContext,
+                                        @NotNull @Valid @PathParam("module") ModuleType moduleType,
                                         @NotNull @Valid SubModuleEntitlement subModuleEntitlement) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        networkParticipantService.addSubModuleEntitlement(inttraPrincipal, moduleType, subModuleEntitlement);
+        return networkParticipantService.addSubModuleEntitlement(inttraPrincipal, moduleType, subModuleEntitlement);
+    }
+
+    @GET
+    @Timed
+    @Path("/{module}/submoduleentitlement")
+    public List<SubModuleEntitlement> getSubModuleEntitlement(@NotNull @Valid @PathParam("module") ModuleType moduleType,
+                                                              @QueryParam("networkParticipantId") int networkParticipantId,
+                                                              @QueryParam("inttraCompanyId") String inttraCompanyId) {
+        ParticipantIdentifier participantIdentifier = null;
+        if(networkParticipantId > 0) {
+            participantIdentifier = ParticipantIdentifier.builder()
+                    .networkParticipantId(networkParticipantId)
+                    .type(ParticipantIdentifierType.NetworkParticipantId)
+                    .build();
+        }
+        else if(!Strings.isNullOrEmpty(inttraCompanyId)) {
+            participantIdentifier = ParticipantIdentifier.builder()
+                    .inttraCompanyId(inttraCompanyId)
+                    .type(ParticipantIdentifierType.INTTRACompanyId)
+                    .build();
+        }
+        else {
+            throw new IllegalArgumentException("Invalid NetworkParticipant Identifier. Either NetworkParticipantID or InttraCompanyId must be provided");
+        }
+
+        return networkParticipantService.getSubModuleEntitlements(moduleType, participantIdentifier);
+    }
+
+    @GET
+    @Timed
+    @Path("/{module}/submoduleentitlement/{subModuleEntitlementId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public SubModuleEntitlement getSubModuleEntitlementById(@Context SecurityContext securityContext,
+                                                              @NotNull @Valid @PathParam("module") ModuleType moduleType,
+                                                              @Positive @Valid @PathParam("subModuleEntitlementId") int subModuleEntitlementId) {
+        final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        return networkParticipantService.getSubModuleEntitlementById(subModuleEntitlementId)
+                .orElseThrow(() -> new NotFoundException("No SubModule Entitlement was found"));
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{module}/submoduleentitlement/{subModuleEntitlementId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void deleteSubModuleEntitlement(@Context SecurityContext securityContext,
+                                           @NotNull @Valid @PathParam("module") ModuleType moduleType,
+                                           @Positive @Valid @PathParam("subModuleEntitlementId") int subModuleEntitlementId) {
+        final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        networkParticipantService.deleteSubModuleEntitlement(subModuleEntitlementId);
     }
 
     @POST

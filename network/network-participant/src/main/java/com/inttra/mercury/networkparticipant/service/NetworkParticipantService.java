@@ -201,6 +201,11 @@ public class NetworkParticipantService {
             }
         });
 
+        //Add SubEntitlements
+        entitlements.forEach(entitlement -> {
+            entitlement.setSubModules(getSubModuleEntitlements(networkParticipantId, entitlement.getModule()));
+        });
+
         return entitlements.stream().distinct().collect(Collectors.toList());
     }
 
@@ -220,13 +225,13 @@ public class NetworkParticipantService {
         }
     }
 
-    public void addSubModuleEntitlement(InttraPrincipal loggedInUser, ModuleType moduleType, SubModuleEntitlement subModuleEntitlement) {
+    public SubModuleEntitlement addSubModuleEntitlement(InttraPrincipal loggedInUser, ModuleType moduleType, SubModuleEntitlement subModuleEntitlement) {
         subModuleEntitlement.setLastModifiedDate(new Date());
         subModuleEntitlement.setLastModifiedBy(loggedInUser.getId());
-        addSubModuleEntitlement(moduleType, subModuleEntitlement, false);
+        return addSubModuleEntitlement(moduleType, subModuleEntitlement, false);
     }
 
-    private void addSubModuleEntitlement(ModuleType moduleType, SubModuleEntitlement subModuleEntitlement, boolean ignoreIfFound) {
+    private SubModuleEntitlement addSubModuleEntitlement(ModuleType moduleType, SubModuleEntitlement subModuleEntitlement, boolean ignoreIfFound) {
         validateAndPrepSubModuleEntitlement(moduleType, subModuleEntitlement);
         Entitlement moduleSpecificEntitlement = getEntitlements(subModuleEntitlement.getNetworkParticipantId())
                 .stream().filter(entitlement ->  moduleType.equals(entitlement.getModule()))
@@ -242,6 +247,27 @@ public class NetworkParticipantService {
        else if(!ignoreIfFound) {
            throw new IllegalArgumentException("SubModule Entitlement is already present.");
        }
+       return entitlementsDao.getSubModuleEntitlementById(subModuleEntitlement.getId());
+    }
+
+    public List<SubModuleEntitlement> getSubModuleEntitlements(ModuleType moduleType, ParticipantIdentifier participantIdentifier) {
+        NetworkParticipant nParticipant = getNetworkParticipant(participantIdentifier)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid Network Participant Identifier"));
+        return getSubModuleEntitlements(nParticipant.getId(), moduleType);
+    }
+
+    private List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType) {
+        return entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType);
+    }
+
+    public void deleteSubModuleEntitlement(int subModuleEntitlementId) {
+        SubModuleEntitlement subModuleEntitlement = getSubModuleEntitlementById(subModuleEntitlementId)
+                .orElseThrow(() -> new NotFoundException("No SubModuleEntitlement was found"));
+        entitlementsDao.deleteSubModuleEntitlement(subModuleEntitlementId);
+    }
+
+    public Optional<SubModuleEntitlement> getSubModuleEntitlementById(int subModuleEntitlementId) {
+        return Optional.ofNullable(entitlementsDao.getSubModuleEntitlementById(subModuleEntitlementId));
     }
 
     private void validateAndPrepSubModuleEntitlement(ModuleType moduleType, SubModuleEntitlement subModuleEntitlement) {

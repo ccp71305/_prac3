@@ -4,8 +4,9 @@ import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.SubModule;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Many;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
@@ -28,9 +29,7 @@ public interface  NetworkParticipantEntitlementsMapper {
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
             @Result(column = "module", property = "module", javaType = ModuleType.class),
             @Result(column = "effectiveStartDt", property = "effectiveStartDateUtc"),
-            @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
-            @Result(property = "subModules", column = "networkParticipantId", javaType = List.class,
-                    many = @Many(select = "getSubEntitlements")),
+            @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc")
     })
     List<Entitlement> getEntitlements(@Param("id") int networkParticipantId);
 
@@ -44,15 +43,25 @@ public interface  NetworkParticipantEntitlementsMapper {
 
     @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, " +
             " sm.lastModifiedBy FROM Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm " +
-            " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId = #{id}")
-    List<SubModuleEntitlement> getSubEntitlements(@Param("id") int networkParticipantId);
+            " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId in " +
+            " (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{id}) and sm.module = #{module}")
+    List<SubModuleEntitlement> getSubEntitlements(@Param("id") int networkParticipantId, @Param("module") String module);
+
+    @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, " +
+            " sm.lastModifiedBy FROM Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm " +
+            " ON sme.submoduleId = sm.id WHERE sme.id = #{id}")
+    SubModuleEntitlement getSubEntitlementById(@Param("id") int subModuleEntitlementId);
 
 
     @Insert("INSERT INTO Network.SubModuleEntitlement " +
             " (networkParticipantId, submoduleId, lastModifiedDate, lastModifiedBy) " +
             " VALUES (#{sme.networkParticipantId ,jdbcType=NUMERIC}, #{sme.submoduleId ,jdbcType=NUMERIC}, " +
             " CURRENT_TIMESTAMP, #{sme.lastModifiedBy, jdbcType=VARCHAR})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertSubModuleEntitlement(@Param("sme") SubModuleEntitlement subModuleEntitlement);
+
+    @Delete("DELETE FROM Network.SubModuleEntitlement WHERE id=#{id}")
+    void deleteSubmoduleEntitlement(@Param("id") int subModuleEntitlementId);
 
 
     @Select("SELECT id, module, submodule, description, active, lastModifiedDate, " +
