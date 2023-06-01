@@ -40,6 +40,7 @@
     <modules>
         <module>visibility-commons</module>
         <module>visibility-inbound</module>
+        <module>visibility-wm-inbound-processor</module>
         <module>visibility-matcher</module>
         <module>visibility-outbound</module>
         <module>visibility-pending</module>

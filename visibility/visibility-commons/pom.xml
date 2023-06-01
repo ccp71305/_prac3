@@ -14,6 +14,9 @@
         <version>1.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
+    <properties>
+        <visibility-model-s3-repo-url>s3://inttra-deployment/Visibility/repo</visibility-model-s3-repo-url>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -202,8 +205,40 @@
             <artifactId>log4j-api</artifactId>
             <version>2.18.0</version>
         </dependency>
+        <dependency>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+            <version>2.0.1.Final</version>
+        </dependency>
     </dependencies>
-
+    <profiles>
+        <profile>
+            <id>visibility-model</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>visibility-model</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <finalName>visibility-model-${project.version}.M</finalName>
+                                    <includes>
+                                        <include>com/inttra/mercury/visibility/common/model/</include>
+                                    </includes>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
     <build>
         <plugins>
             <plugin>
