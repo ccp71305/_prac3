@@ -2,7 +2,6 @@ package com.inttra.mercury.shippinginstruction.service;
 
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
-import com.inttra.mercury.shippinginstruction.dao.SIDao;
 import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Reference;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.TransportDetail;
@@ -10,24 +9,19 @@ import com.inttra.mercury.shippinginstruction.model.Common.Cargo;
 import com.inttra.mercury.shippinginstruction.model.Common.Party;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
-import com.inttra.mercury.shippinginstruction.resources.SIResource;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
-import org.assertj.core.api.Assertions;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
-import org.mockito.stubbing.Answer;
 
 import java.util.Arrays;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
 public class SIServiceTest {
@@ -78,8 +72,8 @@ public class SIServiceTest {
     @Test
     public void shouldMatchSummaryResponse() {
         SummaryResponse response = siService.getSISummary(12345, 7);
-        Assertions.assertThat(response.getAcceptedStatusCount()).isEqualTo(1);
-        Assertions.assertThat(response.getSubmittedStatusCount()).isEqualTo(1);
+        Assert.assertEquals(response.getAcceptedStatusCount(), 1);
+        Assert.assertEquals(response.getSubmittedStatusCount(), 1);
     }
 
     @Test
