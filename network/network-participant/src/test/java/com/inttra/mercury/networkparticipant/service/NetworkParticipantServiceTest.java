@@ -4,6 +4,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.model.ParticipantIdentifier;
+import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -169,6 +171,36 @@ public class NetworkParticipantServiceTest {
         Assert.assertNotNull(entitlementList);
         Assert.assertEquals(3, entitlementList.size());
         Assert.assertEquals("PremiumVisibility", entitlementList.get(0).getSubModules().get(0).getSubModule());
+    }
+
+    @Test
+    public void getSubModuleEntitlementsByModule() {
+        List<SubModuleEntitlement> subModuleEntitlementListFromDB = Arrays.asList(SubModuleEntitlement.builder()
+                .submoduleId(1)
+                .subModule("PremiumVisibility")
+                .build());
+        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent))).willReturn(subModuleEntitlementListFromDB);
+        given(networkParticipantDao.getNetworkParticipantById(200)).willReturn(NetworkParticipant.builder().id(200).build());
+        List<SubModuleEntitlement> subModuleEntitlementList = networkParticipantService.getSubModuleEntitlements(ModuleType.ContainerEvent, ParticipantIdentifier.builder()
+                .networkParticipantId(200)
+                .type(ParticipantIdentifierType.NetworkParticipantId)
+                .build());
+        Assert.assertNotNull(subModuleEntitlementList);
+        Assert.assertEquals(1, subModuleEntitlementList.size());
+        Assert.assertEquals("PremiumVisibility", subModuleEntitlementList.get(0).getSubModule());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void getSubModuleEntitlementsByModuleEx() {
+        List<SubModuleEntitlement> subModuleEntitlementListFromDB = Arrays.asList(SubModuleEntitlement.builder()
+                .submoduleId(1)
+                .subModule("PremiumVisibility")
+                .build());
+        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent))).willReturn(subModuleEntitlementListFromDB);
+        List<SubModuleEntitlement> subModuleEntitlementList = networkParticipantService.getSubModuleEntitlements(ModuleType.ContainerEvent, ParticipantIdentifier.builder()
+                .networkParticipantId(200)
+                .type(ParticipantIdentifierType.NetworkParticipantId)
+                .build());
     }
 
     @Test
