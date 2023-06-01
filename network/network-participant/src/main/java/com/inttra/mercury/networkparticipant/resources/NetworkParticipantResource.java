@@ -290,6 +290,7 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/{module}/submoduleentitlement/{subModuleEntitlementId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public SubModuleEntitlement getSubModuleEntitlementById(@Context SecurityContext securityContext,
                                                               @NotNull @Valid @PathParam("module") ModuleType moduleType,
                                                               @Positive @Valid @PathParam("subModuleEntitlementId") int subModuleEntitlementId) {
