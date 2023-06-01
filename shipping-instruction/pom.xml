@@ -17,23 +17,12 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <argparse4j.version>0.8.0</argparse4j.version>
-        <testng.version>6.8</testng.version>
-        <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
-        <unitofmeasure.version>1.0.8</unitofmeasure.version>
-        <guava-retrying.version>2.0.0</guava-retrying.version>
-        <dynamodb-local.version>1.11.86</dynamodb-local.version>
-        <sqlite4java.version>1.0.392</sqlite4java.version>
         <elasticsearch.version>7.9.0</elasticsearch.version>
-        <jest.version>5.3.3</jest.version>
-        <vc.inreach.aws.version>0.0.20</vc.inreach.aws.version>
         <swagger.version>1.5.15</swagger.version>
         <swagger.compile.version>3.1.7</swagger.compile.version>
         <surefire.excluded.groups>integration,canary</surefire.excluded.groups>
         <si-model-s3-repo-url>s3://inttra-deployment/Shipping-instruction/repo</si-model-s3-repo-url>
-        <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
         <oracle.ojdbc10.version>19.14.0.0</oracle.ojdbc10.version>
-        <mybatis.version>3.4.5</mybatis.version>
     </properties>
 
     <distributionManagement>
@@ -50,10 +39,6 @@
             <artifactId>commons</artifactId>
             <version>1.R.Alpha-02</version>
             <exclusions>
-                <!--<exclusion>
-                    <groupId>io.searchbox</groupId>
-                    <artifactId>jest</artifactId>
-                </exclusion>-->
                 <exclusion>
                     <groupId>org.mariadb.jdbc</groupId>
                     <artifactId>mariadb-java-client</artifactId>
