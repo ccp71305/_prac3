@@ -48,8 +48,8 @@ public class CountryDetail {
     @Column(index = 7, header = "Identifiers", columnWidth = 50)
     private String identifiers;
 
-    @Column(index = 8, header = "AlternameNames", columnWidth = 20)
-    private String alternameNames;
+    @Column(index = 8, header = "AlternateNames", columnWidth = 20)
+    private String alternateNames;
 
     @NotNull
     @Column(index = 9, header = "Action", columnWidth = 10)

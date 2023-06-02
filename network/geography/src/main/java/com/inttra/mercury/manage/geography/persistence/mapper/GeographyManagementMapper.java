@@ -18,7 +18,7 @@ public interface GeographyManagementMapper {
             "c.createdBy, " +
             "c.lastModifiedDate, " +
             "c.lastModifiedBy, " +
-            "GROUP_CONCAT(CONCAT(ci.type, '-', ci.value) SEPARATOR '|') AS identifiers " +
+            "GROUP_CONCAT(DISTINCT (CONCAT(ci.type, '-', ci.value)) SEPARATOR '|') AS identifiers " +
             "FROM Network.Country c " +
             "JOIN Network.CountryIdentifier ci " +
             "WHERE c.Id = ci.countryReferenceId " +
@@ -35,7 +35,7 @@ public interface GeographyManagementMapper {
             "s.createdBy, " +
             "s.lastModifiedDate, " +
             "s.lastModifiedBy, " +
-            "GROUP_CONCAT(CONCAT(si.type, '-', si.value) SEPARATOR '|') AS identifiers " +
+            "GROUP_CONCAT(DISTINCT (CONCAT(si.type, '-', si.value)) SEPARATOR '|') AS identifiers " +
             "FROM Network.Subdivision s " +
             "JOIN Network.SubdivisionIdentifier si " +
             "WHERE s.Id = si.subdivisionReferenceId " +
@@ -53,10 +53,12 @@ public interface GeographyManagementMapper {
             "l.createdBy, " +
             "l.lastModifiedDate, " +
             "l.lastModifiedBy, " +
-            "GROUP_CONCAT(CONCAT(li.type, '-', li.value) SEPARATOR '|') AS identifiers " +
+            "GROUP_CONCAT(DISTINCT (CONCAT(li.type, '-', li.value)) SEPARATOR '|') AS identifiers, " +
+            "GROUP_CONCAT(DISTINCT (lf.functionCode) SEPARATOR '|') AS functionCodes " +
             "FROM Network.Location l " +
             "JOIN Network.LocationIdentifier li " +
-            "WHERE l.Id = li.locationReferenceId " +
+            "JOIN Network.LocationFunction lf " +
+            "WHERE l.Id = li.locationReferenceId AND l.id = lf.locationReferenceId " +
             "GROUP BY li.locationReferenceId " +
             "LIMIT #{limit} OFFSET #{offset}")
     List<LocationDetail> getBatchedLocations(@Param("limit") int limit, @Param("offset") int offset);

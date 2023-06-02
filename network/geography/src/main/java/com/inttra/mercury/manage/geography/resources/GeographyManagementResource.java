@@ -13,6 +13,8 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.StreamingOutput;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Singleton
 @Path("/reference/geography/manage")
@@ -22,7 +24,8 @@ import javax.ws.rs.core.StreamingOutput;
 public class GeographyManagementResource {
 
     private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
-    private static final String GEO_MASTER_DATA_FILE_NAME = "GeoMasterData.xlsx";
+    public static final String GEO_MASTER_DATA_FILE_NAME = "GeographyExport-$";
+    public static final String GEO_MASTER_DATA_FILE_EXTENSION = ".xlsx";
 
     private final GeographyManagementService geographyManagementService;
 
@@ -39,10 +42,12 @@ public class GeographyManagementResource {
     //role need to add
     public Response exportGeographyData() {
         StreamingOutput streamingOutput = this.geographyManagementService.getGeographyDataToExport();
-
+        String fileName = GEO_MASTER_DATA_FILE_NAME +
+                          LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
+                          GEO_MASTER_DATA_FILE_EXTENSION;
         return Response.ok(streamingOutput)
                 .header("Content-Type", APPLICATION_EXCEL)
-                .header("Content-Disposition", "attachment; filename=" + GEO_MASTER_DATA_FILE_NAME)
+                .header("Content-Disposition", "attachment; filename=" + fileName)
                 .build();
     }
 }
