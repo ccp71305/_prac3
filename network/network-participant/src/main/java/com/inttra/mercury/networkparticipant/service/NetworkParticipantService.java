@@ -17,6 +17,8 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierT
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
+import com.inttra.mercury.networkparticipant.model.SubModule;
+import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -32,6 +34,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -182,6 +185,11 @@ public class NetworkParticipantService {
         networkParticipantDao.deleteNetworkParticipant(id);
     }
 
+    public List<Entitlement> getEntitlements(String inttraCompanyId) {
+        NetworkParticipant nParticipant = Optional.ofNullable(getNetworkParticipant(inttraCompanyId)).orElseThrow(() -> new NotFoundException("No NetworkParticipant found with the given inttraCompanyId: " + inttraCompanyId));
+        return getEntitlements(nParticipant.getId());
+    }
+
     public List<Entitlement> getEntitlements(int networkParticipantId) {
         List<Entitlement> entitlements = new ArrayList<>();
         entitlements.addAll(entitlementsDao.getEntitlements(networkParticipantId)); // Entitlements from DB
@@ -193,11 +201,16 @@ public class NetworkParticipantService {
             }
         });
 
+        //Add SubEntitlements
+        entitlements.forEach(entitlement -> {
+            entitlement.setSubModules(getSubModuleEntitlements(networkParticipantId, entitlement.getModule()));
+        });
+
         return entitlements.stream().distinct().collect(Collectors.toList());
     }
 
     public void addEntitlement(Entitlement entitlement) {
-        List<Entitlement> entitlements = getEntitlements(entitlement.getNetworkParticipantId());
+        List<Entitlement> entitlements = entitlementsDao.getEntitlements(entitlement.getNetworkParticipantId());
 
         for (Entitlement existingEntitlement : entitlements) {
             if (existingEntitlement.getModule().equals(entitlement.getModule())) {
@@ -206,6 +219,67 @@ public class NetworkParticipantService {
         }
 
         entitlementsDao.addEntitlement(entitlement);
+
+        if(entitlement.getSubModules() != null && !entitlement.getSubModules().isEmpty()) {
+            entitlement.getSubModules().forEach(sme -> addSubModuleEntitlement(entitlement.getModule(), sme, true));
+        }
+    }
+
+    public SubModuleEntitlement addSubModuleEntitlement(InttraPrincipal loggedInUser, ModuleType moduleType, SubModuleEntitlement subModuleEntitlement) {
+        subModuleEntitlement.setLastModifiedDate(new Date());
+        subModuleEntitlement.setLastModifiedBy(loggedInUser.getId());
+        return addSubModuleEntitlement(moduleType, subModuleEntitlement, false);
+    }
+
+    private SubModuleEntitlement addSubModuleEntitlement(ModuleType moduleType, SubModuleEntitlement subModuleEntitlement, boolean ignoreIfFound) {
+        validateAndPrepSubModuleEntitlement(moduleType, subModuleEntitlement);
+        Entitlement moduleSpecificEntitlement = getEntitlements(subModuleEntitlement.getNetworkParticipantId())
+                .stream().filter(entitlement ->  moduleType.equals(entitlement.getModule()))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Entitlement must be first added."));
+
+       Optional<SubModuleEntitlement> subModuleEntitlementFromDB = Optional.ofNullable(moduleSpecificEntitlement)
+               .map(Entitlement::getSubModules).stream().flatMap(List::stream)
+               .filter(sme -> sme.getSubModule().equalsIgnoreCase(subModuleEntitlement.getSubModule()))
+               .findFirst();
+       if(subModuleEntitlementFromDB.isEmpty()) {
+           entitlementsDao.insertSubModuleEntitlement(subModuleEntitlement);
+       }
+       else if(!ignoreIfFound) {
+           throw new IllegalArgumentException("SubModule Entitlement is already present.");
+       }
+       return entitlementsDao.getSubModuleEntitlementById(subModuleEntitlement.getId());
+    }
+
+    public List<SubModuleEntitlement> getSubModuleEntitlements(ModuleType moduleType, ParticipantIdentifier participantIdentifier) {
+        NetworkParticipant nParticipant = getNetworkParticipant(participantIdentifier)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid Network Participant Identifier"));
+        return getSubModuleEntitlements(nParticipant.getId(), moduleType);
+    }
+
+    private List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType) {
+        return entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType);
+    }
+
+    public void deleteSubModuleEntitlement(int subModuleEntitlementId) {
+        SubModuleEntitlement subModuleEntitlement = getSubModuleEntitlementById(subModuleEntitlementId)
+                .orElseThrow(() -> new NotFoundException("No SubModuleEntitlement was found"));
+        entitlementsDao.deleteSubModuleEntitlement(subModuleEntitlementId);
+    }
+
+    public Optional<SubModuleEntitlement> getSubModuleEntitlementById(int subModuleEntitlementId) {
+        return Optional.ofNullable(entitlementsDao.getSubModuleEntitlementById(subModuleEntitlementId));
+    }
+
+    private void validateAndPrepSubModuleEntitlement(ModuleType moduleType, SubModuleEntitlement subModuleEntitlement) {
+        NetworkParticipant nParticipant = Optional.ofNullable(networkParticipantDao.getNetworkParticipantById(subModuleEntitlement.getNetworkParticipantId()))
+                .orElseThrow(() -> new IllegalArgumentException("Invalid NetworkParticipant Id"));
+        SubModule filteredSubModule = entitlementsDao.getAllSubmodules().stream()
+                .filter(sm -> moduleType.equals(sm.getModule()))
+                .filter(Objects::nonNull)
+                .filter(subModule -> subModule.getSubModule().equalsIgnoreCase(subModuleEntitlement.getSubModule()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Give Submodule does not match with the system configuration"));
+        subModuleEntitlement.setSubmoduleId(filteredSubModule.getId());
     }
 
     private List<Entitlement> getDefaultEntitlements() {

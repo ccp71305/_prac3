@@ -23,8 +23,8 @@ import java.util.Date;
 @Data
 @GroupHeaders(value = {
         @GroupHeader(rowIndex = 0, title = "SOURCE: BOOKING", mergeCells = true, mergeCellsStartAt = "A1", mergeCellsEndAt = "O1"),
-        @GroupHeader(rowIndex = 0, title = "SOURCE: CONTAINER EVENTS", mergeCells = true, mergeCellsStartAt = "P1", mergeCellsEndAt = "W1"),
-        @GroupHeader(rowIndex = 0, title = "SOURCE: BOOKING", mergeCells = true, mergeCellsStartAt = "X1", mergeCellsEndAt = "AZ1")
+        @GroupHeader(rowIndex = 0, title = "SOURCE: CONTAINER EVENTS", mergeCells = true, mergeCellsStartAt = "P1", mergeCellsEndAt = "X1"),
+        @GroupHeader(rowIndex = 0, title = "SOURCE: BOOKING", mergeCells = true, mergeCellsStartAt = "Y1", mergeCellsEndAt = "BA1")
 })
 public class BookingDetail {
 
@@ -213,7 +213,7 @@ public class BookingDetail {
 
     private String childBookingNumbers;
 
-    @Column(index = 51, header = "Carrier Comments", columnWidth = 50)
+    @Column(index = 52, header = "Carrier Comments", columnWidth = 50)
     private String carrierComments;
 
 

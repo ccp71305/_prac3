@@ -4,12 +4,16 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.model.ParticipantIdentifier;
+import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.SubModule;
+import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -21,7 +25,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.stubbing.Answer;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
@@ -33,9 +39,11 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.times;
@@ -156,6 +164,50 @@ public class NetworkParticipantServiceTest {
     }
 
     @Test
+    public void getSubModuleEntitlements() {
+        List<Entitlement> entitlementsfromDB = Arrays.asList(Entitlement.builder().module(ModuleType.ContainerEvent)
+                .build());
+        given(entitlementsDao.getEntitlements(200)).willReturn(entitlementsfromDB);
+        List<SubModuleEntitlement> subModuleEntitlementListFromDB = Arrays.asList(SubModuleEntitlement.builder()
+                .submoduleId(1)
+                .subModule("PremiumVisibility")
+                .build());
+        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent))).willReturn(subModuleEntitlementListFromDB);
+
+        List<Entitlement> entitlementList = networkParticipantService.getEntitlements(200);
+        Assert.assertNotNull(entitlementList);
+        Entitlement containerEventEntitlement = entitlementList.stream().filter(en -> ModuleType.ContainerEvent.equals(en.getModule())).findFirst().orElse(null);
+        Assert.assertNotNull(containerEventEntitlement);
+        Assert.assertEquals(3, entitlementList.size());
+        Assert.assertEquals("PremiumVisibility", containerEventEntitlement.getSubModules().get(0).getSubModule());
+    }
+
+    @Test
+    public void getSubModuleEntitlementsByModule() {
+        List<SubModuleEntitlement> subModuleEntitlementListFromDB = Arrays.asList(SubModuleEntitlement.builder()
+                .submoduleId(1)
+                .subModule("PremiumVisibility")
+                .build());
+        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent))).willReturn(subModuleEntitlementListFromDB);
+        given(networkParticipantDao.getNetworkParticipantById(200)).willReturn(NetworkParticipant.builder().id(200).build());
+        List<SubModuleEntitlement> subModuleEntitlementList = networkParticipantService.getSubModuleEntitlements(ModuleType.ContainerEvent, ParticipantIdentifier.builder()
+                .networkParticipantId(200)
+                .type(ParticipantIdentifierType.NetworkParticipantId)
+                .build());
+        Assert.assertNotNull(subModuleEntitlementList);
+        Assert.assertEquals(1, subModuleEntitlementList.size());
+        Assert.assertEquals("PremiumVisibility", subModuleEntitlementList.get(0).getSubModule());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void getSubModuleEntitlementsByModuleEx() {
+        networkParticipantService.getSubModuleEntitlements(ModuleType.ContainerEvent, ParticipantIdentifier.builder()
+                .networkParticipantId(200)
+                .type(ParticipantIdentifierType.NetworkParticipantId)
+                .build());
+    }
+
+    @Test
     public void getParticipantAttributeByNetworkParticipantId() {
         NetworkParticipantAttribute participantAttribute = NetworkParticipantAttribute.builder()
                 .networkParticipantId(200)
@@ -185,6 +237,41 @@ public class NetworkParticipantServiceTest {
         networkParticipantService.addParticipantAttribute(inttraPrincipal, participantAttribute);
         verify(networkParticipantDao, times(1)).addParticipantAttribute(any(NetworkParticipantAttribute.class));
         verifyNoMoreInteractions(networkParticipantDao);
+    }
+
+    @Test
+    public void addSubModuleEntitlement() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(200).inttraCompanyId(802441).build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(networkParticipant);
+        given(entitlementsDao.getAllSubmodules()).willReturn(Arrays.asList(SubModule.builder().id(1).module(ModuleType.ContainerEvent)
+                .subModule("PremiumVisibility")
+                .build()));
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                SubModuleEntitlement subModuleEntitlement = invocation.getArgument(0);
+                subModuleEntitlement.setId(101);
+                return subModuleEntitlement;
+            }
+        }).when(entitlementsDao).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
+        when(entitlementsDao.getSubModuleEntitlementById(101)).thenReturn(SubModuleEntitlement
+                .builder()
+                .subModule("PremiumVisibility")
+                .submoduleId(101)
+                .submoduleId(1)
+                .build());
+        networkParticipantService.addSubModuleEntitlement(inttraPrincipal, ModuleType.ContainerEvent, SubModuleEntitlement.builder()
+                .subModule("PremiumVisibility")
+                .networkParticipantId(200)
+                .build());
+        verify(networkParticipantDao, times(1)).getNetworkParticipantById(eq(200));
+        verify(entitlementsDao, times(1)).getAllSubmodules();
+        verify(entitlementsDao, times(1)).getEntitlements(eq(200));
+        verify(entitlementsDao, times(1)).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
+        verify(entitlementsDao, times(3)).getSubModuleEntitlements(anyInt(), any(ModuleType.class) );
+        verify(entitlementsDao, times(1)).getSubModuleEntitlementById(101);
+        verifyNoMoreInteractions(networkParticipantDao, entitlementsDao);
     }
 
     @Test
