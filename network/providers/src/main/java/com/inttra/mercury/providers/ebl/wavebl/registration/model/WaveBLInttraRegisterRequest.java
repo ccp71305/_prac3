@@ -2,7 +2,6 @@ package com.inttra.mercury.providers.ebl.wavebl.registration.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.providers.common.model.ProviderRequest;
 import lombok.AllArgsConstructor;
