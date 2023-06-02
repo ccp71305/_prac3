@@ -42,7 +42,7 @@ public class WaveBLInttraRegisterRequest extends ProviderRequest {
     @NotEmpty
     private String emailAddress;
 
-    @NotEmpty
+    @NotEmpty(message = "Phone number must not be empty")
     private String phoneNumber;
 
     @NotEmpty
