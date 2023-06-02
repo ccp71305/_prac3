@@ -147,6 +147,7 @@ public class NetworkParticipantServiceTest {
         List<Entitlement> entitlementsfromDB = Arrays.asList(Entitlement.builder().module(ModuleType.Booking).build(),
                 Entitlement.builder().module(ModuleType.OceanSchedule).build());
         given(entitlementsDao.getEntitlements(200)).willReturn(entitlementsfromDB);
+        given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(NetworkParticipant.builder().id(200).build());
         List<Entitlement> entitlementList = networkParticipantService.getEntitlements(200);
         Assert.assertNotNull(entitlementList);
         Assert.assertEquals(5, entitlementList.size());
@@ -157,6 +158,7 @@ public class NetworkParticipantServiceTest {
         List<Entitlement> entitlementsfromDB = Arrays.asList(Entitlement.builder().module(ModuleType.Booking).build(),
                 Entitlement.builder().module(ModuleType.OceanSchedule).build(), Entitlement.builder().module(ModuleType.ContainerEvent).build(),
                 Entitlement.builder().module(ModuleType.VAS).build());
+        given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(NetworkParticipant.builder().id(200).build());
         given(entitlementsDao.getEntitlements(200)).willReturn(entitlementsfromDB);
         List<Entitlement> entitlementList = networkParticipantService.getEntitlements(200);
         Assert.assertNotNull(entitlementList);
@@ -172,8 +174,8 @@ public class NetworkParticipantServiceTest {
                 .submoduleId(1)
                 .subModule("PremiumVisibility")
                 .build());
-        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent))).willReturn(subModuleEntitlementListFromDB);
-
+        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent), eq(false))).willReturn(subModuleEntitlementListFromDB);
+        given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(NetworkParticipant.builder().id(200).build());
         List<Entitlement> entitlementList = networkParticipantService.getEntitlements(200);
         Assert.assertNotNull(entitlementList);
         Entitlement containerEventEntitlement = entitlementList.stream().filter(en -> ModuleType.ContainerEvent.equals(en.getModule())).findFirst().orElse(null);
@@ -188,12 +190,12 @@ public class NetworkParticipantServiceTest {
                 .submoduleId(1)
                 .subModule("PremiumVisibility")
                 .build());
-        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent))).willReturn(subModuleEntitlementListFromDB);
+        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent), eq(false))).willReturn(subModuleEntitlementListFromDB);
         given(networkParticipantDao.getNetworkParticipantById(200)).willReturn(NetworkParticipant.builder().id(200).build());
         List<SubModuleEntitlement> subModuleEntitlementList = networkParticipantService.getSubModuleEntitlements(ModuleType.ContainerEvent, ParticipantIdentifier.builder()
                 .networkParticipantId(200)
                 .type(ParticipantIdentifierType.NetworkParticipantId)
-                .build());
+                .build(), false);
         Assert.assertNotNull(subModuleEntitlementList);
         Assert.assertEquals(1, subModuleEntitlementList.size());
         Assert.assertEquals("PremiumVisibility", subModuleEntitlementList.get(0).getSubModule());
@@ -204,7 +206,7 @@ public class NetworkParticipantServiceTest {
         networkParticipantService.getSubModuleEntitlements(ModuleType.ContainerEvent, ParticipantIdentifier.builder()
                 .networkParticipantId(200)
                 .type(ParticipantIdentifierType.NetworkParticipantId)
-                .build());
+                .build(), false);
     }
 
     @Test
@@ -265,11 +267,11 @@ public class NetworkParticipantServiceTest {
                 .subModule("PremiumVisibility")
                 .networkParticipantId(200)
                 .build());
-        verify(networkParticipantDao, times(1)).getNetworkParticipantById(eq(200));
+        verify(networkParticipantDao, times(2)).getNetworkParticipantById(eq(200));
         verify(entitlementsDao, times(1)).getAllSubmodules();
         verify(entitlementsDao, times(1)).getEntitlements(eq(200));
         verify(entitlementsDao, times(1)).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
-        verify(entitlementsDao, times(3)).getSubModuleEntitlements(anyInt(), any(ModuleType.class) );
+        verify(entitlementsDao, times(3)).getSubModuleEntitlements(anyInt(), any(ModuleType.class), eq(false));
         verify(entitlementsDao, times(1)).getSubModuleEntitlementById(101);
         verifyNoMoreInteractions(networkParticipantDao, entitlementsDao);
     }

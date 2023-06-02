@@ -42,11 +42,12 @@ public class EntitlementsDao {
         mapper.deleteSubmoduleEntitlement(subModuleEntitlementId);
     }
 
-    public List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType) {
-        return mapper.getSubEntitlements(networkParticipantId, moduleType.name());
+    public List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent) {
+        return fromParent ? mapper.getSubModuleEntitlementsFromParent(networkParticipantId, moduleType.name()) :
+                mapper.getSubModuleEntitlements(networkParticipantId, moduleType.name());
     }
 
     public SubModuleEntitlement getSubModuleEntitlementById(int subModuleEntitlementId) {
-        return mapper.getSubEntitlementById(subModuleEntitlementId);
+        return mapper.getSubModuleEntitlementById(subModuleEntitlementId);
     }
 }

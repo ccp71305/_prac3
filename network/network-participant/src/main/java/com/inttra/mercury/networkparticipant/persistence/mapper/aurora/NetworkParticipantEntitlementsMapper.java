@@ -24,7 +24,7 @@ public interface  NetworkParticipantEntitlementsMapper {
 
     @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Entitlement e " +
             "LEFT JOIN Module m ON m.code = e.module " +
-            "WHERE networkParticipantId in (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{id})")
+            "WHERE networkParticipantId = #{id}")
     @Results(id="EntitlementResult", value = {
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
             @Result(column = "module", property = "module", javaType = ModuleType.class),
@@ -43,14 +43,20 @@ public interface  NetworkParticipantEntitlementsMapper {
 
     @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, " +
             " sm.lastModifiedBy FROM Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm " +
-            " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId in " +
-            " (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{id}) and sm.module = #{module}")
-    List<SubModuleEntitlement> getSubEntitlements(@Param("id") int networkParticipantId, @Param("module") String module);
+            " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId =#{id} and sm.module = #{module}")
+    List<SubModuleEntitlement> getSubModuleEntitlements(@Param("id") int networkParticipantId, @Param("module") String module);
+
+
+    @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, " +
+            " sm.lastModifiedBy FROM Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm " +
+            " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId in (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) " +
+            " as id from NetworkParticipant n where Id=#{id}) and sm.module = #{module}")
+    List<SubModuleEntitlement> getSubModuleEntitlementsFromParent(@Param("id") int networkParticipantId, @Param("module") String module);
 
     @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, " +
             " sm.lastModifiedBy FROM Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm " +
             " ON sme.submoduleId = sm.id WHERE sme.id = #{id}")
-    SubModuleEntitlement getSubEntitlementById(@Param("id") int subModuleEntitlementId);
+    SubModuleEntitlement getSubModuleEntitlementById(@Param("id") int subModuleEntitlementId);
 
 
     @Insert("INSERT INTO Network.SubModuleEntitlement " +

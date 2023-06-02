@@ -266,7 +266,8 @@ public class NetworkParticipantResource {
     @Path("/{module}/submoduleentitlement")
     public List<SubModuleEntitlement> getSubModuleEntitlement(@NotNull @Valid @PathParam("module") ModuleType moduleType,
                                                               @QueryParam("networkParticipantId") int networkParticipantId,
-                                                              @QueryParam("inttraCompanyId") String inttraCompanyId) {
+                                                              @QueryParam("inttraCompanyId") String inttraCompanyId,
+                                                              @QueryParam("fromParent") boolean fromParent) {
         ParticipantIdentifier participantIdentifier = null;
         if(networkParticipantId > 0) {
             participantIdentifier = ParticipantIdentifier.builder()
@@ -284,7 +285,7 @@ public class NetworkParticipantResource {
             throw new IllegalArgumentException("Invalid NetworkParticipant Identifier. Either NetworkParticipantID or InttraCompanyId must be provided");
         }
 
-        return networkParticipantService.getSubModuleEntitlements(moduleType, participantIdentifier);
+        return networkParticipantService.getSubModuleEntitlements(moduleType, participantIdentifier, fromParent);
     }
 
     @GET
