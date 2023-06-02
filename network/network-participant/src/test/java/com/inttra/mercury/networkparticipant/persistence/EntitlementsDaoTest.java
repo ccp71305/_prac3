@@ -73,7 +73,7 @@ public class EntitlementsDaoTest {
                 .lastModifiedBy("Admin")
                 .lastModifiedDate(new Date())
                 .build());
-        List<SubModuleEntitlement> subModuleEntitlementList = persistenceLayer.getSubModuleEntitlements(networkParticipant.getId(), ModuleType.ContainerEvent);
+        List<SubModuleEntitlement> subModuleEntitlementList = persistenceLayer.getSubModuleEntitlements(networkParticipant.getId(), ModuleType.ContainerEvent, false);
         Assert.assertNotNull(subModuleEntitlementList);
         Assert.assertEquals(1, subModuleEntitlementList.size());
         Assert.assertEquals("PremiumVisibility", subModuleEntitlementList.get(0).getSubModule());

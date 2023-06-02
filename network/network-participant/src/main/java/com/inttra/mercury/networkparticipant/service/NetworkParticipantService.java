@@ -39,7 +39,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static java.util.Collections.emptyList;
-import static java.util.Collections.singletonList;
 
 @Slf4j
 public class NetworkParticipantService {
@@ -69,11 +68,7 @@ public class NetworkParticipantService {
     }
 
     public Optional<NetworkParticipant> getNetworkParticipantById(Integer networkParticipantId) {
-        List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipants(singletonList(networkParticipantId));
-        if (networkParticipants.size() < 1) {
-            return Optional.empty();
-        }
-        return Optional.of(networkParticipants.get(0));
+        return Optional.ofNullable(networkParticipantDao.getNetworkParticipantById(networkParticipantId));
     }
 
     public List<NetworkParticipant> getNetworkParticipants(List<Integer> networkParticipantIds) {
@@ -191,6 +186,11 @@ public class NetworkParticipantService {
     }
 
     public List<Entitlement> getEntitlements(int networkParticipantId) {
+
+        // validate if the NetworkParticipantId is valid.
+        getNetworkParticipantById(networkParticipantId)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid Network Participant Identifier"));
+
         List<Entitlement> entitlements = new ArrayList<>();
         entitlements.addAll(entitlementsDao.getEntitlements(networkParticipantId)); // Entitlements from DB
 
@@ -203,7 +203,7 @@ public class NetworkParticipantService {
 
         //Add SubEntitlements
         entitlements.forEach(entitlement -> {
-            entitlement.setSubModules(getSubModuleEntitlements(networkParticipantId, entitlement.getModule()));
+            entitlement.setSubModules(getSubModuleEntitlements(networkParticipantId, entitlement.getModule(), false));
         });
 
         return entitlements.stream().distinct().collect(Collectors.toList());
@@ -250,14 +250,14 @@ public class NetworkParticipantService {
        return entitlementsDao.getSubModuleEntitlementById(subModuleEntitlement.getId());
     }
 
-    public List<SubModuleEntitlement> getSubModuleEntitlements(ModuleType moduleType, ParticipantIdentifier participantIdentifier) {
+    public List<SubModuleEntitlement> getSubModuleEntitlements(ModuleType moduleType, ParticipantIdentifier participantIdentifier, boolean fromParent) {
         NetworkParticipant nParticipant = getNetworkParticipant(participantIdentifier)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid Network Participant Identifier"));
-        return getSubModuleEntitlements(nParticipant.getId(), moduleType);
+        return getSubModuleEntitlements(nParticipant.getId(), moduleType, fromParent);
     }
 
-    private List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType) {
-        return entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType);
+    private List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent) {
+        return entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType, fromParent);
     }
 
     public void deleteSubModuleEntitlement(int subModuleEntitlementId) {
