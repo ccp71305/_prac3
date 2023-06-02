@@ -261,7 +261,7 @@ public class NetworkParticipantService {
     }
 
     public void deleteSubModuleEntitlement(int subModuleEntitlementId) {
-        SubModuleEntitlement subModuleEntitlement = getSubModuleEntitlementById(subModuleEntitlementId)
+        getSubModuleEntitlementById(subModuleEntitlementId)
                 .orElseThrow(() -> new NotFoundException("No SubModuleEntitlement was found"));
         entitlementsDao.deleteSubModuleEntitlement(subModuleEntitlementId);
     }
@@ -271,7 +271,7 @@ public class NetworkParticipantService {
     }
 
     private void validateAndPrepSubModuleEntitlement(ModuleType moduleType, SubModuleEntitlement subModuleEntitlement) {
-        NetworkParticipant nParticipant = Optional.ofNullable(networkParticipantDao.getNetworkParticipantById(subModuleEntitlement.getNetworkParticipantId()))
+        Optional.ofNullable(networkParticipantDao.getNetworkParticipantById(subModuleEntitlement.getNetworkParticipantId()))
                 .orElseThrow(() -> new IllegalArgumentException("Invalid NetworkParticipant Id"));
         SubModule filteredSubModule = entitlementsDao.getAllSubmodules().stream()
                 .filter(sm -> moduleType.equals(sm.getModule()))
