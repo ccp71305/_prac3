@@ -18,10 +18,11 @@ public interface GeographyManagementMapper {
             "c.createdBy, " +
             "c.lastModifiedDate, " +
             "c.lastModifiedBy, " +
+            "ca.alternativeName AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(ci.type, '-', ci.value)) SEPARATOR '|') AS identifiers " +
             "FROM Network.Country c " +
-            "JOIN Network.CountryIdentifier ci " +
-            "WHERE c.Id = ci.countryReferenceId " +
+            "JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
+            "LEFT JOIN Network.CountryAKA ca ON c.Id = ca.countryReferenceId " +
             "GROUP BY ci.countryReferenceId ")
     List<CountryDetail> getAllCountry();
 
@@ -35,10 +36,11 @@ public interface GeographyManagementMapper {
             "s.createdBy, " +
             "s.lastModifiedDate, " +
             "s.lastModifiedBy, " +
+            "sa.alternativeName AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(si.type, '-', si.value)) SEPARATOR '|') AS identifiers " +
             "FROM Network.Subdivision s " +
-            "JOIN Network.SubdivisionIdentifier si " +
-            "WHERE s.Id = si.subdivisionReferenceId " +
+            "JOIN Network.SubdivisionIdentifier si ON s.Id = si.subdivisionReferenceId " +
+            "LEFT JOIN Network.SubdivisionAKA sa ON s.Id = sa.subdivisionReferenceId " +
             "GROUP BY si.subdivisionReferenceId ")
     List<SubdivisionDetail> getAllSubDivision();
 
@@ -53,12 +55,13 @@ public interface GeographyManagementMapper {
             "l.createdBy, " +
             "l.lastModifiedDate, " +
             "l.lastModifiedBy, " +
+            "la.alternativeName AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(li.type, '-', li.value)) SEPARATOR '|') AS identifiers, " +
             "GROUP_CONCAT(DISTINCT (lf.functionCode) SEPARATOR '|') AS functionCodes " +
             "FROM Network.Location l " +
-            "JOIN Network.LocationIdentifier li " +
-            "JOIN Network.LocationFunction lf " +
-            "WHERE l.Id = li.locationReferenceId AND l.id = lf.locationReferenceId " +
+            "JOIN Network.LocationIdentifier li ON l.Id = li.locationReferenceId " +
+            "LEFT JOIN Network.LocationFunction lf ON l.id = lf.locationReferenceId " +
+            "LEFT JOIN Network.LocationAKA la ON l.Id = la.locationReferenceId " +
             "GROUP BY li.locationReferenceId " +
             "LIMIT #{limit} OFFSET #{offset}")
     List<LocationDetail> getBatchedLocations(@Param("limit") int limit, @Param("offset") int offset);
