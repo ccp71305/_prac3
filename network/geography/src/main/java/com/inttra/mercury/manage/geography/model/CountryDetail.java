@@ -20,7 +20,7 @@ import java.util.Date;
 public class CountryDetail {
 
     @Column(index = 0, header = "CountryId", columnWidth = 15)
-    private int id;
+    private Integer id;
 
     @Size(max = 256)
     @Column(index = 1, header = "StandardName", columnWidth = 40)
