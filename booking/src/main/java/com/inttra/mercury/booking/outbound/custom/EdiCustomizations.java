@@ -566,7 +566,7 @@ public class EdiCustomizations {
      * Vessel/voyage and other details from the first main carriage is retained
      */
 
-    private void mainCarriageCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+    public void mainCarriageCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
 
         switch (contract.getBookingStateValue()) {
             case REQUEST:
