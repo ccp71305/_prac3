@@ -30,7 +30,7 @@ public class NetworkParticipant {
     @Size(max = 35)
     private String globalId;
 
-    @Size(max = 80)
+    @Size(min = 1, max = 80, message = "Company name size must be between 1 and 80")
     private String name;
 
     @Size(max = 35)
