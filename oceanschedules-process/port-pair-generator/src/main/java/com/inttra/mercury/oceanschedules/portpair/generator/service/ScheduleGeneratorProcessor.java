@@ -22,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.ProcessingException;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,6 +40,8 @@ public class ScheduleGeneratorProcessor {
     private final PortPairGeneratorConfig config;
     private final Map<String, InttraSchedulesMapper> inttraSchedulesMappers;
 
+    private final LocalDateTime interChangeDateTime;
+
     @Inject
     public ScheduleGeneratorProcessor(Set<InttraSchedulesMapper> inttraMappers, S3WorkspaceService s3WorkspaceService,
                                       PortPairGeneratorConfig config) {
@@ -48,6 +51,9 @@ public class ScheduleGeneratorProcessor {
         });
         this.s3WorkspaceService = s3WorkspaceService;
         this.config = config;
+        LocalDateTime utcDateTime=LocalDateTime.now(ZoneId.of("UTC"));
+        LocalDateTime endOfDay = LocalDateTime.of(utcDateTime.toLocalDate(), LocalTime.MAX);
+        this.interChangeDateTime=endOfDay;
     }
 
     public void process(Message sqsMessage) throws ProcessingException {
@@ -64,10 +70,9 @@ public class ScheduleGeneratorProcessor {
             }
             log.info("Processing SQS ID: {}, Schedule [ scac:{} ]",sqsMessage.getMessageId(),externalAPIResponse.getScac());
             if(inttraSchedules !=null && inttraSchedules.size()>0) {
-                LocalDateTime utcDateTime=LocalDateTime.now(ZoneId.of("UTC"));
                 log.info("InttraSchedules size for SQS ID : {} , SCAC:  {} ,Size : {}  ",sqsMessage.getMessageId(),externalAPIResponse.getScac(),inttraSchedules.size());
                 List<PortPairSchedule> portPairSchedulesForUpload = inttraSchedules.stream().
-                        flatMap(inttraSchedule -> createPortPairList(inttraSchedule,utcDateTime)
+                        flatMap(inttraSchedule -> createPortPairList(inttraSchedule,interChangeDateTime)
                                 .stream()).collect(Collectors.toList());
                 PutObjectResult uploadResult= sendToS3(portPairSchedulesForUpload, externalAPIResponse.getScac());
             }
@@ -90,17 +95,17 @@ public class ScheduleGeneratorProcessor {
         return s3WorkspaceService.putObject(config.getOutboundBucket(), destinationFileName, content);
     }
 
-    private List<PortPairSchedule> createPortPairList(InttraSchedule inttraSchedule,LocalDateTime utcDateTime) {
+    private List<PortPairSchedule> createPortPairList(InttraSchedule inttraSchedule,LocalDateTime interChangeDateTime) {
         try {
             if (inttraSchedule.getLegs() == null || inttraSchedule.getLegs().isEmpty()) {
-                return List.of(createSinglePortPair(inttraSchedule,utcDateTime));
+                return List.of(createSinglePortPair(inttraSchedule,interChangeDateTime));
             } else {
                 List<PortPairSchedule> portPairSchedules = new ArrayList<>();
                 for (int i = 0; i < inttraSchedule.getLegs().size(); i++) {
                     InttraLeg startLeg = inttraSchedule.getLegs().get(i);
                     for (int j = i; j < inttraSchedule.getLegs().size(); j++) {
                         InttraLeg endLeg = inttraSchedule.getLegs().get(j);
-                        PortPairSchedule portPairSchedule = createPortPair(inttraSchedule, startLeg, endLeg, utcDateTime);
+                        PortPairSchedule portPairSchedule = createPortPair(inttraSchedule, startLeg, endLeg, interChangeDateTime);
                         portPairSchedules.add(portPairSchedule);
                     }
                 }
@@ -176,10 +181,10 @@ public class ScheduleGeneratorProcessor {
         return bool.booleanValue() ? true : false;
     }
 
-    private PortPairSchedule createPortPair(InttraSchedule inttraSchedule, InttraLeg startLeg, InttraLeg endLeg, LocalDateTime utcDateTime) {
+    private PortPairSchedule createPortPair(InttraSchedule inttraSchedule, InttraLeg startLeg, InttraLeg endLeg, LocalDateTime interChangeDateTime) {
         PortPairSchedule portPairSchedule = new PortPairSchedule();
-        portPairSchedule.setInterchangeTimestamp(utcDateTime);
-        portPairSchedule.setDocumentTimestamp(utcDateTime);
+        portPairSchedule.setInterchangeTimestamp(interChangeDateTime);
+        portPairSchedule.setDocumentTimestamp(interChangeDateTime);
         portPairSchedule.setActionType(ActionType.REISSUE.getAttribute());
         portPairSchedule.setScacCode(inttraSchedule.getScac());
 
@@ -191,7 +196,7 @@ public class ScheduleGeneratorProcessor {
                 startLeg.getTransportName() +
                 startLeg.getConveyanceNumber() +
                 startLeg.getDepartureUnloc() +
-                startLeg.getArrivalUnloc()
+                endLeg.getArrivalUnloc()
         );
         // no vessel owner
         //portPairSchedule.setVesselOwner();
