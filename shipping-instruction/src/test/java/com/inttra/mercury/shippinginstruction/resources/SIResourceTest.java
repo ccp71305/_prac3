@@ -1,7 +1,5 @@
 package com.inttra.mercury.shippinginstruction.resources;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Reference;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.TransportDetail;
@@ -17,22 +15,13 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 
-import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
 public class SIResourceTest {

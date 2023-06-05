@@ -3,6 +3,7 @@ package com.inttra.mercury.providers.ebl.wavebl.common.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.common.base.Strings;
 import com.inttra.mercury.providers.common.model.ProviderResponse;
 import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocationStatus;
@@ -39,20 +40,13 @@ public class WaveBLInttraIntegrationResponse extends ProviderResponse {
         return null;
     }
 
-    @JsonIgnore
-    private int getErrorCode() {
-        return Optional.ofNullable(response).map(IntegrationResponse::getErrorCode).orElse(0);
-    }
-
-    @JsonIgnore
-    private String getErrorMessage() {
-        return Optional.ofNullable(response).map(IntegrationResponse::getErrorMessage).orElse("");
-    }
-
     @Override
     public String getErrorText() {
-        if(getErrorCode() != 0) {
-            return String.format("ErrorCode - %s, ErrorMessage - %s", getErrorCode(), getErrorMessage());
+        int errorCode = Optional.ofNullable(response).map(IntegrationResponse::getErrorCode).orElse(0);
+        if(errorCode != 0) {
+            String errorMessage = Optional.ofNullable(response).map(IntegrationResponse::getErrorMessage).orElse("");
+            return Strings.isNullOrEmpty(errorMessage) ? String.format("ErrorCode - %s", errorCode) :
+            String.format("ErrorCode - %s, ErrorMessage - %s", errorCode, errorMessage);
         }
         return null;
     }

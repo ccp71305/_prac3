@@ -6,6 +6,7 @@ import com.inttra.mercury.shippinginstruction.dao.SIDao;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.shippinginstruction.service.SIService;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -17,9 +18,7 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Collections;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.when;
 
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
@@ -61,7 +60,7 @@ public class SIAcknowledgementResourceTest {
         Boolean response = siAcknowledgementResource.updateSIAcknowledge(securityContext, request);
 
         //then
-        assertThat(response).isTrue();
+        Assert.assertEquals(response, true);
     }
 
     @Test(expected = ForbiddenException.class)
