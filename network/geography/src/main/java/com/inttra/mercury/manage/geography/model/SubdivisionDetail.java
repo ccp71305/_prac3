@@ -20,14 +20,14 @@ import java.util.Date;
 public class SubdivisionDetail {
 
     @Column(index = 0, header = "SubdivisionId", columnWidth = 15)
-    private int id;
+    private Integer id;
 
     @Size(max = 256)
     @Column(index = 1, header = "StandardName", columnWidth = 40)
     private String standardName;
 
     @Column(index = 2, header = "CountryReferenceId", columnWidth = 20)
-    private int countryReferenceId;
+    private Integer countryReferenceId;
 
     @Column(index = 3, header = "Status", columnWidth = 10)
     private String status;
