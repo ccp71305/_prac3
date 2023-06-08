@@ -52,4 +52,4 @@ securityResources:
 serviceDefinitions:
   - name: wavebl-action-page
     uri: https://dummy-inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
-    clientSecret: '${awsps:/inttra2/cv/mercuryservices/billoflading/waveblapiprivatekey}'
+    clientSecret: '${awsps:/inttra2/cvt/mercuryservices/billoflading/waveblapiprivatekey}'
