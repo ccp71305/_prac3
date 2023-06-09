@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 @Data
-public class ExcelCell {
+public class Cell {
 
     private String cellReference;
 

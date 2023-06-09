@@ -14,12 +14,12 @@ import java.util.List;
 @Data
 public class ExcelRow {
 
-    List<ExcelCell> cells;
+    List<Cell> cells;
 
     public void addCell(String cellReference, String value) {
         if(cells == null) {
             this.cells = new ArrayList<>();
         }
-        cells.add(ExcelCell.builder().cellReference(cellReference).value(value).build());
+        this.cells.add(Cell.builder().cellReference(cellReference).value(value).build());
     }
 }
