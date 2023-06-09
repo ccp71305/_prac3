@@ -43,6 +43,15 @@ public class ExcelReader implements AutoCloseable{
         init();
     }
 
+    /**
+     * Static Method to get new instance of the Excel Reader.
+     *  Note: use this method with try-with-resources block so Autocloseable can be invoked when the scope ends
+     * @param excelFile
+     * @return
+     * @throws OpenXML4JException
+     * @throws IOException
+     * @throws SAXException
+     */
     public static ExcelReader getNewInstance(File excelFile) throws OpenXML4JException, IOException, SAXException {
         return new ExcelReader(excelFile);
     }
