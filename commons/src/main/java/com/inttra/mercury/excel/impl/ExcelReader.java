@@ -38,7 +38,7 @@ public class ExcelReader implements AutoCloseable{
     private ReadOnlySharedStringsTable strings;
 
 
-    public ExcelReader(File excelFile) throws OpenXML4JException, IOException, SAXException {
+    private ExcelReader(File excelFile) throws OpenXML4JException, IOException, SAXException {
         this._excelFile = excelFile;
         init();
     }
