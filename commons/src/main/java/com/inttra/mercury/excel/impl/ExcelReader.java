@@ -22,10 +22,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.function.Consumer;
 
-@Slf4j
-public class ExcelReader {
+/**
+ *  Excel Reader Implementation -
+ *  This class handles streaming processing of excel sheets using XSSFSheetXMLHandler implementation.
+ *  This allows to build process huge files without needing large amounts of main memory
+ *  It provides capability to process Rows individually using the provided Consumer Function.
+ */
 
-    private final File _excelFile;
+@Slf4j
+public class ExcelReader implements AutoCloseable{
+
+    private File _excelFile;
     private StylesTable styles;
     private XSSFReader xssfReader;
     private ReadOnlySharedStringsTable strings;
@@ -36,6 +43,10 @@ public class ExcelReader {
         init();
     }
 
+    public static ExcelReader getNewInstance(File excelFile) throws OpenXML4JException, IOException, SAXException {
+        return new ExcelReader(excelFile);
+    }
+
     private void init() throws OpenXML4JException, IOException, SAXException {
         OPCPackage xlsxPackage = OPCPackage.open(_excelFile, PackageAccess.READ);
         strings = new ReadOnlySharedStringsTable(xlsxPackage);
@@ -43,6 +54,15 @@ public class ExcelReader {
         styles = xssfReader.getStylesTable();
     }
 
+    /**
+     * Process Sheet. -  This method when invoked with Sheet name and Consumer
+     *  (for ExcelRow) would parse each row and one reading a row is completed, submits the parsed row to the consumer
+     * @param sheetName
+     * @param rowConsumer
+     * @throws IOException
+     * @throws InvalidFormatException
+     * @throws SAXException
+     */
     public void processSheet(String sheetName, Consumer<ExcelRow> rowConsumer) throws IOException, InvalidFormatException, SAXException {
         XSSFReader.SheetIterator iter = (XSSFReader.SheetIterator) xssfReader.getSheetsData();
         boolean sheetFound = false;
@@ -60,18 +80,23 @@ public class ExcelReader {
         }
     }
 
-
     private void process(InputStream sheetInputStream, Consumer<ExcelRow> excelRowConsumer) throws IOException, SAXException {
-        DataFormatter formatter = new DataFormatter(true);
-        InputSource sheetSource = new InputSource(sheetInputStream);
         try {
             XMLReader sheetParser = XMLHelper.newXMLReader();
             ContentHandler handler = new XSSFSheetXMLHandler(
-                    styles, null, strings, new ExcelSheetHandler(excelRowConsumer), formatter, false);
+                    styles, null, strings, new ExcelSheetHandler(excelRowConsumer), new DataFormatter(false), false);
             sheetParser.setContentHandler(handler);
-            sheetParser.parse(sheetSource);
+            sheetParser.parse(new InputSource(sheetInputStream));
         } catch(ParserConfigurationException e) {
             throw new RuntimeException("SAX parser appears to be broken - " + e.getMessage());
         }
+    }
+
+    @Override
+    public void close() throws Exception {
+        this.strings = null;
+        this.xssfReader = null;
+        this.styles = null;
+        this._excelFile = null;
     }
 }
