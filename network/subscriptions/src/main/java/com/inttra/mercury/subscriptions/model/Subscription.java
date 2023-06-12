@@ -181,6 +181,12 @@ public class Subscription implements DynamoHashKey<String> {
         return null;
     }
 
-
+    @DynamoDBIgnore
+    @JsonIgnore
+    public List<Action> getAperakWatermilActions(){
+        return  actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.APERAK_WATERMILL))
+                .collect(Collectors.toList());
+    }
 
 }

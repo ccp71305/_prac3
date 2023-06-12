@@ -38,7 +38,7 @@ import java.time.format.DateTimeFormatter;
 public class GeographyManagementResource {
 
     private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
-    public static final String GEO_MASTER_DATA_FILE_NAME = "GeographyExport-$";
+    public static final String GEO_MASTER_DATA_FILE_NAME = "GeographyExport-";
     public static final String GEO_MASTER_DATA_FILE_EXTENSION = ".xlsx";
 
     private final GeographyManagementService geographyManagementService;
