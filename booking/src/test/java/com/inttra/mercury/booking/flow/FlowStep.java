@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
+import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
@@ -401,7 +402,7 @@ public abstract class FlowStep<E extends Contract> {
 		private Map<String, Object> payloads = new HashMap<>();
 
 		public TransformerServiceImpl() {
-			super(new AppianWayConfig(), null, null, null);
+			super(new AppianWayConfig(), null, null, null,new WatermillConfig());
 		}
 
 		@Override

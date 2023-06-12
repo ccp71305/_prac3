@@ -4,12 +4,15 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
+import com.inttra.mercury.booking.common.event.DummyEventPublisher;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.InternalException;
@@ -147,6 +150,9 @@ public class OutboundServiceTest {
     List<Subscription> bookerSubscriptionList;
     List<Subscription> bookerAperakSubcriptionList;
     Subscription bookerAperakSubscription;
+    Subscription bookerAperakWatermillSubscription;
+
+    Subscription bookerMultiAperakSubscription;
     List<Subscription> carrierSubscriptionList;
     Channel channel;
     BlacklistEmailService blacklistEmailService;
@@ -316,6 +322,11 @@ public class OutboundServiceTest {
                 .actionType(ActionType.APERAK_EDI)
                 .build();
 
+        Action aperakAction3 =  Action.builder()
+                .refId("APERAK")
+                .actionType(ActionType.APERAK_WATERMILL)
+                .build();
+
         bookerSubscriptionList = Arrays.asList(Subscription.builder()
                 .actions(Arrays.asList(error_email))
                 .inttraCompanyId(Integer.valueOf(bookerID))
@@ -324,6 +335,27 @@ public class OutboundServiceTest {
 
         bookerAperakSubscription = Subscription.builder()
                 .actions(Arrays.asList(aperakAction1, aperakAction2))
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .moduleType("Booking")
+                .build();
+
+        //creating modifiable list
+        List<Action> actions = new ArrayList<>();
+        actions.add(aperakAction3);
+
+        List<Action> actionList = new ArrayList<>();
+        actionList.add(aperakAction1);
+        actionList.add(aperakAction3);
+        actionList.add(aperakAction2);
+
+        bookerAperakWatermillSubscription = Subscription.builder()
+                .actions(actions)
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .moduleType("Booking")
+                .build();
+
+        bookerMultiAperakSubscription = Subscription.builder()
+                .actions(actionList)
                 .inttraCompanyId(Integer.valueOf(bookerID))
                 .moduleType("Booking")
                 .build();
@@ -1917,7 +1949,10 @@ public class OutboundServiceTest {
         projections.put(MetaData.Projection.EDIID, "SCANSHIPPING");
         projections.put(MetaData.Projection.MFT_ID, "s0637752");
     
-        MetaData metadata = MetaData.builder().projections(projections).build();
+        MetaData metadata = new MetaData();
+        metadata.setProjections(projections);
+        /**setting manually - Lombok @Builder is primarily meant for
+         immutables (and uses either Collections.unmodifiableList or Guava's ImmutableList**/
         
         Event event = mock(Event.class);
     
@@ -2006,5 +2041,167 @@ public class OutboundServiceTest {
         attributeList.add(attribute2);
         profile.setIntegrationProfileAttributes(attributeList);        
         return profile;        
+    }
+
+
+    @Test
+    public  void testAperakWatermillSubscription(){
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
+        request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
+        BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.WEB);
+
+        AppianWayConfig appianWayConfig = new AppianWayConfig();
+        appianWayConfig.setS3WorkSpaceLocation(TestSupport.genRandomString("S3_BUCKET_"));
+        appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
+        appianWayConfig.setInQueueUrl(TestSupport.genRandomString("SQS_URL"));
+
+        Booking booking = new Booking(detail0);
+        EventGenerator eventGenerator = new EventGenerator();
+        EventLogger eventLogger = new EventLogger(new DummyEventPublisher(), eventGenerator, appianWayConfig );
+        MetaData metaData = eventLogger.buildInitialMetaData();
+
+        Event event = eventGenerator.getStartRunEvent(metaData, "runid", Json.toJsonString(metaData.getProjections()), "booking", "booking-inbound" );
+
+        when(subscriptionProvider.findByHashKey(eq(subscriptionHashKey))).thenReturn(bookerAperakWatermillSubscription);
+
+        SubscriptionConditionEvaluator subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(new HashMap<>());
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(eq(CollectionSupport.list(bookerAperakWatermillSubscription)), any(Map.class), any())).thenReturn(CollectionSupport.list(bookerAperakWatermillSubscription));
+
+        when(blacklistEmailService.validate(any())).thenReturn(CollectionSupport.list("stooge@test.com"));
+
+        WatermillConfig watermillConfig = new WatermillConfig();
+        watermillConfig.setAperakWatermillSQS(TestSupport.genRandomString("SQS_URL_"));
+
+        SQSClient sqsClient = Mockito.mock(SQSClient.class);
+        S3WorkspaceService s3Service = Mockito.mock(S3WorkspaceService.class);
+        IntegrationProfileFormatService ipfService = Mockito.mock(IntegrationProfileFormatService.class);
+
+        TransformerService transformerServiceAperak = new TransformerService(appianWayConfig,
+                sqsClient,s3Service,ipfService, watermillConfig);
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerServiceAperak, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter,
+                        serviceHelper);
+
+        List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail0, subscriptionHashKey, null);
+
+        Assert.assertNotNull(actionsPerformed);
+        Assert.assertEquals(actionsPerformed.size(), 1);
+        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.APERAK_WATERMILL, "APERAK", null, null)));
+
+    }
+
+
+    @Test
+    public  void testFilterAperakWatermillSubscription(){
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
+        request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
+        BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.WEB);
+
+        AppianWayConfig appianWayConfig = new AppianWayConfig();
+        appianWayConfig.setS3WorkSpaceLocation(TestSupport.genRandomString("S3_BUCKET_"));
+        appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
+        appianWayConfig.setInQueueUrl(TestSupport.genRandomString("SQS_URL"));
+
+        Booking booking = new Booking(detail0);
+        MetaData metaData = mock(MetaData.class);
+
+        when(metaData.getProjections()).thenReturn(mock(HashMap.class));
+        when(metaData.getProjections().containsKey(MetaData.Projection.EDIID)).thenReturn(true);
+        when(metaData.getProjections().containsKey(MetaData.Projection.MFT_ID)).thenReturn(true);
+
+        Event event = mock(Event.class);
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(eq(metaData), any())).thenReturn(event);
+        when(subscriptionProvider.findByHashKey(eq(subscriptionHashKey))).thenReturn(bookerMultiAperakSubscription);
+
+        SubscriptionConditionEvaluator subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(new HashMap<>());
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(eq(CollectionSupport.list(bookerMultiAperakSubscription)), any(Map.class), any())).thenReturn(CollectionSupport.list(bookerMultiAperakSubscription));
+
+        when(blacklistEmailService.validate(any())).thenReturn(CollectionSupport.list("stooge@test.com"));
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter,
+                        serviceHelper);
+
+        IntegrationProfile integrationProfile = new IntegrationProfile();
+        List<IntegrationProfileAttribute> attributesList1 = new ArrayList<>();
+        IntegrationProfileAttribute attribute1 = new IntegrationProfileAttribute();
+        attribute1.setCode(MetaData.Projection.EDIID);
+        attribute1.setValue("CU2000");
+        IntegrationProfileAttribute attribute2 = new IntegrationProfileAttribute();
+        attribute2.setCode(MetaData.Projection.MFT_ID);
+        attribute2.setValue("CU2000");
+        attributesList1.add(attribute1);
+        attributesList1.add(attribute2);
+        integrationProfile.setIntegrationProfileAttributes(attributesList1);
+
+        IntegrationProfile integrationProfile1 = new IntegrationProfile();
+        List<IntegrationProfileAttribute> attributesList2 = new ArrayList<>();
+        IntegrationProfileAttribute attribute3 = new IntegrationProfileAttribute();
+        attribute3.setCode(MetaData.Projection.EDIID);
+        attribute3.setValue("CU2100");
+        IntegrationProfileAttribute attribute4 = new IntegrationProfileAttribute();
+        attribute4.setCode(MetaData.Projection.MFT_ID);
+        attribute4.setValue("CU2100");
+        attributesList2.add(attribute3);
+        attributesList2.add(attribute4);
+        integrationProfile1.setIntegrationProfileAttributes(attributesList2);
+
+        IntegrationProfileFormat profileFormat1 = new IntegrationProfileFormat();
+        profileFormat1.setIntegrationProfileId(4);
+
+        IntegrationProfileFormat profileFormat2 = new IntegrationProfileFormat();
+        profileFormat2.setIntegrationProfileId(26);
+
+
+        when(outboundService.getProjectionFromMetaData(metaData,MetaData.Projection.EDIID)).thenReturn("CU2000");
+        when(outboundService.getProjectionFromMetaData(metaData,MetaData.Projection.MFT_ID)).thenReturn("CU2000");
+        when(integrationProfileService.getIntegrationProfileById("4")).thenReturn(integrationProfile1);
+        when(integrationProfileFormatService.getIntegrationProfileFormat("432")).thenReturn(profileFormat1);
+        when(integrationProfileService.getIntegrationProfileById("26")).thenReturn(integrationProfile);
+        when(integrationProfileFormatService.getIntegrationProfileFormat("371")).thenReturn(profileFormat2);
+
+        List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail0, subscriptionHashKey, null);
+
+        Assert.assertNotNull(actionsPerformed);
+        Assert.assertEquals(actionsPerformed.size(), 3);
+        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.APERAK_EDI, "371", null, null)));
+        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.APERAK_EDI, "432", null, null)));
+        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.APERAK_WATERMILL, "APERAK", null, null)));
+
+
     }
 }

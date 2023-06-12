@@ -137,4 +137,21 @@ public class EventLogger {
         metaData.setProjections(new HashMap<>());
         return metaData;
     }
+
+    public Event logStartRunEventWithMessage(final MetaData metaData, final String componentSuffix) {
+        final Event startRunEvent = eventGenerator.getStartRunEvent(
+                metaData,
+                UUID.randomUUID().toString(),
+                Json.toJsonString(metaData),
+                componentName + componentSuffix,
+                appianWayConfig.getInQueueUrl());
+
+        startRunEvent.getTokens().put("pickupQueue", appianWayConfig.getInQueueUrl());
+        startRunEvent.getTokens().put("pickupMessage", Json.toJsonString(metaData));
+
+        eventPublisher.publishEvent(Arrays.asList(startRunEvent));
+
+        log.debug("Published START_RUN_EVENT message: {}", startRunEvent);
+        return startRunEvent;
+    }
 }
