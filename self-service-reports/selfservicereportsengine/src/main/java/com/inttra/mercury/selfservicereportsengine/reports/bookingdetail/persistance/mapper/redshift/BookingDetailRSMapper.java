@@ -75,6 +75,8 @@ public interface BookingDetailRSMapper {
             @Result(property = "cargoDescription", column = "cargo_description"),
             @Result(property = "reeferShipment", column = "reefer_shipment"),
             @Result(property = "hazmatShipment", column = "hazmat_shipment"),
+            @Result(property = "containersLoaded",column = "container_loaded"),
+            @Result(property = "totalTEULoaded",column = "teu_loaded"),
             @Result(property = "shipperReferenceNumbers", column = "shippers_reference"),
             @Result(property = "customerShipmentId", column = "customer_shipment_id"),
             @Result(property = "carrierComments", column = "carrier_comments")

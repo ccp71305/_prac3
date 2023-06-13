@@ -159,6 +159,8 @@ public class BookingDetailReport extends Report {
                 .cargoDescription(bookingDetail.getCargoDescription())
                 .reeferShipment(bookingDetail.getReeferShipment())
                 .hazmatShipment(bookingDetail.getHazmatShipment())
+                .containersLoaded(bookingDetail.getContainersLoaded())
+                .totalTEULoaded(bookingDetail.getTotalTEULoaded())
                 .shipperReferenceNumbers(bookingDetail.getShipperReferenceNumbers())
                 .customerShipmentId(bookingDetail.getCustomerShipmentId())
                 .forwarderReferenceNumbers(bookingDetail.getForwarderReferences())

@@ -207,6 +207,10 @@ public class BookingDetail {
 
     private String hazmatShipment;
 
+    private String ContainersLoaded;
+
+    private String totalTEULoaded;
+
     private String shipperReferenceNumbers;
 
     private String customerShipmentId;
