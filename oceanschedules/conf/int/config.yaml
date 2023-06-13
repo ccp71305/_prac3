@@ -201,6 +201,16 @@ externalServiceDefinitions:
       - SEAU
       - SEJJ
     cacheExpiryMinutes: 10
+  - name: mf
+    uri: https://marfret-uat-api.dr.locussoftware.com/Odyssey/seam/resource/rest/schedules
+    queryParams:
+      pin: c116946e-2b91-4594-b654-a1c1454625e1
+    method: GET
+    headers:
+    retry: 1
+    scacs:
+      - MFUS
+    cacheExpiryMinutes: 10
 
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
