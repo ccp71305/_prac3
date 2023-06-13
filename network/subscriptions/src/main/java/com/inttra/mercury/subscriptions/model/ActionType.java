@@ -11,5 +11,7 @@ public enum ActionType {
     APERAK_EDI,
     WEBHOOK,
     SQS,
-    EDI_WEBHOOK;
+    EDI_WEBHOOK,
+    APERAK_WATERMILL,
+    EDI_WATERMILL;
 }

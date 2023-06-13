@@ -175,7 +175,7 @@ public class BookingProcessorTask {
     		String responseString;
     		String annotations = "";
 
-    		inbound = eventLogger.logStartRunEvent(metaData,"-inbound");
+    		inbound = eventLogger.logStartRunEventWithMessage(metaData,"-inbound");
     		log.debug("Metadata: " + Json.toJsonString(metaData));
     		String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
     		log.debug("ContextCode: " + contextCode);

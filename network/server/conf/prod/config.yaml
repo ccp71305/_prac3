@@ -263,6 +263,7 @@ serviceDefinitions:
     retryCount: 1
   - name: wavebl-registration-by-jwt
     uri: https://dummy-inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT
+    clientSecret: '${awsps:/inttra2/prod/mercuryservices/billoflading/waveblapiprivatekey}'
 
 subscriptionConfig:
   saltKey: /inttra2/prod/subscriptions/salt
@@ -291,3 +292,8 @@ txReportConfig:
 connectionNotificationServiceConfig:
   invokeNotificationTimeIntervalInHours: 6
   numberOfBatchesToPoll: 10
+
+excelConfiguration:
+  tempFileStorageLocation: /network/temp
+  deleteTempFileAfterIntervalInSeconds: 600
+  tempFileProcessorInvocationInMinutes: 60

@@ -1,7 +1,7 @@
 package com.inttra.mercury.providers.ebl.wavebl.registration.client;
 
+import com.amazonaws.util.Base64;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Invitation;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.LegalEntityFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.OrganizationFormAdto;
@@ -11,17 +11,22 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRes
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.client.JerseyClientBuilder;
 import org.junit.Assert;
+import org.junit.Test;
 
 import javax.ws.rs.client.Client;
+import java.security.interfaces.RSAPrivateKey;
 import java.util.Optional;
 
 @Slf4j
 public class WaveBLClientTest {
 
     //@Test
-    public void registerConsignee() {
+    public void registerConsignee() throws Exception {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
+        RSA rsa = new RSA();
+        RSAPrivateKey privateKey = rsa.getPrivateKey();
+        serviceDefinition.setClientSecret(new String(Base64.encode(privateKey.getEncoded())));
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 
@@ -68,9 +73,12 @@ public class WaveBLClientTest {
     }
 
     //@Test
-    public void registerShipper1() {
+    public void registerShipper1() throws Exception {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
+        RSA rsa = new RSA();
+        RSAPrivateKey privateKey = rsa.getPrivateKey();
+        serviceDefinition.setClientSecret(new String(Base64.encode(privateKey.getEncoded())));
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 
@@ -115,9 +123,13 @@ public class WaveBLClientTest {
     }
 
     //@Test
-    public void registerShipper2() {
+    public void registerShipper2() throws Exception {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
+        RSA rsa = new RSA();
+        RSAPrivateKey privateKey = rsa.getPrivateKey();
+        serviceDefinition.setClientSecret(new String(Base64.encode(privateKey.getEncoded())));
+
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 

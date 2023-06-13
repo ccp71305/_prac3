@@ -1,0 +1,59 @@
+package com.inttra.mercury.manage.geography.services;
+
+import com.inttra.mercury.manage.geography.model.CountryDetail;
+import com.inttra.mercury.manage.geography.model.LocationDetail;
+import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
+import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import javax.ws.rs.core.StreamingOutput;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static junit.framework.TestCase.assertNotNull;
+import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@RunWith(MockitoJUnitRunner.class)
+public class GeographyManagementServiceTest {
+
+    @Mock
+    private GeographyManagementDao geographyManagementDao;
+
+    private GeographyManagementService geographyManagementService;
+
+    @Before
+    public void setUp() {
+        geographyManagementDao = mock(GeographyManagementDao.class);
+        geographyManagementService = new GeographyManagementService(geographyManagementDao);
+    }
+
+    @Test
+    public void testGetGeographyDataToExport() {
+        List<CountryDetail> countryData = Arrays.asList(new CountryDetail(), new CountryDetail());
+        List<SubdivisionDetail> subdivisionData = Arrays.asList(new SubdivisionDetail(), new SubdivisionDetail());
+        List<LocationDetail> locationData1 = Arrays.asList(new LocationDetail(), new LocationDetail());
+        List<LocationDetail> locationData2 = Arrays.asList(new LocationDetail());
+        when(geographyManagementDao.getAllCountry()).thenReturn(countryData);
+        when(geographyManagementDao.getAllSubDivision()).thenReturn(subdivisionData);
+        when(geographyManagementDao.getBatchedLocations(5000, 0)).thenReturn(locationData1);
+        when(geographyManagementDao.getBatchedLocations(5000, 2)).thenReturn(locationData2);
+        when(geographyManagementDao.getBatchedLocations(5000, 3)).thenReturn(Collections.emptyList());
+
+        StreamingOutput streamingOutput = geographyManagementService.getGeographyDataToExport();
+
+        assertNotNull(streamingOutput);
+        verify(geographyManagementDao).getAllCountry();
+        verify(geographyManagementDao).getAllSubDivision();
+        verify(geographyManagementDao).getBatchedLocations(5000, 0);
+        verify(geographyManagementDao).getBatchedLocations(5000, 2);
+        verify(geographyManagementDao).getBatchedLocations(5000, 3);
+    }
+}

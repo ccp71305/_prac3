@@ -52,6 +52,18 @@
                 </exclusion>
             </exclusions>
         </dependency>
+
+        <!-- JWT client -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+            <version>1.70</version>
+        </dependency>
+        <dependency>
+            <groupId>com.auth0</groupId>
+            <artifactId>java-jwt</artifactId>
+            <version>4.3.0</version>
+        </dependency>
     </dependencies>
     <repositories>
         <repository>

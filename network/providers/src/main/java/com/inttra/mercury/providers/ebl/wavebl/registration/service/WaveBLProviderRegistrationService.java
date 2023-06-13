@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
@@ -57,24 +58,20 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
             throw new IllegalArgumentException("Request type has to be Register");
         }
 
-        if(isRequestSubmitted(providerInvocation)) {
-            throw new ValidationException("Integration with WaveBL is already completed.");
+        if(isRequestSubmitted(providerInvocation.getProviderType(), providerInvocation.getProviderNetworkParticipantId(), providerInvocation.getRequestorNetworkParticipantId())) {
+            throw new ValidationException("Integration with WaveBL is already initiated.");
         }
 
         providerInvocation.setRequestId(UUID.randomUUID().toString());
     }
 
-    private boolean isRequestSubmitted(ProviderInvocation providerInvocation) {
-        return (findProviderInvocation(providerInvocation.getProviderType(),
-                providerInvocation.getProviderNetworkParticipantId(),
-                providerInvocation.getRequestorNetworkParticipantId(),
-                RequestType.Register,
-                WaveBLInvocationStatus.SUBMITTED.name()) != null) ||
-                (findProviderInvocation(providerInvocation.getProviderType(),
-                        providerInvocation.getProviderNetworkParticipantId(),
-                        providerInvocation.getRequestorNetworkParticipantId(),
-                        RequestType.Connect,
-                        WaveBLInvocationStatus.CONNECTED.name()) != null);
+    private boolean isRequestSubmitted(ProviderType providerType, int providerNetworkParticipantId, int requestorNetworkParticipantId) {
+        List<ProviderInvocation> providerInvocationListFromDB = getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
+        if(providerInvocationListFromDB == null || providerInvocationListFromDB.isEmpty()) {
+            return false;
+        }
+        return providerInvocationListFromDB.stream()
+                .anyMatch(pInvocation -> !WaveBLInvocationStatus.FAILED.name().equalsIgnoreCase(pInvocation.getStatus()));
     }
 
     @Override

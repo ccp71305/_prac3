@@ -3,8 +3,8 @@ package com.inttra.mercury.shippinginstruction.dao;
 import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import lombok.extern.slf4j.Slf4j;
-import org.skife.jdbi.v2.DBI;
-import org.skife.jdbi.v2.Handle;
+import org.jdbi.v3.core.Handle;
+import org.jdbi.v3.core.Jdbi;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,10 +16,10 @@ import java.util.List;
 
 @Slf4j
 public class EDIReconcileDao {
-    private final DBI jdbi;
+    private final Jdbi jdbi;
 
     @Inject
-    public EDIReconcileDao(DBI jdbi) {
+    public EDIReconcileDao(Jdbi jdbi) {
         this.jdbi = jdbi;
     }
 

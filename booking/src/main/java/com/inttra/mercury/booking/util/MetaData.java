@@ -109,6 +109,7 @@ public class MetaData implements WorkflowAware {
         public static final String ORIGINAL_IB_WORKSPACE_FILE = "originalInboundWorkspaceFile";
         public static final String ORIGINAL_FILENAME = "originalFileName";
         public static final String IS_NON_INTTRA_BOOKING = "isNonInttraBooking";
+        public static final String APERAK_ACTION = "aperakAction";
     }
     
 }

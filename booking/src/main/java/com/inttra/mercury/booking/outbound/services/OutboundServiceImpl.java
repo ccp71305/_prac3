@@ -555,7 +555,7 @@ public class OutboundServiceImpl implements OutboundService {
         
         if(subscriptionList != null && !subscriptionList.isEmpty()) {
             List<Subscription> resultSubscriptionList = new ArrayList<>();
-    
+
             // Get values from Booking.
             Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking, detail);
     
@@ -575,7 +575,7 @@ public class OutboundServiceImpl implements OutboundService {
             List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
             log.info("Subscriptions count after condition evaluation (Grouped ){} ", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size());
             resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
-            
+
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
@@ -667,8 +667,12 @@ public class OutboundServiceImpl implements OutboundService {
                         }
 
                         //Send INTTRA Accepted APERAK to submitter if subscription exists
-                        if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
-                            actionsPerformed.addAll(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
+                        if (booker.isPresent() && subscription.getInttraCompanyId()
+                                .equals(Integer.parseInt(booker.get().getPartyId()))){
+                            //no need to filter aperaks if only watermill aperaks go to watermill sqs
+                           // filterWatermillAperaks(actionsPerformed, subscription,false);
+
+                            actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
 
                         actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
@@ -690,7 +694,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return actionsPerformed;
     }
-    
+
     private void checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract) {
         
         if (subscription != null && copyOfContract != null && !subscription.getEDIActions().isEmpty()) {
@@ -931,6 +935,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             //Send Emails.
             if (subscriptionList != null) {
+                boolean aperakDone = false;
                 for (Subscription subscription : subscriptionList) {
                     List<Action> actions = subscription.getErrorEmailActions();
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
@@ -957,7 +962,9 @@ public class OutboundServiceImpl implements OutboundService {
 
                     //Send INTTRA Rejected APERAK if subscription exists
                     if (IsPartyTheBookerForSubscription(party, subscription)) {
-                        sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
+                        //no need to filter aperaks if only watermill aperaks go to watermill sqs
+                       // filterWatermillAperaks(null,subscription,aperakDone);
+                        sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
                     }
                 }
             }
@@ -1268,7 +1275,8 @@ public class OutboundServiceImpl implements OutboundService {
                 || action.getActionType() == ActionType.EMAIL
                 || action.getActionType() == ActionType.WEBHOOK
                 || action.getActionType() == ActionType.EDI_WEBHOOK
-                || action.getActionType() == ActionType.APERAK_EDI);
+                || action.getActionType() == ActionType.APERAK_EDI
+                || action.getActionType() == ActionType.APERAK_WATERMILL);
     }
 
     private boolean failurePredicate(List<Action> actions) {
@@ -1276,16 +1284,17 @@ public class OutboundServiceImpl implements OutboundService {
             return false;
         }
         return actions.stream().anyMatch(action -> action.getActionType() == ActionType.ERROR_EMAIL
-                || action.getActionType() == ActionType.APERAK_EDI);
+                || action.getActionType() == ActionType.APERAK_EDI
+                || action.getActionType() == ActionType.APERAK_WATERMILL);
     }
 
-    private List<Action> sendOutboundAperakEdi(Contract enrichedContract,
+    private List<Action> sendOutboundAperak(Contract enrichedContract,
                                                MultivaluedHashMap<String, ValidationMessage> errors,
                                                Event event,
                                                Subscription subscription,
                                                MetaData metaData,
                                                Map<String, String> tokenAccumalator) {
-        if (!subscription.getAperakActions().isEmpty()) {
+        if (!subscription.getAperakActions().isEmpty() || subscription.hasWatermillAperak()) {
             AperakMessage aperakMessage = Json.fromJsonString(Json.toJsonString(enrichedContract), AperakMessage.class);
             aperakMessage.setBookingState(enrichedContract.getBookingStateValue());
             if (errors != null && errors.size() > 0) {
@@ -1294,6 +1303,7 @@ public class OutboundServiceImpl implements OutboundService {
                 aperakMessage.setErrors(listOfErrors);
             }
 
+            metaData.getProjections().put(MetaData.Projection.APERAK_ACTION, "true");
             return sendAperakMessageToTransformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
         }
         return Collections.emptyList();
@@ -1303,17 +1313,21 @@ public class OutboundServiceImpl implements OutboundService {
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
         String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
 
-        log.info("APERAK ==> IB file ediId: " + ediId);
+        log.info(" ==> IB file ediId: " + ediId);
         log.info("APERAK ==> IB file ftpID: " + mftId);
 
-        for (Action action : subscription.getAperakActions()) {
-            if (matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
+        List<Action> aperakActions = subscription.getAperakActions();
+        aperakActions.addAll(subscription.getWatermillAperakActions());
+
+        for (Action action : aperakActions) {
+            if (transformerService.isWatermillAperak(action) || matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
                         metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());
+
             }
         }
-        return subscription.getAperakActions();
+        return aperakActions;
     }
 
     /**
@@ -1351,7 +1365,8 @@ public class OutboundServiceImpl implements OutboundService {
             try {
                 if (Strings.isNullOrEmpty(action.getRefId())) {
                     log.error("URL not provided in Web Hook Subscription");
-                } else {
+                }
+                else {
                     webHookService.postToWebHookUrl(action, inputContract);
                 }
             } catch (Exception ex) {
@@ -1535,4 +1550,19 @@ public class OutboundServiceImpl implements OutboundService {
             return false;
         }
     }
+
+
+    private static void filterWatermillAperaks(List<Action> actionsPerformed, Subscription subscription,boolean aperakDone) {
+
+        /*if aperak action has already been performed in a previous subscription then it would have been sent
+        to watermill already no need to evaluate aperak_watermill action */
+        if( (actionsPerformed != null && actionsPerformed.stream().anyMatch(action->action.getActionType() == ActionType.APERAK_WATERMILL
+                || action.getActionType() == ActionType.APERAK_EDI)) || aperakDone){
+            subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL);
+        }else { /* if the same subscription has both edi and watermill aperak actions then watermill need not be evaluated */
+            subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL
+                    && subscription.getActions().stream().anyMatch(ediAct -> ediAct.getActionType()==ActionType.APERAK_EDI));
+        }
+    }
+
 }
