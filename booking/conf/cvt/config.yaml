@@ -553,5 +553,5 @@ mailConfig:
 
 
 watermillConfig:
-  aperakWatermillSQS: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_aperak_bk
+  aperakWatermillSQS: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_watermill_aperak_bk
 
