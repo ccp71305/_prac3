@@ -295,40 +295,9 @@ public class GeographyManagementService {
     }
 
     private void validateDuplicateDetails(GeographyStagingDetail detail) {
-        GeographyStagingDetails details = this.geographyStagingDetailDao.getGeographyStagingDetails(detail.getGeographyType(), detail.getImportStatus());
 
-        if (details.getResults().size() > 0) {
-            boolean isDuplicate = details.getResults().stream().anyMatch(d -> isDuplicatGeographyDetails(d, detail));
-            if (isDuplicate) {
-                detail.setImportStatus(GeographyImportStatus.FAILED);
-                //detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA);
-            }
-        }
     }
 
-    private boolean isDuplicatGeographyDetails(GeographyStagingDetail d, GeographyStagingDetail detail) {
-        if (detail.getGeographyType().equals(GeographyType.Country)
-                && d.getCountryId().equals(detail.getCountryId())
-                && d.getStandardName().equals(detail.getStandardName())
-                && d.getAction().equals(detail.getAction())) {
-            return true;
-        }
-
-        if (detail.getGeographyType().equals(GeographyType.Subdivision)
-                && d.getSubdivisionId().equals(detail.getSubdivisionId())
-                && d.getStandardName().equals(detail.getStandardName())
-                && d.getAction().equals(detail.getAction())) {
-            return true;
-        }
-
-        if (detail.getGeographyType().equals(GeographyType.Location)
-                && d.getLocationId().equals(detail.getLocationId())
-                && d.getStandardName().equals(detail.getStandardName())
-                && d.getAction().equals(detail.getAction())) {
-            return true;
-        }
-        return false;
-    }
 
     private void validateAutomaticRules(GeographyStagingDetail detail) {
         // Todo: to be implemented
@@ -375,12 +344,7 @@ public class GeographyManagementService {
     }
 
     private List<FunctionCode> getFunctionCodes(String value) {
-        List<FunctionCode> results = new ArrayList<>();
-        String[] functionCodes = value.split("\\|");
-        for (String functionCode: functionCodes) {
-            // results.add(FunctionCode.fromFunctionCode(functionCode));
-        }
-        return results;
+        return null;
     }
 
 }
