@@ -11,6 +11,7 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 
+import javax.annotation.security.RolesAllowed;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -65,22 +66,18 @@ public class GeographyManagementResource {
                 .build();
     }
 
-
     @POST
     @Timed
     @Path("/import")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    //role need to add
-    public Response uploadGeographyData(@Context SecurityContext securityContext,
-                                        @Context HttpServletRequest request,
+    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
+    public Response uploadGeographyData(@Context HttpServletRequest request,
                                         @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
-                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws ServletException, IOException {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-
+                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
         this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
-
         return Response.status(Response.Status.OK).entity("File uploaded successfully").build();
     }
+
 
     private long getContentLengthInBytes(HttpServletRequest request) {
         if(request != null) {

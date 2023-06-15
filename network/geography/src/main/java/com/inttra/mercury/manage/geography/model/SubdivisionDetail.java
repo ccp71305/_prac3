@@ -20,7 +20,7 @@ import java.util.Date;
 public class SubdivisionDetail {
 
     @Column(index = 0, header = "SubdivisionId", columnWidth = 15)
-    private Integer id;
+    private Integer subdivisionId;
 
     @Size(max = 256)
     @Column(index = 1, header = "StandardName", columnWidth = 40)

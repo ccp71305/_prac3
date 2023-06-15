@@ -27,4 +27,7 @@ public class Constants {
 
     public static final String[] LOCATION_SHEET_COLUMN = { "LocationId", "StandardName", "CountryReferenceId", "SubdivisionReferenceId", "Status", "CreatedDate",
             "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
+
+    public static final String FAILED_REASON_DUPLICATE_DATA = "Duplicate Data";
+    public static final String FAILED_REASON_MISSING_DATA = "Missing Data";
 }

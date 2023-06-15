@@ -28,7 +28,6 @@ import java.util.List;
 
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_STATUS;
-import static com.inttra.mercury.manage.geography.model.Constants.GSI_LAST_MODIFIED_DATE;
 
 @Data
 @Builder
@@ -46,7 +45,7 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
     @NotNull
     @DynamoDBTypeConvertedEnum
     @DynamoDBIndexHashKey(globalSecondaryIndexNames = {GSI_GEOGRAPHY_TYPE, GSI_GEOGRAPHY_TYPE_STATUS})
-    private GeographyType type;
+    private GeographyType geographyType;
 
     @DynamoDBVersionAttribute
     private Integer version;
@@ -55,7 +54,7 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
     @NotNull
     @DynamoDBTypeConvertedEnum
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_STATUS)
-    private GeographyImportStatus status;
+    private GeographyImportStatus importStatus;
 
     @DynamoDBAttribute
     private String importStatusReason;
@@ -71,6 +70,9 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     private String standardName;
+
+    @DynamoDBAttribute
+    private String status;
 
     @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
@@ -119,5 +121,30 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
     public String getImportFileDownloadLink() {
         // Todo: to be implemented
         return  null;
+    }
+
+
+    @Override
+    public String toString() {
+        return "GeographyStagingDetail{" +
+                "stagingId='" + stagingId + '\'' +
+                ", geographyType=" + geographyType +
+                ", version=" + version +
+                ", importStatus=" + importStatus +
+                ", importStatusReason='" + importStatusReason + '\'' +
+                ", countryId=" + countryId +
+                ", subdivisionId=" + subdivisionId +
+                ", locationId=" + locationId +
+                ", standardName='" + standardName + '\'' +
+                ", status='" + status + '\'' +
+                ", createdDate=" + createdDate +
+                ", createdBy='" + createdBy + '\'' +
+                ", lastModifiedDate=" + lastModifiedDate +
+                ", lastModifiedBy='" + lastModifiedBy + '\'' +
+                ", identifiers=" + identifiers +
+                ", functionCodes=" + functionCodes +
+                ", action=" + action +
+                ", importFileLocation='" + importFileLocation + '\'' +
+                '}';
     }
 }
