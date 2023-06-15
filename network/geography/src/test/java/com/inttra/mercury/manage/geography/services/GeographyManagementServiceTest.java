@@ -1,9 +1,11 @@
 package com.inttra.mercury.manage.geography.services;
 
+import com.amazonaws.services.s3.AmazonS3;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
+import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,8 +18,6 @@ import java.util.Collections;
 import java.util.List;
 
 import static junit.framework.TestCase.assertNotNull;
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,12 +27,17 @@ public class GeographyManagementServiceTest {
     @Mock
     private GeographyManagementDao geographyManagementDao;
 
+    @Mock
+    private GeographyStagingDetailDao geographyStagingDetailDao;
+
     private GeographyManagementService geographyManagementService;
+
+    @Mock
+    private AmazonS3 amazonS3;
 
     @Before
     public void setUp() {
-        geographyManagementDao = mock(GeographyManagementDao.class);
-        geographyManagementService = new GeographyManagementService(geographyManagementDao);
+        geographyManagementService = new GeographyManagementService(geographyManagementDao, geographyStagingDetailDao, amazonS3, "");
     }
 
     @Test

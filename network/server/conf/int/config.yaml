@@ -201,3 +201,6 @@ excelConfiguration:
   tempFileStorageLocation: /network/temp
   deleteTempFileAfterIntervalInSeconds: 600
   tempFileProcessorInvocationInMinutes: 60
+
+geographyManagementConfig:
+  bucketName: inttra-int-network-geomaster

@@ -1,18 +1,33 @@
 package com.inttra.mercury.manage.geography.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.manage.geography.services.GeographyManagementService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.math.NumberUtils;
+import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
+import org.glassfish.jersey.media.multipart.FormDataParam;
 
+import javax.annotation.security.RolesAllowed;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.StreamingOutput;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -49,5 +64,28 @@ public class GeographyManagementResource {
                 .header("Content-Type", APPLICATION_EXCEL)
                 .header("Content-Disposition", "attachment; filename=" + fileName)
                 .build();
+    }
+
+    @POST
+    @Timed
+    @Path("/import")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
+    public Response uploadGeographyData(@Context HttpServletRequest request,
+                                        @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
+                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
+        this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
+        return Response.status(Response.Status.OK).entity("File uploaded successfully").build();
+    }
+
+
+    private long getContentLengthInBytes(HttpServletRequest request) {
+        if(request != null) {
+            String value = request.getHeader("Content-Length");
+            if(!Strings.isNullOrEmpty(value) && NumberUtils.isNumber(value)) {
+                return NumberUtils.toLong(value);
+            }
+        }
+        return 0L;
     }
 }

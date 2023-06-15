@@ -362,6 +362,7 @@ public class NetworkServices {
                         .transactionalServiceClasses(transactionalServiceForInttraDB)
                         .build())
 
+                .moduleGenerator((c, e) -> new ServerModule(c, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
@@ -372,6 +373,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new CarrierConnectionsModule(c, e))
                 .moduleGenerator((c, e) -> new ProviderModule(c, e))
                 .moduleGenerator((c, e) -> new ExcelModule(c.getExcelConfiguration(), e))
+                .moduleGenerator((c, e) -> new GeographyModule(c, e))
                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                 .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
                 .postSetupHook((c, e, i) -> ExcelModule.startTempFilePurgeProcessor(c.getExcelConfiguration(), e, i))
