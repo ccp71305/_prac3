@@ -10,6 +10,7 @@ import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
+import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
@@ -218,44 +219,48 @@ public class GeographyManagementService {
 
         for (Field field : headerClass.getDeclaredFields()) {
             int index = field.getAnnotation(Column.class).index();
+            String value = getCell(cells, index).getValue();
             switch (field.getName()) {
                 case "countryId" :
                 case "countryReferenceId" :
-                    geographyStagingDetail.setCountryId(Integer.parseInt(getCell(cells, index).getValue()));
+                    geographyStagingDetail.setCountryId(value != null ? Integer.parseInt(value) : 0);
                     break;
                 case "subdivisionId" :
                 case "subdivisionReferenceId" :
-                    geographyStagingDetail.setSubdivisionId(Integer.parseInt(getCell(cells, index).getValue()));
+                    geographyStagingDetail.setSubdivisionId(value != null ? Integer.parseInt(value) : 0);
                     break;
                 case "locationId" :
-                    geographyStagingDetail.setLocationId(Integer.parseInt(getCell(cells, index).getValue()));
+                    geographyStagingDetail.setLocationId(value != null ? Integer.parseInt(value) : 0);
                     break;
                 case "standardName" :
-                    geographyStagingDetail.setStandardName(getCell(cells, index).getValue());
+                    geographyStagingDetail.setStandardName(value);
                     break;
                 case "status" :
-                    geographyStagingDetail.setStatus(getCell(cells, index).getValue());
+                    geographyStagingDetail.setStatus(value);
                     break;
                 case "createdDate" :
-                    geographyStagingDetail.setCreatedDate(convertStringToDate(getCell(cells, index).getValue()));
+                    geographyStagingDetail.setCreatedDate(convertStringToDate(value));
                     break;
                 case "createdBy" :
-                    geographyStagingDetail.setCreatedBy(getCell(cells, index).getValue());
+                    geographyStagingDetail.setCreatedBy(value);
                     break;
                 case "lastModifiedDate" :
-                    geographyStagingDetail.setLastModifiedDate(convertStringToDate(getCell(cells, index).getValue()));
+                    geographyStagingDetail.setLastModifiedDate(convertStringToDate(value));
                     break;
                 case "lastModifiedBy" :
                     geographyStagingDetail.setLastModifiedBy(getCell(cells, index).getValue());
                     break;
                 case "identifiers" :
-                    geographyStagingDetail.setIdentifiers(getIdentifiers(getCell(cells, index).getValue()));
+                    geographyStagingDetail.setIdentifiers(getIdentifiers(value));
+                    break;
+                case "functionCodes" :
+                    geographyStagingDetail.setFunctionCodes(getFunctionCodes(value));
                     break;
                 case "alternateNames" :
                     //geographyStagingDetail.setAlternateNames(getCell(cells, index).getValue());
                     break;
                 case "action" :
-                    geographyStagingDetail.setAction(Enum.valueOf(GeographyActionType.class, getCell(cells, index).getValue()));
+                    geographyStagingDetail.setAction(Enum.valueOf(GeographyActionType.class, value));
                     break;
             }
         }
@@ -303,23 +308,23 @@ public class GeographyManagementService {
 
     private boolean isDuplicatGeographyDetails(GeographyStagingDetail d, GeographyStagingDetail detail) {
         if (detail.getGeographyType().equals(GeographyType.Country)
-                && d.getCountryId() == detail.getCountryId()
-                && d.getStandardName() == detail.getStandardName()
-                && d.getAction() == detail.getAction()) {
+                && d.getCountryId().equals(detail.getCountryId())
+                && d.getStandardName().equals(detail.getStandardName())
+                && d.getAction().equals(detail.getAction())) {
             return true;
         }
 
         if (detail.getGeographyType().equals(GeographyType.Subdivision)
-                && d.getSubdivisionId() == detail.getSubdivisionId()
-                && d.getStandardName() == detail.getStandardName()
-                && d.getAction() == detail.getAction()) {
+                && d.getSubdivisionId().equals(detail.getSubdivisionId())
+                && d.getStandardName().equals(detail.getStandardName())
+                && d.getAction().equals(detail.getAction())) {
             return true;
         }
 
         if (detail.getGeographyType().equals(GeographyType.Location)
-                && d.getLocationId() == detail.getLocationId()
-                && d.getStandardName() == detail.getStandardName()
-                && d.getAction() == detail.getAction()) {
+                && d.getLocationId().equals(detail.getLocationId())
+                && d.getStandardName().equals(detail.getStandardName())
+                && d.getAction().equals(detail.getAction())) {
             return true;
         }
         return false;
@@ -359,12 +364,21 @@ public class GeographyManagementService {
     }
 
 
-    private static List<GeographyIdentifier> getIdentifiers(String value) {
+    private List<GeographyIdentifier> getIdentifiers(String value) {
         List<GeographyIdentifier> results = new ArrayList<>();
         String[] identifiers = value.split("\\|");
         for (String identifier: identifiers) {
             String[] typeAndValue = identifier.split("-");
             results.add(GeographyIdentifier.builder().type(typeAndValue[0]).value(typeAndValue[1]).build());
+        }
+        return results;
+    }
+
+    private List<FunctionCode> getFunctionCodes(String value) {
+        List<FunctionCode> results = new ArrayList<>();
+        String[] functionCodes = value.split("\\|");
+        for (String functionCode: functionCodes) {
+            results.add(FunctionCode.valueOf(functionCode));
         }
         return results;
     }
