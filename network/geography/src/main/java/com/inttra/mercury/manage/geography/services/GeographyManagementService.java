@@ -218,7 +218,6 @@ public class GeographyManagementService {
 
         for (Field field : headerClass.getDeclaredFields()) {
             int index = field.getAnnotation(Column.class).index();
-            System.out.println("field " + field.getName() + " -- " + field.getAnnotation(Column.class).index() + " -- " + getCell(cells, index));
             switch (field.getName()) {
                 case "countryId" :
                 case "countryReferenceId" :
