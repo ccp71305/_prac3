@@ -378,7 +378,7 @@ public class GeographyManagementService {
         List<FunctionCode> results = new ArrayList<>();
         String[] functionCodes = value.split("\\|");
         for (String functionCode: functionCodes) {
-            results.add(FunctionCode.valueOf(functionCode));
+            // results.add(FunctionCode.fromFunctionCode(functionCode));
         }
         return results;
     }

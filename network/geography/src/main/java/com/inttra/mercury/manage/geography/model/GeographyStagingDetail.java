@@ -123,28 +123,4 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
         return  null;
     }
 
-
-    @Override
-    public String toString() {
-        return "GeographyStagingDetail{" +
-                "stagingId='" + stagingId + '\'' +
-                ", geographyType=" + geographyType +
-                ", version=" + version +
-                ", importStatus=" + importStatus +
-                ", importStatusReason='" + importStatusReason + '\'' +
-                ", countryId=" + countryId +
-                ", subdivisionId=" + subdivisionId +
-                ", locationId=" + locationId +
-                ", standardName='" + standardName + '\'' +
-                ", status='" + status + '\'' +
-                ", createdDate=" + createdDate +
-                ", createdBy='" + createdBy + '\'' +
-                ", lastModifiedDate=" + lastModifiedDate +
-                ", lastModifiedBy='" + lastModifiedBy + '\'' +
-                ", identifiers=" + identifiers +
-                ", functionCodes=" + functionCodes +
-                ", action=" + action +
-                ", importFileLocation='" + importFileLocation + '\'' +
-                '}';
-    }
 }
