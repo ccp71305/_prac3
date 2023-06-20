@@ -276,70 +276,15 @@ public class GeographyManagementService {
         }
 
         // validate details:  missing values, duplicate values, automatic rules
-        validateCellMissingValues(detail);
-        validateDuplicateDetails(detail);
-        validateAutomaticRules(detail);
+        if (detail.getGeographyType().equals(GeographyType.Country)) {
+            CountryValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao);
+        } else if (detail.getGeographyType().equals(GeographyType.Subdivision)) {
+            SubdivisionValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao);
+        } else if (detail.getGeographyType().equals(GeographyType.Location)) {
+            LocationValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao);
+        }
 
         return true;
-    }
-
-    private void validateCellMissingValues(GeographyStagingDetail detail) {
-        if (detail.getGeographyType().equals(GeographyType.Country) && detail.getCountryId() != null && detail.getStandardName() != null && detail.getGeographyActionType() != null) {
-            return;
-        } else if (detail.getGeographyType().equals(GeographyType.Subdivision) && detail.getSubdivisionId() != null && detail.getCountryId() != null && detail.getStandardName() != null && detail.getGeographyActionType() != null) {
-            return;
-        } else if (detail.getGeographyType().equals(GeographyType.Location) && detail.getLocationId() != null && detail.getCountryId() != null && detail.getStandardName() != null && detail.getGeographyActionType() != null) {
-            return;
-        }
-        detail.setImportStatus(GeographyImportStatus.FAILED);
-        detail.setImportStatusReason(Constants.FAILED_REASON_MISSING_DATA);
-    }
-
-    private void validateDuplicateDetails(GeographyStagingDetail detail) {
-        GeographyStagingDetails details = null;
-        if(detail.getGeographyType().equals(GeographyType.Country)) {
-            details = this.geographyStagingDetailDao.getGeographyCountryStagingDetails(detail.getGeographyActionType(), detail.getCountryId());
-        } else if(detail.getGeographyType().equals(GeographyType.Subdivision)) {
-            details = this.geographyStagingDetailDao.getGeographySubdivisionStagingDetails(detail.getGeographyActionType(), detail.getSubdivisionId());
-        } else if(detail.getGeographyType().equals(GeographyType.Location)) {
-            details = this.geographyStagingDetailDao.getGeographyLocationStagingDetails(detail.getGeographyActionType(), detail.getLocationId());
-        }
-        if (details != null && !details.getResults().isEmpty()) {
-            boolean isDuplicate = details.getResults().stream().anyMatch(d -> isDuplicateGeographyDetails(d, detail));
-            if (isDuplicate) {
-                detail.setImportStatus(GeographyImportStatus.FAILED);
-                detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA);
-            }
-        }
-    }
-
-    private boolean isDuplicateGeographyDetails(GeographyStagingDetail d, GeographyStagingDetail detail) {
-        if (detail.getGeographyType().equals(GeographyType.Country)
-                && d.getCountryId().equals(detail.getCountryId())
-                && d.getStandardName().equals(detail.getStandardName())
-                && d.getGeographyActionType().equals(detail.getGeographyActionType())) {
-            return true;
-        }
-
-        if (detail.getGeographyType().equals(GeographyType.Subdivision)
-                && d.getSubdivisionId().equals(detail.getSubdivisionId())
-                && d.getStandardName().equals(detail.getStandardName())
-                && d.getGeographyActionType().equals(detail.getGeographyActionType())) {
-            return true;
-        }
-
-        if (detail.getGeographyType().equals(GeographyType.Location)
-                && d.getLocationId().equals(detail.getLocationId())
-                && d.getStandardName().equals(detail.getStandardName())
-                && d.getGeographyActionType().equals(detail.getGeographyActionType())) {
-            return true;
-        }
-        return false;
-    }
-
-
-    private void validateAutomaticRules(GeographyStagingDetail detail) {
-        // Todo: to be implemented
     }
 
     private static OffsetDateTime convertStringToDate(String value) {

@@ -269,7 +269,6 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression);
     }
 
-
     protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
         final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         if (hashKey != null) {
@@ -308,7 +307,6 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         }
         return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, dynamo_read_behaviour);
     }
-
 
     protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression) {
     	return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
