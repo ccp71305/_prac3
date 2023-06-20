@@ -37,6 +37,6 @@ public class CustomizationConfigurationDaoTest {
                 ModuleType.Booking.name(), ContextCode.confirmBooking.name());
         Assert.assertNotNull(bookingCustomizations);
         Assert.assertFalse(bookingCustomizations.isEmpty());
-        Assert.assertTrue(bookingCustomizations.stream().anyMatch(customizationConfig -> customizationConfig.getName().equalsIgnoreCase("mainCarriageCustomization")));
+        Assert.assertTrue(bookingCustomizations.stream().anyMatch(customizationConfig -> customizationConfig.getName().equalsIgnoreCase("heinekenCustomization")));
     }
 }
