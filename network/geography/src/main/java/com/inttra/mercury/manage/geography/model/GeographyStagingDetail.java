@@ -27,6 +27,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE;
+import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_FILENAME;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_STATUS;
 
 @Data
@@ -44,7 +45,7 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
     @DynamoDBAttribute
     @NotNull
     @DynamoDBTypeConvertedEnum
-    @DynamoDBIndexHashKey(globalSecondaryIndexNames = {GSI_GEOGRAPHY_TYPE, GSI_GEOGRAPHY_TYPE_STATUS})
+    @DynamoDBIndexHashKey(globalSecondaryIndexNames = {GSI_GEOGRAPHY_TYPE, GSI_GEOGRAPHY_TYPE_STATUS, GSI_GEOGRAPHY_TYPE_FILENAME})
     private GeographyType geographyType;
 
     @DynamoDBVersionAttribute
@@ -104,6 +105,7 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @NotEmpty
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_FILENAME)
     private String importFileLocation;
 
     @Override
