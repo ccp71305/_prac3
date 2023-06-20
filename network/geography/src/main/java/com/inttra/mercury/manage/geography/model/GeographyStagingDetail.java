@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Map;
 
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_COUNTRY_ID_ACTION;
+import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_LOCATION_ID_ACTION;
+import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_FILENAME;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_STATUS;
@@ -72,9 +74,11 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
     private Integer countryId;
 
     @DynamoDBAttribute
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION)
     private Integer subdivisionId;
 
     @DynamoDBAttribute
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = GSI_GEOGRAPHY_LOCATION_ID_ACTION)
     private Integer locationId;
 
     @DynamoDBAttribute
@@ -109,7 +113,7 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
 
     @DynamoDBTypeConvertedEnum
     @DynamoDBAttribute
-    @DynamoDBIndexHashKey(globalSecondaryIndexNames = {GSI_GEOGRAPHY_COUNTRY_ID_ACTION})
+    @DynamoDBIndexHashKey(globalSecondaryIndexNames = {GSI_GEOGRAPHY_COUNTRY_ID_ACTION, GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION, GSI_GEOGRAPHY_LOCATION_ID_ACTION})
     private GeographyActionType geographyActionType;
 
     @DynamoDBAttribute

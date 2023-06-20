@@ -178,8 +178,8 @@ public class GeographyManagementService {
 
             ExcelReader reader = ExcelReader.getNewInstance(tempImportFile);
             processData(reader, CountryDetail.class, COUNTRY_SHEET_NAME, s3FilePath, GeographyType.Country);
-            // processData(reader, SubdivisionDetail.class, SUBDIVISION_SHEET_NAME, s3FilePath, GeographyType.Subdivision);
-            // processData(reader, LocationDetail.class, LOCATION_SHEET_NAME, s3FilePath, GeographyType.Location);
+            processData(reader, SubdivisionDetail.class, SUBDIVISION_SHEET_NAME, s3FilePath, GeographyType.Subdivision);
+            processData(reader, LocationDetail.class, LOCATION_SHEET_NAME, s3FilePath, GeographyType.Location);
             reader.close();
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -296,10 +296,16 @@ public class GeographyManagementService {
     }
 
     private void validateDuplicateDetails(GeographyStagingDetail detail) {
-        GeographyStagingDetails details = this.geographyStagingDetailDao.getGeographyStagingDetails(detail.getGeographyActionType(), detail.getCountryId());
-
-        if (details.getResults().size() > 0) {
-            boolean isDuplicate = details.getResults().stream().anyMatch(d -> isDuplicatGeographyDetails(d, detail));
+        GeographyStagingDetails details = null;
+        if(detail.getGeographyType().equals(GeographyType.Country)) {
+            details = this.geographyStagingDetailDao.getGeographyCountryStagingDetails(detail.getGeographyActionType(), detail.getCountryId());
+        } else if(detail.getGeographyType().equals(GeographyType.Subdivision)) {
+            details = this.geographyStagingDetailDao.getGeographySubdivisionStagingDetails(detail.getGeographyActionType(), detail.getSubdivisionId());
+        } else if(detail.getGeographyType().equals(GeographyType.Location)) {
+            details = this.geographyStagingDetailDao.getGeographyLocationStagingDetails(detail.getGeographyActionType(), detail.getLocationId());
+        }
+        if (details != null && !details.getResults().isEmpty()) {
+            boolean isDuplicate = details.getResults().stream().anyMatch(d -> isDuplicateGeographyDetails(d, detail));
             if (isDuplicate) {
                 detail.setImportStatus(GeographyImportStatus.FAILED);
                 detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA);
@@ -307,7 +313,7 @@ public class GeographyManagementService {
         }
     }
 
-    private boolean isDuplicatGeographyDetails(GeographyStagingDetail d, GeographyStagingDetail detail) {
+    private boolean isDuplicateGeographyDetails(GeographyStagingDetail d, GeographyStagingDetail detail) {
         if (detail.getGeographyType().equals(GeographyType.Country)
                 && d.getCountryId().equals(detail.getCountryId())
                 && d.getStandardName().equals(detail.getStandardName())
