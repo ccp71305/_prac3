@@ -16,7 +16,6 @@ import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
-import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
@@ -26,6 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
+import org.apache.poi.openxml4j.exceptions.NotOfficeXmlFileException;
+import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
 import org.apache.poi.util.TempFile;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.xml.sax.SAXException;
@@ -168,7 +169,7 @@ public class GeographyManagementService {
     }
 
 
-    public void uploadGeographyData(InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) {
+    public String uploadGeographyData(InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) {
         validateFile(fileDetail, fileSizeInBytes);
 
         try {
@@ -181,10 +182,15 @@ public class GeographyManagementService {
             processData(reader, SubdivisionDetail.class, SUBDIVISION_SHEET_NAME, s3FilePath, GeographyType.Subdivision);
             processData(reader, LocationDetail.class, LOCATION_SHEET_NAME, s3FilePath, GeographyType.Location);
             reader.close();
+        } catch (InvalidFormatException | NotOfficeXmlFileException e) {
+            log.error(e.getMessage());
+            e.printStackTrace();
+            return Constants.FILE_UPLOAD_FAILED_INVALID_FORMAT;
         } catch (Exception e) {
             log.error(e.getMessage());
             e.printStackTrace();
         }
+        return Constants.FILE_UPLOAD_SUCCESS;
     }
 
     private void processData(ExcelReader reader, Class headerClass, String sheetName, String s3FilePath, GeographyType geographyType) throws IOException, InvalidFormatException, SAXException {

@@ -75,8 +75,8 @@ public class GeographyManagementResource {
     public Response uploadGeographyData(@Context HttpServletRequest request,
                                         @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
                                         @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
-        this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
-        return Response.status(Response.Status.OK).entity("File uploaded successfully").build();
+        String responseMessage = this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
+        return Response.status(Response.Status.OK).entity(responseMessage).build();
     }
 
     @GET
