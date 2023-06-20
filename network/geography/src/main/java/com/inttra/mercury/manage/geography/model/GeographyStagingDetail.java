@@ -32,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_COUNTRY_ID_ACTION;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_FILENAME;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_STATUS;
@@ -67,6 +68,7 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
     private String importStatusReason;
 
     @DynamoDBAttribute
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = GSI_GEOGRAPHY_COUNTRY_ID_ACTION)
     private Integer countryId;
 
     @DynamoDBAttribute
@@ -107,7 +109,8 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
 
     @DynamoDBTypeConvertedEnum
     @DynamoDBAttribute
-    private GeographyActionType action;
+    @DynamoDBIndexHashKey(globalSecondaryIndexNames = {GSI_GEOGRAPHY_COUNTRY_ID_ACTION})
+    private GeographyActionType geographyActionType;
 
     @DynamoDBAttribute
     @NotEmpty
