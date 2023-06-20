@@ -40,7 +40,17 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
     }
 
     private Integer getTotalCount(GeographyActionType geographyActionType, Integer countryId) {
-        return queryy(GSI_GEOGRAPHY_COUNTRY_ID_ACTION, geographyActionType.name(), String.valueOf(countryId), "geographyActionType = :hashKeyValue and countryId = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
+        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        if (geographyActionType.name() != null) {
+            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
+        }
+
+        if (countryId != null) {
+            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(countryId)));
+        }
+        return query(GSI_GEOGRAPHY_COUNTRY_ID_ACTION, expressionAttributeValues,
+                     "geographyActionType = :hashKeyValue and countryId = :sortKeyValue",
+                     DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
     }
 
     public GeographyStagingDetails getGeographyStagingDetails(GeographyType type,
@@ -59,8 +69,18 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
 
     public GeographyStagingDetails getGeographyStagingDetails(GeographyActionType geographyActionType,
                                                               Integer countryId) {
-        List<GeographyStagingDetail> indexResultList = queryy(GSI_GEOGRAPHY_COUNTRY_ID_ACTION, geographyActionType.name(), String.valueOf(countryId),
-                                                             "geographyActionType = :hashKeyValue and countryId = :sortKeyValue");
+        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        if (geographyActionType.name() != null) {
+            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
+        }
+
+        if (countryId != null) {
+            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(countryId)));
+        }
+        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_COUNTRY_ID_ACTION, expressionAttributeValues,
+                                                             "geographyActionType = :hashKeyValue and countryId = :sortKeyValue",
+                                                             DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+
         return GeographyStagingDetails.builder()
                 .totalCount(getTotalCount(geographyActionType, countryId))
                 .results(findAll(getIterable(indexResultList)))

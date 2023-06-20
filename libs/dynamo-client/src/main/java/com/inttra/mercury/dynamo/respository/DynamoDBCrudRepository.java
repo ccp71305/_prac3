@@ -268,17 +268,7 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         }
         return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression);
     }
-    protected List<T> queryy(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (hashKey != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(hashKey));
-        }
 
-        if (sortKey != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(sortKey));
-        }
-        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
-    }
 
     protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
         final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
@@ -315,18 +305,6 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
 
         if (sortKey != null) {
             expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(sortKey));
-        }
-        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, dynamo_read_behaviour);
-    }
-
-    protected List<T> queryy(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (hashKey != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(hashKey));
-        }
-
-        if (sortKey != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(sortKey));
         }
         return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, dynamo_read_behaviour);
     }
