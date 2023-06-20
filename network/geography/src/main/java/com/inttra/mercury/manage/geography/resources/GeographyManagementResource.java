@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.services.GeographyManagementService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -12,7 +12,6 @@ import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 
 import javax.annotation.security.RolesAllowed;
-import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -20,7 +19,9 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -76,6 +77,20 @@ public class GeographyManagementResource {
                                         @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
         this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
         return Response.status(Response.Status.OK).entity("File uploaded successfully").build();
+    }
+
+    @GET
+    @Timed
+    @Path("/{geographyType}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    //@RolesAllowed({"GEO_MGMT_ADMIN"})
+    public GeographyStagingDetails getGeographyData(@PathParam("geographyType") String geographyType,
+                                                    @QueryParam("filename") String filename,
+                                                    @QueryParam("importStatus") String importStatus,
+                                                    @QueryParam("offset") int offset,
+                                                    @QueryParam("batchSize") int batchSize) {
+        offset = offset < 0 ? 0: offset; // default offset
+        return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, offset, batchSize);
     }
 
 

@@ -347,4 +347,23 @@ public class GeographyManagementService {
         return null;
     }
 
+    public GeographyStagingDetails getGeographyData(String geographyType, String filename, String importStatus, int offset, int batchSize) {
+        GeographyType type = GeographyType.valueOf(geographyType);
+        System.out.println("getGeographyData " + type + " - " + importStatus + " - " + filename);
+        if (filename == null && importStatus == null) {
+            System.out.println("getGeographyData 1");
+            return geographyStagingDetailDao.getGeographyStagingDetails(type);
+        } else if (importStatus != null && filename == null) {
+            System.out.println("getGeographyData 2");
+            GeographyImportStatus status = GeographyImportStatus.valueOf(importStatus);
+            System.out.println("getGeographyData " + type + " - " + status);
+            return geographyStagingDetailDao.getGeographyStagingDetails(type, status);
+        } else if (importStatus == null && filename != null) {
+            System.out.println("getGeographyData 3");
+        } else if (importStatus != null && filename != null) {
+            System.out.println("getGeographyData 4");
+            GeographyImportStatus status = GeographyImportStatus.valueOf(importStatus);
+        }
+        return null;
+    }
 }

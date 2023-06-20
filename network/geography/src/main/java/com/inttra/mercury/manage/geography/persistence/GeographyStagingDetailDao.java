@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_STATUS;
 
 @Slf4j
@@ -35,6 +36,11 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
 
     private Integer getTotalCount(GeographyType type, GeographyImportStatus importStatus) {
         return query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), importStatus.name(), "geographyType = :hashKeyValue and importStatus = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
+    }
+
+    private Integer getTotalCount(GeographyType type) {
+        return query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), null,
+                     "geographyType = :hashKeyValue and importStatus = :sortKeyValue").size();
     }
 
     public GeographyStagingDetails getGeographyStagingDetails(GeographyType type,
@@ -68,4 +74,15 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
         return findOne(GeographyStagingDetail.builder().stagingId(stagingId).build());
     }
 
+    public GeographyStagingDetails getGeographyStagingDetails(GeographyType type) {
+        //GSI_GEOGRAPHY_TYPE,
+        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), null,
+                                                             "geographyType = :hashKeyValue and importStatus = :sortKeyValue");
+        return GeographyStagingDetails.builder()
+                .totalCount(getTotalCount(type))
+                .results(findAll(getIterable(indexResultList)))
+                .resultsCount(indexResultList.size())
+                .lastEvaluatedKey(indexResultList.isEmpty() ? "" : indexResultList.get(indexResultList.size() - 1).getHashKey())
+                .build();
+    }
 }
