@@ -7,6 +7,7 @@ import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_COUNTRY_ID_ACTION;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_STATUS;
 
 @Slf4j
@@ -37,6 +39,10 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
         return query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), importStatus.name(), "geographyType = :hashKeyValue and importStatus = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
     }
 
+    private Integer getTotalCount(GeographyActionType geographyActionType, Integer countryId) {
+        return queryy(GSI_GEOGRAPHY_COUNTRY_ID_ACTION, geographyActionType.name(), String.valueOf(countryId), "geographyActionType = :hashKeyValue and countryId = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
+    }
+
     public GeographyStagingDetails getGeographyStagingDetails(GeographyType type,
                                                               GeographyImportStatus importStatus,
                                                               int limit,
@@ -51,12 +57,12 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
     }
 
 
-    public GeographyStagingDetails getGeographyStagingDetails(GeographyType type,
-                                                              GeographyImportStatus importStatus) {
-        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), importStatus.name(),
-                                                             "geographyType = :hashKeyValue and importStatus = :sortKeyValue");
+    public GeographyStagingDetails getGeographyStagingDetails(GeographyActionType geographyActionType,
+                                                              Integer countryId) {
+        List<GeographyStagingDetail> indexResultList = queryy(GSI_GEOGRAPHY_COUNTRY_ID_ACTION, geographyActionType.name(), String.valueOf(countryId),
+                                                             "geographyActionType = :hashKeyValue and countryId = :sortKeyValue");
         return GeographyStagingDetails.builder()
-                .totalCount(getTotalCount(type, importStatus))
+                .totalCount(getTotalCount(geographyActionType, countryId))
                 .results(findAll(getIterable(indexResultList)))
                 .resultsCount(indexResultList.size())
                 .lastEvaluatedKey(indexResultList.isEmpty() ? "" : indexResultList.get(indexResultList.size() - 1).getHashKey())

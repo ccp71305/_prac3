@@ -9,6 +9,7 @@ import com.inttra.mercury.excel.impl.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
+import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
@@ -177,8 +178,8 @@ public class GeographyManagementService {
 
             ExcelReader reader = ExcelReader.getNewInstance(tempImportFile);
             processData(reader, CountryDetail.class, COUNTRY_SHEET_NAME, s3FilePath, GeographyType.Country);
-            processData(reader, SubdivisionDetail.class, SUBDIVISION_SHEET_NAME, s3FilePath, GeographyType.Subdivision);
-            processData(reader, LocationDetail.class, LOCATION_SHEET_NAME, s3FilePath, GeographyType.Location);
+            // processData(reader, SubdivisionDetail.class, SUBDIVISION_SHEET_NAME, s3FilePath, GeographyType.Subdivision);
+            // processData(reader, LocationDetail.class, LOCATION_SHEET_NAME, s3FilePath, GeographyType.Location);
             reader.close();
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -260,7 +261,7 @@ public class GeographyManagementService {
                     //geographyStagingDetail.setAlternateNames(getCell(cells, index).getValue());
                     break;
                 case "action" :
-                    geographyStagingDetail.setAction(Enum.valueOf(GeographyActionType.class, value));
+                    geographyStagingDetail.setGeographyActionType(Enum.valueOf(GeographyActionType.class, value));
                     break;
             }
         }
@@ -270,7 +271,7 @@ public class GeographyManagementService {
 
     private boolean validateGeographyStagingDetail(GeographyStagingDetail detail) {
         //ignore if action is EXPORT
-        if (detail.getAction().equals(GeographyActionType.EXPORT)) {
+        if (detail.getGeographyActionType().equals(GeographyActionType.EXPORT)) {
             return false;
         }
 
@@ -283,19 +284,51 @@ public class GeographyManagementService {
     }
 
     private void validateCellMissingValues(GeographyStagingDetail detail) {
-        if (detail.getGeographyType().equals(GeographyType.Country) && detail.getCountryId() != null && detail.getStandardName() != null && detail.getAction() != null) {
+        if (detail.getGeographyType().equals(GeographyType.Country) && detail.getCountryId() != null && detail.getStandardName() != null && detail.getGeographyActionType() != null) {
             return;
-        } else if (detail.getGeographyType().equals(GeographyType.Subdivision) && detail.getSubdivisionId() != null && detail.getCountryId() != null && detail.getStandardName() != null && detail.getAction() != null) {
+        } else if (detail.getGeographyType().equals(GeographyType.Subdivision) && detail.getSubdivisionId() != null && detail.getCountryId() != null && detail.getStandardName() != null && detail.getGeographyActionType() != null) {
             return;
-        } else if (detail.getGeographyType().equals(GeographyType.Location) && detail.getLocationId() != null && detail.getCountryId() != null && detail.getStandardName() != null && detail.getAction() != null) {
+        } else if (detail.getGeographyType().equals(GeographyType.Location) && detail.getLocationId() != null && detail.getCountryId() != null && detail.getStandardName() != null && detail.getGeographyActionType() != null) {
             return;
         }
         detail.setImportStatus(GeographyImportStatus.FAILED);
-        //detail.setImportStatusReason(Constants.FAILED_REASON_MISSING_DATA);
+        detail.setImportStatusReason(Constants.FAILED_REASON_MISSING_DATA);
     }
 
     private void validateDuplicateDetails(GeographyStagingDetail detail) {
+        GeographyStagingDetails details = this.geographyStagingDetailDao.getGeographyStagingDetails(detail.getGeographyActionType(), detail.getCountryId());
 
+        if (details.getResults().size() > 0) {
+            boolean isDuplicate = details.getResults().stream().anyMatch(d -> isDuplicatGeographyDetails(d, detail));
+            if (isDuplicate) {
+                detail.setImportStatus(GeographyImportStatus.FAILED);
+                detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA);
+            }
+        }
+    }
+
+    private boolean isDuplicatGeographyDetails(GeographyStagingDetail d, GeographyStagingDetail detail) {
+        if (detail.getGeographyType().equals(GeographyType.Country)
+                && d.getCountryId().equals(detail.getCountryId())
+                && d.getStandardName().equals(detail.getStandardName())
+                && d.getGeographyActionType().equals(detail.getGeographyActionType())) {
+            return true;
+        }
+
+        if (detail.getGeographyType().equals(GeographyType.Subdivision)
+                && d.getSubdivisionId().equals(detail.getSubdivisionId())
+                && d.getStandardName().equals(detail.getStandardName())
+                && d.getGeographyActionType().equals(detail.getGeographyActionType())) {
+            return true;
+        }
+
+        if (detail.getGeographyType().equals(GeographyType.Location)
+                && d.getLocationId().equals(detail.getLocationId())
+                && d.getStandardName().equals(detail.getStandardName())
+                && d.getGeographyActionType().equals(detail.getGeographyActionType())) {
+            return true;
+        }
+        return false;
     }
 
 
