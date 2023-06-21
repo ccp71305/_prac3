@@ -361,7 +361,6 @@ public class GeographyManagementService {
     public GeographyStagingDetails getGeographyData(GeographyType geographyType, String fileName, GeographyImportStatus importStatus, int batchSize, String exclusiveStartKey) {
         GeographyStagingDetails details = geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, exclusiveStartKey);
         if (fileName != null && !fileName.isEmpty() && importStatus != null) {
-            System.out.println("filterResultByImportStatus");
             details.setResults(filterResultByImportStatus(details.getResults(), importStatus));
         }
         return details;
