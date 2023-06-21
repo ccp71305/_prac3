@@ -347,18 +347,23 @@ public class GeographyManagementService {
         return null;
     }
 
-    public GeographyStagingDetails getGeographyData(String geographyType, String filename, String importStatus, int offset, int batchSize) {
-        GeographyType type = GeographyType.valueOf(geographyType);
-        if (filename == null && importStatus == null) {
-            return geographyStagingDetailDao.getGeographyStagingDetails(type);
-        } else if (importStatus != null && filename == null) {
-            GeographyImportStatus status = GeographyImportStatus.valueOf(importStatus);
-            return geographyStagingDetailDao.getGeographyStagingDetails(type, status);
-        } else if (importStatus == null && filename != null) {
-            return geographyStagingDetailDao.getGeographyStagingDetails(type, filename);
-        } else if (importStatus != null && filename != null) {
-            GeographyImportStatus status = GeographyImportStatus.valueOf(importStatus);
+
+    private List<GeographyStagingDetail> filterResultByImportStatus(List<GeographyStagingDetail> result, GeographyImportStatus importStatus) {
+        List<GeographyStagingDetail> finalResult = new ArrayList<>();
+        for (GeographyStagingDetail geographyStagingDetail : result) {
+            if (geographyStagingDetail.getImportStatus().equals(importStatus)) {
+                finalResult.add(geographyStagingDetail);
+            }
         }
-        return null;
+        return finalResult;
+    }
+
+    public GeographyStagingDetails getGeographyData(GeographyType geographyType, String fileName, GeographyImportStatus importStatus, int batchSize, String exclusiveStartKey) {
+        GeographyStagingDetails details = geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, exclusiveStartKey);
+        if (fileName != null && !fileName.isEmpty() && importStatus != null) {
+            System.out.println("filterResultByImportStatus");
+            details.setResults(filterResultByImportStatus(details.getResults(), importStatus));
+        }
+        return details;
     }
 }

@@ -4,7 +4,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
+import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.services.GeographyManagementService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -84,13 +86,12 @@ public class GeographyManagementResource {
     @Path("/{geographyType}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     //@RolesAllowed({"GEO_MGMT_ADMIN"})
-    public GeographyStagingDetails getGeographyData(@PathParam("geographyType") String geographyType,
+    public GeographyStagingDetails getGeographyData(@NotNull @PathParam("geographyType") GeographyType geographyType,
                                                     @QueryParam("filename") String filename,
-                                                    @QueryParam("importStatus") String importStatus,
-                                                    @QueryParam("offset") int offset,
-                                                    @QueryParam("batchSize") int batchSize) {
-        offset = offset < 0 ? 0: offset; // default offset
-        return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, offset, batchSize);
+                                                    @QueryParam("importStatus") GeographyImportStatus importStatus,
+                                                    @QueryParam("batchSize") int batchSize,
+                                                    @QueryParam("exclusiveStartKey") String exclusiveStartKey) {
+        return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, exclusiveStartKey);
     }
 
 

@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE;
 import static com.inttra.mercury.manage.geography.model.Constants.GSI_GEOGRAPHY_TYPE_FILENAME;
@@ -39,24 +40,25 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
         return query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), importStatus.name(), "geographyType = :hashKeyValue and importStatus = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
     }
 
-    private Integer getTotalCount(GeographyType type, String fileName) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (type.name() != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(type.name()));
+    private Integer getTotalCount(GeographyType type, String fileName, GeographyImportStatus importStatus) {
+        String globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_STATUS;
+        String hashKey = type.name();
+        String sortKey = null;
+        String queryExpression = "geographyType = :hashKeyValue";
+
+        if (fileName != null && !fileName.isEmpty()) {
+            globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_FILENAME;
+            sortKey = fileName;
+            queryExpression = queryExpression + " and importFileLocation = :sortKeyValue";
+        } else if (importStatus != null) {
+            globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_STATUS;
+            sortKey = importStatus.name();
+            queryExpression = queryExpression + " and importStatus = :sortKeyValue";
         }
 
-        if (fileName != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(fileName));
-        }
-        return query(GSI_GEOGRAPHY_TYPE_FILENAME, expressionAttributeValues,
-                                                             "geographyType = :hashKeyValue and importFileLocation = :sortKeyValue",
-                                                             DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
+        return query(globalSecondaryIndexName, hashKey, sortKey, queryExpression).size();
     }
 
-    private Integer getTotalCount(GeographyType type) {
-        return query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), null,
-                     "geographyType = :hashKeyValue").size();
-    }
 
     public GeographyStagingDetails getGeographyStagingDetails(GeographyType type,
                                                               GeographyImportStatus importStatus,
@@ -71,52 +73,25 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
                 .build();
     }
 
+    public GeographyStagingDetails getGeographyStagingDetails(GeographyType type, String fileName, GeographyImportStatus importStatus, int limit, String exclusiveStartKey) {
+        String globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_STATUS;
+        String hashKey = type.name();
+        String sortKey = null;
+        String queryExpression = "geographyType = :hashKeyValue";
 
-    public GeographyStagingDetails getGeographyStagingDetails(GeographyType type,
-                                                              GeographyImportStatus importStatus) {
-        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), importStatus.name(),
-                                                             "geographyType = :hashKeyValue and importStatus = :sortKeyValue");
-        return GeographyStagingDetails.builder()
-                .totalCount(getTotalCount(type, importStatus))
-                .results(findAll(getIterable(indexResultList)))
-                .resultsCount(indexResultList.size())
-                .lastEvaluatedKey(indexResultList.isEmpty() ? "" : indexResultList.get(indexResultList.size() - 1).getHashKey())
-                .build();
-    }
-
-    public GeographyStagingDetails getGeographyStagingDetails(GeographyType type,
-                                                              String fileName) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (type.name() != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(type.name()));
+        if (fileName != null && !fileName.isEmpty()) {
+            globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_FILENAME;
+            sortKey = fileName;
+            queryExpression = queryExpression + " and importFileLocation = :sortKeyValue";
+        } else if (importStatus != null) {
+            globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_STATUS;
+            sortKey = importStatus.name();
+            queryExpression = queryExpression + " and importStatus = :sortKeyValue";
         }
 
-        if (fileName != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(fileName));
-        }
-        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_TYPE_FILENAME, expressionAttributeValues,
-                                                             "geographyType = :hashKeyValue and importFileLocation = :sortKeyValue",
-                                                             DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
-
+        List<GeographyStagingDetail> indexResultList = query(globalSecondaryIndexName, hashKey, sortKey, queryExpression, limit, exclusiveStartKey);
         return GeographyStagingDetails.builder()
-                .totalCount(getTotalCount(type, fileName))
-                .results(findAll(getIterable(indexResultList)))
-                .resultsCount(indexResultList.size())
-                .lastEvaluatedKey(indexResultList.isEmpty() ? "" : indexResultList.get(indexResultList.size() - 1).getHashKey())
-                .build();
-    }
-
-
-    public Optional<GeographyStagingDetail> getGeographyStagingDetail(String stagingId) {
-        return findOne(GeographyStagingDetail.builder().stagingId(stagingId).build());
-    }
-
-    public GeographyStagingDetails getGeographyStagingDetails(GeographyType type) {
-        //GSI_GEOGRAPHY_TYPE,
-        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_TYPE_STATUS, type.name(), null,
-                                                             "geographyType = :hashKeyValue");
-        return GeographyStagingDetails.builder()
-                .totalCount(getTotalCount(type))
+                .totalCount(getTotalCount(type, fileName, importStatus))
                 .results(findAll(getIterable(indexResultList)))
                 .resultsCount(indexResultList.size())
                 .lastEvaluatedKey(indexResultList.isEmpty() ? "" : indexResultList.get(indexResultList.size() - 1).getHashKey())
