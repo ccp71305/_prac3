@@ -34,7 +34,9 @@ public class Constants {
             "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
 
     public static final String FAILED_REASON_DUPLICATE_DATA = "Duplicate Data";
+    public static final String FAILED_REASON_DUPLICATE_DATA_MASTER_DB = "Duplicate data in master database";
     public static final String FAILED_REASON_MISSING_DATA = "Missing Data";
+    public static final String FAILED_REASON_INVALID_DATA = "Missing Data";
 
     public static final String FILE_UPLOAD_SUCCESS = "File uploaded successfully";
     public static final String FILE_UPLOAD_FAILED_INVALID_FORMAT = "Uploaded file having invalid file format";

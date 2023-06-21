@@ -1,6 +1,9 @@
 package com.inttra.mercury.manage.geography.services;
 
 import com.amazonaws.services.s3.AmazonS3;
+import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
@@ -25,6 +28,15 @@ import static org.mockito.Mockito.when;
 public class GeographyManagementServiceTest {
 
     @Mock
+    private CountryDao countryDao;
+
+    @Mock
+    private SubdivisionDao subdivisionDao;
+
+    @Mock
+    private LocationDao locationDao;
+
+    @Mock
     private GeographyManagementDao geographyManagementDao;
 
     @Mock
@@ -37,7 +49,9 @@ public class GeographyManagementServiceTest {
 
     @Before
     public void setUp() {
-        geographyManagementService = new GeographyManagementService(geographyManagementDao, geographyStagingDetailDao, amazonS3, "");
+        geographyManagementService = new GeographyManagementService(countryDao, subdivisionDao, locationDao,
+                                                                    geographyManagementDao, geographyStagingDetailDao,
+                                                                    amazonS3, "");
     }
 
     @Test
