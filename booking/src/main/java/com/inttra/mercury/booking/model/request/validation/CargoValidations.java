@@ -171,6 +171,7 @@ public class CargoValidations {
             //check package type code
             checkPackageTypeCode(packageDetail, errors, index+1);
 
+            validatePackageDetails(packageDetail, errors, index+1);
 
             //DGS Validations
             if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()) {
@@ -442,7 +443,6 @@ public class CargoValidations {
     // enforce rules for package details related to DGS cargo
     public void checkDgsPackageDetails(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex,
                                        List<PackageDetails> packageDetails) {
-        validatePackageDetails(packageDetail, errors, cargoIndex);
         validateInnerPack(packageDetail, errors, cargoIndex);
         validateInnerInnerPack(packageDetail, errors, cargoIndex);
         validateOuterPackageTypeForDangerousGoods(packageDetail, errors, packageDetails);
