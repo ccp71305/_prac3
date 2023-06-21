@@ -83,7 +83,7 @@ public class GeographyManagementResource {
     @Timed
     @Path("/{geographyType}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    //@RolesAllowed({"GEO_MGMT_ADMIN"})
+    @RolesAllowed({"GEO_MGMT_ADMIN"})
     public GeographyStagingDetails getGeographyData(@NotNull @PathParam("geographyType") GeographyType geographyType,
                                                     @QueryParam("filename") String filename,
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
