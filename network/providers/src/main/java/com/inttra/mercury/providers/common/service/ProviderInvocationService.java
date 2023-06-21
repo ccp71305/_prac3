@@ -6,11 +6,15 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
+import com.inttra.mercury.providers.common.model.status.Status;
+import com.inttra.mercury.providers.common.model.status.Transition;
+import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.ValidationException;
 import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Map;
@@ -69,7 +73,7 @@ public abstract class ProviderInvocationService {
 
     protected abstract void postProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation);
 
-    protected abstract List<String> getProviderSpecificStatus();
+    protected abstract List<Status> getProviderSpecificStatus();
 
     /**
      * Persist provider invocation in DB
@@ -92,10 +96,50 @@ public abstract class ProviderInvocationService {
         // Validates parent child relation-ship
         validateLoggedInUserForAccess(inttraPrincipal, providerInvocation.getRequestorNetworkParticipantId(),
                 () -> networkParticipantReadService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId()));
+
+        // validate State transition
+        Status toStatus = getProviderStatusFromValue(providerInvocation.getStatus());
+        List<ProviderInvocation> providerInvocationListFromDB = getProviderInvocationByPartnership(providerInvocation.getProviderType(),
+                providerInvocation.getProviderNetworkParticipantId(),
+                providerInvocation.getRequestorNetworkParticipantId());
+
+        if(providerInvocationListFromDB == null || providerInvocationListFromDB.isEmpty()) {
+            validateStateTransition(getNoneStatus(), toStatus);
+        }
+        else {
+            providerInvocationListFromDB.stream().forEach(providerInvocationFromDB -> {
+                validateStateTransition(getProviderStatusFromValue(providerInvocationFromDB.getStatus(), getNoneStatus()), toStatus);
+            });
+        }
+    }
+
+    protected void validateStateTransition(Status fromStatus, Status toStatus) {
+        Transition transition = new Transition(Optional.of(fromStatus), toStatus);
+        TransitionResult transitionResult = getStatusTransitionMap().getOrDefault(transition, null);
+
+        if(transitionResult == null) {
+            throw new ValidationException(String.format("State transition not allowed from %s to %s", fromStatus.getDisplayValue(), toStatus.getDisplayValue()));
+        }
+        else {
+            transitionResult.calcStatus();
+        }
+     }
+
+     public Status getProviderStatusFromValue(String value, Status defaultStatus) {
+        return getProviderSpecificStatus().stream().filter(status -> value.equalsIgnoreCase(status.name())).findFirst().orElse(defaultStatus);
+     }
+
+    private Status getProviderStatusFromValue(String value) {
+        return getProviderSpecificStatus().stream().filter(status -> value.equalsIgnoreCase(status.name()))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Invalid Status provided :" + value));
     }
 
     protected ProviderInvocation getProviderInvocation(int id) {
-        return dao.getProviderInvocationById(id);
+        ProviderInvocation result = dao.getProviderInvocationById(id);
+        if(result != null) {
+            result.setStatusDisplayValue(getProviderStatusFromValue(result.getStatus(), getNoneStatus()).getDisplayValue());
+        }
+        return result;
     }
 
     protected void updateResponse(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
@@ -129,4 +173,8 @@ public abstract class ProviderInvocationService {
     protected Optional<NetworkParticipant> getNetworkParticipantByINTTRACompanyId(int inttraCompanyId) {
         return networkParticipantReadService.getNetworkParticipantByINTTRACompanyId(inttraCompanyId);
     }
+
+    protected abstract Map<Transition, TransitionResult> getStatusTransitionMap();
+
+    protected abstract Status getNoneStatus();
 }

@@ -9,12 +9,15 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
+import com.inttra.mercury.providers.common.model.status.Status;
+import com.inttra.mercury.providers.common.model.status.Transition;
+import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import com.inttra.mercury.providers.ebl.wavebl.connection.model.WaveBLInttraConnectRequest;
-import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocationStatus;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.ValidationException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ProcessingException;
 import java.util.Arrays;
@@ -22,7 +25,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CONNECTION_URL;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT;
@@ -53,38 +55,25 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
             throw new IllegalArgumentException("Request type has to be connect");
         }
 
-        if(isRequestSubmitted(providerInvocation.getProviderType(), providerInvocation.getProviderNetworkParticipantId(), providerInvocation.getRequestorNetworkParticipantId())) {
-            throw new ValidationException("Integration with WaveBL is already initiated.");
-        }
-
         providerInvocation.setRequestId(UUID.randomUUID().toString());
-    }
-
-    private boolean isRequestSubmitted(ProviderType providerType, int providerNetworkParticipantId, int requestorNetworkParticipantId) {
-        List<ProviderInvocation> providerInvocationListFromDB = getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
-        if(providerInvocationListFromDB == null || providerInvocationListFromDB.isEmpty()) {
-            return false;
-        }
-        return providerInvocationListFromDB.stream()
-                .anyMatch(pInvocation -> !WaveBLInvocationStatus.FAILED.name().equalsIgnoreCase(pInvocation.getStatus()));
     }
 
     @Override
     protected void providerSpecificProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-        providerInvocation.setStatus(WaveBLInvocationStatus.SUBMITTED.name());
+        providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTION_REQUESTED.name());
         updateInvocationStatus(inttraPrincipal, providerInvocation);
     }
 
     @Override
     protected void postProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-        if(WaveBLInvocationStatus.FAILED.name().equals(providerInvocation.getStatus())) {
+        if(WaveBLInvocationStatus.ERROR.name().equals(providerInvocation.getStatus())) {
             throw new ProcessingException(providerInvocation.getErrorText());
         }
     }
 
     @Override
-    protected List<String> getProviderSpecificStatus() {
-        return Arrays.stream(WaveBLInvocationStatus.values()).map(Enum::name).collect(Collectors.toList());
+    protected List<Status> getProviderSpecificStatus() {
+        return Arrays.asList(WaveBLInvocationStatus.values());
     }
 
     /**
@@ -99,6 +88,16 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         attributes.put(WAVE_BL_CONNECTION_URL, buildQueryStringForConnectionUrl(invocation));
         invocation.setDynamicAttributes(attributes);
         return invocation;
+    }
+
+    @Override
+    protected Map<Transition, TransitionResult> getStatusTransitionMap() {
+        return WaveBLTransitionMapping.WAVEBL_TRANSITION_MAPPING;
+    }
+
+    @Override
+    protected Status getNoneStatus() {
+        return WaveBLInvocationStatus.NONE;
     }
 
     private String buildQueryStringForConnectionUrl(ProviderInvocation invocation) {

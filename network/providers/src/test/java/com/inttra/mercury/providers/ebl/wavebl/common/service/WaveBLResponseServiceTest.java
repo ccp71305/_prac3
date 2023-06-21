@@ -11,7 +11,7 @@ import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegratedBusinessUnitDto;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationResponse;
-import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocationStatus;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -81,7 +81,7 @@ public class WaveBLResponseServiceTest {
         Assert.assertNotNull(providerInvocationArgumentCaptor.getValue());
         Assert.assertNotNull(providerInvocationArgumentCaptor.getValue().getResponse());
         Assert.assertEquals("9999", providerInvocationArgumentCaptor.getValue().getResponseId());
-        Assert.assertEquals(WaveBLInvocationStatus.APPROVED.name(), providerInvocationArgumentCaptor.getValue().getStatus());
+        Assert.assertEquals(WaveBLInvocationStatus.CONNECTED.name(), providerInvocationArgumentCaptor.getValue().getStatus());
         verifyNoMoreInteractions(networkParticipantReadService, providerInvocationDao);
     }
 
@@ -114,7 +114,7 @@ public class WaveBLResponseServiceTest {
         Assert.assertNotNull(providerInvocationArgumentCaptor.getValue());
         Assert.assertNotNull(providerInvocationArgumentCaptor.getValue().getResponse());
         Assert.assertTrue(Strings.isNullOrEmpty(providerInvocationArgumentCaptor.getValue().getResponseId()));
-        Assert.assertEquals(WaveBLInvocationStatus.FAILED.name(), providerInvocationArgumentCaptor.getValue().getStatus());
+        Assert.assertEquals(WaveBLInvocationStatus.ERROR.name(), providerInvocationArgumentCaptor.getValue().getStatus());
         verifyNoMoreInteractions(networkParticipantReadService, providerInvocationDao);
     }
 
