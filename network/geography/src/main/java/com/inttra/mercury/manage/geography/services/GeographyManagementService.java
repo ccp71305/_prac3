@@ -9,6 +9,9 @@ import com.inttra.mercury.excel.impl.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
+import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
@@ -64,6 +67,9 @@ import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SH
 @Slf4j
 public class GeographyManagementService {
 
+    private final CountryDao countryDao;
+    private final SubdivisionDao subdivisionDao;
+    private final LocationDao locationDao;
     private final GeographyManagementDao geographyManagementDao;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final AmazonS3 amazonS3;
@@ -71,10 +77,16 @@ public class GeographyManagementService {
     private boolean isHeaderRow;
 
     @Inject
-    public GeographyManagementService(GeographyManagementDao geographyManagementDao,
+    public GeographyManagementService(CountryDao countryDao,
+                                      SubdivisionDao subdivisionDao,
+                                      LocationDao locationDao,
+                                      GeographyManagementDao geographyManagementDao,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
                                       AmazonS3 amazonS3,
                                       @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
+        this.countryDao = countryDao;
+        this.subdivisionDao = subdivisionDao;
+        this.locationDao = locationDao;
         this.geographyManagementDao = geographyManagementDao;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.amazonS3 = amazonS3;
@@ -283,11 +295,11 @@ public class GeographyManagementService {
 
         // validate details:  missing values, duplicate values, automatic rules
         if (detail.getGeographyType().equals(GeographyType.Country)) {
-            CountryValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao);
+            CountryValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao, this.countryDao);
         } else if (detail.getGeographyType().equals(GeographyType.Subdivision)) {
-            SubdivisionValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao);
+            SubdivisionValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao, this.subdivisionDao);
         } else if (detail.getGeographyType().equals(GeographyType.Location)) {
-            LocationValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao);
+            LocationValidator.validateGeographyStagingDetail(detail, this.geographyStagingDetailDao, this.locationDao);
         }
 
         return true;
