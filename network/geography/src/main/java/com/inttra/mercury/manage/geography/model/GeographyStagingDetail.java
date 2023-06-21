@@ -111,8 +111,12 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @NotEmpty
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_FILENAME)
     private String importFileLocation;
+
+    @DynamoDBAttribute
+    @NotEmpty
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_FILENAME)
+    private String fileName;
 
     @Override
     @JsonIgnore
@@ -138,11 +142,11 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
 
         gsiProjections.put(GSI_GEOGRAPHY_TYPE, new Projection()
                 .withProjectionType(ProjectionType.INCLUDE)
-                .withNonKeyAttributes(Arrays.asList("importStatus", "importFileLocation")));
+                .withNonKeyAttributes(Arrays.asList("importStatus", "fileName")));
 
         gsiProjections.put(GSI_GEOGRAPHY_TYPE_STATUS, new Projection()
                 .withProjectionType(ProjectionType.INCLUDE)
-                .withNonKeyAttributes(Arrays.asList("importFileLocation")));
+                .withNonKeyAttributes(Arrays.asList("fileName")));
 
         gsiProjections.put(GSI_GEOGRAPHY_TYPE_FILENAME, new Projection()
                 .withProjectionType(ProjectionType.INCLUDE)

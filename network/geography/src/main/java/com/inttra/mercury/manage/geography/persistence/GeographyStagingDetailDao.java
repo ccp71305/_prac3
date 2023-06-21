@@ -9,6 +9,7 @@ import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
+import io.dropwizard.util.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -62,7 +63,7 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
         String sortKey = null;
         String queryExpression = "geographyType = :hashKeyValue";
 
-        if (fileName != null && !fileName.isEmpty()) {
+        if (Strings.isNullOrEmpty(fileName)) {
             globalSecondaryIndexName = GSI_GEOGRAPHY_TYPE_FILENAME;
             sortKey = fileName;
             queryExpression = queryExpression + " and importFileLocation = :sortKeyValue";
