@@ -348,21 +348,8 @@ public class GeographyManagementService {
     }
 
 
-    private List<GeographyStagingDetail> filterResultByImportStatus(List<GeographyStagingDetail> result, GeographyImportStatus importStatus) {
-        List<GeographyStagingDetail> finalResult = new ArrayList<>();
-        for (GeographyStagingDetail geographyStagingDetail : result) {
-            if (geographyStagingDetail.getImportStatus().equals(importStatus)) {
-                finalResult.add(geographyStagingDetail);
-            }
-        }
-        return finalResult;
-    }
-
     public GeographyStagingDetails getGeographyData(GeographyType geographyType, String fileName, GeographyImportStatus importStatus, int batchSize, String exclusiveStartKey) {
         GeographyStagingDetails details = geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, exclusiveStartKey);
-        if (fileName != null && !fileName.isEmpty() && importStatus != null) {
-            details.setResults(filterResultByImportStatus(details.getResults(), importStatus));
-        }
         return details;
     }
 }
