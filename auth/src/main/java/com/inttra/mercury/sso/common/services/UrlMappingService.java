@@ -1,11 +1,11 @@
 package com.inttra.mercury.sso.common.services;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.common.model.UrlDetail;
 import com.inttra.mercury.util.JsonSupport;
-import io.dropwizard.util.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Base64;

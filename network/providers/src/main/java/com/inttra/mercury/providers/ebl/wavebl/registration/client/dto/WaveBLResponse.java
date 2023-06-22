@@ -7,6 +7,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * This class represents the Response received from the wave bl registration invocation.
+ */
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

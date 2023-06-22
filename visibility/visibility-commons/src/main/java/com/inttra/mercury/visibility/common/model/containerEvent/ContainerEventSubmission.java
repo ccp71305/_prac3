@@ -59,4 +59,13 @@ public class ContainerEventSubmission {
     @StringCollectionPattern(max = 70, message = "One or more comments exceed max size")
     @ApiModelProperty(value = "Comments.")
     private List<String> comments;
+
+    @ApiModelProperty(value = "Channel in which the Container Event was submitted to INTTRA (API/EDI/WATERMILL)", hidden = true)
+    private Channel channel;
+
+    @ApiModelProperty(value = "Provider of the container event", hidden = true)
+    private String provider;
+
+    @ApiModelProperty(value = "Flag to indicate the if the container event is a premium event", hidden = true)
+    private Boolean premiumEvent;
 }

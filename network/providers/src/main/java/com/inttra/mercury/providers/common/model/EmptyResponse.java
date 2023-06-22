@@ -14,6 +14,11 @@ import lombok.Data;
 public class EmptyResponse extends ProviderResponse{
 
     @Override
+    public String getMessageIdentifier() {
+        return null;
+    }
+
+    @Override
     public String getResponseId() {
         return null;
     }

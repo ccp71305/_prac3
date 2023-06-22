@@ -30,6 +30,7 @@ select
     latest_event_vessel,
     latest_event_voyage,
     latest_event_typedesc,
+    latest_event_typecode,
     latest_event_date,
     (case nvl(latest_event_city_name, '00')
          when '00' then NULL
@@ -66,6 +67,8 @@ select
     cargo_description,
     reefer_shipment,
     hazmat_shipment,
+    container_loaded,
+    teu_loaded,
     shippers_reference,
     customer_shipment_id,
     carrier_comments

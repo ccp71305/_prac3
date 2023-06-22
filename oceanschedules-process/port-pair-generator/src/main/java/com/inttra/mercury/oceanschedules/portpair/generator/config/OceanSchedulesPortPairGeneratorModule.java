@@ -20,6 +20,10 @@ import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolLi
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import io.dropwizard.setup.Environment;
 
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+
 public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
     private final OceanSchedulesPortPairGeneratorConfig configuration;
     private final Environment environment;
@@ -33,10 +37,11 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
     protected void configure() {
         bind(OceanSchedulesPortPairGeneratorConfig.class).toInstance(configuration);
         bind(PortPairGeneratorConfig.class).toInstance(configuration.getPortPairGeneratorConfig());
-
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_listener).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
+
+
 
         if (configuration.getServiceDefinitions() != null) {
             configuration.getServiceDefinitions()

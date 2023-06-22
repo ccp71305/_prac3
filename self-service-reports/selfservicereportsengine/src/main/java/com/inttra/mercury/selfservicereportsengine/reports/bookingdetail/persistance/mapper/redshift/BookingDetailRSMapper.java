@@ -40,6 +40,7 @@ public interface BookingDetailRSMapper {
             @Result(property = "lastEventVessel", column = "latest_event_vessel"),
             @Result(property = "lastEventVoyage", column = "latest_event_voyage"),
             @Result(property = "lastReportedEvent", column = "latest_event_typedesc"),
+            @Result(property = "latestEventCode", column = "latest_event_typecode"),
             @Result(property = "lastReportedEventDate", column = "latest_event_date"),
             @Result(property = "lastReportedEventLocation", column = "latest_event_location"),
             @Result(property = "firstRevisionDate", column = "first_revision_date"),
@@ -74,6 +75,8 @@ public interface BookingDetailRSMapper {
             @Result(property = "cargoDescription", column = "cargo_description"),
             @Result(property = "reeferShipment", column = "reefer_shipment"),
             @Result(property = "hazmatShipment", column = "hazmat_shipment"),
+            @Result(property = "containersLoaded",column = "container_loaded"),
+            @Result(property = "totalTEULoaded",column = "teu_loaded"),
             @Result(property = "shipperReferenceNumbers", column = "shippers_reference"),
             @Result(property = "customerShipmentId", column = "customer_shipment_id"),
             @Result(property = "carrierComments", column = "carrier_comments")

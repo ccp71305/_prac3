@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.inbound.processor.mapper;
 
 import com.inttra.mercury.visibility.common.model.DateFormat;
+import com.inttra.mercury.visibility.common.model.containerEvent.Channel;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
@@ -39,6 +40,8 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
 
         if (inboundContainerEvent != null) {
             containerEventSubmission = new ContainerEventSubmission();
+            containerEventSubmission.setChannel(Channel.EDI);
+            containerEventSubmission.setProvider(inboundContainerEvent.getEdiId());
             mapTransactionDate(inboundContainerEvent, containerEventSubmission);
             mapCarrier(inboundContainerEvent, containerEventSubmission);
             mapEventTypeCode(inboundContainerEvent, containerEventSubmission);

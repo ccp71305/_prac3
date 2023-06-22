@@ -1,0 +1,33 @@
+package com.inttra.mercury.manage.geography.model;
+
+public class Constants {
+    public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
+    public static final int BATCH_SIZE_FOR_EXPORTS = 5000;
+    public static final int TOTAL_SHEET = 3;
+    public static final int ROW_OFFSET = 1;
+
+    public static final long MAX_UPLOAD_FILE_SIZE = 20 * 1024 * 1024; // 20MB
+
+    public static final String ALLOWED_UPLOAD_FILE_EXTENSION = "xlsx";
+    public static final String COUNTRY_SHEET_NAME = "Country";
+    public static final String SUBDIVISION_SHEET_NAME = "Sub-Division";
+    public static final String LOCATION_SHEET_NAME = "Locations";
+    public static final String GEO_MANAGEMENT_FILE_STORAGE = "GEO_MANAGEMENT_FILE_STORAGE";
+
+    public static final String GSI_GEOGRAPHY_TYPE = "GSI_GEOGRAPHY_TYPE";
+    public static final String GSI_GEOGRAPHY_TYPE_STATUS = "GSI_GEOGRAPHY_TYPE_STATUS";
+    public static final String GSI_LAST_MODIFIED_DATE = "GSI_LAST_MODIFIED_DATE";
+    public static final String GSI_GEOGRAPHY_TYPE_ID = "GSI_GEOGRAPHY_TYPE_ID";
+
+    public static final String[] COUNTRY_SHEET_COLUMN = { "CountryId", "StandardName", "Status", "CreatedDate",
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
+
+    public static final String[] SUBDIVISION_SHEET_COLUMN = { "SubdivisionId", "StandardName", "CountryReferenceId", "Status", "CreatedDate",
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
+
+    public static final String[] LOCATION_SHEET_COLUMN = { "LocationId", "StandardName", "CountryReferenceId", "SubdivisionReferenceId", "Status", "CreatedDate",
+            "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
+
+    public static final String FAILED_REASON_DUPLICATE_DATA = "Duplicate Data";
+    public static final String FAILED_REASON_MISSING_DATA = "Missing Data";
+}

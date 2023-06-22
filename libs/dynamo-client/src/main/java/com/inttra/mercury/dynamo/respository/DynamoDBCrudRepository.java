@@ -24,6 +24,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implements CrudRepository<T, ID> {
@@ -280,6 +281,18 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
     }
 
+    protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, int limit, String exclusiveStartKey) {
+        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        if (!Strings.isNullOrEmpty(hashKey)) {
+            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(hashKey));
+        }
+
+        if (!Strings.isNullOrEmpty(sortKey)) {
+            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(sortKey));
+        }
+        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT, limit, exclusiveStartKey);
+    }
+
     /*
     Provide additional method overload to check dynamo read behavior with a choice between Read Consistent or Not.
     */
@@ -349,6 +362,36 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return new ArrayList<>(results);
     }
 
+    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression,
+                            String filterExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour, int limit, String exclusiveStartKey) {
+        final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
+                .withConsistentRead(dynamo_read_behaviour.isReadConsistent())
+                .withKeyConditionExpression(queryExpression)
+                .withExpressionAttributeValues(expressionAttributeValues);
+
+        if(limit > 0) {
+            dynamoDBQueryExpression.withLimit(limit);
+        }
+
+        if(!Strings.isNullOrEmpty(exclusiveStartKey)) {
+            Map<String, AttributeValue> exclusiveStartKeyAttribute = new HashMap<>();
+            exclusiveStartKeyAttribute.put("hashKey", new AttributeValue().withS(exclusiveStartKey));
+            dynamoDBQueryExpression.withExclusiveStartKey(exclusiveStartKeyAttribute);
+        }
+
+        if (globalSecondaryIndexName != null) {
+            dynamoDBQueryExpression.withIndexName(globalSecondaryIndexName);
+        }
+
+        if (filterExpression != null) {
+            dynamoDBQueryExpression.withFilterExpression(filterExpression);
+        }
+
+        PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
+        results.loadAllResults();
+        return new ArrayList<>(results);
+    }
+
     protected List<T> queryWithSizeLimit(String globalSecondaryIndexName,
                                          Map<String, AttributeValue> expressionAttributeValues,
                                          String queryExpression,
@@ -405,6 +448,10 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
             .withPaginationLoadingStrategy(dynamoDBMapperConfig.getPaginationLoadingStrategy())
             .withRequestMetricCollector(dynamoDBMapperConfig.getRequestMetricCollector());
 
+    }
+
+    protected Iterable<ID> getIterable(List<T> objectList) {
+        return objectList.stream().map(id -> (ID) id).collect(Collectors.toList());
     }
 
 }

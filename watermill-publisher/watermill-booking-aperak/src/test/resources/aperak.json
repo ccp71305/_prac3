@@ -1,0 +1,253 @@
+{
+	"bookingState": "REQUEST",
+	"creationDate": {
+		"dateValue": "202305150805",
+		"dateFormat": "CCYYMMDDHHMM"
+	},
+	"inttraReference": null,
+	"shipmentId": "SIN-JSEFR-2305-0065-00",
+	"references": [
+		{
+			"referenceType": "ContractNumber",
+			"dateFormat": null,
+			"issueDate": null,
+			"expiryDate": null,
+			"referenceValue": "NVOCC"
+		},
+		{
+			"referenceType": "FreightForwarderRefNumber",
+			"dateFormat": null,
+			"issueDate": null,
+			"expiryDate": null,
+			"referenceValue": "SIN-JSEFR-2305-0065-00"
+		}
+	],
+	"parties": [
+		{
+			"partyRole": "Shipper",
+			"partyINTTRACompanyId": null,
+			"partyAlias": null,
+			"partyName": "Rhenus Logistics Pte Ltd. - Singapo",
+			"partyName1": "Rhenus Logistics Pte Ltd. - Singapo",
+			"partyName2": null,
+			"dunsNumber": null,
+			"passThroughCode": "RFLA-SIN",
+			"address": {
+				"unstructuredAddress01": "17 Changi Business Park Central 1#0",
+				"unstructuredAddress02": "6-08/09 Honeywell Building",
+				"unstructuredAddress03": null,
+				"unstructuredAddress04": null,
+				"street01": null,
+				"street02": null,
+				"city": null,
+				"state": "",
+				"postalCode": "486073",
+				"country": {
+					"countryCodeType": "ISO",
+					"countryCodeValue": "SG",
+					"countryName": null
+				}
+			},
+			"contacts": [
+				{
+					"name": "Operations Mr. Jay Dicen",
+					"contactType": "InformationContact",
+					"phones": [
+						"67090574"
+					],
+					"faxes": [],
+					"emails": [
+						"Jay.Dicen@sg.rhenus.com"
+					]
+				}
+			],
+			"requestedDocuments": [],
+			"charges": [],
+			"partyResolvedAlias": null
+		},
+		{
+			"partyRole": "Consignee",
+			"partyINTTRACompanyId": null,
+			"partyAlias": null,
+			"partyName": "Rhenus Logistics India Private Limi",
+			"partyName1": "Rhenus Logistics India Private Limi",
+			"partyName2": null,
+			"dunsNumber": null,
+			"passThroughCode": "RFLA-DEL",
+			"address": {
+				"unstructuredAddress01": "Emmar Digital Greens 19th Floor Tow",
+				"unstructuredAddress02": "er BGolf Course Ext Road Sector 61",
+				"unstructuredAddress03": null,
+				"unstructuredAddress04": null,
+				"street01": null,
+				"street02": null,
+				"city": null,
+				"state": "",
+				"postalCode": "122102",
+				"country": {
+					"countryCodeType": "ISO",
+					"countryCodeValue": "IN",
+					"countryName": null
+				}
+			},
+			"contacts": [
+				{
+					"name": "Operations Mr. Jay Dicen",
+					"contactType": "InformationContact",
+					"phones": [
+						"67090574"
+					],
+					"faxes": [],
+					"emails": [
+						"Jay.Dicen@sg.rhenus.com"
+					]
+				}
+			],
+			"requestedDocuments": [],
+			"charges": [],
+			"partyResolvedAlias": null
+		},
+		{
+			"partyRole": "Forwarder",
+			"partyINTTRACompanyId": null,
+			"partyAlias": null,
+			"partyName": "Rhenus Logistics Pte Ltd.",
+			"partyName1": "Rhenus Logistics Pte Ltd.",
+			"partyName2": null,
+			"dunsNumber": null,
+			"passThroughCode": "RFLA-SIN",
+			"address": {
+				"unstructuredAddress01": "17 Changi Business Park Central 1#0",
+				"unstructuredAddress02": "6-08/09 Honeywell Building",
+				"unstructuredAddress03": null,
+				"unstructuredAddress04": null,
+				"street01": null,
+				"street02": null,
+				"city": null,
+				"state": "",
+				"postalCode": "486073",
+				"country": {
+					"countryCodeType": "ISO",
+					"countryCodeValue": "SG",
+					"countryName": null
+				}
+			},
+			"contacts": [
+				{
+					"name": "Operations Mr. Jay Dicen",
+					"contactType": "InformationContact",
+					"phones": [
+						"67090574"
+					],
+					"faxes": [],
+					"emails": [
+						"Jay.Dicen@sg.rhenus.com"
+					]
+				}
+			],
+			"requestedDocuments": [],
+			"charges": [],
+			"partyResolvedAlias": null
+		},
+		{
+			"partyRole": "Carrier",
+			"partyINTTRACompanyId": "897150",
+			"partyAlias": "SHPT",
+			"partyName": "Shipco Transport Inc.",
+			"partyName1": "Shipco Transport Inc.",
+			"partyName2": null,
+			"dunsNumber": null,
+			"passThroughCode": null,
+			"address": null,
+			"contacts": [],
+			"requestedDocuments": [],
+			"charges": [],
+			"partyResolvedAlias": "SHPT"
+		},
+		{
+			"partyRole": "Booker",
+			"partyINTTRACompanyId": "918619",
+			"partyAlias": "RFLA-SIN",
+			"partyName": "Rhenus Logistics Pte Ltd.",
+			"partyName1": "Rhenus Logistics Pte Ltd.",
+			"partyName2": null,
+			"dunsNumber": null,
+			"passThroughCode": null,
+			"address": {
+				"unstructuredAddress01": "17 Changi Business Park Central 106",
+				"unstructuredAddress02": "-0809 Honeywell Building",
+				"unstructuredAddress03": null,
+				"unstructuredAddress04": null,
+				"street01": null,
+				"street02": null,
+				"city": null,
+				"state": "",
+				"postalCode": "486073",
+				"country": {
+					"countryCodeType": "ISO",
+					"countryCodeValue": "SG",
+					"countryName": null
+				}
+			},
+			"contacts": [
+				{
+					"name": "Operations Mr. Jay Dicen",
+					"contactType": "InformationContact",
+					"phones": [
+						"67090574"
+					],
+					"faxes": [],
+					"emails": [
+						"Jay.Dicen@sg.rhenus.com"
+					]
+				}
+			],
+			"requestedDocuments": [],
+			"charges": [],
+			"partyResolvedAlias": "RFLA-SIN"
+		},
+		{
+			"partyRole": "MainNotifyParty",
+			"partyINTTRACompanyId": null,
+			"partyAlias": null,
+			"partyName": "Rhenus Logistics India Private Limi",
+			"partyName1": "Rhenus Logistics India Private Limi",
+			"partyName2": null,
+			"dunsNumber": null,
+			"passThroughCode": "RFLA-DEL",
+			"address": {
+				"unstructuredAddress01": "Emmar Digital Greens 19th Floor Tow",
+				"unstructuredAddress02": "er BGolf Course Ext Road Sector 61",
+				"unstructuredAddress03": null,
+				"unstructuredAddress04": null,
+				"street01": null,
+				"street02": null,
+				"city": null,
+				"state": "",
+				"postalCode": "122102",
+				"country": {
+					"countryCodeType": "ISO",
+					"countryCodeValue": "IN",
+					"countryName": null
+				}
+			},
+			"contacts": [],
+			"requestedDocuments": [],
+			"charges": [
+				{
+					"chargeType": "OceanFreight",
+					"paymentTerm": "Collect",
+					"chargeLocation": null
+				}
+			],
+			"partyResolvedAlias": null
+		}
+	],
+	"errors": [
+		{
+			"code": "221001",
+			"description": "Shipment ID SIN-JSEFR-2305-0065-00 provided for booking is invalid. It must be unique among all active bookings."
+		}
+	],
+	"payloadID": "1004298398_00000000001344"
+}

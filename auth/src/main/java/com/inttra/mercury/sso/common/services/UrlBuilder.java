@@ -1,7 +1,7 @@
 package com.inttra.mercury.sso.common.services;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.sso.common.model.UrlDetail;
-import io.dropwizard.util.Strings;
 import lombok.Builder;
 import lombok.NonNull;
 

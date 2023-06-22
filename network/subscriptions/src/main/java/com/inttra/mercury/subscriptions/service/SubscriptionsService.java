@@ -130,6 +130,11 @@ public class SubscriptionsService {
                                                           + CUSTOMIZATIONS_NOT_AVAILABLE);
             }
         }
+
+        if(subscription.getAperakWatermilActions().size()>1){
+            throw new IllegalArgumentException("More than one aperak action is not allowed.");
+        }
+
     }
 
     private boolean validCustomization(Customization customizationToValidate, List<CustomizationConfiguration> acceptedCustomizationConfigurations) {
