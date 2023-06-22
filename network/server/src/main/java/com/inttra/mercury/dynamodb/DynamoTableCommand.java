@@ -130,7 +130,7 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                     createTableAndWaitUntilActive(client, dynamoDBMapper, ConnectionsAuditTrail.class, 50L, 25L);
                     addGsiIfNotExists(ConnectionsAuditTrail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
-                    createTableAndWaitUntilActive(client, dynamoDBMapper, GeographyStagingDetail.class, 25L, 25L);
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, GeographyStagingDetail.class, 25L, 25L, GeographyStagingDetail.getGSIProjections());
                     addGsiIfNotExists(GeographyStagingDetail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
                 },
                 config.getDynamoDbConfig()
