@@ -75,7 +75,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         OrganizationFormAdto organizationFormAdto = new OrganizationFormAdto();
         organizationFormAdto.setMainIndustry(request.getIndustry());
         organizationFormAdto.setName(request.getCompanyName());
-        organizationFormAdto.setCountry(request.getAddress().getCountry());
+        organizationFormAdto.setCountry(request.getAddress().getCountryCode());
         waveBlRegistrationFormRequestDto.setOrganization(organizationFormAdto);
 
         LegalEntityFormAdto legalEntityFormAdto = new LegalEntityFormAdto();
@@ -89,7 +89,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         }
         legalEntityFormAdto.setCity(request.getAddress().getCity());
         legalEntityFormAdto.setRegion(request.getAddress().getSubdivision());
-        legalEntityFormAdto.setCountry(request.getAddress().getCountry());
+        legalEntityFormAdto.setCountry(request.getAddress().getCountryCode());
         legalEntityFormAdto.setZipCode(request.getAddress().getPostalCode());
         legalEntityFormAdto.setPhone(request.getPhoneNumber());
         waveBlRegistrationFormRequestDto.setLegalEntity(legalEntityFormAdto);
@@ -105,6 +105,11 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         for (NetworkParticipant carrier : request.getAssociatedCarriers()) {
             Invitation invitation = new Invitation();
             invitation.setInviter(carrier.getScacCode());
+            String carrierReferenceNumber = request.getCarrierReferences() != null ?
+                    request.getCarrierReferences().getOrDefault(String.valueOf(carrier.getId()), null) : null;
+            if(!Strings.isNullOrEmpty(carrierReferenceNumber)) {
+                invitation.setReferenceNumber(carrierReferenceNumber);
+            }
             invitations.add(invitation);
         }
         waveBlRegistrationFormRequestDto.setInvitations(invitations.toArray(Invitation[]::new));
