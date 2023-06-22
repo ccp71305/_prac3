@@ -93,4 +93,10 @@ public class TestProviderInvocationService extends ProviderInvocationService {
     protected Status getNoneStatus() {
         return NONE;
     }
+
+    @Override
+    protected Status getToStatus(String statusValue) {
+        Status toStatus = getProviderStatusFromValue(statusValue);
+        return getNoneStatus().equals(toStatus) ? SUCCESS : toStatus;
+    }
 }

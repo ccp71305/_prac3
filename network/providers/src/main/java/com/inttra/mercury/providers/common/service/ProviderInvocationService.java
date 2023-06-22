@@ -14,7 +14,6 @@ import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.ValidationException;
 import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +24,7 @@ import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserF
 @Slf4j
 @NoArgsConstructor
 @AllArgsConstructor // All args constructor for testing only
-public abstract class ProviderInvocationService {
+public abstract class ProviderInvocationService extends StatusTransitionService {
 
     @Inject
     private ProviderInvocationDao dao;
@@ -98,7 +97,7 @@ public abstract class ProviderInvocationService {
                 () -> networkParticipantReadService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId()));
 
         // validate State transition
-        Status toStatus = getProviderStatusFromValue(providerInvocation.getStatus());
+        Status toStatus = getToStatus(providerInvocation.getStatus());
         List<ProviderInvocation> providerInvocationListFromDB = getProviderInvocationByPartnership(providerInvocation.getProviderType(),
                 providerInvocation.getProviderNetworkParticipantId(),
                 providerInvocation.getRequestorNetworkParticipantId());
@@ -113,23 +112,11 @@ public abstract class ProviderInvocationService {
         }
     }
 
-    protected void validateStateTransition(Status fromStatus, Status toStatus) {
-        Transition transition = new Transition(Optional.of(fromStatus), toStatus);
-        TransitionResult transitionResult = getStatusTransitionMap().getOrDefault(transition, null);
-
-        if(transitionResult == null) {
-            throw new ValidationException(String.format("State transition not allowed from %s to %s", fromStatus.getDisplayValue(), toStatus.getDisplayValue()));
-        }
-        else {
-            transitionResult.calcStatus();
-        }
-     }
-
-     public Status getProviderStatusFromValue(String value, Status defaultStatus) {
+     protected Status getProviderStatusFromValue(String value, Status defaultStatus) {
         return getProviderSpecificStatus().stream().filter(status -> value.equalsIgnoreCase(status.name())).findFirst().orElse(defaultStatus);
      }
 
-    private Status getProviderStatusFromValue(String value) {
+    protected Status getProviderStatusFromValue(String value) {
         return getProviderSpecificStatus().stream().filter(status -> value.equalsIgnoreCase(status.name()))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Invalid Status provided :" + value));
     }
@@ -177,4 +164,6 @@ public abstract class ProviderInvocationService {
     protected abstract Map<Transition, TransitionResult> getStatusTransitionMap();
 
     protected abstract Status getNoneStatus();
+
+    protected abstract Status getToStatus(String statusValue);
 }

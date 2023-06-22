@@ -100,6 +100,12 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         return WaveBLInvocationStatus.NONE;
     }
 
+    @Override
+    protected Status getToStatus(String statusValue) {
+        Status toStatus = getProviderStatusFromValue(statusValue);
+        return getNoneStatus().equals(toStatus) ? WaveBLInvocationStatus.CONNECTION_REQUESTED : toStatus;
+    }
+
     private String buildQueryStringForConnectionUrl(ProviderInvocation invocation) {
 
         Map<String, Object> providerConfigurations = getProviderConfigurationByProviderId(ProviderType.EBillOfLadingProvider, invocation.getProviderNetworkParticipantId());

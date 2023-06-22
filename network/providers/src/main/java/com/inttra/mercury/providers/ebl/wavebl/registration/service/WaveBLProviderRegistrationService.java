@@ -143,4 +143,10 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
     protected Status getNoneStatus() {
         return WaveBLInvocationStatus.NONE;
     }
+
+    @Override
+    protected Status getToStatus(String statusValue) {
+        Status toStatus = getProviderStatusFromValue(statusValue);
+        return getNoneStatus().equals(toStatus) ? WaveBLInvocationStatus.REGISTRATION_SUBMITTED : toStatus;
+    }
 }
