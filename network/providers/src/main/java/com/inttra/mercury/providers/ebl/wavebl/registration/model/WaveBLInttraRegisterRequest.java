@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -47,6 +48,8 @@ public class WaveBLInttraRegisterRequest extends ProviderRequest {
 
     @NotEmpty
     private List<NetworkParticipant> associatedCarriers;
+
+    private Map<String, String> carrierReferences;
 
     private boolean termAndConditionsAccepted;
 
