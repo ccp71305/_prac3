@@ -21,6 +21,7 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLReg
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRegisterRequest;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraResponse;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
@@ -115,6 +116,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         waveBlRegistrationFormRequestDto.setInvitations(invitations.toArray(Invitation[]::new));
         // Follow wavebl integration doc and provide unique invitation code like 'wave123' for each registration call
         String invitationCode = "wave" + providerInvocation.getId();
+        log.info(String.format("wave bl request for invocation id : %s  Request: &s ", providerInvocation.getId(), JsonSupport.toJson(waveBlRegistrationFormRequestDto)));
         Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
         providerInvocation.setStatus(WaveBLInvocationStatus.ERROR.name());
         optionalWaveBLResponse.ifPresent(response -> {
