@@ -13,7 +13,7 @@ import com.inttra.mercury.providers.common.service.ProviderInvocationService;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Invitation;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.TrustedIssuerDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.LegalEntityFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.OrganizationFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.UserFormAdto;
@@ -102,18 +102,18 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         userFormAdto.setPhone(request.getPhoneNumber());
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        List<Invitation> invitations = new ArrayList<>();
+        List<TrustedIssuerDto> trustedIssuerDtos = new ArrayList<>();
         for (NetworkParticipant carrier : request.getAssociatedCarriers()) {
-            Invitation invitation = new Invitation();
-            invitation.setInviter(carrier.getScacCode());
+            TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+            trustedIssuerDto.setTrustedIssuer(carrier.getScacCode());
             String carrierReferenceNumber = request.getCarrierReferences() != null ?
                     request.getCarrierReferences().getOrDefault(String.valueOf(carrier.getId()), null) : null;
             if(!Strings.isNullOrEmpty(carrierReferenceNumber)) {
-                invitation.setReferenceNumber(carrierReferenceNumber);
+                trustedIssuerDto.setReferenceNumber(carrierReferenceNumber);
             }
-            invitations.add(invitation);
+            trustedIssuerDtos.add(trustedIssuerDto);
         }
-        waveBlRegistrationFormRequestDto.setInvitations(invitations.toArray(Invitation[]::new));
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(trustedIssuerDtos.toArray(TrustedIssuerDto[]::new));
         // Follow wavebl integration doc and provide unique invitation code like 'wave123' for each registration call
         String invitationCode = "wave" + providerInvocation.getId();
         log.info(String.format("wave bl request for invocation id : %s  Request: &s ", providerInvocation.getId(), JsonSupport.toJson(waveBlRegistrationFormRequestDto)));
