@@ -16,6 +16,7 @@ import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderRequest;
 import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderResponse;
+import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderStatus;
 import com.inttra.mercury.providers.ebl.testProvider.service.TestProviderInvocationService;
 import org.junit.Assert;
 import org.junit.Before;
@@ -75,7 +76,7 @@ public class ProviderInvocationServiceTest {
                 .active(true)
                 .createdBy("Admin")
                 .lastModifiedBy("Admin")
-                .status("SUBMITTED")
+                .status(TestProviderStatus.NONE.name())
                 .build();
 
         ProviderInvocation result =  testProviderInvocationService.process((InttraPrincipal) securityContext.getUserPrincipal(), invocation);

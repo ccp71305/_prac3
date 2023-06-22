@@ -32,7 +32,7 @@ public class TestProviderInvocationService extends ProviderInvocationService {
     public static final String TEST_INV_REFERENCE = "ASJSK192882";
     public static final String TEST_REQUEST_ID = "123456789";
 
-    private static Map<Transition, TransitionResult> STATUS_TRANSITION_MAPPING = buildStateTransitionMapping();
+    public static Map<Transition, TransitionResult> STATUS_TRANSITION_MAPPING = buildStateTransitionMapping();
 
     private static Map<Transition, TransitionResult> buildStateTransitionMapping() {
         Map<Transition, TransitionResult> transitionResultMap = new HashMap<>();
@@ -42,7 +42,7 @@ public class TestProviderInvocationService extends ProviderInvocationService {
 
         transitionResultMap.put(new Transition(Optional.of(SUCCESS), NONE), new Failure(SUCCESS, NONE));
         transitionResultMap.put(new Transition(Optional.of(SUCCESS), SUCCESS), new Success(SUCCESS));
-        transitionResultMap.put(new Transition(Optional.of(SUCCESS), FAILURE), new Success(FAILURE));
+        transitionResultMap.put(new Transition(Optional.of(SUCCESS), FAILURE), new Failure(SUCCESS, FAILURE));
 
         transitionResultMap.put(new Transition(Optional.of(FAILURE), NONE), new Failure(FAILURE, NONE));
         transitionResultMap.put(new Transition(Optional.of(FAILURE), SUCCESS), new Failure(FAILURE, SUCCESS));
