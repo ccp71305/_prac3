@@ -16,6 +16,8 @@ import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderRequest;
 import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderResponse;
+import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderStatus;
+import com.inttra.mercury.providers.ebl.testProvider.service.TestProviderInvocationService;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -26,9 +28,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 
-import static com.inttra.mercury.providers.common.service.TestProviderInvocationService.TEST_INV_REFERENCE;
-import static com.inttra.mercury.providers.common.service.TestProviderInvocationService.TEST_INV_STATUS;
-import static com.inttra.mercury.providers.common.service.TestProviderInvocationService.TEST_REQUEST_ID;
+import static com.inttra.mercury.providers.ebl.testProvider.service.TestProviderInvocationService.TEST_INV_REFERENCE;
+import static com.inttra.mercury.providers.ebl.testProvider.service.TestProviderInvocationService.TEST_INV_STATUS;
+import static com.inttra.mercury.providers.ebl.testProvider.service.TestProviderInvocationService.TEST_REQUEST_ID;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -74,7 +76,7 @@ public class ProviderInvocationServiceTest {
                 .active(true)
                 .createdBy("Admin")
                 .lastModifiedBy("Admin")
-                .status("SUBMITTED")
+                .status(TestProviderStatus.NONE.name())
                 .build();
 
         ProviderInvocation result =  testProviderInvocationService.process((InttraPrincipal) securityContext.getUserPrincipal(), invocation);

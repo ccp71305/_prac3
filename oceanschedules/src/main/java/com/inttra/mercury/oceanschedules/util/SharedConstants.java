@@ -70,6 +70,6 @@ public class SharedConstants {
     public static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
     public static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
     public static final Integer CMA_MAX_SEARCH_DAYS = 35;
-    public static final String CMA_TERMINAL_FACILITY = "Terminal";
+    public static final String CMA_TERMINAL_FACILITY = "Shipping Terminal";
 
 }

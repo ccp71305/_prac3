@@ -4,7 +4,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
+import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
+import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.services.GeographyManagementService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -12,7 +14,6 @@ import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 
 import javax.annotation.security.RolesAllowed;
-import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -20,13 +21,13 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.StreamingOutput;
-import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -76,6 +77,19 @@ public class GeographyManagementResource {
                                         @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
         String responseMessage = this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
         return Response.status(Response.Status.OK).entity(responseMessage).build();
+    }
+
+    @GET
+    @Timed
+    @Path("/{geographyType}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    public GeographyStagingDetails getGeographyData(@NotNull @PathParam("geographyType") GeographyType geographyType,
+                                                    @QueryParam("filename") String filename,
+                                                    @QueryParam("importStatus") GeographyImportStatus importStatus,
+                                                    @QueryParam("batchSize") int batchSize,
+                                                    @QueryParam("exclusiveStartKey") String exclusiveStartKey) {
+        return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, exclusiveStartKey);
     }
 
 

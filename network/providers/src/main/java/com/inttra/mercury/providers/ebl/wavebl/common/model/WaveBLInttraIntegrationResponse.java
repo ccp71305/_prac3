@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Strings;
 import com.inttra.mercury.providers.common.model.ProviderResponse;
 import com.inttra.mercury.providers.common.model.RequestType;
-import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocationStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -54,8 +53,8 @@ public class WaveBLInttraIntegrationResponse extends ProviderResponse {
     @JsonIgnore
     public WaveBLInvocationStatus getStatus(RequestType requestType) {
         if(this.response.isSuccess()) {
-            return RequestType.Register.equals(requestType) ? WaveBLInvocationStatus.APPROVED : WaveBLInvocationStatus.CONNECTED;
+            return RequestType.Register.equals(requestType) ? WaveBLInvocationStatus.CONNECTED : WaveBLInvocationStatus.CONNECTED;
         }
-        return WaveBLInvocationStatus.FAILED;
+        return WaveBLInvocationStatus.ERROR;
     }
 }

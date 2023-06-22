@@ -1,9 +1,9 @@
 package com.inttra.mercury.storedconfiguration.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.persistence.aurora.UIConfigurationReadMapper;
-import io.dropwizard.util.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
