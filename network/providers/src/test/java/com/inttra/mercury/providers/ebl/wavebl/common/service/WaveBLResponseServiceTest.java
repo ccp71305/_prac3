@@ -71,6 +71,7 @@ public class WaveBLResponseServiceTest {
                 .thenReturn(ProviderInvocation.builder()
                         .requestorNetworkParticipantId(200)
                         .requestType(RequestType.Register)
+                        .status(WaveBLInvocationStatus.REGISTRATION_SUBMITTED.name())
                         .build());
         waveBLResponseService.processWaveBLResponse((InttraPrincipal) securityContext.getUserPrincipal(), integrationResponse);
 
@@ -105,6 +106,7 @@ public class WaveBLResponseServiceTest {
                 .thenReturn(ProviderInvocation.builder()
                         .requestorNetworkParticipantId(200)
                         .requestType(RequestType.Connect)
+                        .status(WaveBLInvocationStatus.CONNECTION_REQUESTED.name())
                         .build());
         waveBLResponseService.processWaveBLResponse((InttraPrincipal) securityContext.getUserPrincipal(), integrationResponse);
 
