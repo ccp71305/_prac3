@@ -8,6 +8,10 @@ public class Constants {
 
     public static final long MAX_UPLOAD_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
+    public static final String S3_BUCKET_FOLDER = "importFiles";
+    public static final String S3_DOMAIN_NAME = ".s3.amazonaws.com";
+    public static final String HTTPS = "https://";
+
     public static final String ALLOWED_UPLOAD_FILE_EXTENSION = "xlsx";
     public static final String COUNTRY_SHEET_NAME = "Country";
     public static final String SUBDIVISION_SHEET_NAME = "Sub-Division";
