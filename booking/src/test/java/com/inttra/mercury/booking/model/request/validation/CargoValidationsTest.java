@@ -1545,4 +1545,88 @@ public class CargoValidationsTest {
         Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(2).getCode() );
 
     }
+
+
+    @Test
+    public void testValidNonDgsPackageTypeValue() {
+        PackageDetails outer = new PackageDetails();
+        outer.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+        outer.setLineNumber(1);
+        outer.setTypeCode("IMO");
+        outer.setTypeValue("1A1");
+        PackageDetails inner = new PackageDetails();
+        inner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        inner.setLineNumber(1);
+        inner.setInTypeCode("EDI");
+        inner.setInTypeValue("CT");
+        PackageDetails innerInner = new PackageDetails();
+        innerInner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        innerInner.setLineNumber(1);
+        innerInner.setInInTypeCode("EDI");
+        innerInner.setInInTypeValue("AE");
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        packages.add(inner);
+        packages.add(innerInner);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(packages);
+
+        Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("AE")))
+                .thenReturn(Optional.of(PackageType.builder().edifactCode("AE").build()));
+
+        Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("CT")))
+                .thenReturn(Optional.of(PackageType.builder().edifactCode("CT").build()));
+
+        Mockito.when(referenceDataService.getDangerousPackageType(Mockito.eq(PackageTypeCodeType.IMO), Mockito.eq("1A1")))
+                .thenReturn(Optional.of(PackageType.builder().imoCode("1A1").build()));
+
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+
+        Assert.assertNotNull(validationContext);
+        Assert.assertFalse(validationContext.hasValidationError());
+    }
+
+    @Test
+    public void testInvalidNonDgsPackageTypeValue() {
+        PackageDetails outer = new PackageDetails();
+        outer.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
+        outer.setLineNumber(1);
+        outer.setTypeCode("IMO");
+        outer.setTypeValue("1A1");
+        PackageDetails inner = new PackageDetails();
+        inner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        inner.setLineNumber(1);
+        inner.setInTypeCode("EDI");
+        inner.setInTypeValue("ABCD");
+        PackageDetails innerInner = new PackageDetails();
+        innerInner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        innerInner.setLineNumber(1);
+        innerInner.setInInTypeCode("EDI");
+        innerInner.setInInTypeValue("AE");
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        packages.add(inner);
+        packages.add(innerInner);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(packages);
+
+        Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("ABCD")))
+                .thenReturn(Optional.empty());
+
+        Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("AE")))
+                .thenReturn(Optional.of(PackageType.builder().edifactCode("AE").build()));
+
+        Mockito.when(referenceDataService.getDangerousPackageType(Mockito.eq(PackageTypeCodeType.IMO), Mockito.eq("1A1")))
+                .thenReturn(Optional.of(PackageType.builder().imoCode("1A1").build()));
+
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+
+        Assert.assertNotNull(validationContext);
+        Assert.assertTrue(validationContext.hasValidationError());
+        Assert.assertTrue(validationContext.getValidationErrors().size()==1);
+        Assert.assertTrue(validationContext.getValidationErrors().get(0).getMessage().equals("Invalid Package Type ABCD is provided at the INNER Pack level in Cargo Line 2."));
+    }
+
 }
