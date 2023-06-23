@@ -15,6 +15,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierT
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
@@ -61,7 +62,8 @@ public class NetworkParticipantResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class, GLVParticipantMapper.class, NetworkParticipantEntitlementsMapper.class),
+            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class, GLVParticipantMapper.class,
+                    NetworkParticipantEntitlementsMapper.class, NetworkParticipantEntitlementsReadOnlyMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );

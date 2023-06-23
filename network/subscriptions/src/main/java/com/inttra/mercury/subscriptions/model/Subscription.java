@@ -122,6 +122,7 @@ public class Subscription implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private List<Customization> customizations;
 
+    private Map<String, String> readOnlyConfigurations;
 
     public Boolean getActiveFlag() {
         return activeFlag == null ? true : activeFlag;
