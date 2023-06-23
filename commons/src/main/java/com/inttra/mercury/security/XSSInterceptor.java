@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.annotation.Priority;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.PreMatching;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.ext.Provider;
 import javax.ws.rs.ext.ReaderInterceptor;
 import javax.ws.rs.ext.ReaderInterceptorContext;
@@ -20,13 +21,21 @@ import java.nio.charset.StandardCharsets;
 public class XSSInterceptor implements ReaderInterceptor {
     @Override
     public Object aroundReadFrom(ReaderInterceptorContext readerInterceptorContext) throws IOException, WebApplicationException {
-        try(InputStream inputStream = readerInterceptorContext.getInputStream()) {
-            String requestBody = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+        if(readerInterceptorContext.getHeaders() != null) {
+            String contentType =  readerInterceptorContext.getHeaders().getFirst("Content-Type");
 
-            if(XSSUtils.matchedXSSPattern(requestBody)) {
-                throw new IllegalArgumentException("XSS Pattern Matched in payload. Please check the request");
+            // Validate the input only for Json Payload messages
+            if(MediaType.APPLICATION_JSON.equalsIgnoreCase(contentType)) {
+                try(InputStream inputStream = readerInterceptorContext.getInputStream()) {
+                    byte[] inputByteArr = inputStream.readAllBytes();
+                    String requestBody = new String(inputByteArr, StandardCharsets.UTF_8);
+
+                    if(XSSUtils.matchedXSSPattern(requestBody)) {
+                        throw new IllegalArgumentException("XSS Pattern Matched in payload. Please check the request");
+                    }
+                    readerInterceptorContext.setInputStream(new ByteArrayInputStream(inputByteArr));
+                }
             }
-            readerInterceptorContext.setInputStream(new ByteArrayInputStream(requestBody.getBytes(StandardCharsets.UTF_8)));
         }
         return  readerInterceptorContext.proceed();
     }
