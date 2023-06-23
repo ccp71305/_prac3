@@ -593,7 +593,7 @@ public class CargoValidations {
 
         if (!packageType.isPresent()) {
             errors.add(ValidationError.builder(messages, ERROR_996006).cargoLineNumber(cargoIndex)
-                    .identifierValue(packageDetail.getInTypeValue()).packageType(packageDetail.getPackageType().toString()).build());
+                    .identifierValue(packageDetail.getInInTypeValue()).packageType(packageDetail.getPackageType().toString()).build());
         }
     }
 
