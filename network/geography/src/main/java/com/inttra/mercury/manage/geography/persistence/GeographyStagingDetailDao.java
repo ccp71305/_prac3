@@ -58,6 +58,11 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
         private String fileName;
         private GeographyImportStatus importStatus;
 
+        private GeographyActionType geographyActionType;
+        private Integer countryId;
+        private Integer subdivisionId;
+        private Integer locationId;
+
         private String indexName;
         private String queryExpression;
         private String filterExpression;
@@ -67,6 +72,32 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
             this.geographyType = geographyType;
             this.indexName = GSI_GEOGRAPHY_TYPE;
             build();
+        }
+
+        public GeographyStagingSearch(@NotNull GeographyActionType geographyActionType) {
+            this.geographyActionType = geographyActionType;
+            build();
+        }
+
+        public GeographyStagingSearch withCountryId(Integer countryId) {
+            this.countryId = countryId;
+            this.indexName = GSI_GEOGRAPHY_COUNTRY_ID_ACTION;
+            build();
+            return this;
+        }
+
+        public GeographyStagingSearch withSubdivisionId(Integer subdivisionId) {
+            this.subdivisionId = subdivisionId;
+            this.indexName = GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION;
+            build();
+            return this;
+        }
+
+        public GeographyStagingSearch withLocationId(Integer locationId) {
+            this.locationId = locationId;
+            this.indexName = GSI_GEOGRAPHY_LOCATION_ID_ACTION;
+            build();
+            return this;
         }
 
         public GeographyStagingSearch withFileName(String fileName) {
@@ -100,10 +131,11 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
             // default settings
             expressionAttributeValues = new HashMap<>();
             this.indexName = GSI_GEOGRAPHY_TYPE;
-            this.queryExpression = "geographyType = :hashKeyValue";
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyType.name()));
 
-            if (!Strings.isNullOrEmpty(fileName)) {
+            if (geographyType != null) {
+                this.queryExpression = "geographyType = :hashKeyValue";
+                expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyType.name()));
+            } else if (!Strings.isNullOrEmpty(fileName)) {
                 this.indexName = GSI_GEOGRAPHY_TYPE_FILENAME;
                 queryExpression = "geographyType = :hashKeyValue and fileName = :sortKeyValue";
                 expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(fileName));
@@ -125,6 +157,33 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
                 indexName = GSI_GEOGRAPHY_TYPE_STATUS;
                 queryExpression = "geographyType = :hashKeyValue and importStatus = :sortKeyValue";
                 expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(importStatus.name()));
+            } else if (geographyActionType.name() != null && countryId != null) {
+
+                /**
+                 * Scenario - filter with countryId & geographyActionType to validate record while uploading file
+                 */
+                this.indexName = GSI_GEOGRAPHY_COUNTRY_ID_ACTION;
+                queryExpression = "geographyActionType = :hashKeyValue and countryId = :sortKeyValue";
+                expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
+                expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(countryId)));
+            } else if (geographyActionType.name() != null && subdivisionId != null) {
+
+                /**
+                 * Scenario - filter with subdivisionId & geographyActionType to validate record while uploading file
+                 */
+                this.indexName = GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION;
+                queryExpression = "geographyActionType = :hashKeyValue and subdivisionId = :sortKeyValue";
+                expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
+                expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(subdivisionId)));
+            } else if (geographyActionType.name() != null && locationId != null) {
+
+                /**
+                 * Scenario - filter with locationId & geographyActionType to validate record while uploading file
+                 */
+                this.indexName = GSI_GEOGRAPHY_LOCATION_ID_ACTION;
+                queryExpression = "geographyActionType = :hashKeyValue and locationId = :sortKeyValue";
+                expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
+                expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(locationId)));
             }
         }
 
@@ -141,112 +200,41 @@ public class GeographyStagingDetailDao extends DynamoDBCrudRepository<GeographyS
 
     }
 
-    private Integer getTotalCountryCount(GeographyActionType geographyActionType, Integer countryId) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (geographyActionType.name() != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
-        }
+    public GeographyStagingDetails getGeographyCountryStagingDetails(GeographyActionType geographyActionType, Integer countryId) {
 
-        if (countryId != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(countryId)));
-        }
-        return query(GSI_GEOGRAPHY_COUNTRY_ID_ACTION, expressionAttributeValues,
-                     "geographyActionType = :hashKeyValue and countryId = :sortKeyValue",
-                     DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
-    }
+        GeographyStagingSearch search = new GeographyStagingSearch(geographyActionType).withCountryId(countryId);
 
-    private Integer getTotalSubdivisionCount(GeographyActionType geographyActionType, Integer subdivisionId) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (geographyActionType.name() != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
-        }
-
-        if (subdivisionId != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(subdivisionId)));
-        }
-        return query(GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION, expressionAttributeValues,
-                     "geographyActionType = :hashKeyValue and subdivisionId = :sortKeyValue",
-                     DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
-    }
-
-    private Integer getTotalLocationCount(GeographyActionType geographyActionType, Integer locationId) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (geographyActionType.name() != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
-        }
-
-        if (locationId != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(locationId)));
-        }
-        return query(GSI_GEOGRAPHY_LOCATION_ID_ACTION, expressionAttributeValues,
-                     "geographyActionType = :hashKeyValue and locationId = :sortKeyValue",
-                     DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT).size();
-    }
-
-
-    public GeographyStagingDetails getGeographyCountryStagingDetails(GeographyActionType geographyActionType,
-                                                              Integer countryId) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (geographyActionType.name() != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
-        }
-
-        if (countryId != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(countryId)));
-        }
-        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_COUNTRY_ID_ACTION, expressionAttributeValues,
-                                                             "geographyActionType = :hashKeyValue and countryId = :sortKeyValue",
-                                                             DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
-
-        return GeographyStagingDetails.builder()
-                .totalCount(getTotalCountryCount(geographyActionType, countryId))
-                .results(findAll(getIterable(indexResultList)))
-                .resultsCount(indexResultList.size())
-                .lastEvaluatedKey(indexResultList.isEmpty() ? "" : indexResultList.get(indexResultList.size() - 1).getHashKey())
+        List<GeographyStagingDetail> indexedResults = search.getIndexedResults();
+        return  GeographyStagingDetails.builder()
+                .totalCount(search.getTotalCount())
+                .results(findAll(getIterable(indexedResults)))
+                .resultsCount(indexedResults.size())
+                .lastEvaluatedKey(indexedResults.isEmpty() ? "" : indexedResults.get(indexedResults.size() - 1).getHashKey())
                 .build();
     }
 
-    public GeographyStagingDetails getGeographySubdivisionStagingDetails(GeographyActionType geographyActionType,
-                                                                     Integer subdivisionId) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (geographyActionType.name() != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
-        }
+    public GeographyStagingDetails getGeographySubdivisionStagingDetails(GeographyActionType geographyActionType, Integer subdivisionId) {
 
-        if (subdivisionId != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(subdivisionId)));
-        }
-        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION, expressionAttributeValues,
-                                                             "geographyActionType = :hashKeyValue and subdivisionId = :sortKeyValue",
-                                                             DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+        GeographyStagingSearch search = new GeographyStagingSearch(geographyActionType).withSubdivisionId(subdivisionId);
 
-        return GeographyStagingDetails.builder()
-                .totalCount(getTotalSubdivisionCount(geographyActionType, subdivisionId))
-                .results(findAll(getIterable(indexResultList)))
-                .resultsCount(indexResultList.size())
-                .lastEvaluatedKey(indexResultList.isEmpty() ? "" : indexResultList.get(indexResultList.size() - 1).getHashKey())
+        List<GeographyStagingDetail> indexedResults = search.getIndexedResults();
+        return  GeographyStagingDetails.builder()
+                .totalCount(search.getTotalCount())
+                .results(findAll(getIterable(indexedResults)))
+                .resultsCount(indexedResults.size())
+                .lastEvaluatedKey(indexedResults.isEmpty() ? "" : indexedResults.get(indexedResults.size() - 1).getHashKey())
                 .build();
     }
 
-    public GeographyStagingDetails getGeographyLocationStagingDetails(GeographyActionType geographyActionType,
-                                                                     Integer locationId) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        if (geographyActionType.name() != null) {
-            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(geographyActionType.name()));
-        }
+    public GeographyStagingDetails getGeographyLocationStagingDetails(GeographyActionType geographyActionType, Integer locationId) {
+        GeographyStagingSearch search = new GeographyStagingSearch(geographyActionType).withLocationId(locationId);
 
-        if (locationId != null) {
-            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withN(String.valueOf(locationId)));
-        }
-        List<GeographyStagingDetail> indexResultList = query(GSI_GEOGRAPHY_LOCATION_ID_ACTION, expressionAttributeValues,
-                                                             "geographyActionType = :hashKeyValue and locationId = :sortKeyValue",
-                                                             DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
-
-        return GeographyStagingDetails.builder()
-                .totalCount(getTotalLocationCount(geographyActionType, locationId))
-                .results(findAll(getIterable(indexResultList)))
-                .resultsCount(indexResultList.size())
-                .lastEvaluatedKey(indexResultList.isEmpty() ? "" : indexResultList.get(indexResultList.size() - 1).getHashKey())
+        List<GeographyStagingDetail> indexedResults = search.getIndexedResults();
+        return  GeographyStagingDetails.builder()
+                .totalCount(search.getTotalCount())
+                .results(findAll(getIterable(indexedResults)))
+                .resultsCount(indexedResults.size())
+                .lastEvaluatedKey(indexedResults.isEmpty() ? "" : indexedResults.get(indexedResults.size() - 1).getHashKey())
                 .build();
     }
 

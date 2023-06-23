@@ -28,13 +28,13 @@ import static org.mockito.Mockito.when;
 public class GeographyManagementServiceTest {
 
     @Mock
-    private CountryDao countryDao;
+    private CountryValidator countryValidator;
 
     @Mock
-    private SubdivisionDao subdivisionDao;
+    private SubdivisionValidator subdivisionValidator;
 
     @Mock
-    private LocationDao locationDao;
+    private LocationValidator locationValidator;
 
     @Mock
     private GeographyManagementDao geographyManagementDao;
@@ -49,7 +49,7 @@ public class GeographyManagementServiceTest {
 
     @Before
     public void setUp() {
-        geographyManagementService = new GeographyManagementService(countryDao, subdivisionDao, locationDao,
+        geographyManagementService = new GeographyManagementService(countryValidator, subdivisionValidator, locationValidator,
                                                                     geographyManagementDao, geographyStagingDetailDao,
                                                                     amazonS3, "");
     }

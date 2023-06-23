@@ -111,6 +111,9 @@ public class GeographyStagingDetail implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private List<FunctionCode> functionCodes;
 
+    @DynamoDBAttribute
+    private String alternateNames;
+
     @DynamoDBTypeConvertedEnum
     @DynamoDBAttribute
     @DynamoDBIndexHashKey(globalSecondaryIndexNames = {GSI_GEOGRAPHY_COUNTRY_ID_ACTION, GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION, GSI_GEOGRAPHY_LOCATION_ID_ACTION})
