@@ -171,8 +171,6 @@ public class CargoValidations {
             //check package type code
             checkPackageTypeCode(packageDetail, errors, index+1);
 
-            validatePackageDetails(packageDetail, errors, index+1);
-
             //DGS Validations
             if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()) {
                 checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
@@ -180,6 +178,18 @@ public class CargoValidations {
                 // Enabling specific DGS rules per ION-2753
                 dgsApiValidations.validate(packageDetail.getDangerousGoods(), errors, bookingRequestContract.getChannel(), 
                         bookingRequestContract.calcEquipment());
+            }else{
+                //currently implementing only package type validation for NON-DGS as per scope of ION-4367
+                //Other missing validations will be implemented after confirmation from Product
+                if (StringUtils.isNotBlank(packageDetail.getTypeValue())) {
+                    validatePackageTypeValue(packageDetail, errors, index+1);
+                }
+                if (StringUtils.isNotBlank(packageDetail.getInTypeValue())) {
+                    validateInPackageTypeValue(packageDetail, errors, index+1);
+                }
+                if (StringUtils.isNotBlank(packageDetail.getInInTypeValue())) {
+                    validateInInPackageTypeValue(packageDetail, errors, index+1);
+                }
             }
 
             //221063 : SGP Container Number collections
@@ -443,6 +453,7 @@ public class CargoValidations {
     // enforce rules for package details related to DGS cargo
     public void checkDgsPackageDetails(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex,
                                        List<PackageDetails> packageDetails) {
+        validatePackageDetails(packageDetail, errors, cargoIndex);
         validateInnerPack(packageDetail, errors, cargoIndex);
         validateInnerInnerPack(packageDetail, errors, cargoIndex);
         validateOuterPackageTypeForDangerousGoods(packageDetail, errors, packageDetails);
