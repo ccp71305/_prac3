@@ -33,7 +33,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -468,5 +470,18 @@ public class NetworkParticipantService {
 
     public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
         return networkParticipantDao.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
+    }
+
+    public Map<String, String> getSubmoduleEntitlements(ModuleType moduleType, int networkParticipantId) {
+        List<SubModule> subModules = entitlementsDao.getSubmodules(moduleType);
+        List<SubModuleEntitlement> subModuleEntitlementList = entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType, true, false);
+        Map<String, String> subModuleEntitlments = new HashMap<>();
+        subModules.stream()
+                .filter(Objects::nonNull)
+                .filter(SubModule::isActive)
+                .forEach(subModule -> {
+                    subModuleEntitlments.put(subModule.getSubModule(), String.valueOf(subModuleEntitlementList.stream().anyMatch(sme -> subModule.getSubModule().equalsIgnoreCase(sme.getSubModule()))));
+                });
+        return subModuleEntitlments;
     }
 }
