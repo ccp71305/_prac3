@@ -18,16 +18,6 @@ public class Constants {
     public static final String LOCATION_SHEET_NAME = "Locations";
     public static final String GEO_MANAGEMENT_FILE_STORAGE = "GEO_MANAGEMENT_FILE_STORAGE";
 
-    public static final String GSI_GEOGRAPHY_TYPE = "GSI_GEOGRAPHY_TYPE";
-    public static final String GSI_GEOGRAPHY_TYPE_STATUS = "GSI_GEOGRAPHY_TYPE_STATUS";
-    public static final String GSI_GEOGRAPHY_COUNTRY_ID_ACTION = "GSI_GEOGRAPHY_COUNTRY_ID_ACTION";
-    public static final String GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION = "GSI_GEOGRAPHY_SUBDIVISION_ID_ACTION";
-    public static final String GSI_GEOGRAPHY_LOCATION_ID_ACTION = "GSI_GEOGRAPHY_LOCATION_ID_ACTION";
-    public static final String GSI_GEOGRAPHY_STATUS_FILENAME = "GSI_GEOGRAPHY_STATUS_FILENAME";
-    public static final String GSI_GEOGRAPHY_TYPE_FILENAME = "GSI_GEOGRAPHY_TYPE_FILENAME";
-    public static final String GSI_LAST_MODIFIED_DATE = "GSI_LAST_MODIFIED_DATE";
-    public static final String GSI_GEOGRAPHY_TYPE_ID = "GSI_GEOGRAPHY_TYPE_ID";
-
     public static final String[] COUNTRY_SHEET_COLUMN = { "CountryId", "StandardName", "Status", "CreatedDate",
             "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
 
