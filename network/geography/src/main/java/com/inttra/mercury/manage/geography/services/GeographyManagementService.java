@@ -9,9 +9,6 @@ import com.inttra.mercury.excel.impl.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
-import com.inttra.mercury.geography.persistence.CountryDao;
-import com.inttra.mercury.geography.persistence.LocationDao;
-import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
@@ -30,7 +27,6 @@ import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.openxml4j.exceptions.NotOfficeXmlFileException;
-import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
 import org.apache.poi.util.TempFile;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.xml.sax.SAXException;
@@ -43,11 +39,11 @@ import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -192,9 +188,9 @@ public class GeographyManagementService {
             String s3FileName = uploadFileInAmazonS3(tempImportFile, fileDetail.getFileName());
 
             ExcelReader reader = ExcelReader.getNewInstance(tempImportFile);
-            processData(reader, CountryDetail.class, COUNTRY_SHEET_NAME, s3FileName, GeographyType.Country);
-            processData(reader, SubdivisionDetail.class, SUBDIVISION_SHEET_NAME, s3FileName, GeographyType.Subdivision);
-            processData(reader, LocationDetail.class, LOCATION_SHEET_NAME, s3FileName, GeographyType.Location);
+            processData(reader, COUNTRY_SHEET_NAME, s3FileName, GeographyType.Country);
+            processData(reader, SUBDIVISION_SHEET_NAME, s3FileName, GeographyType.Subdivision);
+            processData(reader, LOCATION_SHEET_NAME, s3FileName, GeographyType.Location);
             reader.close();
         } catch (InvalidFormatException | NotOfficeXmlFileException e) {
             log.error(e.getMessage());
@@ -207,7 +203,7 @@ public class GeographyManagementService {
         return Constants.FILE_UPLOAD_SUCCESS;
     }
 
-    private void processData(ExcelReader reader, Class headerClass, String sheetName, String s3FileName, GeographyType geographyType) throws IOException, InvalidFormatException, SAXException {
+    private void processData(ExcelReader reader, String sheetName, String s3FileName, GeographyType geographyType) throws IOException, InvalidFormatException, SAXException {
         this.isHeaderRow = true;
         Consumer<ExcelRow> countryConsumer = (row) -> {
 
@@ -217,10 +213,10 @@ public class GeographyManagementService {
                 return;
             }
 
-            GeographyStagingDetail geographyStagingDetail = this.getGeographyStagingDetail(headerClass, row.getCells(), s3FileName, geographyType);
+            GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, s3FileName, geographyType);
 
             if (validateGeographyStagingDetail(geographyStagingDetail)) {
-                geographyStagingDetailDao.save(geographyStagingDetail);
+                geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
             }
         };
         reader.processSheet(sheetName, countryConsumer);
@@ -230,7 +226,7 @@ public class GeographyManagementService {
         return Iterables.tryFind(cells, cell -> (Character.getNumericValue(cell.getCellReference().charAt(0)) - 10) == index).or(new Cell(null, null));
     }
 
-    private GeographyStagingDetail getGeographyStagingDetail(Class headerClass, List<Cell> cells, String s3FileName,
+    private GeographyStagingDetail getGeographyStagingDetail(ExcelRow row, String s3FileName,
                                                              GeographyType geographyType) {
         GeographyStagingDetail geographyStagingDetail = GeographyStagingDetail.builder()
                                                             .importStatus(GeographyImportStatus.STAGED)
@@ -239,9 +235,9 @@ public class GeographyManagementService {
                                                             .geographyType(geographyType)
                                                             .build();
 
-        for (Field field : headerClass.getDeclaredFields()) {
+        for (Field field : geographyType.getMappingHeaderClass().getDeclaredFields()) {
             int index = field.getAnnotation(Column.class).index();
-            String value = getCell(cells, index).getValue();
+            String value = getCell(row.getCells(), index).getValue();
             switch (field.getName()) {
                 case "countryId" :
                 case "countryReferenceId" :
@@ -257,9 +253,6 @@ public class GeographyManagementService {
                 case "standardName" :
                     geographyStagingDetail.setStandardName(value);
                     break;
-                case "status" :
-                    geographyStagingDetail.setStatus(value);
-                    break;
                 case "createdDate" :
                     geographyStagingDetail.setCreatedDate(convertStringToDate(value));
                     break;
@@ -270,7 +263,7 @@ public class GeographyManagementService {
                     geographyStagingDetail.setLastModifiedDate(convertStringToDate(value));
                     break;
                 case "lastModifiedBy" :
-                    geographyStagingDetail.setLastModifiedBy(getCell(cells, index).getValue());
+                    geographyStagingDetail.setLastModifiedBy(value);
                     break;
                 case "identifiers" :
                     geographyStagingDetail.setIdentifiers(getIdentifiers(value));
@@ -279,10 +272,10 @@ public class GeographyManagementService {
                     geographyStagingDetail.setFunctionCodes(getFunctionCodes(value));
                     break;
                 case "alternateNames" :
-                    geographyStagingDetail.setAlternateNames(getCell(cells, index).getValue());
+                    geographyStagingDetail.setAlternateNames(Collections.singletonList(value));
                     break;
                 case "action" :
-                    geographyStagingDetail.setGeographyActionType(Enum.valueOf(GeographyActionType.class, value));
+                    geographyStagingDetail.setGeographyActionType(GeographyActionType.fromAttribute(value));
                     break;
             }
         }
@@ -309,12 +302,11 @@ public class GeographyManagementService {
         return true;
     }
 
-    private static OffsetDateTime convertStringToDate(String value) {
+    private static Date convertStringToDate(String value) {
         try {
-            return DEFAULT_DATE_FORMATTER.parse(value).toInstant().atOffset(ZoneOffset.UTC);
+            return Date.from(DEFAULT_DATE_FORMATTER.parse(value).toInstant());
         } catch (ParseException e) {
-            e.printStackTrace();
-            return OffsetDateTime.now();
+            return null;
         }
     }
 
@@ -360,8 +352,8 @@ public class GeographyManagementService {
     }
 
 
-    public GeographyStagingDetails getGeographyData(GeographyType geographyType, String fileName, GeographyImportStatus importStatus, int batchSize, String exclusiveStartKey) {
-        GeographyStagingDetails details = geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, exclusiveStartKey);
+    public GeographyStagingDetails getGeographyData(GeographyType geographyType, String fileName, GeographyImportStatus importStatus, int batchSize, int offset) {
+        GeographyStagingDetails details = geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, offset);
         return details;
     }
 }

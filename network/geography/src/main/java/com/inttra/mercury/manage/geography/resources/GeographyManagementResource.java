@@ -88,15 +88,15 @@ public class GeographyManagementResource {
                                                     @QueryParam("filename") String filename,
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
                                                     @QueryParam("batchSize") int batchSize,
-                                                    @QueryParam("exclusiveStartKey") String exclusiveStartKey) {
-        return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, exclusiveStartKey);
+                                                    @QueryParam("offset") int offset) {
+        return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset);
     }
 
 
     private long getContentLengthInBytes(HttpServletRequest request) {
         if(request != null) {
             String value = request.getHeader("Content-Length");
-            if(!Strings.isNullOrEmpty(value) && NumberUtils.isNumber(value)) {
+            if(!Strings.isNullOrEmpty(value) && NumberUtils.isCreatable(value)) {
                 return NumberUtils.toLong(value);
             }
         }
