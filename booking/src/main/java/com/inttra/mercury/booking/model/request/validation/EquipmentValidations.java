@@ -1,12 +1,12 @@
 package com.inttra.mercury.booking.model.request.validation;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.common.validation.TemperatureFormatValidationAndConversion;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
@@ -34,7 +34,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -59,7 +58,7 @@ public class EquipmentValidations {
     private static final String ERROR_215184 = "215184";
     private static final String ERROR_215332 = "215332";
     private static final String ERROR_221108 = "221108";
-    private static final String ERROR_555555 = "555555";
+    private static final String ERROR_997019 = "997019";
 
     private static final String ERROR_997009 = "997009";
 
@@ -139,7 +138,7 @@ public class EquipmentValidations {
             // Haulage validations
             if (equipment.getHaulage() != null) {
 
-                checkHaulageArrangementExists(equipment.getHaulage().getArrangement(), errors);
+                checkHaulageArrangementExists(equipment.getHaulage(), errors);
 
                 if(equipment.getHaulage().getPoints() != null) {
                     for (HaulagePoint haulagePoint : equipment.getHaulage().getPoints()) {
@@ -181,6 +180,8 @@ public class EquipmentValidations {
                                 validationHelper));
                     }
                 }
+            }else{
+                checkHaulageArrangementExists(equipment.getHaulage(), errors);
             }
 
             //check references
@@ -342,15 +343,10 @@ public class EquipmentValidations {
         return error;
     }
 
-    private void checkHaulageArrangementExists(String arrangement, List<ValidationError> errors) {
-        if (isBlank(arrangement) || !EnumUtils.isValidEnum(HaulageArrangementType.class, arrangement)) {
-            String expectedValues = Arrays.stream(HaulageArrangementType.values()).map(Object::toString).collect(Collectors.joining(", "));
-            errors.add(ValidationError.builder(messages, ERROR_555555)
-                    .invalidFieldName(ARRANGEMENT)
-                    .invalidFieldValue(arrangement)
-                    .invalidListValue(expectedValues)
+    private void checkHaulageArrangementExists(EquipmentHaulage haulage, List<ValidationError> errors) {
+        if (haulage == null || isBlank(haulage.getArrangement()) || !EnumUtils.isValidEnum(HaulageArrangementType.class, haulage.getArrangement())) {
+            errors.add(ValidationError.builder(messages, ERROR_997019)
                     .build());
         }
-
     }
 }
