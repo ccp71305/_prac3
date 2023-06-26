@@ -6,6 +6,7 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.SubModule;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsReadOnlyMapper;
 
 import java.util.List;
 
@@ -13,6 +14,9 @@ public class EntitlementsDao {
 
     @Inject
     private NetworkParticipantEntitlementsMapper mapper;
+
+    @Inject
+    private NetworkParticipantEntitlementsReadOnlyMapper readOnlyMapper;
 
     public void addEntitlement(Entitlement entitlement) {
         mapper.addEntitlement(entitlement);
@@ -42,12 +46,27 @@ public class EntitlementsDao {
         mapper.deleteSubmoduleEntitlement(subModuleEntitlementId);
     }
 
+
     public List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent) {
-        return fromParent ? mapper.getSubModuleEntitlementsFromParent(networkParticipantId, moduleType.name()) :
-                mapper.getSubModuleEntitlements(networkParticipantId, moduleType.name());
+        return getSubModuleEntitlements(networkParticipantId, moduleType, fromParent, true);
+    }
+
+    public List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent, boolean readConsistent) {
+        if(readConsistent) {
+            return fromParent ? mapper.getSubModuleEntitlementsFromParent(networkParticipantId, moduleType.name()) :
+                    mapper.getSubModuleEntitlements(networkParticipantId, moduleType.name());
+        }
+        else {
+            return fromParent ? readOnlyMapper.getSubModuleEntitlementsFromParent(networkParticipantId, moduleType.name()) :
+                    readOnlyMapper.getSubModuleEntitlements(networkParticipantId, moduleType.name());
+        }
     }
 
     public SubModuleEntitlement getSubModuleEntitlementById(int subModuleEntitlementId) {
         return mapper.getSubModuleEntitlementById(subModuleEntitlementId);
+    }
+
+    public List<SubModule> getSubmodules(ModuleType moduleType) {
+        return readOnlyMapper.getSubmodules(moduleType.name());
     }
 }

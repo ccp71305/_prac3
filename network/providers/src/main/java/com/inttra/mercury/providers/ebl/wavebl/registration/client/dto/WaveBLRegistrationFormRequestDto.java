@@ -13,7 +13,7 @@ public class WaveBLRegistrationFormRequestDto {
     private UserFormAdto user;
     private OrganizationFormAdto organization;
     private LegalEntityFormAdto legalEntity;
-    private Invitation[] invitations;
+    private TrustedIssuerDto[] trustedIssuers;
     private String campaign;
     private String thirdParty = "INTTRA";
     private String thirdPartyId;

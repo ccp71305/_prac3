@@ -137,7 +137,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .description(cmaPricedVas.getProductDescription())
                 .shortDescription(cmaPricedVas.getProductShortDescription())
                 .mainImageUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductMainImageUrl()))
-                .flyerUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductFlyerUrl()))
+                .flyerUrl(cmaPricedVas.getProductFlyerUrl())
                 .bestSeller(cmaPricedVas.isBestSeller())
                 .contactEmail(cmaPricedVas.getContactEmail())
                 .family(cmaPricedVas.getFamily())
@@ -164,7 +164,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .taxRate(cmaPricedVas.getTaxRate())
                 .variantName(cmaPricedVas.getVariantName())
                 .variantDescription(cmaPricedVas.getVariantDescription())
-                .termsAndConditionsUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getTermsAndConditionsUrl()))
+                .termsAndConditionsUrl(cmaPricedVas.getTermsAndConditionsUrl())
                 .termsAndConditionsValidationRequired(cmaPricedVas.isTermsAndConditionsValidationRequired())
                 .containerIsoCode(isoContainerType)
                 .build();

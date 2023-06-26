@@ -16,6 +16,8 @@ public class Constants {
 
     public static final String GSI_GEOGRAPHY_TYPE = "GSI_GEOGRAPHY_TYPE";
     public static final String GSI_GEOGRAPHY_TYPE_STATUS = "GSI_GEOGRAPHY_TYPE_STATUS";
+    public static final String GSI_GEOGRAPHY_STATUS_FILENAME = "GSI_GEOGRAPHY_STATUS_FILENAME";
+    public static final String GSI_GEOGRAPHY_TYPE_FILENAME = "GSI_GEOGRAPHY_TYPE_FILENAME";
     public static final String GSI_LAST_MODIFIED_DATE = "GSI_LAST_MODIFIED_DATE";
     public static final String GSI_GEOGRAPHY_TYPE_ID = "GSI_GEOGRAPHY_TYPE_ID";
 
