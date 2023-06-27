@@ -7,6 +7,7 @@ import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import org.junit.Before;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -24,19 +25,13 @@ import static org.mockito.Mockito.when;
 public class GeographyManagementServiceTest {
 
     @Mock
-    private CountryValidator countryValidator;
-
-    @Mock
-    private SubdivisionValidator subdivisionValidator;
-
-    @Mock
-    private LocationValidator locationValidator;
-
-    @Mock
     private GeographyManagementDao geographyManagementDao;
 
     @Mock
     private GeographyStagingDetailDao geographyStagingDetailDao;
+
+    @Mock
+    private ImportValidationService importValidationService;
 
     private GeographyManagementService geographyManagementService;
 
@@ -45,14 +40,13 @@ public class GeographyManagementServiceTest {
 
     @Before
     public void setUp() {
-        /*
-        geographyManagementService = new GeographyManagementService(countryValidator, subdivisionValidator, locationValidator,
-                                                                    geographyManagementDao, geographyStagingDetailDao,
-                                                                    amazonS3, "");
+      geographyManagementService = new GeographyManagementService(geographyManagementDao, geographyStagingDetailDao,
+                                                                    amazonS3, importValidationService, "");
 
-         */
+
     }
 
+    @Test
     public void testGetGeographyDataToExport() {
         List<CountryDetail> countryData = Arrays.asList(new CountryDetail(), new CountryDetail());
         List<SubdivisionDetail> subdivisionData = Arrays.asList(new SubdivisionDetail(), new SubdivisionDetail());
@@ -70,6 +64,7 @@ public class GeographyManagementServiceTest {
         verify(geographyManagementDao).getAllCountry();
         verify(geographyManagementDao).getAllSubDivision();
         verify(geographyManagementDao).getBatchedLocations(5000, 0);
+        verify(geographyManagementDao).getBatchedLocations(5000, 2);
         verify(geographyManagementDao).getBatchedLocations(5000, 2);
         verify(geographyManagementDao).getBatchedLocations(5000, 3);
     }
