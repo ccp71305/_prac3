@@ -16,6 +16,8 @@ public class ExcelRow {
 
     List<Cell> cells;
 
+    private int rowNumber;
+
     public void addCell(String cellReference, String value) {
         if(cells == null) {
             this.cells = new ArrayList<>();
