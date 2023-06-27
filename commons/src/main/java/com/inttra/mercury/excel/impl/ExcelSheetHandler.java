@@ -18,7 +18,7 @@ public class ExcelSheetHandler implements XSSFSheetXMLHandler.SheetContentsHandl
 
     @Override
     public void startRow(int rowNum) {
-        this._row = ExcelRow.builder().build();
+        this._row = ExcelRow.builder().rowNumber(rowNum).build();
     }
 
     @Override

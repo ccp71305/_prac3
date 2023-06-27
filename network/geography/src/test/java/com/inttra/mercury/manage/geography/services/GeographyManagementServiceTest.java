@@ -30,6 +30,9 @@ public class GeographyManagementServiceTest {
     @Mock
     private GeographyStagingDetailDao geographyStagingDetailDao;
 
+    @Mock
+    private ImportValidationService importValidationService;
+
     private GeographyManagementService geographyManagementService;
 
     @Mock
@@ -37,7 +40,10 @@ public class GeographyManagementServiceTest {
 
     @Before
     public void setUp() {
-        geographyManagementService = new GeographyManagementService(geographyManagementDao, geographyStagingDetailDao, amazonS3, "");
+      geographyManagementService = new GeographyManagementService(geographyManagementDao, geographyStagingDetailDao,
+                                                                    amazonS3, importValidationService, "");
+
+
     }
 
     @Test
@@ -58,6 +64,7 @@ public class GeographyManagementServiceTest {
         verify(geographyManagementDao).getAllCountry();
         verify(geographyManagementDao).getAllSubDivision();
         verify(geographyManagementDao).getBatchedLocations(5000, 0);
+        verify(geographyManagementDao).getBatchedLocations(5000, 2);
         verify(geographyManagementDao).getBatchedLocations(5000, 2);
         verify(geographyManagementDao).getBatchedLocations(5000, 3);
     }

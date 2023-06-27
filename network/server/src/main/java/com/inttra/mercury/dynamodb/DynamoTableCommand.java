@@ -26,7 +26,6 @@ import com.inttra.mercury.NetworkServicesConfig;
 import com.inttra.mercury.connections.persistence.model.mercury.ConnectionsAuditTrail;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
-import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.messageRegister.model.MessageRegister;
 import com.inttra.mercury.messageRegister.support.Expires;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
@@ -129,9 +128,6 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
 
                     createTableAndWaitUntilActive(client, dynamoDBMapper, ConnectionsAuditTrail.class, 50L, 25L);
                     addGsiIfNotExists(ConnectionsAuditTrail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
-
-                    createTableAndWaitUntilActive(client, dynamoDBMapper, GeographyStagingDetail.class, 25L, 25L, GeographyStagingDetail.getGSIProjections());
-                    addGsiIfNotExists(GeographyStagingDetail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
                 },
                 config.getDynamoDbConfig()
         );

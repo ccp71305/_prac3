@@ -8,18 +8,12 @@ public class Constants {
 
     public static final long MAX_UPLOAD_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
+    public static final String S3_BUCKET_FOLDER = "importFiles";
     public static final String ALLOWED_UPLOAD_FILE_EXTENSION = "xlsx";
     public static final String COUNTRY_SHEET_NAME = "Country";
     public static final String SUBDIVISION_SHEET_NAME = "Sub-Division";
-    public static final String LOCATION_SHEET_NAME = "Locations";
+    public static final String LOCATION_SHEET_NAME = "Location";
     public static final String GEO_MANAGEMENT_FILE_STORAGE = "GEO_MANAGEMENT_FILE_STORAGE";
-
-    public static final String GSI_GEOGRAPHY_TYPE = "GSI_GEOGRAPHY_TYPE";
-    public static final String GSI_GEOGRAPHY_TYPE_STATUS = "GSI_GEOGRAPHY_TYPE_STATUS";
-    public static final String GSI_GEOGRAPHY_STATUS_FILENAME = "GSI_GEOGRAPHY_STATUS_FILENAME";
-    public static final String GSI_GEOGRAPHY_TYPE_FILENAME = "GSI_GEOGRAPHY_TYPE_FILENAME";
-    public static final String GSI_LAST_MODIFIED_DATE = "GSI_LAST_MODIFIED_DATE";
-    public static final String GSI_GEOGRAPHY_TYPE_ID = "GSI_GEOGRAPHY_TYPE_ID";
 
     public static final String[] COUNTRY_SHEET_COLUMN = { "CountryId", "StandardName", "Status", "CreatedDate",
             "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
@@ -31,5 +25,7 @@ public class Constants {
             "CreatedBy", "LastModifiedDate", "LastModifiedBy", "Identifiers", "AlternateNames", "Action"};
 
     public static final String FAILED_REASON_DUPLICATE_DATA = "Duplicate Data";
+    public static final String FAILED_REASON_DUPLICATE_DATA_MASTER_DB = "Duplicate data in master database";
     public static final String FAILED_REASON_MISSING_DATA = "Missing Data";
+    public static final String FAILED_REASON_ENTITY_NOT_FOUND = "Entity not found in Master database";
 }

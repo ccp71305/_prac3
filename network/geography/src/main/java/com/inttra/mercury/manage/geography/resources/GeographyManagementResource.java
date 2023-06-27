@@ -20,6 +20,7 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -72,11 +73,10 @@ public class GeographyManagementResource {
     @Path("/import")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
-    public Response uploadGeographyData(@Context HttpServletRequest request,
+    public void uploadGeographyData(@Context HttpServletRequest request,
                                         @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
-                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
-        this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
-        return Response.status(Response.Status.OK).entity("File uploaded successfully").build();
+                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
+        geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
     }
 
     @GET
@@ -88,15 +88,23 @@ public class GeographyManagementResource {
                                                     @QueryParam("filename") String filename,
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
                                                     @QueryParam("batchSize") int batchSize,
-                                                    @QueryParam("exclusiveStartKey") String exclusiveStartKey) {
-        return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, exclusiveStartKey);
+                                                    @QueryParam("offset") int offset) {
+        return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset);
+    }
+
+    @PUT
+    @Timed
+    @Path("/importvalidations")
+    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    public void initiateImportValidations() {
+        geographyManagementService.initiateImportValidations();
     }
 
 
     private long getContentLengthInBytes(HttpServletRequest request) {
         if(request != null) {
             String value = request.getHeader("Content-Length");
-            if(!Strings.isNullOrEmpty(value) && NumberUtils.isNumber(value)) {
+            if(!Strings.isNullOrEmpty(value) && NumberUtils.isCreatable(value)) {
                 return NumberUtils.toLong(value);
             }
         }
