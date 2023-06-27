@@ -40,6 +40,7 @@ public class Subscription {
     private Map<String, String> preferences;
     private Boolean activeFlag;
     private List<Customization> customizations;
+    private Map<String, String> readOnlyConfigurations;
 
     @JsonIgnore
     public List<Action> getEDIActions(){

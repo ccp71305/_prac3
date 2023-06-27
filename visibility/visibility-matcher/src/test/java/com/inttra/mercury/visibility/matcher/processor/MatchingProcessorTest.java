@@ -24,7 +24,6 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.A
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
@@ -35,6 +34,7 @@ import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
+import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
@@ -479,6 +479,35 @@ public class MatchingProcessorTest {
         new Verifications() {{
             logger.debug("Ignoring Container Event Id: {}", anyString);
         }};
+    }
+
+    @Test
+    public void testFilterSubscriptions() {
+        Map<String,String> readOnlyConfigs = new HashMap<>();
+        readOnlyConfigs.put(MatchingProcessor.PREMIUM_VISIBILITY,"True");
+        Subscription subscription1 = Subscription.builder().hashKey("1").activeFlag(true).readOnlyConfigurations(readOnlyConfigs).build();
+        Subscription subscription2 = Subscription.builder().hashKey("2").activeFlag(true).readOnlyConfigurations(null).build();
+        Subscription subscription3 = Subscription.builder().hashKey("3").activeFlag(true).readOnlyConfigurations(null).build();
+        Set<Subscription> subscriptions = new HashSet<>();
+        subscriptions.add(subscription1);
+        subscriptions.add(subscription2);
+        subscriptions.add(subscription3);
+
+        ContainerEvent containerEvent = createContainerEvent("ce:1");
+        containerEvent.getContainerEventSubmission().setPremiumEvent(true);
+        subscriptions = matchingProcessor.filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
+        Assertions.assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(1);
+        Assertions.assertThat(subscriptions).allMatch(subscription -> "true".equalsIgnoreCase(subscription.getReadOnlyConfigurations().get(MatchingProcessor.PREMIUM_VISIBILITY)));
+
+        subscriptions = new HashSet<>();
+        subscriptions.add(subscription1);
+        subscriptions.add(subscription2);
+        subscriptions.add(subscription3);
+        containerEvent.getContainerEventSubmission().setPremiumEvent(false);
+        subscriptions =  matchingProcessor.filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
+        Assertions.assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(2);
+        Assertions.assertThat(subscriptions).allMatch(subscription -> null == subscription.getReadOnlyConfigurations());
+
     }
 
     private Message createMessage(String body) {
