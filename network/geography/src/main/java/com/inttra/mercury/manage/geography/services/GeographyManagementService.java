@@ -1,6 +1,7 @@
 package com.inttra.mercury.manage.geography.services;
 
 import com.amazonaws.services.s3.AmazonS3;
+import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.io.Files;
 import com.google.inject.Inject;
@@ -214,11 +215,17 @@ public class GeographyManagementService {
 
     private Consumer<ExcelRow> getExcelRowConsumer(ExcelReader reader, ImportedFileDetails importedFileDetails, GeographyType geographyType) {
         return (row) -> {
-            GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType);
-            geographyStagingDetail.setImportStatus(GeographyImportStatus.STAGED);
-            geographyStagingDetail.setFileName(importedFileDetails.getFileName());
-            geographyStagingDetail.setImportFileLocation(importedFileDetails.getS3FileLocation());
-            geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
+            // Row number 0 is Header row.
+            if(row.getRowNumber() > 0) {
+                GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType);
+                geographyStagingDetail.setImportStatus(GeographyImportStatus.STAGED);
+                geographyStagingDetail.setFileName(importedFileDetails.getFileName());
+                geographyStagingDetail.setImportFileLocation(importedFileDetails.getS3FileLocation());
+
+                if(!GeographyActionType.EXPORT.equals(geographyStagingDetail.getGeographyActionType())) {
+                    geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
+                }
+            }
         };
     }
 
@@ -269,7 +276,7 @@ public class GeographyManagementService {
                     geographyStagingDetail.setFunctionCodes(getFunctionCodes(value));
                     break;
                 case "alternateNames" :
-                    geographyStagingDetail.setAlternateNames(Collections.singletonList(value));
+                    geographyStagingDetail.setAlternateNames(Strings.isNullOrEmpty(value) ? Collections.emptyList() : Arrays.stream(value.split("\\|")).collect(Collectors.toList()));
                     break;
                 case "action" :
                     geographyStagingDetail.setGeographyActionType(GeographyActionType.fromAttribute(value));

@@ -74,17 +74,17 @@ public class GeographyStagingDetail {
 
     @JsonIgnore
     public boolean isCountryMissingValues() {
-        return this.countryId == null || this.countryId > 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
+        return this.countryId == null || this.countryId == 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
     }
 
     @JsonIgnore
     public boolean isSubdivisionMissingValues() {
-        return this.subdivisionId == null || this.subdivisionId > 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
+        return this.subdivisionId == null || this.subdivisionId == 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
     }
 
     @JsonIgnore
     public boolean isLocationMissingValues() {
-        return this.locationId == null || this.locationId > 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
+        return this.locationId == null || this.locationId == 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
     }
 
     @JsonIgnore

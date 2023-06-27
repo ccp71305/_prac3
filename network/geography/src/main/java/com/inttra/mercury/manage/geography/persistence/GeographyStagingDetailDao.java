@@ -38,7 +38,16 @@ public class GeographyStagingDetailDao  {
 
     public void insertGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) {
         mapper.insertGeographyStagingDetail(geographyStagingDetail);
-        mapper.insertGeographyStagingAttributes(geographyStagingDetail);
+        if(geographyStagingDetail.getIdentifiers() != null && !geographyStagingDetail.getIdentifiers().isEmpty()) {
+            mapper.insertGeographyStagingIdentifiers(geographyStagingDetail);
+        }
+        if(geographyStagingDetail.getFunctionCodes() != null && !geographyStagingDetail.getFunctionCodes().isEmpty()) {
+            mapper.insertGeographyStagingFunctionCodes(geographyStagingDetail);
+        }
+        if(geographyStagingDetail.getAlternateNames() != null && !geographyStagingDetail.getAlternateNames().isEmpty()) {
+            mapper.insertGeographyStagingAlternateNames(geographyStagingDetail);
+        }
+
     }
 
     public Optional<GeographyStagingDetail> getLatestGeographyStagingDetail(GeographyType geographyType, String standardName) {

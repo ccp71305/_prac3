@@ -31,17 +31,28 @@ public class SubdivisionValidator extends GeographyValidator {
         Optional<Subdivision> subdivision = getSubdivision(detail);
         switch (detail.getGeographyActionType()) {
             case ADD:
+                if(subdivision.isPresent() && detail.matches(subdivision.get(), detail.getGeographyActionType())) {
+                    detail.setImportStatus(GeographyImportStatus.FAILED);
+                    detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
+                }
+                break;
             case UPDATE:
                 if(subdivision.isPresent() && detail.matches(subdivision.get(), detail.getGeographyActionType())) {
                     detail.setImportStatus(GeographyImportStatus.FAILED);
                     detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
                 }
+                else if(subdivision.isEmpty()) {
+                    detail.setImportStatus(GeographyImportStatus.FAILED);
+                    detail.setImportStatusReason(Constants.FAILED_REASON_ENTITY_NOT_FOUND);
+                }
+                break;
 
             case DELETE:
                 if(subdivision.isEmpty()) {
                     detail.setImportStatus(GeographyImportStatus.FAILED);
                     detail.setImportStatusReason(Constants.FAILED_REASON_ENTITY_NOT_FOUND);
                 }
+                break;
         }
         return !detail.importFailed();
     }

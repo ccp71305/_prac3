@@ -35,17 +35,7 @@ public abstract class GeographyValidator {
     }
 
     protected boolean validateStagingDuplicateDetails(GeographyStagingDetail detail) {
-        Optional<GeographyStagingDetail> latestStagingDetail = getLatestGeographyStagingDetailByName(detail.getGeographyType(), detail.getStandardName());
-        if(latestStagingDetail.isEmpty()) {
-            for (GeographyIdentifier identifier: detail.getIdentifiers()) {
-                latestStagingDetail = getLatestGeographyStagingDetailByAttribute(detail.getGeographyType(), identifier.getType(), identifier.getValue());
-                if(latestStagingDetail.isPresent()) {
-                    break;
-                }
-            }
-
-        }
-
+        Optional<GeographyStagingDetail> latestStagingDetail = getLatestGeographyStagingDetail(detail);
         if(latestStagingDetail.isPresent()) {
             switch (detail.getGeographyActionType()) {
                 case ADD:
@@ -75,7 +65,29 @@ public abstract class GeographyValidator {
         return !detail.importFailed();
     }
 
-    protected Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByName(GeographyType geographyType, @NotNull String standardName) {
+    private Optional<GeographyStagingDetail> getLatestGeographyStagingDetail(GeographyStagingDetail detail) {
+        Optional<GeographyStagingDetail> detailFromDB = getLatestGeographyStagingDetailByName(detail.getGeographyType(), detail.getStandardName());
+        // ignore if same request
+        if(detailFromDB.isPresent() && detail.getId() == detailFromDB.get().getId()) {
+            detailFromDB = Optional.empty();
+        }
+
+        if(detailFromDB.isEmpty()) {
+            for (GeographyIdentifier identifier: detail.getIdentifiers()) {
+                detailFromDB = getLatestGeographyStagingDetailByAttribute(detail.getGeographyType(), identifier.getType(), identifier.getValue());
+                // ignore if same request
+                if(detailFromDB.isPresent() && detail.getId() == detailFromDB.get().getId()) {
+                    detailFromDB = Optional.empty();
+                }
+                if(detailFromDB.isPresent()) {
+                    break;
+                }
+            }
+        }
+        return detailFromDB;
+    }
+
+    private Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByName(GeographyType geographyType, @NotNull String standardName) {
         return geographyStagingDetailDao.getLatestGeographyStagingDetail(geographyType, standardName);
     }
 

@@ -37,6 +37,7 @@ public class ImportValidationService {
     private void initiate() {
         int counter = 0;
         while (counter < MAX_FETCH_COUNT) {
+            counter++;
             List<GeographyStagingDetail> geographyStagingDetails =  geographyStagingDetailDao.getStagedGeographyStagingDetail(BATCH_SIZE);
             if(geographyStagingDetails.isEmpty()) {
                 break;

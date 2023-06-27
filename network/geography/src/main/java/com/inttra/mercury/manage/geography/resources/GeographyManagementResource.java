@@ -94,7 +94,7 @@ public class GeographyManagementResource {
 
     @PUT
     @Timed
-    @Path("/import")
+    @Path("/importvalidations")
     @RolesAllowed({"GEO_MGMT_ADMIN"})
     public void initiateImportValidations() {
         geographyManagementService.initiateImportValidations();

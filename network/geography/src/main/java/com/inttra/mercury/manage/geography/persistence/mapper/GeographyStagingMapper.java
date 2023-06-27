@@ -34,7 +34,7 @@ public interface GeographyStagingMapper {
             @Result(column = "countryId", property = "countryId"),
             @Result(column = "subdivisionId", property = "subdivisionId"),
             @Result(column = "locationId", property = "locationId"),
-            @Result(column = "id, geographyType", property = "identifiers", javaType = List.class, many = @Many(select = "getGeographyIdentifiers")),
+            @Result(column = "{id=id,geographyType=geographyType}", property = "identifiers", javaType = List.class, many = @Many(select = "getGeographyIdentifiers")),
             @Result(column = "id", property = "functionCodes", javaType = List.class, many = @Many(select = "getFunctionCodes")),
             @Result(column = "id", property = "alternateNames", javaType = List.class, many = @Many(select = "getAlternateNames")),
             @Result(column = "geographyActionType", property = "geographyActionType"),
@@ -49,31 +49,22 @@ public interface GeographyStagingMapper {
     GeographyStagingDetail getGeographyStagingDetailById(@Param("id") int id);
 
     @Select("SELECT id, attribute_type, attribute_value FROM Network.GeographyStagingDetail_Attributes where stagingId = #{id} " +
-            " and attribute_type in  " +
-            "SELECT identifierType FROM (" +
-                "SELECT 'ISOAlpha2' AS identifierType, 'Country' GeographyType " +
-                "UNION ALL " +
-                "SELECT 'ISOAlpha3' AS identifierType, 'Country' GeographyType " +
-                "UNION ALL " +
-                "SELECT 'ISONumericUNM49' AS identifierType, 'Country' GeographyType " +
-                "UNION ALL " +
-                "SELECT 'ISO3166_2' AS identifierType, 'Subdivision' GeographyType " +
-                "UNION ALL " +
-                "SELECT 'UNLOCODE' AS identifierType, 'Location' GeographyType " +
-                "UNION ALL " +
-                "SELECT 'ISO3166Alpha2' AS identifierType, 'Location' GeographyType " +
-                "UNION ALL " +
-                "SELECT 'ISO3166Alpha3' AS identifierType, 'Location' GeographyType " +
-                "UNION ALL " +
-                "SELECT 'ISO3166Alpha5' AS identifierType, 'Location' GeographyType " +
-                ") a WHERE a.GeographyType = #{geographyType}"
+            " and attribute_type in  ( " +
+            "SELECT identifierType FROM ( " +
+                " SELECT countryIdentifierType AS identifierType, 'Country' AS GeographyType FROM Network.CountryIdentifierType " +
+                " UNION ALL " +
+                " SELECT subdivisionIdentifierType AS identifierType, 'Subdivision' AS GeographyType FROM Network.SubdivisionIdentifierType " +
+                " UNION ALL " +
+                " SELECT locationIdentifierType AS identifierType, 'Location' AS GeographyType FROM Network.LocationIdentifierType " +
+                ") a WHERE a.GeographyType = #{geographyType}" +
+            " ) "
             )
     @Results(id="geography_identifiers_results", value = {
             @Result(column = "id", property = "id", id = true),
             @Result(column = "attribute_type", property = "type"),
             @Result(column = "attribute_value", property = "value"),
     })
-    List<GeographyIdentifier> getGeographyIdentifiers(int id, GeographyType geographyType);
+    List<GeographyIdentifier> getGeographyIdentifiers(@Param("id") int id, @Param("geographyType") String geographyType);
 
 
     @Select("SELECT attribute_value FROM Network.GeographyStagingDetail_Attributes where stagingId = #{id} and attribute_type = 'FunctionCode'")
@@ -92,9 +83,9 @@ public interface GeographyStagingMapper {
     @Insert(" INSERT INTO Network.GeographyStagingDetail (geographyType, standardName, importStatus, importStatusReason, " +
             " countryId, subdivisionId, locationId, geographyActionType, importFileLocation, fileName, createdDate, " +
             " createdBy, lastModifiedDate, lastModifiedBy) " +
-            " VALUES(#{gsd.geographyType typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.standardName}, " +
-            " '#{gsd.importStatus typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.importStatusReason}, " +
-            " #{gsd.countryId}, #{gsd.subdivisionId}, #{gsd.locationId}, #{geographyActionType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+            " VALUES(#{gsd.geographyType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.standardName}, " +
+            " #{gsd.importStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.importStatusReason}, " +
+            " #{gsd.countryId}, #{gsd.subdivisionId}, #{gsd.locationId}, #{gsd.geographyActionType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
             " #{gsd.importFileLocation}, #{gsd.fileName}, CURRENT_TIMESTAMP, #{gsd.createdBy}, CURRENT_TIMESTAMP, #{gsd.lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertGeographyStagingDetail(@Param("gsd") GeographyStagingDetail geographyStagingDetail);
@@ -102,16 +93,30 @@ public interface GeographyStagingMapper {
     @Insert({
             "<script>",
                 "INSERT INTO Network.GeographyStagingDetail_Attributes (stagingId, attribute_type, attribute_value) VALUES ",
-                    "<foreach item='identifier' collection='gsd.identifiers' open='' separator=',' close=','>",
+                    "<foreach item='identifier' collection='gsd.identifiers' open='' separator=',' close=''>",
                         "(",
                             "#{gsd.id, jdbcType=INTEGER}, #{identifier.type, jdbcType=VARCHAR}, #{identifier.value ,jdbcType=VARCHAR} ",
                         ")",
                     "</foreach>",
-                    "<foreach item='code' collection='gsd.functionCodes' open='' separator=',' close=','>",
-                        "(",
-                            "#{gsd.id, jdbcType=INTEGER}, 'FunctionCode', #{code ,typeHandler=org.apache.ibatis.type.EnumTypeHandler} ",
-                        ")",
-                    "</foreach>",
+            "</script>"
+    })
+    void insertGeographyStagingIdentifiers(@Param("gsd") GeographyStagingDetail stagingDetail);
+
+    @Insert({
+            "<script>",
+            "INSERT INTO Network.GeographyStagingDetail_Attributes (stagingId, attribute_type, attribute_value) VALUES ",
+                "<foreach item='code' collection='gsd.functionCodes' open='' separator=',' close=','>",
+                    "(",
+                        "#{gsd.id, jdbcType=INTEGER}, 'FunctionCode', #{code ,typeHandler=org.apache.ibatis.type.EnumTypeHandler} ",
+                    ")",
+                "</foreach>",
+            "</script>"
+    })
+    void insertGeographyStagingFunctionCodes(@Param("gsd") GeographyStagingDetail stagingDetail);
+
+    @Insert({
+            "<script>",
+                "INSERT INTO Network.GeographyStagingDetail_Attributes (stagingId, attribute_type, attribute_value) VALUES ",
                     "<foreach item='name' collection='gsd.alternateNames' open='' separator=',' close=''>",
                         "(",
                             "#{gsd.id, jdbcType=INTEGER}, 'AlternateName', #{name ,jdbcType=VARCHAR} ",
@@ -119,7 +124,7 @@ public interface GeographyStagingMapper {
                     "</foreach>",
             "</script>"
     })
-    void insertGeographyStagingAttributes(@Param("gsd") GeographyStagingDetail stagingDetail);
+    void insertGeographyStagingAlternateNames(@Param("gsd") GeographyStagingDetail stagingDetail);
 
 
     @Select("SELECT id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
@@ -145,7 +150,7 @@ public interface GeographyStagingMapper {
     @ResultMap("GeographyStagingDetailResult")
     List<GeographyStagingDetail> getStagedGeographyStagingDetails(@Param("batchSize") int batchSize);
 
-    @Update("UPDATE Network.GeographyStagingDetail SET importStatus= #{gsd.importStatus typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+    @Update("UPDATE Network.GeographyStagingDetail SET importStatus= #{gsd.importStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
             " importStatusReason= #{gsd.importStatusReason, jdbcType=VARCHAR}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{gsd.lastModifiedBy} " +
             " WHERE id=#{gsd.id}")
     void updateValidationStatus(@Param("gsd") GeographyStagingDetail detail);

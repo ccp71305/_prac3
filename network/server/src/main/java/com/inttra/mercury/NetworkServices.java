@@ -328,7 +328,7 @@ public class NetworkServices {
                 .configurationClass(NetworkServicesConfig.class)
                 .command(new DynamoTableCommand())
                 .resources(resourceList)
-                .tasks(taskList)
+                //.tasks(taskList)
                 .moduleGenerator((c, e) -> new LocalCacheModule(c.getCustomLocationCacheConfig(),e))
                 .moduleGenerator(JestModule::generator)
                 // With ReadOnly Connection

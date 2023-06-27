@@ -33,17 +33,27 @@ public class CountryValidator extends GeographyValidator {
         Optional<Country> countryFromDB = getCountry(detail);
         switch (detail.getGeographyActionType()) {
             case ADD:
+                if(countryFromDB.isPresent() && detail.matches(countryFromDB.get(), detail.getGeographyActionType())) {
+                    detail.setImportStatus(GeographyImportStatus.FAILED);
+                    detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
+                }
+                break;
             case UPDATE:
                 if(countryFromDB.isPresent() && detail.matches(countryFromDB.get(), detail.getGeographyActionType())) {
                     detail.setImportStatus(GeographyImportStatus.FAILED);
                     detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
                 }
-
+                else if(countryFromDB.isEmpty()) {
+                    detail.setImportStatus(GeographyImportStatus.FAILED);
+                    detail.setImportStatusReason(Constants.FAILED_REASON_ENTITY_NOT_FOUND);
+                }
+                break;
             case DELETE:
                 if(countryFromDB.isEmpty()) {
                     detail.setImportStatus(GeographyImportStatus.FAILED);
                     detail.setImportStatusReason(Constants.FAILED_REASON_ENTITY_NOT_FOUND);
                 }
+                break;
         }
         return !detail.importFailed();
     }
