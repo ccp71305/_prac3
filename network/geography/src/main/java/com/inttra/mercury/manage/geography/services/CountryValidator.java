@@ -2,23 +2,20 @@ package com.inttra.mercury.manage.geography.services;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.manage.geography.model.Constants;
-import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
-import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
-import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Slf4j
-public class CountryValidator extends GeographyImportValidator {
+public class CountryValidator extends GeographyValidator {
 
     private final CountryDao countryDao;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
@@ -31,30 +28,62 @@ public class CountryValidator extends GeographyImportValidator {
     }
 
 
-    private boolean isDuplicateCountryData(GeographyStagingDetail detail, Country country) {
-        AtomicInteger identifierCount = new AtomicInteger();
-        country.getIdentifiers().stream().forEach(countryIdentifier -> {
-            detail.getIdentifiers().stream().forEach(detailIdentifier -> {
-                if(countryIdentifier.getType().toString().equals(detailIdentifier.getType())
-                    && countryIdentifier.getValue().equals(detailIdentifier.getValue())) {
-                    identifierCount.getAndIncrement();
+    @Override
+    protected boolean validateMasterDetails(GeographyStagingDetail detail) {
+        Optional<Country> countryFromDB = getCountry(detail);
+        switch (detail.getGeographyActionType()) {
+            case ADD:
+                if(countryFromDB.isPresent() && detail.matches(countryFromDB.get(), detail.getGeographyActionType())) {
+                    detail.setImportStatus(GeographyImportStatus.FAILED);
+                    detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
                 }
-            });
-        });
-
-        return detail.getStandardName().equals(country.getStandardName()) &&
-                (country.getIdentifiers().size() == detail.getIdentifiers().size()
-                        && country.getIdentifiers().size() == identifierCount.get());
+                break;
+            case UPDATE:
+                if(countryFromDB.isPresent() && detail.matches(countryFromDB.get(), detail.getGeographyActionType())) {
+                    detail.setImportStatus(GeographyImportStatus.FAILED);
+                    detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
+                }
+                else if(countryFromDB.isEmpty()) {
+                    detail.setImportStatus(GeographyImportStatus.FAILED);
+                    detail.setImportStatusReason(Constants.FAILED_REASON_ENTITY_NOT_FOUND);
+                }
+                break;
+            case DELETE:
+                if(countryFromDB.isEmpty()) {
+                    detail.setImportStatus(GeographyImportStatus.FAILED);
+                    detail.setImportStatusReason(Constants.FAILED_REASON_ENTITY_NOT_FOUND);
+                }
+                break;
+        }
+        return !detail.importFailed();
     }
 
-    private boolean isDuplicateGeographyDetails(GeographyStagingDetail d, GeographyStagingDetail detail) {
-        return d.getCountryId().equals(detail.getCountryId())
-                && d.getStandardName().equals(detail.getStandardName())
-                && d.getIdentifiers().equals(detail.getIdentifiers()) ;
+    private Optional<Country> getCountry(GeographyStagingDetail detail) {
+        Optional<Country> country = Optional.empty();
+        try {
+            country = Optional.ofNullable(countryDao.getCountryById(detail.getCountryId()));
+
+            if(country.isEmpty()) {
+                Country searchRequest = Country.builder()
+                        .standardName(detail.getStandardName())
+                        .identifiers(detail.getGeographyIdentifier().stream().map(identifier ->
+                                (com.inttra.mercury.geography.model.GeographyIdentifier<CountryIdentifierType>) identifier)
+                                .collect(Collectors.toList()))
+                        .build();
+                country = countryDao.getCountry(searchRequest).stream().findFirst();
+            }
+        } catch (IOException e) {
+            country = Optional.empty();
+        }
+
+        return country;
     }
 
-    private void validateAutomaticRules(GeographyStagingDetail detail) {
+    @Override
+    protected boolean validateAutomaticRules(GeographyStagingDetail detail) {
         // Todo: to be implemented
+
+        return !detail.importFailed();
     }
 
 }

@@ -13,7 +13,7 @@ import com.inttra.mercury.providers.common.service.ProviderInvocationService;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Invitation;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.TrustedIssuerDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.LegalEntityFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.OrganizationFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.UserFormAdto;
@@ -21,6 +21,7 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLReg
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRegisterRequest;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraResponse;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
@@ -75,7 +76,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         OrganizationFormAdto organizationFormAdto = new OrganizationFormAdto();
         organizationFormAdto.setMainIndustry(request.getIndustry());
         organizationFormAdto.setName(request.getCompanyName());
-        organizationFormAdto.setCountry(request.getAddress().getCountry());
+        organizationFormAdto.setCountry(request.getAddress().getCountryCode());
         waveBlRegistrationFormRequestDto.setOrganization(organizationFormAdto);
 
         LegalEntityFormAdto legalEntityFormAdto = new LegalEntityFormAdto();
@@ -89,7 +90,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         }
         legalEntityFormAdto.setCity(request.getAddress().getCity());
         legalEntityFormAdto.setRegion(request.getAddress().getSubdivision());
-        legalEntityFormAdto.setCountry(request.getAddress().getCountry());
+        legalEntityFormAdto.setCountry(request.getAddress().getCountryCode());
         legalEntityFormAdto.setZipCode(request.getAddress().getPostalCode());
         legalEntityFormAdto.setPhone(request.getPhoneNumber());
         waveBlRegistrationFormRequestDto.setLegalEntity(legalEntityFormAdto);
@@ -101,15 +102,21 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         userFormAdto.setPhone(request.getPhoneNumber());
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        List<Invitation> invitations = new ArrayList<>();
+        List<TrustedIssuerDto> trustedIssuerDtos = new ArrayList<>();
         for (NetworkParticipant carrier : request.getAssociatedCarriers()) {
-            Invitation invitation = new Invitation();
-            invitation.setInviter(carrier.getScacCode());
-            invitations.add(invitation);
+            TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+            trustedIssuerDto.setTrustedIssuer(carrier.getScacCode());
+            String carrierReferenceNumber = request.getCarrierReferences() != null ?
+                    request.getCarrierReferences().getOrDefault(String.valueOf(carrier.getId()), null) : null;
+            if(!Strings.isNullOrEmpty(carrierReferenceNumber)) {
+                trustedIssuerDto.setReferenceNumber(carrierReferenceNumber);
+            }
+            trustedIssuerDtos.add(trustedIssuerDto);
         }
-        waveBlRegistrationFormRequestDto.setInvitations(invitations.toArray(Invitation[]::new));
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(trustedIssuerDtos.toArray(TrustedIssuerDto[]::new));
         // Follow wavebl integration doc and provide unique invitation code like 'wave123' for each registration call
         String invitationCode = "wave" + providerInvocation.getId();
+        log.info(String.format("wave bl request for invocation id : %s  Request: &s ", providerInvocation.getId(), JsonSupport.toJson(waveBlRegistrationFormRequestDto)));
         Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
         providerInvocation.setStatus(WaveBLInvocationStatus.ERROR.name());
         optionalWaveBLResponse.ifPresent(response -> {

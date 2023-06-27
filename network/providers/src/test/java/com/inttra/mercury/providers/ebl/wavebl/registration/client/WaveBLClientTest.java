@@ -2,7 +2,7 @@ package com.inttra.mercury.providers.ebl.wavebl.registration.client;
 
 import com.amazonaws.util.Base64;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Invitation;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.TrustedIssuerDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.LegalEntityFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.OrganizationFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.UserFormAdto;
@@ -11,7 +11,6 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRes
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.client.JerseyClientBuilder;
 import org.junit.Assert;
-import org.junit.Test;
 
 import javax.ws.rs.client.Client;
 import java.security.interfaces.RSAPrivateKey;
@@ -61,9 +60,9 @@ public class WaveBLClientTest {
         userFormAdto.setPhone("22222222222");
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        Invitation invitation = new Invitation();
-        invitation.setInviter("MSCU");
-        waveBlRegistrationFormRequestDto.setInvitations(new Invitation[]{invitation});
+        TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+        trustedIssuerDto.setTrustedIssuer("MSCU");
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
         String invitationCode = "wave25854";
         Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
@@ -113,9 +112,9 @@ public class WaveBLClientTest {
         userFormAdto.setPhone("22222222222");
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        Invitation invitation = new Invitation();
-        invitation.setInviter("MSCU");
-        waveBlRegistrationFormRequestDto.setInvitations(new Invitation[]{invitation});
+        TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+        trustedIssuerDto.setTrustedIssuer("MSCU");
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
         String invitationCode = "wave25858";
         Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
@@ -164,9 +163,9 @@ public class WaveBLClientTest {
         userFormAdto.setPhone("22222222222");
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        Invitation invitation = new Invitation();
-        invitation.setInviter("MSCU");
-        waveBlRegistrationFormRequestDto.setInvitations(new Invitation[]{invitation});
+        TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+        trustedIssuerDto.setTrustedIssuer("MSCU");
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
         String invitationCode = "wave25859";
         Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);

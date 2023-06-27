@@ -12,6 +12,7 @@ import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
@@ -48,6 +49,7 @@ public class ProviderConfigurationServiceTest {
                     NetworkParticipantMapper.class,
                     NetworkParticipantReadOnlyMapper.class,
                     NetworkParticipantEntitlementsMapper.class,
+                    NetworkParticipantEntitlementsReadOnlyMapper.class,
                     ProviderConfigurationMapper.class
             ),
             Collections.emptyList(),

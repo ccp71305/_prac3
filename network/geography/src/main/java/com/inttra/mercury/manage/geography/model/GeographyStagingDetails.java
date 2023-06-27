@@ -20,6 +20,4 @@ public class GeographyStagingDetails {
     private Integer resultsCount;
 
     List<GeographyStagingDetail> results;
-
-    private String lastEvaluatedKey;
 }

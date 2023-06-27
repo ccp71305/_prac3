@@ -6,6 +6,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.Audit;
 import com.inttra.mercury.subscriptions.model.ContextCode;
@@ -18,6 +20,7 @@ import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -28,11 +31,15 @@ public class SubscriptionsService {
 
     private SubscriptionsDao subscriptionsDao;
     private CustomizationConfigurationDao customizationConfigurationdao;
+    private NetworkParticipantReadService networkParticipantService;
 
     @Inject
-    public SubscriptionsService(SubscriptionsDao subscriptionsDao, CustomizationConfigurationDao customizationConfigurationDAO) {
+    public SubscriptionsService(SubscriptionsDao subscriptionsDao,
+                                CustomizationConfigurationDao customizationConfigurationDAO,
+                                NetworkParticipantReadService networkParticipantService) {
         this.subscriptionsDao = subscriptionsDao;
         this.customizationConfigurationdao = customizationConfigurationDAO;
+        this.networkParticipantService = networkParticipantService;
     }
 
     public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
@@ -47,7 +54,17 @@ public class SubscriptionsService {
     }
 
     public List<Subscription> findSubscription(Integer inttraCompanyId, ModuleType moduleType, boolean includeInActive) {
-        return subscriptionsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInActive);
+        List<Subscription> subscriptionList = subscriptionsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInActive);
+        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(inttraCompanyId);
+        if(networkParticipant.isPresent()) {
+
+            // Add submodule entitlement as readonly configuration
+            Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
+            subscriptionList.forEach(subscription -> {
+                subscription.setReadOnlyConfigurations(subModuleEntitlements);
+            });
+        }
+        return subscriptionList;
     }
 
     public List<Subscription> findSubscription(String ediId, ModuleType moduleType, boolean includeInActive) {

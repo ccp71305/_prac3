@@ -9,6 +9,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.SubModule;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import org.junit.Assert;
@@ -32,7 +33,10 @@ public class EntitlementsDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(NetworkParticipantEntitlementsMapper.class, NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class),
+            Arrays.asList(NetworkParticipantEntitlementsMapper.class,
+                    NetworkParticipantMapper.class,
+                    NetworkParticipantReadOnlyMapper.class,
+                    NetworkParticipantEntitlementsReadOnlyMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );

@@ -48,6 +48,9 @@ public class Address {
     @Size(max = 70)
     private String country;
 
+    @Size(max = 2)
+    private String countryCode;
+
     private String latitude;
 
     private String longitude;

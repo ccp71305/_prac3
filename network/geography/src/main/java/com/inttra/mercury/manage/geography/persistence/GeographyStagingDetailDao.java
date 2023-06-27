@@ -38,7 +38,16 @@ public class GeographyStagingDetailDao  {
 
     public void insertGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) {
         mapper.insertGeographyStagingDetail(geographyStagingDetail);
-        mapper.insertGeographyStagingAttributes(geographyStagingDetail);
+        if(geographyStagingDetail.getIdentifiers() != null && !geographyStagingDetail.getIdentifiers().isEmpty()) {
+            mapper.insertGeographyStagingIdentifiers(geographyStagingDetail);
+        }
+        if(geographyStagingDetail.getFunctionCodes() != null && !geographyStagingDetail.getFunctionCodes().isEmpty()) {
+            mapper.insertGeographyStagingFunctionCodes(geographyStagingDetail);
+        }
+        if(geographyStagingDetail.getAlternateNames() != null && !geographyStagingDetail.getAlternateNames().isEmpty()) {
+            mapper.insertGeographyStagingAlternateNames(geographyStagingDetail);
+        }
+
     }
 
     public Optional<GeographyStagingDetail> getLatestGeographyStagingDetail(GeographyType geographyType, String standardName) {
@@ -47,5 +56,13 @@ public class GeographyStagingDetailDao  {
 
     public Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByAttribute(GeographyType geographyType, String attributeType, String attributeValue) {
         return Optional.ofNullable(mapper.getLatestGeographyStagingDetailByAttribute(geographyType, attributeType, attributeValue));
+    }
+
+    public List<GeographyStagingDetail> getStagedGeographyStagingDetail(int batchSize) {
+        return mapper.getStagedGeographyStagingDetails(batchSize);
+    }
+
+    public void updateValidationStatus(GeographyStagingDetail detail) {
+        mapper.updateValidationStatus(detail);
     }
 }

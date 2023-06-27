@@ -2,16 +2,18 @@ package com.inttra.mercury.subscriptions.service;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.Condition;
 import com.inttra.mercury.subscriptions.model.ContextCode;
+import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Operator;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.model.ValueType;
-import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import org.junit.Assert;
@@ -19,13 +21,19 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
-import java.util.ArrayList;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 public class SubscriptionsServiceTest {
 
@@ -39,12 +47,14 @@ public class SubscriptionsServiceTest {
     private SubscriptionsService subscriptionsService;
 
     private CustomizationConfigurationDao customizationConfigurationDAO;
+    private NetworkParticipantReadService networkParticipantService;
 
     @Before
     public void setUp() throws Exception {
-        subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
-        customizationConfigurationDAO = Mockito.mock(
+        subscriptionsDao = mock(SubscriptionsDao.class);
+        customizationConfigurationDAO = mock(
                 CustomizationConfigurationDao.class);
+        networkParticipantService = mock(NetworkParticipantReadService.class);
 
         activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -86,7 +96,7 @@ public class SubscriptionsServiceTest {
                 .actions(Collections.singletonList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("tesinactivet@inttra.com").build()))
                 .build();
 
-        subscriptionsService = new SubscriptionsService(subscriptionsDao, customizationConfigurationDAO);
+        subscriptionsService = new SubscriptionsService(subscriptionsDao, customizationConfigurationDAO, networkParticipantService);
 
     }
 
@@ -128,6 +138,24 @@ public class SubscriptionsServiceTest {
         Assert.assertNotNull(inactiveSubscriptionList);
         Assert.assertEquals(1, inactiveSubscriptionList.size());
         Assert.assertEquals(inactiveSubscription, inactiveSubscriptionList.get(0));
+    }
+
+    @Test
+    public void findSubscriptionByCompanyId() {
+        Mockito.when(subscriptionsDao.findByModuleAndCompanyId(Mockito.eq(ModuleType.ContainerEvent), Mockito.eq(888999), Mockito.eq(true)))
+                .thenReturn(Arrays.asList(activeSubscription));
+        Mockito.when(networkParticipantService.getNetworkParticipantByINTTRACompanyId(Mockito.eq(888999))).thenReturn(Optional.of(NetworkParticipant.builder().id(101).build()));
+        Map<String, String> subModuleEntitlements = new HashMap<>();
+        subModuleEntitlements.put("PremiumVisibility", "true");
+        Mockito.when(networkParticipantService.getSubModuleEntitlements(Mockito.eq(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent), Mockito.eq(101))).thenReturn(subModuleEntitlements);
+        List<Subscription> activeSubscriptionList = subscriptionsService.findSubscription(888999, ModuleType.ContainerEvent, true);
+        Assert.assertNotNull(activeSubscriptionList);
+        Assert.assertNotNull(activeSubscriptionList.get(0));
+        Assert.assertNotNull(activeSubscriptionList.get(0).getReadOnlyConfigurations());
+        Assert.assertTrue(activeSubscriptionList.get(0).getReadOnlyConfigurations().containsKey("PremiumVisibility"));
+        Assert.assertEquals("true", activeSubscriptionList.get(0).getReadOnlyConfigurations().get("PremiumVisibility"));
+        verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(888999);
+        verify(networkParticipantService, times(1)).getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent, 101);
     }
 
     @Test
