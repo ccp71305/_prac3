@@ -91,8 +91,6 @@ import com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFReso
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingMapper;
 import com.inttra.mercury.manage.geography.resources.GeographyManagementResource;
-import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
-import com.inttra.mercury.manage.geography.resources.GeographyManagementResource;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
