@@ -30,13 +30,11 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class MatchingProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibility-matcher";
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
-    public static final String PREMIUM_VISIBILITY = "PremiumVisibility";
     private final SqsMessageHandler sqsMessageHandler;
     private final MatcherProcessorConfig config;
 
@@ -110,7 +108,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 // Get Subscriptions for Requested Recipients and Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByParticipant(containerEvent.getEnrichedProperties().getRequestedRecipients());
                 subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
-                subscriptions = filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
                 processOutbound(containerEvent, subscriptions, metaData, tokens);
 
@@ -188,26 +185,5 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         containerEventPendingDao.save(containerEvent.getHashKey());
     }
 
-    public Set<Subscription> filterSubscriptionsForPremiumVisibility(final ContainerEvent containerEvent, Set<Subscription> subscriptions) {
-        if (subscriptions != null && !subscriptions.isEmpty()) {
-            return subscriptions.stream().filter(subscription -> (isPremiumEvent(containerEvent) && isPremiumVisibilitySubscriber(subscription))
-                    || (!isPremiumEvent(containerEvent) && !isPremiumVisibilitySubscriber(subscription))).collect(Collectors.toSet());
 
-        }
-
-        return null;
-    }
-
-    private boolean isPremiumEvent(ContainerEvent containerEvent) {
-        return Boolean.TRUE.equals(containerEvent.getContainerEventSubmission().getPremiumEvent());
-    }
-
-    private boolean isPremiumVisibilitySubscriber(Subscription subscription) {
-        boolean hasPremiumVisibility = false;
-        if (subscription != null && subscription.getReadOnlyConfigurations() != null) {
-            hasPremiumVisibility = subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY) != null &&
-                    Boolean.TRUE.equals(Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY)));
-        }
-        return hasPremiumVisibility;
-    }
 }
