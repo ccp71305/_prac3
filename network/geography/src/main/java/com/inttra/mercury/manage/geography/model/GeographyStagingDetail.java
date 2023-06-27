@@ -6,14 +6,20 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.base.Strings;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -115,19 +121,87 @@ public class GeographyStagingDetail {
     }
 
     @JsonIgnore
+    public boolean hasSameGeographyEntityId(Country country) {
+        return getGeographyEntityId().equals(country.getId());
+    }
+
+    @JsonIgnore
+    public boolean hasSameGeographyEntityId(Subdivision subdivision) {
+        return getGeographyEntityId().equals(subdivision.getId());
+    }
+
+    @JsonIgnore
+    public boolean hasSameGeographyEntityId(Location location) {
+        return getGeographyEntityId().equals(location.getId());
+    }
+
+    @JsonIgnore
     public boolean hasSameGeographyStandardName(GeographyStagingDetail detail) {
         return this.getStandardName().equalsIgnoreCase(detail.getStandardName());
     }
 
     @JsonIgnore
+    public boolean hasSameGeographyStandardName(Country country) {
+        return this.getStandardName().equalsIgnoreCase(country.getStandardName());
+    }
+
+    @JsonIgnore
+    public boolean hasSameGeographyStandardName(Subdivision subdivision) {
+        return this.getStandardName().equalsIgnoreCase(subdivision.getStandardName())
+                && this.getCountryId().equals(subdivision.getCountryReference());
+    }
+
+    @JsonIgnore
+    public boolean hasSameGeographyStandardName(Location location) {
+        int reqCountryId = this.getCountryId() == null ? 0 : this.getCountryId();
+        int locationCountryId = location.getCountryReference();
+
+        int reqSubdivisionId = this.getSubdivisionId() == null ? 0 : this.getSubdivisionId();
+        int locationSubdivisionId = location.getSubdivisionReference() == null ? 0 : location.getSubdivisionReference();
+
+        return this.getStandardName().equalsIgnoreCase(location.getStandardName())
+                && reqCountryId == locationCountryId
+                && reqSubdivisionId == locationSubdivisionId;
+    }
+
+    @JsonIgnore
     public boolean hasSameGeographyIdentifiers(GeographyStagingDetail detail) {
-        return this.getIdentifiers().size() == detail.getIdentifiers().size() &&
-                this.getIdentifiers().containsAll(detail.getIdentifiers());
+        return match(this.getIdentifiers(), detail.getIdentifiers());
+    }
+
+    @JsonIgnore
+    public boolean hasSameGeographyIdentifiers(Country country) {
+        return match(this.getGeographyIdentifier(), country.getIdentifiers());
+    }
+
+    @JsonIgnore
+    public boolean hasSameGeographyIdentifiers(Subdivision subdivision) {
+        return match(this.getGeographyIdentifier(), subdivision.getIdentifiers());
+    }
+
+    @JsonIgnore
+    public boolean hasSameGeographyIdentifiers(Location location) {
+        return match(this.getGeographyIdentifier(), location.getIdentifiers());
     }
 
     @JsonIgnore
     public boolean hasAtleastOneMatchingIdentifier(GeographyStagingDetail detail) {
         return this.getIdentifiers().stream().anyMatch(identifier -> CollectionSupport.collectionHas(detail.getIdentifiers(), identifier));
+    }
+
+    @JsonIgnore
+    public boolean hasAtleastOneMatchingIdentifier(Country country) {
+        return this.getGeographyIdentifier().stream().anyMatch(identifier -> CollectionSupport.collectionHas(country.getIdentifiers(), identifier));
+    }
+
+    @JsonIgnore
+    public boolean hasAtleastOneMatchingIdentifier(Subdivision subdivision) {
+        return this.getGeographyIdentifier().stream().anyMatch(identifier -> CollectionSupport.collectionHas(subdivision.getIdentifiers(), identifier));
+    }
+
+    @JsonIgnore
+    public boolean hasAtleastOneMatchingIdentifier(Location location) {
+        return this.getGeographyIdentifier().stream().anyMatch(identifier -> CollectionSupport.collectionHas(location.getIdentifiers(), identifier));
     }
 
     @JsonIgnore
@@ -137,10 +211,132 @@ public class GeographyStagingDetail {
     }
 
     @JsonIgnore
-    public boolean matches(Country country) {
-
-        // has Same entityID;
-        if()
+    public boolean hasSameGeographyAlternateNames(Country country) {
+        List<String> reqAlternateNames = this.getAlternateNames() == null ? Collections.emptyList() : this.getAlternateNames();
+        List<String> countryAlternateNames = country.getAka() == null ? Collections.emptyList() : country.getAka().stream()
+                .map(aka -> aka.getValue()).collect(Collectors.toList());
+        return match(reqAlternateNames, countryAlternateNames);
     }
 
+    @JsonIgnore
+    public boolean hasSameGeographyAlternateNames(Subdivision subdivision) {
+        List<String> reqAlternateNames = this.getAlternateNames() == null ? Collections.emptyList() : this.getAlternateNames();
+        List<String> subdivisionAlternateNames = subdivision.getAka() == null ? Collections.emptyList() : subdivision.getAka().stream()
+                .map(aka -> aka.getValue()).collect(Collectors.toList());
+        return match(reqAlternateNames, subdivisionAlternateNames);
+    }
+
+    @JsonIgnore
+    public boolean hasSameGeographyAlternateNames(Location location) {
+        List<String> reqAlternateNames = this.getAlternateNames() == null ? Collections.emptyList() : this.getAlternateNames();
+        List<String> locationAlternateNames = location.getAka() == null ? Collections.emptyList() : location.getAka().stream()
+                .map(aka -> aka.getValue()).collect(Collectors.toList());
+        return match(reqAlternateNames, locationAlternateNames);
+    }
+
+    @JsonIgnore
+    public boolean matches(Country country, GeographyActionType actionType) {
+        switch (actionType) {
+            case ADD:
+                return (this.hasSameGeographyEntityId(country)
+                        || this.hasSameGeographyStandardName(country)
+                        || this.hasAtleastOneMatchingIdentifier(country));
+
+            case UPDATE:
+                return (this.hasSameGeographyEntityId(country)
+                        && this.hasSameGeographyStandardName(country)
+                        && this.hasSameGeographyIdentifiers(country)
+                        && this.hasSameGeographyAlternateNames(country));
+
+            case DELETE:
+                throw new IllegalStateException("Invalid action for duplicate check");
+
+            default:
+                throw new IllegalArgumentException("Invalid action type");
+        }
+    }
+
+    @JsonIgnore
+    public boolean matches(Subdivision subdivision, GeographyActionType actionType) {
+        switch (actionType) {
+            case ADD:
+                return (this.hasSameGeographyEntityId(subdivision)
+                        || this.hasSameGeographyStandardName(subdivision)
+                        || this.hasAtleastOneMatchingIdentifier(subdivision));
+
+            case UPDATE:
+                return (this.hasSameGeographyEntityId(subdivision)
+                        && this.hasSameGeographyStandardName(subdivision)
+                        && this.hasSameGeographyIdentifiers(subdivision)
+                        && this.hasSameGeographyAlternateNames(subdivision));
+
+            case DELETE:
+                throw new IllegalStateException("Invalid action for duplicate check");
+
+            default:
+                throw new IllegalArgumentException("Invalid action type");
+        }
+    }
+
+    @JsonIgnore
+    public boolean matches(Location location, GeographyActionType actionType) {
+        switch (actionType) {
+            case ADD:
+                return (this.hasSameGeographyEntityId(location)
+                        || this.hasSameGeographyStandardName(location)
+                        || this.hasAtleastOneMatchingIdentifier(location));
+
+            case UPDATE:
+                return (this.hasSameGeographyEntityId(location)
+                        && this.hasSameGeographyStandardName(location)
+                        && this.hasSameGeographyIdentifiers(location)
+                        && this.hasSameGeographyAlternateNames(location));
+
+            case DELETE:
+                throw new IllegalStateException("Invalid action for duplicate check");
+
+            default:
+                throw new IllegalArgumentException("Invalid action type");
+        }
+    }
+
+    @JsonIgnore
+    public List<com.inttra.mercury.geography.model.GeographyIdentifier> getGeographyIdentifier() {
+
+        switch (this.getGeographyType()) {
+            case Country:
+                return this.getIdentifiers().stream()
+                        .map(stgIdentifier -> stgIdentifier.getCountryIdentifier(getGeographyType()))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .collect(Collectors.toList());
+
+            case Subdivision:
+                return this.getIdentifiers().stream()
+                        .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier(getGeographyType()))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .collect(Collectors.toList());
+
+            case Location:
+                return this.getIdentifiers().stream()
+                        .map(stgIdentifier -> stgIdentifier.getLocationIdentifier(getGeographyType()))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .collect(Collectors.toList());
+
+            default:
+                throw new IllegalArgumentException("Invalid Geography Type");
+        }
+    }
+
+    @JsonIgnore
+    private boolean match(Collection a , Collection b) {
+        return a.size() == b.size() && a.containsAll(b);
+    }
+
+    @JsonIgnore
+    public boolean importFailed() {
+        return GeographyImportStatus.FAILED.equals(this.getImportStatus());
+    }
 }

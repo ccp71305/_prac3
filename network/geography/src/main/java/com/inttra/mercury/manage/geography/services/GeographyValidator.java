@@ -11,29 +11,30 @@ import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao
 import javax.validation.constraints.NotNull;
 import java.util.Optional;
 
-public abstract class GeographyImportValidator {
+public abstract class GeographyValidator {
 
     private GeographyStagingDetailDao geographyStagingDetailDao;
 
-    public GeographyImportValidator(GeographyStagingDetailDao geographyStagingDetailDao) {
+    public GeographyValidator(GeographyStagingDetailDao geographyStagingDetailDao) {
         this.geographyStagingDetailDao = geographyStagingDetailDao;
     }
 
-    public void validateGeographyStagingDetail(GeographyStagingDetail detail) {
-        validateCellMissingValues(detail);
-        validateStagingDuplicateDetails(detail);
-        validateMasterDuplicateDetails(detail);
-        validateAutomaticRules(detail);
+    public boolean validateGeographyStagingDetail(GeographyStagingDetail detail) {
+        return validateCellMissingValues(detail)
+                && validateStagingDuplicateDetails(detail)
+                && validateMasterDetails(detail)
+                && validateAutomaticRules(detail);
     }
 
-    protected void validateCellMissingValues(GeographyStagingDetail detail) {
+    protected boolean validateCellMissingValues(GeographyStagingDetail detail) {
         if(detail.isGeographyEntityMissingValues()) {
             detail.setImportStatus(GeographyImportStatus.FAILED);
             detail.setImportStatusReason(Constants.FAILED_REASON_MISSING_DATA);
         }
+        return !detail.importFailed();
     }
 
-    protected void validateStagingDuplicateDetails(GeographyStagingDetail detail) {
+    protected boolean validateStagingDuplicateDetails(GeographyStagingDetail detail) {
         Optional<GeographyStagingDetail> latestStagingDetail = getLatestGeographyStagingDetailByName(detail.getGeographyType(), detail.getStandardName());
         if(latestStagingDetail.isEmpty()) {
             for (GeographyIdentifier identifier: detail.getIdentifiers()) {
@@ -70,6 +71,8 @@ public abstract class GeographyImportValidator {
                     }
             }
         }
+
+        return !detail.importFailed();
     }
 
     protected Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByName(GeographyType geographyType, @NotNull String standardName) {
@@ -80,11 +83,7 @@ public abstract class GeographyImportValidator {
         return geographyStagingDetailDao.getLatestGeographyStagingDetailByAttribute(geographyType, attributeType, attributeValue);
     }
 
-    protected abstract void validateMasterDuplicateDetails(GeographyStagingDetail detail);
+    protected abstract boolean validateMasterDetails(GeographyStagingDetail detail);
 
-    protected abstract void validateAutomaticRules(GeographyStagingDetail detail);
-
-    protected boolean hasSameGeographyEntityId(GeographyStagingDetail existingDetail, GeographyStagingDetail newDetail) {
-        return existingDetail.getGeographyEntityId().equals(newDetail.getGeographyEntityId());
-    }
+    protected abstract boolean validateAutomaticRules(GeographyStagingDetail detail);
 }

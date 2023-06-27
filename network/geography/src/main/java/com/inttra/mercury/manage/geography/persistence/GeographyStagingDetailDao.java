@@ -48,4 +48,12 @@ public class GeographyStagingDetailDao  {
     public Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByAttribute(GeographyType geographyType, String attributeType, String attributeValue) {
         return Optional.ofNullable(mapper.getLatestGeographyStagingDetailByAttribute(geographyType, attributeType, attributeValue));
     }
+
+    public List<GeographyStagingDetail> getStagedGeographyStagingDetail(int batchSize) {
+        return mapper.getStagedGeographyStagingDetails(batchSize);
+    }
+
+    public void updateValidationStatus(GeographyStagingDetail detail) {
+        mapper.updateValidationStatus(detail);
+    }
 }

@@ -14,6 +14,7 @@ import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
+import org.apache.ibatis.annotations.Update;
 
 import javax.validation.constraints.NotNull;
 import java.util.List;
@@ -94,7 +95,7 @@ public interface GeographyStagingMapper {
             " VALUES(#{gsd.geographyType typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.standardName}, " +
             " '#{gsd.importStatus typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.importStatusReason}, " +
             " #{gsd.countryId}, #{gsd.subdivisionId}, #{gsd.locationId}, #{geographyActionType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
-            " #{gsd.importFileLocation}, #{fileName}, CURRENT_TIMESTAMP, #{createdBy}, CURRENT_TIMESTAMP, #{lastModifiedBy})")
+            " #{gsd.importFileLocation}, #{gsd.fileName}, CURRENT_TIMESTAMP, #{gsd.createdBy}, CURRENT_TIMESTAMP, #{gsd.lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertGeographyStagingDetail(@Param("gsd") GeographyStagingDetail geographyStagingDetail);
 
@@ -137,4 +138,15 @@ public interface GeographyStagingMapper {
     GeographyStagingDetail getLatestGeographyStagingDetailByAttribute(@Param("geographyType") GeographyType geographyType,
                                                                       @Param("attType") String attributeType,
                                                                       @Param("attValue") String attributeValue);
+
+    @Select("SELECT id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
+            " locationId, geographyActionType, importFileLocation, fileName, createdDate, createdBy, lastModifiedDate, " +
+            " lastModifiedBy FROM Network.GeographyStagingDetail where importStatus = 'STAGED' LIMIT #{batchSize}")
+    @ResultMap("GeographyStagingDetailResult")
+    List<GeographyStagingDetail> getStagedGeographyStagingDetails(@Param("batchSize") int batchSize);
+
+    @Update("UPDATE Network.GeographyStagingDetail SET importStatus= #{gsd.importStatus typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+            " importStatusReason= #{gsd.importStatusReason, jdbcType=VARCHAR}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{gsd.lastModifiedBy} " +
+            " WHERE id=#{gsd.id}")
+    void updateValidationStatus(@Param("gsd") GeographyStagingDetail detail);
 }

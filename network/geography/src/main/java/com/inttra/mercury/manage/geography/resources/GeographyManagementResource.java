@@ -20,6 +20,7 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -72,11 +73,10 @@ public class GeographyManagementResource {
     @Path("/import")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
-    public Response uploadGeographyData(@Context HttpServletRequest request,
+    public void uploadGeographyData(@Context HttpServletRequest request,
                                         @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
-                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
-        String responseMessage = this.geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
-        return Response.status(Response.Status.OK).entity(responseMessage).build();
+                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
+        geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
     }
 
     @GET
@@ -90,6 +90,14 @@ public class GeographyManagementResource {
                                                     @QueryParam("batchSize") int batchSize,
                                                     @QueryParam("offset") int offset) {
         return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset);
+    }
+
+    @PUT
+    @Timed
+    @Path("/import")
+    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    public void initiateImportValidations() {
+        geographyManagementService.initiateImportValidations();
     }
 
 
