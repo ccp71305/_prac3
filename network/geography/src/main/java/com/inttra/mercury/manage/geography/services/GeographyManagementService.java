@@ -70,7 +70,6 @@ public class GeographyManagementService {
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final AmazonS3 amazonS3;
     private final String geo_Management_s3_bucketName;
-    private boolean isHeaderRow;
 
     @Inject
     public GeographyManagementService(GeographyManagementDao geographyManagementDao,
@@ -204,7 +203,7 @@ public class GeographyManagementService {
     private void processImports(ImportedFileDetails importedFileDetails, File importFile) {
         try(ExcelReader reader = ExcelReader.getNewInstance(importFile)) {
             for (GeographyType geographyType : Arrays.asList(GeographyType.Country, GeographyType.Subdivision, GeographyType.Location)) {
-                reader.processSheet(geographyType.getExcelSheetName(), getExcelRowConsumer(reader, importedFileDetails, geographyType));
+                reader.processSheet(geographyType.getExcelSheetName(), getExcelRowConsumer(importedFileDetails, geographyType));
             }
         }
         catch (Exception ex) {
@@ -213,7 +212,7 @@ public class GeographyManagementService {
         }
     }
 
-    private Consumer<ExcelRow> getExcelRowConsumer(ExcelReader reader, ImportedFileDetails importedFileDetails, GeographyType geographyType) {
+    private Consumer<ExcelRow> getExcelRowConsumer(ImportedFileDetails importedFileDetails, GeographyType geographyType) {
         return (row) -> {
             // Row number 0 is Header row.
             if(row.getRowNumber() > 0) {
