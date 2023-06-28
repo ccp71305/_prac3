@@ -26,8 +26,8 @@
         <slf4j.version>2.0.6</slf4j.version>
         <jest.version>6.3.1</jest.version>
         <es.version>8.6.2</es.version>
-        <spark.version>3.3.2</spark.version>
-        <hadoop.version>3.3.4</hadoop.version>
+        <spark.version>3.4.0</spark.version>
+        <hadoop.version>3.3.5</hadoop.version>
         <jmockit.version>1.49</jmockit.version>
         <beanutils.version>1.9.4</beanutils.version>
     </properties>
@@ -138,11 +138,6 @@
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-validation</artifactId>
             <version>2.1.5</version>
-        </dependency>
-        <dependency>
-            <groupId>org.glassfish.jersey.media</groupId>
-            <artifactId>jersey-media-json-jackson</artifactId>
-            <version>2.36</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
@@ -256,6 +251,14 @@
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-sns</artifactId>
             <version>${aws.java.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
         </dependency>
     </dependencies>
 
