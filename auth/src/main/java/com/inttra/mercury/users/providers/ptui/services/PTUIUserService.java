@@ -311,6 +311,10 @@ public class PTUIUserService {
         return legacyUsers;
     }
 
+    public List<PTUIUserDetails> getLegacyUsers(int newUserId) {
+        return ptuiUserDao.getLegacyUsersForNetworkUser(newUserId);
+    }
+
     public PTUIUserDetails createUser(User user) {
         user.setLoginName(user.getCompanyId() + "_" + user.getLoginName());
         return ptuiUserDao.createLegacyUser(user);
