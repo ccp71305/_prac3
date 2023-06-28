@@ -59,6 +59,7 @@ public class EquipmentValidations {
     private static final String ERROR_215332 = "215332";
     private static final String ERROR_221108 = "221108";
     private static final String ERROR_997019 = "997019";
+    private static final String ERROR_997020 = "997020";
 
     private static final String ERROR_997009 = "997009";
 
@@ -138,7 +139,7 @@ public class EquipmentValidations {
             // Haulage validations
             if (equipment.getHaulage() != null) {
 
-                checkHaulageArrangementExists(equipment.getHaulage(), errors);
+                checkHaulageArrangement(equipment.getHaulage(), errors);
 
                 if(equipment.getHaulage().getPoints() != null) {
                     for (HaulagePoint haulagePoint : equipment.getHaulage().getPoints()) {
@@ -181,7 +182,7 @@ public class EquipmentValidations {
                     }
                 }
             }else{
-                checkHaulageArrangementExists(equipment.getHaulage(), errors);
+                checkHaulageArrangement(equipment.getHaulage(), errors);
             }
 
             //check references
@@ -343,9 +344,12 @@ public class EquipmentValidations {
         return error;
     }
 
-    private void checkHaulageArrangementExists(EquipmentHaulage haulage, List<ValidationError> errors) {
-        if (haulage == null || isBlank(haulage.getArrangement()) || !EnumUtils.isValidEnum(HaulageArrangementType.class, haulage.getArrangement())) {
+    private void checkHaulageArrangement(EquipmentHaulage haulage, List<ValidationError> errors) {
+        if (haulage == null || isBlank(haulage.getArrangement())) {
             errors.add(ValidationError.builder(messages, ERROR_997019)
+                    .build());
+        }else if (!EnumUtils.isValidEnum(HaulageArrangementType.class, haulage.getArrangement())){
+            errors.add(ValidationError.builder(messages, ERROR_997020)
                     .build());
         }
     }

@@ -397,4 +397,26 @@ public class EquipmentValidationsTest {
 
         Assert.assertEquals(1, errors.size());
     }
+
+    @Test
+    public void testInvalidHaulageArrangement() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .arrangement("gibberish")
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202012181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("997020")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors.size());
+    }
 }
