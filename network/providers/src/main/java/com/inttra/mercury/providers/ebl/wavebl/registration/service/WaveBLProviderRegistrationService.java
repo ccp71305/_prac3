@@ -120,7 +120,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
         providerInvocation.setStatus(WaveBLInvocationStatus.ERROR.name());
         optionalWaveBLResponse.ifPresent(response -> {
-            log.info("wave bl response {}", response);
+            log.info("wave bl response: %s", JsonSupport.toJson(response));
             providerInvocation.setResponse(WaveBLInttraResponse.builder().waveBLResponse(response).build());
             if (response.getErrorCode() == SUCCESS_CODE) {
                 providerInvocation.setStatus(WaveBLInvocationStatus.REGISTRATION_SUBMITTED.name());
