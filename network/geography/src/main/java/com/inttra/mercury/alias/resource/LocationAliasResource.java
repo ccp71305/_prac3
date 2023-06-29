@@ -56,8 +56,9 @@ public class LocationAliasResource {
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public LocationAlias findAlias(@PathParam("locationId") Integer locationId,
-                                   @NotNull @QueryParam("ownerId") Integer ownerId) {
-        Optional<LocationAlias> resolvedAlias = locationAliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId);
+                                   @NotNull @QueryParam("ownerId") Integer ownerId,
+                                   @QueryParam("primeOnly") Boolean primeOnly) {
+        Optional<LocationAlias> resolvedAlias = locationAliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId,primeOnly);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 
