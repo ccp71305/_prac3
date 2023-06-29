@@ -630,13 +630,9 @@ public class PISEFeedHandler {
         PISETransLocType transport = null;
         TransLocCarriageType carriage = getCarriage(containerEvent);
         PISETransLocLocationsType locations = getLocations(containerEvent);
-
-        if (locations != null) {
-            transport = new PISETransLocType();
-            transport.setCarriage(carriage);
-            transport.setLocations(locations);
-        }
-
+        transport = new PISETransLocType();
+        transport.setCarriage(carriage);
+        transport.setLocations(locations);
         return transport;
     }
 
