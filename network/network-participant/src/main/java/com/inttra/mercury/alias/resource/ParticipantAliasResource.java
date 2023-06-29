@@ -59,7 +59,6 @@ public class ParticipantAliasResource {
         return aliasService.getParticipantAlias(ownerId, refParticipantId,primeOnly);
     }
 
-
     @GET
     @Timed
     @Path("/aliases/{alias}")
