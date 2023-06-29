@@ -75,10 +75,15 @@ public interface GeographyStagingMapper {
 
     @SelectProvider(type = GeographyStagingSqlBuilder.class, method = "buildGeographyStagingSearchQuery")
     @ResultMap("GeographyStagingDetailResult")
-    List<GeographyStagingDetail> getGeographyStagingDetails(@NotNull GeographyType type, String fileName, GeographyImportStatus importStatus, int limit, int offset);
+    List<GeographyStagingDetail> getGeographyStagingDetails(@NotNull @Param("type") GeographyType type,
+                                                            @Param("fileName") String fileName,
+                                                            @Param("importStatus") GeographyImportStatus importStatus,
+                                                            int limit, int offset);
 
     @SelectProvider(type = GeographyStagingSqlBuilder.class, method = "buildGeographyStagingTotalCountQuery")
-    int getGeographyStagingDetailsTotalCount(@NotNull GeographyType type, String fileName, GeographyImportStatus importStatus);
+    int getGeographyStagingDetailsTotalCount(@NotNull @Param("type") GeographyType type,
+                                             @Param("fileName") String fileName,
+                                             @Param("importStatus") GeographyImportStatus importStatus);
 
     @Insert(" INSERT INTO Network.GeographyStagingDetail (geographyType, standardName, importStatus, importStatusReason, " +
             " countryId, subdivisionId, locationId, geographyActionType, importFileLocation, fileName, createdDate, " +
