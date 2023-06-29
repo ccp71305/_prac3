@@ -8,6 +8,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +23,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -79,8 +81,32 @@ public class UserRolesResource {
             }
         }
 
-        ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
-        ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
+        if(legacyRoles != null && !legacyRoles.isEmpty()) {
+            // Update roles for primary User.
+            ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
+            ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
+
+            // Update users for PTUI accounts.
+            CompletableFuture.runAsync(() -> updateRolesForPTUIAccounts(user, legacyRoles));
+        }
+    }
+
+    private void updateRolesForPTUIAccounts(User user, List<UserRole> legacyRoles) {
+        try {
+            if(legacyRoles != null && !legacyRoles.isEmpty()) {
+                List<PTUIUserDetails> legacyUserEntities = ptuiUserService.getLegacyUsers(user.getUserId());
+                for (PTUIUserDetails legacyUser: legacyUserEntities) {
+                    // exclude primary account. It is already completed.
+                    if(legacyUser.getUserId() != user.getLegacyUserId()) {
+                        ptuiUserMgmtService.updateUserRoles(legacyUser.getUserId(), Integer.parseInt(legacyUser.getInttraCompanyId()), legacyRoles);
+                        ptuiUserService.updateUserRoles(legacyUser.getUserId(), legacyRoles);
+                    }
+                }
+            }
+        }
+        catch (Exception ex) {
+            log.error(String.format("Error while updating roles for user %s", user.getUserId()), ex);
+        }
     }
 
     @DELETE
