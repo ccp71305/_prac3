@@ -116,11 +116,11 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         waveBlRegistrationFormRequestDto.setTrustedIssuers(trustedIssuerDtos.toArray(TrustedIssuerDto[]::new));
         // Follow wavebl integration doc and provide unique invitation code like 'wave123' for each registration call
         String invitationCode = "wave" + providerInvocation.getId();
-        log.info(String.format("wave bl request for invocation id : %s  Request: &s ", providerInvocation.getId(), JsonSupport.toJson(waveBlRegistrationFormRequestDto)));
+        log.info(String.format("wave bl request for invocation id : %s  Request: %s ", providerInvocation.getId(), JsonSupport.toJson(waveBlRegistrationFormRequestDto)));
         Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
         providerInvocation.setStatus(WaveBLInvocationStatus.ERROR.name());
         optionalWaveBLResponse.ifPresent(response -> {
-            log.info("wave bl response {}", response);
+            log.info("wave bl response: %s", JsonSupport.toJson(response));
             providerInvocation.setResponse(WaveBLInttraResponse.builder().waveBLResponse(response).build());
             if (response.getErrorCode() == SUCCESS_CODE) {
                 providerInvocation.setStatus(WaveBLInvocationStatus.REGISTRATION_SUBMITTED.name());
