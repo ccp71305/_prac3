@@ -33,6 +33,9 @@ public class GeographyManagementServiceTest {
     @Mock
     private ImportValidationService importValidationService;
 
+    @Mock
+    private ComparedGeographyDetailService comparedGeographyDetailService;
+
     private GeographyManagementService geographyManagementService;
 
     @Mock
@@ -40,7 +43,7 @@ public class GeographyManagementServiceTest {
 
     @Before
     public void setUp() {
-      geographyManagementService = new GeographyManagementService(geographyManagementDao, geographyStagingDetailDao,
+      geographyManagementService = new GeographyManagementService(comparedGeographyDetailService, geographyManagementDao, geographyStagingDetailDao,
                                                                     amazonS3, importValidationService, "");
 
 

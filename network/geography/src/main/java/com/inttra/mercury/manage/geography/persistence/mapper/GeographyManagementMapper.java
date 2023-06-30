@@ -11,7 +11,7 @@ import java.util.List;
 public interface GeographyManagementMapper {
 
     @Select("SELECT " +
-            "c.Id, " +
+            "c.Id AS countryId, " +
             "c.standardName, " +
             "c.statusCode AS status, " +
             "c.createdDate, " +
@@ -28,7 +28,7 @@ public interface GeographyManagementMapper {
 
 
     @Select("SELECT " +
-            "s.Id, " +
+            "s.Id AS subdivisionId, " +
             "s.standardName, " +
             "s.statusCode AS status, " +
             "s.countryReferenceId, " +

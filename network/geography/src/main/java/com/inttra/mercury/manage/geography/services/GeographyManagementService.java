@@ -11,6 +11,7 @@ import com.inttra.mercury.excel.impl.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
+import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
 import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
@@ -35,6 +36,7 @@ import javax.inject.Named;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.core.StreamingOutput;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.text.ParseException;
@@ -45,6 +47,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -64,7 +67,7 @@ import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SH
 @Slf4j
 public class GeographyManagementService {
 
-
+    private final ComparedGeographyDetailService comparedGeographyDetailService;
     private final ImportValidationService importValidationService;
     private final GeographyManagementDao geographyManagementDao;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
@@ -72,11 +75,13 @@ public class GeographyManagementService {
     private final String geo_Management_s3_bucketName;
 
     @Inject
-    public GeographyManagementService(GeographyManagementDao geographyManagementDao,
+    public GeographyManagementService(ComparedGeographyDetailService comparedGeographyDetailService,
+                                      GeographyManagementDao geographyManagementDao,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
                                       AmazonS3 amazonS3,
                                       ImportValidationService importValidationService,
                                       @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
+        this.comparedGeographyDetailService = comparedGeographyDetailService;
         this.importValidationService = importValidationService;
         this.geographyManagementDao = geographyManagementDao;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
@@ -328,18 +333,36 @@ public class GeographyManagementService {
         String[] identifiers = value.split("\\|");
         for (String identifier: identifiers) {
             String[] typeAndValue = identifier.split("-");
-            results.add(GeographyIdentifier.builder().type(typeAndValue[0]).value(typeAndValue[1]).build());
+            if(typeAndValue.length == 2) {
+                results.add(GeographyIdentifier.builder().type(typeAndValue[0]).value(typeAndValue[1]).build());
+            } else if (typeAndValue.length == 1) {
+                results.add(GeographyIdentifier.builder().type(typeAndValue[0]).build());
+            }
         }
         return results;
     }
 
     private List<FunctionCode> getFunctionCodes(String value) {
-        return null;
+        List<FunctionCode> results = new ArrayList<>();
+        String[] functionCodes = value.split("\\|");
+        for (String functionCode: functionCodes) {
+            results.add(FunctionCode.fromFunctionCode(functionCode));
+        }
+        return results;
     }
 
 
     public GeographyStagingDetails getGeographyData(GeographyType geographyType, String fileName, GeographyImportStatus importStatus, int batchSize, int offset) {
         GeographyStagingDetails details = geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, offset);
         return details;
+    }
+
+    public ComparedGeographyDetail getComparedGeographyData(int id) throws IOException {
+
+        Optional<GeographyStagingDetail> stagingDetail = geographyStagingDetailDao.getGeographyStagingDetail(id);
+        if (stagingDetail.isPresent() && stagingDetail.get().getImportStatus().equals(GeographyImportStatus.PENDING_APPROVAL)) {
+            return comparedGeographyDetailService.getComparedGeographyDetail(stagingDetail.get());
+        }
+        throw new IllegalArgumentException("Invalid Geography Staging Detail");
     }
 }

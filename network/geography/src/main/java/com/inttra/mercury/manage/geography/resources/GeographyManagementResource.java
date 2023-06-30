@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
@@ -29,6 +30,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.StreamingOutput;
+import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -90,6 +92,15 @@ public class GeographyManagementResource {
                                                     @QueryParam("batchSize") int batchSize,
                                                     @QueryParam("offset") int offset) {
         return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset);
+    }
+
+    @GET
+    @Timed
+    @Path("/compare/{id}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    public ComparedGeographyDetail getComparedGeographyData(@NotNull @PathParam("id") int id) throws IOException {
+        return this.geographyManagementService.getComparedGeographyData(id);
     }
 
     @PUT
