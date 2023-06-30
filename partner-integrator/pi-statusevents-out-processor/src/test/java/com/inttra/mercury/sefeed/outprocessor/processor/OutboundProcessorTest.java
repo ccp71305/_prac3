@@ -107,6 +107,20 @@ public class OutboundProcessorTest {
     }
 
     @Test
+    public void testExportPIXMLWithoutTransportLocations() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event_without_transport_locations.json");
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        String xmlPayload = xmlCaptor.getValue();
+        assertThat(xmlPayload).isNotBlank().contains("<Carriage>").contains("</Vessel>").contains("ConveyanceNumber>");
+    }
+
+    @Test
     public void testExportForGPSEvents() throws Exception {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("gps_container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);

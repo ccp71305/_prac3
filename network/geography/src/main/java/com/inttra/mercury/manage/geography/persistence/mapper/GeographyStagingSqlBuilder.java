@@ -13,7 +13,10 @@ import javax.validation.constraints.NotNull;
 
 public class GeographyStagingSqlBuilder {
 
-    public String buildGeographyStagingSearchQuery(@NotNull GeographyType type, String fileName, GeographyImportStatus importStatus, int limit, int offset) {
+    public String buildGeographyStagingSearchQuery(@NotNull @Param("type") GeographyType type,
+                                                   @Param("fileName") String fileName,
+                                                   @Param("importStatus") GeographyImportStatus importStatus,
+                                                   int limit, int offset) {
         return new SQL(){{
             SELECT("id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
                     " locationId, geographyActionType, importFileLocation, fileName, createdDate, createdBy, lastModifiedDate, " +
@@ -36,9 +39,11 @@ public class GeographyStagingSqlBuilder {
         }}.toString();
     }
 
-    public String buildGeographyStagingTotalCountQuery(@NotNull GeographyType type, String fileName, GeographyImportStatus importStatus) {
+    public String buildGeographyStagingTotalCountQuery(@NotNull @Param("type") GeographyType type,
+                                                       @Param("fileName") String fileName,
+                                                       @Param("importStatus") GeographyImportStatus importStatus) {
         return new SQL(){{
-            SELECT("count (1) ").FROM("Network.GeographyStagingDetail ");
+            SELECT("COUNT(1) ").FROM("Network.GeographyStagingDetail ");
             WHERE("geographyType = #{type} ");
 
             if(!Strings.isNullOrEmpty(fileName)) {
