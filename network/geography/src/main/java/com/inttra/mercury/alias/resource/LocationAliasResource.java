@@ -57,7 +57,7 @@ public class LocationAliasResource {
     @Timed
     public LocationAlias findAlias(@PathParam("locationId") Integer locationId,
                                    @NotNull @QueryParam("ownerId") Integer ownerId,
-                                   @QueryParam("primeOnly") Boolean primeOnly) {
+                                   @QueryParam("primeOnly") boolean primeOnly) {
         Optional<LocationAlias> resolvedAlias = locationAliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId,primeOnly);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
