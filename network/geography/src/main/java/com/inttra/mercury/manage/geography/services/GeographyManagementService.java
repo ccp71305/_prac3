@@ -23,7 +23,6 @@ import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.model.ImportedFileDetails;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
-import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.FileNameUtils;
@@ -66,19 +65,19 @@ public class GeographyManagementService {
 
 
     private final ImportValidationService importValidationService;
-    private final GeographyManagementDao geographyManagementDao;
+    private final GeographyMasterService geographyMasterService;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final AmazonS3 amazonS3;
     private final String geo_Management_s3_bucketName;
 
     @Inject
-    public GeographyManagementService(GeographyManagementDao geographyManagementDao,
+    public GeographyManagementService(GeographyMasterService geographyMasterService,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
                                       AmazonS3 amazonS3,
                                       ImportValidationService importValidationService,
                                       @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
         this.importValidationService = importValidationService;
-        this.geographyManagementDao = geographyManagementDao;
+        this.geographyMasterService = geographyMasterService;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.amazonS3 = amazonS3;
         this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
@@ -90,87 +89,59 @@ public class GeographyManagementService {
         ExcelWriter excelWriter = new ExcelWriter();
 
         //write country data to Excel sheet
-        excelWriter.writeToSheet(ResultSheet.builder()
-                                         .name(COUNTRY_SHEET_NAME)
-                                         .rowsOffSet(ROW_OFFSET)
-                                         .results(Arrays.asList(getCountryData().toArray()))
-                                         .headerClass(CountryDetail.class)
-                                         .addHeaders(true)
-                                         .build());
+        excelWriter.writeToSheet(getCountryResultSheet());
 
         //write sub-division data to Excel sheet
-        excelWriter.writeToSheet(ResultSheet.builder()
-                                         .name(SUBDIVISION_SHEET_NAME)
-                                         .rowsOffSet(ROW_OFFSET)
-                                         .results(Arrays.asList(getSubdivisionData().toArray()))
-                                         .headerClass(SubdivisionDetail.class)
-                                         .addHeaders(true)
-                                         .build());
+        excelWriter.writeToSheet(getSubdivisionResultSheet());
 
         //write location data to Excel sheet
         //due to location data is more than 110k we are writing in chunks
         int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
         int offset = 0;         //location offset for fetch data from db
-        int rowsOffSet = 1;     //location execl sheet row offset
 
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            List<LocationDetail> locationData = getLocationData(offset);
-            if (!locationData.isEmpty()) {
-                excelWriter.writeToSheet(ResultSheet.builder()
-                                                 .name(LOCATION_SHEET_NAME)
-                                                 .rowsOffSet(rowsOffSet)
-                                                 .results(Arrays.asList(locationData.toArray()))
-                                                 .headerClass(LocationDetail.class)
-                                                 .addHeaders((offset == 0))
-                                                 .build());
-                offset = offset + locationData.size();
-                rowsOffSet = rowsOffSet + locationData.size();
-            } else {
+            ResultSheet locationBatchedResults = getLocationResultSheet(offset);
+            if(locationBatchedResults.getResults() == null || locationBatchedResults.getResults().isEmpty()) {
                 break;
             }
+            excelWriter.writeToSheet(locationBatchedResults);
+            offset = offset + locationBatchedResults.getResults().size();
         }
 
-        StreamingOutput streamingOutput = excelWriter.getWorkBookAsStreaming();
-
-        //dispose excel writer
-        /*try {
-            excelWriter.close();
-        } catch (Exception e) {
-            log.error("Error while closing Excel writer: ", e);
-        }*/
-
-        return streamingOutput;
+        return excelWriter.getWorkBookAsStreaming();
     }
 
 
-    private List<CountryDetail> getCountryData() {
-        return geographyManagementDao.getAllCountry()
-                .stream()
-                .map(countryDetail -> {
-                    countryDetail.setAction(GeographyActionType.EXPORT);
-                    return countryDetail;
-                }).collect(Collectors.toList());
+    private ResultSheet getCountryResultSheet() {
+        return ResultSheet.builder()
+                .name(COUNTRY_SHEET_NAME)
+                .rowsOffSet(ROW_OFFSET)
+                .results(Collections.unmodifiableList(geographyMasterService.getAllCountry()))
+                .headerClass(CountryDetail.class)
+                .addHeaders(true)
+                .build();
     }
 
-    private List<SubdivisionDetail> getSubdivisionData() {
-        return geographyManagementDao.getAllSubDivision()
-                .stream()
-                .map(subdivisionDetail -> {
-                    subdivisionDetail.setAction(GeographyActionType.EXPORT);
-                    return subdivisionDetail;
-                }).collect(Collectors.toList());
+    private ResultSheet getSubdivisionResultSheet() {
+        return ResultSheet.builder()
+                .name(SUBDIVISION_SHEET_NAME)
+                .rowsOffSet(ROW_OFFSET)
+                .results(Collections.unmodifiableList(geographyMasterService.getAllSubDivision()))
+                .headerClass(SubdivisionDetail.class)
+                .addHeaders(true)
+                .build();
     }
 
-    private List<LocationDetail> getLocationData(int offset) {
-        return geographyManagementDao.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset)
-                .stream()
-                .map(locationDetail -> {
-                    locationDetail.setAction(GeographyActionType.EXPORT);
-                    return locationDetail;
-                }).collect(Collectors.toList());
+    private ResultSheet getLocationResultSheet(int offset) {
+        return ResultSheet.builder()
+                .name(LOCATION_SHEET_NAME)
+                .rowsOffSet(offset + 1)  // Row offset set is DB offset + 1
+                .results(Collections.unmodifiableList(geographyMasterService.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset)))
+                .headerClass(LocationDetail.class)
+                .addHeaders((offset == 0))
+                .build();
     }
-
 
     public void uploadGeographyData(InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) throws Exception {
         try {

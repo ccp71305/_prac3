@@ -4,7 +4,6 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
-import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import org.junit.Before;
 import org.junit.Test;
@@ -25,7 +24,7 @@ import static org.mockito.Mockito.when;
 public class GeographyManagementServiceTest {
 
     @Mock
-    private GeographyManagementDao geographyManagementDao;
+    private GeographyMasterService geographyMasterService;
 
     @Mock
     private GeographyStagingDetailDao geographyStagingDetailDao;
@@ -40,7 +39,7 @@ public class GeographyManagementServiceTest {
 
     @Before
     public void setUp() {
-      geographyManagementService = new GeographyManagementService(geographyManagementDao, geographyStagingDetailDao,
+      geographyManagementService = new GeographyManagementService(geographyMasterService, geographyStagingDetailDao,
                                                                     amazonS3, importValidationService, "");
 
 
@@ -52,20 +51,20 @@ public class GeographyManagementServiceTest {
         List<SubdivisionDetail> subdivisionData = Arrays.asList(new SubdivisionDetail(), new SubdivisionDetail());
         List<LocationDetail> locationData1 = Arrays.asList(new LocationDetail(), new LocationDetail());
         List<LocationDetail> locationData2 = Arrays.asList(new LocationDetail());
-        when(geographyManagementDao.getAllCountry()).thenReturn(countryData);
-        when(geographyManagementDao.getAllSubDivision()).thenReturn(subdivisionData);
-        when(geographyManagementDao.getBatchedLocations(5000, 0)).thenReturn(locationData1);
-        when(geographyManagementDao.getBatchedLocations(5000, 2)).thenReturn(locationData2);
-        when(geographyManagementDao.getBatchedLocations(5000, 3)).thenReturn(Collections.emptyList());
+        when(geographyMasterService.getAllCountry()).thenReturn(countryData);
+        when(geographyMasterService.getAllSubDivision()).thenReturn(subdivisionData);
+        when(geographyMasterService.getBatchedLocations(5000, 0)).thenReturn(locationData1);
+        when(geographyMasterService.getBatchedLocations(5000, 2)).thenReturn(locationData2);
+        when(geographyMasterService.getBatchedLocations(5000, 3)).thenReturn(Collections.emptyList());
 
         StreamingOutput streamingOutput = geographyManagementService.getGeographyDataToExport();
 
         assertNotNull(streamingOutput);
-        verify(geographyManagementDao).getAllCountry();
-        verify(geographyManagementDao).getAllSubDivision();
-        verify(geographyManagementDao).getBatchedLocations(5000, 0);
-        verify(geographyManagementDao).getBatchedLocations(5000, 2);
-        verify(geographyManagementDao).getBatchedLocations(5000, 2);
-        verify(geographyManagementDao).getBatchedLocations(5000, 3);
+        verify(geographyMasterService).getAllCountry();
+        verify(geographyMasterService).getAllSubDivision();
+        verify(geographyMasterService).getBatchedLocations(5000, 0);
+        verify(geographyMasterService).getBatchedLocations(5000, 2);
+        verify(geographyMasterService).getBatchedLocations(5000, 2);
+        verify(geographyMasterService).getBatchedLocations(5000, 3);
     }
 }
