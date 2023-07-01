@@ -129,6 +129,9 @@ public class TransactionParty implements Party {
 
     @Override
     public String getPartyName() {
+        if(Strings.isNullOrEmpty(partyName1) && !Strings.isNullOrEmpty(partyName2)){
+            partyName1 = partyName2;
+        }
         if(Strings.isNullOrEmpty(partyName)) {
             this.partyName = String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
