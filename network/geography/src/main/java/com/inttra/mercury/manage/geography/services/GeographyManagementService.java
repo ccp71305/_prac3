@@ -5,12 +5,14 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.io.Files;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.Cell;
 import com.inttra.mercury.excel.impl.Column;
 import com.inttra.mercury.excel.impl.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
+import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
@@ -31,6 +33,7 @@ import org.apache.poi.util.TempFile;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 
 import javax.inject.Named;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.core.StreamingOutput;
 import java.io.File;
@@ -69,9 +72,11 @@ public class GeographyManagementService {
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final AmazonS3 amazonS3;
     private final String geo_Management_s3_bucketName;
+    private final GeographyStagingAuditService auditService;
 
     @Inject
     public GeographyManagementService(GeographyMasterService geographyMasterService,
+                                      GeographyStagingAuditService auditService,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
                                       AmazonS3 amazonS3,
                                       ImportValidationService importValidationService,
@@ -81,6 +86,7 @@ public class GeographyManagementService {
         this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.amazonS3 = amazonS3;
         this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
+        this.auditService = auditService;
     }
 
     public StreamingOutput getGeographyDataToExport() {
@@ -143,7 +149,7 @@ public class GeographyManagementService {
                 .build();
     }
 
-    public void uploadGeographyData(InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) throws Exception {
+    public void uploadGeographyData(InttraPrincipal loggedInUser, InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) throws Exception {
         try {
             // Validate basic conditions
             validateFile(fileDetail, fileSizeInBytes);
@@ -154,21 +160,29 @@ public class GeographyManagementService {
 
             // Upload file to s3
             ImportedFileDetails importedFileDetails = uploadFileInAmazonS3(importFile, fileDetail.getFileName());
+            auditService.addGeographyStagingAudit(loggedInUser, importedFileDetails, "S3-Saved");
 
             // process imports and store the results in STAGED
             processImports(importedFileDetails, importFile);
+            auditService.addGeographyStagingAudit(loggedInUser, importedFileDetails, "Imported");
 
             // initiate record validations
             initiateImportValidations();
 
         } catch (Exception ex) {
             log.error(ex.getMessage(), ex);
+            auditService.addGeographyStagingAudit(loggedInUser, fileDetail.getFileName(), ex.getMessage());
             throw ex;
         }
     }
 
     public void initiateImportValidations() {
         importValidationService.initiateValidation();
+    }
+
+    public List<Audit> findGeographyStagingAudit(@NotNull String auditType, String importStatus, String action,
+                                                 String fileName, int limit, int offset) {
+        return auditService.findGeographyStagingAudit(auditType, importStatus, action, fileName, limit, offset);
     }
 
     private void processImports(ImportedFileDetails importedFileDetails, File importFile) {

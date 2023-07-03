@@ -1,0 +1,29 @@
+package com.inttra.mercury.manage.geography.persistence;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.manage.geography.model.Audit;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingAuditMapper;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.validation.constraints.NotNull;
+import java.util.List;
+
+@Slf4j
+public class GeographyStagingAuditDao {
+
+    private GeographyStagingAuditMapper auditMapper;
+
+    @Inject
+    public GeographyStagingAuditDao(GeographyStagingAuditMapper auditMapper) {
+        this.auditMapper = auditMapper;
+    }
+
+    public List<Audit> findGeographyStagingAudit(@NotNull String auditType, String importStatus, String action,
+                                                 String fileName, int limit, int offset) {
+        return auditMapper.findGeographyStagingAudit(auditType, importStatus, action, fileName, limit, offset);
+    }
+
+    public void addGeographyStagingAudit(Audit audit) {
+        auditMapper.insertGeographyStagingAudit(audit);
+    }
+}
