@@ -84,8 +84,7 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/{geographyType}")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public GeographyStagingDetails getGeographyData(@NotNull @PathParam("geographyType") GeographyType geographyType,
                                                     @QueryParam("filename") String filename,
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
@@ -97,8 +96,7 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/compare/{id}")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public ComparedGeographyDetail getComparedGeographyData(@NotNull @PathParam("id") int id) throws IOException {
         return this.geographyManagementService.getComparedGeographyData(id);
     }
