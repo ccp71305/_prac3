@@ -33,6 +33,8 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.StreamingOutput;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -116,6 +118,16 @@ public class GeographyManagementResource {
                                                     @QueryParam("batchSize") int batchSize,
                                                     @QueryParam("offset") int offset) {
         return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset);
+    }
+
+    @GET
+    @Timed
+    @Path("/download")
+    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
+    public Response getUploadedFile(@QueryParam("stagingId") int stagingId, @QueryParam("auditId") int auditId) throws URISyntaxException {
+        return Response
+                .temporaryRedirect(new URI(geographyManagementService.getUploadFilePresignedUrl(stagingId, auditId)))
+                .build();
     }
 
 

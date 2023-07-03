@@ -4,7 +4,9 @@ import com.inttra.mercury.manage.geography.model.Audit;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 
 import javax.validation.constraints.NotNull;
@@ -21,8 +23,8 @@ public interface GeographyStagingAuditMapper {
             @Result(column = "importStatus", property = "importStatus"),
             @Result(column = "importStatusReason", property = "importStatusReason"),
             @Result(column = "action", property = "action"),
-            @Result(column = "masterData", property = "masterData", javaType = com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailTypeHandler.class),
-            @Result(column = "stagingData", property = "stagingData", javaType = com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailTypeHandler.class),
+            @Result(column = "masterData", property = "masterData", typeHandler = com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailTypeHandler.class),
+            @Result(column = "stagingData", property = "stagingData", typeHandler = com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailTypeHandler.class),
             @Result(column = "fileName", property = "fileName"),
             @Result(column = "importFileLocation", property = "importFileLocation"),
             @Result(column = "processedAt", property = "processedAt"),
@@ -36,13 +38,19 @@ public interface GeographyStagingAuditMapper {
                                          int limit,
                                          int offset);
 
+    @Select("select id, auditType, stagingId, importStatus, importStatusReason, `action`, masterData, " +
+            " stagingData, fileName, importFileLocation, processedAt, processedById, processedByName " +
+            " from Network.GeographyStagingAudit where id = #{id}")
+    @ResultMap(value = "AuditResults")
+    Audit getGeographyStagingAudit(@Param("id") int id);
+
     @Insert("INSERT INTO Network.GeographyStagingAudit " +
             " (auditType, stagingId, importStatus, importStatusReason, `action`, masterData, " +
             " stagingData, fileName, importFileLocation, processedAt, processedById, processedByName) " +
             " VALUES (#{aud.auditType, jdbcType=VARCHAR}, #{aud.stagingId, jdbcType=INTEGER}, " +
             " #{aud.importStatus, jdbcType=VARCHAR}, #{aud.importStatusReason, jdbcType=VARCHAR}, #{aud.action, jdbcType=VARCHAR}, " +
-            " #{aud.masterData, jdbcType=com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailTypeHandler} , " +
-            " #{aud.stagingData, jdbcType=com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailTypeHandler}, " +
+            " #{aud.masterData, typeHandler=com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailTypeHandler} , " +
+            " #{aud.stagingData, typeHandler=com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailTypeHandler}, " +
             " #{aud.fileName, jdbcType=VARCHAR}, #{aud.importFileLocation, jdbcType=VARCHAR}, CURRENT_TIMESTAMP," +
             "  #{aud.processedById, jdbcType=VARCHAR}, #{aud.processedByName, jdbcType=VARCHAR})")
     void insertGeographyStagingAudit(@NotNull @Param("aud") Audit audit);

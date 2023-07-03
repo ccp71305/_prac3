@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class GeographyStagingAuditDao {
@@ -25,5 +26,9 @@ public class GeographyStagingAuditDao {
 
     public void addGeographyStagingAudit(Audit audit) {
         auditMapper.insertGeographyStagingAudit(audit);
+    }
+
+    public Optional<Audit> getGeographyStagingAudit(int id) {
+        return Optional.ofNullable(auditMapper.getGeographyStagingAudit(id));
     }
 }

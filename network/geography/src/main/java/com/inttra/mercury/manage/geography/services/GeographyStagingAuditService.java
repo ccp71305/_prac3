@@ -1,5 +1,6 @@
 package com.inttra.mercury.manage.geography.services;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.ImportedFileDetails;
@@ -8,12 +9,14 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class GeographyStagingAuditService {
 
     private GeographyStagingAuditDao auditDao;
 
+    @Inject
     public GeographyStagingAuditService(GeographyStagingAuditDao auditDao) {
         this.auditDao = auditDao;
     }
@@ -47,5 +50,8 @@ public class GeographyStagingAuditService {
         auditDao.addGeographyStagingAudit(auditEntry);
     }
 
+    public Optional<Audit> getGeographyStagingAudit(int id) {
+        return auditDao.getGeographyStagingAudit(id);
+    }
 
 }
