@@ -145,17 +145,17 @@ public class GeographyManagementService {
                 .build();
     }
 
-    public void uploadGeographyData(InputStream fileInputStream, FormDataContentDisposition fileDetail, long fileSizeInBytes) throws Exception {
+    public void uploadGeographyData(InputStream fileInputStream, String fileName, long fileSizeInBytes) throws Exception {
         try {
             // Validate basic conditions
-            validateFile(fileDetail, fileSizeInBytes);
+            validateFile(fileName, fileSizeInBytes);
 
             // create a temp file (will be purged after defined interval)
             File importFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
             FileUtils.copyInputStreamToFile(fileInputStream, importFile);
 
             // Upload file to s3
-            ImportedFileDetails importedFileDetails = uploadFileInAmazonS3(importFile, fileDetail.getFileName());
+            ImportedFileDetails importedFileDetails = uploadFileInAmazonS3(importFile, fileName);
 
             // process imports and store the results in STAGED
             processImports(importedFileDetails, importFile);
@@ -173,7 +173,7 @@ public class GeographyManagementService {
         importValidationService.initiateValidation();
     }
 
-    private void processImports(ImportedFileDetails importedFileDetails, File importFile) {
+    public void processImports(ImportedFileDetails importedFileDetails, File importFile) {
         try(ExcelReader reader = ExcelReader.getNewInstance(importFile)) {
             for (GeographyType geographyType : Arrays.asList(GeographyType.Country, GeographyType.Subdivision, GeographyType.Location)) {
                 reader.processSheet(geographyType.getExcelSheetName(), getExcelRowConsumer(importedFileDetails, geographyType));
@@ -268,18 +268,18 @@ public class GeographyManagementService {
     }
 
 
-    private void validateFile(FormDataContentDisposition fileDetail, long fileSizeInBytes) {
+    public void validateFile(String fileName, long fileSizeInBytes) {
         if (fileSizeInBytes > MAX_UPLOAD_FILE_SIZE) {
             throw new IllegalArgumentException("File size exceeds the allowed limit");
         }
 
-        if (!ALLOWED_UPLOAD_FILE_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileDetail.getFileName()))) {
+        if (!ALLOWED_UPLOAD_FILE_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileName))) {
             throw new IllegalArgumentException("Invalid file extension. Only " + ALLOWED_UPLOAD_FILE_EXTENSION + " files are allowed");
         }
     }
 
 
-    private ImportedFileDetails uploadFileInAmazonS3(File fileToUpload, String fileName) {
+    public ImportedFileDetails uploadFileInAmazonS3(File fileToUpload, String fileName) {
         try {
 
             String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileName),

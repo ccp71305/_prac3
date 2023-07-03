@@ -78,7 +78,7 @@ public class GeographyManagementResource {
     public void uploadGeographyData(@Context HttpServletRequest request,
                                         @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
                                         @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
-        geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
+        geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail.getFileName(), getContentLengthInBytes(request));
     }
 
     @GET

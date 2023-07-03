@@ -1,5 +1,8 @@
 package com.inttra.mercury.manage.geography.resources;
 
+import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
+import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
+import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.services.GeographyManagementService;
 import org.junit.Before;
 import org.junit.Test;
@@ -52,4 +55,30 @@ public class GeographyManagementResourceTest {
         verify(geographyManagementService).getGeographyDataToExport();
     }
 
+
+    @Test
+    public void testGetGeographyData() {
+        GeographyType geographyType = GeographyType.Country ;
+        String filename = null;
+        GeographyImportStatus importStatus = GeographyImportStatus.STAGED;
+        int batchSize = 10;
+        int offset = 0;
+
+        GeographyStagingDetails expectedDetails = GeographyStagingDetails.builder().build();
+
+        when(geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset))
+                .thenReturn(expectedDetails);
+
+        GeographyStagingDetails actualDetails = geographyManagementResource.getGeographyData(
+                geographyType, filename, importStatus, batchSize, offset);
+
+        verify(geographyManagementService).getGeographyData(geographyType, filename, importStatus, batchSize, offset);
+        assertEquals(expectedDetails, actualDetails);
+    }
+
+    @Test
+    public void testInitiateImportValidations() {
+        geographyManagementResource.initiateImportValidations();
+        verify(geographyManagementService).initiateImportValidations();
+    }
 }
