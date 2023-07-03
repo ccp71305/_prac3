@@ -3,7 +3,7 @@ package com.inttra.mercury.manage.geography.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Strings;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Location;
@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown=true)
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class GeographyStagingDetail {
 
     private int id;
@@ -65,12 +66,6 @@ public class GeographyStagingDetail {
     private Date lastModifiedDate;
 
     private String lastModifiedBy;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    public String getImportFileDownloadLink() {
-        // Todo: to be implemented
-        return  null;
-    }
 
     @JsonIgnore
     public boolean isCountryMissingValues() {

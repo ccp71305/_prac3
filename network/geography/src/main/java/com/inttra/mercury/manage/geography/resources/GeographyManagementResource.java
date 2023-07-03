@@ -4,6 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
@@ -28,10 +30,14 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.StreamingOutput;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @Singleton
 @Path("/reference/geography/manage")
@@ -73,11 +79,33 @@ public class GeographyManagementResource {
     @Path("/import")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
-    public void uploadGeographyData(@Context HttpServletRequest request,
-                                        @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
-                                        @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
-        geographyManagementService.uploadGeographyData(uploadedInputStream, fileDetail, getContentLengthInBytes(request));
+    public void uploadGeographyData(@Context SecurityContext securityContext, @Context HttpServletRequest request,
+                                    @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
+                                    @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        geographyManagementService.uploadGeographyData(loggedInUser, uploadedInputStream, fileDetail, getContentLengthInBytes(request));
     }
+
+    @GET
+    @Timed
+    @Path("/audit/{auditType}")
+    public List<Audit> findGeographyStagingAudit(@NotNull @PathParam("auditType") String auditType,
+                                                 @QueryParam("importStatus") String importStatus,
+                                                 @QueryParam("action") String action,
+                                                 @QueryParam("fileName") String fileName,
+                                                 @QueryParam("limit") int limit,
+                                                 @QueryParam("offset") int offset) {
+        return geographyManagementService.findGeographyStagingAudit(auditType, importStatus, action, fileName, limit, offset);
+    }
+
+    @PUT
+    @Timed
+    @Path("/importvalidations")
+    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    public void initiateImportValidations() {
+        geographyManagementService.initiateImportValidations();
+    }
+
 
     @GET
     @Timed
@@ -92,12 +120,14 @@ public class GeographyManagementResource {
         return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset);
     }
 
-    @PUT
+    @GET
     @Timed
-    @Path("/importvalidations")
-    @RolesAllowed({"GEO_MGMT_ADMIN"})
-    public void initiateImportValidations() {
-        geographyManagementService.initiateImportValidations();
+    @Path("/download")
+    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
+    public Response getUploadedFile(@QueryParam("stagingId") int stagingId, @QueryParam("auditId") int auditId) throws URISyntaxException {
+        return Response
+                .temporaryRedirect(new URI(geographyManagementService.getUploadFilePresignedUrl(stagingId, auditId)))
+                .build();
     }
 
 
