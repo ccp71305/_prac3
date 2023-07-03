@@ -1164,7 +1164,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         verifyCancelled(bookingService, booker, request, cancel, res2, Channel.WEB);
     }
 
-    @Test(groups = {"integration"}, enabled = false)    
+    @Test(groups = {"integration"})    
     public void testRequestConfirmSplit() throws Exception {
 
     	User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
@@ -1206,7 +1206,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         verifyConfirm(bookingService, booker, request, split, res2, 3);
     }
 
-    @Test(groups = {"integration"}, enabled = false)
+    @Test(groups = {"integration"})
     public void testRequestConfirmSplitReconfirmSplit() throws Exception {
 
     	User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
