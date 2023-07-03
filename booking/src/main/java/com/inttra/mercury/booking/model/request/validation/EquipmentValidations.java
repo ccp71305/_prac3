@@ -345,10 +345,13 @@ public class EquipmentValidations {
     }
 
     private void checkHaulageArrangement(EquipmentHaulage haulage, List<ValidationError> errors) {
-        if (haulage == null || isBlank(haulage.getArrangement())) {
-            errors.add(ValidationError.builder(messages, ERROR_997019)
-                    .build());
-        }else if (!EnumUtils.isValidEnum(HaulageArrangementType.class, haulage.getArrangement())){
+        if ((haulage == null || isBlank(haulage.getArrangement()))){
+                if(!errors.stream().anyMatch(error->error.getCode().equals(ERROR_997019))) {
+                    errors.add(ValidationError.builder(messages, ERROR_997019)
+                            .build());
+                }
+        }else if (!EnumUtils.isValidEnum(HaulageArrangementType.class, haulage.getArrangement())
+                && !errors.stream().anyMatch(error->error.getCode().equals(ERROR_997020))){
             errors.add(ValidationError.builder(messages, ERROR_997020)
                     .build());
         }

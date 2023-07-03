@@ -19,7 +19,8 @@ public interface GeographyManagementMapper {
             "c.lastModifiedDate, " +
             "c.lastModifiedBy, " +
             "ca.alternativeName AS alternateNames, " +
-            "GROUP_CONCAT(DISTINCT (CONCAT(ci.type, '-', ci.value)) SEPARATOR '|') AS identifiers " +
+            "GROUP_CONCAT(DISTINCT (CONCAT(ci.type, '-', ci.value)) SEPARATOR '|') AS identifiers , " +
+            "'EXPORT' as action " +
             "FROM Network.Country c " +
             "JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
             "LEFT JOIN Network.CountryAKA ca ON c.Id = ca.countryReferenceId " +
@@ -37,7 +38,8 @@ public interface GeographyManagementMapper {
             "s.lastModifiedDate, " +
             "s.lastModifiedBy, " +
             "sa.alternativeName AS alternateNames, " +
-            "GROUP_CONCAT(DISTINCT (CONCAT(si.type, '-', si.value)) SEPARATOR '|') AS identifiers " +
+            "GROUP_CONCAT(DISTINCT (CONCAT(si.type, '-', si.value)) SEPARATOR '|') AS identifiers, " +
+            "'EXPORT' as action " +
             "FROM Network.Subdivision s " +
             "JOIN Network.SubdivisionIdentifier si ON s.Id = si.subdivisionReferenceId " +
             "LEFT JOIN Network.SubdivisionAKA sa ON s.Id = sa.subdivisionReferenceId " +
@@ -57,7 +59,8 @@ public interface GeographyManagementMapper {
             "l.lastModifiedBy, " +
             "la.alternativeName AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(li.type, '-', li.value)) SEPARATOR '|') AS identifiers, " +
-            "GROUP_CONCAT(DISTINCT (lf.functionCode) SEPARATOR '|') AS functionCodes " +
+            "GROUP_CONCAT(DISTINCT (lf.functionCode) SEPARATOR '|') AS functionCodes, " +
+            "'EXPORT' as action " +
             "FROM Network.Location l " +
             "JOIN Network.LocationIdentifier li ON l.Id = li.locationReferenceId " +
             "LEFT JOIN Network.LocationFunction lf ON l.id = lf.locationReferenceId " +
