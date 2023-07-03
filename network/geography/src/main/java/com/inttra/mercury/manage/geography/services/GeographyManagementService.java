@@ -66,7 +66,6 @@ import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SH
 @Slf4j
 public class GeographyManagementService {
 
-    private final ComparedGeographyDetailService comparedGeographyDetailService;
     private final ImportValidationService importValidationService;
     private final GeographyMasterService geographyMasterService;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
@@ -74,13 +73,11 @@ public class GeographyManagementService {
     private final String geo_Management_s3_bucketName;
 
     @Inject
-    public GeographyManagementService(ComparedGeographyDetailService comparedGeographyDetailService,
-                                      GeographyMasterService geographyMasterService,
+    public GeographyManagementService(GeographyMasterService geographyMasterService,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
                                       AmazonS3 amazonS3,
                                       ImportValidationService importValidationService,
                                       @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
-        this.comparedGeographyDetailService = comparedGeographyDetailService;
         this.importValidationService = importValidationService;
         this.geographyMasterService = geographyMasterService;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
@@ -332,8 +329,46 @@ public class GeographyManagementService {
 
         Optional<GeographyStagingDetail> stagingDetail = geographyStagingDetailDao.getGeographyStagingDetail(id);
         if (stagingDetail.isPresent() && stagingDetail.get().getImportStatus().equals(GeographyImportStatus.PENDING_APPROVAL)) {
-            return comparedGeographyDetailService.getComparedGeographyDetail(stagingDetail.get());
+            return getComparedGeographyDetail(stagingDetail.get());
         }
         throw new IllegalArgumentException("Invalid Geography Staging Detail");
+    }
+
+    public ComparedGeographyDetail getComparedGeographyDetail(GeographyStagingDetail stagingDetail) throws IOException {
+        switch (stagingDetail.getGeographyActionType()) {
+            case ADD:
+                return ComparedGeographyDetail.builder()
+                        .stagingDetail(stagingDetail)
+                        .build();
+
+            case UPDATE:
+                return ComparedGeographyDetail.builder()
+                        .stagingDetail(stagingDetail)
+                        .masterDetail(getMasterDetail(stagingDetail.getGeographyEntityId(), stagingDetail.getGeographyType()))
+                        .build();
+
+            case DELETE:
+                return ComparedGeographyDetail.builder()
+                        .masterDetail(getMasterDetail(stagingDetail.getGeographyEntityId(), stagingDetail.getGeographyType()))
+                        .build();
+            default:
+                throw new IllegalArgumentException("Invalid Geography Action Type");
+        }
+    }
+
+    private GeographyStagingDetail getMasterDetail(Integer geographyEntityId, GeographyType geographyType) throws IOException {
+        switch (geographyType) {
+            case Country:
+                return GeographyStagingDetail.getStagingDetail(geographyMasterService.getCountryById(geographyEntityId));
+
+            case Subdivision:
+                return GeographyStagingDetail.getStagingDetail(geographyMasterService.getSubdivisionById(geographyEntityId));
+
+            case Location:
+                return GeographyStagingDetail.getStagingDetail(geographyMasterService.getLocationById(geographyEntityId));
+
+            default:
+                throw new IllegalArgumentException("Invalid Geography Type");
+        }
     }
 }

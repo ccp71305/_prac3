@@ -339,4 +339,31 @@ public class GeographyStagingDetail {
     public boolean importFailed() {
         return GeographyImportStatus.FAILED.equals(this.getImportStatus());
     }
+
+    public static GeographyStagingDetail getStagingDetail(Country country) {
+        return GeographyStagingDetail.builder()
+                .countryId(country.getId())
+                .standardName(country.getStandardName())
+                .identifiers(GeographyIdentifier.getCountryIdentifier(country.getIdentifiers()))
+                .build();
+    }
+
+    public static GeographyStagingDetail getStagingDetail(Subdivision subdivision) {
+        return GeographyStagingDetail.builder()
+                .countryId(subdivision.getCountryReference())
+                .subdivisionId(subdivision.getId())
+                .standardName(subdivision.getStandardName())
+                .identifiers(GeographyIdentifier.getSubDivisionIdentifier(subdivision.getIdentifiers()))
+                .build();
+    }
+
+    public static GeographyStagingDetail getStagingDetail(Location location) {
+        return GeographyStagingDetail.builder()
+                .countryId(location.getCountryReference())
+                .subdivisionId(location.getSubdivisionReference())
+                .locationId(location.getId())
+                .standardName(location.getStandardName())
+                .identifiers(GeographyIdentifier.getLocationIdentifier(location.getIdentifiers()))
+                .build();
+    }
 }

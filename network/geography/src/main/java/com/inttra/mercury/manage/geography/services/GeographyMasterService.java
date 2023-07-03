@@ -1,6 +1,9 @@
 package com.inttra.mercury.manage.geography.services;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -10,6 +13,7 @@ import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.util.List;
 
 @Slf4j
@@ -44,4 +48,15 @@ public class GeographyMasterService {
         return managementDao.getAllSubDivision();
     }
 
+    public Country getCountryById(Integer countryId) throws IOException {
+        return countryDao.getCountryById(countryId);
+    }
+
+    public Subdivision getSubdivisionById(Integer subdivisionId) throws IOException {
+        return subdivisionDao.getSubdivisionById(subdivisionId);
+    }
+
+    public Location getLocationById(Integer locationID) throws IOException {
+        return locationDao.getLocationById(locationID);
+    }
 }
