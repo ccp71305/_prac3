@@ -328,7 +328,7 @@ public class GeographyManagementService {
     public ComparedGeographyDetail getComparedGeographyData(int id) throws IOException {
 
         Optional<GeographyStagingDetail> stagingDetail = geographyStagingDetailDao.getGeographyStagingDetail(id);
-        if (stagingDetail.isPresent() && stagingDetail.get().getImportStatus().equals(GeographyImportStatus.PENDING_APPROVAL)) {
+        if (stagingDetail.isPresent() && !stagingDetail.get().getImportStatus().equals(GeographyImportStatus.FAILED)) {
             return getComparedGeographyDetail(stagingDetail.get());
         }
         throw new IllegalArgumentException("Invalid Geography Staging Detail");
