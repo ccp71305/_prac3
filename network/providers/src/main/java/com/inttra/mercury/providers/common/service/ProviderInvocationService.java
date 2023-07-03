@@ -98,17 +98,15 @@ public abstract class ProviderInvocationService extends StatusTransitionService 
 
         // validate State transition
         Status toStatus = getToStatus(providerInvocation.getStatus());
-        List<ProviderInvocation> providerInvocationListFromDB = getProviderInvocationByPartnership(providerInvocation.getProviderType(),
+        Optional<ProviderInvocation> latestProviderInvocationFromDB = getLatestProviderInvocationByPartnership(providerInvocation.getProviderType(),
                 providerInvocation.getProviderNetworkParticipantId(),
                 providerInvocation.getRequestorNetworkParticipantId());
 
-        if(providerInvocationListFromDB == null || providerInvocationListFromDB.isEmpty()) {
+        if(latestProviderInvocationFromDB == null || latestProviderInvocationFromDB.isEmpty()) {
             validateStateTransition(getNoneStatus(), toStatus);
         }
         else {
-            providerInvocationListFromDB.stream().forEach(providerInvocationFromDB -> {
-                validateStateTransition(getProviderStatusFromValue(providerInvocationFromDB.getStatus(), getNoneStatus()), toStatus);
-            });
+            validateStateTransition(getProviderStatusFromValue(latestProviderInvocationFromDB.get().getStatus(), getNoneStatus()), toStatus);
         }
     }
 
@@ -143,10 +141,10 @@ public abstract class ProviderInvocationService extends StatusTransitionService 
         dao.updateProviderInvocationStatus(providerInvocation);
     }
 
-    protected List<ProviderInvocation> getProviderInvocationByPartnership(ProviderType providerType,
+    protected Optional<ProviderInvocation> getLatestProviderInvocationByPartnership(ProviderType providerType,
                                                         int providerNetworkParticipantId,
                                                         int requestorNetworkParticipantId) {
-        return dao.getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
+        return dao.getLatestProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
     }
 
     protected Map<String, Object> getProviderConfigurationByProviderId(ProviderType providerType, int providerNetworkParticipantId) {
