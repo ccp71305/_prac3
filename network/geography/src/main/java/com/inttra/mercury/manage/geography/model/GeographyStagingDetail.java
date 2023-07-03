@@ -345,6 +345,7 @@ public class GeographyStagingDetail {
                 .countryId(country.getId())
                 .standardName(country.getStandardName())
                 .identifiers(GeographyIdentifier.getCountryIdentifier(country.getIdentifiers()))
+                .alternateNames(country.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()))
                 .build();
     }
 
@@ -354,6 +355,7 @@ public class GeographyStagingDetail {
                 .subdivisionId(subdivision.getId())
                 .standardName(subdivision.getStandardName())
                 .identifiers(GeographyIdentifier.getSubDivisionIdentifier(subdivision.getIdentifiers()))
+                .alternateNames(subdivision.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()))
                 .build();
     }
 
@@ -364,6 +366,7 @@ public class GeographyStagingDetail {
                 .locationId(location.getId())
                 .standardName(location.getStandardName())
                 .identifiers(GeographyIdentifier.getLocationIdentifier(location.getIdentifiers()))
+                .alternateNames(location.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()))
                 .build();
     }
 }
