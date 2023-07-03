@@ -18,13 +18,13 @@ public interface GeographyManagementMapper {
             "c.createdBy, " +
             "c.lastModifiedDate, " +
             "c.lastModifiedBy, " +
-            "ca.alternativeName AS alternateNames, " +
+            "GROUP_CONCAT(DISTINCT ca.alternativeName SEPARATOR '|') AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(ci.type, '-', ci.value)) SEPARATOR '|') AS identifiers , " +
             "'EXPORT' as action " +
             "FROM Network.Country c " +
             "JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
             "LEFT JOIN Network.CountryAKA ca ON c.Id = ca.countryReferenceId " +
-            "GROUP BY ci.countryReferenceId ")
+            "GROUP BY c.Id ")
     List<CountryDetail> getAllCountry();
 
 
@@ -37,7 +37,7 @@ public interface GeographyManagementMapper {
             "s.createdBy, " +
             "s.lastModifiedDate, " +
             "s.lastModifiedBy, " +
-            "sa.alternativeName AS alternateNames, " +
+            "GROUP_CONCAT(DISTINCT sa.alternativeName SEPARATOR '|') AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(si.type, '-', si.value)) SEPARATOR '|') AS identifiers, " +
             "'EXPORT' as action " +
             "FROM Network.Subdivision s " +
@@ -57,7 +57,7 @@ public interface GeographyManagementMapper {
             "l.createdBy, " +
             "l.lastModifiedDate, " +
             "l.lastModifiedBy, " +
-            "la.alternativeName AS alternateNames, " +
+            "GROUP_CONCAT(DISTINCT la.alternativeName SEPARATOR '|') AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(li.type, '-', li.value)) SEPARATOR '|') AS identifiers, " +
             "GROUP_CONCAT(DISTINCT (lf.functionCode) SEPARATOR '|') AS functionCodes, " +
             "'EXPORT' as action " +
