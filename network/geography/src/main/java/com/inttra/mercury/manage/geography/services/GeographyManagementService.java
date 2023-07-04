@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.io.Files;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.Cell;
 import com.inttra.mercury.excel.impl.Column;
 import com.inttra.mercury.excel.impl.ExcelReader;
@@ -12,6 +13,7 @@ import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
+import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
@@ -32,6 +34,8 @@ import org.apache.poi.util.TempFile;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 
 import javax.inject.Named;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.core.StreamingOutput;
 import java.io.File;
@@ -39,6 +43,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.text.ParseException;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -61,6 +66,7 @@ import static com.inttra.mercury.manage.geography.model.Constants.MAX_ITERATIONS
 import static com.inttra.mercury.manage.geography.model.Constants.MAX_UPLOAD_FILE_SIZE;
 import static com.inttra.mercury.manage.geography.model.Constants.ROW_OFFSET;
 import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_NAME;
+import static java.time.temporal.ChronoUnit.MINUTES;
 
 
 @Slf4j
@@ -71,9 +77,13 @@ public class GeographyManagementService {
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final AmazonS3 amazonS3;
     private final String geo_Management_s3_bucketName;
+    private final GeographyStagingAuditService auditService;
+
+    private final int FILE_DOWNLOAD_EXPIRATION_IN_MINUTES = 60 * 3; // 3 hours
 
     @Inject
     public GeographyManagementService(GeographyMasterService geographyMasterService,
+                                      GeographyStagingAuditService auditService,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
                                       AmazonS3 amazonS3,
                                       ImportValidationService importValidationService,
@@ -83,6 +93,7 @@ public class GeographyManagementService {
         this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.amazonS3 = amazonS3;
         this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
+        this.auditService = auditService;
     }
 
     public StreamingOutput getGeographyDataToExport() {
@@ -104,7 +115,7 @@ public class GeographyManagementService {
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
             ResultSheet locationBatchedResults = getLocationResultSheet(offset);
-            if(locationBatchedResults.getResults() == null || locationBatchedResults.getResults().isEmpty()) {
+            if (locationBatchedResults.getResults() == null || locationBatchedResults.getResults().isEmpty()) {
                 break;
             }
             excelWriter.writeToSheet(locationBatchedResults);
@@ -139,13 +150,15 @@ public class GeographyManagementService {
         return ResultSheet.builder()
                 .name(LOCATION_SHEET_NAME)
                 .rowsOffSet(offset + 1)  // Row offset set is DB offset + 1
-                .results(Collections.unmodifiableList(geographyMasterService.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset)))
+                .results(Collections.unmodifiableList(
+                        geographyMasterService.getBatchedLocations(BATCH_SIZE_FOR_EXPORTS, offset)))
                 .headerClass(LocationDetail.class)
                 .addHeaders((offset == 0))
                 .build();
     }
 
-    public void uploadGeographyData(InputStream fileInputStream, String fileName, long fileSizeInBytes) throws Exception {
+    public void uploadGeographyData(InttraPrincipal loggedInUser, InputStream fileInputStream, String fileName,
+                                    long fileSizeInBytes) throws Exception {
         try {
             // Validate basic conditions
             validateFile(fileName, fileSizeInBytes);
@@ -156,15 +169,18 @@ public class GeographyManagementService {
 
             // Upload file to s3
             ImportedFileDetails importedFileDetails = uploadFileInAmazonS3(importFile, fileName);
+            auditService.addGeographyStagingAudit(loggedInUser, importedFileDetails, "S3-Saved");
 
             // process imports and store the results in STAGED
             processImports(importedFileDetails, importFile);
+            auditService.addGeographyStagingAudit(loggedInUser, importedFileDetails, "Imported");
 
             // initiate record validations
             initiateImportValidations();
 
         } catch (Exception ex) {
             log.error(ex.getMessage(), ex);
+            auditService.addGeographyStagingAudit(loggedInUser, fileName, ex.getMessage());
             throw ex;
         }
     }
@@ -173,28 +189,58 @@ public class GeographyManagementService {
         importValidationService.initiateValidation();
     }
 
-    public void processImports(ImportedFileDetails importedFileDetails, File importFile) {
-        try(ExcelReader reader = ExcelReader.getNewInstance(importFile)) {
-            for (GeographyType geographyType : Arrays.asList(GeographyType.Country, GeographyType.Subdivision, GeographyType.Location)) {
-                reader.processSheet(geographyType.getExcelSheetName(), getExcelRowConsumer(importedFileDetails, geographyType));
+    public List<Audit> findGeographyStagingAudit(@NotNull String auditType, String importStatus, String action,
+                                                 String fileName, int limit, int offset) {
+        List<Audit> auditEntries = auditService.findGeographyStagingAudit(auditType, importStatus, action, fileName,
+                                                                          limit, offset);
+        return auditEntries;
+    }
+
+    public String getUploadFilePresignedUrl(int stagingId, int auditId) {
+        if (stagingId > 0) {
+            Optional<GeographyStagingDetail> geographyStagingDetail = geographyStagingDetailDao.getGeographyStagingDetail(
+                    stagingId);
+            if (geographyStagingDetail.isEmpty()) {
+                throw new NotFoundException("No records found for staging id: " + stagingId);
             }
+            return getS3SignedUrl(geographyStagingDetail.get().getImportFileLocation());
         }
-        catch (Exception ex) {
+
+        if (auditId > 0) {
+            Optional<Audit> audit = auditService.getGeographyStagingAudit(auditId);
+            if (audit.isEmpty()) {
+                throw new NotFoundException("No records found for Audit id: " + stagingId);
+            }
+            return getS3SignedUrl(audit.get().getImportFileLocation());
+        }
+
+        throw new IllegalArgumentException("At least one id should be positive");
+    }
+
+    public void processImports(ImportedFileDetails importedFileDetails, File importFile) {
+        try (ExcelReader reader = ExcelReader.getNewInstance(importFile)) {
+            for (GeographyType geographyType : Arrays.asList(GeographyType.Country, GeographyType.Subdivision,
+                                                             GeographyType.Location)) {
+                reader.processSheet(geographyType.getExcelSheetName(),
+                                    getExcelRowConsumer(importedFileDetails, geographyType));
+            }
+        } catch (Exception ex) {
             log.error("Error during file import", ex);
             throw new ProcessingException(ex);
         }
     }
 
-    private Consumer<ExcelRow> getExcelRowConsumer(ImportedFileDetails importedFileDetails, GeographyType geographyType) {
+    private Consumer<ExcelRow> getExcelRowConsumer(ImportedFileDetails importedFileDetails,
+                                                   GeographyType geographyType) {
         return (row) -> {
             // Row number 0 is Header row.
-            if(row.getRowNumber() > 0) {
+            if (row.getRowNumber() > 0) {
                 GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType);
                 geographyStagingDetail.setImportStatus(GeographyImportStatus.STAGED);
                 geographyStagingDetail.setFileName(importedFileDetails.getFileName());
                 geographyStagingDetail.setImportFileLocation(importedFileDetails.getS3FileLocation());
 
-                if(!GeographyActionType.EXPORT.equals(geographyStagingDetail.getGeographyActionType())) {
+                if (!GeographyActionType.EXPORT.equals(geographyStagingDetail.getGeographyActionType())) {
                     geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
                 }
             }
@@ -202,55 +248,59 @@ public class GeographyManagementService {
     }
 
     private Cell getCell(List<Cell> cells, int index) {
-        return Iterables.tryFind(cells, cell -> (Character.getNumericValue(cell.getCellReference().charAt(0)) - 10) == index).or(new Cell(null, null));
+        return Iterables.tryFind(cells,
+                                 cell -> (Character.getNumericValue(cell.getCellReference().charAt(0)) - 10) == index)
+                .or(new Cell(null, null));
     }
 
     private GeographyStagingDetail getGeographyStagingDetail(ExcelRow row, GeographyType geographyType) {
         GeographyStagingDetail geographyStagingDetail = GeographyStagingDetail.builder()
-                                                            .importStatus(GeographyImportStatus.STAGED)
-                                                            .geographyType(geographyType)
-                                                            .build();
+                .importStatus(GeographyImportStatus.STAGED)
+                .geographyType(geographyType)
+                .build();
 
-        for (Field field : geographyType.getMappingHeaderClass().getDeclaredFields()) {
+        for (Field field : geographyType.getMappingHeaderClass().getFields()) {
             int index = field.getAnnotation(Column.class).index();
             String value = getCell(row.getCells(), index).getValue();
             switch (field.getName()) {
-                case "countryId" :
-                case "countryReferenceId" :
+                case "countryId":
+                case "countryReferenceId":
                     geographyStagingDetail.setCountryId(value != null ? Integer.parseInt(value) : 0);
                     break;
-                case "subdivisionId" :
-                case "subdivisionReferenceId" :
+                case "subdivisionId":
+                case "subdivisionReferenceId":
                     geographyStagingDetail.setSubdivisionId(value != null ? Integer.parseInt(value) : 0);
                     break;
-                case "locationId" :
+                case "locationId":
                     geographyStagingDetail.setLocationId(value != null ? Integer.parseInt(value) : 0);
                     break;
-                case "standardName" :
+                case "standardName":
                     geographyStagingDetail.setStandardName(value);
                     break;
-                case "createdDate" :
+                case "createdDate":
                     geographyStagingDetail.setCreatedDate(convertStringToDate(value));
                     break;
-                case "createdBy" :
+                case "createdBy":
                     geographyStagingDetail.setCreatedBy(value);
                     break;
-                case "lastModifiedDate" :
+                case "lastModifiedDate":
                     geographyStagingDetail.setLastModifiedDate(convertStringToDate(value));
                     break;
-                case "lastModifiedBy" :
+                case "lastModifiedBy":
                     geographyStagingDetail.setLastModifiedBy(value);
                     break;
-                case "identifiers" :
+                case "identifiers":
                     geographyStagingDetail.setIdentifiers(getIdentifiers(value));
                     break;
-                case "functionCodes" :
+                case "functionCodes":
                     geographyStagingDetail.setFunctionCodes(getFunctionCodes(value));
                     break;
-                case "alternateNames" :
-                    geographyStagingDetail.setAlternateNames(Strings.isNullOrEmpty(value) ? Collections.emptyList() : Arrays.stream(value.split("\\|")).collect(Collectors.toList()));
+                case "alternateNames":
+                    geographyStagingDetail.setAlternateNames(
+                            Strings.isNullOrEmpty(value) ? Collections.emptyList() : Arrays.stream(value.split("\\|"))
+                                    .collect(Collectors.toList()));
                     break;
-                case "action" :
+                case "action":
                     geographyStagingDetail.setGeographyActionType(GeographyActionType.fromAttribute(value));
                     break;
             }
@@ -274,7 +324,8 @@ public class GeographyManagementService {
         }
 
         if (!ALLOWED_UPLOAD_FILE_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileName))) {
-            throw new IllegalArgumentException("Invalid file extension. Only " + ALLOWED_UPLOAD_FILE_EXTENSION + " files are allowed");
+            throw new IllegalArgumentException(
+                    "Invalid file extension. Only " + ALLOWED_UPLOAD_FILE_EXTENSION + " files are allowed");
         }
     }
 
@@ -283,14 +334,13 @@ public class GeographyManagementService {
         try {
 
             String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileName),
-                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMDDHHMM")));
-            String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER ,
-                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
-                    s3FileName);
+                                              LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMDDHHMM")));
+            String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER,
+                                            LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
+                                            s3FileName);
             amazonS3.putObject(geo_Management_s3_bucketName, filePath, fileToUpload);
             return ImportedFileDetails.builder().fileName(s3FileName).s3FileLocation(filePath).build();
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             log.error("Error while uploading file : " + fileName, ex);
             throw ex;
         }
@@ -299,9 +349,9 @@ public class GeographyManagementService {
     private List<GeographyIdentifier> getIdentifiers(String value) {
         List<GeographyIdentifier> results = new ArrayList<>();
         String[] identifiers = value.split("\\|");
-        for (String identifier: identifiers) {
+        for (String identifier : identifiers) {
             String[] typeAndValue = identifier.split("-");
-            if(typeAndValue.length == 2) {
+            if (typeAndValue.length == 2) {
                 results.add(GeographyIdentifier.builder().type(typeAndValue[0]).value(typeAndValue[1]).build());
             } else if (typeAndValue.length == 1) {
                 results.add(GeographyIdentifier.builder().type(typeAndValue[0]).build());
@@ -313,15 +363,18 @@ public class GeographyManagementService {
     private List<FunctionCode> getFunctionCodes(String value) {
         List<FunctionCode> results = new ArrayList<>();
         String[] functionCodes = value.split("\\|");
-        for (String functionCode: functionCodes) {
+        for (String functionCode : functionCodes) {
             results.add(FunctionCode.fromFunctionCode(functionCode));
         }
         return results;
     }
 
 
-    public GeographyStagingDetails getGeographyData(GeographyType geographyType, String fileName, GeographyImportStatus importStatus, int batchSize, int offset) {
-        GeographyStagingDetails details = geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, offset);
+    public GeographyStagingDetails getGeographyData(GeographyType geographyType, String fileName,
+                                                    GeographyImportStatus importStatus, int batchSize, int offset) {
+        GeographyStagingDetails details = geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName,
+                                                                                               importStatus, batchSize,
+                                                                                               offset);
         return details;
     }
 
@@ -344,31 +397,49 @@ public class GeographyManagementService {
             case UPDATE:
                 return ComparedGeographyDetail.builder()
                         .stagingDetail(stagingDetail)
-                        .masterDetail(getMasterDetail(stagingDetail.getGeographyEntityId(), stagingDetail.getGeographyType()))
+                        .masterDetail(
+                                getMasterDetail(stagingDetail.getGeographyEntityId(), stagingDetail.getGeographyType()))
                         .build();
 
             case DELETE:
                 return ComparedGeographyDetail.builder()
-                        .masterDetail(getMasterDetail(stagingDetail.getGeographyEntityId(), stagingDetail.getGeographyType()))
+                        .masterDetail(
+                                getMasterDetail(stagingDetail.getGeographyEntityId(), stagingDetail.getGeographyType()))
                         .build();
             default:
                 throw new IllegalArgumentException("Invalid Geography Action Type");
         }
     }
 
-    private GeographyStagingDetail getMasterDetail(Integer geographyEntityId, GeographyType geographyType) throws IOException {
+    private GeographyStagingDetail getMasterDetail(Integer geographyEntityId,
+                                                   GeographyType geographyType) throws IOException {
         switch (geographyType) {
             case Country:
-                return GeographyStagingDetail.getStagingDetail(geographyMasterService.getCountryById(geographyEntityId));
+                return GeographyStagingDetail.getStagingDetail(
+                        geographyMasterService.getCountryById(geographyEntityId));
 
             case Subdivision:
-                return GeographyStagingDetail.getStagingDetail(geographyMasterService.getSubdivisionById(geographyEntityId));
+                return GeographyStagingDetail.getStagingDetail(
+                        geographyMasterService.getSubdivisionById(geographyEntityId));
 
             case Location:
-                return GeographyStagingDetail.getStagingDetail(geographyMasterService.getLocationById(geographyEntityId));
+                return GeographyStagingDetail.getStagingDetail(
+                        geographyMasterService.getLocationById(geographyEntityId));
 
             default:
                 throw new IllegalArgumentException("Invalid Geography Type");
+        }
+    }
+
+    private String getS3SignedUrl(String objectKey) {
+        try {
+            return amazonS3.generatePresignedUrl(geo_Management_s3_bucketName, objectKey,
+                                                 Date.from(Instant.now()
+                                                                   .plus(FILE_DOWNLOAD_EXPIRATION_IN_MINUTES, MINUTES)))
+                    .toString();
+        } catch (Exception ex) {
+            log.error("Error while generating S3 pre-signed url ", ex);
+            return null;
         }
     }
 }

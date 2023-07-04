@@ -43,11 +43,14 @@ public class GeographyManagementServiceTest {
     private GeographyManagementService geographyManagementService;
 
     @Mock
+    private GeographyStagingAuditService auditService;
+
+    @Mock
     private AmazonS3 amazonS3;
 
     @Before
     public void setUp() {
-      geographyManagementService = new GeographyManagementService(geographyMasterService, geographyStagingDetailDao,
+      geographyManagementService = new GeographyManagementService(geographyMasterService, auditService, geographyStagingDetailDao,
                                                                     amazonS3, importValidationService, "");
 
 
