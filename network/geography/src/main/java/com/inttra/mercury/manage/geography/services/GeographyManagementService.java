@@ -42,6 +42,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -259,7 +260,10 @@ public class GeographyManagementService {
                 .geographyType(geographyType)
                 .build();
 
-        for (Field field : geographyType.getMappingHeaderClass().getFields()) {
+        for (Field field : geographyType.getMappingHeaderClass().getDeclaredFields()) {
+            if (Modifier.toString(field.getModifiers()).indexOf("static") > 0) { //ignore static object field like "__$lineHits$__"
+                continue;
+            }
             int index = field.getAnnotation(Column.class).index();
             String value = getCell(row.getCells(), index).getValue();
             switch (field.getName()) {

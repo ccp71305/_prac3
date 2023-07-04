@@ -79,6 +79,7 @@ public class GeographyManagementResource {
     @POST
     @Timed
     @Path("/import")
+    @Consumes({MediaType.MULTIPART_FORM_DATA})
     @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public void uploadGeographyData(@Context SecurityContext securityContext, @Context HttpServletRequest request,
                                     @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,

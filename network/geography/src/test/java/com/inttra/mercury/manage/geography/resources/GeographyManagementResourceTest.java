@@ -1,5 +1,6 @@
 package com.inttra.mercury.manage.geography.resources;
 
+import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
@@ -15,11 +16,15 @@ import static com.inttra.mercury.manage.geography.resources.GeographyManagementR
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.StreamingOutput;
+import java.io.IOException;
+import java.net.URISyntaxException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -52,7 +57,8 @@ public class GeographyManagementResourceTest {
         assertEquals("attachment; filename=" + fileName, response.getHeaderString("Content-Disposition"));
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
 
-        verify(geographyManagementService).getGeographyDataToExport();
+        verify(geographyManagementService, times(1)).getGeographyDataToExport();
+        verifyNoMoreInteractions(geographyManagementService);
     }
 
 
@@ -72,13 +78,40 @@ public class GeographyManagementResourceTest {
         GeographyStagingDetails actualDetails = geographyManagementResource.getGeographyData(
                 geographyType, filename, importStatus, batchSize, offset);
 
-        verify(geographyManagementService).getGeographyData(geographyType, filename, importStatus, batchSize, offset);
         assertEquals(expectedDetails, actualDetails);
+        verify(geographyManagementService, times(1)).getGeographyData(geographyType, filename, importStatus, batchSize, offset);
+        verifyNoMoreInteractions(geographyManagementService);
     }
 
     @Test
     public void testInitiateImportValidations() {
         geographyManagementResource.initiateImportValidations();
-        verify(geographyManagementService).initiateImportValidations();
+        verify(geographyManagementService, times(1)).initiateImportValidations();
+        verifyNoMoreInteractions(geographyManagementService);
+    }
+
+    @Test
+    public void testGetComparedGeographyData() throws IOException {
+        int stagingId = 1;
+        ComparedGeographyDetail comparedDetail = ComparedGeographyDetail.builder().build();
+
+        when(geographyManagementService.getComparedGeographyData(stagingId)).thenReturn(comparedDetail);
+
+        ComparedGeographyDetail result = geographyManagementResource.getComparedGeographyData(stagingId);
+
+        assertEquals(result, comparedDetail);
+        verify(geographyManagementService, times(1)).getComparedGeographyData(stagingId);
+        verifyNoMoreInteractions(geographyManagementService);
+    }
+
+    @Test
+    public void testGetUploadedFile() throws URISyntaxException {
+        int stagingId = 1;
+        int auditId = 1;
+        String url = "dummyURL";
+        when(geographyManagementService.getUploadFilePresignedUrl(stagingId, auditId)).thenReturn(url);
+        Response result = geographyManagementResource.getUploadedFile(stagingId, auditId);
+        verify(geographyManagementService, times(1)).getUploadFilePresignedUrl(stagingId, auditId);
+        verifyNoMoreInteractions(geographyManagementService);
     }
 }
