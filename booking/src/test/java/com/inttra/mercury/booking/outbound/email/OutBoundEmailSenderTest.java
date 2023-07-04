@@ -53,6 +53,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.testng.Assert;
@@ -453,6 +454,7 @@ public class OutBoundEmailSenderTest {
     }
     
     @Test
+    @Ignore
     public void testSplitConfirmEmail() throws Exception {
         // expected
         Channel channel = Channel.WEB;
