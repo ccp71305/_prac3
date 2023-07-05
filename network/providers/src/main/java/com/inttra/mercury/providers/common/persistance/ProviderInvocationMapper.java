@@ -79,6 +79,17 @@ public interface ProviderInvocationMapper {
                                                       @Param("providerNetworkParticipantId") int providerNetworkParticipantId,
                                                       @Param("requestorNetworkParticipantId") int requestorNetworkParticipantId);
 
+    @Select("SELECT Id, providerType, providerId, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
+            " request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ProviderInvocation where " +
+            " providerType = #{providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler} " +
+            " and providerNetworkParticipantId = #{providerNetworkParticipantId} " +
+            " and requestorNetworkParticipantId = #{requestorNetworkParticipantId} order by lastModifiedDate desc limit 1")
+    @ResultMap("ProviderInvocationResult")
+    ProviderInvocation getLatestProviderInvocationByPartnership(@Param("providerType") ProviderType providerType,
+                                                                @Param("providerNetworkParticipantId") int providerNetworkParticipantId,
+                                                                @Param("requestorNetworkParticipantId") int requestorNetworkParticipantId);
+
     @Update("UPDATE Network.ProviderInvocation SET status=#{pi.status} , " +
             " response=#{pi.response, typeHandler=com.inttra.mercury.providers.common.model.ProviderResponseTypeHandler}, " +
             " responseId=#{pi.responseId}, lastModifiedDate=CURRENT_TIMESTAMP, " +
