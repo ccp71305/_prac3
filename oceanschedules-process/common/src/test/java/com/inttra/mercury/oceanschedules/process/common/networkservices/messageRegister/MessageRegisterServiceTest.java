@@ -45,7 +45,7 @@ public class MessageRegisterServiceTest {
     public void blockMessageCreatedResponse() {
         Map<String, String> responseMap = ImmutableMap.of(responseKey, created);
         new Expectations() {{
-            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map>(){});
+            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map<String, String>>(){});
             result = responseMap;
         }};
 
@@ -59,7 +59,7 @@ public class MessageRegisterServiceTest {
     public void blockMessageRetryResponse() {
         Map<String, String> responseMap = ImmutableMap.of(responseKey, retry);
         new Expectations() {{
-            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map>(){});
+            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map<String, String>>(){});
             result = responseMap;
         }};
 
@@ -73,7 +73,7 @@ public class MessageRegisterServiceTest {
     public void blockMessageNullResponse() {
         Map<String, String> responseMap = null;
         new Expectations() {{
-            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map>(){});
+            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map<String, String>>(){});
             result = responseMap;
         }};
 
@@ -87,7 +87,7 @@ public class MessageRegisterServiceTest {
     public void blockMessageEmptyResponse() {
         Map<String, String> responseMap = new HashMap<>();
         new Expectations() {{
-            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map>(){});
+            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map<String, String>>(){});
             result = responseMap;
         }};
 
@@ -101,7 +101,7 @@ public class MessageRegisterServiceTest {
     public void blockMessageUnknownResponse() {
         Map<String, String> responseMap = ImmutableMap.of(responseKey, other);
         new Expectations() {{
-            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map>(){});
+            networkServiceClient.post(anyString, (RegisterRequest)any, new GenericType<Map<String, String>>(){});
             result = responseMap;
         }};
 
@@ -115,7 +115,7 @@ public class MessageRegisterServiceTest {
     public void releaseMessageValidResponse() {
         Map<String, String> responseMap = ImmutableMap.of(responseKey, updated);
         new Expectations() {{
-            networkServiceClient.put(anyString, (RegisterRequest)any, new GenericType<Map>(){});
+            networkServiceClient.put(anyString, (RegisterRequest)any, new GenericType<Map<String, String>>(){});
             result = responseMap;
         }};
 
@@ -129,7 +129,7 @@ public class MessageRegisterServiceTest {
     public void releaseMessageWithInconsistentResponse() {
         Map<String, String> responseMap = ImmutableMap.of(responseKey, inconsistent);
         new Expectations() {{
-            networkServiceClient.put(anyString, (RegisterRequest)any, new GenericType<Map>(){});
+            networkServiceClient.put(anyString, (RegisterRequest)any, new GenericType<Map<String, String>>(){});
             result = responseMap;
         }};
 
@@ -143,7 +143,7 @@ public class MessageRegisterServiceTest {
     public void releaseMessageWithNullResponse() {
         Map<String, String> responseMap = null;
         new Expectations() {{
-            networkServiceClient.put(anyString, (RegisterRequest)any, new GenericType<Map>(){});
+            networkServiceClient.put(anyString, (RegisterRequest)any, new GenericType<Map<String, String>>(){});
             result = responseMap;
         }};
 

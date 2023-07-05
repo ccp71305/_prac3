@@ -51,7 +51,7 @@ public class MessageRegisterService {
      */
     public boolean blockMessage(String messageKey) {
         RegisterRequest registerRequest = new RegisterRequest(messageKey, DEFAULT_START_TIMEOUT);
-        Map<String, String> result = networkServiceClient.post(messageRegisterDefinition.getUri(), registerRequest, new GenericType<Map>(){});
+        Map<String, String> result = networkServiceClient.post(messageRegisterDefinition.getUri(), registerRequest, new GenericType<Map<String, String>>(){});
         log.info("Message Register Response: {}", result);
         return !(result == null ||
                 result.isEmpty() ||
@@ -67,7 +67,7 @@ public class MessageRegisterService {
      */
     public boolean releaseMessage(String messageKey) {
         RegisterRequest registerRequest = new RegisterRequest(messageKey, DEFAULT_END_TIMEOUT);
-        Map<String, String> result = networkServiceClient.put(messageRegisterDefinition.getUri(), registerRequest, new GenericType<Map>(){});
+        Map<String, String> result = networkServiceClient.put(messageRegisterDefinition.getUri(), registerRequest, new GenericType<Map<String, String>>(){});
         log.info("Message Register Response: {}", result);
         return !(result == null ||
                 result.isEmpty() ||
