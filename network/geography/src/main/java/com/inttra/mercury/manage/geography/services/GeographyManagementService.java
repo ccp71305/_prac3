@@ -269,14 +269,14 @@ public class GeographyManagementService {
             switch (field.getName()) {
                 case "countryId":
                 case "countryReferenceId":
-                    geographyStagingDetail.setCountryId(value != null ? Integer.parseInt(value) : 0);
+                    geographyStagingDetail.setCountryId(value != null ? Integer.parseInt(value) : null);
                     break;
                 case "subdivisionId":
                 case "subdivisionReferenceId":
-                    geographyStagingDetail.setSubdivisionId(value != null ? Integer.parseInt(value) : 0);
+                    geographyStagingDetail.setSubdivisionId(value != null ? Integer.parseInt(value) : null);
                     break;
                 case "locationId":
-                    geographyStagingDetail.setLocationId(value != null ? Integer.parseInt(value) : 0);
+                    geographyStagingDetail.setLocationId(value != null ? Integer.parseInt(value) : null);
                     break;
                 case "standardName":
                     geographyStagingDetail.setStandardName(value);
@@ -324,7 +324,7 @@ public class GeographyManagementService {
 
     public void validateFile(String fileName, long fileSizeInBytes) {
         if (fileSizeInBytes > MAX_UPLOAD_FILE_SIZE) {
-            throw new IllegalArgumentException("File size exceeds the allowed limit");
+            throw new IllegalArgumentException("File size exceeds the allowed limit 20 MB");
         }
 
         if (!ALLOWED_UPLOAD_FILE_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileName))) {

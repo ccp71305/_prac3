@@ -82,8 +82,17 @@ public class ImportValidationServiceTest {
     public void initiateValidation() throws InterruptedException {
         List<GeographyStagingDetail> geographyStagingDetails = Arrays.asList(detail1, detail2, detail3);
         when(geographyStagingDetailDao.getStagedGeographyStagingDetail(BATCH_SIZE)).thenReturn(geographyStagingDetails);
+        when(importValidator.validate(detail1)).thenReturn(false);
+        when(importValidator.validate(detail2)).thenReturn(true);
+        when(importValidator.validate(detail3)).thenReturn(true);
         importValidationService.initiateValidation();
         Thread.sleep(1000);
         verify(geographyStagingDetailDao, atLeastOnce()).getStagedGeographyStagingDetail(BATCH_SIZE);
+        verify(importValidator, atLeastOnce()).validate(detail1);
+        verify(importValidator, atLeastOnce()).validate(detail2);
+        verify(importValidator, atLeastOnce()).validate(detail3);
+        verify(geographyStagingDetailDao, atLeastOnce()).updateValidationStatus(detail1);
+        verify(geographyStagingDetailDao, atLeastOnce()).updateValidationStatus(detail2);
+        verify(geographyStagingDetailDao, atLeastOnce()).updateValidationStatus(detail3);
     }
 }
