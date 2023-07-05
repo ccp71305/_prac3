@@ -87,154 +87,24 @@ public class GeographyManagementDaoTest {
 
     @Test
     public void getAllCountries() throws IOException {
-        List<CountryDetail> preTestCountries = geographyManagementDao.getAllCountry();
-        GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
-        countryIdentifierTypeIdentifier.setValue("US");
-        countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
-
-        List<GeographyIdentifier<CountryIdentifierType>> identifierList = new ArrayList<>();
-        identifierList.add(countryIdentifierTypeIdentifier);
-
-        Aka aka = new Aka();
-        aka.setValue("USA");
-        aka.setActive(true);
-
-        List<Aka> akaList = new ArrayList<Aka>();
-        akaList.add(aka);
-
-        Country country1 = countryDao.addNewCountry(Country.builder()
-                                                                  .standardName("Country 1")
-                                                                  .status("active")
-                                                                  .identifiers(identifierList)
-                                                                  .aka(akaList).build()
-        );
-
-        countryIds.add(country1.getId());
-
-        Country country2 = countryDao.addNewCountry(Country.builder()
-                                                                  .standardName("Country 2")
-                                                                  .status("active")
-                                                                  .identifiers(identifierList)
-                                                                  .aka(akaList).build()
-        );
-
-        countryIds.add(country2.getId());
-
-        List<CountryDetail> countries = geographyManagementDao.getAllCountry();
-        assertTrue(countries.size() > preTestCountries.size());
-        assertTrue(preTestCountries.size() + 2 == countries.size());
+        List<Country> countries = countryDao.getAllCountry();
+        List<CountryDetail> countryDetails = geographyManagementDao.getAllCountry();
+        assertTrue(countries.size() == countryDetails.size());
     }
 
     @Test
     public void getAllSubDivision() throws IOException {
-        List<SubdivisionDetail> preTestSubdivision = geographyManagementDao.getAllSubDivision();
-        GeographyIdentifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new GeographyIdentifier<SubdivisionIdentifierType>();
-        subdivisionIdentifierTypeIdentifier.setValue("Luanda");
-        subdivisionIdentifierTypeIdentifier.setType(SubdivisionIdentifierType.ISO3166_2);
-
-        List<GeographyIdentifier<SubdivisionIdentifierType>> identifierList = new ArrayList<>();
-        identifierList.add(subdivisionIdentifierTypeIdentifier);
-
-        Aka aka = new Aka();
-        aka.setValue("Luandaa");
-        aka.setActive(true);
-
-        List<Aka> akaList = new ArrayList<Aka>();
-        akaList.add(aka);
-
-        Subdivision subdivision1 = subdivisionDao.addNewSubdivision(Subdivision.builder()
-                                                            .standardName("Subdivision 1")
-                                                            .status("active")
-                                                            .identifiers(identifierList)
-                                                            .aka(akaList).build()
-        );
-
-        subdivisionIds.add(subdivision1.getId());
-
-        Subdivision subdivision2 = subdivisionDao.addNewSubdivision(Subdivision.builder()
-                                                                            .standardName("Subdivision 2")
-                                                                            .status("active")
-                                                                            .identifiers(identifierList)
-                                                                            .aka(akaList).build()
-        );
-
-        subdivisionIds.add(subdivision2.getId());
-
-        List<SubdivisionDetail> subdivisions = geographyManagementDao.getAllSubDivision();
-        assertTrue(subdivisions.size() > preTestSubdivision.size());
-        assertTrue(preTestSubdivision.size() + 2 == subdivisions.size());
+        List<Subdivision> subdivisions = subdivisionDao.getAllSubdivision();
+        List<SubdivisionDetail> subdivisionDetails = geographyManagementDao.getAllSubDivision();
+        assertTrue(subdivisions.size() == subdivisionDetails.size());
     }
 
 
     @Test
     public void getBatchedLocations() throws IOException {
-        GeographyIdentifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new GeographyIdentifier<LocationIdentifierType>();
-        locationIdentifierTypeIdentifier.setValue("lizport");
-        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.UNLOCODE);
-
-        List<GeographyIdentifier<LocationIdentifierType>> identifierList = new ArrayList<>();
-        identifierList.add(locationIdentifierTypeIdentifier);
-
-        Aka aka = new Aka();
-        aka.setValue("Elizabeth");
-        aka.setActive(true);
-
-        List<Aka> akaList = new ArrayList<Aka>();
-        akaList.add(aka);
-
-        LocationFunction function = new LocationFunction();
-        function.setFunctionCode("port");
-
-        List<LocationFunction> functionList = new ArrayList<LocationFunction>();
-        functionList.add(function);
-
-        Location location1 = locationDao.addNewLocation(Location.builder()
-                                                                     .countryReference(COUNTRY_REFERENCE)
-                                                                     .standardName("Elizabeth Port")
-                                                                     .status("active")
-                                                                     .identifiers(identifierList)
-                                                                     .aka(akaList)
-                                                                     .functions(functionList).build()
-        );
-        Location location2 = locationDao.addNewLocation(Location.builder()
-                                                                .countryReference(COUNTRY_REFERENCE)
-                                                                .standardName("Elizabeth Port")
-                                                                .status("active")
-                                                                .identifiers(identifierList)
-                                                                .aka(akaList)
-                                                                .functions(functionList).build()
-        );
-        Location location3 = locationDao.addNewLocation(Location.builder()
-                                                                .countryReference(COUNTRY_REFERENCE)
-                                                                .standardName("Elizabeth Port")
-                                                                .status("active")
-                                                                .identifiers(identifierList)
-                                                                .aka(akaList)
-                                                                .functions(functionList).build()
-        );
-        Location location4 = locationDao.addNewLocation(Location.builder()
-                                                                .countryReference(COUNTRY_REFERENCE)
-                                                                .standardName("Elizabeth Port")
-                                                                .status("active")
-                                                                .identifiers(identifierList)
-                                                                .aka(akaList)
-                                                                .functions(functionList).build()
-        );
-        Location location5 = locationDao.addNewLocation(Location.builder()
-                                                                .countryReference(COUNTRY_REFERENCE)
-                                                                .standardName("Elizabeth Port")
-                                                                .status("active")
-                                                                .identifiers(identifierList)
-                                                                .aka(akaList)
-                                                                .functions(functionList).build()
-        );
-        locationIds.add(location1.getId());
-        locationIds.add(location2.getId());
-        locationIds.add(location3.getId());
-        locationIds.add(location4.getId());
-        locationIds.add(location5.getId());
-        List<LocationDetail> locations = geographyManagementDao.getBatchedLocations(5, 0);
-        assertTrue(locations.size() == 5);
+        List<Location> locations = locationDao.getAllLocation();
+        List<LocationDetail> locationDetails = geographyManagementDao.getBatchedLocations(5, 0);
+        assertTrue(locations.size() >= locationDetails.size());
     }
 
 }

@@ -123,10 +123,10 @@ public class GeographyManagementResource {
 
     @GET
     @Timed
-    @Path("/compare/{id}")
+    @Path("/compare/{stagingId}")
     @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
-    public ComparedGeographyDetail getComparedGeographyData(@NotNull @PathParam("id") int id) throws IOException {
-        return this.geographyManagementService.getComparedGeographyData(id);
+    public ComparedGeographyDetail getComparedGeographyData(@NotNull @PathParam("stagingId") int stagingId) throws IOException {
+        return this.geographyManagementService.getComparedGeographyData(stagingId);
     }
 
     @PUT

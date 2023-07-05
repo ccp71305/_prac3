@@ -3,6 +3,7 @@ package com.inttra.mercury.manage.geography.services;
 import com.amazonaws.services.s3.AmazonS3;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
@@ -241,7 +242,7 @@ public class GeographyManagementServiceTest {
                 .build();
 
         when(geographyStagingDetailDao.getGeographyStagingDetail(stagingId)).thenReturn(Optional.of(stagingDetail));
-        when(geographyMasterService.getSubdivisionById(stagingDetail.getSubdivisionId())).thenReturn(subdivision);
+        when(geographyMasterService.getSubdivisionById(stagingDetail.getSubdivisionId())).thenReturn(Optional.of(subdivision));
 
         ComparedGeographyDetail detail = geographyManagementService.getComparedGeographyData(stagingId);
 
@@ -267,6 +268,7 @@ public class GeographyManagementServiceTest {
                 .geographyType(GeographyType.Location)
                 .identifiers(Arrays.asList(GeographyIdentifier.builder().type("ISO3166Alpha3").value("784").build()))
                 .alternateNames(Arrays.asList())
+                .functionCodes(Arrays.asList())
                 .geographyActionType(GeographyActionType.DELETE)
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
@@ -275,8 +277,9 @@ public class GeographyManagementServiceTest {
                 .subdivisionId(1)
                 .locationId(1)
                 .standardName("Location 1")
-                .identifiers(Arrays.asList())
+                .identifiers(Arrays.asList(GeographyIdentifier.builder().type("ISO3166Alpha3").value("784").build()))
                 .alternateNames(Arrays.asList())
+                .functionCodes(Arrays.asList())
                 .build();
 
         Location location = Location.builder()
@@ -284,16 +287,17 @@ public class GeographyManagementServiceTest {
                 .subdivisionReference(1)
                 .countryReference(1)
                 .standardName("Location 1")
-                .identifiers(Arrays.asList())
+                .identifiers(Arrays.asList(com.inttra.mercury.geography.model.GeographyIdentifier.<LocationIdentifierType>builder()
+                                                   .type(LocationIdentifierType.ISO3166Alpha3).value("784").build()))
                 .aka(Arrays.asList())
                 .build();
 
         when(geographyStagingDetailDao.getGeographyStagingDetail(stagingId)).thenReturn(Optional.of(stagingDetail));
-        when(geographyMasterService.getLocationById(stagingDetail.getLocationId())).thenReturn(location);
+        when(geographyMasterService.getLocationById(stagingDetail.getLocationId())).thenReturn(Optional.of(location));
 
         ComparedGeographyDetail detail = geographyManagementService.getComparedGeographyData(stagingId);
 
-        assertEquals(detail.getStagingDetail(), null);
+        assertEquals(detail.getStagingDetail(), stagingDetail);
         assertEquals(detail.getMasterDetail(), masterDetail);
         verify(geographyStagingDetailDao, times(1)).getGeographyStagingDetail(stagingId);
         verify(geographyMasterService, times(1)).getLocationById(stagingDetail.getLocationId());

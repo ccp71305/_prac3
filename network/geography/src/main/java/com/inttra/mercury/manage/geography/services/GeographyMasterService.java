@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class GeographyMasterService {
@@ -48,15 +49,15 @@ public class GeographyMasterService {
         return managementDao.getAllSubDivision();
     }
 
-    public Country getCountryById(Integer countryId) throws IOException {
-        return countryDao.getCountryById(countryId);
+    public Optional<Country> getCountryById(Integer countryId) throws IOException {
+        return Optional.of(countryDao.getCountryById(countryId));
     }
 
-    public Subdivision getSubdivisionById(Integer subdivisionId) throws IOException {
-        return subdivisionDao.getSubdivisionById(subdivisionId);
+    public Optional<Subdivision> getSubdivisionById(Integer subdivisionId) throws IOException {
+        return Optional.of(subdivisionDao.getSubdivisionById(subdivisionId));
     }
 
-    public Location getLocationById(Integer locationID) throws IOException {
-        return locationDao.getLocationById(locationID);
+    public Optional<Location> getLocationById(Integer locationID) throws IOException {
+        return Optional.of(locationDao.getLocationById(locationID));
     }
 }

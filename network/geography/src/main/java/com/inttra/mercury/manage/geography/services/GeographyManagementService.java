@@ -12,6 +12,9 @@ import com.inttra.mercury.excel.impl.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
 import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.Constants;
@@ -382,53 +385,32 @@ public class GeographyManagementService {
         return details;
     }
 
-    public ComparedGeographyDetail getComparedGeographyData(int id) throws IOException {
+    public ComparedGeographyDetail getComparedGeographyData(int stagingId) throws IOException {
 
-        Optional<GeographyStagingDetail> stagingDetail = geographyStagingDetailDao.getGeographyStagingDetail(id);
-        if (stagingDetail.isPresent() && !stagingDetail.get().getImportStatus().equals(GeographyImportStatus.FAILED)) {
-            return getComparedGeographyDetail(stagingDetail.get());
+        Optional<GeographyStagingDetail> stagingDetail = geographyStagingDetailDao.getGeographyStagingDetail(stagingId);
+        if (stagingDetail.isPresent() && !GeographyImportStatus.FAILED.equals(stagingDetail.get().getImportStatus())) {
+            return ComparedGeographyDetail.builder()
+                    .stagingDetail(stagingDetail.get())
+                    .masterDetail(getMasterDetail(stagingDetail.get().getGeographyEntityId(), stagingDetail.get().getGeographyType()))
+                    .build();
         }
         throw new IllegalArgumentException("Invalid Geography Staging Detail");
-    }
-
-    public ComparedGeographyDetail getComparedGeographyDetail(GeographyStagingDetail stagingDetail) throws IOException {
-        switch (stagingDetail.getGeographyActionType()) {
-            case ADD:
-                return ComparedGeographyDetail.builder()
-                        .stagingDetail(stagingDetail)
-                        .build();
-
-            case UPDATE:
-                return ComparedGeographyDetail.builder()
-                        .stagingDetail(stagingDetail)
-                        .masterDetail(
-                                getMasterDetail(stagingDetail.getGeographyEntityId(), stagingDetail.getGeographyType()))
-                        .build();
-
-            case DELETE:
-                return ComparedGeographyDetail.builder()
-                        .masterDetail(
-                                getMasterDetail(stagingDetail.getGeographyEntityId(), stagingDetail.getGeographyType()))
-                        .build();
-            default:
-                throw new IllegalArgumentException("Invalid Geography Action Type");
-        }
     }
 
     private GeographyStagingDetail getMasterDetail(Integer geographyEntityId,
                                                    GeographyType geographyType) throws IOException {
         switch (geographyType) {
             case Country:
-                return GeographyStagingDetail.getStagingDetail(
-                        geographyMasterService.getCountryById(geographyEntityId));
+                Optional<Country> country = geographyMasterService.getCountryById(geographyEntityId);
+                return (country.isPresent()) ? GeographyStagingDetail.buildWithCountry(country.get()).build() : null;
 
             case Subdivision:
-                return GeographyStagingDetail.getStagingDetail(
-                        geographyMasterService.getSubdivisionById(geographyEntityId));
+                Optional<Subdivision> subdivision = geographyMasterService.getSubdivisionById(geographyEntityId);
+                return (subdivision.isPresent()) ? GeographyStagingDetail.buildWithSubdivision(subdivision.get()).build() : null;
 
             case Location:
-                return GeographyStagingDetail.getStagingDetail(
-                        geographyMasterService.getLocationById(geographyEntityId));
+                Optional<Location> location = geographyMasterService.getLocationById(geographyEntityId);
+                return (location.isPresent()) ? GeographyStagingDetail.buildWithLocation(location.get()).build() : null;
 
             default:
                 throw new IllegalArgumentException("Invalid Geography Type");
