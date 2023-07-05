@@ -265,7 +265,7 @@ public class GeographyManagementServiceTest {
                 .locationId(1)
                 .standardName("Location 1")
                 .geographyType(GeographyType.Location)
-                .identifiers(Arrays.asList(GeographyIdentifier.builder().type("ISONumericUNM49").value("784").build()))
+                .identifiers(Arrays.asList(GeographyIdentifier.builder().type("ISO3166Alpha3").value("784").build()))
                 .alternateNames(Arrays.asList())
                 .geographyActionType(GeographyActionType.DELETE)
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
