@@ -29,6 +29,8 @@ public class GeographyStagingSqlBuilder {
 
             if(importStatus != null) {
                 WHERE("importStatus = #{importStatus}");
+            } else {
+                WHERE("importStatus = '" + GeographyImportStatus.PENDING_APPROVAL + "'");
             }
 
             if(limit > 0) {
@@ -48,6 +50,8 @@ public class GeographyStagingSqlBuilder {
 
             if(!Strings.isNullOrEmpty(fileName)) {
                 WHERE("fileName = #{fileName}");
+            } else {
+                WHERE("importStatus = '" + GeographyImportStatus.PENDING_APPROVAL + "'");
             }
 
             if(importStatus != null) {
