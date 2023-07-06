@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.util.EnumValidator;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
@@ -129,8 +130,9 @@ public class TransactionParty implements Party {
 
     @Override
     public String getPartyName() {
-        if(Strings.isNullOrEmpty(partyName1) && !Strings.isNullOrEmpty(partyName2)){
-            partyName1 = partyName2;
+        if(StringUtils.isBlank(partyName1) && StringUtils.isNotBlank(partyName2)){
+            String temp = partyName2;
+            partyName1 = temp;
             partyName2 = "";
         }
         if(Strings.isNullOrEmpty(partyName)) {
