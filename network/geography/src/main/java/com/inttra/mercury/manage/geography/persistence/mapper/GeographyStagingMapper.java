@@ -110,7 +110,7 @@ public interface GeographyStagingMapper {
     @Insert({
             "<script>",
             "INSERT INTO Network.GeographyStagingDetail_Attributes (stagingId, attribute_type, attribute_value) VALUES ",
-                "<foreach item='code' collection='gsd.functionCodes' open='' separator=',' close=','>",
+                "<foreach item='code' collection='gsd.functionCodes' open='' separator=',' close=''>",
                     "(",
                         "#{gsd.id, jdbcType=INTEGER}, 'FunctionCode', #{code ,typeHandler=org.apache.ibatis.type.EnumTypeHandler} ",
                     ")",

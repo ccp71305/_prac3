@@ -18,6 +18,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -333,5 +334,76 @@ public class GeographyStagingDetail {
     @JsonIgnore
     public boolean importFailed() {
         return GeographyImportStatus.FAILED.equals(this.getImportStatus());
+    }
+
+    public static GeographyStagingDetailBuilder buildWithCountry(Country country) {
+        List<GeographyIdentifier> identifiers = null;
+        if(country.getIdentifiers() != null && !country.getIdentifiers().isEmpty()) {
+            identifiers = country.getIdentifiers().stream()
+                    .filter(Objects::nonNull)
+                    .map(identifier -> GeographyIdentifier.builder()
+                            .type(identifier.getType().name())
+                            .value(identifier.getValue()).build())
+                    .collect(Collectors.toList());
+        } else {
+            identifiers = Collections.emptyList();
+        }
+        return GeographyStagingDetail.builder()
+                .countryId(country.getId())
+                .standardName(country.getStandardName())
+                .identifiers(identifiers)
+                .alternateNames(country.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()));
+    }
+
+    public static GeographyStagingDetailBuilder buildWithSubdivision(Subdivision subdivision) {
+        List<GeographyIdentifier> identifiers = null;
+        if(subdivision.getIdentifiers() != null && !subdivision.getIdentifiers().isEmpty()) {
+            identifiers = subdivision.getIdentifiers().stream()
+                    .filter(Objects::nonNull)
+                    .map(identifier -> GeographyIdentifier.builder()
+                            .type(identifier.getType().name())
+                            .value(identifier.getValue()).build())
+                    .collect(Collectors.toList());
+        } else {
+            identifiers = Collections.emptyList();
+        }
+        return GeographyStagingDetail.builder()
+                .countryId(subdivision.getCountryReference())
+                .subdivisionId(subdivision.getId())
+                .standardName(subdivision.getStandardName())
+                .identifiers(identifiers)
+                .alternateNames(subdivision.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()));
+    }
+
+    public static GeographyStagingDetailBuilder buildWithLocation(Location location) {
+        List<GeographyIdentifier> identifiers = null;
+        if(location.getIdentifiers() != null && !location.getIdentifiers().isEmpty()) {
+            identifiers = location.getIdentifiers().stream()
+                                .filter(Objects::nonNull)
+                                .map(identifier -> GeographyIdentifier.builder()
+                                        .type(identifier.getType().name())
+                                        .value(identifier.getValue()).build())
+                                .collect(Collectors.toList());
+        } else {
+            identifiers = Collections.emptyList();
+        }
+
+        List<FunctionCode> functionCodes = null;
+        if(location.getFunctions() != null && !location.getFunctions().isEmpty()) {
+            functionCodes = location.getFunctions().stream()
+                                .filter(Objects::nonNull)
+                                .map(code -> FunctionCode.fromFunctionCode(code.getFunctionCode()))
+                                .collect(Collectors.toList());
+        } else {
+            functionCodes = Collections.emptyList();
+        }
+        return GeographyStagingDetail.builder()
+                .countryId(location.getCountryReference())
+                .subdivisionId(location.getSubdivisionReference())
+                .locationId(location.getId())
+                .standardName(location.getStandardName())
+                .identifiers(identifiers)
+                .functionCodes(functionCodes)
+                .alternateNames(location.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()));
     }
 }

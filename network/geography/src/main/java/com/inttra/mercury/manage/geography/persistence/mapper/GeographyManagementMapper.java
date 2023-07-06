@@ -11,25 +11,25 @@ import java.util.List;
 public interface GeographyManagementMapper {
 
     @Select("SELECT " +
-            "c.Id, " +
+            "c.Id AS countryId, " +
             "c.standardName, " +
             "c.statusCode AS status, " +
             "c.createdDate, " +
             "c.createdBy, " +
             "c.lastModifiedDate, " +
             "c.lastModifiedBy, " +
-            "ca.alternativeName AS alternateNames, " +
+            "GROUP_CONCAT(DISTINCT ca.alternativeName SEPARATOR '|') AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(ci.type, '-', ci.value)) SEPARATOR '|') AS identifiers , " +
             "'EXPORT' as action " +
             "FROM Network.Country c " +
             "JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
             "LEFT JOIN Network.CountryAKA ca ON c.Id = ca.countryReferenceId " +
-            "GROUP BY ci.countryReferenceId ")
+            "GROUP BY c.Id ")
     List<CountryDetail> getAllCountry();
 
 
     @Select("SELECT " +
-            "s.Id, " +
+            "s.Id AS subdivisionId, " +
             "s.standardName, " +
             "s.statusCode AS status, " +
             "s.countryReferenceId, " +
@@ -37,13 +37,13 @@ public interface GeographyManagementMapper {
             "s.createdBy, " +
             "s.lastModifiedDate, " +
             "s.lastModifiedBy, " +
-            "sa.alternativeName AS alternateNames, " +
+            "GROUP_CONCAT(DISTINCT sa.alternativeName SEPARATOR '|') AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(si.type, '-', si.value)) SEPARATOR '|') AS identifiers, " +
             "'EXPORT' as action " +
             "FROM Network.Subdivision s " +
             "JOIN Network.SubdivisionIdentifier si ON s.Id = si.subdivisionReferenceId " +
             "LEFT JOIN Network.SubdivisionAKA sa ON s.Id = sa.subdivisionReferenceId " +
-            "GROUP BY si.subdivisionReferenceId ")
+            "GROUP BY s.Id ")
     List<SubdivisionDetail> getAllSubDivision();
 
 
@@ -57,7 +57,7 @@ public interface GeographyManagementMapper {
             "l.createdBy, " +
             "l.lastModifiedDate, " +
             "l.lastModifiedBy, " +
-            "la.alternativeName AS alternateNames, " +
+            "GROUP_CONCAT(DISTINCT la.alternativeName SEPARATOR '|') AS alternateNames, " +
             "GROUP_CONCAT(DISTINCT (CONCAT(li.type, '-', li.value)) SEPARATOR '|') AS identifiers, " +
             "GROUP_CONCAT(DISTINCT (lf.functionCode) SEPARATOR '|') AS functionCodes, " +
             "'EXPORT' as action " +
@@ -65,7 +65,7 @@ public interface GeographyManagementMapper {
             "JOIN Network.LocationIdentifier li ON l.Id = li.locationReferenceId " +
             "LEFT JOIN Network.LocationFunction lf ON l.id = lf.locationReferenceId " +
             "LEFT JOIN Network.LocationAKA la ON l.Id = la.locationReferenceId " +
-            "GROUP BY li.locationReferenceId " +
+            "GROUP BY l.Id " +
             "LIMIT #{limit} OFFSET #{offset}")
     List<LocationDetail> getBatchedLocations(@Param("limit") int limit, @Param("offset") int offset);
 }

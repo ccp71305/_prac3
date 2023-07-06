@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.manage.geography.model.Audit;
+import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
@@ -32,6 +33,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.StreamingOutput;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -77,13 +79,13 @@ public class GeographyManagementResource {
     @POST
     @Timed
     @Path("/import")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Consumes({MediaType.MULTIPART_FORM_DATA})
     @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public void uploadGeographyData(@Context SecurityContext securityContext, @Context HttpServletRequest request,
                                     @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
                                     @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        geographyManagementService.uploadGeographyData(loggedInUser, uploadedInputStream, fileDetail, getContentLengthInBytes(request));
+        geographyManagementService.uploadGeographyData(loggedInUser, uploadedInputStream, fileDetail.getFileName(), getContentLengthInBytes(request));
     }
 
     @GET
@@ -110,8 +112,7 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/{geographyType}")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public GeographyStagingDetails getGeographyData(@NotNull @PathParam("geographyType") GeographyType geographyType,
                                                     @QueryParam("filename") String filename,
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
@@ -121,6 +122,14 @@ public class GeographyManagementResource {
     }
 
     @GET
+    @Timed
+    @Path("/compare/{stagingId}")
+    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
+    public ComparedGeographyDetail getComparedGeographyData(@NotNull @PathParam("stagingId") int stagingId) throws IOException {
+        return this.geographyManagementService.getComparedGeographyData(stagingId);
+    }
+
+    @PUT
     @Timed
     @Path("/download")
     @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
