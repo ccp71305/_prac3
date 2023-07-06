@@ -41,6 +41,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID;
+
 @Singleton
 @Path("/reference/geography/manage")
 @Produces(MediaType.APPLICATION_JSON)
@@ -64,8 +66,12 @@ public class GeographyManagementResource {
     @Timed
     @Path("/export")
     @Produces(APPLICATION_EXCEL)
-    //role need to add
-    public Response exportGeographyData() {
+    public Response exportGeographyData(@Context SecurityContext securityContext) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId())) {
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .build();
+        }
         StreamingOutput streamingOutput = this.geographyManagementService.getGeographyDataToExport();
         String fileName = GEO_MASTER_DATA_FILE_NAME +
                           LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +

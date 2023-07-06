@@ -22,6 +22,7 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.StreamingOutput;
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -35,11 +36,13 @@ public class GeographyManagementResourceTest {
     private GeographyManagementService geographyManagementService;
 
     private GeographyManagementResource geographyManagementResource;
+    private static SecurityContext securityContext = null;
 
     @Before
     public void setUp() {
         geographyManagementService = mock(GeographyManagementService.class);
         geographyManagementResource = new GeographyManagementResource(geographyManagementService);
+        securityContext = mock(SecurityContext.class);
     }
 
     @Test
@@ -50,7 +53,7 @@ public class GeographyManagementResourceTest {
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
                 GEO_MASTER_DATA_FILE_EXTENSION;
 
-        Response response = geographyManagementResource.exportGeographyData();
+        Response response = geographyManagementResource.exportGeographyData(securityContext);
 
         assertNotNull(response);
         assertEquals("application/vnd.ms-excel", response.getHeaderString("Content-Type"));
