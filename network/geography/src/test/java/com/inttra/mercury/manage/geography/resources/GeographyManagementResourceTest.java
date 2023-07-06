@@ -1,5 +1,6 @@
 package com.inttra.mercury.manage.geography.resources;
 
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
@@ -28,6 +29,8 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.HashSet;
 
 @RunWith(MockitoJUnitRunner.class)
 public class GeographyManagementResourceTest {
@@ -43,6 +46,12 @@ public class GeographyManagementResourceTest {
         geographyManagementService = mock(GeographyManagementService.class);
         geographyManagementResource = new GeographyManagementResource(geographyManagementService);
         securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(
+                User.builder().userId(123).companyId(1000).companyName("Inttra")
+                        .firstName("Test").surName("User")
+                        .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                        .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
+                        .build());
     }
 
     @Test

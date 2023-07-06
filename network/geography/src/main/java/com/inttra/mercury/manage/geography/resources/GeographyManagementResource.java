@@ -41,8 +41,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID;
-
 @Singleton
 @Path("/reference/geography/manage")
 @Produces(MediaType.APPLICATION_JSON)
@@ -53,6 +51,7 @@ public class GeographyManagementResource {
     private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
     public static final String GEO_MASTER_DATA_FILE_NAME = "GeographyExport-";
     public static final String GEO_MASTER_DATA_FILE_EXTENSION = ".xlsx";
+    private static final Integer INTTRA_COMPANY_ID = 1000;
 
     private final GeographyManagementService geographyManagementService;
 
