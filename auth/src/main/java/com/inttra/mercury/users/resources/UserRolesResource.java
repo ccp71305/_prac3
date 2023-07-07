@@ -81,14 +81,12 @@ public class UserRolesResource {
             }
         }
 
-        if(legacyRoles != null && !legacyRoles.isEmpty()) {
-            // Update roles for primary User.
-            ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
-            ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
+        // Update roles for primary User.
+        ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
+        ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
 
-            // Update users for PTUI accounts.
-            CompletableFuture.runAsync(() -> updateRolesForPTUIAccounts(user, legacyRoles));
-        }
+        // Update users for PTUI accounts.
+        CompletableFuture.runAsync(() -> updateRolesForPTUIAccounts(user, legacyRoles));
     }
 
     private void updateRolesForPTUIAccounts(User user, List<UserRole> legacyRoles) {
