@@ -68,7 +68,7 @@ public class GeographyManagementResource {
     public Response exportGeographyData(@Context SecurityContext securityContext) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         if (!INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId())) {
-            return Response.status(Response.Status.UNAUTHORIZED)
+            return Response.status(Response.Status.FORBIDDEN)
                     .build();
         }
         StreamingOutput streamingOutput = this.geographyManagementService.getGeographyDataToExport();
@@ -123,6 +123,9 @@ public class GeographyManagementResource {
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
                                                     @QueryParam("batchSize") int batchSize,
                                                     @QueryParam("offset") int offset) {
+        if(importStatus == null) {
+            importStatus = GeographyImportStatus.PENDING_APPROVAL;
+        }
         return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset);
     }
 

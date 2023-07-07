@@ -1,5 +1,6 @@
 package com.inttra.mercury.manage.geography.persistence;
 
+import com.amazonaws.services.dynamodbv2.xspec.S;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
@@ -64,5 +65,9 @@ public class GeographyStagingDetailDao  {
 
     public void updateValidationStatus(GeographyStagingDetail detail) {
         mapper.updateValidationStatus(detail);
+    }
+
+    public List<String> getDistinctFileName() {
+        return mapper.getDistinctFileName();
     }
 }

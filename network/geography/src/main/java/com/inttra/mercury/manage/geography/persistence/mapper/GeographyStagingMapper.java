@@ -159,4 +159,7 @@ public interface GeographyStagingMapper {
             " importStatusReason= #{gsd.importStatusReason, jdbcType=VARCHAR}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{gsd.lastModifiedBy} " +
             " WHERE id=#{gsd.id}")
     void updateValidationStatus(@Param("gsd") GeographyStagingDetail detail);
+
+    @Select("SELECT DISTINCT fileName  from Network.GeographyStagingDetail")
+    List<String> getDistinctFileName();
 }
