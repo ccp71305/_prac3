@@ -51,6 +51,7 @@ public class GeographyManagementResource {
     private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
     public static final String GEO_MASTER_DATA_FILE_NAME = "GeographyExport-";
     public static final String GEO_MASTER_DATA_FILE_EXTENSION = ".xlsx";
+    private static final Integer INTTRA_COMPANY_ID = 1000;
 
     private final GeographyManagementService geographyManagementService;
 
@@ -64,8 +65,12 @@ public class GeographyManagementResource {
     @Timed
     @Path("/export")
     @Produces(APPLICATION_EXCEL)
-    //role need to add
-    public Response exportGeographyData() {
+    public Response exportGeographyData(@Context SecurityContext securityContext) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId())) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .build();
+        }
         StreamingOutput streamingOutput = this.geographyManagementService.getGeographyDataToExport();
         String fileName = GEO_MASTER_DATA_FILE_NAME +
                           LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
@@ -118,6 +123,9 @@ public class GeographyManagementResource {
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
                                                     @QueryParam("batchSize") int batchSize,
                                                     @QueryParam("offset") int offset) {
+        if(importStatus == null) {
+            importStatus = GeographyImportStatus.PENDING_APPROVAL;
+        }
         return this.geographyManagementService.getGeographyData(geographyType, filename, importStatus, batchSize, offset);
     }
 

@@ -1,5 +1,6 @@
 package com.inttra.mercury.manage.geography.resources;
 
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
@@ -22,11 +23,14 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.StreamingOutput;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.HashSet;
 
 @RunWith(MockitoJUnitRunner.class)
 public class GeographyManagementResourceTest {
@@ -35,11 +39,19 @@ public class GeographyManagementResourceTest {
     private GeographyManagementService geographyManagementService;
 
     private GeographyManagementResource geographyManagementResource;
+    private static SecurityContext securityContext = null;
 
     @Before
     public void setUp() {
         geographyManagementService = mock(GeographyManagementService.class);
         geographyManagementResource = new GeographyManagementResource(geographyManagementService);
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(
+                User.builder().userId(123).companyId(1000).companyName("Inttra")
+                        .firstName("Test").surName("User")
+                        .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                        .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
+                        .build());
     }
 
     @Test
@@ -50,7 +62,7 @@ public class GeographyManagementResourceTest {
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
                 GEO_MASTER_DATA_FILE_EXTENSION;
 
-        Response response = geographyManagementResource.exportGeographyData();
+        Response response = geographyManagementResource.exportGeographyData(securityContext);
 
         assertNotNull(response);
         assertEquals("application/vnd.ms-excel", response.getHeaderString("Content-Type"));

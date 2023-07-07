@@ -334,19 +334,23 @@ public class GeographyManagementService {
             throw new IllegalArgumentException(
                     "Invalid file extension. Only " + ALLOWED_UPLOAD_FILE_EXTENSION + " files are allowed");
         }
+
+        if (isDuplicateStagingFileName(fileName)) {
+            throw new IllegalArgumentException("File name is already exist. Please rename file and try to upload");
+        }
+    }
+
+    private boolean isDuplicateStagingFileName(String fileName) {
+        List<String> existingFileNames = geographyStagingDetailDao.getDistinctFileName();
+        return existingFileNames.stream().anyMatch(name -> name.equalsIgnoreCase(fileName));
     }
 
 
     public ImportedFileDetails uploadFileInAmazonS3(File fileToUpload, String fileName) {
         try {
-
-            String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileName),
-                                              LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMDDHHMM")));
-            String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER,
-                                            LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
-                                            s3FileName);
+            String filePath = String.format("%s/%s", Constants.S3_BUCKET_FOLDER, fileName);
             amazonS3.putObject(geo_Management_s3_bucketName, filePath, fileToUpload);
-            return ImportedFileDetails.builder().fileName(s3FileName).s3FileLocation(filePath).build();
+            return ImportedFileDetails.builder().fileName(fileName).s3FileLocation(filePath).build();
         } catch (Exception ex) {
             log.error("Error while uploading file : " + fileName, ex);
             throw ex;
