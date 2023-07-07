@@ -33,6 +33,7 @@ import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FileUtils;
+import org.apache.poi.openxml4j.exceptions.NotOfficeXmlFileException;
 import org.apache.poi.util.TempFile;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 
@@ -182,6 +183,8 @@ public class GeographyManagementService {
             // initiate record validations
             initiateImportValidations();
 
+        } catch (NotOfficeXmlFileException e) {
+            throw new IllegalArgumentException("Invalid file content. Only valid .xlsx file is allowed");
         } catch (Exception ex) {
             log.error(ex.getMessage(), ex);
             auditService.addGeographyStagingAudit(loggedInUser, fileName, ex.getMessage());
@@ -228,6 +231,8 @@ public class GeographyManagementService {
                 reader.processSheet(geographyType.getExcelSheetName(),
                                     getExcelRowConsumer(importedFileDetails, geographyType));
             }
+        } catch (NotOfficeXmlFileException e) {
+            throw new IllegalArgumentException("Invalid file content. Only valid .xlsx file is allowed");
         } catch (Exception ex) {
             log.error("Error during file import", ex);
             throw new ProcessingException(ex);
