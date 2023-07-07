@@ -140,7 +140,7 @@ public class GeographyManagementServiceTest {
      * File extension is .xlsx but file content is not in xlsx format
      * expect IllegalArgumentException
      */
-    @Test(expected = ProcessingException.class)
+    @Test(expected = IllegalArgumentException.class)
     public void uploadInvalidFileData() throws Exception {
         InputStream fileInputStream = Resources.getResourceAsStream("com/inttra/mercury/manage/geography/GeoMasterInvalidFileFormat.xlsx");
         File file = Resources.getResourceAsFile("com/inttra/mercury/manage/geography/GeoMasterInvalidFileFormat.xlsx");
