@@ -119,7 +119,7 @@ public class GeographyManagementResource {
     @Path("/{geographyType}")
     @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public GeographyStagingDetails getGeographyData(@NotNull @PathParam("geographyType") GeographyType geographyType,
-                                                    @QueryParam("filename") String filename,
+                                                    @QueryParam("fileName") String filename,
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
                                                     @QueryParam("batchSize") int batchSize,
                                                     @QueryParam("offset") int offset) {

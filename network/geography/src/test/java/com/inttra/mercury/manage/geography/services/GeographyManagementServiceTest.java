@@ -113,7 +113,7 @@ public class GeographyManagementServiceTest {
 
         verify(geographyManagementService, times(1)).validateFile(fileName, FileUtils.sizeOf(file));
         verify(geographyManagementService, never()).uploadFileInAmazonS3(any(File.class), fileName);
-        verify(geographyManagementService, never()).processImports(any(), any(File.class));
+        verify(geographyManagementService, never()).processImports(inttraPrincipal, any(), any(File.class));
         verify(geographyManagementService, never()).initiateImportValidations();
     }
 
@@ -131,7 +131,7 @@ public class GeographyManagementServiceTest {
 
         verify(geographyManagementService, times(1)).validateFile(fileName, FileUtils.sizeOf(file));
         verify(geographyManagementService, never()).uploadFileInAmazonS3(any(File.class), fileName);
-        verify(geographyManagementService, never()).processImports(any(), any(File.class));
+        verify(geographyManagementService, never()).processImports(inttraPrincipal, any(), any(File.class));
         verify(geographyManagementService, never()).initiateImportValidations();
     }
 
@@ -150,7 +150,7 @@ public class GeographyManagementServiceTest {
 
         verify(geographyManagementService, times(1)).validateFile(fileName, FileUtils.sizeOf(file));
         verify(geographyManagementService, never()).uploadFileInAmazonS3(any(File.class), fileName);
-        verify(geographyManagementService, never()).processImports(any(), any(File.class));
+        verify(geographyManagementService, never()).processImports(inttraPrincipal, any(), any(File.class));
         verify(geographyManagementService, never()).initiateImportValidations();
     }
 

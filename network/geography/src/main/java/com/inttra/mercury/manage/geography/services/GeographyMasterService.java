@@ -50,14 +50,14 @@ public class GeographyMasterService {
     }
 
     public Optional<Country> getCountryById(Integer countryId) throws IOException {
-        return Optional.of(countryDao.getCountryById(countryId));
+        return Optional.ofNullable(countryDao.getCountryById(countryId));
     }
 
     public Optional<Subdivision> getSubdivisionById(Integer subdivisionId) throws IOException {
-        return Optional.of(subdivisionDao.getSubdivisionById(subdivisionId));
+        return Optional.ofNullable(subdivisionDao.getSubdivisionById(subdivisionId));
     }
 
     public Optional<Location> getLocationById(Integer locationID) throws IOException {
-        return Optional.of(locationDao.getLocationById(locationID));
+        return Optional.ofNullable(locationDao.getLocationById(locationID));
     }
 }
