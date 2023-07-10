@@ -22,6 +22,7 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -81,26 +82,25 @@ public class UserRolesResource {
             }
         }
 
-        if(legacyRoles != null && !legacyRoles.isEmpty()) {
-            // Update roles for primary User.
-            ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
-            ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
+        // Update roles for primary User.
+        ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
+        ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
 
-            // Update users for PTUI accounts.
-            CompletableFuture.runAsync(() -> updateRolesForPTUIAccounts(user, legacyRoles));
-        }
+        // Update users for PTUI accounts.
+        CompletableFuture.runAsync(() -> updateRolesForPTUIAccounts(user, legacyRoles));
     }
 
     private void updateRolesForPTUIAccounts(User user, List<UserRole> legacyRoles) {
         try {
-            if(legacyRoles != null && !legacyRoles.isEmpty()) {
-                List<PTUIUserDetails> legacyUserEntities = ptuiUserService.getLegacyUsers(user.getUserId());
-                for (PTUIUserDetails legacyUser: legacyUserEntities) {
-                    // exclude primary account. It is already completed.
-                    if(legacyUser.getUserId() != user.getLegacyUserId()) {
-                        ptuiUserMgmtService.updateUserRoles(legacyUser.getUserId(), Integer.parseInt(legacyUser.getInttraCompanyId()), legacyRoles);
-                        ptuiUserService.updateUserRoles(legacyUser.getUserId(), legacyRoles);
-                    }
+            if(legacyRoles == null) {
+                legacyRoles = Collections.emptyList();
+            }
+            List<PTUIUserDetails> legacyUserEntities = ptuiUserService.getLegacyUsers(user.getUserId());
+            for (PTUIUserDetails legacyUser: legacyUserEntities) {
+                // exclude primary account. It is already completed.
+                if(legacyUser.getUserId() != user.getLegacyUserId()) {
+                    ptuiUserMgmtService.updateUserRoles(legacyUser.getUserId(), Integer.parseInt(legacyUser.getInttraCompanyId()), legacyRoles);
+                    ptuiUserService.updateUserRoles(legacyUser.getUserId(), legacyRoles);
                 }
             }
         }
