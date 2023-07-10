@@ -70,4 +70,8 @@ public class GeographyStagingDetailDao  {
     public List<String> getDistinctFileName() {
         return mapper.getDistinctFileName();
     }
+
+    public Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByNameId(GeographyType geographyType, String standardName, int stagingId) {
+        return Optional.ofNullable(mapper.getLatestGeographyStagingDetailByNameId(geographyType, standardName, stagingId));
+    }
 }
