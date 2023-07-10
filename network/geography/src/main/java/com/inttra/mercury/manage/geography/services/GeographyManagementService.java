@@ -60,12 +60,15 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.excel.impl.Constants.DEFAULT_DATE_FORMATTER;
 import static com.inttra.mercury.manage.geography.model.Constants.ALLOWED_UPLOAD_FILE_EXTENSION;
 import static com.inttra.mercury.manage.geography.model.Constants.BATCH_SIZE_FOR_EXPORTS;
+import static com.inttra.mercury.manage.geography.model.Constants.COUNTRY_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.COUNTRY_SHEET_NAME;
 import static com.inttra.mercury.manage.geography.model.Constants.GEO_MANAGEMENT_FILE_STORAGE;
+import static com.inttra.mercury.manage.geography.model.Constants.LOCATION_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.LOCATION_SHEET_NAME;
 import static com.inttra.mercury.manage.geography.model.Constants.MAX_ITERATIONS_FOR_EXPORTS;
 import static com.inttra.mercury.manage.geography.model.Constants.MAX_UPLOAD_FILE_SIZE;
 import static com.inttra.mercury.manage.geography.model.Constants.ROW_OFFSET;
+import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_NAME;
 import static java.time.temporal.ChronoUnit.MINUTES;
 
@@ -242,7 +245,9 @@ public class GeographyManagementService {
                                                    GeographyType geographyType) {
         return (row) -> {
             // Row number 0 is Header row.
-            if (row.getRowNumber() > 0) {
+            if (row.getRowNumber() == 0 && !validateSheetColumn(row, geographyType)) {
+                throw new IllegalArgumentException("File sheet " + geographyType.getExcelSheetName() + " not having expected column structure");
+            } else if (row.getRowNumber() > 0) {
                 GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType);
                 if (GeographyActionType.ADD.equals(geographyStagingDetail.getGeographyActionType())) {
                     geographyStagingDetail.setCreatedBy(loggedInUser.calcFullName());
@@ -259,6 +264,28 @@ public class GeographyManagementService {
                 }
             }
         };
+    }
+
+    private boolean validateSheetColumn(ExcelRow row, GeographyType geographyType) {
+        switch (geographyType) {
+            case Country:
+                return (row.getCells().size() == COUNTRY_SHEET_COLUMN.size()) && validateColumnStructure(row, COUNTRY_SHEET_COLUMN);
+            case Subdivision:
+                return (row.getCells().size() == COUNTRY_SHEET_COLUMN.size()) && validateColumnStructure(row, SUBDIVISION_SHEET_COLUMN);
+            case Location:
+                return (row.getCells().size() == COUNTRY_SHEET_COLUMN.size()) && validateColumnStructure(row, LOCATION_SHEET_COLUMN);
+            default:
+                throw new IllegalArgumentException("Invalid Geography Type");
+        }
+    }
+
+    private boolean validateColumnStructure(ExcelRow row, List<String> columns) {
+        for (Cell cell: row.getCells()) {
+            if (columns.indexOf(cell.getValue()) < 0) {
+                return false;
+            };
+        }
+        return true;
     }
 
     private Cell getCell(List<Cell> cells, int index) {
