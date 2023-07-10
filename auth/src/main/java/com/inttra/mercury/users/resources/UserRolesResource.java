@@ -92,7 +92,7 @@ public class UserRolesResource {
 
     private void updateRolesForPTUIAccounts(User user, List<UserRole> legacyRoles) {
         try {
-            if(legacyRoles != null) {
+            if(legacyRoles == null) {
                 legacyRoles = Collections.emptyList();
             }
             List<PTUIUserDetails> legacyUserEntities = ptuiUserService.getLegacyUsers(user.getUserId());
