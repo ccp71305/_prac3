@@ -3,7 +3,6 @@ package com.inttra.mercury.manage.geography.services;
 import com.amazonaws.services.s3.AmazonS3;
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
-import com.google.common.io.Files;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.Cell;
@@ -35,7 +34,6 @@ import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.poi.openxml4j.exceptions.NotOfficeXmlFileException;
 import org.apache.poi.util.TempFile;
-import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 
 import javax.inject.Named;
 import javax.validation.constraints.NotNull;
@@ -49,8 +47,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.text.ParseException;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -177,7 +173,7 @@ public class GeographyManagementService {
             auditService.addGeographyStagingAudit(loggedInUser, importedFileDetails, "S3-Saved");
 
             // process imports and store the results in STAGED
-            processImports(importedFileDetails, importFile);
+            processImports(loggedInUser, importedFileDetails, importFile);
             auditService.addGeographyStagingAudit(loggedInUser, importedFileDetails, "Imported");
 
             // initiate record validations
@@ -224,27 +220,36 @@ public class GeographyManagementService {
         throw new IllegalArgumentException("At least one id should be positive");
     }
 
-    public void processImports(ImportedFileDetails importedFileDetails, File importFile) {
+    public void processImports(InttraPrincipal loggedInUser, ImportedFileDetails importedFileDetails, File importFile) {
         try (ExcelReader reader = ExcelReader.getNewInstance(importFile)) {
             for (GeographyType geographyType : Arrays.asList(GeographyType.Country, GeographyType.Subdivision,
                                                              GeographyType.Location)) {
                 reader.processSheet(geographyType.getExcelSheetName(),
-                                    getExcelRowConsumer(importedFileDetails, geographyType));
+                                    getExcelRowConsumer(loggedInUser, importedFileDetails, geographyType));
             }
         } catch (NotOfficeXmlFileException e) {
             throw new IllegalArgumentException("Invalid file content. Only valid .xlsx file is allowed");
+        } catch (IllegalArgumentException e) {
+            log.error("Error during file import", e);
+            throw e;
         } catch (Exception ex) {
             log.error("Error during file import", ex);
             throw new ProcessingException(ex);
         }
     }
 
-    private Consumer<ExcelRow> getExcelRowConsumer(ImportedFileDetails importedFileDetails,
+    private Consumer<ExcelRow> getExcelRowConsumer(InttraPrincipal loggedInUser, ImportedFileDetails importedFileDetails,
                                                    GeographyType geographyType) {
         return (row) -> {
             // Row number 0 is Header row.
             if (row.getRowNumber() > 0) {
                 GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType);
+                if (GeographyActionType.ADD.equals(geographyStagingDetail.getGeographyActionType())) {
+                    geographyStagingDetail.setCreatedBy(loggedInUser.calcFullName());
+                    geographyStagingDetail.setCreatedDate(new Date());
+                }
+                geographyStagingDetail.setLastModifiedBy(loggedInUser.calcFullName());
+                geographyStagingDetail.setLastModifiedDate(new Date());
                 geographyStagingDetail.setImportStatus(GeographyImportStatus.STAGED);
                 geographyStagingDetail.setFileName(importedFileDetails.getFileName());
                 geographyStagingDetail.setImportFileLocation(importedFileDetails.getS3FileLocation());
@@ -341,7 +346,7 @@ public class GeographyManagementService {
         }
 
         if (isDuplicateStagingFileName(fileName)) {
-            throw new IllegalArgumentException("File name is already exist. Please rename file and try to upload");
+            throw new IllegalArgumentException("File name is already exists. Please rename file and try to upload");
         }
     }
 
@@ -378,9 +383,11 @@ public class GeographyManagementService {
 
     private List<FunctionCode> getFunctionCodes(String value) {
         List<FunctionCode> results = new ArrayList<>();
-        String[] functionCodes = value.split("\\|");
-        for (String functionCode : functionCodes) {
-            results.add(FunctionCode.fromFunctionCode(functionCode));
+        if(!Strings.isNullOrEmpty(value)) {
+            String[] functionCodes = value.split("\\|");
+            for (String functionCode : functionCodes) {
+                results.add(FunctionCode.fromFunctionCode(functionCode));
+            }
         }
         return results;
     }

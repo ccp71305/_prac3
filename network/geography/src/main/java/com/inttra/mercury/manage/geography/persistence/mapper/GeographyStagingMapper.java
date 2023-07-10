@@ -139,6 +139,18 @@ public interface GeographyStagingMapper {
     @ResultMap("GeographyStagingDetailResult")
     GeographyStagingDetail getLatestGeographyStagingDetail(@Param("geographyType") GeographyType geographyType, @Param("standardName") String standardName);
 
+
+    @Select("SELECT id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
+            " locationId, geographyActionType, importFileLocation, fileName, createdDate, createdBy, lastModifiedDate, " +
+            " lastModifiedBy FROM Network.GeographyStagingDetail " +
+            " where geographyType = #{geographyType} and standardName = #{standardName} and id != #{stagingId}" +
+            " order by lastModifiedDate desc limit 1")
+    @ResultMap("GeographyStagingDetailResult")
+    GeographyStagingDetail getLatestGeographyStagingDetailByNameId(@Param("geographyType") GeographyType geographyType,
+                                                                   @Param("standardName") String standardName,
+                                                                   @Param("stagingId") int stagingId);
+
+
     @Select("SELECT gsd.id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
             " locationId, geographyActionType, importFileLocation, fileName, createdDate, createdBy, lastModifiedDate, " +
             " lastModifiedBy FROM Network.GeographyStagingDetail gsd INNER JOIN Network.GeographyStagingDetail_Attributes gsda " +

@@ -69,7 +69,7 @@ public abstract class GeographyValidator {
     }
 
     private Optional<GeographyStagingDetail> getLatestGeographyStagingDetail(GeographyStagingDetail detail) {
-        Optional<GeographyStagingDetail> detailFromDB = getLatestGeographyStagingDetailByName(detail.getGeographyType(), detail.getStandardName());
+        Optional<GeographyStagingDetail> detailFromDB = getLatestGeographyStagingDetailByNameId(detail.getGeographyType(), detail.getStandardName(), detail.getId());
         // ignore if same request
         if(detailFromDB.isPresent() && detail.getId() == detailFromDB.get().getId()) {
             detailFromDB = Optional.empty();
@@ -90,8 +90,8 @@ public abstract class GeographyValidator {
         return detailFromDB;
     }
 
-    private Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByName(GeographyType geographyType, @NotNull String standardName) {
-        return geographyStagingDetailDao.getLatestGeographyStagingDetail(geographyType, standardName);
+    private Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByNameId(GeographyType geographyType, @NotNull String standardName, @NotNull int stagingId) {
+        return geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(geographyType, standardName, stagingId);
     }
 
     protected Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByAttribute(GeographyType geographyType, String attributeType, String attributeValue) {
