@@ -29,6 +29,7 @@ import com.inttra.mercury.manage.geography.model.ImportedFileDetails;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FileUtils;
@@ -242,7 +243,9 @@ public class GeographyManagementService {
                                                    GeographyType geographyType) {
         return (row) -> {
             // Row number 0 is Header row.
-            if (row.getRowNumber() > 0) {
+            if (row.getRowNumber() == 0 && !validateSheetColumn(row, geographyType)) {
+                throw new IllegalArgumentException("File sheet " + geographyType.getExcelSheetName() + " not having expected column structure");
+            } else if (row.getRowNumber() > 0) {
                 GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType);
                 if (GeographyActionType.ADD.equals(geographyStagingDetail.getGeographyActionType())) {
                     geographyStagingDetail.setCreatedBy(loggedInUser.calcFullName());
@@ -259,6 +262,31 @@ public class GeographyManagementService {
                 }
             }
         };
+    }
+
+    private boolean validateSheetColumn(ExcelRow row, GeographyType geographyType) {
+        List<String> columnNames = new ArrayList<>();
+        for (Field field : geographyType.getMappingHeaderClass().getDeclaredFields()) {
+            Column columnAnnotation = field.getAnnotation(Column.class);
+            if (columnAnnotation != null && !Strings.isNullOrEmpty(columnAnnotation.header())) {
+               columnNames.add(columnAnnotation.header());
+            }
+        }
+
+        return row.getCells().size() == columnNames.size() && validateColumnStructure(row, columnNames);
+    }
+
+    private boolean validateColumnStructure(ExcelRow row, List<String> columns) {
+        if (row == null && columns.isEmpty()) {
+            return false;
+        } else {
+            for (Cell cell: row.getCells()) {
+                if (!CollectionSupport.collectionHas(columns, cell.getValue())) {
+                    return false;
+                };
+            }
+            return true;
+        }
     }
 
     private Cell getCell(List<Cell> cells, int index) {
@@ -282,14 +310,14 @@ public class GeographyManagementService {
             switch (field.getName()) {
                 case "countryId":
                 case "countryReferenceId":
-                    geographyStagingDetail.setCountryId(value != null ? Integer.parseInt(value) : null);
+                    geographyStagingDetail.setCountryId(convertToInteger(value));
                     break;
                 case "subdivisionId":
                 case "subdivisionReferenceId":
-                    geographyStagingDetail.setSubdivisionId(value != null ? Integer.parseInt(value) : null);
+                    geographyStagingDetail.setSubdivisionId(convertToInteger(value));
                     break;
                 case "locationId":
-                    geographyStagingDetail.setLocationId(value != null ? Integer.parseInt(value) : null);
+                    geographyStagingDetail.setLocationId(convertToInteger(value));
                     break;
                 case "standardName":
                     geographyStagingDetail.setStandardName(value);
@@ -326,6 +354,16 @@ public class GeographyManagementService {
         return geographyStagingDetail;
     }
 
+    private Integer convertToInteger(String value) {
+        try {
+            return value != null ? Integer.parseInt(value) : null;
+        }
+        catch (NumberFormatException ex){
+            return 0;
+        }
+
+    }
+
     private static Date convertStringToDate(String value) {
         try {
             return Date.from(DEFAULT_DATE_FORMATTER.parse(value).toInstant());
@@ -337,7 +375,7 @@ public class GeographyManagementService {
 
     public void validateFile(String fileName, long fileSizeInBytes) {
         if (fileSizeInBytes > MAX_UPLOAD_FILE_SIZE) {
-            throw new IllegalArgumentException("File size exceeds the allowed limit 20 MB");
+            throw new IllegalArgumentException("File size should be less than 20MB");
         }
 
         if (!ALLOWED_UPLOAD_FILE_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileName))) {
@@ -346,7 +384,7 @@ public class GeographyManagementService {
         }
 
         if (isDuplicateStagingFileName(fileName)) {
-            throw new IllegalArgumentException("File name is already exists. Please rename file and try to upload");
+            throw new IllegalArgumentException("File name already exists. Please rename file and try to upload");
         }
     }
 
