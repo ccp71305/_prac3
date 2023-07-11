@@ -267,16 +267,15 @@ public class GeographyManagementService {
     }
 
     private boolean validateSheetColumn(ExcelRow row, GeographyType geographyType) {
-        switch (geographyType) {
-            case Country:
-                return (row.getCells().size() == COUNTRY_SHEET_COLUMN.size()) && validateColumnStructure(row, COUNTRY_SHEET_COLUMN);
-            case Subdivision:
-                return (row.getCells().size() == COUNTRY_SHEET_COLUMN.size()) && validateColumnStructure(row, SUBDIVISION_SHEET_COLUMN);
-            case Location:
-                return (row.getCells().size() == COUNTRY_SHEET_COLUMN.size()) && validateColumnStructure(row, LOCATION_SHEET_COLUMN);
-            default:
-                throw new IllegalArgumentException("Invalid Geography Type");
+        List<String> columnNames = new ArrayList<>();
+        for (Field field : geographyType.getMappingHeaderClass().getDeclaredFields()) {
+            Column columnAnnotation = field.getAnnotation(Column.class);
+            if (columnAnnotation != null && !Strings.isNullOrEmpty(columnAnnotation.header())) {
+               columnNames.add(columnAnnotation.header());
+            }
         }
+
+        return row.getCells().size() == columnNames.size() && validateColumnStructure(row, columnNames);
     }
 
     private boolean validateColumnStructure(ExcelRow row, List<String> columns) {
@@ -309,7 +308,7 @@ public class GeographyManagementService {
             switch (field.getName()) {
                 case "countryId":
                 case "countryReferenceId":
-                    geographyStagingDetail.setCountryId(value != null ? Integer.parseInt(value) : null);
+                    geographyStagingDetail.setCountryId(convertToInteger(value));
                     break;
                 case "subdivisionId":
                 case "subdivisionReferenceId":
@@ -353,6 +352,16 @@ public class GeographyManagementService {
         return geographyStagingDetail;
     }
 
+    private Integer convertToInteger(String value) {
+        try {
+            return value != null ? Integer.parseInt(value) : null;
+        }
+        catch (NumberFormatException ex){
+            return null;
+        }
+
+    }
+
     private static Date convertStringToDate(String value) {
         try {
             return Date.from(DEFAULT_DATE_FORMATTER.parse(value).toInstant());
@@ -373,7 +382,7 @@ public class GeographyManagementService {
         }
 
         if (isDuplicateStagingFileName(fileName)) {
-            throw new IllegalArgumentException("File name is already exists. Please rename file and try to upload");
+            throw new IllegalArgumentException("File name already exists. Please rename file and try to upload");
         }
     }
 
