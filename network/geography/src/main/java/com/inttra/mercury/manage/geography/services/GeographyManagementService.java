@@ -60,15 +60,12 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.excel.impl.Constants.DEFAULT_DATE_FORMATTER;
 import static com.inttra.mercury.manage.geography.model.Constants.ALLOWED_UPLOAD_FILE_EXTENSION;
 import static com.inttra.mercury.manage.geography.model.Constants.BATCH_SIZE_FOR_EXPORTS;
-import static com.inttra.mercury.manage.geography.model.Constants.COUNTRY_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.COUNTRY_SHEET_NAME;
 import static com.inttra.mercury.manage.geography.model.Constants.GEO_MANAGEMENT_FILE_STORAGE;
-import static com.inttra.mercury.manage.geography.model.Constants.LOCATION_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.LOCATION_SHEET_NAME;
 import static com.inttra.mercury.manage.geography.model.Constants.MAX_ITERATIONS_FOR_EXPORTS;
 import static com.inttra.mercury.manage.geography.model.Constants.MAX_UPLOAD_FILE_SIZE;
 import static com.inttra.mercury.manage.geography.model.Constants.ROW_OFFSET;
-import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_COLUMN;
 import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_NAME;
 import static java.time.temporal.ChronoUnit.MINUTES;
 
