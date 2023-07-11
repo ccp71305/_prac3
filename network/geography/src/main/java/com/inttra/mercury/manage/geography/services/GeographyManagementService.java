@@ -373,7 +373,7 @@ public class GeographyManagementService {
 
     public void validateFile(String fileName, long fileSizeInBytes) {
         if (fileSizeInBytes > MAX_UPLOAD_FILE_SIZE) {
-            throw new IllegalArgumentException("File size exceeds the allowed limit 20 MB");
+            throw new IllegalArgumentException("File size should be less than 20MB");
         }
 
         if (!ALLOWED_UPLOAD_FILE_EXTENSION.equalsIgnoreCase(FileNameUtils.getExtension(fileName))) {
