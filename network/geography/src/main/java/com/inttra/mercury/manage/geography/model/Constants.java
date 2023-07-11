@@ -1,8 +1,5 @@
 package com.inttra.mercury.manage.geography.model;
 
-import java.util.Arrays;
-import java.util.List;
-
 public class Constants {
     public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
     public static final int BATCH_SIZE_FOR_EXPORTS = 5000;

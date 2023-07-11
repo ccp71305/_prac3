@@ -6,6 +6,7 @@ import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import lombok.Getter;
 
+import javax.validation.constraints.NotNull;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,7 +36,7 @@ public enum GeographyType {
     private List<String> identifiers;
 
 
-    private GeographyType(String excelSheetName, Class<?> mappingHeaderClass, String... identifiers) {
+    private GeographyType(String excelSheetName, @NotNull Class<?> mappingHeaderClass, String... identifiers) {
         this.excelSheetName = excelSheetName;
         this.identifiers = Arrays.asList(identifiers).stream().filter(identifier -> !Strings.isNullOrEmpty(identifier)).collect(Collectors.toList());
         this.mappingHeaderClass = mappingHeaderClass;

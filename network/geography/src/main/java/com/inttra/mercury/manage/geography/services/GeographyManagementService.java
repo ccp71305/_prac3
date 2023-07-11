@@ -29,6 +29,7 @@ import com.inttra.mercury.manage.geography.model.ImportedFileDetails;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FileUtils;
@@ -276,12 +277,16 @@ public class GeographyManagementService {
     }
 
     private boolean validateColumnStructure(ExcelRow row, List<String> columns) {
-        for (Cell cell: row.getCells()) {
-            if (columns.indexOf(cell.getValue()) < 0) {
-                return false;
-            };
+        if (row == null && columns.isEmpty()) {
+            return false;
+        } else {
+            for (Cell cell: row.getCells()) {
+                if (!CollectionSupport.collectionHas(columns, cell.getValue())) {
+                    return false;
+                };
+            }
+            return true;
         }
-        return true;
     }
 
     private Cell getCell(List<Cell> cells, int index) {
@@ -309,10 +314,10 @@ public class GeographyManagementService {
                     break;
                 case "subdivisionId":
                 case "subdivisionReferenceId":
-                    geographyStagingDetail.setSubdivisionId(value != null ? Integer.parseInt(value) : null);
+                    geographyStagingDetail.setSubdivisionId(convertToInteger(value));
                     break;
                 case "locationId":
-                    geographyStagingDetail.setLocationId(value != null ? Integer.parseInt(value) : null);
+                    geographyStagingDetail.setLocationId(convertToInteger(value));
                     break;
                 case "standardName":
                     geographyStagingDetail.setStandardName(value);
@@ -354,7 +359,7 @@ public class GeographyManagementService {
             return value != null ? Integer.parseInt(value) : null;
         }
         catch (NumberFormatException ex){
-            return null;
+            return 0;
         }
 
     }
