@@ -96,6 +96,7 @@ import static com.inttra.mercury.booking.validation.ValidationError.extractError
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
 import static java.util.stream.Collectors.groupingBy;
 
 @Singleton
@@ -598,7 +599,14 @@ public class OutboundServiceImpl implements OutboundService {
                             removeNewLineFromAddressAndComments(copyOfContract);
                         }
 
-                        checkSubscriptionPreferences(subscription, copyOfContract);
+                        Map<String, Object> vars = checkSubscriptionPreferences(subscription, copyOfContract);
+                        if(vars != null && !vars.isEmpty()){
+                            String payload = (String) vars.get(ServiceHelper.CONTRACT_PAYLOAD);
+                            if(StringUtils.isNotEmpty(payload)){
+                                log.info("Payload returned from check subscription preferences");
+                                copyOfContract = Json.fromJsonString(payload, inputContract.getClass());
+                            }
+                        }
 
                         if (enrichContract) {
                             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
@@ -695,23 +703,28 @@ public class OutboundServiceImpl implements OutboundService {
         return actionsPerformed;
     }
 
-    private void checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract) {
-        
+    private Map<String, Object> checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract) {
+        Map<String, Object> vars = Collections.EMPTY_MAP;
         if (subscription != null && copyOfContract != null && !subscription.getEDIActions().isEmpty()) {
             if (!subscription.isPreferenceEnabled(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING)) {
-                serviceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
+               vars = serviceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
             }
     
             if (!subscription.isPreferenceEnabled(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI)) {
-                serviceHelper.processSubscriptionPreference(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI, copyOfContract);
+               vars = serviceHelper.processSubscriptionPreference(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI, copyOfContract);
             }
 
             if (!subscription.isPreferenceEnabled(INCLUDE_LATEST_DGS_IN_EDI)) {
-                serviceHelper.processSubscriptionPreference(INCLUDE_LATEST_DGS_IN_EDI, copyOfContract);
+               vars = serviceHelper.processSubscriptionPreference(INCLUDE_LATEST_DGS_IN_EDI, copyOfContract);
             }else{
-                ServiceHelper.modifyForBackwardCompatibility(copyOfContract);
+               vars = ServiceHelper.modifyForBackwardCompatibility(copyOfContract);
+            }
+
+            if (subscription.isPreferenceEnabled(REMOVEACCENTCHARACTERS)) {
+               vars = serviceHelper.processSubscriptionPreference(REMOVEACCENTCHARACTERS, copyOfContract);
             }
         }
+        return vars;
     }
 
     private void supplementRequestedDate(Booking booking, Contract copyOfContract) {

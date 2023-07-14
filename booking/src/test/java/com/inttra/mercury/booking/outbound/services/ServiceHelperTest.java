@@ -6,15 +6,27 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ServiceHelperTest {
+    
+    public static final List<String> SPECIAL_CHARS = 
+        Arrays.asList("Š", "š", "Ù", "Ú", "û", "ü", "×", "÷", "²", "å", "œ", "Ü", "ù", "ú", "Ž", "ñ", "æ", "ï", "Ï", "Ï", 
+                "Þ", "Ì", "ì", "Î", "î", "¢", "Í", "à", "á", "â", "ã", "ä", "ç", "Ľ", "ā", "ă", "ą", "ò", "ó", "ô", "õ", 
+                "ö", "ª", "ᵫ", "Ø", "ø", "ð", "Œ", "ÔŽ", "·½", "è", "ë", "é", "ê", "í", "³", "°", "Ã-", "Ò", "Ó", "Ô", "Õ", 
+                "Ö", "ž", "¡", "™", "©", "£", "Ñ", "Ÿ", "Ý", "ý", "ÿ", "§", "®", "À", "Á", "Â", "Ã", "Ä", 
+                "Å", "Æ", "Ç", "È", "É", "Ê", "Ë");
 
     ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
     ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
@@ -83,5 +95,28 @@ public class ServiceHelperTest {
             assertThat(dangerousGoods).hasFieldOrPropertyWithValue("marinePollutant", MarinePollutantType.MarinePollutant);
         }));
 
+    }
+    
+    @Test
+    public void testSplCharTranslation(){
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_with_dgs_additional_fields.json", BookingRequestContract.class);
+        
+        String toJsonPayload = Json.toJsonString(contract);
+        SPECIAL_CHARS.stream()
+                        .forEach(el-> {
+                            assertThat(toJsonPayload).containsPattern(el);
+                        });
+        
+        
+        Map<String, Object> vars = serviceHelper.processSubscriptionPreference(SubscriptionPreferences.REMOVEACCENTCHARACTERS, contract);
+        
+        assertThat(vars).isNotNull().containsKey(ServiceHelper.CONTRACT_PAYLOAD);
+        
+        String payload = (String)vars.get(ServiceHelper.CONTRACT_PAYLOAD);
+        SPECIAL_CHARS.stream()
+                .forEach(el-> {
+                    assertThat(payload).doesNotContainPattern(el);
+                });
     }
 }
