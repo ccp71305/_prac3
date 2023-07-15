@@ -60,7 +60,7 @@ public class ParticipantAliasService {
 
     public Optional<Alias> getParticipantAlias(Integer ownerId, Integer refParticipantId, boolean primeOnly) {
         Optional<Alias> result = aliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT,ownerId, refParticipantId);
-        return primeOnly ? result.filter(alias1 -> alias1.isPrime()) : result;
+        return primeOnly ? result.filter(alias -> alias.isPrime()) : result;
     }
 
     public List<Alias> getParticipantAlias(Integer ownerId, String alias) {
