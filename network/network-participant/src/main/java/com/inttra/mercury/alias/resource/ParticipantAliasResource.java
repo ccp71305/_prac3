@@ -54,8 +54,9 @@ public class ParticipantAliasResource {
     @Timed
     @Path("/{participantId}/aliases")
     public Optional<Alias> findAlias(@PathParam("participantId") Integer refParticipantId,
-                                     @NotNull @QueryParam("ownerId") Integer ownerId) {
-        return aliasService.getParticipantAlias(ownerId, refParticipantId);
+                                     @NotNull @QueryParam("ownerId") Integer ownerId,
+                                     @QueryParam("primeOnly") boolean primeOnly) {
+        return aliasService.getParticipantAlias(ownerId, refParticipantId,primeOnly);
     }
 
     @GET

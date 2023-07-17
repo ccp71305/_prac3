@@ -58,8 +58,9 @@ public class ParticipantAliasService {
         return new BigDecimal(actor.getId());
     }
 
-    public Optional<Alias> getParticipantAlias(Integer ownerId, Integer refParticipantId) {
-        return aliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT,ownerId, refParticipantId);
+    public Optional<Alias> getParticipantAlias(Integer ownerId, Integer refParticipantId, boolean primeOnly) {
+        Optional<Alias> result = aliasMercuryService.getAlias(OwnerEntityType.PARTICIPANT,ownerId, refParticipantId);
+        return primeOnly ? result.filter(alias -> alias.isPrime()) : result;
     }
 
     public List<Alias> getParticipantAlias(Integer ownerId, String alias) {
