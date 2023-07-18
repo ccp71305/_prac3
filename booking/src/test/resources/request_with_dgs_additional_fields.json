@@ -38,8 +38,7 @@
   "moveType": "PortToPort",
   "serviceType": null,
   "complianceDetails": null,
-  "generalComments": [
-  ],
+  "generalComments": ["Comment with Special characters Š, š, Ù, Ú, û, ü, ×, ÷, ², å, œ, Ü, ù, ú, Ž, ñ, æ, ï, Ï, Ï, Þ, Ì, ì, Î, î, ¢, Í, à, á, â, ã, ä, ç, Ľ, ā, ă, ą, ò, ó, ô, õ, ö, ª, ᵫ, Ø, ø, ð, Œ, ÔŽ, ·½, è, ë, é, ê, í, ³, °, Ã-, Ò, Ó, Ô, Õ, Ö, ž, ¡, ™, ©, ^, £, Ñ, Ÿ, Ý, ý, ÿ, §, ®, À, Á, Â, Ã, Ä, Å, Æ, Ç, È, É, Ê, Ë"],
   "customerChangeSummary": [
   ],
   "transactionLocations": [
@@ -93,11 +92,11 @@
       "dunsNumber": null,
       "passThroughCode": null,
       "address": {
-        "unstructuredAddress01": "12345678012345Address Line 3",
-        "unstructuredAddress02": null,
-        "unstructuredAddress03": null,
-        "unstructuredAddress04": null,
-        "street01": null,
+        "unstructuredAddress01": "Š, š, Ù, Ú, û, ü, ×, ÷, ², å, œ, Ü,",
+        "unstructuredAddress02": "ù, ú, Ž, ñ, æ, ï, Ï, Ï, Þ, Ì, ì,",
+        "unstructuredAddress03": "Î, ¢, Í, à, á, â, ã, ä, ç, Ľ, ā, ă",
+        "unstructuredAddress04": "ą, ò, ó, ô, õ, ô, ö, ª, ᵫ, Ø, ø, ð",
+        "street01": "Œ, ÔŽ, ·½",
         "street02": null,
         "city": "CITY",
         "state": "STATE",
@@ -131,7 +130,7 @@
     {
       "partyRole": "Carrier",
       "partyINTTRACompanyId": "888999",
-      "partyAlias": "PARTYALIAS_U01kp2",      
+      "partyAlias": "CMDU",      
       "partyName": "TESTqaCARRIER EDIF",
       "partyName1": "TESTqaCARRIER EDIF",
       "partyName2": null,
