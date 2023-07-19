@@ -17,6 +17,8 @@ public class WaveBLInttraConnectRequest extends ProviderRequest {
 
     private int requestorCompanyId;
 
+    private String requestorEmailAddress;  // persist email address from InttraPrincipal
+
     @JsonIgnore
     private String requestId;
 

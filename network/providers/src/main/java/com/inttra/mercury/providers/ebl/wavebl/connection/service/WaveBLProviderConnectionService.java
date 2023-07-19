@@ -3,6 +3,7 @@ package com.inttra.mercury.providers.ebl.wavebl.connection.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.inttra.mercury.providers.common.utils.Constants.PRINCIPAL_TYPE_USER;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CONNECTION_URL;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT;
 
@@ -50,6 +52,13 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
 
         // Set inttra Company id
         ((WaveBLInttraConnectRequest) providerInvocation.getRequest()).setRequestorCompanyId(requestorNetworkParticipant.getInttraCompanyId());
+
+        String userEmailAddress = null;
+        if(PRINCIPAL_TYPE_USER.equalsIgnoreCase(inttraPrincipal.getPrincipalType())) {
+            userEmailAddress = ((User) inttraPrincipal).getEmailAddress();
+        }
+        // Set requestor Email Address
+        ((WaveBLInttraConnectRequest) providerInvocation.getRequest()).setRequestorEmailAddress(Strings.nullToEmpty(userEmailAddress));
 
         if(!RequestType.Connect.equals(providerInvocation.getRequestType())) {
             throw new IllegalArgumentException("Request type has to be connect");
@@ -120,6 +129,8 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
                                                             .orElseThrow(() -> new IllegalStateException("Wave BL Connection URL is not set"));
         String countryCode = geographyService.getCountryByName(requestorNetworkParticipant.getCustomerPrimaryCountry())
                                              .map(Country::getISOAlpha2Code).orElse("");
-        return String.format(WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT, connectionBaseUrl, requestorNetworkParticipant.getInttraCompanyId().toString(), countryCode, invocation.getRequestId());
+
+        String userEmailAddress = ((WaveBLInttraConnectRequest) invocation.getRequest()).getRequestorEmailAddress();
+        return String.format(WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT, connectionBaseUrl, requestorNetworkParticipant.getInttraCompanyId().toString(), countryCode, invocation.getRequestId(), Strings.nullToEmpty(userEmailAddress));
     }
 }
