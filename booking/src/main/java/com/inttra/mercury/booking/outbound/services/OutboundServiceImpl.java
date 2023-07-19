@@ -588,17 +588,8 @@ public class OutboundServiceImpl implements OutboundService {
                     subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
 
                     try {
-                        Contract copyOfContract;
-                        if (subscription.isRemoveAccentCharacters()) {
-                            copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(inputContract)), inputContract.getClass());
-                        } else {
-                            copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
-                        }
-
-                        if (subscription.isRemoveNewLineCharacters()) {
-                            removeNewLineFromAddressAndComments(copyOfContract);
-                        }
-
+                        Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
+                        
                         Map<String, Object> vars = checkSubscriptionPreferences(subscription, copyOfContract);
                         if(vars != null && !vars.isEmpty()){
                             String payload = (String) vars.get(ServiceHelper.CONTRACT_PAYLOAD);
@@ -607,6 +598,19 @@ public class OutboundServiceImpl implements OutboundService {
                                 copyOfContract = Json.fromJsonString(payload, inputContract.getClass());
                             }
                         }
+                        
+                        if (!ServiceHelper.carrierScacHasSpecialCharConfig(copyOfContract) && subscription.isRemoveAccentCharacters() ) {
+                            // Per requirement, same REMOVE_ACCENT_CHAR preference is used for both Spl Char and Accent. 
+                            // When Carrier Scac has Spl Char translations in config splchar.yaml that takes precedence over removing Accent chars
+                            log.info("No Special char translation was found for carrier scac and REMOVE_ACCENT preference is ON, removing diacritics ..");
+                            copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(inputContract)), inputContract.getClass());
+                        }
+
+                        if (subscription.isRemoveNewLineCharacters()) {
+                            removeNewLineFromAddressAndComments(copyOfContract);
+                        }
+
+
 
                         if (enrichContract) {
                             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
