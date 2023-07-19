@@ -24,8 +24,8 @@ public class ContainerTrackingSearchService {
     public List<com.inttra.mercury.visibility.common.model.versions.v1.external.Container> getEvents_v1(String inttraBookingReference,
                                                                                                         String carrierBookingReference,
                                                                                                         String billOfLadingNumber,
-                                                                                                        String equipmentReference) {
-        List<Container> result =  getEvents(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference);
+                                                                                                        String equipmentReference, Integer companyId) {
+        List<Container> result =  getEvents(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference, companyId);
         return convertContainersToVersion1(result);
 
     }
@@ -33,39 +33,39 @@ public class ContainerTrackingSearchService {
     public List<Container> getEvents_v1_2(String inttraBookingReference,
                                           String carrierBookingReference,
                                           String billOfLadingNumber,
-                                          String equipmentReference) {
-        return getEvents(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference);
+                                          String equipmentReference, Integer companyId) {
+        return getEvents(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference, companyId);
     }
 
     private List<Container> getEvents(String inttraBookingReference,
                                       String carrierBookingReference,
                                       String billOfLadingNumber,
-                                      String equipmentReference) {
+                                      String equipmentReference, Integer companyId) {
         if (inttraBookingReference != null) {
-            return containerTrackingService.searchContainerEventsByBkInttraReference(toUpperCaseAndTrim(inttraBookingReference));
+            return containerTrackingService.searchContainerEventsByBkInttraReference(toUpperCaseAndTrim(inttraBookingReference), companyId);
         } else if (carrierBookingReference != null) {
-            return containerTrackingService.searchContainerEventsByBookingNumber(toUpperCaseAndTrim(carrierBookingReference));
+            return containerTrackingService.searchContainerEventsByBookingNumber(toUpperCaseAndTrim(carrierBookingReference), companyId);
         } else if (billOfLadingNumber != null) {
-            return containerTrackingService.searchContainerEventsByBillOfLading(toUpperCaseAndTrim(billOfLadingNumber));
+            return containerTrackingService.searchContainerEventsByBillOfLading(toUpperCaseAndTrim(billOfLadingNumber), companyId);
         } else if (equipmentReference != null) {
-            return containerTrackingService.searchContainerEventsByEquipmentId(toUpperCaseAndTrim(equipmentReference));
+            return containerTrackingService.searchContainerEventsByEquipmentId(toUpperCaseAndTrim(equipmentReference), companyId);
         } else {
             return Collections.emptyList();
         }
     }
 
-    public List<com.inttra.mercury.visibility.common.model.versions.v1.external.Container> broadSearchEvents_v1(String broadSearchKey) {
-        List<Container> result =  broadSearchEvents(broadSearchKey);
+    public List<com.inttra.mercury.visibility.common.model.versions.v1.external.Container> broadSearchEvents_v1(String broadSearchKey, Integer companyId) {
+        List<Container> result =  broadSearchEvents(broadSearchKey, companyId);
         return convertContainersToVersion1(result);
     }
 
-    public List<Container> broadSearchEvents_v1_2(String broadSearchKey) {
-        return broadSearchEvents(broadSearchKey);
+    public List<Container> broadSearchEvents_v1_2(String broadSearchKey, Integer companyId) {
+        return broadSearchEvents(broadSearchKey, companyId);
     }
 
-    private List<Container> broadSearchEvents(String broadSearchKey) {
+    private List<Container> broadSearchEvents(String broadSearchKey, Integer companyId) {
         if (broadSearchKey != null) {
-            return containerTrackingService.searchContainerEventsThroughAllKeys(toUpperCaseAndTrim(broadSearchKey));
+            return containerTrackingService.searchContainerEventsThroughAllKeys(toUpperCaseAndTrim(broadSearchKey), companyId);
         }
         return Collections.emptyList();
     }

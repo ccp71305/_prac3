@@ -4,6 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.Entitlement;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,6 +18,8 @@ import java.util.stream.Collectors;
 @Slf4j
 @Singleton
 public class ParticipantService {
+
+    public static final String PREMIUM_VISIBILITY = "PremiumVisibility";
     private static final String INTTRA_COMPANY_ID = "1000";
     private final ParticipantAliasService participantAliasService;
     private final NetworkParticipantService networkParticipantService;
@@ -123,4 +127,24 @@ public class ParticipantService {
                 .orElse(getByInntraCompanyId(aliasValue).orElse(null));
     }
 
+    @WithLocalCache(cacheName = "PREMIUM_VISIBILITY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    public boolean hasPremiumVisibility(Integer companyId) {
+        boolean hasPremiumVisibility = false;
+        if (null != companyId && companyId >0) {
+            Optional<NetworkParticipant> participant =  networkParticipantService. getByInttraCompanyId(companyId.toString());
+            if(participant.isPresent()) {
+                List<Entitlement> entitlements = networkParticipantService.getEntitlements(participant.get().getId());
+                if (null != entitlements && !entitlements.isEmpty()) {
+                    hasPremiumVisibility = entitlements.stream().filter(entitlement -> ModuleType.ContainerEvent == entitlement.getModule()).anyMatch(this::hasPremiumVisibilitySubModule);
+                }
+            }
+        }
+
+        return hasPremiumVisibility;
+    }
+
+    private boolean hasPremiumVisibilitySubModule(Entitlement entitlement) {
+        return  entitlement.getSubModules() != null && !entitlement.getSubModules().isEmpty() &&
+                entitlement.getSubModules().stream().anyMatch(subModuleEntitlement -> PREMIUM_VISIBILITY.equals(subModuleEntitlement.getSubModule()));
+    }
 }
