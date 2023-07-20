@@ -6,6 +6,7 @@ import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
@@ -23,8 +24,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.Sche
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.log4j.Level;
-import org.apache.log4j.LogManager;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaRDD;
@@ -53,7 +52,6 @@ import java.util.Set;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.apache.spark.sql.functions.regexp_replace;
@@ -65,6 +63,7 @@ public class ExportService implements Serializable {
     private final static String STAR = "*";
     private final static String MOST_RECENT_PORT_PAIR = "most_recent_port_pair";
     private final static String S3_Prefix = "s3://";
+    private static final String S3A_PREFIX = "s3a://";
     private final static String KEY_DELIMITER = "_";
     private final static int LLOYDS_CHARACTER_LIMIT = 7;
     private final static int LLOYDS_CHARACTER_LIMIT_INDEX = LLOYDS_CHARACTER_LIMIT-1;
@@ -124,37 +123,41 @@ public class ExportService implements Serializable {
         this.s3WorkspaceService = s3WorkspaceService;
 
         sparkConf = new SparkConf().setAppName("OsOutboundProcess").setMaster(SparkConfigDefaultValues.SPARK_MASTER.getDefaultValue());
-        SparkConfig sparkConfig= oceanSchedulesOutboundProcessorConfiguration.getSparkConfig();
+        SparkConfig sparkConfig = oceanSchedulesOutboundProcessorConfiguration.getSparkConfig();
+
+        sparkConf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.key, sparkConfig.getDriverMaxResultSize());
+        sparkConf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), sparkConfig.getDriverMemory());
+        sparkConf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.key, sparkConfig.getExecutorMemory());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), sparkConfig.getHadoopFsS3aFastUpload());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), sparkConfig.getHadoopValidateOutputSpecs());
+        sparkConf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), sparkConfig.getKryoserializerBuffer());
         sparkConf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCES.key, sparkConfig.getExecutorInstances());
         sparkConf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.key, sparkConfig.getExecutorCores());
-        sparkConf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.key, sparkConfig.getExecutorMemory());
-        sparkConf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.key, sparkConfig.getDriverMaxResultSize());
+        if (!Strings.isNullOrEmpty(sparkConfig.getTempDir())) {
+            sparkConf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), sparkConfig.getTempDir());
+        }
+
+        // Non yaml configurable
+        sparkConf.set("spark.hadoop.mapreduce.fileoutputcommitter.algorithm.version","2");
+        sparkConf.set("spark.hadoop.mapreduce.fileoutputcommitter.cleanup-failures.ignored","true");
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_THREADS_MAX.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_THREADS_MAX.getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_SERIALIZER.key, SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
+        sparkConf.set("spark.sql.jsonGenerator.ignoreNullFields", "false");
+        sparkConf.registerKryoClasses(new Class[]{DeltaPortPairSchedule.class, PortPairSchedule.class});
+
+/*
         sparkConf.set("spark.dynamicAllocation.enabled", sparkConfig.getDynamicAllocation());
         // cleanup worker directories, check every 5 minutes
         sparkConf.set("spark.worker.cleanup.enabled", "true");
         sparkConf.set("spark.worker.cleanup.interval", "600");
         sparkConf.set("spark.executor.memoryOverhead","1000");
         sparkConf.set("spark.driver.memoryOverhead","1000");
-        sparkConf.set("spark.sql.jsonGenerator.ignoreNullFields", "false");
         LogManager.getLogger("org").setLevel(Level.ERROR);
         LogManager.getLogger("akka").setLevel(Level.ERROR);
-        sparkConf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), sparkConfig.getDriverMemory());
-
-        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), sparkConfig.getHadoopFsS3aFastUpload());
-        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), sparkConfig.getHadoopValidateOutputSpecs());
-        sparkConf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), sparkConfig.getKryoserializerBuffer());
-
-        if (!Strings.isNullOrEmpty(sparkConfig.getTempDir())) {
-            sparkConf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), sparkConfig.getTempDir());
-        }
-
-        // Non yaml configurable
-        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getDefaultValue());
-        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getDefaultValue());
-        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_THREADS_MAX.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_THREADS_MAX.getDefaultValue());
-        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.key, SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getDefaultValue());
-        sparkConf.set(SparkConfigKeys.SPARK_SERIALIZER.key, SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
-
+*/
     }
 
     public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String outboundProcessingDate, String fullDateFolder, String deltaDateFolder, String rootWorkflowId) throws Exception {
@@ -357,13 +360,13 @@ public class ExportService implements Serializable {
 
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
-        Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).format("org.apache.spark.sql.execution.datasources.json.JsonFileFormat").json(S3_Prefix + fileName);
+        Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).format("org.apache.spark.sql.execution.datasources.json.JsonFileFormat").json(S3A_PREFIX + fileName);
         return removeCharacters(outboundPortPairs, REMOVE_INVALID_CHAR_REGEX).javaRDD();
     }
 
     private JavaRDD<Row> getDeltaJavaRDD(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
-        Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).format("org.apache.spark.sql.execution.datasources.json.JsonFileFormat").json(S3_Prefix + fileName);
+        Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).format("org.apache.spark.sql.execution.datasources.json.JsonFileFormat").json(S3A_PREFIX + fileName);
         return removeCharacters(outboundPortPairs, REMOVE_INVALID_CHAR_REGEX).javaRDD();
     }
 
