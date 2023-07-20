@@ -991,7 +991,7 @@ public class EdiCustomizationsTest {
 
         TransactionParty carrier = TransactionParty.builder()
                 .partyRole(PartyRole.Carrier.toString())
-                .partyResolvedAlias("ABCD")
+                .partyResolvedAlias("MOLU")
                 .build();
 
         confirmPendingMessage.setParties(Collections.singletonList(carrier));
