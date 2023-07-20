@@ -40,4 +40,6 @@ public class EnvironmentConfig {
     private String paycargoLinkEnabled;
 
     private List<String> paycargoEnabledCountries;
+
+    private String eblDashboardUrl;
 }
