@@ -983,4 +983,58 @@ public class EdiCustomizationsTest {
                 .build();
     }
 
+
+    @Test
+    public void testHeinekenNoSCACMapping(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("ABCD CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("ABCD ADDR1")
+                                                .unstructuredAddress02("ABCD ADDR2")
+                                                .street01("ABCD STRT1")
+                                                .postalCode("1234 NY")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo(null);
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("ABCD CARRIER COMPANY ABCD ADDR1 ABCD ADDR2 ABCD STRT1 1234 NY");
+
+    }
+
 }
