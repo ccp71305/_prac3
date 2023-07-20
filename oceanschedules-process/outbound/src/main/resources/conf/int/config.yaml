@@ -19,7 +19,6 @@ sparkConfig:
   hadoopFsS3aFastUpload: true
   hadoopValidateOutputSpecs: false
   kryoserializerBuffer: 512k
-  executorInstance: 1
   outputPartitionCount: 10
   tempDir: /app01
 

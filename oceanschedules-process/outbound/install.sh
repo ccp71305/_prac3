@@ -16,4 +16,4 @@ mv ${RELEASE_NAME}.jar /app
 # yaml config is resources folder by ENV
 ls -l /app
 cd /app
-exec java -Xms512m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar
+exec java -Xms512m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar ${ENV}

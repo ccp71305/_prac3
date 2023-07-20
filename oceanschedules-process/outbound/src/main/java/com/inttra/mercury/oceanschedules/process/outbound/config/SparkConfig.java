@@ -44,5 +44,7 @@ public class SparkConfig implements Serializable {
     @NotNull
     @Size(min = 1)
     private String kryoserializerBuffer;
+
+    private String outputPartitionCount;
 }
 
