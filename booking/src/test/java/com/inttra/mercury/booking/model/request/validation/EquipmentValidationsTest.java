@@ -494,7 +494,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assert.assertEquals(0, errors.size());
     }
 
     @Test
@@ -506,7 +506,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assert.assertEquals(0, errors.size());
     }
 
     @Test

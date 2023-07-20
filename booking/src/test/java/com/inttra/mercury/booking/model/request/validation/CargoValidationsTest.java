@@ -1624,9 +1624,9 @@ public class CargoValidationsTest {
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
 
         Assert.assertNotNull(validationContext);
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertTrue(validationContext.getValidationErrors().size()==1);
-        Assert.assertTrue(validationContext.getValidationErrors().get(0).getMessage().equals("Invalid Package Type ABCD is provided at the INNER Pack level in Cargo Line 2."));
+        Assert.assertFalse(validationContext.hasValidationError());
+        Assert.assertTrue(validationContext.getValidationErrors().size()==0);
+       // Assert.assertTrue(validationContext.getValidationErrors().get(0).getMessage().equals("Invalid Package Type ABCD is provided at the INNER Pack level in Cargo Line 2."));
     }
 
 }

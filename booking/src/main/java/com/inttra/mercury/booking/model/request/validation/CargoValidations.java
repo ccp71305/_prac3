@@ -178,7 +178,8 @@ public class CargoValidations {
                 // Enabling specific DGS rules per ION-2753
                 dgsApiValidations.validate(packageDetail.getDangerousGoods(), errors, bookingRequestContract.getChannel(), 
                         bookingRequestContract.calcEquipment());
-            }else{
+            }/*else{
+            //PDSUPPORT-130259
                 //currently implementing only package type validation for NON-DGS as per scope of ION-4367
                 //Other missing validations will be implemented after confirmation from Product
                 if (StringUtils.isNotBlank(packageDetail.getTypeValue())) {
@@ -190,7 +191,7 @@ public class CargoValidations {
                 if (StringUtils.isNotBlank(packageDetail.getInInTypeValue())) {
                     validateInInPackageTypeValue(packageDetail, errors, index+1);
                 }
-            }
+            }*/
 
             //221063 : SGP Container Number collections
             if (packageDetail.getSplitGoodsDetailsList() != null && !packageDetail.getSplitGoodsDetailsList().isEmpty()) {

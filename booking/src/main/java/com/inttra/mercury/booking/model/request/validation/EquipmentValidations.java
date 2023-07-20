@@ -181,9 +181,10 @@ public class EquipmentValidations {
                                 validationHelper));
                     }
                 }
-            }else{
+            }//PDSUPPORT-130238
+            /*else{
                 checkHaulageArrangement(equipment.getHaulage(), errors);
-            }
+            }*/
 
             //check references
             if(equipment.getReferences() != null){
