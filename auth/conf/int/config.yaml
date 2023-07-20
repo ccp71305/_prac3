@@ -140,6 +140,7 @@ environmentConfig:
   paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
   paycargoLinkEnabled: ${awsps:/inttra/int/mercuryservices/payment/paycargolink/enable}
   paycargoEnabledCountries: [UNITED STATES]
+  eblDashboardUrl: https://ebl-alpha.inttra.com
 
 ptuiConfig:
   createUserURL: https://alpha.inttra.com/portalservices/delphi/user/create
