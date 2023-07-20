@@ -106,6 +106,25 @@ public class ServiceHelper {
         }
         return vars;
     }
+    
+    public static boolean carrierScacHasSpecialCharConfig(Contract copyOfContract) {
+        boolean rv = false;
+        if (copyOfContract instanceof BookingRequestContract) {
+            Optional<TransactionParty> carrier = copyOfContract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
+            if (carrier.isPresent()) {
+                String carrierScac = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ? 
+                        carrier.get().getPartyAlias() : 
+                        carrier.get().getPartyResolvedAlias();
+                
+                log.info("check if carrier scac {} has special char translations in splchar.yaml ..", carrierScac);
+                if (splChar != null && !splChar.isEmpty() && splChar.get(carrierScac) != null) {
+                    rv = true;
+                    log.info("Special Character translation config values found for carrier scac {}", carrierScac);
+                }
+            }
+        }
+        return rv;
+    }
 
     private static Map<String, Object> doSpecialCharTranslation(Contract copyOfContract) {
         Map<String, Object> vars = new HashMap<>();
