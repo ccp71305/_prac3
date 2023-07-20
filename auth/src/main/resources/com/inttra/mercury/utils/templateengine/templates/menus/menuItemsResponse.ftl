@@ -93,10 +93,17 @@
           - itemName: siSearch
             itemLabel: ${langBundle['header.label.search']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/searchSi#/search/{ts}
-<#if roles?contains("3001") || roles?contains("3002") || roles?contains("3021") || roles?contains("3022") || roles?contains("3023") || roles?contains("3024") || roles?contains("3025") || roles?contains("3026") || roles?contains("3027") || roles?contains("3028")>
+<#if roles?contains("3001") || roles?contains("3002") || roles?contains("3021") || roles?contains("3022") || roles?contains("3023") || roles?contains("3024") || roles?contains("3025") || roles?contains("3026") || roles?contains("3027") || roles?contains("3028") || roles?contains("800020") || (inttraCompanyId?matches("1000")) || roles?contains("COMPANY_USER_ADMIN") || roles?contains("EBL_ACTION_USER")>
       - itemName: billOfLading
         itemLabel: ${langBundle['header.label.bill.of.lading']}
         childItems:
+    <#if roles?contains("800020") || (inttraCompanyId?matches("1000")) || roles?contains("COMPANY_USER_ADMIN") || roles?contains("EBL_ACTION_USER")>
+        <#if uiConfigurationFlags['eblDashboardEnabled']>
+          - itemName: ebldashboard
+            itemLabel: ${langBundle['header.label.bill.of.lading.ebill.of.lading']}
+            itemLinkUrl: ${environmentConfig.eblDashboardUrl}/ebl/dashboard
+        </#if>
+    </#if>
     <#if roles?contains("3026")>
           - itemName: blCreateNew
             itemLabel: ${langBundle['header.label.new']}
