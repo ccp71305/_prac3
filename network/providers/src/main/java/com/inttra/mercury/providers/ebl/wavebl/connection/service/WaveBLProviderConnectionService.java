@@ -66,11 +66,8 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         }
 
         providerInvocation.setRequestId(UUID.randomUUID().toString());
-    }
 
-    @Override
-    protected void providerSpecificProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-
+        // Set the status
         Optional<ProviderInvocation> latestProviderInvocationFromDB = getLatestProviderInvocationByPartnership(providerInvocation.getProviderType(),
                 providerInvocation.getProviderNetworkParticipantId(),
                 providerInvocation.getRequestorNetworkParticipantId());
@@ -83,7 +80,11 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         else {
             providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTION_REQUESTED.name());
         }
-        updateInvocationStatus(inttraPrincipal, providerInvocation);
+    }
+
+    @Override
+    protected void providerSpecificProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
+        // NA
     }
 
     @Override
