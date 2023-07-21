@@ -1629,4 +1629,39 @@ public class CargoValidationsTest {
        // Assert.assertTrue(validationContext.getValidationErrors().get(0).getMessage().equals("Invalid Package Type ABCD is provided at the INNER Pack level in Cargo Line 2."));
     }
 
+
+    @Test
+    public void testInvalidCountForDGS (){
+        PackageDetails outer = new PackageDetails();
+        outer.setLineNumber(1);
+        outer.setTypeCode("IMO");
+        DangerousGoods dangerous0 = new DangerousGoods();
+        dangerous0.setUndgNumber("1234");
+        outer.setDangerousGoods(Collections.singletonList(dangerous0));
+        PackageDetails inner = new PackageDetails();
+        inner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
+        inner.setLineNumber(1);
+        inner.setInTypeCode("EDI");
+        PackageDetails innerInner = new PackageDetails();
+        innerInner.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        innerInner.setLineNumber(1);
+        innerInner.setInInTypeCode("ShortName");
+        List<PackageDetails> packages = new ArrayList<>();
+        packages.add(outer);
+        packages.add(inner);
+        packages.add(innerInner);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(packages);
+        List<ValidationError> errors0 = new ArrayList<>();
+
+        for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
+            PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
+            cargoValidations.validatePackageDetails(packageDetail,errors0,index+1);
+        }
+        assertThat(errors0).isNotEmpty();
+        Assert.assertEquals(2,errors0.size() );
+        Assert.assertTrue(errors0.stream().anyMatch(error->error.getCode().equals(CargoValidations.ERROR_997021)));
+
+    }
+
 }
