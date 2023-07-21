@@ -121,7 +121,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         providerInvocation.setStatus(WaveBLInvocationStatus.ERROR.name());
         optionalWaveBLResponse.ifPresent(response -> {
             log.info("wave bl response: %s", JsonSupport.toJson(response));
-            providerInvocation.setResponse(WaveBLInttraResponse.builder().waveBLResponse(response).build());
+            providerInvocation.setResponse(WaveBLInttraResponse.newBuilder(response).build());
             if (response.getErrorCode() == SUCCESS_CODE) {
                 providerInvocation.setStatus(WaveBLInvocationStatus.REGISTRATION_SUBMITTED.name());
             }

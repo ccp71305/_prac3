@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.inttra.mercury.providers.common.utils.Constants.PRINCIPAL_TYPE_USER;
@@ -69,7 +70,19 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
 
     @Override
     protected void providerSpecificProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-        providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTION_REQUESTED.name());
+
+        Optional<ProviderInvocation> latestProviderInvocationFromDB = getLatestProviderInvocationByPartnership(providerInvocation.getProviderType(),
+                providerInvocation.getProviderNetworkParticipantId(),
+                providerInvocation.getRequestorNetworkParticipantId());
+
+        // Once the previous status is Connected, All future requests should be connected.
+        if(latestProviderInvocationFromDB.isPresent() &&
+                (WaveBLInvocationStatus.CONNECTED.name().equalsIgnoreCase(latestProviderInvocationFromDB.get().getStatus()))) {
+            providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTED.name());
+        }
+        else {
+            providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTION_REQUESTED.name());
+        }
         updateInvocationStatus(inttraPrincipal, providerInvocation);
     }
 
