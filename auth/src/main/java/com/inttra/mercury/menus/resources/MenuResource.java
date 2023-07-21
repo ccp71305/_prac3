@@ -18,6 +18,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
@@ -34,7 +35,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Singleton
 @Path("/menus")
@@ -43,6 +46,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class MenuResource {
     private final String SERVICE_NAME_INTRANSIT_VISIBILITY = "intransitvisibility";
+    private final String UI_CONFIGURATION_CACHE_KEY = "UI_CONFIGURATION_CACHE";
 
     private List<Menu> moduleItemsResponse;
     private final String COMMON_MODULE_ENTITLEMENTS = " Administration Profile Shipment Shop";
@@ -57,6 +61,8 @@ public class MenuResource {
 
     private Cache<String, List<Menu>> menuCache;
     private Cache<String, List<Menu>> headerCache;
+
+    private Cache<String, List<UIConfigurationEntry>> uiConfigurationCache;
 
     private SamlConfig samlConfig;
 
@@ -83,6 +89,8 @@ public class MenuResource {
 
             menuCache = CacheBuilder.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
             headerCache = CacheBuilder.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
+            uiConfigurationCache = CacheBuilder.newBuilder().expireAfterWrite(30, TimeUnit.MINUTES).build();
+
         } catch (IOException | TemplateException e) {
             e.printStackTrace();
         }
@@ -133,6 +141,8 @@ public class MenuResource {
                     .showPaycargoPaymentLink(isPaycargoLinkEnabled(loggedInUser))
                     .showIntransitvisibilityLink(enableIntransitVisibility)
                     .intransitvisibilityLink(intransitVisibilityLink)
+                    .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
+                    .uiConfigurationFlags(getUIConfigurationFlags())
                     .build());
 
             return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
@@ -140,6 +150,17 @@ public class MenuResource {
             log.error("Menu template Processing Failure", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private Map<String, Boolean> getUIConfigurationFlags() {
+        List<UIConfigurationEntry> uiConfigurationEntries = uiConfigurationCache.getIfPresent(UI_CONFIGURATION_CACHE_KEY);
+        if(uiConfigurationEntries == null || uiConfigurationEntries.isEmpty()) {
+            uiConfigurationEntries = uiConfigurationService.fetchAllUIConfigurations();
+            uiConfigurationCache.put(UI_CONFIGURATION_CACHE_KEY, uiConfigurationEntries);
+        }
+        return uiConfigurationEntries.stream().filter(Objects::nonNull)
+                .filter(config -> "true".equalsIgnoreCase(config.getValue()) || "false".equalsIgnoreCase(config.getValue()))
+                .collect(Collectors.toMap(config -> config.getName(), config -> Boolean.parseBoolean(config.getValue())));
     }
 
     private boolean isPaycargoLinkEnabled(User loggedInUser){
