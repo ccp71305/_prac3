@@ -2,7 +2,9 @@ package com.inttra.mercury.bl.model;
 
 public enum EblProviderCode {
     TRADELENS("TRADELENS", "TR"),
-    WAVE_BL("WAVE BL", "WL"),
+    @Deprecated
+    WAVE_BL("WaveBL", "WL"),
+    WaveBL("WaveBL", "WL"),
     CARGO_X("CargoX", "CX"),
     ESSDOCS("essDOCS", "ED"),
     BOLERO("Bolero", "BO");

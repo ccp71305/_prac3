@@ -61,7 +61,13 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         // Persist files
         populateDynamodbFileFields(titleDocumentSummaryADto, eblDocument);
         saveAsJsonFileIntoS3(eblDocument);
-        return eblProviderDocumentDao.save(eblDocument);
+        eblDocument =  eblProviderDocumentDao.save(eblDocument);
+        try {
+            s3BucketManager.saveEblJsonForEtlJob(eblDocument);
+        } catch (Exception e) {
+            log.warn("ETL Json s3 saving failed", e);
+        }
+        return eblDocument;
     }
 
     @Override
@@ -74,6 +80,11 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         saveAsJsonFileIntoS3(eblDocument);
         eblDocument = eblProviderDocumentDao.save(eblDocument);
         inactivateDocumentStatus(eblDocument.getEblNumber(), eblDocument.getDocumentOwnerCompanyId());
+        try {
+            s3BucketManager.saveEblJsonForEtlJob(eblDocument);
+        } catch (Exception e) {
+            log.warn("ETL Json s3 saving failed", e);
+        }
         return eblDocument;
     }
 
@@ -111,7 +122,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setAudit(audit);
 
         // Transaction Meta Data
-        eblDocument.setEblProviderCode(EblProviderCode.WAVE_BL);
+        eblDocument.setEblProviderCode(EblProviderCode.WaveBL);
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         String shipperName = titleDocumentSummaryADto.getShipperName();
         eblDocument.setShipperName(shipperName);
@@ -208,7 +219,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     }
 
     private void saveAsJsonFileIntoS3(EblDocument eblDocument) {
-        String s3Uri = s3BucketManager.saveEblDocumentIntoS3(eblDocument);
+        String s3Uri = s3BucketManager.saveEblDocument(eblDocument);
         eblDocument.setDatastoreType(DatastoreType.S3);
         // remove document before saving into DB to avoid large data
         eblDocument.setDocument(null);
