@@ -99,4 +99,4 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
 
 txTrackingEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event_ce
-enableLoggingPayload : true
+enableLoggingPayload : false
