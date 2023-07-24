@@ -26,7 +26,12 @@ import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.CookieParam;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -36,6 +41,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -142,7 +150,7 @@ public class MenuResource {
                     .showIntransitvisibilityLink(enableIntransitVisibility)
                     .intransitvisibilityLink(intransitVisibilityLink)
                     .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
-                    .uiConfigurationFlags(getUIConfigurationFlags())
+                    .uiConfigurationFlags(getUIConfigurationFlags(loggedInUser))
                     .build());
 
             return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
@@ -152,12 +160,24 @@ public class MenuResource {
         }
     }
 
-    private Map<String, Boolean> getUIConfigurationFlags() {
-        List<UIConfigurationEntry> uiConfigurationEntries = uiConfigurationCache.getIfPresent(UI_CONFIGURATION_CACHE_KEY);
-        if(uiConfigurationEntries == null || uiConfigurationEntries.isEmpty()) {
-            uiConfigurationEntries = uiConfigurationService.fetchAllUIConfigurations();
-            uiConfigurationCache.put(UI_CONFIGURATION_CACHE_KEY, uiConfigurationEntries);
+    private Map<String, Boolean> getUIConfigurationFlags(User loggedInUser) {
+        List<UIConfigurationEntry> uiConfigurationEntries = new ArrayList<>();
+        try {
+            uiConfigurationEntries.addAll(uiConfigurationCache.get(UI_CONFIGURATION_CACHE_KEY, new Callable<List<UIConfigurationEntry>>() {
+                @Override
+                public List<UIConfigurationEntry> call() throws Exception {
+                    return uiConfigurationService.fetchAllUIConfigurations();
+                }
+            }));
+        } catch (ExecutionException e) {
+            log.error("Error while generating UI configuration", e);
         }
+
+        Optional<UIConfigurationEntry> premiumVisibilityConfig = uiConfigurationService.getPremiumVisibilityFlag(loggedInUser);
+        if(premiumVisibilityConfig.isPresent()) {
+            uiConfigurationEntries.add(premiumVisibilityConfig.get());
+        }
+
         return uiConfigurationEntries.stream().filter(Objects::nonNull)
                 .filter(config -> "true".equalsIgnoreCase(config.getValue()) || "false".equalsIgnoreCase(config.getValue()))
                 .collect(Collectors.toMap(config -> config.getName(), config -> Boolean.parseBoolean(config.getValue())));
