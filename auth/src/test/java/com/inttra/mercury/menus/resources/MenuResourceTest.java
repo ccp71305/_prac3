@@ -92,7 +92,8 @@ public class MenuResourceTest {
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
                 .build());
         when(uiConfigurationService.fetchAllUIConfigurations(any(User.class)))
-                .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("eblDashboardEnabled").value("true").build()));
+                .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("eblDashboardEnabled").value("true").build(),
+                        UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
     }
 
     @Test
@@ -204,18 +205,20 @@ public class MenuResourceTest {
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
                 .build();
 
-        loggedInUser.setId("1001");
+        // Premium Visibility - Turned on
+        loggedInUser.setId("1006");
         loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
         loggedInUser.setLegacyRoles(Collections.emptySet());
         when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
-
-
-        // Premium Visibility - Turned on
         when(uiConfigurationService.fetchAllUIConfigurations(any(User.class)))
                 .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("true").build()));
         validateMenu(securityContext, menu -> "lvByShippeo".equalsIgnoreCase(menu.getItemName()));
 
         // Premium Visibility - Turned Off
+        loggedInUser.setId("1007");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
         when(uiConfigurationService.fetchAllUIConfigurations(any(User.class)))
                 .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
         validateMenu(securityContext, menu -> !"lvByShippeo".equalsIgnoreCase(menu.getItemName()));
