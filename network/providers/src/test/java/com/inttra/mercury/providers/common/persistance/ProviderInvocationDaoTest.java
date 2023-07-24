@@ -76,7 +76,7 @@ public class ProviderInvocationDaoTest {
                 .build();
         dao.insertProviderInvocation(invocation);
         WaveBLResponse waveBLResponse = WaveBLResponse.builder().errorCode(121).errorMessage("TestErrrorMeesage").exception("Test exception").build();
-        invocation.setResponse(WaveBLInttraResponse.builder().waveBLResponse(waveBLResponse).build());
+        invocation.setResponse(WaveBLInttraResponse.newBuilder(waveBLResponse).build());
         invocation.setStatus("FAILED");
         dao.updateProviderInvocationResponse(invocation);
 

@@ -54,7 +54,9 @@ public class WaveBLTransitionMapping {
         WAVEBL_TRANSITION_MAPPING.put(new Transition(Optional.of(CONNECTED) , NONE),new Failure(CONNECTED, NONE));
         WAVEBL_TRANSITION_MAPPING.put(new Transition(Optional.of(CONNECTED) , REGISTRATION_SUBMITTED),new Failure(CONNECTED, REGISTRATION_SUBMITTED));
         WAVEBL_TRANSITION_MAPPING.put(new Transition(Optional.of(CONNECTED) , ERROR),new Failure(CONNECTED, ERROR));
-        WAVEBL_TRANSITION_MAPPING.put(new Transition(Optional.of(CONNECTED) , CONNECTION_REQUESTED),new Failure(CONNECTED, CONNECTION_REQUESTED));
+
+        // Once the previous status is connected. All new requests will be connected
+        WAVEBL_TRANSITION_MAPPING.put(new Transition(Optional.of(CONNECTED) , CONNECTION_REQUESTED),new Success(CONNECTED));
         WAVEBL_TRANSITION_MAPPING.put(new Transition(Optional.of(CONNECTED) , CONNECTED),new Success(CONNECTED));
     }
 
