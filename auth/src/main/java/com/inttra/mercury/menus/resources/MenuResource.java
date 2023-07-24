@@ -26,7 +26,12 @@ import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.CookieParam;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -142,7 +147,7 @@ public class MenuResource {
                     .showIntransitvisibilityLink(enableIntransitVisibility)
                     .intransitvisibilityLink(intransitVisibilityLink)
                     .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
-                    .uiConfigurationFlags(getUIConfigurationFlags())
+                    .uiConfigurationFlags(getUIConfigurationFlags(loggedInUser))
                     .build());
 
             return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
@@ -152,10 +157,10 @@ public class MenuResource {
         }
     }
 
-    private Map<String, Boolean> getUIConfigurationFlags() {
+    private Map<String, Boolean> getUIConfigurationFlags(User loggedInUser) {
         List<UIConfigurationEntry> uiConfigurationEntries = uiConfigurationCache.getIfPresent(UI_CONFIGURATION_CACHE_KEY);
         if(uiConfigurationEntries == null || uiConfigurationEntries.isEmpty()) {
-            uiConfigurationEntries = uiConfigurationService.fetchAllUIConfigurations();
+            uiConfigurationEntries = uiConfigurationService.fetchAllUIConfigurations(loggedInUser);
             uiConfigurationCache.put(UI_CONFIGURATION_CACHE_KEY, uiConfigurationEntries);
         }
         return uiConfigurationEntries.stream().filter(Objects::nonNull)
