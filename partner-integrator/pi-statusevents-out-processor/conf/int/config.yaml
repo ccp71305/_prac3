@@ -1,15 +1,3 @@
-server:
-  type: default
-  rootPath: /booking
-  applicationContextPath: /
-  adminContextPath: /admin
-  applicationConnectors:
-    - type: http
-      port: 8080
-  adminConnectors:
-    - type: http
-      port: 8081
-
 logging:
   level: INFO
   loggers:
@@ -103,3 +91,4 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
 
 txTrackingEventTopicArn : arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event_ce
+enableLoggingPayload : true
