@@ -7,7 +7,6 @@ import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.persistence.aurora.UIConfigurationReadMapper;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,16 +28,12 @@ public class UIConfigurationService {
                 ? Boolean.parseBoolean(uiConfigurationEntry.getValue()) : false;
     }
 
-    public List<UIConfigurationEntry> fetchAllUIConfigurations(User loggedInUser) {
-        List<UIConfigurationEntry> results = new ArrayList<>();
-        results.addAll(mapper.selectAll());
-        getPremiumVisibilityFlag(loggedInUser.getNetworkParticipantId())
-                .ifPresent(config -> results.add(config));
-        return results;
+    public List<UIConfigurationEntry> fetchAllUIConfigurations() {
+        return mapper.selectAll();
     }
 
-    private Optional<UIConfigurationEntry> getPremiumVisibilityFlag(int networkParticipantId) {
-        UIConfigurationEntry result = mapper.getPremiumVisibilityFlag(networkParticipantId);
+    public Optional<UIConfigurationEntry> getPremiumVisibilityFlag(User loggedInUser) {
+        UIConfigurationEntry result = mapper.getPremiumVisibilityFlag(loggedInUser.getNetworkParticipantId());
         if(result == null) {
             result = UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build(); // default value
         }

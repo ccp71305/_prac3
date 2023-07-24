@@ -26,6 +26,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -91,9 +92,10 @@ public class MenuResourceTest {
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
                 .build());
-        when(uiConfigurationService.fetchAllUIConfigurations(any(User.class)))
-                .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("eblDashboardEnabled").value("true").build(),
-                        UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
+        when(uiConfigurationService.fetchAllUIConfigurations())
+                .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("eblDashboardEnabled").value("true").build()));
+        when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
+                .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
     }
 
     @Test
@@ -126,7 +128,8 @@ public class MenuResourceTest {
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
                 .build());
-
+        when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
+                .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
 
@@ -205,23 +208,21 @@ public class MenuResourceTest {
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
                 .build();
 
-        // Premium Visibility - Turned on
+        // Premium Visibility - Turned off
         loggedInUser.setId("1006");
         loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
         loggedInUser.setLegacyRoles(Collections.emptySet());
         when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
-        when(uiConfigurationService.fetchAllUIConfigurations(any(User.class)))
-                .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("true").build()));
-        validateMenu(securityContext, menu -> "lvByShippeo".equalsIgnoreCase(menu.getItemName()));
+        validateMenu(securityContext, menu -> !"lvByShippeo".equalsIgnoreCase(menu.getItemName()));
 
-        // Premium Visibility - Turned Off
+        // Premium Visibility - Turned on
         loggedInUser.setId("1007");
         loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
         loggedInUser.setLegacyRoles(Collections.emptySet());
         when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
-        when(uiConfigurationService.fetchAllUIConfigurations(any(User.class)))
-                .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
-        validateMenu(securityContext, menu -> !"lvByShippeo".equalsIgnoreCase(menu.getItemName()));
+        when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
+                .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("true").build()));
+        validateMenu(securityContext, menu -> "lvByShippeo".equalsIgnoreCase(menu.getItemName()));
     }
 
     private void validateMenu(SecurityContext updatedSecurityContext, Predicate<Menu> matchingPredicate) {
