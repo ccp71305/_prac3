@@ -122,7 +122,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setAudit(audit);
 
         // Transaction Meta Data
-        eblDocument.setEblProviderCode(EblProviderCode.WAVE_BL);
+        eblDocument.setEblProviderCode(EblProviderCode.WaveBL);
         eblDocument.setEblNumber(titleDocumentSummaryADto.getEblNumber());
         String shipperName = titleDocumentSummaryADto.getShipperName();
         eblDocument.setShipperName(shipperName);
