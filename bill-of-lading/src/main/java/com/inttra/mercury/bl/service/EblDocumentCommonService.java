@@ -43,7 +43,7 @@ public class EblDocumentCommonService {
 
     public List<EblDocument> getEblDocumentHistory(String eblNumber, int inttraCompanyId) {
         //TODO : return action status enrichment
-        List<EblDocument> eblDocuments = eblProviderDocumentDao.findByEblNumberAndInttraCompanyId(eblNumber, inttraCompanyId);
+        List<EblDocument> eblDocuments = eblProviderDocumentDao.findByEblNumber(eblNumber);
         if (!eblDocuments.isEmpty()) {
             EblProviderCode eblProviderCode = eblDocuments.get(0).getEblProviderCode();
             actionStatusTranslator.transformActionStatus(eblDocuments, eblProviderCode);
