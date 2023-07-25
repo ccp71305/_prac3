@@ -1,6 +1,6 @@
 
--- Wave BL Provider Configurations -- QA
-SET @WaveBL_InttracompanyId = 1002762;
+-- Wave BL Provider Configurations -- TEST
+SET @WaveBL_InttracompanyId = 879888;
 INSERT INTO Network.ProviderConfiguration (networkParticipantId, providerType, attributeName, attributeType,  attributeValue, multivalued, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
 VALUES
 ((SELECT Id FROM Network.NetworkParticipant WHERE inttraCompanyId = @WaveBL_InttracompanyId), 'EBillOfLadingProvider', 'carrier_custom_name_125', 'TEXT', 'MSC', 0, 1, CURRENT_TIMESTAMP, 'Admin', CURRENT_TIMESTAMP, 'Admin'),
