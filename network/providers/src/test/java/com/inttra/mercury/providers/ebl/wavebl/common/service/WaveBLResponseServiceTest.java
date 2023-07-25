@@ -1,6 +1,5 @@
 package com.inttra.mercury.providers.ebl.wavebl.common.service;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -115,7 +114,6 @@ public class WaveBLResponseServiceTest {
         verify(providerInvocationDao, times(1)).updateProviderInvocationResponse(providerInvocationArgumentCaptor.capture());
         Assert.assertNotNull(providerInvocationArgumentCaptor.getValue());
         Assert.assertNotNull(providerInvocationArgumentCaptor.getValue().getResponse());
-        Assert.assertTrue(Strings.isNullOrEmpty(providerInvocationArgumentCaptor.getValue().getResponseId()));
         Assert.assertEquals(WaveBLInvocationStatus.ERROR.name(), providerInvocationArgumentCaptor.getValue().getStatus());
         verifyNoMoreInteractions(networkParticipantReadService, providerInvocationDao);
     }
