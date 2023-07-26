@@ -6,8 +6,9 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
-import com.inttra.mercury.visibility.common.networkservices.participant.model.Entitlement;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.SubModuleEntitlement;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -48,14 +49,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return participants.orElse(Collections.emptyList());
     }
 
-    private List<Entitlement> getNetworkParticipantEntitlements(int npId) {
-        String URI = serviceDefinition.getUri() +"/entitlements?networkParticipantId="+npId;
-        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
-
-        final Optional<List<Entitlement>> entitlements = client.get(URI, params,  new GenericType<List<Entitlement>>() { });
-        return entitlements.orElse(Collections.emptyList());
-    }
-
     @Override
     @WithLocalCache(cacheName = "PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
@@ -78,8 +71,12 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
 
     @Override
     @WithLocalCache(cacheName = "PARTICIPANT_SUBMODULE_ENTITLEMENT_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
-    public List<Entitlement> getEntitlements(int npId) {
-        return getNetworkParticipantEntitlements(npId);
+    public List<SubModuleEntitlement> getCompanySubmoduleEntitlements(ModuleType moduleType, int companyId, boolean fromParent) {
+        String URI = serviceDefinition.getUri() +"/"+moduleType.name()+"/submoduleentitlement?fromParent="+fromParent+"&inttraCompanyId="+companyId;
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+
+        final Optional<List<SubModuleEntitlement>> subModuleEntitlements = client.get(URI, params,  new GenericType<List<SubModuleEntitlement>>() { });
+        return subModuleEntitlements.orElse(Collections.emptyList());
     }
 
     private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
