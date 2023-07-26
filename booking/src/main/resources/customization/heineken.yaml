@@ -245,7 +245,7 @@ MSCU:
     carrierNADAddressToInttra: MPET 1742
   - inttraAddressToHeineken: Hutchison Ports Delta II Coloradoweg 50 3199 LA Maasvlakte NL
     inttraCodeToHeineken: 0APME
-    carrierNADAddressToInttra: HUTCHISON PORTS DELTA II HPD II COLORADOWEG 50 3199 LA MAASVLAKTE RT NETHERLANDS
+    carrierNADAddressToInttra: HUTCHISON PORTS DELTA II
 
 #MOLU:
 #  - inttraAddressToHeineken: Uniport Zaltbommelstraat 10 3089 JK Rotterdam NL

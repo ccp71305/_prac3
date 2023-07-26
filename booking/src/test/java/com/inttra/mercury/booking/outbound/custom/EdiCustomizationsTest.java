@@ -437,12 +437,12 @@ public class EdiCustomizationsTest {
                                         .partyRole(PartyRole.FullDropOFF.toString())
                                         .passThroughCode("350607")
                                         .partyName1("HUTCHISON PORTS DELTA II")
-                                        .address(Address.builder()
+                                        /*.address(Address.builder()
                                                 .unstructuredAddress01("HPD II")
                                                 .unstructuredAddress02("COLORADOWEG 50")
                                                 .unstructuredAddress03("3199 LA MAASVLAKTE RT")
                                                 .unstructuredAddress04("NETHERLANDS")
-                                                .build())
+                                                .build())*/
                                         .build())
                                 .build()))
                         .build())
@@ -461,7 +461,7 @@ public class EdiCustomizationsTest {
 
         assertThat(mcLocationCountry).isNotNull();
         assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0APME");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo("HUTCHISON PORTS DELTA II HPD II COLORADOWEG 50 3199 LA MAASVLAKTE RT N");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("HUTCHISON PORTS DELTA II");
 
     }
 
