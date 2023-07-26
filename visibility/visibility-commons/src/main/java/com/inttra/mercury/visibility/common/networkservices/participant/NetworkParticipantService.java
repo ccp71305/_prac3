@@ -1,8 +1,9 @@
 package com.inttra.mercury.visibility.common.networkservices.participant;
 
 import com.google.inject.ImplementedBy;
-import com.inttra.mercury.visibility.common.networkservices.participant.model.Entitlement;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.SubModuleEntitlement;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,5 +21,5 @@ public interface NetworkParticipantService {
 
     Optional<NetworkParticipant> getByScacCode(String scacCode);
 
-    List<Entitlement> getEntitlements(int id);
+    List<SubModuleEntitlement> getCompanySubmoduleEntitlements(ModuleType moduleType, int companyId, boolean fromParent);
 }
