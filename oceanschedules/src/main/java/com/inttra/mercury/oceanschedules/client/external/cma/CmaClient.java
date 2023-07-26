@@ -249,7 +249,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                 .map(LocationCodification::getCodification)
                 .findFirst()
                 .orElse(null)
-                : null;
+                : location.getInternalCode() !=null ? location.getInternalCode():null;
     }
 
     private String getTerminalNameFromLocation(Location location) {
