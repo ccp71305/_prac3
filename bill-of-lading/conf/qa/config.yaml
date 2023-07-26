@@ -17,7 +17,7 @@ dynamoDbConfig:
   readCapacityUnits: 5
   writeCapacityUnits: 5
 
-eblJsons3ArchiveBucket: inttra2-qa-s3-ebldocuments
+eblJsonS3ArchiveBucket: inttra2-qa-s3-ebldocuments
 
 eblEtlS3ArchiveBucket: inttra2-qa-s3-ebldetail-s3archive
 
