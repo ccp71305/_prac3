@@ -12,10 +12,13 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
@@ -170,12 +173,12 @@ public class EdiCustomizations {
             return false;
         }
 
-        contract.calcTrasnportLegs().stream()
-                .map(TransportLeg::getStartLocation)
-                .forEach(location -> location.setCountry(null));
-        
-
         if (heinekenCustomizationData != null && heinekenCustomizationData.size() > 0) {
+
+            contract.calcTrasnportLegs().stream()
+                    .map(TransportLeg::getStartLocation)
+                    .forEach(location -> location.setCountry(null));
+
             Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
 
             Optional<TransactionParty> fullDropOffParty = contract.calcEquipment().stream()
@@ -247,7 +250,74 @@ public class EdiCustomizations {
                 }
             }
         }
+
+
+        //ION-4531
+        closingDateCustomization(contract);
+
         return true;
+    }
+
+    private static void closingDateCustomization(Contract contract) {
+        LocationDate closingDate = null;
+
+        //check if closing date exists in atleast one main carriage start location
+        for(TransportLeg leg : contract.calcTrasnportLegs()){
+           if( leg.getStage() == TransportStageType.MainCarriage
+                   && leg.getStartLocation() != null
+                   && leg.getStartLocation().getLocationDates() != null){
+                closingDate = leg.getStartLocation().getLocationDates()
+                       .stream().filter(dt->dt.getType() == LocationDateType.ClosingDate).findAny().orElse(null);
+           }
+        }
+
+        //if closing date doesnt exist in even one main carrioage start location chck for closing date from haulage full drop off party.
+        //get the first occurrence of closing date if multiple equipment exist with different full drop off party and closing dates.
+        if(closingDate == null){
+            String haulageClosingDate = null;
+            DateFormat haulageDateFormat = null;
+            for(Equipment equipment: contract.calcEquipment()){
+                if(equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null
+                        && !equipment.getHaulage().getPoints().isEmpty()){
+                    for(HaulagePoint point : equipment.getHaulage().getPoints()){
+                        if(point.getHaulageParty() != null
+                                && point.getHaulageParty().calcPartyRole()==PartyRole.FullDropOFF &&
+                        point.getDates() != null && !point.getDates().isEmpty()){
+
+                            for(HaulageDate hDate : point.getDates()){
+                                if(hDate.getDateType() != null && hDate.getDateType()== HaulageDateType.ClosingDate
+                                        && StringUtils.isNotBlank(hDate.getDateValue()) && hDate.getDateFormat() != null){
+                                    haulageClosingDate = hDate.getDateValue();
+                                    haulageDateFormat = hDate.getDateFormat();
+                                    break;
+                                }
+                            }
+
+                        }
+                        if(haulageClosingDate != null && haulageDateFormat != null){
+                            break;
+                        }
+                    }
+
+                }
+            }
+
+            if(haulageClosingDate != null && haulageDateFormat!= null){
+
+                LocationDate lDate= new LocationDate(LocationDateType.ClosingDate,haulageClosingDate,haulageDateFormat);
+                contract.calcTrasnportLegs().stream()
+                        .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
+                        .map(TransportLeg::getStartLocation)
+                        .findFirst().ifPresent(
+                                stLoc -> stLoc.getLocationDates().add(lDate));
+
+            }
+        }
+
+        log.info("Closing date in MC after customization : "+ contract.calcTrasnportLegs().stream()
+                .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
+                .map(TransportLeg::getStartLocation)
+                .findFirst().orElse(null));
     }
 
     private void setLocationForNonMappedCarriers(Contract contract, String carrierSentAddress) {
@@ -365,6 +435,26 @@ public class EdiCustomizations {
                 }
             }
         }
+
+
+        //ION-4531
+        LocationDate closingDate = null;
+
+        //check if closing date exists in atleast one main carriage start location
+        for(TransportLeg leg : contract.calcTrasnportLegs()){
+           if( leg.getStage() == TransportStageType.MainCarriage
+                   && leg.getStartLocation() != null
+                   && leg.getStartLocation().getLocationDates() != null){
+                closingDate = leg.getStartLocation().getLocationDates()
+                       .stream().filter(dt->dt.getType() == LocationDateType.ClosingDate).findAny().orElse(null);
+           }
+        }
+
+        //if closing date doesnt exist in even one main carrioage start location chck for
+        if(closingDate == null){
+            //contract.calcEquipment().stream()
+        }
+
         return true;
     }
 
