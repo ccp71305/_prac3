@@ -7,9 +7,11 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserExport;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.excel.impl.csv.CSVWriter;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MergeUserRequest;
@@ -22,6 +24,7 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.utils.misc.Constants;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -40,7 +43,15 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import javax.ws.rs.core.StreamingOutput;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -78,6 +89,7 @@ public class UserResource {
     public static final String COMPANY_USER_ADMIN = "COMPANY_USER_ADMIN";
     public static final String SUPER_ADMIN_ROLE = "SUPER_ADMIN";
     public static final String USER_MGMT_ADMIN_ROLE = "USER_MGMT_ADMIN";
+    private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
 
     private final UserDao persistenceLayer;
     private final UserService userService;
@@ -635,6 +647,94 @@ public class UserResource {
 
         userList.sort(Comparator.comparing(user -> user.getFirstName() + user.getSurName(), Comparator.nullsFirst(Comparator.naturalOrder())));
         return userList.stream().limit(400).collect(Collectors.toList());
+    }
+
+    @GET
+    @Timed
+    @Path("/export")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response userExports(@Context SecurityContext securityContext,
+                                           @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("globalId") Integer globalId,
+                                           @QueryParam("firstName") String firstName,
+                                           @QueryParam("surName") String surName,
+                                           @QueryParam("login") String login,
+                                           @QueryParam("emailAddress") String emailAddress,
+                                           @QueryParam("status") String status) {
+
+        if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
+                && Strings.isNullOrEmpty(surName)
+                && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
+                && (globalId == null || globalId.equals(0))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        StreamingOutput streamingOutput = new StreamingOutput() {
+            @Override
+            public void write(OutputStream output) throws IOException, WebApplicationException {
+                boolean firstBatch = true;
+                int offset = 0;
+                int counter = 0;
+
+                Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output, Charset.forName("UTF-8")));
+                while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+                    counter++;
+
+                    final Integer companyId = !loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) ? loggedInUser.getCompanyId() : inttraCompanyId;
+                    UserSearchRequest userSearchRequest = UserSearchRequest.builder()
+                            .companyId(companyId)
+                            .globalId(globalId)
+                            .firstName(padWildcard(firstName))
+                            .surName(padWildcard(surName))
+                            .loginName(padWildcard(login))
+                            .emailAddress(padWildcard(emailAddress))
+                            .status(status)
+                            .offset(offset)
+                            .build();
+                    List<User> userList = new ArrayList<User>();
+                    userList.addAll(persistenceLayer.searchUsers(userSearchRequest));
+                    userList.addAll(ptuiUserService.searchUsers(userSearchRequest));
+
+                    if(!userList.isEmpty()) {
+                        // update roles
+                        for (User user : userList) {
+                            List<UserRole> userRoles = userService.getConsolidatedRoleObjects(user);
+                            if(userRoles != null && !userRoles.isEmpty()) {
+                                // reset roles
+                                user.setRoles(userRoles.stream()
+                                        .filter(Objects::nonNull)
+                                        .filter(role -> Constants.NETWORK_ROLE_TYPE.equalsIgnoreCase(role.getType()))
+                                        .map(UserRole::getRole)
+                                        .collect(Collectors.toSet()));
+                                user.setLegacyRoles(userRoles.stream()
+                                        .filter(Objects::nonNull)
+                                        .filter(role -> Constants.LEGACY_ROLE_TYPE.equalsIgnoreCase(role.getType()))
+                                        .map(UserRole::getName)
+                                        .collect(Collectors.toSet()));
+                            }
+                        }
+                    }
+
+                    if(userList.isEmpty()) {
+                        break;
+                    }
+
+                    List<UserExport> userExports = userList.stream()
+                            .filter(Objects::nonNull)
+                            .map(user -> UserExport.newBuilder(user).build())
+                            .collect(Collectors.toList());
+                    CSVWriter.writeToCSV(bufferedWriter, UserExport.class, firstBatch, Collections.unmodifiableList(userExports));
+                    firstBatch = false;
+                    offset = offset + userList.size();
+                }
+            }
+        };
+        return Response.ok(streamingOutput)
+                .header("Content-Disposition","attachment; filename=myadmin-company-user-export.csv")
+                .build();
+
     }
 
     @GET
