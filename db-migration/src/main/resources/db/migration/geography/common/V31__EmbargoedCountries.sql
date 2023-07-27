@@ -1,5 +1,5 @@
 DROP TABLE IF EXISTS `Network`.`EmbargoedCountry`;
-REATE TABLE `Network`.`EmbargoedCountry` (
+CREATE TABLE `Network`.`EmbargoedCountry` (
                                                 `id` int NOT NULL AUTO_INCREMENT,
                                                 `countryId` int NOT NULL,
                                                 `active` bit NOT NULL,
