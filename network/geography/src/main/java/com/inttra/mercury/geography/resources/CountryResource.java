@@ -130,8 +130,8 @@ public class CountryResource {
 
         try {
             if (Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
-                  && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISOAlpha2) && Strings.isNullOrEmpty(ISOAlpha3)
-                  && Strings.isNullOrEmpty(ISONumericUNM49) && Strings.isNullOrEmpty(alternativeName) ) {
+                    && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISOAlpha2) && Strings.isNullOrEmpty(ISOAlpha3)
+                    && Strings.isNullOrEmpty(ISONumericUNM49) && Strings.isNullOrEmpty(alternativeName)) {
                 resultList = persistenceLayer.getAllCountry();
             } else {
                 resultList = persistenceLayer.getCountry(buildCountry(standardName, latitude, longitude, status, ISOAlpha2, ISOAlpha3, ISONumericUNM49, alternativeName));
@@ -187,7 +187,7 @@ public class CountryResource {
         }
 
         return Country.builder().standardName(standardName).latitude(latitude).longitude(longitude)
-              .status(status).identifiers(identifiers).aka(akas).build();
+                .status(status).identifiers(identifiers).aka(akas).build();
     }
 
     @GET

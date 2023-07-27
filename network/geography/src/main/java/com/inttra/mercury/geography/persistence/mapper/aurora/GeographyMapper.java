@@ -52,7 +52,7 @@ public interface GeographyMapper {
     })
     Geography selectById(int id);
 
-    @Select(GEOGRAPHY_PROJECTION+ " where ec.Id  is NULL")
+    @Select(GEOGRAPHY_PROJECTION+ " WHERE ec.Id  is NULL")
     @Results(id = "GeographyResults", value = {
           @Result(column = "id", property = "locationId", id = true),
           @Result(column = "locationName", property = "locationName"),

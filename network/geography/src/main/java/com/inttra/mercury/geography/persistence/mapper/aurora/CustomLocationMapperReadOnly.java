@@ -32,7 +32,7 @@ public interface CustomLocationMapperReadOnly {
             " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
             " LEFT JOIN Country c on cl.countryReferenceId = c.Id "+
             " LEFT OUTER JOIN EmbargoedCountry ec ON c.Id = ec.countryId "+
-            " where ec.Id  is NULL AND cl.unlocCode = #{unlocCode}" )
+            " WHERE ec.Id  is NULL AND cl.unlocCode = #{unlocCode}" )
     CustomLocation selectIgnoreStatus(String unlocCode);
 
     @Select("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
@@ -55,11 +55,11 @@ public interface CustomLocationMapperReadOnly {
 
     @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
             " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, " +
-            " cl.lastModifiedBy FROM CustomLocation cl " +
-            " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-            " LEFT JOIN Country c on cl.countryReferenceId = c.Id "+
-            " LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId "+
-            "where cl.unlocCode = #{unlocCode} AND ec.Id  is NULL AND cl.statusCode='Active' ")
+            " cl.lastModifiedBy FROM CustomLocation cl" +
+            " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id" +
+            " LEFT JOIN Country c on cl.countryReferenceId = c.Id"+
+            " LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId"+
+            " WHERE cl.unlocCode = #{unlocCode} AND ec.Id  is NULL AND cl.statusCode='Active'")
     @ResultMap("CustomLocationResult")
     CustomLocation select(String unlocCode);
 }

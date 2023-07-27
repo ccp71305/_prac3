@@ -46,4 +46,3 @@ public interface PartnerCustomLocationMapper {
             " statusCode = 'Active' ")
     int getCountByInttraCompanyIdAndCustomLocationId(@Param("inttraCompanyId") String inttraCompanyId, @Param("customLocationId") int customLocationId);
 }
-

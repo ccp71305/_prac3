@@ -26,7 +26,6 @@ public interface CountryMapperReadOnly {
             " AND r.provider = #{provider, jdbcType=VARCHAR} LIMIT 1 ")
     Region getRegion(@Param("countryId") int countryId, @Param("provider") String provider);
 
-
     @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
             "LEFT OUTER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
             "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
@@ -37,10 +36,10 @@ public interface CountryMapperReadOnly {
             @Result(column = "value", property = "isoAlpha2Code")
     })
     List<CountryBasics> selectAllCountryBasics();
-//SHOULD BE
     @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
             "INNER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId and ci.`type` = 'ISOAlpha2' " +
-            "WHERE ci.value = #{countryCode, jdbcType=VARCHAR}")
+            "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
+            "WHERE ec.id IS NULL and ci.value = #{countryCode, jdbcType=VARCHAR}")
     @ResultMap("CountryBasicsResult")
     CountryBasics getCountryBasicsFromCode(@Param("countryCode") String countryCode);
 }

@@ -48,11 +48,11 @@ public interface LocationMapper {
     })
     Location selectById(int id);
 
-    @Select("SELECT count(l.Id), l.countryReferenceId, l.subdivisionReferenceId,l.standardName, l.latitude, l.longitude, l.statusCode, l.statusDate, l.statusBy, l.createdDate, l.createdBy, l.lastModifiedDate, l.lastModifiedBy \n" +
-            "          FROM Location l" +
-            "          LEFT OUTER JOIN Country c on  c.Id = l.countryReferenceId " +
-            "          LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId " +
-            "          where ec.Id  is NULL ")
+    @Select("SELECT count(l.Id), l.countryReferenceId, l.subdivisionReferenceId,l.standardName, l.latitude, l.longitude, l.statusCode, l.statusDate, l.statusBy, l.createdDate, l.createdBy, l.lastModifiedDate, l.lastModifiedBy " +
+            "FROM Location l " +
+            "LEFT OUTER JOIN Country c on  c.Id = l.countryReferenceId " +
+            "LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId " +
+            "WHERE ec.Id  is NULL ")
     @ResultMap("LocationResult")
     List<Location> selectAll();
 

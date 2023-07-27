@@ -48,7 +48,7 @@ public interface SubdivisionMapper {
             " FROM Subdivision s" +
             " LEFT OUTER JOIN Country c on  c.Id = s.countryReferenceId" +
             " LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId" +
-            " where ec.Id is NULL")
+            " WHERE ec.Id is NULL")
     @ResultMap("SubdivisionResult")
     List<Subdivision> selectAll();
 
