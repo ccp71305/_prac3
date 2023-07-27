@@ -18,8 +18,12 @@ public class SubdivisionSQLBuilder {
     public String buildSubdivisionSearchQuery(Subdivision subdivision) {
 
         return new SQL(){{
-            SELECT ("Id, countryReferenceId, standardName, latitude, longitude, statusCode, statusDate, statusBy, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Subdivision s");
+            SELECT ("s.Id, s.countryReferenceId, s.standardName, s.latitude, s.longitude, s.statusCode, s.statusDate, s.statusBy," +
+                    "s.createdDate, s.createdBy, s.lastModifiedDate, s.lastModifiedBy")
+                    .FROM ("Subdivision s")
+                    .LEFT_OUTER_JOIN("Country c on  c.Id = s.countryReferenceId")
+                    .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId")
+                    .WHERE("ec.Id is NULL");
 
             if (subdivision.getId() != 0) {
                 WHERE("s.Id = #{id}");

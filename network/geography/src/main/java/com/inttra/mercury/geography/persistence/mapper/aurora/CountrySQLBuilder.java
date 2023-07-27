@@ -18,8 +18,10 @@ public class CountrySQLBuilder {
     public String buildCountrySearchQuery(Country country) {
 
         return new SQL(){{
-            SELECT ("Id, standardName, latitude, longitude, statusCode as status, statusDate as statusDateUtc, statusBy, " +
-                  "createdDate as createdDateUtc, createdBy, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy").FROM ("Country c");
+            SELECT ("c.Id, c.standardName, c.latitude, c.longitude, c.statusCode as status, c.statusDate as statusDateUtc, c.statusBy, c.createdDate as createdDateUtc,"+
+                    "c.createdBy, c.lastModifiedDate as lastModifiedDateUtc, c.lastModifiedBy").FROM ("Country c ")
+                    .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId")
+                    .WHERE("ec.id IS NULL ");
 
             if (country.getId() != 0) {
                 WHERE("c.Id = #{id}");

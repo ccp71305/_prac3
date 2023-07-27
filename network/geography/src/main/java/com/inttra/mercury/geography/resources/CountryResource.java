@@ -131,10 +131,12 @@ public class CountryResource {
         try {
             if (Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
                   && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISOAlpha2) && Strings.isNullOrEmpty(ISOAlpha3)
-                  && Strings.isNullOrEmpty(ISONumericUNM49) && Strings.isNullOrEmpty(alternativeName)) {
+                  && Strings.isNullOrEmpty(ISONumericUNM49) && Strings.isNullOrEmpty(alternativeName) ) {
                 resultList = persistenceLayer.getAllCountry();
+                System.out.println("if : reslut list"+resultList);
             } else {
                 resultList = persistenceLayer.getCountry(buildCountry(standardName, latitude, longitude, status, ISOAlpha2, ISOAlpha3, ISONumericUNM49, alternativeName));
+                System.out.println("else : reslut list"+resultList);
             }
         } catch (IOException e) {
             e.printStackTrace();
