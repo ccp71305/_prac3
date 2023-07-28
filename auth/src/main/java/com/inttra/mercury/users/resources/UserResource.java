@@ -696,7 +696,7 @@ public class UserResource {
                     counter++;
                     userSearchRequest.setOffset(cloudUserOffset);
                     List<User> userList = getCloudUsers(userSearchRequest);
-                    if(userList.isEmpty()) {
+                    if(userList == null || userList.isEmpty()) {
                         break;
                     }
 
@@ -712,7 +712,7 @@ public class UserResource {
                     counter++;
                     userSearchRequest.setOffset(legacyUserOffset);
                     List<User> userList = getLegacyUsers(userSearchRequest);
-                    if(userList.isEmpty()) {
+                    if(userList == null || userList.isEmpty()) {
                         break;
                     }
 
