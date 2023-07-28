@@ -14,7 +14,7 @@ public class GeographyManagementDao {
     private GeographyManagementMapper readOnlyMapper;
 
     public List<CountryDetail> getAllCountry() {
-        return readOnlyMapper.getAllCountryExceptEmbargoedCountry();
+        return readOnlyMapper.getAllCountry();
     }
 
     public List<CountryDetail> getAllCountryEmbargoed() {
