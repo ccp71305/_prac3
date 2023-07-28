@@ -21,7 +21,7 @@ import java.util.Set;
 public class VisibilityWMEventApplication {
 
 	public static void main(final String[] args) throws Exception {
-        log.info("Starting visibility itv-gps application ...");
+        log.info("Starting wm visibility inbound application ...");
 
         InttraServer<VisibilityWMEventApplicationConfig> server = InttraServer.<VisibilityWMEventApplicationConfig>builder()
                 .moduleGenerator(VisibilityWMEventApplicationInjector::generator)
