@@ -1,6 +1,5 @@
 #!/bin/bash
-set -e;
-set -o pipefail
+set -e; set -o pipefail
 
 echo ${ENV} ${JVM_Xmx}
 
@@ -10,10 +9,9 @@ fi
 
 # temp dir
 mkdir /app01
-mkdir /app
 
-mv ${RELEASE_NAME}.jar /app
 # yaml config is resources folder by ENV
 ls -l /app
 cd /app
+# ${RELEASE_NAME} would be replaced at build time
 exec java -Xms512m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar ${ENV}
