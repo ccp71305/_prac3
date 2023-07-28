@@ -88,14 +88,14 @@ public class GeographyManagementDaoTest {
     @Test
     public void getAllCountries() throws IOException {
         List<Country> countries = countryDao.getAllCountry();
-        List<CountryDetail> countryDetails = geographyManagementDao.getAllCountry();
+        List<CountryDetail> countryDetails = geographyManagementDao.getAllCountryEmbargoed();
         assertTrue(countries.size() == countryDetails.size());
     }
 
     @Test
     public void getAllSubDivision() throws IOException {
         List<Subdivision> subdivisions = subdivisionDao.getAllSubdivision();
-        List<SubdivisionDetail> subdivisionDetails = geographyManagementDao.getAllSubDivision();
+        List<SubdivisionDetail> subdivisionDetails = geographyManagementDao.getAllSubDivisionEmbargoed();
         assertTrue(subdivisions.size() == subdivisionDetails.size());
     }
 

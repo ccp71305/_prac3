@@ -17,11 +17,19 @@ public class GeographyManagementDao {
         return readOnlyMapper.getAllCountry();
     }
 
+    public List<CountryDetail> getAllCountryEmbargoed() {
+        return readOnlyMapper.getAllCountryExceptEmbargoedCountry();
+    }
+
     public List<LocationDetail> getBatchedLocations(int limit, int offset) {
         return readOnlyMapper.getBatchedLocations(limit, offset);
     }
 
     public List<SubdivisionDetail> getAllSubDivision() {
         return readOnlyMapper.getAllSubDivision();
+    }
+
+    public List<SubdivisionDetail> getAllSubDivisionEmbargoed() {
+        return readOnlyMapper.getAllSubDivisionExceptEmbargoedCountry();
     }
 }

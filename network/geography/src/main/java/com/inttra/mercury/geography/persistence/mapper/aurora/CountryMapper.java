@@ -42,9 +42,10 @@ public interface CountryMapper {
                 many = @Many(select = "getIdentifier"))
     })
     Country selectById(int id);
-
-    @Select("SELECT `Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-          "FROM `Country`")
+    @Select("SELECT c.Id ,c.standardName ,c.latitude ,c.longitude ,c.statusCode ,c.statusDate ,c.statusBy ,c.createdDate ,"+
+            "c.createdBy ,c.lastModifiedDate ,c.lastModifiedBy FROM Network.Country c "+
+            "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
+            "WHERE ec.id IS NULL" )
     @ResultMap("CountryResult")
     List<Country> selectAll();
 
