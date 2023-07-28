@@ -9,6 +9,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.GeographyS
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.GeographyWithoutSubdivision;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
@@ -31,70 +32,78 @@ public class ContainerTrackingService {
     private static final Logger logger = LoggerFactory.getLogger(ContainerTrackingService.class);
     private static final ResourceBundle fullEmptyIndicatorCodeDescription = ResourceBundle.getBundle("i18n/FullEmptyIndicatorCode");
     private static final ResourceBundle eventCodeDescription = ResourceBundle.getBundle("i18n/EventCodeDescription");
+    public static final Integer INTTRA_COMPANY_ID = 1000;
 
-    private final ContainerEventTableDao containerEventTableDao;;
+    private final ContainerEventTableDao containerEventTableDao;
     private final ContainerTypeService containerTypeService;
     private final GeographyService geographyService;
     private final NetworkParticipantService networkParticipantService;
+    private final ParticipantService participantService;
 
     @Inject
     public ContainerTrackingService(ContainerEventTableDao containerEventTableDao,
                                     ContainerTypeService containerTypeService,
                                     GeographyService geographyService,
-                                    NetworkParticipantService networkParticipantService) {
+                                    NetworkParticipantService networkParticipantService,
+                                    ParticipantService participantService) {
         this.containerEventTableDao = containerEventTableDao;
         this.containerTypeService = containerTypeService;
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
+        this.participantService = participantService;
     }
 
-    public List<Container> searchContainerEventsByBkInttraReference(String id) {
+    public List<Container> searchContainerEventsByBkInttraReference(String id, Integer companyId) {
+        boolean hasPremiumVisibility = participantService.hasPremiumVisibility(companyId);
         ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByInttraReference(id);
-        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, hasPremiumVisibility, companyId);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByInttraBookingReference);
         return containers;
     }
 
-    public List<Container> searchContainerEventsByEquipmentId(String id) {
+    public List<Container> searchContainerEventsByEquipmentId(String id, Integer companyId) {
+        boolean hasPremiumVisibility = participantService.hasPremiumVisibility(companyId);
         ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByEquipmentId(id);
-        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, hasPremiumVisibility, companyId);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByEquipmentId);
         return containers;
     }
 
-    public List<Container> searchContainerEventsByBookingNumber(String id) {
+    public List<Container> searchContainerEventsByBookingNumber(String id, Integer companyId) {
+        boolean hasPremiumVisibility = participantService.hasPremiumVisibility(companyId);
         ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByBookingNumber(id);
-        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, hasPremiumVisibility, companyId);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByCarrierBookingReference);
         return containers;
     }
 
-    public List<Container> searchContainerEventsByBillOfLading(String id) {
+    public List<Container> searchContainerEventsByBillOfLading(String id, Integer companyId) {
+        boolean hasPremiumVisibility = participantService.hasPremiumVisibility(companyId);
         ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByBillOfLadingNumber(id);
-        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, hasPremiumVisibility, companyId);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByBillOfLading);
         return containers;
     }
 
-    public List<Container> searchContainerEventsThroughAllKeys(String id) {
-        List<Container> containers = searchContainerEventsByBkInttraReference(id);
+    public List<Container> searchContainerEventsThroughAllKeys(String id, Integer companyId) {
+        List<Container> containers = searchContainerEventsByBkInttraReference(id, companyId);
         if (containers.isEmpty()) {
-            containers = searchContainerEventsByBookingNumber(id);
+            containers = searchContainerEventsByBookingNumber(id, companyId);
         }
         if (containers.isEmpty()) {
-            containers = searchContainerEventsByBillOfLading(id);
+            containers = searchContainerEventsByBillOfLading(id, companyId);
         }
         if (containers.isEmpty()) {
-            containers = searchContainerEventsByEquipmentId(id);
+            containers = searchContainerEventsByEquipmentId(id, companyId);
         }
         return containers;
     }
 
-    private List<Container> mapContainerEventTableItemsToContainer(ContainerEventTableQueryResults containerEventItems) {
+    private List<Container> mapContainerEventTableItemsToContainer(ContainerEventTableQueryResults containerEventItems, boolean hasPremiumVisibility, Integer companyId) {
         List<ContainerTrackingEventMessage> containerTrackingEventMessages = new ArrayList<>();
         if (containerEventItems != null) {
             containerTrackingEventMessages.addAll( mapContainerTrackingEvent( containerEventItems.getContainerTrackingEventList() ));
-            containerTrackingEventMessages.addAll( mapContainerEvent( containerEventItems.getContainerEventList() ));
+            containerTrackingEventMessages.addAll( mapContainerEvent( containerEventItems.getContainerEventList(), hasPremiumVisibility, companyId ));
         }
         return enrichAndGroupingEvents(containerTrackingEventMessages);
     }
@@ -108,10 +117,12 @@ public class ContainerTrackingService {
                 : Collections.emptyList();
     }
 
-    private List<ContainerTrackingEventMessage> mapContainerEvent(List<ContainerEvent> events) {
+    private List<ContainerTrackingEventMessage> mapContainerEvent(List<ContainerEvent> events, boolean hasPremiumVisibility, Integer companyId) {
         return (events != null)
                 ? events.stream()
                 .filter(e -> e.getContainerEventSubmission() != null && e.getEnrichedProperties() != null)
+                .filter(e -> INTTRA_COMPANY_ID.equals(companyId) ||
+                        ((e.getContainerEventSubmission().getPremiumEvent() == null ? false : e.getContainerEventSubmission().getPremiumEvent().booleanValue()) == hasPremiumVisibility))
                 .map(ContainerTrackingEventMessage::new)
                 .collect(Collectors.toList())
                 : Collections.emptyList();

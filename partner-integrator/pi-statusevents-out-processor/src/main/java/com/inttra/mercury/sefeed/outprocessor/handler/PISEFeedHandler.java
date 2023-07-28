@@ -353,7 +353,7 @@ public class PISEFeedHandler {
 
     private Optional<Geography> getGeographyFromLocationType(final Map<String, Geography> locationMap, final TransportationLocation location) {
         if (locationMap != null && !locationMap.isEmpty() && location != null) {
-            String locationKey = location.getLocationType().name() + " : " + "UnlocOrAlias : " + location.getIdentifierValue();
+            String locationKey = location.getLocationType().name() + " : " + location.getIdentifierType() + " : " + location.getIdentifierValue();
             Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.equals(locationKey)).findFirst();
             if (entryKey.isPresent()) {
                 return Optional.ofNullable(locationMap.get(entryKey.get()));
@@ -630,13 +630,9 @@ public class PISEFeedHandler {
         PISETransLocType transport = null;
         TransLocCarriageType carriage = getCarriage(containerEvent);
         PISETransLocLocationsType locations = getLocations(containerEvent);
-
-        if (locations != null) {
-            transport = new PISETransLocType();
-            transport.setCarriage(carriage);
-            transport.setLocations(locations);
-        }
-
+        transport = new PISETransLocType();
+        transport.setCarriage(carriage);
+        transport.setLocations(locations);
         return transport;
     }
 

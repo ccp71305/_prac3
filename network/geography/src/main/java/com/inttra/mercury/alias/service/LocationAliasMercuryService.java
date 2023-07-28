@@ -32,8 +32,9 @@ public class LocationAliasMercuryService {
         return aliasRepository.find(ownerType, ownerId, alias);
     }
 
-    public Optional<LocationAlias> getAlias(OwnerEntityType ownerType, int ownerId, int refId) {
-        return aliasRepository.find(ownerType, ownerId, refId);
+    public Optional<LocationAlias> getAlias(OwnerEntityType ownerType, int ownerId, int refId,boolean primeOnly) {
+        Optional<LocationAlias> result = aliasRepository.find(ownerType, ownerId, refId);
+        return primeOnly ? result.filter(alias1 -> alias1.isPrime()) : result;
     }
 
     public List<LocationAlias> getAlias(int ownerId) {

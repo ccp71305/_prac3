@@ -19,7 +19,6 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
@@ -27,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +46,7 @@ public abstract class AbstractMatcher {
     protected final SQSConfig outboundSQS;
     protected final EventLogHandler eventLogHandler;
     protected final ContainerEventPendingDao containerEventPendingDao;
+    public static final String PREMIUM_VISIBILITY = "PremiumVisibility";
 
     @Inject
     public AbstractMatcher(SQSClient sqsClient,
@@ -84,6 +85,8 @@ public abstract class AbstractMatcher {
                                    Set<Subscription> subscriptions,
                                    MetaData metaData,
                                    Map<String, String> inboundTokens) {
+        subscriptions = filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
+
         // Create outbound transactions without saving to outbound table.
         List<ContainerEventOutbound> outboundTransactions =
                 integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions)
@@ -175,4 +178,25 @@ public abstract class AbstractMatcher {
                 .build();
     }
 
+    public Set<Subscription> filterSubscriptionsForPremiumVisibility(final ContainerEvent containerEvent, Set<Subscription> subscriptions) {
+        if (subscriptions != null && !subscriptions.isEmpty()) {
+            return subscriptions.stream().filter(subscription -> (isPremiumEvent(containerEvent) && isPremiumVisibilitySubscriber(subscription))
+                    || (!isPremiumEvent(containerEvent) && !isPremiumVisibilitySubscriber(subscription))).collect(Collectors.toSet());
+
+        }
+        return Collections.emptySet();
+    }
+
+    private boolean isPremiumEvent(ContainerEvent containerEvent) {
+        return Boolean.TRUE.equals(containerEvent.getContainerEventSubmission().getPremiumEvent());
+    }
+
+    private boolean isPremiumVisibilitySubscriber(Subscription subscription) {
+        boolean hasPremiumVisibility = false;
+        if (subscription != null && subscription.getReadOnlyConfigurations() != null) {
+            hasPremiumVisibility = subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY) != null &&
+                    Boolean.TRUE.equals(Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY)));
+        }
+        return hasPremiumVisibility;
+    }
 }

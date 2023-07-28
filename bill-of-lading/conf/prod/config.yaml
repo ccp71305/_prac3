@@ -17,7 +17,9 @@ dynamoDbConfig:
   readCapacityUnits: 5
   writeCapacityUnits: 5
 
-s3ArchiveBucket: inttra2-pr-s3-ebldocuments
+eblJsonS3ArchiveBucket: inttra2-pr-s3-ebldocuments
+
+eblEtlS3ArchiveBucket: inttra2-pr-s3-ebldetail-s3archive
 
 logging:
   level: ERROR
@@ -52,4 +54,4 @@ securityResources:
 serviceDefinitions:
   - name: wavebl-action-page
     uri: https://dummy-inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
-    clientSecret: '${awsps:/inttra2/pr/mercuryservices/billoflading/waveblapiprivatekey}'
+    clientSecret: '${awsps:/inttra2/prod/mercuryservices/billoflading/waveblapiprivatekey}'

@@ -142,6 +142,9 @@ environmentConfig:
   paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
   paycargoLinkEnabled: ${awsps:/inttra2/qa/mercuryservices/payment/paycargolink/enable}
   paycargoEnabledCountries: [UNITED STATES]
+  eblDashboardUrl: https://ebl-beta.inttra.com
+  shippeoUrl: https://e2open.shippeo.com
+
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a

@@ -139,7 +139,7 @@ public class WaveblDocumentServiceTest {
                             .hashKey("hashkey2")
                             .currentStatus(DocumentStatus.OUT_OF_POSSESSION)
                             .build());
-        verify(s3BucketManagerMock, times(1)).saveEblDocumentIntoS3(any());
+        verify(s3BucketManagerMock, times(1)).saveEblDocument(any());
     }
 
 }

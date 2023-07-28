@@ -6,6 +6,7 @@ import com.inttra.mercury.providers.common.model.ProviderType;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class ProviderInvocationDao {
@@ -41,6 +42,12 @@ public class ProviderInvocationDao {
                                                      int providerNetworkParticipantId,
                                                      int requestorNetworkParticipantId) {
         return mapper.getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
+    }
+
+    public Optional<ProviderInvocation> getLatestProviderInvocationByPartnership(ProviderType providerType,
+                                                                                 int providerNetworkParticipantId,
+                                                                                 int requestorNetworkParticipantId) {
+        return Optional.ofNullable(mapper.getLatestProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId));
     }
 
     public ProviderInvocation getProviderInvocationByRequestId(ProviderType providerType, String requestId) {

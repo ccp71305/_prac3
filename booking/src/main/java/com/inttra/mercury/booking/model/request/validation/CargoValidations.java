@@ -77,6 +77,7 @@ public class CargoValidations {
     public static final String ERROR_997016 = "997016";
     public static final String ERROR_997017 = "997017";
     public static final String ERROR_997018 = "997018";
+    public static final String ERROR_997021 = "997021";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -171,7 +172,6 @@ public class CargoValidations {
             //check package type code
             checkPackageTypeCode(packageDetail, errors, index+1);
 
-
             //DGS Validations
             if (packageDetail.getDangerousGoods() != null && !packageDetail.getDangerousGoods().isEmpty()) {
                 checkDgsPackageDetails(packageDetail, errors, index+1, bookingRequestContract.calcPackageDetails());
@@ -179,7 +179,20 @@ public class CargoValidations {
                 // Enabling specific DGS rules per ION-2753
                 dgsApiValidations.validate(packageDetail.getDangerousGoods(), errors, bookingRequestContract.getChannel(), 
                         bookingRequestContract.calcEquipment());
-            }
+            }/*else{
+            //PDSUPPORT-130259
+                //currently implementing only package type validation for NON-DGS as per scope of ION-4367
+                //Other missing validations will be implemented after confirmation from Product
+                if (StringUtils.isNotBlank(packageDetail.getTypeValue())) {
+                    validatePackageTypeValue(packageDetail, errors, index+1);
+                }
+                if (StringUtils.isNotBlank(packageDetail.getInTypeValue())) {
+                    validateInPackageTypeValue(packageDetail, errors, index+1);
+                }
+                if (StringUtils.isNotBlank(packageDetail.getInInTypeValue())) {
+                    validateInInPackageTypeValue(packageDetail, errors, index+1);
+                }
+            }*/
 
             //221063 : SGP Container Number collections
             if (packageDetail.getSplitGoodsDetailsList() != null && !packageDetail.getSplitGoodsDetailsList().isEmpty()) {
@@ -473,17 +486,25 @@ public class CargoValidations {
         }
     }
 
-    private void validatePackageDetails(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
+    public void validatePackageDetails(PackageDetails packageDetail, List<ValidationError> errors, int cargoIndex) {
         if (!(packageDetail.getCount() == null && packageDetail.getTypeCode() == null && packageDetail.getTypeValue() == null)) {
             if (packageDetail.getCount() == null) {
-                errors.add(ValidationError.builder(messages, ERROR_996004).packageType(packageDetail.getPackageType().toString())
-                        .cargoLineNumber(cargoIndex).build());
+                if(packageDetail.getPackageType() != null) {
+                    errors.add(ValidationError.builder(messages, ERROR_996004).packageType(String.valueOf(packageDetail.getPackageType()))
+                            .cargoLineNumber(cargoIndex).build());
+                }else{/** for xml bookings, when count is missing in the request, the package type is not mapped from contivo as per rule.
+                        This in turn throws a null pointer when above error message ERROR_996004 was being created. New error message added for
+                         user clarity.
+                    **/
+                    errors.add(ValidationError.builder(messages, ERROR_997021)
+                            .cargoLineNumber(cargoIndex).build());
+                }
             } else if (packageDetail.getCount() < 1 || packageDetail.getCount() > 99999999) {
-                errors.add(ValidationError.builder(messages, ERROR_996003).packageType(packageDetail.getPackageType().toString())
+                errors.add(ValidationError.builder(messages, ERROR_996003).packageType(String.valueOf(packageDetail.getPackageType()))
                         .cargoLineNumber(cargoIndex).build());
             }
             if (StringUtils.isBlank(packageDetail.getTypeValue()) && StringUtils.isBlank(packageDetail.getTypeDescription())) {
-                errors.add(ValidationError.builder(messages, ERROR_996005).packageType(packageDetail.getPackageType().toString())
+                errors.add(ValidationError.builder(messages, ERROR_996005).packageType(String.valueOf(packageDetail.getPackageType()))
                         .cargoLineNumber(cargoIndex).build());
             } else if (StringUtils.isNotBlank(packageDetail.getTypeValue())) {
                 validatePackageTypeValue(packageDetail, errors, cargoIndex);
@@ -582,7 +603,7 @@ public class CargoValidations {
 
         if (!packageType.isPresent()) {
             errors.add(ValidationError.builder(messages, ERROR_996006).cargoLineNumber(cargoIndex)
-                    .identifierValue(packageDetail.getInTypeValue()).packageType(packageDetail.getPackageType().toString()).build());
+                    .identifierValue(packageDetail.getInInTypeValue()).packageType(packageDetail.getPackageType().toString()).build());
         }
     }
 

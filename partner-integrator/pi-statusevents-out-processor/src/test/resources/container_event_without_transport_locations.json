@@ -1,0 +1,204 @@
+{
+  "id": "ce:f0d4ca3c-e956-4fb6-85e6-bc41dda178a4",
+  "bkInttraReferenceNumber": "2027711025",
+  "bookingNumber": "J582462",
+  "containerEventSubmission": {
+    "transactionCreateDate": {
+      "dateValue": "2305241401",
+      "dateFormat": "YYMMDDHHMM"
+    },
+    "carrierScac": "MSLB",
+    "eventTypeCode": "VA",
+    "eventDateTime": {
+      "dateValue": "20230511",
+      "dateFormat": "CCYYMMDD"
+    },
+    "eventLocation": {
+      "identifierType": "UnlocOrAlias",
+      "identifierValue": "USNYC",
+      "name": "NEW YORK, NY"
+    },
+    "equipmentDetails": {
+      "equipmentReference": "UNSU0140950",
+      "equipmentSizeTypeCode": "45G1",
+      "emptyIndicatorCode": "Laden",
+      "sealNumbers": []
+    },
+    "references": [
+      {
+        "referenceType": "CarrierBookingReference",
+        "referenceValue": "J582462",
+        "ignoreForOutbound": false
+      }
+    ],
+    "recipients": [
+      "940301"
+    ],
+    "transportationDetails": {
+      "vesselDetails": {
+        "vesselName": "WINDSWEPT",
+        "imoNumber": "9399806",
+        "mmsiNumber": null,
+        "vesselOperator": "ECLU",
+        "vesselCountryFlag": null,
+        "lastKnownCoordinates": null
+      },
+      "voyageNumber": "00005",
+      "transportationLocations": null
+    },
+    "comments": [
+      null
+    ],
+    "channel": null,
+    "provider": null,
+    "premiumEvent": null
+  },
+  "createdDate": "2023-05-24T13:36:36.272769Z",
+  "enrichedProperties": {
+    "carrierNetworkParticipant": {
+      "id": 333413,
+      "name": "Metro Shipping (NVOCC)",
+      "name1": "Metro Shipping (NVOCC)",
+      "name2": null,
+      "inttraCompanyId": "1018494",
+      "globalParentId": null,
+      "address": [
+        {
+          "id": 333828,
+          "type": "Primary",
+          "street1": "Eclipse House2700 The Crescent",
+          "street2": "Birmingham Business Park",
+          "postalCode": "B37 7YE",
+          "city": "West Midlands",
+          "subdivision": "Birmingham",
+          "country": "UNITED KINGDOM",
+          "lastModifiedDateUtc": "2023-05-02 19:18:37",
+          "lastModifiedBy": "Registration-API"
+        }
+      ],
+      "scacCode": "MSLB",
+      "moduleStatus": [
+        {
+          "id": 94322,
+          "module": "Booking",
+          "migrated": 1,
+          "migratedDate": "2023-05-02 19:18:37"
+        }
+      ],
+      "globalId": null
+    },
+    "statusEventCode": {
+      "eventCode": "VA",
+      "description": "Vessel Arrival",
+      "classifier": "ACT",
+      "active": true,
+      "createdDateUtc": "2021-06-12 18:24:50",
+      "createdBy": "Admin",
+      "lastModifiedDateUtc": "2021-06-12 18:24:50",
+      "lastModifiedBy": "Admin"
+    },
+    "eventLocationGeography": {
+      "locationName": "New York",
+      "countryName": "UNITED STATES",
+      "unLocode": "USNYC",
+      "countryCode": null,
+      "subdivisionName": "New York"
+    },
+    "isoContainerType": {
+      "id": 1014,
+      "typeCode": "45G1",
+      "groupCode": "45GP",
+      "typeCategory": "Not Controlled",
+      "description": "Unventilated general purpose container - Vents in upper part of cargo space",
+      "shortDescription": "40 High Cube General Purpose (45G1)",
+      "oogFlag": false,
+      "listHeight": "9ft 6in",
+      "height": 9.5,
+      "listLength": "40ft",
+      "length": 40,
+      "listWidth": "8ft",
+      "width": 8,
+      "spareIndicator": false,
+      "nonStandardType": "9",
+      "displayFlag": false,
+      "displayCategory": "General Purpose",
+      "statusCode": "Active",
+      "teu": 2,
+      "lastModifiedDateUtc": "2018-02-27 16:59:38",
+      "lastModifiedBy": "Admin"
+    },
+    "transportationLocationGeography": {},
+    "matchedBookings": [
+      {
+        "bookingNumber": "2027711025",
+        "nonInttraBooking": true
+      }
+    ],
+    "matchedShippingInstructions": [],
+    "matchedBillOfLadings": [],
+    "recipientCompanyIds": [
+      "940301",
+      "1000",
+      "1018494"
+    ],
+    "matchedReferences": [
+      {
+        "referenceType": "ShipperReferenceNumber",
+        "referenceValue": "MICKLETON 22",
+        "ignoreForOutbound": false
+      },
+      {
+        "referenceType": "CarrierBookingReference",
+        "referenceValue": "J582462",
+        "ignoreForOutbound": false
+      }
+    ],
+    "subscriptions": null,
+    "requestedRecipients": [
+      {
+        "id": 279732,
+        "name": "Jaguar Land Rover",
+        "name1": "Jaguar Land Rover",
+        "name2": null,
+        "inttraCompanyId": "940301",
+        "globalParentId": null,
+        "address": [
+          {
+            "id": 279582,
+            "type": "Primary",
+            "street1": "Abbey Road",
+            "postalCode": "CV3 4LF",
+            "city": "COVENTRY",
+            "subdivision": "WEST MIDLANDS",
+            "country": "UNITED KINGDOM",
+            "geoLocationId": "256481",
+            "lastModifiedDateUtc": "2022-08-24 05:17:13",
+            "lastModifiedBy": "migration_admin"
+          }
+        ],
+        "scacCode": null,
+        "moduleStatus": [
+          {
+            "id": 83461,
+            "module": "Booking",
+            "migrated": 2,
+            "migratedDate": "2023-02-14 23:25:42",
+            "lastModifiedDateUtc": "2023-04-12 00:46:43"
+          }
+        ],
+        "globalId": "54335"
+      }
+    ]
+  },
+  "equipmentIdentifier": "UNSU0140950",
+  "expiresOn": 1779543396,
+  "lastModifiedDateUtc": "2023-06-21T01:47:07.712183Z",
+  "metaData": {
+    "workflowId": "469dc979-ddc2-45a5-9d39-fbbe7b684726",
+    "rootWorkflowId": "fd9233d3-ab4d-4f60-82ae-a118bdc911f7",
+    "parentWorkflowId": "fd9233d3-ab4d-4f60-82ae-a118bdc911f7",
+    "projections": {
+      "xlogId": "4554657417"
+    }
+  }
+}

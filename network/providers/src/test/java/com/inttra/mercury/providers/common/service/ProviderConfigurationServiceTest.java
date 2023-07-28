@@ -12,6 +12,7 @@ import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
@@ -48,6 +49,7 @@ public class ProviderConfigurationServiceTest {
                     NetworkParticipantMapper.class,
                     NetworkParticipantReadOnlyMapper.class,
                     NetworkParticipantEntitlementsMapper.class,
+                    NetworkParticipantEntitlementsReadOnlyMapper.class,
                     ProviderConfigurationMapper.class
             ),
             Collections.emptyList(),
@@ -72,7 +74,7 @@ public class ProviderConfigurationServiceTest {
         Assert.assertNotNull(eblProviderConfigurationList);
         Assert.assertEquals(1, eblProviderConfigurationList.size());
         Map<String, Object> eblProviderConfig = eblProviderConfigurationList.get(0);
-        Assert.assertEquals("https://wavebl.com/wave-bl-saas-platform-terms-and-conditions/", eblProviderConfig.get("termsAndConditionsLink").toString());
+        Assert.assertEquals("https://cs.wavebl.com/inttra-terms-of-conditions", eblProviderConfig.get("termsAndConditionsLink").toString());
         Assert.assertEquals( "true", eblProviderConfig.get("useCustomCarrierList").toString());
         Assert.assertEquals(4, ((List) eblProviderConfig.get("carriers")).size());
         Assert.assertTrue(((List) eblProviderConfig.get("carriers")).get(0).getClass().equals(NetworkParticipant.class));

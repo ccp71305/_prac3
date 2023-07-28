@@ -11,6 +11,7 @@ import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.common.task.AbstractTask;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
 import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
@@ -38,21 +39,26 @@ public class OutboundProcessor extends AbstractTask {
     public static final String TOKENS_BOOKING_NUMBER = "bookingNumber";
     public static final String TOKENS_EQUIPMENT_IDENTIFIER = "equipmentIdentifier";
     public static final String TOKEN_EXCEPTION = "exception";
+    public static final String GPS_EVENT_CODE = "CI";
+    public static final String TOKENS_EVENT_CODE = "eventCode";
     private final ContainerEventDao dao;
     private final CacheSubscriptionService subscriptionService;
     private final AppianwayIntegrator appianwayIntegrator;
     private final PISEFeedHandler feedHandler;
     private final EventLogger eventLogger;
 
+    private final SEFeedApplicationConfig configuration;
+
 
     @Inject
-    public OutboundProcessor(final SQSClient sqsClient, final ContainerEventDao dao, final CacheSubscriptionService subscriptionService, final AppianwayIntegrator appianwayIntegrator, PISEFeedHandler feedHandler, EventLogger eventLogger) {
+    public OutboundProcessor(final SQSClient sqsClient, final ContainerEventDao dao, final CacheSubscriptionService subscriptionService, final AppianwayIntegrator appianwayIntegrator, PISEFeedHandler feedHandler, EventLogger eventLogger, SEFeedApplicationConfig configuration) {
         super(sqsClient);
         this.dao = dao;
         this.subscriptionService = subscriptionService;
         this.appianwayIntegrator = appianwayIntegrator;
         this.feedHandler = feedHandler;
         this.eventLogger = eventLogger;
+        this.configuration = configuration;
     }
 
     @Override
@@ -78,15 +84,20 @@ public class OutboundProcessor extends AbstractTask {
                 if (containerEvent != null && containerEvent.getEnrichedProperties() != null) {
                     String payload = feedHandler.exportContainerEventAsXML(containerEvent);
 
-                    tokens.put(TOKENS_PI_XML_PAYLOAD, payload);
+                    if (Boolean.TRUE.booleanValue() == configuration.isEnableLoggingPayload()) {
+                        tokens.put(TOKENS_PI_XML_PAYLOAD, payload);
+                    }
                     tokens.put(TOKENS_BOOKING_NUMBER,containerEvent.getBookingNumber());
                     tokens.put(TOKENS_EQUIPMENT_IDENTIFIER,containerEvent.getEquipmentIdentifier());
+                    tokens.put(TOKENS_EVENT_CODE,containerEvent.getContainerEventSubmission().getEventTypeCode());
                     List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
-                    if (subscriptionList != null && !subscriptionList.isEmpty()) {
+                    if (!GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getContainerEventSubmission().getEventTypeCode())) {
                         appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens);
+                        log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
+                        processingStatus = true;
+                    } else {
+                        tokens.put(IGNORED_TOKEN, Boolean.TRUE.toString());
                     }
-                    log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
-                    processingStatus = true;
                 }
             } else {
                 tokens.put(IGNORED_TOKEN, Boolean.TRUE.toString());

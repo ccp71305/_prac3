@@ -14,7 +14,13 @@ sparkConfig:
   executorMemory: 19g
   driverMaxResultSize: 55g
   dynamicAllocation: false
-
+  driverMemory: 10g
+  hadoopFsS3aAttemptsMaximum: 5
+  hadoopFsS3aFastUpload: true
+  hadoopValidateOutputSpecs: false
+  kryoserializerBuffer: 512k
+  outputPartitionCount: 10
+  tempDir: /app01
 
 serviceDefinitions:
   - name: auth

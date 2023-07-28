@@ -108,7 +108,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 // Get Subscriptions for Requested Recipients and Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByParticipant(containerEvent.getEnrichedProperties().getRequestedRecipients());
                 subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
-
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
                 processOutbound(containerEvent, subscriptions, metaData, tokens);
 
@@ -185,5 +184,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         log.info("Sending Container Event Id: {} to pending table", containerEvent.getHashKey());
         containerEventPendingDao.save(containerEvent.getHashKey());
     }
+
 
 }

@@ -550,3 +550,8 @@ spotRatesConfig:
 
 mailConfig:
   removeNestedEmailTag: true
+
+
+watermillConfig:
+  aperakWatermillSQS: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_watermill_aperak_bk
+

@@ -437,12 +437,12 @@ public class EdiCustomizationsTest {
                                         .partyRole(PartyRole.FullDropOFF.toString())
                                         .passThroughCode("350607")
                                         .partyName1("HUTCHISON PORTS DELTA II")
-                                        .address(Address.builder()
+                                        /*.address(Address.builder()
                                                 .unstructuredAddress01("HPD II")
                                                 .unstructuredAddress02("COLORADOWEG 50")
                                                 .unstructuredAddress03("3199 LA MAASVLAKTE RT")
                                                 .unstructuredAddress04("NETHERLANDS")
-                                                .build())
+                                                .build())*/
                                         .build())
                                 .build()))
                         .build())
@@ -461,7 +461,7 @@ public class EdiCustomizationsTest {
 
         assertThat(mcLocationCountry).isNotNull();
         assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo("0APME");
-        assertThat(mcLocationCountry.getCountryName()).isEqualTo("HUTCHISON PORTS DELTA II HPD II COLORADOWEG 50 3199 LA MAASVLAKTE RT N");
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("HUTCHISON PORTS DELTA II");
 
     }
 
@@ -533,7 +533,7 @@ public class EdiCustomizationsTest {
 
 
     @Test
-    public void testMainCarriageCustomization(){
+    public void testTransportLegCustomization(){
         BookingRequestContract bookingRequestContract = new BookingRequestContract();
         bookingRequestContract.setBookingState(BookingState.REQUEST);
 
@@ -560,7 +560,7 @@ public class EdiCustomizationsTest {
     }
 
     @Test
-    public void testNoMainCarriageCustomization(){
+    public void testNoMainCarriageTransportLegCustomization(){
         BookingRequestContract bookingRequestContract = new BookingRequestContract();
         bookingRequestContract.setBookingState(BookingState.REQUEST);
 
@@ -578,7 +578,7 @@ public class EdiCustomizationsTest {
     }
 
     @Test
-    public void testOneMainCarriageCustomization(){
+    public void testOneMainCarriageTransportLegCustomization(){
         BookingRequestContract bookingRequestContract = new BookingRequestContract();
         bookingRequestContract.setBookingState(BookingState.REQUEST);
 
@@ -886,4 +886,155 @@ public class EdiCustomizationsTest {
                         .build())
                 .build();
     }
+
+
+    @Test
+    public void testMainCarriageCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg carriage0 = getLeg(TransportStageType.PreCarriage, "USA", "USA");
+        Leg carriage1 = buildCarriage(TransportStageType.MainCarriage, "USA", "USA","INDIA","IN");
+        Leg carriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage3 = buildCarriage(TransportStageType.MainCarriage, "SINGAPORE", "SG","USA","USA");
+        Leg carriage4 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+        Leg carriage5 = buildCarriage(TransportStageType.MainCarriage, "INDIA","IN","AUSTRALIA", "AU");
+        Leg carriage6 = getLeg(TransportStageType.OnCarriage, "INDIA", "IN");
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage0,carriage1, carriage2,carriage3,carriage4,carriage5,carriage6)));
+
+        ediCustomizations.mainCarriageCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(5);
+        List<Leg> mcLegs = bookingRequestContract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+
+        assertThat(mcLegs).isNotNull();
+        assertThat(mcLegs).isNotEmpty();
+        assertThat(mcLegs.size()).isEqualTo(1);
+        assertThat(mcLegs.get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("USA");
+        assertThat(mcLegs.get(0).getEndLocation().getCountry().getCountryName()).isEqualTo("AUSTRALIA");
+    }
+
+
+    @Test
+    public void testSingleMainCarriageCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg carriage0 = getLeg(TransportStageType.PreCarriage, "USA", "USA");
+        Leg carriage1 = buildCarriage(TransportStageType.MainCarriage, "USA", "USA","INDIA","IN");
+        Leg carriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage4 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+        Leg carriage6 = getLeg(TransportStageType.OnCarriage, "INDIA", "IN");
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage0,carriage1, carriage2,carriage4,carriage6)));
+
+        ediCustomizations.mainCarriageCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(5);
+        List<Leg> mcLegs = bookingRequestContract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+
+        assertThat(mcLegs).isNotNull();
+        assertThat(mcLegs).isNotEmpty();
+        assertThat(mcLegs.size()).isEqualTo(1);
+        assertThat(mcLegs.get(0).getStartLocation().getCountry().getCountryName()).isEqualTo("USA");
+        assertThat(mcLegs.get(0).getEndLocation().getCountry().getCountryName()).isEqualTo("INDIA");
+    }
+
+    @Test
+    public void testNoMainCarriageCustomization(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        Leg carriage0 = getLeg(TransportStageType.PreCarriage, "USA", "USA");
+       // Leg carriage1 = buildCarriage(TransportStageType.MainCarriage, "USA", "USA","INDIA","IN");
+        Leg carriage2 = getLeg(TransportStageType.PreCarriage, "INDIA", "IN");
+        Leg carriage4 = getLeg(TransportStageType.OnCarriage, "CANADA", "CA");
+        Leg carriage6 = getLeg(TransportStageType.OnCarriage, "INDIA", "IN");
+        bookingRequestContract.setTransportLegs(new LinkedList<>(Arrays.asList(carriage0, carriage2,carriage4,carriage6)));
+
+        ediCustomizations.mainCarriageCustomization(bookingRequestContract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(bookingRequestContract.getTransportLegs()).isNotNull();
+        assertThat(bookingRequestContract.getTransportLegs().size()).isEqualTo(4);
+        List<Leg> mcLegs = bookingRequestContract.getTransportLegs().stream().filter(leg-> leg.getStage()==TransportStageType.MainCarriage).collect(Collectors.toList());
+
+        assertThat(mcLegs.size()).isEqualTo(0);
+    }
+
+    private Leg buildCarriage(TransportStageType transportStageType, String startCountryName, String startCountryCode,String endCoutryName,String endCountryCode) {
+        return Leg.builder()
+                .stage(transportStageType)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName(startCountryName)
+                                .countryCodeValue(startCountryCode)
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build()).build())
+
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDischarge)
+                        .country(Country.builder()
+                                .countryName(endCoutryName)
+                                .countryCodeValue(endCountryCode)
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build()).build())
+                .build();
+    }
+
+
+    @Test
+    public void testHeinekenNoSCACMapping(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        // Full Drop Off with passthrough code 0000003811
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("ABCD CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("ABCD ADDR1")
+                                                .unstructuredAddress02("ABCD ADDR2")
+                                                .street01("ABCD STRT1")
+                                                .postalCode("1234 NY")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        Country mcLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        assertThat(mcLocationCountry).isNotNull();
+        assertThat(mcLocationCountry.getCountryCodeValue()).isEqualTo(null);
+        assertThat(mcLocationCountry.getCountryName()).isEqualTo("ABCD CARRIER COMPANY ABCD ADDR1 ABCD ADDR2 ABCD STRT1 1234 NY");
+
+    }
+
 }

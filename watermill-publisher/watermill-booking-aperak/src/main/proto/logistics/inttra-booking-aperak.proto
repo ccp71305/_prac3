@@ -1,0 +1,52 @@
+syntax = "proto3";
+package watermill.logistics;
+
+import "audit.proto";
+import "generic.proto";
+import "google/protobuf/timestamp.proto";
+import "logistics/inttra-booking-common.proto";
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_multiple_files = true;
+option java_package = "com.e2open.watermill.proto.logistics";
+
+message AperakEvent {
+  string start_time = 1;
+  string end_time = 2;
+  int64 number_of_batches = 3;
+  int64 batch_sequence_id = 4;
+  repeated BookingAperak upserts = 5;
+  string message_id = 100;
+  repeated string reference_message_id = 101;
+  watermill.AuditDetails audit_details = 200;
+}
+
+message BookingAperak {
+  string primary_key = 100000;
+  string version = 2;	
+  BookingState booking_state = 1;
+  string payload_id = 3;
+  LocalDateTime creation_date = 4;
+  string inttra_reference = 5;
+  string shipment_id = 6;
+  repeated Reference references = 7;
+  repeated Party parties = 8;
+  repeated Error errors = 9;
+}
+
+message Reference {
+  BKReferenceType reference_type = 1;
+  string reference_value = 2;
+  LocalDateTime issue_date = 3;
+  LocalDateTime expiry_date = 4;
+}
+
+message Party {
+  PartyType party_type = 1;
+  PartyDetails party = 2;
+}
+
+message Error {
+  string code = 1;
+  string description = 2;
+}

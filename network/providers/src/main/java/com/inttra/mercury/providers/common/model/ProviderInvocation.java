@@ -47,6 +47,9 @@ public class ProviderInvocation {
     @NotNull
     private String status;
 
+    @JsonProperty(value = "statusDisplayValue", access = JsonProperty.Access.READ_ONLY)
+    private String statusDisplayValue;
+
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private ProviderResponse response;
 

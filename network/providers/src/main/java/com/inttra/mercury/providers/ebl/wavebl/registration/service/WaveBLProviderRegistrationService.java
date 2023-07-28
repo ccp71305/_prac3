@@ -7,9 +7,14 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
+import com.inttra.mercury.providers.common.model.status.Status;
+import com.inttra.mercury.providers.common.model.status.Transition;
+import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Invitation;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.TrustedIssuerDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.LegalEntityFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.OrganizationFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.UserFormAdto;
@@ -17,18 +22,19 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLReg
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRegisterRequest;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraResponse;
-import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocationStatus;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.ValidationException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ProcessingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
+
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CARRIER_CUSTOM_NAME_KEY_PATTERN;
 
 @Slf4j
 public class WaveBLProviderRegistrationService extends ProviderInvocationService {
@@ -58,24 +64,14 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
             throw new IllegalArgumentException("Request type has to be Register");
         }
 
-        if(isRequestSubmitted(providerInvocation.getProviderType(), providerInvocation.getProviderNetworkParticipantId(), providerInvocation.getRequestorNetworkParticipantId())) {
-            throw new ValidationException("Integration with WaveBL is already initiated.");
-        }
-
         providerInvocation.setRequestId(UUID.randomUUID().toString());
-    }
-
-    private boolean isRequestSubmitted(ProviderType providerType, int providerNetworkParticipantId, int requestorNetworkParticipantId) {
-        List<ProviderInvocation> providerInvocationListFromDB = getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
-        if(providerInvocationListFromDB == null || providerInvocationListFromDB.isEmpty()) {
-            return false;
-        }
-        return providerInvocationListFromDB.stream()
-                .anyMatch(pInvocation -> !WaveBLInvocationStatus.FAILED.name().equalsIgnoreCase(pInvocation.getStatus()));
     }
 
     @Override
     protected void providerSpecificProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
+
+        Map<String, Object> providerConfigurations = getProviderConfigurationByProviderId(ProviderType.EBillOfLadingProvider, providerInvocation.getProviderNetworkParticipantId());
+
         WaveBLInttraRegisterRequest request = (WaveBLInttraRegisterRequest) providerInvocation.getRequest();
         WaveBLRegistrationFormRequestDto waveBlRegistrationFormRequestDto = new WaveBLRegistrationFormRequestDto();
         waveBlRegistrationFormRequestDto.setThirdPartyId(String.valueOf(request.getRequestorCompanyId()));
@@ -86,7 +82,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         OrganizationFormAdto organizationFormAdto = new OrganizationFormAdto();
         organizationFormAdto.setMainIndustry(request.getIndustry());
         organizationFormAdto.setName(request.getCompanyName());
-        organizationFormAdto.setCountry(request.getAddress().getCountry());
+        organizationFormAdto.setCountry(request.getAddress().getCountryCode());
         waveBlRegistrationFormRequestDto.setOrganization(organizationFormAdto);
 
         LegalEntityFormAdto legalEntityFormAdto = new LegalEntityFormAdto();
@@ -100,7 +96,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         }
         legalEntityFormAdto.setCity(request.getAddress().getCity());
         legalEntityFormAdto.setRegion(request.getAddress().getSubdivision());
-        legalEntityFormAdto.setCountry(request.getAddress().getCountry());
+        legalEntityFormAdto.setCountry(request.getAddress().getCountryCode());
         legalEntityFormAdto.setZipCode(request.getAddress().getPostalCode());
         legalEntityFormAdto.setPhone(request.getPhoneNumber());
         waveBlRegistrationFormRequestDto.setLegalEntity(legalEntityFormAdto);
@@ -112,36 +108,68 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         userFormAdto.setPhone(request.getPhoneNumber());
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        List<Invitation> invitations = new ArrayList<>();
+        List<TrustedIssuerDto> trustedIssuerDtos = new ArrayList<>();
         for (NetworkParticipant carrier : request.getAssociatedCarriers()) {
-            Invitation invitation = new Invitation();
-            invitation.setInviter(carrier.getScacCode());
-            invitations.add(invitation);
+            TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+            trustedIssuerDto.setTrustedIssuer(getCarrierCustomName(providerConfigurations, carrier.getId()));
+            String carrierReferenceNumber = request.getCarrierReferences() != null ?
+                    request.getCarrierReferences().getOrDefault(String.valueOf(carrier.getId()), null) : null;
+            if(!Strings.isNullOrEmpty(carrierReferenceNumber)) {
+                trustedIssuerDto.setReferenceNumber(carrierReferenceNumber);
+            }
+            trustedIssuerDtos.add(trustedIssuerDto);
         }
-        waveBlRegistrationFormRequestDto.setInvitations(invitations.toArray(Invitation[]::new));
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(trustedIssuerDtos.toArray(TrustedIssuerDto[]::new));
         // Follow wavebl integration doc and provide unique invitation code like 'wave123' for each registration call
         String invitationCode = "wave" + providerInvocation.getId();
+        log.info(String.format("wave bl request for invocation id : %s  Request: %s ", providerInvocation.getId(), JsonSupport.toJson(waveBlRegistrationFormRequestDto)));
         Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
-        providerInvocation.setStatus(WaveBLInvocationStatus.FAILED.name());
+        providerInvocation.setStatus(WaveBLInvocationStatus.ERROR.name());
         optionalWaveBLResponse.ifPresent(response -> {
-            log.info("wave bl response {}", response);
-            providerInvocation.setResponse(WaveBLInttraResponse.builder().waveBLResponse(response).build());
+            log.info("wave bl response: %s", JsonSupport.toJson(response));
+            providerInvocation.setResponse(WaveBLInttraResponse.newBuilder(response).build());
             if (response.getErrorCode() == SUCCESS_CODE) {
-                providerInvocation.setStatus(WaveBLInvocationStatus.SUBMITTED.name());
+                providerInvocation.setStatus(WaveBLInvocationStatus.REGISTRATION_SUBMITTED.name());
             }
         });
         updateResponse(inttraPrincipal, providerInvocation);
     }
 
+    private String getCarrierCustomName(Map<String, Object> providerConfigurations, int carrierNetworkParticipantId) {
+        String key = String.format(WAVE_BL_CARRIER_CUSTOM_NAME_KEY_PATTERN, String.valueOf(carrierNetworkParticipantId));
+        String carrierCustomName = providerConfigurations != null && providerConfigurations.containsKey(key) ?
+                (String) providerConfigurations.getOrDefault(key, null) : null;
+        if(Strings.isNullOrEmpty(carrierCustomName)) {
+            throw new NotFoundException("Carrier Custom Name configuration missing: " + key);
+        }
+        return carrierCustomName;
+    }
+
     @Override
     protected void postProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-        if(WaveBLInvocationStatus.FAILED.name().equals(providerInvocation.getStatus())) {
+        if(WaveBLInvocationStatus.ERROR.name().equals(providerInvocation.getStatus())) {
             throw new ProcessingException(providerInvocation.getErrorText());
         }
     }
 
     @Override
-    protected List<String> getProviderSpecificStatus() {
-        return Arrays.stream(WaveBLInvocationStatus.values()).map(Enum::name).collect(Collectors.toList());
+    protected List<Status> getProviderSpecificStatus() {
+        return Arrays.asList(WaveBLInvocationStatus.values());
+    }
+
+    @Override
+    protected Map<Transition, TransitionResult> getStatusTransitionMap() {
+        return WaveBLTransitionMapping.WAVEBL_TRANSITION_MAPPING;
+    }
+
+    @Override
+    protected Status getNoneStatus() {
+        return WaveBLInvocationStatus.NONE;
+    }
+
+    @Override
+    protected Status getToStatus(String statusValue) {
+        Status toStatus = getProviderStatusFromValue(statusValue);
+        return getNoneStatus().equals(toStatus) ? WaveBLInvocationStatus.REGISTRATION_SUBMITTED : toStatus;
     }
 }

@@ -144,6 +144,8 @@ public class ExcelWriter implements AutoCloseable {
                 cell.setCellValue(DEFAULT_DATE_FORMATTER.format((java.util.Date) value));
             } else if (value instanceof Boolean) {
                 cell.setCellValue((Boolean) value);
+            } else if (value instanceof Enum) {
+                cell.setCellValue(((Enum<?>) value).name());
             }
         }
     }

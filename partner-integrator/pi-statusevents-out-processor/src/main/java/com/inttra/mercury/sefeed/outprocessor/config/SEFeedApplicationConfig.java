@@ -51,4 +51,8 @@ public class SEFeedApplicationConfig extends ApplicationConfiguration {
     @Valid
     @NotNull
     private String txTrackingEventTopicArn;
+
+    @Valid
+    @NotNull
+    private boolean enableLoggingPayload;
 }

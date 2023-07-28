@@ -67,6 +67,8 @@ select
     cargo_description,
     reefer_shipment,
     hazmat_shipment,
+    container_loaded,
+    teu_loaded,
     shippers_reference,
     customer_shipment_id,
     carrier_comments

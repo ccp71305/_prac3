@@ -1,8 +1,8 @@
 package com.inttra.mercury.providers.ebl.wavebl.registration.client;
 
+import com.amazonaws.util.Base64;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.Invitation;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.TrustedIssuerDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.LegalEntityFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.OrganizationFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.UserFormAdto;
@@ -13,15 +13,19 @@ import org.glassfish.jersey.client.JerseyClientBuilder;
 import org.junit.Assert;
 
 import javax.ws.rs.client.Client;
+import java.security.interfaces.RSAPrivateKey;
 import java.util.Optional;
 
 @Slf4j
 public class WaveBLClientTest {
 
     //@Test
-    public void registerConsignee() {
+    public void registerConsignee() throws Exception {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
+        RSA rsa = new RSA();
+        RSAPrivateKey privateKey = rsa.getPrivateKey();
+        serviceDefinition.setClientSecret(new String(Base64.encode(privateKey.getEncoded())));
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 
@@ -56,9 +60,9 @@ public class WaveBLClientTest {
         userFormAdto.setPhone("22222222222");
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        Invitation invitation = new Invitation();
-        invitation.setInviter("MSCU");
-        waveBlRegistrationFormRequestDto.setInvitations(new Invitation[]{invitation});
+        TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+        trustedIssuerDto.setTrustedIssuer("MSCU");
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
         String invitationCode = "wave25854";
         Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
@@ -68,9 +72,12 @@ public class WaveBLClientTest {
     }
 
     //@Test
-    public void registerShipper1() {
+    public void registerShipper1() throws Exception {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
+        RSA rsa = new RSA();
+        RSAPrivateKey privateKey = rsa.getPrivateKey();
+        serviceDefinition.setClientSecret(new String(Base64.encode(privateKey.getEncoded())));
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 
@@ -105,9 +112,9 @@ public class WaveBLClientTest {
         userFormAdto.setPhone("22222222222");
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        Invitation invitation = new Invitation();
-        invitation.setInviter("MSCU");
-        waveBlRegistrationFormRequestDto.setInvitations(new Invitation[]{invitation});
+        TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+        trustedIssuerDto.setTrustedIssuer("MSCU");
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
         String invitationCode = "wave25858";
         Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
@@ -115,9 +122,13 @@ public class WaveBLClientTest {
     }
 
     //@Test
-    public void registerShipper2() {
+    public void registerShipper2() throws Exception {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("https://inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT");
+        RSA rsa = new RSA();
+        RSAPrivateKey privateKey = rsa.getPrivateKey();
+        serviceDefinition.setClientSecret(new String(Base64.encode(privateKey.getEncoded())));
+
         Client jerseyClient = JerseyClientBuilder.newBuilder().build();
         WaveBlClient waveBlClient = new WaveBlClient(jerseyClient, serviceDefinition);
 
@@ -152,9 +163,9 @@ public class WaveBLClientTest {
         userFormAdto.setPhone("22222222222");
         waveBlRegistrationFormRequestDto.setUser(userFormAdto);
 
-        Invitation invitation = new Invitation();
-        invitation.setInviter("MSCU");
-        waveBlRegistrationFormRequestDto.setInvitations(new Invitation[]{invitation});
+        TrustedIssuerDto trustedIssuerDto = new TrustedIssuerDto();
+        trustedIssuerDto.setTrustedIssuer("MSCU");
+        waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
         String invitationCode = "wave25859";
         Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);

@@ -3,10 +3,12 @@ package com.inttra.mercury.networkparticipant.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -40,5 +42,9 @@ public class NetworkParticipantReadService {
 
     public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
         return networkParticipantService.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
+    }
+
+    public Map<String, String> getSubModuleEntitlements(ModuleType moduleType, int networkParticipantId) {
+        return networkParticipantService.getSubmoduleEntitlements(moduleType, networkParticipantId);
     }
 }

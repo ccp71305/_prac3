@@ -1,0 +1,27 @@
+syntax = "proto3";
+package watermill;
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages";
+option java_package = "com.e2open.watermill.proto.common";
+option java_multiple_files = true;
+
+import "google/protobuf/timestamp.proto";
+
+message AuditDetails {
+    string internal_message_id = 1;
+    string session_id = 2;
+    google.protobuf.Timestamp received_date = 3;
+}
+
+message AuditableChangeEvent {
+    repeated AuditedMessage upserts = 5;
+    repeated AuditedMessage deletes = 6;
+    string message_id = 100;
+    repeated string reference_message_id = 101;
+    AuditDetails audit_details = 200;
+
+    message AuditedMessage {
+        string PrimaryKey = 100000;
+        string Version = 2;
+    }
+}

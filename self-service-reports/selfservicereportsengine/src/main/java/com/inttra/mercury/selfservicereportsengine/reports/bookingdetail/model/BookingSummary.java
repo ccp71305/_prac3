@@ -22,7 +22,7 @@ import java.util.Date;
 @Builder
 @Data
 @GroupHeaders(value = {
-        @GroupHeader(rowIndex = 0, title = "SOURCE: BOOKING", mergeCells = true, mergeCellsStartAt = "A1", mergeCellsEndAt = "V1")
+        @GroupHeader(rowIndex = 0, title = "SOURCE: BOOKING", mergeCells = true, mergeCellsStartAt = "A1", mergeCellsEndAt = "X1")
 })
 public class BookingSummary {
 
@@ -75,27 +75,33 @@ public class BookingSummary {
     @Column(index = 14, header = "Hazmat Shipment", columnWidth = 25)
     private String hazmatShipment;
 
-    @Column(index = 15, header = "Shipper Reference #", columnWidth = 25)
+    @Column(index = 15, header = "INTTRA Booked Containers Loaded", columnWidth = 45)
+    private String containersLoaded;
+
+    @Column(index = 16, header = "TEU Loaded", columnWidth = 25)
+    private String totalTEULoaded;
+
+    @Column(index = 17, header = "Shipper Reference #", columnWidth = 25)
     private String shipperReferenceNumbers;
 
-    @Column(index = 16, header = "Customer Shipment ID", columnWidth = 25)
+    @Column(index = 18, header = "Customer Shipment ID", columnWidth = 25)
     private String customerShipmentId;
 
-    @Column(index = 17, header = "Forwarder's Reference #", columnWidth = 25)
+    @Column(index = 19, header = "Forwarder's Reference #", columnWidth = 25)
     private String forwarderReferenceNumbers;
 
-    @Column(index = 18, header = "Contract #", columnWidth = 25)
+    @Column(index = 20, header = "Contract #", columnWidth = 25)
     private String contractNumbers;
 
-    @Column(index = 19, header = "INTTRA Reference #", columnWidth = 25)
+    @Column(index = 21, header = "INTTRA Reference #", columnWidth = 25)
     private String inttraReferenceNumbers;
 
     private String childBookingNumbers;
 
-    @Column(index = 20, header = "Booking Type", columnWidth = 25)
+    @Column(index = 22, header = "Booking Type", columnWidth = 25)
     private String bookingType;
 
-    @Column(index = 21, header = "Last Updated Date", columnWidth = 25)
+    @Column(index = 23, header = "Last Updated Date", columnWidth = 25)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastUpdatedDate;
 }

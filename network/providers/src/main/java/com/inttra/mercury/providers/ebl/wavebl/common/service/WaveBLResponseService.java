@@ -7,15 +7,22 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
+import com.inttra.mercury.providers.common.model.status.Status;
+import com.inttra.mercury.providers.common.model.status.Transition;
+import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
+import com.inttra.mercury.providers.common.service.StatusTransitionService;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationResponse;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInttraIntegrationResponse;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
+import java.util.Map;
 
 @Slf4j
-public class WaveBLResponseService {
+public class WaveBLResponseService extends StatusTransitionService {
 
     private ProviderInvocationDao providerInvocationDao;
     private NetworkParticipantReadService networkParticipantReadService;
@@ -62,13 +69,27 @@ public class WaveBLResponseService {
                 throw new IllegalArgumentException("Business Unit id cannot be empty");
             }
 
-            WaveBLInttraIntegrationResponse inttraIntegrationResponse = WaveBLInttraIntegrationResponse.builder()
-                    .response(integrationResponse)
-                    .build();
+
+            // Build INTTRA Integration Response
+            WaveBLInttraIntegrationResponse inttraIntegrationResponse = WaveBLInttraIntegrationResponse.newBuilder(integrationResponse).build();
             invocation.setResponse(inttraIntegrationResponse);
-            invocation.setStatus(inttraIntegrationResponse.getStatus(invocation.getRequestType()).name());
             invocation.setLastModifiedBy(inttraPrincipal.getId());
+
+            // State Transition Validation.
+            Status fromStatus = WaveBLInvocationStatus.valueOf(invocation.getStatus());
+            fromStatus = fromStatus == null ? WaveBLInvocationStatus.NONE : fromStatus;
+            Status toStatus = inttraIntegrationResponse.getStatus(invocation.getRequestType());
+            validateStateTransition(fromStatus, toStatus);
+
+
+            // Update to DB
+            invocation.setStatus(toStatus.name());
             providerInvocationDao.updateProviderInvocationResponse(invocation);
         }
+    }
+
+    @Override
+    protected Map<Transition, TransitionResult> getStatusTransitionMap() {
+        return WaveBLTransitionMapping.WAVEBL_TRANSITION_MAPPING;
     }
 }

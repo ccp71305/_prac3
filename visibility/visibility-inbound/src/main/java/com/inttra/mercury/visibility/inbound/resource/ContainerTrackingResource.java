@@ -63,7 +63,8 @@ public class ContainerTrackingResource {
                                                                                                         @QueryParam("bill_of_lading_number") String billOfLadingNumber,
                                                                                                         @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
                                                                                                         @QueryParam("equipment_reference") String equipmentReference) {
-        return containerTrackingSearchService.getEvents_v1(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference);
+        final InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+        return containerTrackingSearchService.getEvents_v1(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference, actor.getCompanyId());
     }
 
     // VERSION 1
@@ -78,8 +79,10 @@ public class ContainerTrackingResource {
     @Path("/track/{broad_search_key}")
     @Produces(MediaType.APPLICATION_JSON)
     public List<com.inttra.mercury.visibility.common.model.versions.v1.external.Container> broadSearchEvents_v_1(@Context SecurityContext sc,
+
                                                                                                                  @PathParam("broad_search_key") String broadSearchKey) {
-        return containerTrackingSearchService.broadSearchEvents_v1(broadSearchKey);
+        final InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+        return containerTrackingSearchService.broadSearchEvents_v1(broadSearchKey, actor.getCompanyId());
     }
 
     // VERSION 1.2
@@ -100,7 +103,8 @@ public class ContainerTrackingResource {
                                           @QueryParam("bill_of_lading_number") String billOfLadingNumber,
                                           @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
                                           @QueryParam("equipment_reference") String equipmentReference) {
-        return containerTrackingSearchService.getEvents_v1_2(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return containerTrackingSearchService.getEvents_v1_2(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference, actor.getCompanyId());
     }
 
     // VERSION 1.2
@@ -113,7 +117,8 @@ public class ContainerTrackingResource {
     @Produces(MediaType.APPLICATION_JSON)
     public List<Container> broadSearchEvents_v_1_2(@Context SecurityContext sc,
                                                    @PathParam("broad_search_key") String broadSearchKey) {
-        return containerTrackingSearchService.broadSearchEvents_v1_2(broadSearchKey);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return containerTrackingSearchService.broadSearchEvents_v1_2(broadSearchKey, actor.getCompanyId());
     }
 
     // VERSION 1.2

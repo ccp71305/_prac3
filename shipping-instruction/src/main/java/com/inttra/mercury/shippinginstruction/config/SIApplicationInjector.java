@@ -8,9 +8,9 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.shippinginstruction.dao.DynamoSupport;
-import io.dropwizard.jdbi.DBIFactory;
+import io.dropwizard.jdbi3.JdbiFactory;
 import io.dropwizard.setup.Environment;
-import org.skife.jdbi.v2.DBI;
+import org.jdbi.v3.core.Jdbi;
 
 import java.time.Clock;
 
@@ -31,13 +31,10 @@ public class SIApplicationInjector extends AbstractModule {
 
     @Override
     public void configure() {
-        final DBIFactory factory = new DBIFactory();
-        try {
-            DBI jdbi = factory.build(environment, siApplicationConfig.getDataSourceFactory(), "oracle");
-            bind(DBI.class).toInstance(jdbi);
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
+        JdbiFactory factory = new JdbiFactory();
+        Jdbi jdbi = factory.build(environment, siApplicationConfig.getDataSourceFactory(), "oracle");
+        bind(Jdbi.class).toInstance(jdbi);
+
         AmazonDynamoDB client = DynamoSupport.newClient(siApplicationConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
 

@@ -3,27 +3,32 @@ package com.inttra.mercury.providers.ebl.wavebl.connection.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
+import com.inttra.mercury.providers.common.model.status.Status;
+import com.inttra.mercury.providers.common.model.status.Transition;
+import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import com.inttra.mercury.providers.ebl.wavebl.connection.model.WaveBLInttraConnectRequest;
-import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInvocationStatus;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.ValidationException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ProcessingException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
+import static com.inttra.mercury.providers.common.utils.Constants.PRINCIPAL_TYPE_USER;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CONNECTION_URL;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT;
 
@@ -49,42 +54,49 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         // Set inttra Company id
         ((WaveBLInttraConnectRequest) providerInvocation.getRequest()).setRequestorCompanyId(requestorNetworkParticipant.getInttraCompanyId());
 
+        String userEmailAddress = null;
+        if(PRINCIPAL_TYPE_USER.equalsIgnoreCase(inttraPrincipal.getPrincipalType())) {
+            userEmailAddress = ((User) inttraPrincipal).getEmailAddress();
+        }
+        // Set requestor Email Address
+        ((WaveBLInttraConnectRequest) providerInvocation.getRequest()).setRequestorEmailAddress(Strings.nullToEmpty(userEmailAddress));
+
         if(!RequestType.Connect.equals(providerInvocation.getRequestType())) {
             throw new IllegalArgumentException("Request type has to be connect");
         }
 
-        if(isRequestSubmitted(providerInvocation.getProviderType(), providerInvocation.getProviderNetworkParticipantId(), providerInvocation.getRequestorNetworkParticipantId())) {
-            throw new ValidationException("Integration with WaveBL is already initiated.");
-        }
-
         providerInvocation.setRequestId(UUID.randomUUID().toString());
-    }
 
-    private boolean isRequestSubmitted(ProviderType providerType, int providerNetworkParticipantId, int requestorNetworkParticipantId) {
-        List<ProviderInvocation> providerInvocationListFromDB = getProviderInvocationByPartnership(providerType, providerNetworkParticipantId, requestorNetworkParticipantId);
-        if(providerInvocationListFromDB == null || providerInvocationListFromDB.isEmpty()) {
-            return false;
+        // Set the status
+        Optional<ProviderInvocation> latestProviderInvocationFromDB = getLatestProviderInvocationByPartnership(providerInvocation.getProviderType(),
+                providerInvocation.getProviderNetworkParticipantId(),
+                providerInvocation.getRequestorNetworkParticipantId());
+
+        // Once the previous status is Connected, All future requests should be connected.
+        if(latestProviderInvocationFromDB.isPresent() &&
+                (WaveBLInvocationStatus.CONNECTED.name().equalsIgnoreCase(latestProviderInvocationFromDB.get().getStatus()))) {
+            providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTED.name());
         }
-        return providerInvocationListFromDB.stream()
-                .anyMatch(pInvocation -> !WaveBLInvocationStatus.FAILED.name().equalsIgnoreCase(pInvocation.getStatus()));
+        else {
+            providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTION_REQUESTED.name());
+        }
     }
 
     @Override
     protected void providerSpecificProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-        providerInvocation.setStatus(WaveBLInvocationStatus.SUBMITTED.name());
-        updateInvocationStatus(inttraPrincipal, providerInvocation);
+        // NA
     }
 
     @Override
     protected void postProcess(InttraPrincipal inttraPrincipal, ProviderInvocation providerInvocation) {
-        if(WaveBLInvocationStatus.FAILED.name().equals(providerInvocation.getStatus())) {
+        if(WaveBLInvocationStatus.ERROR.name().equals(providerInvocation.getStatus())) {
             throw new ProcessingException(providerInvocation.getErrorText());
         }
     }
 
     @Override
-    protected List<String> getProviderSpecificStatus() {
-        return Arrays.stream(WaveBLInvocationStatus.values()).map(Enum::name).collect(Collectors.toList());
+    protected List<Status> getProviderSpecificStatus() {
+        return Arrays.asList(WaveBLInvocationStatus.values());
     }
 
     /**
@@ -101,6 +113,22 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         return invocation;
     }
 
+    @Override
+    protected Map<Transition, TransitionResult> getStatusTransitionMap() {
+        return WaveBLTransitionMapping.WAVEBL_TRANSITION_MAPPING;
+    }
+
+    @Override
+    protected Status getNoneStatus() {
+        return WaveBLInvocationStatus.NONE;
+    }
+
+    @Override
+    protected Status getToStatus(String statusValue) {
+        Status toStatus = getProviderStatusFromValue(statusValue);
+        return getNoneStatus().equals(toStatus) ? WaveBLInvocationStatus.CONNECTION_REQUESTED : toStatus;
+    }
+
     private String buildQueryStringForConnectionUrl(ProviderInvocation invocation) {
 
         Map<String, Object> providerConfigurations = getProviderConfigurationByProviderId(ProviderType.EBillOfLadingProvider, invocation.getProviderNetworkParticipantId());
@@ -115,6 +143,8 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
                                                             .orElseThrow(() -> new IllegalStateException("Wave BL Connection URL is not set"));
         String countryCode = geographyService.getCountryByName(requestorNetworkParticipant.getCustomerPrimaryCountry())
                                              .map(Country::getISOAlpha2Code).orElse("");
-        return String.format(WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT, connectionBaseUrl, requestorNetworkParticipant.getInttraCompanyId().toString(), countryCode, invocation.getRequestId());
+
+        String userEmailAddress = ((WaveBLInttraConnectRequest) invocation.getRequest()).getRequestorEmailAddress();
+        return String.format(WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT, connectionBaseUrl, requestorNetworkParticipant.getInttraCompanyId().toString(), countryCode, invocation.getRequestId(), Strings.nullToEmpty(userEmailAddress));
     }
 }

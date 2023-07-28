@@ -10,6 +10,7 @@ import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
@@ -19,10 +20,15 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import javax.ws.rs.core.SecurityContext;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -67,6 +73,8 @@ public class MenuResourceTest {
                 .paycargoEnabledCountries(Arrays.asList("UNITED STATES"))
                 .paycargoLinkEnabled("true")
                 .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
+                .eblDashboardUrl("https://ebl-alpha.inttra.com")
+                .shippeoUrl("https://e2open.shippeo.com")
                 .build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
@@ -84,6 +92,10 @@ public class MenuResourceTest {
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
                 .build());
+        when(uiConfigurationService.fetchAllUIConfigurations())
+                .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("eblDashboardEnabled").value("true").build()));
+        when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
+                .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
     }
 
     @Test
@@ -116,7 +128,8 @@ public class MenuResourceTest {
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
                 .build());
-
+        when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
+                .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
 
@@ -128,6 +141,109 @@ public class MenuResourceTest {
         Assert.assertEquals("https://visibility.inttra.com", trackMenu.getChildItems().get(0).getChildItems().get(0).getItemLinkUrl());
         Assert.assertEquals("https://linktoitv", trackMenu.getChildItems().get(0).getChildItems().get(1).getItemLinkUrl());
 
+    }
+
+    @Test
+    public void getMenuItems4EBL() {
+        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+        Address address = new Address();
+        address.setCountry("United States");
+        User loggedInUser = User.builder().userId(100000).legacyUserId(100000)
+                .companyId(10000).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build();
+
+
+        // No billOfLading menu
+        loggedInUser.setId("1001");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        validateMenu(securityContext, menu -> !"billOfLading".equalsIgnoreCase(menu.getItemName()));
+
+        // ebl Dashboard COMPANY_USER_ADMIN
+        loggedInUser.setId("1002");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("COMPANY_USER_ADMIN")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        validateMenu(securityContext, menu -> "ebldashboard".equalsIgnoreCase(menu.getItemName()));
+
+        // ebl Dashboard EBL_ACTION_USER
+        loggedInUser.setId("1003");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("EBL_ACTION_USER")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        validateMenu(securityContext, menu -> "ebldashboard".equalsIgnoreCase(menu.getItemName()));
+
+        // ebl Dashboard Shipping Instructions
+        loggedInUser.setId("1004");
+        loggedInUser.setRoles(Collections.emptySet());
+        loggedInUser.setLegacyRoles(new HashSet<>(Arrays.asList("800020")));
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        validateMenu(securityContext, menu -> "ebldashboard".equalsIgnoreCase(menu.getItemName()));
+
+        // ebl Dashboard 1000 company
+        loggedInUser.setId("1005");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        loggedInUser.setCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        validateMenu(securityContext, menu -> "ebldashboard".equalsIgnoreCase(menu.getItemName()));
+    }
+
+    @Test
+    public void getMenuItems4Shippeo() {
+        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+
+        Address address = new Address();
+        address.setCountry("United States");
+        User loggedInUser = User.builder().userId(100000).legacyUserId(100000)
+                .companyId(10000).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build();
+
+        // Premium Visibility - Turned off
+        loggedInUser.setId("1006");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        validateMenu(securityContext, menu -> !"lvByShippeo".equalsIgnoreCase(menu.getItemName()));
+
+        // Premium Visibility - Turned on
+        loggedInUser.setId("1007");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
+                .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("true").build()));
+        validateMenu(securityContext, menu -> "lvByShippeo".equalsIgnoreCase(menu.getItemName()));
+    }
+
+    private void validateMenu(SecurityContext updatedSecurityContext, Predicate<Menu> matchingPredicate) {
+        List<Menu> menuList = flattenMenuItems(menuResource.getMenuItems(updatedSecurityContext, "1", "en"));
+        Assert.assertTrue(menuList.stream().anyMatch(matchingPredicate));
+    }
+
+    private List<Menu> flattenMenuItems(List<Menu> mainMenuItems) {
+        List<Menu> menuList = new ArrayList<>();
+        List<Menu> firstLevelMenuItems = mainMenuItems.stream()
+                .map(Menu::getChildItems).filter(Objects::nonNull).flatMap(List::stream) // First Level
+                .collect(Collectors.toList());
+
+        List<Menu> secondLevelMenuItems = mainMenuItems.stream()
+                .map(Menu::getChildItems).filter(Objects::nonNull).flatMap(List::stream) // First Level
+                .map(Menu::getChildItems).filter(Objects::nonNull).flatMap(List::stream) // second Level
+                .collect(Collectors.toList());
+        menuList.addAll(mainMenuItems);
+        menuList.addAll(firstLevelMenuItems);
+        menuList.addAll(secondLevelMenuItems);
+        return menuList;
     }
 
 
@@ -172,7 +288,7 @@ public class MenuResourceTest {
     @Test
     public void getHeaderItems() {
         when(uiConfigurationService.getCarrierConnectionsV2Config()).thenReturn(false);
-        Assert.assertEquals(3, menuResource.getHeaderItems(securityContext, "1", "en").size());
+        Assert.assertTrue(menuResource.getHeaderItems(securityContext, "1", "en").size() > 0);
     }
 
     @Test

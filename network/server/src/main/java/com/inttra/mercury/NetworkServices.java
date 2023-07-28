@@ -21,10 +21,6 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
-import com.inttra.mercury.excel.module.ExcelModule;
-import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
-import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
-import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
@@ -58,6 +54,7 @@ import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.eblproviders.resource.EblProviderResource;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
+import com.inttra.mercury.excel.module.ExcelModule;
 import com.inttra.mercury.exception.NetworkServiceExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
@@ -91,6 +88,10 @@ import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.Int
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFResource;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingAuditMapper;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingMapper;
+import com.inttra.mercury.manage.geography.resources.GeographyManagementResource;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
@@ -100,6 +101,7 @@ import com.inttra.mercury.module.resources.ModuleResource;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.resources.CompanyResource;
@@ -116,6 +118,9 @@ import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.partnerships.service.PartnershipInttraService;
 import com.inttra.mercury.partnerships.service.PartnershipService;
+import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
+import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
+import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
 import com.inttra.mercury.providers.common.resource.ProviderResource;
 import com.inttra.mercury.providers.ebl.wavebl.common.resource.WaveBLResponseResource;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
@@ -182,7 +187,8 @@ public class NetworkServices {
                 CountryMapperReadOnly.class,
                 NetworkParticipantReadOnlyMapper.class,
                 DGSMapper.class,
-                DGSPackageTypeMapper.class));
+                DGSPackageTypeMapper.class,
+                NetworkParticipantEntitlementsReadOnlyMapper.class));
 
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
@@ -190,6 +196,7 @@ public class NetworkServices {
                 ConnectionsMapper.class,
                 PartnershipMapper.class,
                 GeographyMapper.class,
+                GeographyManagementMapper.class,
                 FormatMapper.class,
                 UIConfigurationMapper.class,
                 CountryMapper.class,
@@ -213,7 +220,9 @@ public class NetworkServices {
                 CustomizationConfigurationMapper.class,
                 ConnectionNotificationMapper.class,
                 ProviderConfigurationMapper.class,
-                ProviderInvocationMapper.class);
+                ProviderInvocationMapper.class,
+                GeographyStagingMapper.class,
+                GeographyStagingAuditMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -242,6 +251,7 @@ public class NetworkServices {
                 CustomLocationResource.class,
                 PartnerCustomLocationResource.class,
                 GeographyResource.class,
+                GeographyManagementResource.class,
                 FormatResource.class,
                 IntegrationProfileResource.class,
                 IntegrationProfileFormatResource.class,
@@ -358,6 +368,7 @@ public class NetworkServices {
                         .transactionalServiceClasses(transactionalServiceForInttraDB)
                         .build())
 
+                .moduleGenerator((c, e) -> new ServerModule(c, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
@@ -368,6 +379,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new CarrierConnectionsModule(c, e))
                 .moduleGenerator((c, e) -> new ProviderModule(c, e))
                 .moduleGenerator((c, e) -> new ExcelModule(c.getExcelConfiguration(), e))
+                .moduleGenerator((c, e) -> new GeographyModule(c, e))
                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                 .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
                 .postSetupHook((c, e, i) -> ExcelModule.startTempFilePurgeProcessor(c.getExcelConfiguration(), e, i))

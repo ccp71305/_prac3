@@ -431,6 +431,9 @@
         "type": "Meter",
         "value": 267.89473997747
       }
+    },
+    "haulage": {
+      "arrangement": "MerchantMerchant"
     }
   }, {
     "count": 1,
@@ -484,6 +487,9 @@
         "type": "Feet",
         "value": 229.5485525894
       }
+    },
+    "haulage": {
+      "arrangement": "MerchantMerchant"
     }
   }
   ]

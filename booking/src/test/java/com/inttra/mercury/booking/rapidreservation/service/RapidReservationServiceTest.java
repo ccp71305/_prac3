@@ -6,6 +6,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -40,9 +41,11 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -59,14 +62,17 @@ public class RapidReservationServiceTest {
   private InttraPrincipal actor;
   private GeographyService geographyService;
   private NetworkParticipantService networkParticipantService;
+  private EventLogger eventLogger;
 
   @BeforeMethod
   public void setUp() {
 
-    rapidReservationDao = Mockito.mock(RapidReservationDao.class);
-    geographyService = Mockito.mock(GeographyService.class);
-    networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-    rapidReservationService = new RapidReservationService(rapidReservationDao, geographyService, networkParticipantService);
+    rapidReservationDao = mock(RapidReservationDao.class);
+    geographyService = mock(GeographyService.class);
+    networkParticipantService = mock(NetworkParticipantServiceImpl.class);
+    eventLogger = mock(EventLogger.class);
+    
+    rapidReservationService = new RapidReservationService(rapidReservationDao, geographyService, networkParticipantService, eventLogger);
     actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
     Condition conditionA = Condition.builder().targetType(TargetType.PLACE_OF_RECEIPT)
@@ -423,4 +429,48 @@ public class RapidReservationServiceTest {
         verifyNoMoreInteractions(rapidReservationDao);
 
     }
+
+    @Test
+    public void testRapidReservationAlertToTxTracking() {
+        Range range1 = Range.builder().startingValue(100L).endingValue(199L).replenishAt(188L).build();
+        Range range2 = null;
+        
+        RapidReservation rapidReservation = RapidReservation.builder()
+                .range1(range1)
+                .range2(range2)
+                .name("name")
+                .inttraCompanyId("carrierId")
+                .prefix("PR")
+                .suffix("SU")
+                .lastUsedValue(187L)
+                .build();
+
+        when(rapidReservationDao.save(any(RapidReservation.class), eq(DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES))).thenAnswer(new Answer<RapidReservation>() {
+            @Override
+            public RapidReservation answer(InvocationOnMock invocation) throws Throwable {
+                return invocation.getArgument(0);
+            }
+        });
+
+        when(rapidReservationDao.findByInttraCompanyId_Name(any(), any())).thenReturn(Optional.of(rapidReservation));
+
+        when(rapidReservationDao.findByInttraCompanyId(any())).thenReturn(CollectionSupport.list(rapidReservation));
+       
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("carrierId").partyRole(PartyRole.Carrier.toString()).build();
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("bookerId").partyRole(PartyRole.Booker.toString()).build();
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
+                .transactionPartyList(Arrays.asList(carrier, booker)).build();
+
+        Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
+        assertThat(rrSeries.isPresent());
+        
+        String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
+        assertThat(rapidReservationNumber).isNotNull();
+        assertThat(rapidReservationNumber).isEqualTo("PR188SU");
+        // TODO remove times(2) once the test code is removed
+        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), eq(true), any());
+
+    }
+    
+    
 }

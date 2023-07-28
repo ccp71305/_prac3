@@ -9,6 +9,7 @@ import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.common.support.Json;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.dao.BookingDao;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
@@ -57,6 +58,8 @@ public class OutboundProcessorTest {
     private BookingDao bookingDao;
     @Mock
     private EventLogger eventLogger;
+    @Mock
+    private SEFeedApplicationConfig configuration;
 
     private static Booking loadBooking() throws Exception {
         List<BookingDetail> bookingDetailList = TestUtil.loadBookingDetails("booking_request_details.json", new BookingRequestContract());
@@ -71,7 +74,7 @@ public class OutboundProcessorTest {
         listSubscriptions.add(subscription);
         when(subscriptionService.getSubscriptions(any())).thenReturn(listSubscriptions);
         PISEFeedHandler feedHandler = new PISEFeedHandler(bookingDao);
-        outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, feedHandler, eventLogger);
+        outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, feedHandler, eventLogger, configuration);
     }
 
     @Test
@@ -107,17 +110,28 @@ public class OutboundProcessorTest {
     }
 
     @Test
-    public void testExportForGPSEvents() throws Exception {
-        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("gps_container_event.json");
+    public void testExportPIXMLWithoutTransportLocations() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event_without_transport_locations.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
+        when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
                 any(MetaData.class), any(HashMap.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
         String xmlPayload = xmlCaptor.getValue();
-        System.out.println(xmlPayload);
-        assertThat(xmlPayload).isNotBlank();
+        assertThat(xmlPayload).isNotBlank().contains("<Carriage>").contains("</Vessel>").contains("ConveyanceNumber>");
+    }
+
+    @Test
+    public void testExportForGPSEvents() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("gps_container_event.json");
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        verify(appianwayIntegrator, never()).outbound(any(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class));
     }
 
     @Test

@@ -1,0 +1,1 @@
+delete FROM Network.Subscription_Customization_Configuration where displayName = 'ZIM Transport Leg Customization';

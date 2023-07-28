@@ -20,5 +20,7 @@ public class Constants {
 
     public static final String WAVE_BL_INTEGRATION_RESPONSE = String.format(RESPONSE_TYPE_PATTERN, ProviderType.EBillOfLadingProvider.name(), ProviderIdentifierType.WaveBL, "Integration");
 
+    public static final String PRINCIPAL_TYPE_USER = "User";
+
 
 }

@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -313,6 +314,12 @@ public class EquipmentValidationsTest {
     @Test
     public void testFumigationDateTime() {
         Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .arrangement(HaulageArrangementType.MerchantCarrier.toString())
+                        .build();
+        equipment.setHaulage(haulage);
         EquipmentSizeCode equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
                 .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
         equipment.setEquipmentSizeCode(equipmentSizeCode);
@@ -335,5 +342,227 @@ public class EquipmentValidationsTest {
         equipment.setFumigationDateAndTime(Date.builder().dateFormat(DateFormat.CCYYMMDDHHMM).dateValue("202211021452").build());
         errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         assertThat(errors).isEmpty();
+    }
+
+    @Test
+    public void testMandatoryValidHaulageArrangement() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .arrangement(HaulageArrangementType.MerchantCarrier.toString())
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202012181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
+
+        Assert.assertEquals(0, errors.size());
+    }
+
+    @Test
+    public void testMandatoryHaulageArrangement() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202012181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors.size());
+    }
+
+    @Test
+    public void testMultiMandatoryHaulageArrangement() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202012181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+
+        Equipment equipment1 = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage1 =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202112181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment1.setHaulage(haulage1);
+        bookingRequestContract.setEquipments(Arrays.asList(equipment,equipment1));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors.size());
+    }
+
+
+    @Test
+    public void testMixedMandatoryHaulageArrangement() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202012181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+
+        Equipment equipment1 = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage1 =
+                EquipmentHaulage
+                        .builder()
+                        .arrangement("gibberish")
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202112181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment1.setHaulage(haulage1);
+
+        Equipment equipment2 = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage2 =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202212181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.RequestedEmptyPickUpDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment2.setHaulage(haulage2);
+
+        Equipment equipment3 = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage3 =
+                EquipmentHaulage
+                        .builder()
+                        .arrangement(HaulageArrangementType.CarrierMerchant.getDescription())
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202212181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.RequestedEmptyPickUpDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment3.setHaulage(haulage3);
+
+
+        bookingRequestContract.setEquipments(Arrays.asList(equipment,equipment1,equipment2,equipment3));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        List<ValidationError> errors1 = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors1.size());
+
+        List<ValidationError> errors2 = errors.stream().filter(e -> e.getCode().equals("997020")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors2.size());
+    }
+
+    @Test
+    public void testNullHaulage() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
+
+        Assert.assertEquals(0, errors.size());
+    }
+
+    @Test
+    public void testMultiNullHaulage() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        Equipment equipment1 = TestSupport.getTestEquipment();
+        bookingRequestContract.setEquipments(Arrays.asList(equipment,equipment1));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
+
+        Assert.assertEquals(0, errors.size());
+    }
+
+    @Test
+    public void testInvalidHaulageArrangement() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .arrangement("gibberish")
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202012181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("997020")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors.size());
+    }
+
+    @Test
+    public void testMultiInvalidHaulageArrangement() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .arrangement("gibberish")
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202012181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+
+        Equipment equipment1 = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage1 =
+                EquipmentHaulage
+                        .builder()
+                        .arrangement("gibberish")
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(new HaulageDate("202112181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.RequestedPositionDateAtStopOff)))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment1.setHaulage(haulage1);
+        bookingRequestContract.setEquipments(Arrays.asList(equipment,equipment1));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("997020")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors.size());
     }
 }

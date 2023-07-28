@@ -1,12 +1,15 @@
 package com.inttra.mercury.providers.common.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderIdentifierType;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderRequest;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
+import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
 import com.inttra.mercury.providers.ebl.testProvider.model.TestProviderRequest;
+import com.inttra.mercury.providers.ebl.testProvider.service.TestProviderInvocationService;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -24,14 +27,15 @@ public class ProviderServiceTest {
 
     private ProviderService providerService;
     private ProviderInvocationService providerInvocationService = mock(TestProviderInvocationService.class);
-    private ProviderInvocationGenericService providerInvocationGenericService = mock(ProviderInvocationGenericService.class);
+    private ProviderInvocationDao providerInvocationDao = mock(ProviderInvocationDao.class);
+    private NetworkParticipantReadService networkParticipantReadService = mock(NetworkParticipantReadService.class);
 
     @Before
     public void setUp() throws Exception {
         Map<String, ProviderInvocationService> providerInvocationServiceHashMap = new HashMap<>();
         providerInvocationServiceHashMap.put(String.format(PROVIDER_IDENTIFIER_FORMAT, ProviderType.EBillOfLadingProvider.name(),
                 ProviderIdentifierType.TestProvider.name(), RequestType.Register.name()), providerInvocationService);
-        providerService = new ProviderService(providerInvocationServiceHashMap, providerInvocationGenericService);
+        providerService = new ProviderService(providerInvocationServiceHashMap, providerInvocationDao, networkParticipantReadService);
     }
 
     @Test

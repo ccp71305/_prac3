@@ -4,7 +4,9 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.SubModuleEntitlement;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
@@ -16,6 +18,8 @@ import java.util.stream.Collectors;
 @Slf4j
 @Singleton
 public class ParticipantService {
+
+    public static final String PREMIUM_VISIBILITY = "PremiumVisibility";
     private static final String INTTRA_COMPANY_ID = "1000";
     private final ParticipantAliasService participantAliasService;
     private final NetworkParticipantService networkParticipantService;
@@ -123,4 +127,16 @@ public class ParticipantService {
                 .orElse(getByInntraCompanyId(aliasValue).orElse(null));
     }
 
+    @WithLocalCache(cacheName = "PREMIUM_VISIBILITY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    public boolean hasPremiumVisibility(Integer companyId) {
+        boolean hasPremiumVisibility = false;
+        if (null != companyId && companyId >0) {
+           List<SubModuleEntitlement> subModuleEntitlements =  networkParticipantService.getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+            if (subModuleEntitlements != null && !subModuleEntitlements.isEmpty()) {
+                hasPremiumVisibility = subModuleEntitlements.stream().anyMatch(subModuleEntitlement -> PREMIUM_VISIBILITY.equals(subModuleEntitlement.getSubModule()));
+            }
+        }
+
+        return hasPremiumVisibility;
+    }
 }
