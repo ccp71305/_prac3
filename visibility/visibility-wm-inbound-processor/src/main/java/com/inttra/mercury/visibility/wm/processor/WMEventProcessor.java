@@ -88,7 +88,6 @@ public class WMEventProcessor implements StatusEventProcessor<Message> {
         } catch (Exception e) {
             log.error("Failed to process SQS Message {}", sqsMessage, e);
             exception = e;
-            throw new ProcessingException(e);
         }finally {
             logEvent( metaData, pickupMessage, tokens, processStatusSuccess,  exception);
         }
