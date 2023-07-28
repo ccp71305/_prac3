@@ -89,7 +89,7 @@ public class GeographyManagementDaoTest {
     public void getAllCountries() throws IOException {
         List<Country> countries = countryDao.getAllCountry();
         List<CountryDetail> countryDetails = geographyManagementDao.getAllCountryEmbargoed();
-        assertTrue( countryDetails.size() == countries.size());
+        assertTrue(countries.size() == countryDetails.size());
     }
 
     @Test
