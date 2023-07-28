@@ -27,6 +27,24 @@ public interface GeographyManagementMapper {
             "GROUP BY c.Id ")
     List<CountryDetail> getAllCountry();
 
+    @Select("SELECT " +
+            "c.Id AS countryId, " +
+            "c.standardName, " +
+            "c.statusCode AS status, " +
+            "c.createdDate, " +
+            "c.createdBy, " +
+            "c.lastModifiedDate, " +
+            "c.lastModifiedBy, " +
+            "GROUP_CONCAT(DISTINCT ca.alternativeName SEPARATOR '|') AS alternateNames, " +
+            "GROUP_CONCAT(DISTINCT (CONCAT(ci.type, '-', ci.value)) SEPARATOR '|') AS identifiers , " +
+            "'EXPORT' as action " +
+            "FROM Network.Country c " +
+            "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
+            "JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
+            "LEFT JOIN Network.CountryAKA ca ON c.Id = ca.countryReferenceId " +
+            "WHERE ec.id IS NULL "+
+            "GROUP BY c.Id ")
+    List<CountryDetail> getAllCountryExceptEmbargoedCountry();
 
     @Select("SELECT " +
             "s.Id AS subdivisionId, " +
@@ -46,6 +64,23 @@ public interface GeographyManagementMapper {
             "GROUP BY s.Id ")
     List<SubdivisionDetail> getAllSubDivision();
 
+    @Select("SELECT " +
+            "s.Id AS subdivisionId, " +
+            "s.standardName, " +
+            "s.statusCode AS status, " +
+            "s.countryReferenceId, " +
+            "s.createdDate, " +
+            "s.createdBy, " +
+            "s.lastModifiedDate, " +
+            "s.lastModifiedBy, " +
+            "GROUP_CONCAT(DISTINCT sa.alternativeName SEPARATOR '|') AS alternateNames, " +
+            "GROUP_CONCAT(DISTINCT (CONCAT(si.type, '-', si.value)) SEPARATOR '|') AS identifiers, " +
+            "'EXPORT' as action " +
+            "FROM Network.Subdivision s " +
+            "JOIN Network.SubdivisionIdentifier si ON s.Id = si.subdivisionReferenceId " +
+            "LEFT JOIN Network.SubdivisionAKA sa ON s.Id = sa.subdivisionReferenceId " +
+            "GROUP BY s.Id ")
+    List<SubdivisionDetail> getAllSubDivisionExceptEmbargoedCountry();
 
     @Select("SELECT " +
             "l.Id AS locationId, " +

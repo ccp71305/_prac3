@@ -14,7 +14,11 @@ public class GeographyManagementDao {
     private GeographyManagementMapper readOnlyMapper;
 
     public List<CountryDetail> getAllCountry() {
-        return readOnlyMapper.getAllCountry();
+        return readOnlyMapper.getAllCountryExceptEmbargoedCountry();
+    }
+
+    public List<CountryDetail> getAllCountryEmbargoed() {
+        return readOnlyMapper.getAllCountryExceptEmbargoedCountry();
     }
 
     public List<LocationDetail> getBatchedLocations(int limit, int offset) {
@@ -23,5 +27,9 @@ public class GeographyManagementDao {
 
     public List<SubdivisionDetail> getAllSubDivision() {
         return readOnlyMapper.getAllSubDivision();
+    }
+
+    public List<SubdivisionDetail> getAllSubDivisionEmbargoed() {
+        return readOnlyMapper.getAllSubDivisionExceptEmbargoedCountry();
     }
 }
