@@ -675,59 +675,50 @@ public class UserResource {
             @Override
             public void write(OutputStream output) throws IOException, WebApplicationException {
                 boolean firstBatch = true;
-                int offset = 0;
+                int cloudUserOffset = 0;
+                int legacyUserOffset = 0;
                 int counter = 0;
 
                 Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output, Charset.forName("UTF-8")));
+                final Integer companyId = !loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) ? loggedInUser.getCompanyId() : inttraCompanyId;
+                UserSearchRequest userSearchRequest = UserSearchRequest.builder()
+                        .companyId(companyId)
+                        .globalId(globalId)
+                        .firstName(padWildcard(firstName))
+                        .surName(padWildcard(surName))
+                        .loginName(padWildcard(login))
+                        .emailAddress(padWildcard(emailAddress))
+                        .status(status)
+                        .build();
+
+                //Fetch Cloud Users.
                 while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
                     counter++;
-
-                    final Integer companyId = !loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) ? loggedInUser.getCompanyId() : inttraCompanyId;
-                    UserSearchRequest userSearchRequest = UserSearchRequest.builder()
-                            .companyId(companyId)
-                            .globalId(globalId)
-                            .firstName(padWildcard(firstName))
-                            .surName(padWildcard(surName))
-                            .loginName(padWildcard(login))
-                            .emailAddress(padWildcard(emailAddress))
-                            .status(status)
-                            .offset(offset)
-                            .build();
-                    List<User> userList = new ArrayList<User>();
-                    userList.addAll(persistenceLayer.searchUsers(userSearchRequest));
-                    userList.addAll(ptuiUserService.searchUsers(userSearchRequest));
-
-                    if(!userList.isEmpty()) {
-                        // update roles
-                        for (User user : userList) {
-                            List<UserRole> userRoles = userService.getConsolidatedRoleObjects(user);
-                            if(userRoles != null && !userRoles.isEmpty()) {
-                                // reset roles
-                                user.setRoles(userRoles.stream()
-                                        .filter(Objects::nonNull)
-                                        .filter(role -> Constants.NETWORK_ROLE_TYPE.equalsIgnoreCase(role.getType()))
-                                        .map(UserRole::getRole)
-                                        .collect(Collectors.toSet()));
-                                user.setLegacyRoles(userRoles.stream()
-                                        .filter(Objects::nonNull)
-                                        .filter(role -> Constants.LEGACY_ROLE_TYPE.equalsIgnoreCase(role.getType()))
-                                        .map(UserRole::getName)
-                                        .collect(Collectors.toSet()));
-                            }
-                        }
-                    }
-
+                    userSearchRequest.setOffset(cloudUserOffset);
+                    List<User> userList = getCloudUsers(userSearchRequest);
                     if(userList.isEmpty()) {
                         break;
                     }
 
-                    List<UserExport> userExports = userList.stream()
-                            .filter(Objects::nonNull)
-                            .map(user -> UserExport.newBuilder(user).build())
-                            .collect(Collectors.toList());
-                    CSVWriter.writeToCSV(bufferedWriter, UserExport.class, firstBatch, Collections.unmodifiableList(userExports));
+                    writeUserExports(bufferedWriter, firstBatch, userList);
                     firstBatch = false;
-                    offset = offset + userList.size();
+                    cloudUserOffset = cloudUserOffset + userList.size();
+                }
+                // Reset counter
+                counter = 0;
+
+                //Fetch Legacy Users.
+                while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+                    counter++;
+                    userSearchRequest.setOffset(legacyUserOffset);
+                    List<User> userList = getLegacyUsers(userSearchRequest);
+                    if(userList.isEmpty()) {
+                        break;
+                    }
+
+                    writeUserExports(bufferedWriter, firstBatch, userList);
+                    firstBatch = false;
+                    legacyUserOffset = legacyUserOffset + userList.size();
                 }
             }
         };
@@ -863,6 +854,47 @@ public class UserResource {
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private void writeUserExports(Writer writer, boolean firstBatch, List<User> userList) throws IOException {
+        List<UserExport> userExports = userList.stream()
+                .filter(Objects::nonNull)
+                .map(user -> UserExport.newBuilder(user).build())
+                .collect(Collectors.toList());
+        CSVWriter.writeToCSV(writer, UserExport.class, firstBatch, Collections.unmodifiableList(userExports));
+    }
+
+    private List<User> getCloudUsers(UserSearchRequest userSearchRequest) {
+        List<User> userList = persistenceLayer.searchUsers(userSearchRequest);
+        setUserRoles(userList);
+        return userList;
+    }
+
+    private List<User> getLegacyUsers(UserSearchRequest userSearchRequest) {
+        List<User> userList = ptuiUserService.searchUsers(userSearchRequest);
+        setUserRoles(userList);
+        return userList;
+    }
+
+    private void setUserRoles(List<User> userList) {
+        if(userList != null && !userList.isEmpty()) {
+            for (User user : userList) {
+                List<UserRole> userRoles = userService.getConsolidatedRoleObjects(user);
+                if(userRoles != null && !userRoles.isEmpty()) {
+                    // reset roles
+                    user.setRoles(userRoles.stream()
+                            .filter(Objects::nonNull)
+                            .filter(role -> Constants.NETWORK_ROLE_TYPE.equalsIgnoreCase(role.getType()))
+                            .map(UserRole::getRole)
+                            .collect(Collectors.toSet()));
+                    user.setLegacyRoles(userRoles.stream()
+                            .filter(Objects::nonNull)
+                            .filter(role -> Constants.LEGACY_ROLE_TYPE.equalsIgnoreCase(role.getType()))
+                            .map(UserRole::getName)
+                            .collect(Collectors.toSet()));
+                }
+            }
         }
     }
 
