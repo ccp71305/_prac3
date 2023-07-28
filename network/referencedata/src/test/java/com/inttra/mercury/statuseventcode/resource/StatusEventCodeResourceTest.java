@@ -35,7 +35,7 @@ public class StatusEventCodeResourceTest {
 
     @Test
     public void getStatusEventCodeByClassifier() throws Exception {
-        Assert.assertEquals(8, instance.getStatEventCodes(null, "EST", null).size());
+        Assert.assertEquals(16, instance.getStatEventCodes(null, "EST", null).size());
     }
 
     @Test
