@@ -18,7 +18,7 @@ public class LocationSQLBuilder {
     public String buildLocationSearchQuery(Location location) {
 
         return new SQL(){{
-            SELECT ("SELECT s.Id, s.countryReferenceId, s.subdivisionReferenceId, s.standardName, s.latitude, s.longitude, s.statusCode, s.statusDate, s.statusBy, " +
+            SELECT ("s.Id, s.countryReferenceId, s.subdivisionReferenceId, s.standardName, s.latitude, s.longitude, s.statusCode, s.statusDate, s.statusBy, " +
                   "s.createdDate, s.createdBy, s.lastModifiedDate, s.lastModifiedBy").FROM ("Location s")
                     .LEFT_OUTER_JOIN("Country c on  c.Id = s.countryReferenceId ")
                     .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId ")
