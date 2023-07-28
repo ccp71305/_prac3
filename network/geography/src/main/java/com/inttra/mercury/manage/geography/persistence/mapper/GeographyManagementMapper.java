@@ -77,8 +77,11 @@ public interface GeographyManagementMapper {
             "GROUP_CONCAT(DISTINCT (CONCAT(si.type, '-', si.value)) SEPARATOR '|') AS identifiers, " +
             "'EXPORT' as action " +
             "FROM Network.Subdivision s " +
+            "LEFT JOIN Country c on  c.Id = s.countryReferenceId "+
+            "LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId "+
             "JOIN Network.SubdivisionIdentifier si ON s.Id = si.subdivisionReferenceId " +
             "LEFT JOIN Network.SubdivisionAKA sa ON s.Id = sa.subdivisionReferenceId " +
+            "WHERE ec.id IS NULL "+
             "GROUP BY s.Id ")
     List<SubdivisionDetail> getAllSubDivisionExceptEmbargoedCountry();
 
