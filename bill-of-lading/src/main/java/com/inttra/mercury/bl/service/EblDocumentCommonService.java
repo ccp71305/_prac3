@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -35,7 +36,16 @@ public class EblDocumentCommonService {
 
     public List<EblDocument> getEblDocumentSummery(int inttraCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, boolean myPossessionOnly) {
         if (myPossessionOnly) {
-            return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, DocumentDirection.INCOMING, DocumentStatus.UNDER_POSSESSION);
+            List<EblDocument> documents = eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, DocumentDirection.INCOMING, DocumentStatus.UNDER_POSSESSION);
+            return documents.stream().filter(document -> {
+                        if (document.getEblProviderCode() == EblProviderCode.WaveBL) {
+                            if ("ACCEPTED_IN".equalsIgnoreCase(document.getThirdPartyStatus())){
+                                return false;
+                            }
+                        }
+                        return true;
+                    }).collect(Collectors.toList());
+
         } else {
             return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, null, null);
         }
