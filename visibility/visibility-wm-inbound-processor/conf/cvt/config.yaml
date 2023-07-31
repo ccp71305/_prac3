@@ -90,7 +90,7 @@ securityResources:
   userInfoUri: https://api-test.inttra.com/auth/validate-user
   userPrincipalUri: https://api-test.inttra.com/auth/principal
 
-gpsEventProcessorConfig:
+wmEventProcessorConfig:
   enabled: true
   threadPoolConfig:
     threads: 8
