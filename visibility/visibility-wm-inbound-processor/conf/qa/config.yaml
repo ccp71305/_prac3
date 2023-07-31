@@ -114,8 +114,8 @@ wmEventProcessorConfig:
   inboundSqsConfig:
     messagesPerRead: 10
     waitInSeconds: 10
-    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_watermill_itv_gps
-    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_watermill_itv_gps_dlq
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_wm_inbound
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_wm_inbound _dlq
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event_ce
