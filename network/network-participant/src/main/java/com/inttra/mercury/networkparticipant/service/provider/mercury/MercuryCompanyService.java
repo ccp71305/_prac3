@@ -45,7 +45,7 @@ public class MercuryCompanyService {
     public static final String INDIA_COUNTRY_CODE = "IN";
     public static final String BRAZIL_COUNTRY_CODE = "BR";
     public static final String INDIA_GST_REGULAR_EXPRESSION = "\\d{2}[A-Z]{5}\\d{4}[A-Z]{1}[A-Z\\d]{1}[Z]{1}[A-Z\\d]{1}";
-    public static final int MAX_LENGTH_GOVERNMENT_TAX_ID = 20;
+    public static final int MAX_LENGTH_GOVERNMENT_TAX_ID = 35;
 
     @Inject
     public MercuryCompanyService(NetworkParticipantDao networkParticipantDao,
