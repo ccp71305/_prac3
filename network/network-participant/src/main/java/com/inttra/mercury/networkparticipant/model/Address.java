@@ -45,6 +45,7 @@ public class Address {
     @Size(max = 17)
     private String postalCode;
 
+    // City has a max of 70 characters in Legacy DB.
     @Size(max = 70, message = "City {javax.validation.constraints.Size.message}")
     private String city;
 
