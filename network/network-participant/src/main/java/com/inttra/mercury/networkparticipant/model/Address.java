@@ -45,7 +45,7 @@ public class Address {
     @Size(max = 17)
     private String postalCode;
 
-    @Size(max = 256)
+    @Size(max = 70, message = "City {javax.validation.constraints.Size.message}")
     private String city;
 
     @Size(max = 70)
