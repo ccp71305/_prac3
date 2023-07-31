@@ -106,7 +106,7 @@ securityResources:
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
 
-gpsEventProcessorConfig:
+wmEventProcessorConfig:
   enabled: true
   threadPoolConfig:
     threads: 8
