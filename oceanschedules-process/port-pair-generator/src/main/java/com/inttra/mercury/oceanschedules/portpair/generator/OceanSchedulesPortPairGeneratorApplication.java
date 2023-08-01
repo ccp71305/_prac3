@@ -6,7 +6,8 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorConfig;
-import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorModule;
+import com.inttra.mercury.oceanschedules.portpair.generator.module.OceanSchedulesPortPairGeneratorModule;
+import com.inttra.mercury.oceanschedules.portpair.generator.service.PrefetchElasticService;
 import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
 import com.inttra.mercury.oceanschedules.portpair.generator.service.S3MergeService;
 import lombok.extern.slf4j.Slf4j;
@@ -35,8 +36,24 @@ public class OceanSchedulesPortPairGeneratorApplication {
 
         server.run(args);
         startListeners(server);
-        mergeS3Files(server);
+        deleteOldPrefetchIndexes(server);
+        try {
+             mergeS3Files(server);
+        }catch (Exception e){
+            log.error("Exception in merging files ", e);
+        }
         System.exit(0);
+    }
+
+    private static void deleteOldPrefetchIndexes(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) {
+        try {
+            Injector injector = server.getInjector();
+            PrefetchElasticService prefetchService = injector.getInstance(PrefetchElasticService.class);
+            prefetchService.deleteOldPrefetchIndexes();
+
+        } catch (Exception e) {
+            log.error("Exception in deleting prefetch indexes", e);
+        }
     }
 
     private static void mergeS3Files(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) {

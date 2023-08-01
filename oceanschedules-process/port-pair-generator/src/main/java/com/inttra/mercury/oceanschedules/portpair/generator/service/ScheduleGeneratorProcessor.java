@@ -8,6 +8,7 @@ import com.google.common.hash.Hashing;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.PortPairGeneratorConfig;
+import com.inttra.mercury.oceanschedules.portpair.generator.elastic.PreFetchElasticIndexer;
 import com.inttra.mercury.oceanschedules.portpair.generator.mapper.InttraSchedulesMapper;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.SharedUtil;
@@ -42,9 +43,11 @@ public class ScheduleGeneratorProcessor {
 
     private final LocalDateTime interChangeDateTime;
 
+    PreFetchElasticIndexer elasticPreFetchElasticIndexer;
+
     @Inject
     public ScheduleGeneratorProcessor(Set<InttraSchedulesMapper> inttraMappers, S3WorkspaceService s3WorkspaceService,
-                                      PortPairGeneratorConfig config) {
+                                      PortPairGeneratorConfig config, PreFetchElasticIndexer elasticPreFetchElasticIndexer) {
         this.inttraSchedulesMappers = new HashMap<>();
         inttraMappers.forEach(inttraMapper -> {
             inttraMapper.getScacCodes().forEach(scac -> inttraSchedulesMappers.put(scac.toUpperCase(), inttraMapper));
@@ -54,6 +57,7 @@ public class ScheduleGeneratorProcessor {
         LocalDateTime utcDateTime=LocalDateTime.now(ZoneId.of("UTC"));
         LocalDateTime endOfDay = LocalDateTime.of(utcDateTime.toLocalDate(), LocalTime.MAX);
         this.interChangeDateTime=endOfDay;
+        this.elasticPreFetchElasticIndexer = elasticPreFetchElasticIndexer;
     }
 
     public void process(Message sqsMessage) throws ProcessingException {
@@ -70,6 +74,8 @@ public class ScheduleGeneratorProcessor {
             }
             log.info("Processing SQS ID: {}, Schedule [ scac:{} ]",sqsMessage.getMessageId(),externalAPIResponse.getScac());
             if(inttraSchedules !=null && inttraSchedules.size()>0) {
+                // Save inttra schedules to elastic for prefetch cache.
+                elasticPreFetchElasticIndexer.updatePreFetchCache(inttraSchedules);
                 log.info("InttraSchedules size for SQS ID : {} , SCAC:  {} ,Size : {}  ",sqsMessage.getMessageId(),externalAPIResponse.getScac(),inttraSchedules.size());
                 List<PortPairSchedule> portPairSchedulesForUpload = inttraSchedules.stream().
                         flatMap(inttraSchedule -> createPortPairList(inttraSchedule,interChangeDateTime)

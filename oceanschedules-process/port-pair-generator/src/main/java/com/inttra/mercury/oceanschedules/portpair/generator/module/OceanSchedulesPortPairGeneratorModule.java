@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.portpair.generator.config;
+package com.inttra.mercury.oceanschedules.portpair.generator.module;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
@@ -12,6 +12,9 @@ import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Named;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.oceanschedules.portpair.generator.config.CarrierConfig;
+import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorConfig;
+import com.inttra.mercury.oceanschedules.portpair.generator.config.PortPairGeneratorConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.mapper.InttraSchedulesMapper;
 import com.inttra.mercury.oceanschedules.portpair.generator.mapper.MearskScheduleMapper;
 import com.inttra.mercury.oceanschedules.portpair.generator.service.ScheduleGeneratorProcessor;
@@ -19,10 +22,6 @@ import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfigur
 import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import io.dropwizard.setup.Environment;
-
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneId;
 
 public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
     private final OceanSchedulesPortPairGeneratorConfig configuration;
@@ -33,15 +32,15 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
         this.environment = environment;
     }
 
+
     @Override
     protected void configure() {
+        install(new JestModule(configuration.getPortPairGeneratorConfig().getEsConfiguration()));
         bind(OceanSchedulesPortPairGeneratorConfig.class).toInstance(configuration);
         bind(PortPairGeneratorConfig.class).toInstance(configuration.getPortPairGeneratorConfig());
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_listener).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
-
-
 
         if (configuration.getServiceDefinitions() != null) {
             configuration.getServiceDefinitions()
@@ -70,5 +69,6 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
                 configuration.getPortPairGeneratorConfig().getInboundPortPairThreadPoolConfig(),
                 processor::process);
     }
+
 
 }

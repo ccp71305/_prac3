@@ -56,6 +56,16 @@
             <version>${jackson.annotations.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.github.rholder</groupId>
+            <artifactId>guava-retrying</artifactId>
+            <version>2.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>messaging-helper</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
             <groupId>org.jmockit</groupId>
             <artifactId>jmockit</artifactId>
             <version>${jmockit.version}</version>
@@ -73,7 +83,7 @@
             <version>${lombok.version}</version>
             <scope>compile</scope>
         </dependency>
-            </dependencies>
+    </dependencies>
 
     <build>
         <plugins>
