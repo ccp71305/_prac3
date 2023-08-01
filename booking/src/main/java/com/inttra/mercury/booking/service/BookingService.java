@@ -90,6 +90,8 @@ public class BookingService {
     private static final MessageSupport messages = new MessageSupport("BookingState");
     public static final String ERROR_213001 = "213001";
 
+    public static final String EMPTY_STR = "";
+
     @Inject
     public BookingService(
             BookingDetailDao bookingDetailDao,
@@ -1161,5 +1163,14 @@ public class BookingService {
             tokenAccumulator.put(EventGenerator.TOKEN_IGNORED, "true");
         }
         return tokenAccumulator;
-    } 
+    }
+
+
+    public String getWorkflowId(MetaData metadata){
+        if(metadata != null && metadata.getWorkflowId()!=null){
+            return metadata.getWorkflowId();
+        }
+        return EMPTY_STR;
+    }
+
 }

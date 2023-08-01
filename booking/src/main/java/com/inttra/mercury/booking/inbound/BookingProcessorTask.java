@@ -219,7 +219,7 @@ public class BookingProcessorTask {
 					.map(kv -> new CodedExceptionImpl(kv.getKey(), null))
 					.collect(Collectors.toList()));
 		} catch (StructuralValidationException e) {
-    		log.error("Edi Validation Exception occurred in processing message: ", e);
+    		log.error("Edi Validation Exception occurred in processing message with workflowId "+bookingService.getWorkflowId(metaData)+":", e);
     		outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
     		return new BookingResult(e.parseErrors()
     				.entrySet()
@@ -227,36 +227,36 @@ public class BookingProcessorTask {
     				.map(kv -> new CodedExceptionImpl(kv.getKey(), null))
     				.collect(Collectors.toList()));
     	} catch (AuthorizationException e) {
-    		log.error("Authorization Exception occurred in processing message: ", e);
+    		log.error("Authorization Exception occurred in processing message with workflowId "+bookingService.getWorkflowId(metaData)+":", e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (BookingNotFoundException e) {
-    		log.error("Booking Not Found Exception occurred in processing message: ", e);
+    		log.error("Booking Not Found Exception occurred in processing message with workflowId "+bookingService.getWorkflowId(metaData)+":", e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (ResolutionException e) {
-    		log.error("Resolution Exception occurred in processing message: ", e);
+    		log.error("Resolution Exception occurred in processing message with workflowId "+bookingService.getWorkflowId(metaData)+":", e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		success = false;
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (BookingValidationException e) {
-    		log.error("Validation Exception occurred in processing message: ", e);
+    		log.error("Validation Exception occurred in processing message with workflowId "+bookingService.getWorkflowId(metaData)+":", e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
     				ValidationError.validationErrorsToResponse(e.getErrors()), metaData);
     		return new BookingResult(e.getErrors().stream().map(x -> new CodedExceptionImpl(x.getCode(), x.getMessage())).collect(Collectors.toList()));
     	} catch (StateTransitionException e) {
-    		log.error(e.getMessage());
+    		log.error("WorkflowId "+bookingService.getWorkflowId(metaData)+":",e.getMessage());
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (InternalException e) {
-			log.error("InternalException occurred", e);
+			log.error("InternalException occurred for workflowId "+bookingService.getWorkflowId(metaData)+":", e);
     		log.error(e.getMessage());
 		    reprocessInbFailure = logExceptionDetails(e, metaData);
     		success = false;
     		outboundService.processInternalError(e.getContract(), e, metaData);
     		return new BookingResult(CollectionSupport.list(new CodedExceptionImpl(BookingExceptionMapper.CODE_000200, e.getMessage())));
     	} catch (Exception e) {
-    		log.error("Unexpected exception occurred", e);
+    		log.error("Unexpected exception occurred for workflowId "+bookingService.getWorkflowId(metaData)+":", e);
 		    reprocessInbFailure = logExceptionDetails(e, metaData);
     		success = false;
     		InternalException internalException = new InternalException("Unexpected exception occurred.", e);
