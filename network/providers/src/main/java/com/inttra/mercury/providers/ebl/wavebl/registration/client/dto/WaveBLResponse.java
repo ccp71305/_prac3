@@ -18,7 +18,6 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Builder
 public class WaveBLResponse {
-    private WaveBLRegistrationFormRequestDto result;
     private int errorCode;
     private String errorMessage;
     private String exception;
