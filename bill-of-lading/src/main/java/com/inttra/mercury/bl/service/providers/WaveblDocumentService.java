@@ -142,7 +142,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
 
         // Status fields
         eblDocument.setDocumentDirection(documentDirection);
-        if (documentDirection == DocumentDirection.OUTGOING) {
+        if (documentDirection == DocumentDirection.OUTGOING || "ACCEPTED_IN".equalsIgnoreCase(titleDocumentSummaryADto.getStatus())) {
             eblDocument.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
         } else {
             eblDocument.setCurrentStatus(DocumentStatus.UNDER_POSSESSION);

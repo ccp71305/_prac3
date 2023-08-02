@@ -65,7 +65,8 @@ public class S3BucketManager {
 
     public void saveEblJsonForEtlJob(EblDocument eblDocument) {
         OffsetDateTime actionDateTime = eblDocument.getActionDateTime();
-        String s3Key = actionDateTime.getYear() + "/" + actionDateTime.getMonth().getValue() + "/" + actionDateTime.getDayOfMonth() + "/" + actionDateTime.getHour() + "/" + eblDocument.getHashKey() + ".JSON";
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd/HH/");
+        String s3Key = dateTimeFormatter.format(actionDateTime) + eblDocument.getHashKey() + ".json";
         // remove document before saving json for etl job
         eblDocument.setDocument(null);
         String jsonStr = JsonSupport.toJson(eblDocument);
