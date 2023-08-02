@@ -467,8 +467,7 @@ public class RapidReservationServiceTest {
         String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
         assertThat(rapidReservationNumber).isNotNull();
         assertThat(rapidReservationNumber).isEqualTo("PR188SU");
-        // TODO remove times(2) once the test code is removed
-        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), eq(true), any());
+        verify(eventLogger, times(1)).logCloseRunEvent(any(), any(), eq(true), any());
 
     }
     
