@@ -86,7 +86,7 @@ serviceDefinitions:
     
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 30 second                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
