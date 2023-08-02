@@ -1,7 +1,9 @@
 {
   "booking": [
     "partner-integrator/pi-booking-processor", 
-    "partner-integrator/pi-si-out-processor",
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-si-out-processor", 
     "cargo-screening/cs-booking",
     "report/reportbridge",
     "watermill-publisher/watermill-booking"
@@ -84,8 +86,10 @@
     "booking", 
     "partner-integrator/pi-commons", 
     "partner-integrator/pi-booking-processor", 
-    "partner-integrator/pi-statusevents-out-processor",
-    "partner-integrator/pi-si-in-processor",
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-statusevents-poller", 
+    "partner-integrator/pi-si-in-processor", 
     "partner-integrator/pi-bl-in-processor", 
     "partner-integrator/pi-si-out-processor", 
     "shipment", 
@@ -189,8 +193,10 @@
   ],
   "partner-integrator/pi-commons": [
     "partner-integrator/pi-booking-processor", 
-    "partner-integrator/pi-statusevents-out-processor",
-    "partner-integrator/pi-si-in-processor",
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-statusevents-poller", 
+    "partner-integrator/pi-si-in-processor", 
     "partner-integrator/pi-bl-in-processor", 
     "partner-integrator/pi-si-out-processor"
   ], 
@@ -205,17 +211,13 @@
     "visibility/visibility-outbound",
     "visibility/visibility-outbound-poller",
     "visibility/visibility-pending-start",
-    "visibility/visibility-s3-archiver",
-    "visibility/visibility-wm-inbound-processor"
+    "visibility/visibility-s3-archiver"
   ],
   "visibility/visibility-inbound": [
     "visibility/visibility-itv-gps-processor"
   ],
   "visibility/visibility-matcher": [
     "visibility/visibility-pending"
-  ],
-  "visibility/visibility-wm-inbound-processor": [
-    "visibility/visibility-wm-inbound-processor"
   ],
   "watermill-publisher/watermill-commons": [
     "watermill-publisher/watermill-booking"
