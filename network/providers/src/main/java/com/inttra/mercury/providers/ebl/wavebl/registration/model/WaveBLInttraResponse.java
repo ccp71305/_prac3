@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.providers.common.model.ProviderResponse;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLErrorTranslation;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRegistrationFormRequestDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
 import com.inttra.mercury.util.ResourceHelper;
 import lombok.AllArgsConstructor;
@@ -51,11 +50,6 @@ public class WaveBLInttraResponse extends ProviderResponse {
     @JsonIgnore
     public static WaveBLInttraResponseBuilder newBuilder(WaveBLResponse waveBLResponse) {
         if(waveBLResponse != null) {
-            String responseId = Optional.ofNullable(waveBLResponse)
-                    .map(WaveBLResponse::getResult)
-                    .map(WaveBLRegistrationFormRequestDto::getRequestToken)
-                    .orElse(null);
-
             final int messageErrorCode = Optional.ofNullable(waveBLResponse).map(WaveBLResponse::getErrorCode).orElse(0);
             String customErrorMessage = null;
             if(messageErrorCode != 0) {  // error  == 0 is success
@@ -75,9 +69,9 @@ public class WaveBLInttraResponse extends ProviderResponse {
                     customErrorMessage = errorMessage;
                     log.error("Error during error translations - ", e);
                 }
-                return new WaveBLInttraResponseBuilder().responseId(responseId).errorText(customErrorMessage).waveBLResponse(waveBLResponse);
+                return new WaveBLInttraResponseBuilder().errorText(customErrorMessage).waveBLResponse(waveBLResponse);
             }
-            return new WaveBLInttraResponseBuilder().responseId(responseId).waveBLResponse(waveBLResponse);
+            return new WaveBLInttraResponseBuilder().waveBLResponse(waveBLResponse);
         }
         return new WaveBLInttraResponseBuilder();
     }

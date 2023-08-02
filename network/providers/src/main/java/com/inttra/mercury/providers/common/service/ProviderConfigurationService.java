@@ -9,6 +9,7 @@ import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,6 +122,7 @@ public class ProviderConfigurationService {
             if(providerConfigurationList.stream().anyMatch(ProviderConfiguration::isMultiValued)) {
                 configResults.put(providerConfigurationList.get(0).getAttributeName(), providerConfigurationList.stream()
                         .map(attribute -> getNetworkParticipant(attribute.getAttributeValue()))
+                        .sorted(Comparator.comparing(NetworkParticipant::getName)) // Sort by the company Name
                         .collect(Collectors.toList()));
             }
         }

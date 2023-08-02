@@ -1,10 +1,8 @@
 package com.inttra.mercury.providers.ebl.wavebl.registration.client;
 
-import com.amazonaws.util.IOUtils;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -14,15 +12,15 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLReg
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.media.multipart.FormDataMultiPart;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
-import javax.ws.rs.core.Form;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.InputStream;
 import java.security.interfaces.RSAPrivateKey;
 import java.util.HashMap;
 import java.util.Map;
@@ -46,47 +44,28 @@ public class WaveBlClient {
         this.serviceDefinition = serviceDefinition;
     }
 
-    public Optional<WaveBLResponse> registerWaveBlBusinessUnit(WaveBLRegistrationFormRequestDto payload, String invitationCode) {
+    public Optional<WaveBLResponse> registerWaveBlBusinessUnit(WaveBLRegistrationFormRequestDto payload) {
         Invocation.Builder request = jerseyClient.target(waveBlRegistrationUrl)
-                .request();
-        Form form = new Form();
-        String jwtToken = generateJwtToken(payload);
-        form.param("JWT", jwtToken);
-        form.param("invitationCode", invitationCode);
+                .register(MultiPartFeature.class)
+                .request(MediaType.APPLICATION_JSON_TYPE);
 
-        WaveBLResponse result = null;
+        FormDataMultiPart formDataMultiPart = new FormDataMultiPart().field("JWT", generateJwtToken(payload));
+        Entity postEntity = Entity.entity(formDataMultiPart, formDataMultiPart.getMediaType());
+        Response clientResponse = null;
         try {
-            result = getWaveBLResponse(request.post(Entity.entity(form, MediaType.APPLICATION_FORM_URLENCODED)));
+            clientResponse = request.post(postEntity);
         } catch (WebApplicationException e) {
-            Response response = e.getResponse();
-            if (response != null && response.getEntity() != null) {
-                if (response.getEntity() instanceof InputStream) {
-                    String responseStr = null;
-                    try {
-                        responseStr = IOUtils.toString((InputStream) response.getEntity());
-                        result = JsonSupport.fromJson(responseStr, WaveBLResponse.class);
-                    } catch (Exception ee) {
-                        log.error("Could not read response.getEntity() as an InputStream: {}", Strings.nullToEmpty(responseStr));
-                        result = WaveBLResponse.builder()
-                                .errorCode(e.getResponse().getStatus())
-                                .errorMessage(Strings.nullToEmpty(responseStr))
-                                .exception(e.getMessage())
-                                .build();
-                    }
-                } else {
-                    result = JsonSupport.fromJson(response.readEntity(String.class), WaveBLResponse.class);
-                }
-            }
+            clientResponse = e.getResponse();
         }
-        return Optional.ofNullable(result);
+        return buildWaveBLResponse(clientResponse);
     }
 
-    private WaveBLResponse getWaveBLResponse(Response response) {
+    private Optional<WaveBLResponse> buildWaveBLResponse(Response response) {
         WaveBLResponse result = null;
-        if (response.getEntity() instanceof InputStream) {
+        if (response != null && response.getEntity() != null) {
             String responseStr = null;
             try {
-                responseStr = IOUtils.toString((InputStream) response.getEntity());
+                responseStr = response.readEntity(String.class);
                 result = JsonSupport.fromJson(responseStr, WaveBLResponse.class);
             } catch (Exception ee) {
                 log.error("Could not read response.getEntity() as an InputStream: {}", Strings.nullToEmpty(responseStr));
@@ -96,7 +75,7 @@ public class WaveBlClient {
                         .build();
             }
         }
-        return result;
+        return Optional.ofNullable(result);
     }
 
     private String generateJwtToken(WaveBLRegistrationFormRequestDto payload) {
