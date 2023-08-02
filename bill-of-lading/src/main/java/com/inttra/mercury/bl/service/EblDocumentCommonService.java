@@ -36,16 +36,7 @@ public class EblDocumentCommonService {
 
     public List<EblDocument> getEblDocumentSummery(int inttraCompanyId, OffsetDateTime fromDate, OffsetDateTime toDate, boolean myPossessionOnly) {
         if (myPossessionOnly) {
-            List<EblDocument> documents = eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, DocumentDirection.INCOMING, DocumentStatus.UNDER_POSSESSION);
-            return documents.stream().filter(document -> {
-                        if (document.getEblProviderCode() == EblProviderCode.WaveBL) {
-                            if ("ACCEPTED_IN".equalsIgnoreCase(document.getThirdPartyStatus())){
-                                return false;
-                            }
-                        }
-                        return true;
-                    }).collect(Collectors.toList());
-
+            return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, DocumentDirection.INCOMING, DocumentStatus.UNDER_POSSESSION);
         } else {
             return eblProviderDocumentDao.getDocumentsSummery(inttraCompanyId, fromDate, toDate, null, null);
         }
