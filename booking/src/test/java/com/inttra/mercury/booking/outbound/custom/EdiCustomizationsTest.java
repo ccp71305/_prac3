@@ -31,6 +31,7 @@ import com.inttra.mercury.booking.outbound.services.PartyNameAddressFormatter;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -1036,5 +1037,350 @@ public class EdiCustomizationsTest {
         assertThat(mcLocationCountry.getCountryName()).isEqualTo("ABCD CARRIER COMPANY ABCD ADDR1 ABCD ADDR2 ABCD STRT1 1234 NY");
 
     }
+
+
+    @Test
+    public void testClosingDateCustomization(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("ABCD CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("ABCD ADDR1")
+                                                .unstructuredAddress02("ABCD ADDR2")
+                                                .street01("ABCD STRT1")
+                                                .postalCode("1234 NY")
+                                                .build())
+                                        .build())
+                                        .dates(Collections.singletonList(new HaulageDate("20230714", DateFormat.CCYYMMDD,HaulageDateType.ClosingDate)))
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.closingDateCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+       Location mc1StartLocation = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .orElse(null);
+
+        assertThat(mc1StartLocation).isNotNull();
+        assertThat(mc1StartLocation.getLocationDates()).isNotNull();
+        assertThat(mc1StartLocation.getLocationDates().stream().filter(locationDate->locationDate.getType() == LocationDateType.ClosingDate));
+        assertThat(mc1StartLocation.getLocationDates().stream().filter(locationDate->locationDate.getType() == LocationDateType.ClosingDate).findFirst().get().getDateValue().equals("20230714")).isTrue();
+        assertThat(mc1StartLocation.getLocationDates().stream().filter(locationDate->locationDate.getType() == LocationDateType.ClosingDate).findFirst().get().getDateFormat() == DateFormat.CCYYMMDD).isTrue();
+
+
+    }
+
+
+    @Test
+    public void testMCClosingDateExists(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+        mainCarriage2.getStartLocation().setLocationDates(Collections.singletonList(new LocationDate(LocationDateType.ClosingDate,"20230715231433",DateFormat.CCYYMMDDHHMMSS)));
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("ABCD CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("ABCD ADDR1")
+                                                .unstructuredAddress02("ABCD ADDR2")
+                                                .street01("ABCD STRT1")
+                                                .postalCode("1234 NY")
+                                                .build())
+                                        .build())
+                                .dates(Collections.singletonList(new HaulageDate("20230714", DateFormat.CCYYMMDD,HaulageDateType.ClosingDate)))
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.closingDateCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        List<TransportLeg> mcLegs = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage)).collect(Collectors.toList());
+
+        List<LocationDate> closingDates = new ArrayList<>();
+
+
+        for(TransportLeg leg: mcLegs) {
+            if(leg.getStartLocation().getLocationDates()!=null){
+                closingDates.addAll(leg.getStartLocation().getLocationDates());
+            }
+
+        }
+
+
+        assertThat(closingDates).isNotNull();
+        assertThat(closingDates.size() == 1);
+        assertThat(closingDates.stream().filter(dt->dt.getType()==LocationDateType.ClosingDate).findAny().isPresent()).isTrue();
+        assertThat(closingDates.get(0).getDateValue().equals("20230715231433")).isTrue();
+        assertThat(closingDates.get(0).getDateFormat() == DateFormat.CCYYMMDDHHMMSS).isTrue();
+
+    }
+
+
+    @Test
+    public void testNoClosingDateExists(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("ABCD CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("ABCD ADDR1")
+                                                .unstructuredAddress02("ABCD ADDR2")
+                                                .street01("ABCD STRT1")
+                                                .postalCode("1234 NY")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+
+        ediCustomizations.closingDateCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        List<TransportLeg> mcLegs = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage)).collect(Collectors.toList());
+
+        List<LocationDate> closingDates = new ArrayList<>();
+
+
+        for(TransportLeg leg: mcLegs) {
+            if(leg.getStartLocation().getLocationDates()!=null){
+                closingDates.addAll(leg.getStartLocation().getLocationDates());
+            }
+
+        }
+
+
+        assertThat(closingDates.size()==0).isTrue();
+
+    }
+
+    @Test
+    public void testMultiClosingDateExists(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("ABCD CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("ABCD ADDR1")
+                                                .unstructuredAddress02("ABCD ADDR2")
+                                                .street01("ABCD STRT1")
+                                                .postalCode("1234 NY")
+                                                .build())
+                                        .build())
+                                .dates(Collections.singletonList(new HaulageDate("20230714", DateFormat.CCYYMMDD,HaulageDateType.ClosingDate)))
+                                .build()))
+                        .build())
+                .build();
+
+        Equipment equipment2 = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("EFGH CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("EFGH ADDR1")
+                                                .unstructuredAddress02("EFGH ADDR2")
+                                                .street01("EFGH STRT1")
+                                                .postalCode("5678 NY")
+                                                .build())
+                                        .build())
+                                .dates(Collections.singletonList(new HaulageDate("20230711", DateFormat.CCYYMMDD,HaulageDateType.ClosingDate)))
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment,equipment2));
+
+        ediCustomizations.closingDateCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        List<TransportLeg> mcLegs = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage)).collect(Collectors.toList());
+
+        List<LocationDate> closingDates = new ArrayList<>();
+
+
+        for(TransportLeg leg: mcLegs) {
+            if(leg.getStartLocation().getLocationDates()!=null){
+                closingDates.addAll(leg.getStartLocation().getLocationDates());
+            }
+
+        }
+
+
+        assertThat(closingDates).isNotNull();
+        assertThat(closingDates.size() == 1);
+        assertThat(closingDates.stream().filter(dt->dt.getType()==LocationDateType.ClosingDate).findAny().isPresent()).isTrue();
+        assertThat(closingDates.get(0).getDateValue().equals("20230714")).isTrue();
+        assertThat(closingDates.get(0).getDateFormat() == DateFormat.CCYYMMDD).isTrue();
+
+    }
+
+    @Test
+    public void testSecondEquipClosingDateExists(){
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage1 = getLeg(TransportStageType.MainCarriage, "USA", "USA");
+        Leg mainCarriage2 = getLeg(TransportStageType.MainCarriage, "CAN", "CAN");
+
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage1, mainCarriage2));
+
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("ABCD CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("ABCD ADDR1")
+                                                .unstructuredAddress02("ABCD ADDR2")
+                                                .street01("ABCD STRT1")
+                                                .postalCode("1234 NY")
+                                                .build())
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        Equipment equipment2 = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .partyName1("EFGH CARRIER COMPANY")
+                                        .address(Address.builder()
+                                                .unstructuredAddress01("EFGH ADDR1")
+                                                .unstructuredAddress02("EFGH ADDR2")
+                                                .street01("EFGH STRT1")
+                                                .postalCode("5678 NY")
+                                                .build())
+                                        .build())
+                                .dates(Collections.singletonList(new HaulageDate("20230711", DateFormat.CCYYMMDD,HaulageDateType.ClosingDate)))
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment,equipment2));
+
+        ediCustomizations.closingDateCustomization(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList());
+
+        List<TransportLeg> mcLegs = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage)).collect(Collectors.toList());
+
+        List<LocationDate> closingDates = new ArrayList<>();
+
+
+        for(TransportLeg leg: mcLegs) {
+            if(leg.getStartLocation().getLocationDates()!=null){
+                closingDates.addAll(leg.getStartLocation().getLocationDates());
+            }
+
+        }
+
+
+        assertThat(closingDates).isNotNull();
+        assertThat(closingDates.size() == 1);
+        assertThat(closingDates.stream().filter(dt->dt.getType()==LocationDateType.ClosingDate).findAny().isPresent()).isTrue();
+        assertThat(closingDates.get(0).getDateValue().equals("20230711")).isTrue();
+        assertThat(closingDates.get(0).getDateFormat() == DateFormat.CCYYMMDD).isTrue();
+
+    }
+
+
 
 }

@@ -295,16 +295,27 @@ public class EdiCustomizations {
                     }
 
                 }
+                if(haulageClosingDate != null && haulageDateFormat != null){
+                    break;
+                }
             }
 
             if(haulageClosingDate != null && haulageDateFormat!= null){
 
                 LocationDate lDate= new LocationDate(LocationDateType.ClosingDate,haulageClosingDate,haulageDateFormat);
+                List<LocationDate> lDates = new ArrayList<>();
+                lDates.add(lDate);
                 contract.calcTrasnportLegs().stream()
                         .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
                         .map(TransportLeg::getStartLocation)
                         .findFirst().ifPresent(
-                                stLoc -> stLoc.getLocationDates().add(lDate));
+                                stLoc -> {
+                                    if (stLoc.getLocationDates() != null) {
+                                        stLoc.getLocationDates().add(lDate);
+                                    } else {
+                                        stLoc.setLocationDates(lDates);
+                                    }
+                                });
 
             }
         }
