@@ -103,7 +103,7 @@ public class DataField extends FieldIdentifier<DataField> implements Cloneable {
             .displayName("Government Tax Id")
             .fieldType(DataFieldType.Static)
             .displayType(DisplayType.TEXT_BOX)
-            .maxSize(100)
+            .maxSize(35)
             .errorText("Invalid Govt Tax Id")
             .order(80)
             .build();
