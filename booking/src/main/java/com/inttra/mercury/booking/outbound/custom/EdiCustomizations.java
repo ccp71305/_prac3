@@ -250,17 +250,12 @@ public class EdiCustomizations {
                 }
             }
         }
-
-
-        //ION-4531
-        closingDateCustomization(contract);
-
         return true;
     }
 
-    private static void closingDateCustomization(Contract contract) {
-        LocationDate closingDate = null;
+    public static void closingDateCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
 
+        LocationDate closingDate = null;
         //check if closing date exists in atleast one main carriage start location
         for(TransportLeg leg : contract.calcTrasnportLegs()){
            if( leg.getStage() == TransportStageType.MainCarriage
@@ -271,7 +266,7 @@ public class EdiCustomizations {
            }
         }
 
-        //if closing date doesnt exist in even one main carrioage start location chck for closing date from haulage full drop off party.
+        //if closing date doesn't exist in even one main carriages' start location, check for closing date from haulage full drop off party.
         //get the first occurrence of closing date if multiple equipment exist with different full drop off party and closing dates.
         if(closingDate == null){
             String haulageClosingDate = null;
