@@ -80,6 +80,7 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
             // update with same response as previous.
             if(latestProviderInvocationFromDB.get().getResponse() != null) {
                 providerInvocation.setResponse(latestProviderInvocationFromDB.get().getResponse());
+                providerInvocation.setResponseId(latestProviderInvocationFromDB.get().getResponseId());
             }
         }
         else {
