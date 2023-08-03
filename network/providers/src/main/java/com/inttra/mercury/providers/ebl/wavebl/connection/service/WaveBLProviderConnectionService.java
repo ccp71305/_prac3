@@ -76,6 +76,12 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         if(latestProviderInvocationFromDB.isPresent() &&
                 (WaveBLInvocationStatus.CONNECTED.name().equalsIgnoreCase(latestProviderInvocationFromDB.get().getStatus()))) {
             providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTED.name());
+
+            // update with same response as previous.
+            if(latestProviderInvocationFromDB.get().getResponse() != null) {
+                providerInvocation.setResponse(latestProviderInvocationFromDB.get().getResponse());
+                providerInvocation.setResponseId(latestProviderInvocationFromDB.get().getResponseId());
+            }
         }
         else {
             providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTION_REQUESTED.name());
