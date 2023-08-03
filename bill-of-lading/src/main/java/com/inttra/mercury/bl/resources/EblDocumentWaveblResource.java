@@ -76,11 +76,12 @@ public class EblDocumentWaveblResource {
     @Path("/outgoingTitleDocument")
     public Response outgoingTitleDocument(
             @Context SecurityContext sc,
-            TitleDocumentSummaryADto titleDocumentSummaryADto) {
+            String titleDocumentSummaryADtoStr) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        log.info("outgoing document json : {}", JsonSupport.toJsonString(titleDocumentSummaryADto));
+        log.info("outgoing document json : {}", titleDocumentSummaryADtoStr);
         //TODO : validate wavebl provider name
         //TODO: reprocess failed payload string
+        TitleDocumentSummaryADto titleDocumentSummaryADto = JsonSupport.fromJson(titleDocumentSummaryADtoStr, TitleDocumentSummaryADto.class);
         validateDocument(titleDocumentSummaryADto);
         EblDocument document = waveblDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, new Audit(actor));
         log.info("outgoing document with id: {}, inttraCompanyId: {} saved", document.getHashKey(), titleDocumentSummaryADto.getThirdPartyId());

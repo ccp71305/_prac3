@@ -1,15 +1,12 @@
 package com.inttra.mercury.bl.resources.dto.wavebl;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class TitleDocumentSummaryADto {
     private String from;
     private String to;
@@ -25,6 +22,7 @@ public class TitleDocumentSummaryADto {
     private String titleHolderName; //Will be provided only if the requesting Business Unit has the possession
     private Long timestamp; // Latest signature timestamp - Unix epoch with millisecond precision of when the title transaction was created
     private String status; // The status of this Document 	M	Not used by Inttra
+    private String titleStatus;
     private UniqueDocumentLimitedActionsDto availableActions;
     private String documentId; // WaveBL document Id
     private byte[] document; // Base 64	M 	One of document or documentMachineData
