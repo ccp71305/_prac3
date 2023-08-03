@@ -51,6 +51,8 @@ public class RapidReservationService {
     private GeographyService geographyService;
     private NetworkParticipantService networkParticipantService;
     private final EventLogger eventLogger;
+    
+    private final String RR_TX_TRACKING_COMP_SUFFIX = "-rapidreservation-alert";
 
 
     private static int MAX_RETRY_COUNT = 5;
@@ -281,16 +283,10 @@ public class RapidReservationService {
     }
 
     private void checkPercentConsumed(Long nextNumber, Long replenishAt, String inttraCompanyId, String groupName) {
-        // TODO - change for testing only to simulate reaching replenish level
-        logtoTxTrack(nextNumber, replenishAt, inttraCompanyId, groupName);
         
         if (nextNumber != null && replenishAt != null) {
             if (nextNumber.equals(replenishAt)) {
-                final MetaData metaData = eventLogger.logStartRootWorkflowEvent(true);
-                Event rapidAlert = eventLogger.logStartRunEvent(metaData,"-rapidreservation-alert");
-                log.info(String.format("Rapid reservation numbers exhausting soon for: %s, group %s with last value used as %s", inttraCompanyId, groupName, nextNumber.toString()));
-                Map<String, String> tokenAccumalator = calcTokens(nextNumber, replenishAt, inttraCompanyId, groupName);
-                eventLogger.logCloseRunEvent(rapidAlert, metaData, true, tokenAccumalator);
+                logtoTxTrack(nextNumber, replenishAt, inttraCompanyId, groupName);
             }
         }
     }
@@ -298,9 +294,9 @@ public class RapidReservationService {
     private void logtoTxTrack(Long nextNumber, Long replenishAt, String inttraCompanyId, String groupName){
         final MetaData metaData = eventLogger.logStartRootWorkflowEvent(true);
         
-        Event rapidAlert = eventLogger.logStartRunEvent(metaData,"-rapidreservation-alert");
+        Event rapidAlert = eventLogger.logStartRunEvent(metaData,RR_TX_TRACKING_COMP_SUFFIX);
         
-        log.info(String.format("Rapid reservation test : numbers exhausting soon for: %s, group %s with last value used as %s", inttraCompanyId, groupName, nextNumber.toString()));
+        log.info(String.format("Rapid reservation numbers exhausting soon for: %s, group %s with last value used as %s", inttraCompanyId, groupName, nextNumber.toString()));
         
         Map<String, String> tokenAccumalator = calcTokens(nextNumber, replenishAt, inttraCompanyId, groupName);
         eventLogger.logCloseRunEvent(rapidAlert, metaData, true, tokenAccumalator);
