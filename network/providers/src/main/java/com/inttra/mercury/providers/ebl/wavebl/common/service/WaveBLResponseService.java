@@ -73,6 +73,7 @@ public class WaveBLResponseService extends StatusTransitionService {
             // Build INTTRA Integration Response
             WaveBLInttraIntegrationResponse inttraIntegrationResponse = WaveBLInttraIntegrationResponse.newBuilder(integrationResponse).build();
             invocation.setResponse(inttraIntegrationResponse);
+            invocation.setResponseId(inttraIntegrationResponse.getResponseId());
             invocation.setLastModifiedBy(inttraPrincipal.getId());
 
             // State Transition Validation.
