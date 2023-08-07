@@ -11,8 +11,14 @@ bld_dir=./build_tmp
 mkdir ${bld_dir}
 
 mv ${app_dir}/target/$app_jar ${bld_dir}/${RELEASE_NAME}.jar
-sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/install.sh > ${bld_dir}/install.sh
-chmod a+x ${bld_dir}/install.sh
+sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
 
 cd $bld_dir
-tar --owner=root --group=root -czf /build/src/out/${RELEASE_NAME}.tar.gz *
+chmod a+x run.sh; cat run.sh
+
+docker_build=/build/src/out/docker_build
+mkdir $docker_build
+tar --owner=root --group=root -czf $docker_build/${RELEASE_NAME}.tar.gz *
+
+echo -e "FROM ${ECR_REPO}:openjre11\n\
+ADD ${RELEASE_NAME}.tar.gz /app/\n" > $docker_build/Dockerfile
