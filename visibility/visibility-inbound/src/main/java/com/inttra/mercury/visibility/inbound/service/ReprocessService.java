@@ -10,6 +10,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventR
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.config.InboundProcessorConfig;
+import com.inttra.mercury.visibility.inbound.model.ProcessRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 
@@ -141,4 +142,7 @@ public class ReprocessService {
         this.sqsClient.sendMessage(inboundProcessorConfig.getOutboundSqsConfig().getUrl(), Json.toJsonString(outboundMetaData));
     }
 
+    public void sendTPartnerIntegratorSqs(ProcessRequest processRequest) {
+        this.sqsClient.sendMessage(inboundProcessorConfig.getPiSqsConfig().getUrl(), Json.toJsonString(processRequest));
+    }
 }
