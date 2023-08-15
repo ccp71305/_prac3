@@ -56,10 +56,18 @@ public class EblDocument implements DynamoHashKey<String> {
     private Integer documentOwnerCompanyId;
 
     @DynamoDBAttribute
+    private String documentOwnerCompanyName;
+
+    @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = INTTRA_ID_ACTION_DATE_INDEX)
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime actionDateTime;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    private OffsetDateTime eblProviderActionDateTime;
 
     @DynamoDBAttribute
     private String actionUserId;
@@ -156,9 +164,15 @@ public class EblDocument implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private String thirdPartyStatus;
 
-//    @DynamoDBIgnore
-//    @JsonIgnore
-//    private DocumentActionStatus documentActionStatus;
+    @DynamoDBAttribute
+    private String titleStatus;
+
+    @DynamoDBAttribute
+    private String displayStatus;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = TitleSignatureDynamodbConverter.class)
+    private List<TitleSignature> titleSignatures;
 
     @DynamoDBIgnore
     @JsonIgnore

@@ -28,4 +28,6 @@ public class TitleDocumentSummaryADto {
     private byte[] document; // Base 64	M 	One of document or documentMachineData
     private byte[] documentMachineData;	// Base 64		For example: DCSA JSON file
     private String accessToken; // String	M	A temporary access Token that is assigned to the Integration user of this organization
+    private IdentifyingCodeDto[] identifyingCodes;
+    private TitleSignatureDto[] titleSignatures;
 }
