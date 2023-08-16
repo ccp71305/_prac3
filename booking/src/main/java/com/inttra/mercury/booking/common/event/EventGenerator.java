@@ -73,6 +73,11 @@ public class EventGenerator {
     
     public static final String TOKEN_NON_INTTRA_BOOKING = "nonInttraBooking";
     public static final String TOKEN_PARTNER_INTEGRATOR = "partnerIntegrator";
+    
+    public static final String RR_ALERT_REPLENISH_AT = "replenishAt";
+    public static final String RR_ALERT_NEXT_NUMBER = "nextNumber";
+    public static final String RR_ALERT_INTTRA_COMPANY_ID = "inttraCompanyId";
+    public static final String RR_ALERT_GROUP_NAME = "groupName";
 
 
 

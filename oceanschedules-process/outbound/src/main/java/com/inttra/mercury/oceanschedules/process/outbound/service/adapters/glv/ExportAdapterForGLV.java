@@ -21,7 +21,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.Expor
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.TokenResolver;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.spark.api.java.JavaRDD;
 
 import java.io.File;
@@ -75,7 +74,7 @@ public class ExportAdapterForGLV extends ExportAdapter implements Serializable {
             writeToS3(csvFile, inttraCompanyId, aliasOrScac, ipf, ip, scheduleExportSummary);
 
         } catch (Exception e) {
-            informationLogger.addErrorLog(String.format("%s - Failed to create Partner Integrator file due to %s",inttraCompanyId, ExceptionUtils.getStackTrace(e)));
+            informationLogger.addErrorLog(String.format("%s - Failed to create Partner Integrator file due to %s",inttraCompanyId, e.toString()));
         }
     }
 

@@ -84,57 +84,18 @@ serviceDefinitions:
   - name: dangerous-goods
     uri: https://api.inttra.com/network/dgs
     
+
 metrics:
-  frequency: 30 seconds                       # Default is 1 second.
+  frequency: 30 second                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - booking:prod            # Optional. Defaults to (empty)
-      useRegexFilters: true
-      includes: # Optional. Defaults to (all).
-        - jvm.memory.*
-        - jvm.threads.*
-        - booking.resources.SearchResource.simpleSearch
-        - booking.resources.SearchResource.simpleSearch.timer.*
-        - booking.resources.SearchResource.simpleSearch.total.*
-        - booking.resources.SearchResource.newSearchResponse
-        - booking.resources.SearchResource.newSearchResponse.timer.*
-        - booking.elasticsearch.Indexer.index.timer.*
-        - booking.elasticsearch.Searcher.findByInttraReferenceNumber
-        - booking.networkservices.NetworkServiceClient.getInternal
-        - booking.networkservices.NetworkServiceClient.getInternal.timer.*
-        - booking.resources.CustomerBookingResource.getBooking
-        - booking.resources.CustomerBookingResource.getBooking.timer.*
-        - booking.resources.CustomerBookingResource.request
-        - booking.resources.CustomerBookingResource.amend
-        - booking.resources.CustomerBookingResource.cancel
-        - booking.resources.CustomerBookingResource.delete
-        - booking.resources.CarrierBookingResource.confirm
-        - booking.resources.CarrierBookingResource.decline
-        - booking.resources.CarrierBookingResource.replace
-        - booking.inbound.BookingProcessorTask.execute.timer.*
-        - booking.inbound.BookingProcessorTask.process.timer.*
-        - booking.outbound.resources.OutboundResource.getBookingDetail.*
-        - booking.outbound.services.OutboundServiceImpl.process.timer.*
-        - booking.dgs.resource.DangerousGoodsResource.getDGSDetails
-        - booking.rapidreservation.resource.RapidReservationResource.getRapidReservation
-        - booking.carrierspotrates.resource.CarrierSpotRatesResource.getCarrierSpotRateOffers
-        - booking.carrierspotrates.resource.CarrierSpotRatesResource.isSpotRateBooking
-        - booking.carrierspotrates.service.MaerskApiClient
-        - io.dropwizard.jetty.MutableServletContextHandler.2xx_responses
-        - io.dropwizard.jetty.MutableServletContextHandler.4xx_responses
-        - io.dropwizard.jetty.MutableServletContextHandler.5xx_responses
-        - org.apache.http.client.HttpClient.InttraServer.get_requests.*
-        - org.apache.http.client.HttpClient.InttraServer.post_requests.*
-        - org.apache.http.conn.HttpClientConnectionManager.InttraServer.available_connections
-        - org.apache.http.conn.HttpClientConnectionManager.InttraServer.leased_connections
-        - org.apache.http.conn.HttpClientConnectionManager.InttraServer.max_connections
-        - org.eclipse.jetty.server.HttpConnectionFactory.8080.connections.*
-      expansions:
-        - COUNT
-        - MAX
-        - P99
+        - booking:prod                      # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      #excludes:                             # Optional. Defaults to (none).
+      #prefix: inttra.prod.booking          # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
       transport:

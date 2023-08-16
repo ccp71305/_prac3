@@ -147,10 +147,16 @@
     childItems: 
       - itemName: containerTracking
         itemLabel: ${langBundle['header.label.vision']}
-        childItems: 
+        childItems:
+    <#if uiConfigurationFlags['premiumVisibilityEnabled']>
+          - itemName: lvByShippeo
+            itemLabel: ${langBundle['header.label.track.logistics.visibility.shippeo']}
+            itemLinkUrl: ${environmentConfig.shippeoUrl}
+    <#else>
           - itemName: oneClickTracking
             itemLabel: ${langBundle['header.label.vision.oneCLick']}
             itemLinkUrl: ${environmentConfig.visibilityPortalUrl}
+    </#if>
     <#if showIntransitvisibilityLink>
           - itemName: intransitvisibility
             itemLabel: ${langBundle['header.label.intransitvisibility']}
@@ -159,10 +165,10 @@
 <#if roles?contains("3020")>
   - itemName: analyze
     itemLabel: ${langBundle['header.label.analyze']}
-    childItems: 
+    childItems:
       - itemName: reports
         itemLabel: ${langBundle['header.label.reports']}
-        childItems: 
+        childItems:
           - itemName: analyzeCreateNew
             itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/reports/workspace#/create

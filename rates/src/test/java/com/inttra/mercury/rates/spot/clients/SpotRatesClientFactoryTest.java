@@ -4,7 +4,6 @@ import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantCl
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.networkservices.participant.model.ParticipantIdentifier;
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskSpotRatesClient;
-import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
@@ -12,6 +11,7 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -34,7 +34,7 @@ public class SpotRatesClientFactoryTest {
     @Before
     public void setUp() throws Exception {
         new Expectations() {{
-            maerskSpotRatesClient.getScacs(); result = Sets.newHashSet(TEST_CARRIER_SCAC);
+            maerskSpotRatesClient.getScacs(); result = Collections.singleton(TEST_CARRIER_SCAC);
             networkParticipantClient.getByScacCode(TEST_CARRIER_SCAC); result = networkParticipant;
         }};
         spotRatesClientFactory = new SpotRatesClientFactory(networkParticipantClient, maerskSpotRatesClient);
@@ -73,7 +73,7 @@ public class SpotRatesClientFactoryTest {
     @Test
     public void factoryWithInvalidScacsGetSpotRatesClientFromScac() {
         new Expectations() {{
-            maerskSpotRatesClient.getScacs(); result = Sets.newHashSet(TEST_CARRIER_SCAC);;
+            maerskSpotRatesClient.getScacs(); result = Collections.singleton(TEST_CARRIER_SCAC);;
             networkParticipantClient.getByScacCode(TEST_CARRIER_SCAC); result = null;
         }};
         SpotRatesClientFactory spotRatesClientFactory = new SpotRatesClientFactory(networkParticipantClient, maerskSpotRatesClient);
@@ -84,7 +84,7 @@ public class SpotRatesClientFactoryTest {
     @Test
     public void factoryWithInvalidScacsGetNetworkParticipantsWithSpotRates() {
         new Expectations() {{
-            maerskSpotRatesClient.getScacs(); result = Sets.newHashSet(TEST_CARRIER_SCAC);;
+            maerskSpotRatesClient.getScacs(); result = Collections.singleton(TEST_CARRIER_SCAC);;
             networkParticipantClient.getByScacCode(TEST_CARRIER_SCAC); result = null;
         }};
         SpotRatesClientFactory spotRatesClientFactory = new SpotRatesClientFactory(networkParticipantClient, maerskSpotRatesClient);
@@ -95,7 +95,7 @@ public class SpotRatesClientFactoryTest {
     @Test
     public void factoryWithInvalidScacsGetNetworkParticipantsWithSpotRatesByScac() {
         new Expectations() {{
-            maerskSpotRatesClient.getScacs(); result = Sets.newHashSet(TEST_CARRIER_SCAC);;
+            maerskSpotRatesClient.getScacs(); result = Collections.singleton(TEST_CARRIER_SCAC);;
             networkParticipantClient.getByScacCode(TEST_CARRIER_SCAC); result = null;
         }};
         SpotRatesClientFactory spotRatesClientFactory = new SpotRatesClientFactory(networkParticipantClient, maerskSpotRatesClient);

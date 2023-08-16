@@ -30,4 +30,5 @@ public class OceanSchedulesOutboundProcessorConfiguration implements Serializabl
     private String snsTopicArn;
 
     private EventHandlerConfig eventHandlerConfig;
+    private String tempDir;
 }

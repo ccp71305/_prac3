@@ -24,4 +24,5 @@ public class GeographyManagementDao {
     public List<SubdivisionDetail> getAllSubDivision() {
         return readOnlyMapper.getAllSubDivision();
     }
+
 }

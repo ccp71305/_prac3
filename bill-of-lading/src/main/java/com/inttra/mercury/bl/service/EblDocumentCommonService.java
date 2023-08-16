@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -43,7 +44,7 @@ public class EblDocumentCommonService {
 
     public List<EblDocument> getEblDocumentHistory(String eblNumber, int inttraCompanyId) {
         //TODO : return action status enrichment
-        List<EblDocument> eblDocuments = eblProviderDocumentDao.findByEblNumberAndInttraCompanyId(eblNumber, inttraCompanyId);
+        List<EblDocument> eblDocuments = eblProviderDocumentDao.findByEblNumber(eblNumber);
         if (!eblDocuments.isEmpty()) {
             EblProviderCode eblProviderCode = eblDocuments.get(0).getEblProviderCode();
             actionStatusTranslator.transformActionStatus(eblDocuments, eblProviderCode);

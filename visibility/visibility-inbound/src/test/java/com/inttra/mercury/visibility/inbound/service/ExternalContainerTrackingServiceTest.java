@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.inbound.service;
 
 import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,6 +15,7 @@ import com.inttra.mercury.visibility.common.model.external.Container;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
 import org.apache.commons.io.IOUtils;
@@ -37,6 +37,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -45,7 +46,7 @@ public class ExternalContainerTrackingServiceTest {
 
         @Override
         public OffsetDateTime deserialize(JsonParser jsonparser, DeserializationContext context)
-                throws IOException, JsonProcessingException {
+                throws IOException {
             String date = jsonparser.getText();
             try {
                 return OffsetDateTime.parse(date, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
@@ -55,7 +56,7 @@ public class ExternalContainerTrackingServiceTest {
         }
     }
 
-    private static ObjectMapper OBJECT_MAPPER = new ObjectMapper().registerModule(new SimpleModule() {{
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().registerModule(new SimpleModule() {{
         addDeserializer(OffsetDateTime.class, new CustomDateDeserializer());
     }});
 
@@ -69,6 +70,9 @@ public class ExternalContainerTrackingServiceTest {
     private NetworkParticipantService networkParticipantService;
 
     @Mock
+    private ParticipantService participantService;
+
+    @Mock
     private ContainerEventTableDao containerEventTableDao;
     private ContainerTrackingEventMessageConverter containerTrackingEventMessageConverter;
     private ExternalContainerTrackingService containerTrackingService;
@@ -76,7 +80,7 @@ public class ExternalContainerTrackingServiceTest {
     @Before
     public void setup() {
         containerTrackingEventMessageConverter = new ContainerTrackingEventMessageConverter();
-        containerTrackingService = new ExternalContainerTrackingService(containerTypeService, geographyResolutionService, networkParticipantService, containerEventTableDao);
+        containerTrackingService = new ExternalContainerTrackingService(containerTypeService, geographyResolutionService, networkParticipantService, containerEventTableDao, participantService);
     }
 
     @Test
@@ -117,7 +121,7 @@ public class ExternalContainerTrackingServiceTest {
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
 
         // test call
-        List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
+        List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099", 1000);
         String actualContainersString = JsonSupport.toJson(actualContainersBySearch);
         Container[] actualContainers = JsonSupport.fromJson(actualContainersString, Container[].class);
 
@@ -152,7 +156,7 @@ public class ExternalContainerTrackingServiceTest {
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
 
         // test call
-        List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
+        List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099", 1000);
         Assert.assertEquals(1, actualContainersBySearch.get(0).getEvents().size());
         Assert.assertEquals(actualContainersBySearch.get(0).getEvents().get(0).getVesselIMONumber(), message2.getMessage().getTransactions().getTransaction().getContent().getProperties().getTransport().getCarriage().getVessel().getLloydsCode());
     }
@@ -198,11 +202,45 @@ public class ExternalContainerTrackingServiceTest {
         when(containerEventTableDao.saveContainerEvent(ce2)).thenReturn(ce2);
 
         // test call
-        List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
+        List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099", 1000);
         Assert.assertEquals(2, actualContainersBySearch.get(0).getEvents().size());
 
         Assert.assertEquals("VSL_ID_2", actualContainersBySearch.get(0).getEvents().get(1).getVesselIMONumber());
         Assert.assertEquals("IMO_2", actualContainersBySearch.get(0).getEvents().get(0).getVesselIMONumber());
+    }
+
+    @Test
+    public void testLoadPremiumContainerEventModel() throws Exception {
+        ContainerEvent normalEvent = loadContainerEvent(
+                "awsContainerEventModel/containerEvent.json",
+                "QWA020181203205753099",
+                "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,1, ZoneOffset.UTC),
+                "IMO_1");
+        ContainerEvent premiumEvent = loadContainerEvent(
+                "awsContainerEventModel/premiumContainerEvent.json",
+                "QWA020181203205753099",
+                "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,2, ZoneOffset.UTC),
+                "IMO_2");
+        List<ContainerEvent> containerEventList = Arrays.asList(normalEvent, premiumEvent);
+        ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
+        results.setContainerEventList(containerEventList);
+        when(participantService.hasPremiumVisibility(802441)).thenReturn(true);
+        when(containerEventTableDao.findByInttraReference("ref")).thenReturn(results);
+        when(containerEventTableDao.saveContainerEvent(premiumEvent)).thenReturn(premiumEvent);
+
+        List<Container> containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",802441);
+        assertThat(containers.get(0).getEvents()).hasSize(1).extracting("eventTypeCode").isEqualTo(Arrays.asList("VA"));
+
+        when(participantService.hasPremiumVisibility(802441)).thenReturn(false);
+        when(containerEventTableDao.saveContainerEvent(normalEvent)).thenReturn(normalEvent);
+
+        containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",802441);
+        assertThat(containers.get(0).getEvents()).hasSize(1).extracting("eventTypeCode").isEqualTo(Arrays.asList("A"));
+
+        containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",1000);
+        assertThat(containers.get(0).getEvents()).hasSize(2).extracting("eventTypeCode").isEqualTo(Arrays.asList("VA","A"));
     }
 
     private String loadFileToString(String fileName) throws Exception {

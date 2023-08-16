@@ -1,0 +1,27 @@
+[
+  {
+    "errorCode": 10,
+    "errorMessage": "The third party id is already registered on Wave BL",
+    "customErrorMessage": "Your company is already registered on WaveBL. Please click on \"Link my INTTRA account to my eBL solution provider account\" to connect your INTTRA account with your WaveBL account."
+  },
+  {
+    "errorCode": 20,
+    "errorMessage": "The Organization Domain is Registered On Wave BL",
+    "customErrorMessage": "Your company is already registered on WaveBL. Please click on \"Link my INTTRA account to my eBL solution provider account\" to connect your INTTRA account with your WaveBL account."
+  },
+  {
+    "errorCode": 30,
+    "errorMessage": "validation error phone does not match expression",
+    "customErrorMessage": "Only numbers and these characters are allowed: plus (+), comma (,) parenthesis (), forward slash (/) , space ( ) or hyphen (-)"
+  },
+  {
+    "errorCode": 30,
+    "errorMessage": "email address not valid",
+    "customErrorMessage": "Invalid email. Include at least one dot \".\" and an \"@\" sign (a@b.c) in the email."
+  },
+  {
+    "errorCode": 30,
+    "errorMessage": "validation error name does not match expression",
+    "customErrorMessage": "Invalid name - valid name comprises letters, numbers, and only these characters allowed: underscore _, hyphen -, comma, . dot, spaces or a single quote '."
+  }
+]

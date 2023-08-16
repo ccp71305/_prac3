@@ -152,6 +152,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static com.inttra.mercury.controller.StandardExceptionMappers.ILLEGAL_ARGUMENT_EXCEPTION_MAPPER;
+
 /**
  * Represents a DropWizard web service that operates on
  * {@link NetworkParticipant} resources.
@@ -329,6 +331,7 @@ public class NetworkServices {
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
                 .command(new DynamoTableCommand())
+                .exceptionMappers(Arrays.asList(ILLEGAL_ARGUMENT_EXCEPTION_MAPPER))
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator((c, e) -> new LocalCacheModule(c.getCustomLocationCacheConfig(),e))

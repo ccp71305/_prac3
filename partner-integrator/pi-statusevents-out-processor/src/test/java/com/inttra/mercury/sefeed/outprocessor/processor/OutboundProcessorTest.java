@@ -9,6 +9,7 @@ import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.common.support.Json;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.dao.BookingDao;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
@@ -57,6 +58,8 @@ public class OutboundProcessorTest {
     private BookingDao bookingDao;
     @Mock
     private EventLogger eventLogger;
+    @Mock
+    private SEFeedApplicationConfig configuration;
 
     private static Booking loadBooking() throws Exception {
         List<BookingDetail> bookingDetailList = TestUtil.loadBookingDetails("booking_request_details.json", new BookingRequestContract());
@@ -71,7 +74,7 @@ public class OutboundProcessorTest {
         listSubscriptions.add(subscription);
         when(subscriptionService.getSubscriptions(any())).thenReturn(listSubscriptions);
         PISEFeedHandler feedHandler = new PISEFeedHandler(bookingDao);
-        outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, feedHandler, eventLogger);
+        outboundProcessor = new OutboundProcessor(sqsClient, dao, subscriptionService, appianwayIntegrator, feedHandler, eventLogger, configuration);
     }
 
     @Test

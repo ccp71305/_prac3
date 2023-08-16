@@ -2,11 +2,13 @@ package com.inttra.mercury.storedconfiguration.service;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.persistence.aurora.UIConfigurationReadMapper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class UIConfigurationService {
@@ -28,5 +30,13 @@ public class UIConfigurationService {
 
     public List<UIConfigurationEntry> fetchAllUIConfigurations() {
         return mapper.selectAll();
+    }
+
+    public Optional<UIConfigurationEntry> getPremiumVisibilityFlag(User loggedInUser) {
+        UIConfigurationEntry result = mapper.getPremiumVisibilityFlag(loggedInUser.getNetworkParticipantId());
+        if(result == null) {
+            result = UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build(); // default value
+        }
+        return Optional.ofNullable(result);
     }
 }

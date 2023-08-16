@@ -603,7 +603,7 @@ public class OutboundServiceImpl implements OutboundService {
                             // Per requirement, same REMOVE_ACCENT_CHAR preference is used for both Spl Char and Accent. 
                             // When Carrier Scac has Spl Char translations in config splchar.yaml that takes precedence over removing Accent chars
                             log.info("No Special char translation was found for carrier scac and REMOVE_ACCENT preference is ON, removing diacritics ..");
-                            copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(inputContract)), inputContract.getClass());
+                            copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(copyOfContract)), copyOfContract.getClass());
                         }
 
                         if (subscription.isRemoveNewLineCharacters()) {

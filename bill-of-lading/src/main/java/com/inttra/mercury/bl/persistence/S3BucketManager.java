@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 
 @Singleton
@@ -21,8 +22,11 @@ import java.time.format.DateTimeFormatter;
 public class S3BucketManager {
 
     private final AmazonS3 amazonS3;
-    private final String eblS3BucketName;
+    private final String eblJsonS3BucketName;
     private final String EBL_DOCUMENTS_S3_BUCKET_PREFIX;
+    private final String eblEtlS3BucketName;
+    private final String EBL_ETL_S3_BUCKET_PREFIX;
+
     /**
      * TODO: ETL job
      * lambda will listen to below jobs that trigger from PUT object.
@@ -39,20 +43,35 @@ public class S3BucketManager {
     private static final String ARCHIVE_FILE_TYPE = "json";
 
     @Inject
-    public S3BucketManager(AmazonS3 amazonS3, @Named("s3ArchiveBucket") String eblS3BucketName) {
+    public S3BucketManager(AmazonS3 amazonS3,
+                           @Named("eblJsonS3ArchiveBucket") String eblJsonS3BucketName,
+                           @Named("eblEtlS3ArchiveBucket") String eblEtlS3BucketName) {
         this.amazonS3 = amazonS3;
-        this.eblS3BucketName = eblS3BucketName;
-        this.EBL_DOCUMENTS_S3_BUCKET_PREFIX = "s3://" + eblS3BucketName + "/";
+        this.eblJsonS3BucketName = eblJsonS3BucketName;
+        this.EBL_DOCUMENTS_S3_BUCKET_PREFIX = "s3://" + eblJsonS3BucketName + "/";
+        this.eblEtlS3BucketName = eblEtlS3BucketName;
+        this.EBL_ETL_S3_BUCKET_PREFIX = "s3://" + eblEtlS3BucketName + "/";
     }
 
-    public String saveEblDocumentIntoS3(EblDocument eblDocument) {
+    public String saveEblDocument(EblDocument eblDocument) {
         String s3Key = getS3Key(eblDocument);
         String jsonStr = JsonSupport.toJson(eblDocument);
-        amazonS3.putObject(eblS3BucketName, s3Key, jsonStr);
+        amazonS3.putObject(eblJsonS3BucketName, s3Key, jsonStr);
 
         String fullUri = toS3FullURI(s3Key);
         log.info("Wrote s3 to uri: {}", fullUri);
         return fullUri;
+    }
+
+    public void saveEblJsonForEtlJob(EblDocument eblDocument) {
+        OffsetDateTime actionDateTime = eblDocument.getActionDateTime();
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd/HH/");
+        String s3Key = dateTimeFormatter.format(actionDateTime) + eblDocument.getHashKey() + ".json";
+        // remove document before saving json for etl job
+        eblDocument.setDocument(null);
+        String jsonStr = JsonSupport.toJson(eblDocument);
+        amazonS3.putObject(eblEtlS3BucketName, s3Key, jsonStr);
+        log.info("Wrote s3 to uri: {}", EBL_ETL_S3_BUCKET_PREFIX + s3Key);
     }
 
     /**
@@ -77,7 +96,7 @@ public class S3BucketManager {
             throw new IllegalArgumentException("location uri can not be empty");
         }
         String s3Key = locationURI.replace(EBL_DOCUMENTS_S3_BUCKET_PREFIX, "");
-        S3Object s3Object = amazonS3.getObject(eblS3BucketName, s3Key);
+        S3Object s3Object = amazonS3.getObject(eblJsonS3BucketName, s3Key);
         String jsonStr = read(s3Object.getObjectContent(), Charset.defaultCharset());
         EblDocument eblDocument  = JsonSupport.fromJson(jsonStr, EblDocument.class);
         return eblDocument.getDocument();

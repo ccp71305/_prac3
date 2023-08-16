@@ -78,6 +78,15 @@ public class EblProviderDocumentDao extends DynamoDBCrudRepository<EblDocument, 
                  "currentStatus = :currentStatus", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
     }
 
+    public List<EblDocument> findByEblNumber(String eblNumber) {
+        Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        expressionAttributeValues.put(":eblNumber", new AttributeValue().withS(eblNumber));
+        List<EblDocument> ids = query(EblDocument.EBL_NUMBER_INTTRA_ID_INDEX, expressionAttributeValues,
+                "eblNumber = :eblNumber",
+                null, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+        return findByIds(ids);
+    }
+
     public List<EblDocument> findByEblNumberAndInttraCompanyId(String eblNumber, int documentOwnerCompanyId) {
         Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         expressionAttributeValues.put(":eblNumber", new AttributeValue().withS(eblNumber));

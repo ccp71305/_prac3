@@ -471,7 +471,7 @@ public class TMClientTest {
             assertEquals("CM121-ACA", batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getContractName());
 
             //Null data
-            assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
+            assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges().getSpecialCharge());
 
         } catch (IOException e) {
             fail("Could not convert payload");
@@ -491,7 +491,7 @@ public class TMClientTest {
             BatchFreightCalculationList batchFreightCalculationList = XML_MAPPER.readValue(noDataResponse, BatchFreightCalculationList.class);
             assertNotNull(batchFreightCalculationList);
             assertNotNull(batchFreightCalculationList.getRequestFreightCalculationFailed());
-            assertNull(batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors());
+            assertNull(batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors().getValidationError());
             assertEquals("No rate was found", batchFreightCalculationList.getRequestFreightCalculationFailed().getSearchError());
             assertNotNull(batchFreightCalculationList.getRequestFreightCalculationFailed().getRequestFreightCalculation());
             assertEquals("this is some data", batchFreightCalculationList.getRequestFreightCalculationFailed().getRequestFreightCalculation().getOrgorScac());
@@ -560,7 +560,7 @@ public class TMClientTest {
         assertEquals("CM121-ACA", batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getContractName());
 
         //Null data
-        assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
+        assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges().getSpecialCharge());
 
     }
 
@@ -593,7 +593,7 @@ public class TMClientTest {
         assertEquals("CM121-ACA", batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getContractName());
 
         //Null data
-        assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
+        assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges().getSpecialCharge());
 
     }
 

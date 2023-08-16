@@ -27,7 +27,6 @@ public interface GeographyManagementMapper {
             "GROUP BY c.Id ")
     List<CountryDetail> getAllCountry();
 
-
     @Select("SELECT " +
             "s.Id AS subdivisionId, " +
             "s.standardName, " +
@@ -45,7 +44,6 @@ public interface GeographyManagementMapper {
             "LEFT JOIN Network.SubdivisionAKA sa ON s.Id = sa.subdivisionReferenceId " +
             "GROUP BY s.Id ")
     List<SubdivisionDetail> getAllSubDivision();
-
 
     @Select("SELECT " +
             "l.Id AS locationId, " +
