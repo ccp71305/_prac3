@@ -156,6 +156,7 @@ public class CustomizationHandler {
 
     public boolean applyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations, List<BRReference> customerReferences) {
 
+        boolean allCustomizationsExecuted = true;
         try {
             if (customizations != null && !customizations.isEmpty()) {
                 String carrierSCAC = enrichedAttributes.getResolvedParty(PartyRole.Carrier).getPartyScac();
@@ -163,7 +164,7 @@ public class CustomizationHandler {
                     if (processCustomization(customization)) {
                         try {
                             Method customizationMethod = EdiCustomizations.class.getMethod(customization.getName(), Contract.class, String.class, List.class, List.class);
-                            return (boolean) customizationMethod.invoke(ediCustomizations, contract, carrierSCAC, customization.getCarrierSCACs(), customerReferences);
+                            allCustomizationsExecuted = (allCustomizationsExecuted && (boolean) customizationMethod.invoke(ediCustomizations, contract, carrierSCAC, customization.getCarrierSCACs(), customerReferences));
                         } catch (NoSuchMethodException e) {
                             log.error("Customization: " + customization.getName() + " doesn't exists", e);
                         } catch (IllegalAccessException | InvocationTargetException e) {
@@ -176,7 +177,7 @@ public class CustomizationHandler {
             log.error("Error in Applying EDI customization", ex);
         }
 
-        return true;
+        return allCustomizationsExecuted;
     }
 
     public void applyCommonEDICustomizations(Contract contract, List<BRReference> customerReferences) {
