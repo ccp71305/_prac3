@@ -253,6 +253,23 @@ public class EdiCustomizations {
         return true;
     }
 
+    /**
+     * Currently requested by heineken, this customization does the below:
+     * •	If closing date time is provided in any of the main carriage legs start location, it will be mapped to OB as is.
+     * •	If the closing date time is not provided in any of the main carriage legs start location,
+     * but Closing date type haulage date is provided in the full drop off party haulage point,
+     * this will be mapped to closing date of first main carriage leg start location.
+     * •	If the closing date time is provided in any of the main carriage legs start location
+     * and Closing date type haulage date is also provided in the full drop off party haulage point,
+     * the closing date time provided the main carriage legs start location will be mapped to OB as is.
+     * •	If the closing date time is not provided in any of the main carriage legs start
+     * location and the Closing date type haulage date is also not provided in the full drop off party haulage point,
+     * ob will not have a closing date in the main carriage legs .
+     * @param contract
+     * @param carrierSCAC
+     * @param customizedCarrierScacs
+     * @param customerReferernces
+     */
     public static void closingDateCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
 
         LocationDate closingDate = null;
