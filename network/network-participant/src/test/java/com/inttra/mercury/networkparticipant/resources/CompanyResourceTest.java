@@ -120,7 +120,6 @@ public class CompanyResourceTest {
         verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
         verify(inttraCompanyDao, times(1)).updateCompanyName(networkParticipant.getInttraCompanyId(),
                                                              inttraPrincipal.getLegacyId(), networkParticipant.getName());
-        verify(networkParticipantDao, times(1)).isNetworkParticipantExist(eq(networkParticipant.getName()));
         // verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
     }
 

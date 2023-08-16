@@ -157,7 +157,6 @@ public class CompanyServiceTest {
     private void testCompanyNameUpdate(InttraPrincipal loggedInUser, NetworkParticipant testCompanyUpdated, boolean matchCompanyRelationship) {
         companyService.updateCompanyName(testCompanyUpdated, loggedInUser, true);
         verify(mercuryCompanyService, times(1)).getNetworkParticipantById(testCompanyUpdated.getId());
-        verify(mercuryCompanyService, times(1)).isNetworkParticipantExist(eq(testCompanyUpdated.getName()));
         verify(mercuryCompanyService, times(1)).updateCompanyName(any(NetworkParticipant.class));
         verify(inttraCompanyService, times(1)).updateCompanyName(any(NetworkParticipant.class), eq(loggedInUser));
         verify(mercuryCompanyService, times(1)).getLoggedInUserNetworkParticipantSupplier(loggedInUser);

@@ -282,10 +282,6 @@ public class NetworkParticipantDao {
         return getNetworkParticipantById(networkParticipant.getId());
     }
 
-    public boolean isNetworkParticipantExist(String name) {
-        return (mapper.isNetworkParticipantExist(name) > 0) ? true : false;
-    }
-
     public Address updateCompanyAddress(Address address, Integer networkParticipantId) {
         mapper.updateCompanyAddress(address);
         return mapper.getAddress(networkParticipantId);
