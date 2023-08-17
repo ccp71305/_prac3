@@ -15,4 +15,6 @@ public class PortPairGeneratorConfig {
     private String outboundPath;
     private String stagingPath;
     private List<CarrierConfig> carrierConfigs;
+    private ESConfiguration esConfiguration;
+
 }
