@@ -237,10 +237,6 @@ public class MercuryCompanyService {
         return networkParticipantDao.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
     }
 
-    public boolean isNetworkParticipantExist(String name) {
-        return networkParticipantDao.isNetworkParticipantExist(name);
-    }
-
     public void prepNetworkParticipant(NetworkParticipant networkParticipant) {
         if(networkParticipant != null) {
             // prep Network Participant Name
