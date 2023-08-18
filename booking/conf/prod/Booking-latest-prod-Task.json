@@ -8,7 +8,7 @@
             "environment": [
                             {
                               "name": "JVM_Xmx",
-                              "value": "768m"
+                              "value": "1024m"
                             },
                             {
                               "name": "ENV",
@@ -21,7 +21,7 @@
                   "/app/run.sh"
             ],
             "cpu": 0,
-            "memoryReservation": 768,
+            "memoryReservation": 1024,
 		    "portMappings": [
                 {
                     "containerPort": 8080,
