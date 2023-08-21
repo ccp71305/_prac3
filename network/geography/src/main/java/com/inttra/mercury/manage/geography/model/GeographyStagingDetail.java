@@ -14,6 +14,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -70,14 +71,19 @@ public class GeographyStagingDetail {
 
     private String lastModifiedBy;
 
+    @Size(max = 512)
     private String comment1;
 
+    @Size(max = 512)
     private String comment2;
 
+    @Size(max = 512)
     private String comment3;
 
+    @Size(max = 512)
     private String comment4;
 
+    @Size(max = 512)
     private String comment5;
 
 

@@ -3,6 +3,7 @@ package com.inttra.mercury.manage.geography.persistence.mapper;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
@@ -15,7 +16,7 @@ public interface GeographyFileDetailsMapper {
             " Values" +
             " (#{fd.fileName}, #{fd.fileDisplayName}, #{fd.fileS3Path}, #{fd.importUser}, " +
             " CURRENT_TIMESTAMP, #{fd.status, typeHandler=org.apache.ibatis.type.EnumTypeHandler})")
-    void save(GeographyFileDetails fd);
+    void save(@Param("fd") GeographyFileDetails fd);
 
 
     @Select("SELECT fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status " +
@@ -26,16 +27,16 @@ public interface GeographyFileDetailsMapper {
     @Select("SELECT fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status " +
             " FROM  Network.GeographyFileDetails " +
             " WHERE fileDisplayName = #{fileDisplayName}")
-    GeographyFileDetails getGeographyFileByName(String fileDisplayName);
+    GeographyFileDetails getGeographyFileByName(@Param("fileDisplayName") String fileDisplayName);
 
 
     @Select("SELECT fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status " +
             " FROM  Network.GeographyFileDetails " +
             " WHERE fileId = #{fileId}")
-    GeographyFileDetails getGeographyFileById(Integer fileId);
+    GeographyFileDetails getGeographyFileById(@Param("fileId") Integer fileId);
 
     @Update("UPDATE Network.GeographyFileDetails " +
             " SET status = #{fd.status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}" +
             " WHERE id = #{fd.fileId}")
-    void updateGeographyFileStatus(GeographyFileDetails fd);
+    void updateGeographyFileStatus(@Param("fd") GeographyFileDetails fd);
 }
