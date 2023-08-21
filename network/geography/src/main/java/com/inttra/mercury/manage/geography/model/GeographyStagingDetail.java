@@ -14,6 +14,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -58,6 +59,8 @@ public class GeographyStagingDetail {
 
     private String fileName;
 
+    private Integer fileId;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDate;
 
@@ -67,6 +70,22 @@ public class GeographyStagingDetail {
     private Date lastModifiedDate;
 
     private String lastModifiedBy;
+
+    @Size(max = 512)
+    private String comment1;
+
+    @Size(max = 512)
+    private String comment2;
+
+    @Size(max = 512)
+    private String comment3;
+
+    @Size(max = 512)
+    private String comment4;
+
+    @Size(max = 512)
+    private String comment5;
+
 
     @JsonIgnore
     public boolean isCountryMissingValues() {

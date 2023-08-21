@@ -88,6 +88,7 @@ import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.Int
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFResource;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyFileDetailsMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingAuditMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingMapper;
@@ -224,6 +225,7 @@ public class NetworkServices {
                 ProviderConfigurationMapper.class,
                 ProviderInvocationMapper.class,
                 GeographyStagingMapper.class,
+                GeographyFileDetailsMapper.class,
                 GeographyStagingAuditMapper.class);
 
         // Add mapper classes to XlogDB
