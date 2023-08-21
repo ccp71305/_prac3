@@ -1,6 +1,5 @@
 #!/bin/bash
-set -e;
-set -o pipefail
+set -e; set -o pipefail
 
 echo ${ENV} ${JVM_Xmx}
 
@@ -8,11 +7,8 @@ if [[ -z $JVM_Xmx ]]; then
   JVM_Xmx=60G
 fi
 
-mkdir /app
-
-mv ${RELEASE_NAME}.jar /app
-for f in *_${ENV}_conf; do mv $f /app/${f/_${ENV}_conf/}; done
-
+# yaml config is resources folder by ENV
 ls -l /app
 cd /app
+# ${RELEASE_NAME} would be replaced at build time
 exec java -Xms512m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar ./config.yaml
