@@ -270,7 +270,7 @@ public class EdiCustomizations {
      * @param customizedCarrierScacs
      * @param customerReferernces
      */
-    public static void closingDateCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+    public static boolean closingDateCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
 
         LocationDate closingDate = null;
         //check if closing date exists in atleast one main carriage start location
@@ -341,6 +341,8 @@ public class EdiCustomizations {
                 .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
                 .map(TransportLeg::getStartLocation)
                 .findFirst().orElse(null));
+
+        return true;
     }
 
     private void setLocationForNonMappedCarriers(Contract contract, String carrierSentAddress) {
@@ -457,25 +459,6 @@ public class EdiCustomizations {
                     }
                 }
             }
-        }
-
-
-        //ION-4531
-        LocationDate closingDate = null;
-
-        //check if closing date exists in atleast one main carriage start location
-        for(TransportLeg leg : contract.calcTrasnportLegs()){
-           if( leg.getStage() == TransportStageType.MainCarriage
-                   && leg.getStartLocation() != null
-                   && leg.getStartLocation().getLocationDates() != null){
-                closingDate = leg.getStartLocation().getLocationDates()
-                       .stream().filter(dt->dt.getType() == LocationDateType.ClosingDate).findAny().orElse(null);
-           }
-        }
-
-        //if closing date doesnt exist in even one main carrioage start location chck for
-        if(closingDate == null){
-            //contract.calcEquipment().stream()
         }
 
         return true;
@@ -642,7 +625,15 @@ public class EdiCustomizations {
         }
     }
 
-    public void transportLegCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+    /**
+     * Currently not used
+     * @param contract
+     * @param carrierSCAC
+     * @param customizedCarrierScacs
+     * @param customerReferernces
+     * @return
+     */
+    public boolean transportLegCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
         switch (contract.getBookingStateValue()) {
             case REQUEST :
             case AMEND :
@@ -686,6 +677,7 @@ public class EdiCustomizations {
 
         }
 
+        return true;
     }
 
     /**
@@ -696,7 +688,7 @@ public class EdiCustomizations {
      * Vessel/voyage and other details from the first main carriage is retained
      */
 
-    public void mainCarriageCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+    public boolean mainCarriageCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
 
         switch (contract.getBookingStateValue()) {
             case REQUEST:
@@ -730,6 +722,7 @@ public class EdiCustomizations {
                     }
                 }
         }
+        return true;
     }
 
 }

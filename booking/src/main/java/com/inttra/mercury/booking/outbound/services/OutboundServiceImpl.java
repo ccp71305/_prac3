@@ -667,6 +667,8 @@ public class OutboundServiceImpl implements OutboundService {
                                 subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
                                         metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
                                 actionsPerformed.addAll(ediAndEdiWebHookActions);
+                            }else{
+                                subscriptionTokens.put(EventGenerator.TOKEN_ERRORS,"Customization Failed.Outbound not sent");
                             }
                         }
 
