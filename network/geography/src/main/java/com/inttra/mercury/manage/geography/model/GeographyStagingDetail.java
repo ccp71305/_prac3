@@ -58,6 +58,8 @@ public class GeographyStagingDetail {
 
     private String fileName;
 
+    private Integer fileId;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDate;
 
@@ -67,6 +69,17 @@ public class GeographyStagingDetail {
     private Date lastModifiedDate;
 
     private String lastModifiedBy;
+
+    private String comment1;
+
+    private String comment2;
+
+    private String comment3;
+
+    private String comment4;
+
+    private String comment5;
+
 
     @JsonIgnore
     public boolean isCountryMissingValues() {

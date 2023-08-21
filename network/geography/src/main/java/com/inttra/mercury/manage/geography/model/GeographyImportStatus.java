@@ -6,5 +6,7 @@ public enum GeographyImportStatus {
     APPROVED,
     DECLINE,
     ARCHIVED,
-    FAILED
+    FAILED,
+    PROCESSING,
+    SUCCEED
 }
