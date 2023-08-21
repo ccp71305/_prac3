@@ -165,10 +165,17 @@ public class CustomizationHandler {
                         try {
                             Method customizationMethod = EdiCustomizations.class.getMethod(customization.getName(), Contract.class, String.class, List.class, List.class);
                             allCustomizationsExecuted = (allCustomizationsExecuted && (boolean) customizationMethod.invoke(ediCustomizations, contract, carrierSCAC, customization.getCarrierSCACs(), customerReferences));
+                            if(!allCustomizationsExecuted){
+                                return false;
+                            }
                         } catch (NoSuchMethodException e) {
                             log.error("Customization: " + customization.getName() + " doesn't exists", e);
                         } catch (IllegalAccessException | InvocationTargetException e) {
                             log.error("Error in Customization Handler", e);
+                        }
+                        catch(Exception e){
+                            log.error("Common exception in Customization Handler", e);
+                            return false;
                         }
                     }
                 }
