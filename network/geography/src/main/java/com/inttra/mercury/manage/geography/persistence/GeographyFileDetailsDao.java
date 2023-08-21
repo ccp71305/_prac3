@@ -17,7 +17,27 @@ public class GeographyFileDetailsDao {
         this.mapper = mapper;
     }
 
+
     public List<GeographyFileDetails> getAllGeographyFiles() {
         return mapper.getAllGeographyFiles();
+    }
+
+
+    public void insertGeographyFileDetails(GeographyFileDetails importedFileDetails) {
+        mapper.save(importedFileDetails);
+    }
+
+
+    public GeographyFileDetails getGeographyFileDetailsByName(String fileDisplayName) {
+        return mapper.getGeographyFileByName(fileDisplayName);
+    }
+
+
+    public GeographyFileDetails getGeographyFileDetailsById(Integer fileId) {
+        return mapper.getGeographyFileById(fileId);
+    }
+
+    public void updateGeographyFileStatus(GeographyFileDetails fileDetails) {
+        mapper.updateGeographyFileStatus(fileDetails);
     }
 }

@@ -71,6 +71,7 @@ public class GeographyStagingDetailDaoTest {
                 .importStatus(GeographyImportStatus.STAGED)
                 .geographyType(GeographyType.Country)
                 .fileName("SampleUpload-2023061790506.xlsx")
+                .fileId(111)
                 .importFileLocation("importFiles/2023/SampleUpload-2023061790506.xlsx")
                 .build();
 
@@ -90,6 +91,7 @@ public class GeographyStagingDetailDaoTest {
                 .importStatus(GeographyImportStatus.STAGED)
                 .geographyType(GeographyType.Country)
                 .fileName("SampleUpload-2023061790506.xlsx")
+                .fileId(111)
                 .importFileLocation("importFiles/2023/SampleUpload-2023061790506.xlsx")
                 .build();
 
@@ -109,6 +111,7 @@ public class GeographyStagingDetailDaoTest {
                 .importStatus(GeographyImportStatus.STAGED)
                 .geographyType(GeographyType.Subdivision)
                 .fileName("SampleUpload-2023061790506.xlsx")
+                .fileId(111)
                 .importFileLocation("importFiles/2023/SampleUpload-2023061790506.xlsx")
                 .build();
 
@@ -131,6 +134,7 @@ public class GeographyStagingDetailDaoTest {
                 .importStatus(GeographyImportStatus.STAGED)
                 .geographyType(GeographyType.Location)
                 .fileName("SampleUpload-2023061790506.xlsx")
+                .fileId(111)
                 .importFileLocation("importFiles/2023/SampleUpload-2023061790506.xlsx")
                 .build();
 
