@@ -460,6 +460,11 @@ public class UserResourceTest {
 
         Assert.assertTrue(carrierResult.get());
         Assert.assertFalse(carrierRoles.stream().anyMatch(userRole -> adminRoles.contains(userRole.getRole())));
+
+        List<UserRole> eBLProviderRoles = userResource.listUserRoles(securityContext, 879888);
+        AtomicBoolean eBLProviderResult = new AtomicBoolean(true);
+
+
     }
 
 
