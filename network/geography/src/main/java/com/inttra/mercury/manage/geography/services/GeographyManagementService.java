@@ -504,7 +504,7 @@ public class GeographyManagementService {
          * 3. create a temp file (will be purged after defined interval)
          * 4. Upload file to s3 --> uploadFileInAmazonS3(fileDetails, file)
          * 5. Save geography file Details -->  geographyFileDetailsService.insertGeographyFileDetails(fileDetails)
-         * 6. initiate File process async process. --> initiateProcessFile(fileDetails, file)
+         * 6. initiate File process async process. --> initiateProcessFile(loggedInUser, fileDetails, file)
          * */
     }
 
@@ -516,11 +516,11 @@ public class GeographyManagementService {
      * @param file
      * @return
      * */
-    public void initiateProcessFile(GeographyFileDetails fileDetails, File file) {
+    public void initiateProcessFile(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) {
         /*
         *  initiate file reading and validating record process
         * */
-        // geographyFileProcessService.initiateProcessFile(fileDetails, file);
+        // geographyFileProcessService.initiateProcessFile(loggedInUser, fileDetails, file);
     }
 
 
@@ -545,7 +545,7 @@ public class GeographyManagementService {
      * @return
      * @throws Exception
      * */
-    public void reProcessFile(InttraPrincipal loggedInUser, Integer fileId) throws Exception {
+    public void reprocessFile(InttraPrincipal loggedInUser, Integer fileId) throws Exception {
 
         /*
          * 1. verify file is already completed process or not
@@ -592,7 +592,7 @@ public class GeographyManagementService {
      * @param file
      * @return
      * */
-    private void uploadFileInAmazonS3(GeographyFileDetails fileDetails, File file) {
+    private void uploadFile(GeographyFileDetails fileDetails, File file) {
         /*
         * 1. Add time stamp to file name
         * 2. Upload file in amazon s3

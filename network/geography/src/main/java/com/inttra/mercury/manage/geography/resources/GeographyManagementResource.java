@@ -22,6 +22,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
@@ -163,7 +164,7 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/files")
-    public List<GeographyFileDetails> getGeographyFiles(@QueryParam("batchSize") int batchSize,
+    public List<GeographyFileDetails> getGeographyFiles(@QueryParam("batchSize") @DefaultValue("50") int batchSize,
                                                         @QueryParam("offset") int offset) {
         /*
          *  return response of service call geographyManagementService getAllGeographyFiles(batchSize, offset);

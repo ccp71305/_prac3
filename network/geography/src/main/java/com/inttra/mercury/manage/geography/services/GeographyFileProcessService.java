@@ -1,33 +1,37 @@
 package com.inttra.mercury.manage.geography.services;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
+import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.GeographyType;
+import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 
 @Slf4j
 public class GeographyFileProcessService {
 
-    private final GeographyFileDetailsService geographyFileDetailsService;
+    private final GeographyFileDetailsDao geographyFileDetailsDao;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final ImportValidationService validatorService;
-    private final GeographyImporterService importerService;
+    private final GeographyMasterService importerService;
 
     private boolean allFileRecordSuccess;
 
     @Inject
-    GeographyFileProcessService(GeographyFileDetailsService geographyFileDetailsService,
+    GeographyFileProcessService(GeographyFileDetailsDao geographyFileDetailsDao,
                                 GeographyStagingDetailDao geographyStagingDetailDao,
                                 ImportValidationService validatorService,
-                                GeographyImporterService importerService) {
-        this.geographyFileDetailsService = geographyFileDetailsService;
+                                GeographyMasterService importerService) {
+        this.geographyFileDetailsDao = geographyFileDetailsDao;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.validatorService = validatorService;
         this.importerService = importerService;
@@ -41,11 +45,11 @@ public class GeographyFileProcessService {
      * @param file
      * @return
      * */
-    public void initiateProcessFile(GeographyFileDetails fileDetails, File file) {
+    public void initiateProcessFile(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) {
         /*
          *  initiate file reading and validating record process
          * */
-        // CompletableFuture.runAsync(() -> initiateProcessImports(fileDetails));
+        // CompletableFuture.runAsync(() -> initiateProcessImports(loggedInUser, fileDetails, file));
     }
 
     /**
@@ -55,12 +59,12 @@ public class GeographyFileProcessService {
      * @param file
      * @return
      * */
-    public void initiateProcessImports(GeographyFileDetails fileDetails, File file) {
+    private void initiateProcessImports(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) {
 
         /*
          * 1. to keep track of file record passed / fail --> set allFileRecordSuccess true.
          * 2. update file detail status as PROCESSING
-         *      --> geographyFileDetailsService.updateGeographyFileStatus(fileDetails, PROCESSING)
+         *      --> this.updateGeographyFileStatus(fileDetails, PROCESSING)
          * 3. start reading file using ExcelReader.
          * 4. read & process one by one sheets Country, Subdivision, Location --> call readAndSaveFileRecord()
          * 5. after all sheet read.
@@ -138,6 +142,33 @@ public class GeographyFileProcessService {
         * 1. import geography detail
         * 2. update detail's import status based on import success or failed
         * */
+    }
+
+    /**
+     * To insert GeographyFileDetails
+     *
+     * @param fileDetails
+     * @return Optional<GeographyFileDetails>
+     * */
+    private Optional<GeographyFileDetails> insertGeographyFileDetails(GeographyFileDetails fileDetails) {
+        /*
+         * insert GeographyFileDetails
+         * get GeographyFileDetails by unique file name (due to we append timestamp in file name)
+         * */
+        return null;
+    }
+
+    /**
+     * To update geography file status
+     *
+     * @param fileDetails
+     * @return
+     * */
+    private void updateGeographyFileStatus(GeographyFileDetails fileDetails, GeographyFileStatus status) {
+        /*
+         * set status to file details
+         * update GeographyFileDetails
+         * */
     }
 
 }
