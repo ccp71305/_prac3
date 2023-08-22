@@ -554,7 +554,7 @@ public class GeographyManagementService {
          *      --> check any record from file is not in (FAILED, SUCCEED)
          *              if not throw error "All file records are processed and completed already"
          * 2. Build fileDetails obj using GeographyFileDetails Pojo based on information
-         * 3. fetch file from s3 bucket
+         * 3. fetch file from s3 bucket -> getS3SignedUrl(file path)
          * 4. update fileDetails status as SUBMITTED
          * 5. initiate File process async process. --> initiateProcessFile(fileDetails, file)
          * */
@@ -574,8 +574,11 @@ public class GeographyManagementService {
         * 1. create excel writer
         *   try to write in chunks.
         * 2. get & write country data to Excel sheet
+        *       --> GeographyStagingDetailDao.getAllCountry(fileId)
         * 3. get & write sub-division data to Excel sheet
+        *       --> GeographyStagingDetailDao.getAllSubDivision(fileId)
         * 4. get & write location data to Excel sheet
+        *       --> GeographyStagingDetailDao.getAllLocation(fileId)
         * return getWorkBookAsStreaming()
         * */
        return null;

@@ -1,10 +1,13 @@
 package com.inttra.mercury.manage.geography.persistence;
 
 import com.amazonaws.services.dynamodbv2.xspec.S;
+import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
+import com.inttra.mercury.manage.geography.model.LocationDetail;
+import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingMapper;
 import lombok.extern.slf4j.Slf4j;
 
@@ -73,5 +76,18 @@ public class GeographyStagingDetailDao  {
 
     public Optional<GeographyStagingDetail> getLatestGeographyStagingDetailByNameId(GeographyType geographyType, String standardName, int stagingId) {
         return Optional.ofNullable(mapper.getLatestGeographyStagingDetailByNameId(geographyType, standardName, stagingId));
+    }
+
+
+    public List<CountryDetail> getAllCountry(Integer fileId) {
+        return null;
+    }
+
+    public List<SubdivisionDetail> getAllSubDivision(Integer fileId) {
+        return null;
+    }
+
+    public List<LocationDetail> getAllLocation(Integer fileId) {
+        return null;
     }
 }

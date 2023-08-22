@@ -1,10 +1,13 @@
 package com.inttra.mercury.manage.geography.persistence.mapper;
 
+import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.GeographyType;
+import com.inttra.mercury.manage.geography.model.LocationDetail;
+import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Many;
 import org.apache.ibatis.annotations.Options;
@@ -184,4 +187,23 @@ public interface GeographyStagingMapper {
 
     @Select("SELECT DISTINCT fileName  from Network.GeographyStagingDetail")
     List<String> getDistinctFileName();
+
+    @Select("SELECT standardName, importStatus, importStatusReason, countryId, " +
+            " geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
+            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
+            " WHERE fileId = #{fileId} AND geographyType = Country")
+    List<CountryDetail> getAllCountry(@Param("fileId") Integer fileId);
+
+
+    @Select("SELECT standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
+            " geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
+            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
+            " WHERE fileId = #{fileId} AND geographyType = Subdivision")
+    List<SubdivisionDetail> getAllSubDivision(@Param("fileId") Integer fileId);
+
+    @Select("SELECT standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
+            " locationId, geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
+            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
+            " WHERE fileId = #{fileId} AND geographyType = Location")
+    List<LocationDetail> getAllLocation(@Param("fileId") Integer fileId);
 }
