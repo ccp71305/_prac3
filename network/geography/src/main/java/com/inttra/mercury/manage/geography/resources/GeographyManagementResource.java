@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
+import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
@@ -81,16 +82,93 @@ public class GeographyManagementResource {
                 .build();
     }
 
+    /**
+     * To import geography excel file
+     *
+     * @param securityContext
+     * @param request
+     * @param uploadedInputStream
+     * @param fileDetail
+     * @return
+     * @throws Exception
+     * */
     @POST
     @Timed
     @Path("/import")
     @Consumes({MediaType.MULTIPART_FORM_DATA})
-    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
+    // add role content manger
     public void uploadGeographyData(@Context SecurityContext securityContext, @Context HttpServletRequest request,
                                     @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
                                     @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        geographyManagementService.uploadGeographyData(loggedInUser, uploadedInputStream, fileDetail.getFileName(), getContentLengthInBytes(request));
+        /*
+         * 1. get loggedInUser info
+         * 2. call geographyManagementService uploadGeographyFile(loggedInUser, fileInputStream, fileName, fileSizeInBytes)
+         * */
+    }
+
+
+    /**
+     * To reprocess record of geography file which is not completed.
+     *
+     * @param securityContext
+     * @param fileId
+     * @return
+     * */
+    @POST
+    @Timed
+    @Path("/reprocess/{fileId}")
+    // add role content manger
+    public void getGeographyFiles(@Context SecurityContext securityContext,
+                                  @NotNull @PathParam("fileId") String fileId) {
+        /*
+         * 1. get loggedInUser info
+         * 2. call geographyManagementService to reProcessFile(fileId)
+         * */
+    }
+
+
+    /**
+     * To export geography excel file based on fileID
+     * Response will be streaming file data
+     *
+     * @param securityContext
+     * @param fileId
+     * @return Response
+     * @throws Exception
+     * */
+    @GET
+    @Timed
+    @Path("/exportfile/{fileId}")
+    @Produces(APPLICATION_EXCEL)
+    public Response exportGeographyFile(@Context SecurityContext securityContext,
+                                        @NotNull @PathParam("fileId") String fileId) {
+        /*
+         * 1. get loggedInUser info
+         * 2. check user is inttra user (INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId())
+         *       if user invalid, send FORBIDDEN response
+         * 3. call geographyManagementService getGeographyDataToExport(fileId) which return StreamingOutput
+         * 4. generate & send Response with StreamingOutput obj.
+         * */
+        return null;
+    }
+
+
+    /**
+     * To get all files details
+     *
+     * @param batchSize
+     * @param offset
+     * @return list of GeographyFileDetails
+     * */
+    @GET
+    @Timed
+    @Path("/files")
+    public List<GeographyFileDetails> getGeographyFiles(@QueryParam("batchSize") int batchSize,
+                                                        @QueryParam("offset") int offset) {
+        /*
+         *  return response of service call geographyManagementService getAllGeographyFiles(batchSize, offset);
+         * */
+        return null;
     }
 
     @GET
