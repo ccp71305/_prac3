@@ -14,5 +14,6 @@ import lombok.NoArgsConstructor;
 public class TitleSignatureDto {
     private String signatoryName;
     private String signatureType;
+    private String endoredToName;
     private Long signatureTime;
 }
