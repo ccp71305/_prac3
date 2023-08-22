@@ -18,7 +18,7 @@ public class GeographyFileProcessService {
     private final GeographyFileDetailsService geographyFileDetailsService;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final ImportValidationService validatorService;
-    private final GeographyStagingDetailImporterService importerService;
+    private final GeographyImporterService importerService;
 
     private boolean allFileRecordSuccess;
 
@@ -26,7 +26,7 @@ public class GeographyFileProcessService {
     GeographyFileProcessService(GeographyFileDetailsService geographyFileDetailsService,
                                 GeographyStagingDetailDao geographyStagingDetailDao,
                                 ImportValidationService validatorService,
-                                GeographyStagingDetailImporterService importerService) {
+                                GeographyImporterService importerService) {
         this.geographyFileDetailsService = geographyFileDetailsService;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.validatorService = validatorService;
