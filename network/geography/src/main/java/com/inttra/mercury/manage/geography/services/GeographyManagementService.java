@@ -20,6 +20,7 @@ import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
+import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
@@ -482,4 +483,121 @@ public class GeographyManagementService {
             return null;
         }
     }
+
+
+    /**
+     * To import geography excel file
+     *
+     * @param loggedInUser
+     * @param fileInputStream
+     * @param fileName
+     * @param fileSizeInBytes
+     * @return
+     * @throws Exception
+     * */
+    public void uploadGeographyFile(InttraPrincipal loggedInUser, InputStream fileInputStream, String fileName,
+                                    long fileSizeInBytes) throws Exception {
+
+        /*
+         * 1. Build fileDetails obj using GeographyFileDetails Pojo based on information
+         * 2. check GeographyFileDetails is valid --> fileDetails.isvalid()
+         * 3. create a temp file (will be purged after defined interval)
+         * 4. Upload file to s3 --> uploadFileInAmazonS3(fileDetails, file)
+         * 5. Save geography file Details -->  geographyFileDetailsService.insertGeographyFileDetails(fileDetails)
+         * 6. initiate File process async process. --> initiateProcessFile(loggedInUser, fileDetails, file)
+         * */
+    }
+
+
+    /**
+     * To initiate async process of geography file
+     *
+     * @param fileDetails
+     * @param file
+     * @return
+     * */
+    public void initiateProcessFile(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) {
+        /*
+        *  initiate file reading and validating record process
+        * */
+        // geographyFileProcessService.initiateProcessFile(loggedInUser, fileDetails, file);
+    }
+
+
+    /**
+     * To get all files details
+     *
+     * @param batchSize
+     * @param offset
+     * @return list of GeographyFileDetails
+     * */
+    public List<GeographyFileDetails> getAllGeographyFiles(int batchSize, int offset) {
+        // return geographyFileDetailsService.getAllGeographyFiles(batchSize, offset);
+        return null;
+    }
+
+
+    /**
+     * To reprocess record of geography file which is not completed.
+     *
+     * @param loggedInUser
+     * @param fileId
+     * @return
+     * @throws Exception
+     * */
+    public void reprocessFile(InttraPrincipal loggedInUser, Integer fileId) throws Exception {
+
+        /*
+         * 1. verify file is already completed process or not
+         *      --> check file status is SUBMITTED
+         *              if not throw error "File is processed and completed already"
+         *      --> check any record from file is not in (FAILED, SUCCEED)
+         *              if not throw error "All file records are processed and completed already"
+         * 2. Build fileDetails obj using GeographyFileDetails Pojo based on information
+         * 3. fetch file from s3 bucket -> getS3SignedUrl(file path)
+         * 4. update fileDetails status as SUBMITTED
+         * 5. initiate File process async process. --> initiateProcessFile(fileDetails, file)
+         * */
+    }
+
+
+    /**
+     * To export geography excel file based on fileID
+     * Response will be streaming file data
+     *
+     * @param fileId
+     * @return StreamingOutput
+     * */
+    public StreamingOutput getGeographyDataToExport(Integer fileId) {
+
+        /*
+        * 1. create excel writer
+        *   try to write in chunks.
+        * 2. get & write country data to Excel sheet
+        *       --> GeographyStagingDetailDao.getAllCountry(fileId)
+        * 3. get & write sub-division data to Excel sheet
+        *       --> GeographyStagingDetailDao.getAllSubDivision(fileId)
+        * 4. get & write location data to Excel sheet
+        *       --> GeographyStagingDetailDao.getAllLocation(fileId)
+        * return getWorkBookAsStreaming()
+        * */
+       return null;
+    }
+
+
+    /**
+     * To upload geography file in s3 bucket
+     *
+     * @param fileDetails
+     * @param file
+     * @return
+     * */
+    private void uploadFile(GeographyFileDetails fileDetails, File file) {
+        /*
+        * 1. Add time stamp to file name
+        * 2. Upload file in amazon s3
+        * 3. Setting file display name and s3 path to fileDetails
+        * */
+    }
+
 }

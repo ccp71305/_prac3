@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.commons.compress.utils.FileNameUtils;
 
-import java.io.File;
 import java.util.Date;
 
 import static com.inttra.mercury.manage.geography.model.Constants.ALLOWED_UPLOAD_FILE_EXTENSION;
@@ -35,8 +34,6 @@ public class GeographyFileDetails {
     private Date importDate;
 
     private GeographyFileStatus status;
-
-    private File _importFile;
 
 
     public boolean isValid(long fileSizeInBytes) {
