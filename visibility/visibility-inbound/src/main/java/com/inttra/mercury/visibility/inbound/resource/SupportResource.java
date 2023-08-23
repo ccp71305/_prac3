@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationStatus;
 import com.inttra.mercury.visibility.inbound.model.ContainerEventRollbackRequest;
+import com.inttra.mercury.visibility.inbound.model.ProcessRequest;
 import com.inttra.mercury.visibility.inbound.service.ContainerEventMigrationService;
 import com.inttra.mercury.visibility.inbound.service.CustomerType;
 import com.inttra.mercury.visibility.inbound.service.EmailService;
@@ -21,7 +22,9 @@ import lombok.extern.slf4j.Slf4j;
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import javax.validation.ValidationException;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -121,6 +124,20 @@ public class SupportResource {
                                                         @PathParam("ipfId") Integer ipfId,
                                                         @PathParam("sortKey") String sortKey) {
         return reprocessService.reprocessOutbound(ipfId, sortKey);
+    }
+
+    @POST
+    @Timed
+    @ApiOperation(
+            value = "Reprocess outbound PI transaction",
+            hidden = true,
+            notes = "Notes: Provide the list of container event ids and subscription ids to be processed")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/reprocess/partnerintegrator")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
+    public void reprocessPIOutboundContainerEvent(@Context SecurityContext sc,
+                                                          @Valid @NotNull ProcessRequest request) {
+        reprocessService.sendTPartnerIntegratorSqs(request);
     }
 
     @POST
