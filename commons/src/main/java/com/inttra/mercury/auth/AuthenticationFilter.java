@@ -163,6 +163,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private static List<String> getExemptedPathList() {
         return Arrays.asList(
                 "/auth",
+                "/auth/login",
+                "/auth/loginform",
                 "/auth/validate",
                 "/auth/token",
                 "/auth/users/activate",
