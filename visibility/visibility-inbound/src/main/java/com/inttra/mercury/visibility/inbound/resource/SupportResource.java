@@ -135,9 +135,10 @@ public class SupportResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/reprocess/partnerintegrator")
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
-    public void reprocessPIOutboundContainerEvent(@Context SecurityContext sc,
+    public Response reprocessPIOutboundContainerEvent(@Context SecurityContext sc,
                                                           @Valid @NotNull ProcessRequest request) {
         reprocessService.sendTPartnerIntegratorSqs(request);
+        return Response.status(Response.Status.OK.getStatusCode()).build();
     }
 
     @POST
