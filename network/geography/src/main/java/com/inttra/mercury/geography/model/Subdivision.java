@@ -3,8 +3,6 @@ package com.inttra.mercury.geography.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
-import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.model.Aka;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,8 +14,6 @@ import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Represents Subdivision in a Country
@@ -81,26 +77,4 @@ public class Subdivision {
         return null;
     }
 
-
-    public static SubdivisionBuilder buildWithGeographyStagingDetail(GeographyStagingDetail detail) {
-        List<GeographyIdentifier<SubdivisionIdentifierType>> identifiers = detail.getIdentifiers().stream()
-                                                                            .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier((GeographyType.Subdivision)))
-                                                                            .filter(Optional::isPresent)
-                                                                            .map(Optional::get)
-                                                                            .collect(Collectors.toList());
-        List<Aka> aka = detail.getAlternateNames().stream()
-                                                    .map(str -> Aka.builder().value(str).build())
-                                                    .collect(Collectors.toList());
-        return Subdivision.builder()
-                .id(detail.getSubdivisionId())
-                .countryReference(detail.getCountryId())
-                .standardName(detail.getStandardName())
-                .status(detail.getStatus())
-                .identifiers(identifiers)
-                .aka(aka)
-                .createdBy(detail.getCreatedBy())
-                .createdDateUtc(detail.getCreatedDate())
-                .lastModifiedBy(detail.getLastModifiedBy())
-                .lastModifiedDateUtc(detail.getLastModifiedDate());
-    }
 }

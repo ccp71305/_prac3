@@ -10,6 +10,7 @@ import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
+import com.inttra.mercury.manage.geography.model.GeoMasterDataBuilder;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
@@ -148,7 +149,7 @@ public class GeographyMasterServiceTest {
                 .importFileLocation("importFiles/2023/SampleUpload-2023061790506.xlsx")
                 .build();
 
-        country = Country.buildWithGeographyStagingDetail(countryDetail).build();
+        country = GeoMasterDataBuilder.buildCountry(countryDetail);
 
         subDivisionDetail = GeographyStagingDetail.builder()
                 .subdivisionId(8000)
@@ -171,7 +172,7 @@ public class GeographyMasterServiceTest {
                 .importFileLocation("importFiles/2023/SampleUpload-2023061790506.xlsx")
                 .build();
 
-        subdivision = Subdivision.buildWithGeographyStagingDetail(subDivisionDetail).build();
+        subdivision = GeoMasterDataBuilder.buildSubdivision(subDivisionDetail);
 
         locationDetail = GeographyStagingDetail.builder()
                 .locationId(700000)
@@ -196,7 +197,7 @@ public class GeographyMasterServiceTest {
                 .importFileLocation("importFiles/2023/SampleUpload-2023061790506.xlsx")
                 .build();
 
-        location = Location.buildWithGeographyStagingDetail(locationDetail).build();
+        location = GeoMasterDataBuilder.buildLocation(locationDetail);
 
     }
 }

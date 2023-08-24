@@ -8,6 +8,7 @@ import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
+import com.inttra.mercury.manage.geography.model.GeoMasterDataBuilder;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
@@ -85,7 +86,7 @@ public class GeographyMasterService {
     }
 
     private boolean importCountry(GeographyStagingDetail detail) {
-        Country country = Country.buildWithGeographyStagingDetail(detail).build();
+        Country country = GeoMasterDataBuilder.buildCountry(detail);
         switch (detail.getGeographyActionType()) {
             case ADD:    return this.createCountry(country);
             case UPDATE: return this.updateCountry(country);
@@ -97,7 +98,7 @@ public class GeographyMasterService {
 
 
     private boolean importSubdivision(GeographyStagingDetail detail) {
-        Subdivision subdivision = Subdivision.buildWithGeographyStagingDetail(detail).build();
+        Subdivision subdivision = GeoMasterDataBuilder.buildSubdivision(detail);
 
         switch (detail.getGeographyActionType()) {
             case ADD:    return this.createSubDivision(subdivision);
@@ -110,7 +111,7 @@ public class GeographyMasterService {
 
 
     private boolean importLocation(GeographyStagingDetail detail) {
-        Location location = Location.buildWithGeographyStagingDetail(detail).build();
+        Location location = GeoMasterDataBuilder.buildLocation(detail);
 
         switch (detail.getGeographyActionType()) {
             case ADD:    return this.createLocation(location);
