@@ -3,6 +3,7 @@ package com.inttra.mercury.manage.geography.services;
 import com.amazonaws.services.s3.AmazonS3;
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
+import com.google.common.io.Files;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.Cell;
@@ -21,6 +22,7 @@ import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
+import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
@@ -49,6 +51,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.text.ParseException;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -78,6 +82,7 @@ public class GeographyManagementService {
     private final ImportValidationService importValidationService;
     private final GeographyMasterService geographyMasterService;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
+    private final GeographyFileProcessService geographyFileProcessService;
     private final AmazonS3 amazonS3;
     private final String geo_Management_s3_bucketName;
     private final GeographyStagingAuditService auditService;
@@ -88,12 +93,14 @@ public class GeographyManagementService {
     public GeographyManagementService(GeographyMasterService geographyMasterService,
                                       GeographyStagingAuditService auditService,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
+                                      GeographyFileProcessService geographyFileProcessService,
                                       AmazonS3 amazonS3,
                                       ImportValidationService importValidationService,
                                       @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
         this.importValidationService = importValidationService;
         this.geographyMasterService = geographyMasterService;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
+        this.geographyFileProcessService = geographyFileProcessService;
         this.amazonS3 = amazonS3;
         this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
         this.auditService = auditService;
@@ -506,6 +513,27 @@ public class GeographyManagementService {
          * 5. Save geography file Details -->  geographyFileDetailsService.insertGeographyFileDetails(fileDetails)
          * 6. initiate File process async process. --> initiateProcessFile(loggedInUser, fileDetails, file)
          * */
+
+        GeographyFileDetails importedFileDetails = GeographyFileDetails.builder()
+                .fileName(fileName)
+                .importUser(loggedInUser.calcFullName())
+                .status(GeographyFileStatus.SUBMITTED)
+                .build();
+
+        if (importedFileDetails.isValid(fileSizeInBytes)) {
+
+            // create a temp file (will be purged after defined interval)
+            File importFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
+            FileUtils.copyInputStreamToFile(fileInputStream, importFile);
+
+            uploadFile(importedFileDetails, importFile);
+
+            Optional<GeographyFileDetails> fileDetails = geographyFileProcessService.insertGeographyFileDetails(importedFileDetails);
+
+            if (fileDetails.isPresent()) {
+                initiateProcessFile(loggedInUser, fileDetails.get(), importFile);
+            }
+        }
     }
 
 
@@ -520,7 +548,7 @@ public class GeographyManagementService {
         /*
         *  initiate file reading and validating record process
         * */
-        // geographyFileProcessService.initiateProcessFile(loggedInUser, fileDetails, file);
+        geographyFileProcessService.initiateProcessFile(loggedInUser, fileDetails, file);
     }
 
 
@@ -598,6 +626,17 @@ public class GeographyManagementService {
         * 2. Upload file in amazon s3
         * 3. Setting file display name and s3 path to fileDetails
         * */
+
+        String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileDetails.getFileName()),
+                                          LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMDDHHMM")));
+        String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER,
+                                        LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
+                                        s3FileName);
+
+        amazonS3.putObject(geo_Management_s3_bucketName, filePath, file);
+
+        fileDetails.setFileDisplayName(s3FileName);
+        fileDetails.setFileS3Path(filePath);
     }
 
 }
