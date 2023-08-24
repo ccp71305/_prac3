@@ -150,7 +150,7 @@ public class GeographyFileProcessService {
      * @param fileDetails
      * @return Optional<GeographyFileDetails>
      * */
-    private Optional<GeographyFileDetails> insertGeographyFileDetails(GeographyFileDetails fileDetails) {
+    public Optional<GeographyFileDetails> insertGeographyFileDetails(GeographyFileDetails fileDetails) {
         /*
          * insert GeographyFileDetails
          * get GeographyFileDetails by unique file name (due to we append timestamp in file name)
