@@ -23,4 +23,7 @@ public class EntitlementsDao {
         return mapper.getAllEntitlements();
     }
 
+    public boolean isCompanyEBillOfLadingProvider(Integer inttraCompanyId) {
+      return mapper.isCompanyEBillOfLadingProvider(inttraCompanyId) == 1;
+    }
 }

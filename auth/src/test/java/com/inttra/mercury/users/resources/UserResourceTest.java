@@ -54,6 +54,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.inttra.mercury.users.resources.UserResource.COMPANY_USER_ADMIN;
+import static com.inttra.mercury.users.resources.UserResource.EBL_PROVIDER_ROLES;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -165,6 +166,8 @@ public class UserResourceTest {
         when(entitlementsService.getEntitlements("1000")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("800000")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("800002")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("879888")).thenReturn(entitlements);
+        when(entitlementsService.isCompanyEBillOfLadingProvider(879888)).thenReturn(true);
 
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao, mock(RestrictedPartyScreeningService.class));
@@ -444,6 +447,8 @@ public class UserResourceTest {
 
         Assert.assertTrue(companyResult.get());
         Assert.assertFalse(companyRoles.stream().anyMatch(userRole -> adminRoles.contains(userRole.getRole())));
+        // Company does not have EBL PROVIDER roles
+        Assert.assertFalse(companyRoles.stream().anyMatch(userRole -> EBL_PROVIDER_ROLES.contains(userRole.getRole())));
 
         AtomicBoolean carrierResult = new AtomicBoolean(true);
         List<UserRole> carrierRoles = userResource.listUserRoles(securityContext, 802725);
@@ -460,6 +465,13 @@ public class UserResourceTest {
 
         Assert.assertTrue(carrierResult.get());
         Assert.assertFalse(carrierRoles.stream().anyMatch(userRole -> adminRoles.contains(userRole.getRole())));
+        // Carrier does not have EBL PROVIDER roles
+        Assert.assertFalse(carrierRoles.stream().anyMatch(userRole -> EBL_PROVIDER_ROLES.contains(userRole.getRole())));
+
+        List<UserRole> eBLProviderRoles = userResource.listUserRoles(securityContext, 879888);
+        Assert.assertTrue(eBLProviderRoles != null && !eBLProviderRoles.isEmpty());
+        Assert.assertTrue(eBLProviderRoles.stream().anyMatch(role -> EBL_PROVIDER_ROLES.contains(role.getName())));
+
     }
 
 
