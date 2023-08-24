@@ -157,7 +157,6 @@ public class GeographyFileProcessService {
                         // check validation and update status accordingly
                         validateGeographyStagingDetail(savedDetails.get());
 
-                        System.out.println("ImportStatus --> " + savedDetails.get().getImportStatus() + " -- " + savedDetails.get().getStandardName());
                         // import in master db if status is PROCESSING
                         if (GeographyImportStatus.PROCESSING.equals(savedDetails.get().getImportStatus())) {
                             importGeographyStagingDetail(savedDetails.get());
