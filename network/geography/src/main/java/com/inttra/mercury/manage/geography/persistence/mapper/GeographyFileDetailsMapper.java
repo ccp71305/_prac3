@@ -37,6 +37,6 @@ public interface GeographyFileDetailsMapper {
 
     @Update("UPDATE Network.GeographyFileDetails " +
             " SET status = #{fd.status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}" +
-            " WHERE id = #{fd.fileId}")
+            " WHERE fileId = #{fd.fileId}")
     void updateGeographyFileStatus(@Param("fd") GeographyFileDetails fd);
 }
