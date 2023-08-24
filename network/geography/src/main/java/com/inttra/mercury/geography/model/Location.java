@@ -2,8 +2,9 @@ package com.inttra.mercury.geography.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
+import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,6 +14,8 @@ import org.hibernate.validator.constraints.NotEmpty;
 import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 /**
@@ -71,4 +74,33 @@ public class Location {
 
     private Long version;
 
+
+    public static LocationBuilder buildWithGeographyStagingDetail(GeographyStagingDetail detail) {
+        List<GeographyIdentifier<LocationIdentifierType>> identifiers = detail.getIdentifiers().stream()
+                                                                                    .map(stgIdentifier -> stgIdentifier.getLocationIdentifier((GeographyType.Location)))
+                                                                                    .filter(Optional::isPresent)
+                                                                                    .map(Optional::get)
+                                                                                    .collect(Collectors.toList());
+        List<Aka> aka = detail.getAlternateNames().stream()
+                                                    .map(str -> Aka.builder().value(str).build())
+                                                    .collect(Collectors.toList());
+        List<LocationFunction> functions = detail.getFunctionCodes().stream()
+                                                .map(code -> LocationFunction.builder()
+                                                        .locationReferenceId(detail.getLocationId())
+                                                        .functionCode(code.getCode()).build())
+                                                .collect(Collectors.toList());
+        return Location.builder()
+                .id(detail.getLocationId())
+                .countryReference(detail.getCountryId())
+                .subdivisionReference(detail.getSubdivisionId())
+                .standardName(detail.getStandardName())
+                .status(detail.getStatus())
+                .identifiers(identifiers)
+                .aka(aka)
+                .functions(functions)
+                .createdBy(detail.getCreatedBy())
+                .createdDateUtc(detail.getCreatedDate())
+                .lastModifiedBy(detail.getLastModifiedBy())
+                .lastModifiedDateUtc(detail.getLastModifiedDate());
+    }
 }
