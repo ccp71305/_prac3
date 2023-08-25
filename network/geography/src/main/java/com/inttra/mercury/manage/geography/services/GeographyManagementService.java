@@ -532,6 +532,8 @@ public class GeographyManagementService {
 
             if (fileDetails.isPresent()) {
                 initiateProcessFile(loggedInUser, fileDetails.get(), importFile);
+            } else {
+                throw new Exception("Geography File details not able to saved ");
             }
         }
     }
@@ -544,10 +546,11 @@ public class GeographyManagementService {
      * @param file
      * @return
      * */
-    public void initiateProcessFile(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) {
+    public void initiateProcessFile(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) throws Exception {
         /*
         *  initiate file reading and validating record process
         * */
+        //CompletableFuture.runAsync(() -> processFileImports(loggedInUser.calcFullName(), fileDetails.getFileId(), file))
         geographyFileProcessService.initiateProcessFile(loggedInUser, fileDetails, file);
     }
 
