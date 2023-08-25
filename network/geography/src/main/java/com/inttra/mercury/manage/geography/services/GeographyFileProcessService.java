@@ -3,7 +3,6 @@ package com.inttra.mercury.manage.geography.services;
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.Cell;
 import com.inttra.mercury.excel.impl.Column;
 import com.inttra.mercury.excel.impl.ExcelReader;
@@ -32,7 +31,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -45,44 +43,31 @@ public class GeographyFileProcessService {
     private final GeographyFileDetailsDao geographyFileDetailsDao;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final ImportValidator validatorService;
-    private final GeographyMasterService importerService;
+    private final GeographyMasterService masterService;
 
-    private boolean allFileRecordSuccess;
+    // private boolean allFileRecordSuccess;
 
     @Inject
     GeographyFileProcessService(GeographyFileDetailsDao geographyFileDetailsDao,
                                 GeographyStagingDetailDao geographyStagingDetailDao,
                                 ImportValidator validatorService,
-                                GeographyMasterService importerService) {
+                                GeographyMasterService masterService) {
         this.geographyFileDetailsDao = geographyFileDetailsDao;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.validatorService = validatorService;
-        this.importerService = importerService;
+        this.masterService = masterService;
     }
 
-
-    /**
-     * To initiate async process of geography file
-     *
-     * @param fileDetails
-     * @param file
-     * @return
-     * */
-    public void initiateProcessFile(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) {
-        /*
-         *  initiate file reading and validating record process
-         * */
-        CompletableFuture.runAsync(() -> initiateProcessImports(loggedInUser, fileDetails, file));
-    }
 
     /**
      * Read and Process of geography file
      *
-     * @param fileDetails
+     * @param loggedInUserName
+     * @param fileId
      * @param file
      * @return
      * */
-    private void initiateProcessImports(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) {
+    public void processFileImports(String loggedInUserName, Integer fileId, File file) {
 
         /*
          * 1. to keep track of file record passed / fail --> set allFileRecordSuccess true.
@@ -98,27 +83,26 @@ public class GeographyFileProcessService {
          *      --> update file detail status as FAILED
          * */
 
-        this.allFileRecordSuccess = true;
-
-        updateGeographyFileStatus(fileDetails, GeographyFileStatus.PROCESSING);
+        this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.PROCESSING);
 
         try (ExcelReader reader = ExcelReader.getNewInstance(file)) {
             for (GeographyType geographyType : Arrays.asList(GeographyType.Country,
                                                              GeographyType.Subdivision,
                                                              GeographyType.Location)) {
-                reader.processSheet(geographyType.getExcelSheetName(), readAndSaveFileRecord(fileDetails, geographyType));
+                reader.processSheet(geographyType.getExcelSheetName(), readAndSaveFileRecord(loggedInUserName, fileId, geographyType));
             }
 
             // update file detail status based on all record passed / failed
-            if (this.allFileRecordSuccess) {
-                updateGeographyFileStatus(fileDetails, GeographyFileStatus.COMPLETED);
+            boolean isAllRecodeSucceed = geographyStagingDetailDao.isAllRecodeSucceed(fileId);
+            if (isAllRecodeSucceed) {
+                this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.COMPLETED);
             } else {
-                updateGeographyFileStatus(fileDetails, GeographyFileStatus.COMPLETED_WITH_FAILURES);
+                this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.COMPLETED_WITH_FAILURES);
             }
 
         } catch (Exception ex) {
             log.error("Error during file import", ex);
-            updateGeographyFileStatus(fileDetails, GeographyFileStatus.FAILED);
+            this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.FAILED);
             throw new ProcessingException(ex);
         }
     }
@@ -126,11 +110,12 @@ public class GeographyFileProcessService {
     /**
      * Read and save file record.
      *
-     * @param fileDetails
+     * @param loggedInUserName
+     * @param fileId
      * @param geographyType
      * @return
      * */
-    private Consumer<ExcelRow> readAndSaveFileRecord(GeographyFileDetails fileDetails, GeographyType geographyType) {
+    private Consumer<ExcelRow> readAndSaveFileRecord(String loggedInUserName, Integer fileId, GeographyType geographyType) {
 
         /*
          * 1. validate Sheet Columns --> geographyStagingDetailService.validateSheetColumn(row, geographyType)
@@ -147,20 +132,27 @@ public class GeographyFileProcessService {
             if (row.getRowNumber() == 0 && !validateSheetColumn(row, geographyType)) {
                 throw new IllegalArgumentException("File sheet " + geographyType.getExcelSheetName() + " not having expected column structure");
             } else if (row.getRowNumber() > 0) {
-                GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType, fileDetails);
+                GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType, fileId, loggedInUserName);
 
-                // insert staging details with ImportStatus = STAGED;
                 if (!GeographyActionType.EXPORT.equals(geographyStagingDetail.getGeographyActionType())) {
-                    Optional<GeographyStagingDetail> savedDetails = saveGeographyStagingDetail(geographyStagingDetail);
+                    GeographyStagingDetail savedDetails = null;
+                    try {
+                        savedDetails = saveGeographyStagingDetail(geographyStagingDetail);
 
-                    if (savedDetails.isPresent()) {
-                        // check validation and update status accordingly
-                        validateGeographyStagingDetail(savedDetails.get());
-
-                        // import in master db if status is PROCESSING
-                        if (GeographyImportStatus.PROCESSING.equals(savedDetails.get().getImportStatus())) {
-                            importGeographyStagingDetail(savedDetails.get());
+                        if(validatorService.validate(savedDetails) &&
+                                GeographyImportStatus.STAGED.equals(savedDetails.getImportStatus())) {
+                            importGeographyStagingDetail(savedDetails);
                         }
+
+                    } catch (Exception e) {
+                        log.error("Error : " + e.getMessage());
+                        if (savedDetails != null) {
+                            savedDetails.setImportStatus(GeographyImportStatus.FAILED);
+                            savedDetails.setImportStatusReason(e.getMessage());
+                        }
+                    }
+                    if (savedDetails != null) {
+                        geographyStagingDetailDao.updateValidationStatus(savedDetails);
                     }
                 }
             }
@@ -174,7 +166,7 @@ public class GeographyFileProcessService {
      * @param geographyStagingDetail
      * @return GeographyStagingDetail
      * */
-    private Optional<GeographyStagingDetail> saveGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) {
+    private GeographyStagingDetail saveGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) throws Exception {
         /*
         * 1. insert geographyStagingDetail
         *       --> geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
@@ -182,29 +174,14 @@ public class GeographyFileProcessService {
         *       --> geographyStagingDetailDao.get(geographyStagingDetail);
         * */
         geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
-        return geographyStagingDetailDao.getLatestGeographyStagingDetail(geographyStagingDetail.getGeographyType(), geographyStagingDetail.getStandardName());
-    }
+        Optional<GeographyStagingDetail> savedDetails = geographyStagingDetailDao.getLatestGeographyStagingDetail(
+                geographyStagingDetail.getGeographyType(), geographyStagingDetail.getStandardName());
 
-    /**
-     * validate file record.
-     *
-     * @param geographyStagingDetail
-     * @return
-     * */
-    private void validateGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) {
-        /*
-        * validate record --> validatorService.validate(geographyStagingDetail)
-        *   1. if valid set detail status as PROCESSING
-        *   2. if not valid set allFileRecordSuccess false. to set flag for any failed record.
-        * */
-
-        if(validatorService.validate(geographyStagingDetail)) {
-            geographyStagingDetail.setImportStatus(GeographyImportStatus.PROCESSING);
-            geographyStagingDetail.setImportStatusReason(null);
-        } else {
-            this.allFileRecordSuccess = false;
+        if (savedDetails.isPresent()) {
+            return savedDetails.get();
         }
-        geographyStagingDetailDao.updateValidationStatus(geographyStagingDetail);
+
+        throw new Exception("Geography staging details not able to saved " + geographyStagingDetail);
     }
 
 
@@ -215,47 +192,13 @@ public class GeographyFileProcessService {
      * @return
      * @throws Exception
      * */
-    private void importGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) {
+    private void importGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) throws Exception {
         /*
         * 1. import geography detail
         * 2. update detail's import status based on import success or failed
         * */
-
-        boolean importResult = importerService.importGeographyStagingDetail(geographyStagingDetail);
-
-        // update Geography Staging Detail status based on import in master db passed/ failed.
-        geographyStagingDetail.setImportStatus(importResult ? GeographyImportStatus.SUCCEED : GeographyImportStatus.FAILED);
-        geographyStagingDetailDao.updateValidationStatus(geographyStagingDetail);
-    }
-
-    /**
-     * To insert GeographyFileDetails
-     *
-     * @param fileDetails
-     * @return Optional<GeographyFileDetails>
-     * */
-    private Optional<GeographyFileDetails> insertGeographyFileDetails(GeographyFileDetails fileDetails) {
-        /*
-         * insert GeographyFileDetails
-         * get GeographyFileDetails by unique file name (due to we append timestamp in file name)
-         * */
-        this.geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
-        return Optional.ofNullable(this.geographyFileDetailsDao.getGeographyFileDetailsByName(fileDetails.getFileDisplayName()));
-    }
-
-    /**
-     * To update geography file status
-     *
-     * @param fileDetails
-     * @return
-     * */
-    private void updateGeographyFileStatus(GeographyFileDetails fileDetails, GeographyFileStatus status) {
-        /*
-         * set status to file details
-         * update GeographyFileDetails
-         * */
-        fileDetails.setStatus(status);
-        this.geographyFileDetailsDao.updateGeographyFileStatus(fileDetails);
+        masterService.importGeographyStagingDetail(geographyStagingDetail);
+        geographyStagingDetail.setImportStatus(GeographyImportStatus.SUCCEED);
     }
 
 
@@ -293,15 +236,12 @@ public class GeographyFileProcessService {
                 .or(new Cell(null, null));
     }
 
-    private GeographyStagingDetail getGeographyStagingDetail(ExcelRow row, GeographyType geographyType, GeographyFileDetails fileDetails) {
+    private GeographyStagingDetail getGeographyStagingDetail(ExcelRow row, GeographyType geographyType, Integer fileId, String loggedInUserName) {
         GeographyStagingDetail geographyStagingDetail = GeographyStagingDetail.builder()
                 .importStatus(GeographyImportStatus.STAGED)
                 .geographyType(geographyType)
-                .importStatus(GeographyImportStatus.STAGED)
-                .fileName(fileDetails.getFileDisplayName())
-                .fileId(fileDetails.getFileId())
-                .importFileLocation(fileDetails.getFileS3Path())
-                .lastModifiedBy(fileDetails.getImportUser())
+                .fileId(fileId)
+                .lastModifiedBy(loggedInUserName)
                 .lastModifiedDate(new Date())
                 .build();
 
@@ -356,7 +296,7 @@ public class GeographyFileProcessService {
         }
 
         if (GeographyActionType.ADD.equals(geographyStagingDetail.getGeographyActionType())) {
-            geographyStagingDetail.setCreatedBy(fileDetails.getImportUser());
+            geographyStagingDetail.setCreatedBy(loggedInUserName);
             geographyStagingDetail.setCreatedDate(new Date());
         }
 

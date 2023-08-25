@@ -1,8 +1,8 @@
 package com.inttra.mercury.manage.geography.services;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -22,14 +22,13 @@ import org.apache.ibatis.io.Resources;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
-import org.mockito.Mock;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;
 
@@ -48,14 +47,7 @@ public class GeographyFileProcessServiceTest {
     private LocationDao locationDao;
     private GeographyManagementDao managementDao;
 
-
     private GeographyFileProcessService fileProcessService;
-    private List<Integer> stagingDetailsIds = null;
-
-    @Mock
-    InttraPrincipal inttraPrincipal;
-
-    GeographyFileDetails fileDetails;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -67,16 +59,8 @@ public class GeographyFileProcessServiceTest {
             ServiceName.GEOGRAPHY
     );
 
-    /*@AfterClass
-    public void after() {
-        for (Integer countryId : countryIds) {
-            geographyStagingDetailDao.deleteCountry(countryId);
-        }
-    }*/
-
     @Before
     public void setUp() throws Exception {
-        stagingDetailsIds = new ArrayList<>();
 
         geographyFileDetailsDao = databaseRule.getInstance(GeographyFileDetailsDao.class);
         geographyStagingDetailDao = databaseRule.getInstance(GeographyStagingDetailDao.class);
@@ -94,31 +78,25 @@ public class GeographyFileProcessServiceTest {
         importerService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao);
 
         fileProcessService = new GeographyFileProcessService(geographyFileDetailsDao, geographyStagingDetailDao, validatorService, importerService);
-
-        fileDetails = GeographyFileDetails.builder()
-                                            .fileId(1)
-                                            .fileName("ImportGeographyFile.xlsx")
-                                            .fileDisplayName("importFiles/2023/ImportGeographyFile-2023061790506.xlsx")
-                                            .fileS3Path("importFiles/2023/ImportGeographyFile-2023061790506.xlsx")
-                                            .status(GeographyFileStatus.SUBMITTED)
-                                            .importUser("admin")
-                                            .build();
-
     }
 
     @Test
-    public void testAddNewCountry() throws IOException, InterruptedException {
+    public void testProcessFileImports() throws IOException {
         File file = Resources.getResourceAsFile("com/inttra/mercury/manage/geography/ImportGeographyFile.xlsx");
-        geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
+        GeographyFileDetails fileDetails = GeographyFileDetails.builder()
+                                                                .fileId(1)
+                                                                .fileName("ImportGeographyFile.xlsx")
+                                                                .fileDisplayName("importFiles/2023/ImportGeographyFile-2023061790506.xlsx")
+                                                                .fileS3Path("importFiles/2023/ImportGeographyFile-2023061790506.xlsx")
+                                                                .status(GeographyFileStatus.SUBMITTED)
+                                                                .importUser("admin")
+                                                                .build();
+        Optional<GeographyFileDetails> savedFileDetails = geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
 
-        fileProcessService.initiateProcessFile(inttraPrincipal, fileDetails, file);
-        Thread.sleep(100 * 100 );
+        fileProcessService.processFileImports("admin", fileDetails.getFileId(), file);
 
-        assertEquals(fileDetails.getStatus(), GeographyFileStatus.COMPLETED_WITH_FAILURES);
-        /*
-        * before merge. changed to
-        * assertEquals(fileDetails.getStatus(), GeographyFileStatus.COMPLETED);
-        * */
-        
+        GeographyFileDetails updatedFileDetails = geographyFileDetailsDao.getGeographyFileDetailsById(savedFileDetails.get().getFileId());
+
+        assertEquals(updatedFileDetails.getStatus(), GeographyFileStatus.COMPLETED);
     }
 }

@@ -25,9 +25,13 @@ import java.util.List;
 public interface GeographyStagingMapper {
 
 
-    @Select("SELECT id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
-            " locationId, geographyActionType, importFileLocation, fileName, fileId, createdDate, createdBy, lastModifiedDate, " +
-            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail where id = #{id}")
+    @Select("SELECT gsd.id, gsd.geographyType, gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId, gsd.subdivisionId, " +
+            " gsd.locationId, gsd.geographyActionType, fd.fileS3Path AS importFileLocation, fd.fileName AS fileName, " +
+            " gsd.fileId, gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, " +
+            " gsd.lastModifiedBy, gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5 " +
+            " FROM Network.GeographyStagingDetail gsd " +
+            " JOIN Network.GeographyFileDetails fd ON fd.fileId = gsd.fileId " +
+            " WHERE id = #{id}")
     @Results(id = "GeographyStagingDetailResult", value = {
             @Result(column = "id", property = "id", id = true),
             @Result(column = "geographyType", property = "geographyType", javaType = GeographyType.class),
@@ -95,12 +99,12 @@ public interface GeographyStagingMapper {
                                              @Param("importStatus") GeographyImportStatus importStatus);
 
     @Insert(" INSERT INTO Network.GeographyStagingDetail (geographyType, standardName, importStatus, importStatusReason, " +
-            " countryId, subdivisionId, locationId, geographyActionType, importFileLocation, fileName, fileId, createdDate, " +
+            " countryId, subdivisionId, locationId, geographyActionType, fileId, createdDate, " +
             " createdBy, lastModifiedDate, lastModifiedBy, comment1, comment2, comment3, comment4, comment5) " +
             " VALUES(#{gsd.geographyType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.standardName}, " +
             " #{gsd.importStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.importStatusReason}, " +
             " #{gsd.countryId}, #{gsd.subdivisionId}, #{gsd.locationId}, #{gsd.geographyActionType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
-            " #{gsd.importFileLocation}, #{gsd.fileName}, #{gsd.fileId}, CURRENT_TIMESTAMP, #{gsd.createdBy}, CURRENT_TIMESTAMP, #{gsd.lastModifiedBy}, " +
+            " #{gsd.fileId}, CURRENT_TIMESTAMP, #{gsd.createdBy}, CURRENT_TIMESTAMP, #{gsd.lastModifiedBy}, " +
             " #{gsd.comment1}, #{gsd.comment2}, #{gsd.comment3}, #{gsd.comment4}, #{gsd.comment5})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertGeographyStagingDetail(@Param("gsd") GeographyStagingDetail geographyStagingDetail);
@@ -142,18 +146,24 @@ public interface GeographyStagingMapper {
     void insertGeographyStagingAlternateNames(@Param("gsd") GeographyStagingDetail stagingDetail);
 
 
-    @Select("SELECT id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
-            " locationId, geographyActionType, importFileLocation, fileName, createdDate, createdBy, lastModifiedDate, " +
-            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
+    @Select("SELECT gsd.id, gsd.geographyType, gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId, gsd.subdivisionId, " +
+            " gsd.locationId, gsd.geographyActionType, fd.fileS3Path AS importFileLocation, fd.fileName AS fileName, " +
+            " gsd.fileId, gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, " +
+            " gsd.lastModifiedBy, gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5 " +
+            " FROM Network.GeographyStagingDetail gsd " +
+            " JOIN Network.GeographyFileDetails fd ON fd.fileId = gsd.fileId " +
             " where geographyType = #{geographyType} and standardName = #{standardName}" +
             " order by lastModifiedDate desc limit 1")
     @ResultMap("GeographyStagingDetailResult")
     GeographyStagingDetail getLatestGeographyStagingDetail(@Param("geographyType") GeographyType geographyType, @Param("standardName") String standardName);
 
 
-    @Select("SELECT id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
-            " locationId, geographyActionType, importFileLocation, fileName, createdDate, createdBy, lastModifiedDate, " +
-            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
+    @Select("SELECT gsd.id, gsd.geographyType, gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId, gsd.subdivisionId, " +
+            " gsd.locationId, gsd.geographyActionType, fd.fileS3Path AS importFileLocation, fd.fileName AS fileName, " +
+            " gsd.fileId, gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, " +
+            " gsd.lastModifiedBy, gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5 " +
+            " FROM Network.GeographyStagingDetail gsd " +
+            " JOIN Network.GeographyFileDetails fd ON fd.fileId = gsd.fileId " +
             " where geographyType = #{geographyType} and standardName = #{standardName} and id != #{stagingId}" +
             " order by lastModifiedDate desc limit 1")
     @ResultMap("GeographyStagingDetailResult")
@@ -161,10 +171,12 @@ public interface GeographyStagingMapper {
                                                                    @Param("standardName") String standardName,
                                                                    @Param("stagingId") int stagingId);
 
-
-    @Select("SELECT gsd.id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
-            " locationId, geographyActionType, importFileLocation, fileName, createdDate, createdBy, lastModifiedDate, " +
-            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail gsd " +
+    @Select("SELECT gsd.id, gsd.geographyType, gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId, gsd.subdivisionId, " +
+            " gsd.locationId, gsd.geographyActionType, fd.fileS3Path AS importFileLocation, fd.fileName AS fileName, " +
+            " gsd.fileId, gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, " +
+            " gsd.lastModifiedBy, gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5 " +
+            " FROM Network.GeographyStagingDetail gsd " +
+            " JOIN Network.GeographyFileDetails fd ON fd.fileId = gsd.fileId " +
             " INNER JOIN Network.GeographyStagingDetail_Attributes gsda " +
             " on gsda.stagingId = gsd.id where geographyType = #{geographyType} and gsda.attribute_type = #{attType} " +
             " and gsda.attribute_value = #{attValue} order by lastModifiedDate desc limit 1")
@@ -173,9 +185,12 @@ public interface GeographyStagingMapper {
                                                                       @Param("attType") String attributeType,
                                                                       @Param("attValue") String attributeValue);
 
-    @Select("SELECT id, geographyType, standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
-            " locationId, geographyActionType, importFileLocation, fileName, createdDate, createdBy, lastModifiedDate, " +
-            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
+    @Select("SELECT gsd.id, gsd.geographyType, gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId, gsd.subdivisionId, " +
+            " gsd.locationId, gsd.geographyActionType, fd.fileS3Path AS importFileLocation, fd.fileName AS fileName, " +
+            " gsd.fileId, gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, " +
+            " gsd.lastModifiedBy, gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5 " +
+            " FROM Network.GeographyStagingDetail gsd " +
+            " JOIN Network.GeographyFileDetails fd ON fd.fileId = gsd.fileId " +
             " WHERE importStatus = 'STAGED' LIMIT #{batchSize}")
     @ResultMap("GeographyStagingDetailResult")
     List<GeographyStagingDetail> getStagedGeographyStagingDetails(@Param("batchSize") int batchSize);
@@ -206,4 +221,7 @@ public interface GeographyStagingMapper {
             " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
             " WHERE fileId = #{fileId} AND geographyType = Location")
     List<LocationDetail> getAllLocation(@Param("fileId") Integer fileId);
+
+    @Select("SELECT COUNT(1) FROM  Network.GeographyStagingDetail WHERE fileId = #{fileId} AND importStatus = #{status}")
+    int countRecord(@Param("fileId") Integer fileId, @Param("status") GeographyImportStatus status);
 }
