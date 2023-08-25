@@ -44,7 +44,6 @@ public class GeographyFileProcessService {
     private final ImportValidator validatorService;
     private final GeographyMasterService masterService;
 
-    // private boolean allFileRecordSuccess;
 
     @Inject
     GeographyFileProcessService(GeographyFileDetailsDao geographyFileDetailsDao,
