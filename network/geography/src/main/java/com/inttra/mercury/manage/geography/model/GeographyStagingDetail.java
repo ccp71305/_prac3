@@ -37,6 +37,8 @@ public class GeographyStagingDetail {
 
     private String standardName;
 
+    private String status;
+
     private GeographyImportStatus importStatus;
 
     private String importStatusReason;
