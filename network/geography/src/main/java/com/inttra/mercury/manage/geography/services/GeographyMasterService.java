@@ -8,6 +8,7 @@ import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
+import com.inttra.mercury.manage.geography.model.GeoMasterDataBuilder;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
@@ -21,13 +22,13 @@ import java.util.Optional;
 @Slf4j
 public class GeographyMasterService {
 
-    private CountryDao countryDao;
+    private final CountryDao countryDao;
 
-    private SubdivisionDao subdivisionDao;
+    private final SubdivisionDao subdivisionDao;
 
-    private LocationDao locationDao;
+    private final LocationDao locationDao;
 
-    private GeographyManagementDao managementDao;
+    private final GeographyManagementDao managementDao;
 
 
     @Inject
@@ -66,51 +67,134 @@ public class GeographyMasterService {
     /**
      * To import geography file details.
      *
-     * @param detail
-     * @return boolean
+     * @param detail - GeographyStagingDetail which need to reflect in master Geography tables (Country, SubDivision, Location)
      * */
-    public boolean importGeographyStagingDetail(GeographyStagingDetail detail) {
+    public void importGeographyStagingDetail(GeographyStagingDetail detail) throws Exception {
         /*
          * write switch case for GeographyActionType ADD, UPDATE, DELETE
          * write switch case for GeographyType Country, SubDivision, Location
          * call relevant method
          * */
+        switch(detail.getGeographyType()) {
+            case Country:
+                this.importCountry(detail);
+                break;
 
-        return false;
+            case Subdivision:
+                this.importSubdivision(detail);
+                break;
+
+            case Location:
+                this.importLocation(detail);
+                break;
+
+            default:
+                throw new IllegalArgumentException("Invalid Geography Type");
+        }
     }
 
+    private void importCountry(GeographyStagingDetail detail) throws Exception {
+        Country country = GeoMasterDataBuilder.buildCountry(detail);
+        switch (detail.getGeographyActionType()) {
+            case ADD:
+                this.createCountry(country);
+                break;
+
+            case UPDATE:
+                this.updateCountry(country);
+                break;
+
+            case DELETE:
+                // this.deleteCountry(country);
+                break;
+
+            default:
+                throw new IllegalArgumentException("Invalid action type");
+        }
+    }
+
+
+    private void importSubdivision(GeographyStagingDetail detail) throws Exception {
+        Subdivision subdivision = GeoMasterDataBuilder.buildSubdivision(detail);
+
+        switch (detail.getGeographyActionType()) {
+            case ADD:
+                this.createSubDivision(subdivision);
+                break;
+
+            case UPDATE:
+                this.updateSubDivision(subdivision);
+                break;
+
+            case DELETE:
+                // this.deleteSubDivision(subdivision);
+                break;
+
+            default:
+                throw new IllegalArgumentException("Invalid action type");
+        }
+    }
+
+
+    private void importLocation(GeographyStagingDetail detail) throws Exception {
+        Location location = GeoMasterDataBuilder.buildLocation(detail);
+
+        switch (detail.getGeographyActionType()) {
+            case ADD:
+                this.createLocation(location);
+                break;
+
+            case UPDATE:
+                this.updateLocation(location);
+                break;
+
+            case DELETE:
+                // this.deleteLocation(location);
+                break;
+
+            default:
+                throw new IllegalArgumentException("Invalid action type");
+        }
+    }
 
     /**
      * To create country
      *
-     * @param country
-     * @return
+     * @param country - object of county class buildWithGeographyStagingDetail
      * */
-    private void createCountry(Country country) {
+    private void createCountry(Country country) throws Exception {
         /*
-         * call countryDao. to create country
+         * call countryDao.addNewCountry() to create country
          * */
+
+        Country newCountry = countryDao.addNewCountry(country);
+        System.out.println("id ==  " + newCountry.getId());
+        if (newCountry == null) {
+            throw new Exception("Not able to add new country");
+        }
     }
 
     /**
      * To update country
      *
-     * @param country
-     * @return
+     * @param country - object of county class buildWithGeographyStagingDetail
      * */
-    private void updateCountry(Country country) {
+    private void updateCountry(Country country) throws Exception {
         /*
-         * call service api to update country
+         * call countryDao.upsertCountry to update country
          * */
+        Country updatedCountry = countryDao.upsertCountry(country);
+        if (updatedCountry == null) {
+            throw new Exception("Not able to update country");
+        }
     }
 
     /**
      * To delete country
      *
-     * @param country
-     * @return
+     * @param country - object of county class buildWithGeographyStagingDetail
      * */
-    private void deleteCountry(Country country) {
+    private void deleteCountry(Country country) throws Exception {
         /*
          * call service api to delete country
          * */
@@ -123,87 +207,131 @@ public class GeographyMasterService {
 				CountryRegionMapping --> not null
 				EmbargoedCountry --> null
 				CustomLocation --> null
-				LocationAlias --> reftype --> null
+				LocationAlias --> refType --> null
 				Address -> not having any id but country name. --> GeolocationId (legacy id)
         * */
+
+        List<Subdivision> subdivisionList = subdivisionDao.getSubdivision(Subdivision.builder().countryReference(country.getId()).build());
+        for (Subdivision subdivision : subdivisionList) {
+            deleteSubDivision(subdivision);
+        }
+
+        List<Location> locationList = locationDao.getLocation(Location.builder().countryReference(country.getId()).build());
+        for (Location location : locationList) {
+            deleteLocation(location);
+        }
+
+        int isCountryDeleted = countryDao.deleteCountry(country.getId());
+        if (isCountryDeleted == 0) {
+            throw new Exception("Not able to delete country");
+        }
     }
 
     /**
      * To create subdivision
      *
-     * @param subdivision
-     * @return
+     * @param subdivision - object of Subdivision class buildWithGeographyStagingDetail
      * */
-    private void createSubDivision(Subdivision subdivision) {
+    private void createSubDivision(Subdivision subdivision) throws Exception {
         /*
-         * call service api to create subdivision
+         * call subdivisionDao.addNewSubdivision() to create subdivision
          * */
+
+        Subdivision newSubdivision = subdivisionDao.addNewSubdivision(subdivision);
+        if (newSubdivision == null) {
+            throw new Exception("Not able to add new subdivision");
+        }
     }
 
     /**
      * To update subdivision
      *
-     * @param subdivision
-     * @return
+     * @param subdivision - object of Subdivision class buildWithGeographyStagingDetail
      * */
-    private void UpdateSubDivision(Subdivision subdivision) {
+    private void updateSubDivision(Subdivision subdivision) throws Exception {
         /*
          * call service api to update subdivision
          * */
+
+        Subdivision updatedSubdivision = subdivisionDao.upsertSubdivision(subdivision);
+        if (updatedSubdivision == null) {
+            throw new Exception("Not able to update subdivision");
+        }
     }
 
 
     /**
      * To delete subdivision
      *
-     * @param subdivision
-     * @return
+     * @param subdivision - object of Subdivision class buildWithGeographyStagingDetail
      * */
-    private void deleteSubDivision(Subdivision subdivision) {
+    private void deleteSubDivision(Subdivision subdivision) throws Exception {
         /*
          * call service api to delete subdivision
          * */
 
         /*
-         * Note: if any country have dependent data than need to decide.
+         * Note: if any subdivision have dependent data than need to decide.
          *   --> Location
          */
+
+        List<Location> locationList = locationDao.getLocation(Location.builder().subdivisionReference(subdivision.getId()).build());
+        for (Location location : locationList) {
+            deleteLocation(location);
+        }
+        int isSubdivisionDeleted = subdivisionDao.deleteSubdivision(subdivision.getId());
+        if (isSubdivisionDeleted == 0) {
+            throw new Exception("Not able to delete subdivision");
+        }
     }
 
     /**
      * To create location
      *
-     * @param location
-     * @return
+     * @param location - object of Location class buildWithGeographyStagingDetail
      * */
-    private void createLocation(Location location) {
+    private void createLocation(Location location) throws Exception {
         /*
-         * call service api to create location
+         * call locationDao.addNewLocation() to create location
          * */
+
+        Location newLocation = locationDao.addNewLocation(location);
+        if (newLocation == null) {
+            throw new Exception("Not able to add new location");
+        }
     }
 
     /**
      * To update location
      *
-     * @param location
-     * @return
+     * @param location - object of Location class buildWithGeographyStagingDetail
      * */
-    private void UpdateLocation(Location location) {
+    private void updateLocation(Location location) throws Exception {
         /*
-         * call service api to update location
+         * call locationDao.upsertLocation() to update location
          * */
+
+        Location updatedLocation = locationDao.upsertLocation(location);
+        if (updatedLocation == null) {
+            throw new Exception("Not able to update location");
+        }
     }
 
 
     /**
      * To delete location
      *
-     * @param location
-     * @return
+     * @param location - object of Location class buildWithGeographyStagingDetail
      * */
-    private void deleteLocation(Location location) {
+    private void deleteLocation(Location location) throws Exception {
         /*
          * call service api to delete location
          * */
+
+        int isLocationDeleted;
+        isLocationDeleted = locationDao.deleteLocation(location.getId());
+        if (isLocationDeleted == 0) {
+            throw new Exception("Not able to delete location");
+        }
     }
 }
