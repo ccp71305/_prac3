@@ -98,16 +98,17 @@ public class GeographyFileProcessServiceTest {
                 .status(GeographyFileStatus.SUBMITTED)
                 .importUser("admin")
                 .build();
-        Optional<GeographyFileDetails> savedFileDetails = geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
+        geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
+        System.out.println("fileDetails ---> " + fileDetails);
 
         List<GeographyStagingDetail> beforeGeographyStagingDetailList = geographyStagingDetailDao.getAllGeographyStagingDetails();
         List<Country> beforeCountryList = countryDao.getAllCountry();
         List<Subdivision> beforeSubdivisionList = subdivisionDao.getAllSubdivision();
         List<Location> beforeLocationList = locationDao.getAllLocation();
 
-        fileProcessService.processFileImports("admin", savedFileDetails.get().getFileId(), file);
+        fileProcessService.processFileImports("admin", fileDetails.getFileId(), file);
 
-        GeographyFileDetails updatedFileDetails = geographyFileDetailsDao.getGeographyFileDetailsById(savedFileDetails.get().getFileId());
+        GeographyFileDetails updatedFileDetails = geographyFileDetailsDao.getGeographyFileDetailsById(fileDetails.getFileId());
         List<GeographyStagingDetail> afterGeographyStagingDetailList = geographyStagingDetailDao.getAllGeographyStagingDetails();
         List<Country> afterCountryList = countryDao.getAllCountry();
         List<Subdivision> afterSubdivisionList = subdivisionDao.getAllSubdivision();

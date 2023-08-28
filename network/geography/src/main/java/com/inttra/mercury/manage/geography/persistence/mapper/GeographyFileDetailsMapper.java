@@ -3,6 +3,7 @@ package com.inttra.mercury.manage.geography.persistence.mapper;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -12,11 +13,12 @@ import java.util.List;
 public interface GeographyFileDetailsMapper {
 
     @Insert("INSERT INTO Network.GeographyFileDetails " +
-            " (fileName, fileDisplayName, fileS3Path, importUser, importDate, status)" +
+            " (fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status)" +
             " Values" +
-            " (#{fd.fileName}, #{fd.fileDisplayName}, #{fd.fileS3Path}, #{fd.importUser}, " +
+            " (null, #{fd.fileName}, #{fd.fileDisplayName}, #{fd.fileS3Path}, #{fd.importUser}, " +
             " CURRENT_TIMESTAMP, #{fd.status, typeHandler=org.apache.ibatis.type.EnumTypeHandler})")
-    void save(@Param("fd") GeographyFileDetails fd);
+    @Options(useGeneratedKeys = true, keyProperty = "fileId")
+    int insertGeographyFileDetails(@Param("fd") GeographyFileDetails fd);
 
 
     @Select("SELECT fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status " +

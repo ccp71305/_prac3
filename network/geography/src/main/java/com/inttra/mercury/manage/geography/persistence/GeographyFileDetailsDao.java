@@ -25,9 +25,8 @@ public class GeographyFileDetailsDao {
     }
 
 
-    public Optional<GeographyFileDetails> insertGeographyFileDetails(GeographyFileDetails importedFileDetails) {
-        mapper.save(importedFileDetails);
-        return Optional.ofNullable(this.getGeographyFileDetailsByName(importedFileDetails.getFileDisplayName()));
+    public void insertGeographyFileDetails(GeographyFileDetails importedFileDetails) {
+        mapper.insertGeographyFileDetails(importedFileDetails);
     }
 
 

@@ -29,7 +29,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -81,7 +80,7 @@ public class GeographyFileProcessService {
          *      --> update file detail status as FAILED
          * */
 
-        this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.PROCESSING);
+        updateFileStatus(fileId, GeographyFileStatus.PROCESSING);
 
         try (ExcelReader reader = ExcelReader.getNewInstance(file)) {
             for (GeographyType geographyType : Arrays.asList(GeographyType.Country,
@@ -91,16 +90,13 @@ public class GeographyFileProcessService {
             }
 
             // update file detail status based on all record passed / failed
-            boolean isAllRecodeSucceed = geographyStagingDetailDao.isAllRecodeSucceed(fileId);
-            if (isAllRecodeSucceed) {
-                this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.COMPLETED);
-            } else {
-                this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.COMPLETED_WITH_FAILURES);
-            }
+            GeographyFileStatus updateStatus = geographyStagingDetailDao.hasAllRecordsImported(fileId) ?
+                    GeographyFileStatus.COMPLETED :  GeographyFileStatus.COMPLETED_WITH_FAILURES;
+            updateFileStatus(fileId, updateStatus);
 
         } catch (Exception ex) {
             log.error("Error during file import", ex);
-            this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.FAILED);
+            updateFileStatus(fileId, GeographyFileStatus.FAILED);
             throw new ProcessingException(ex);
         }
     }
@@ -133,25 +129,20 @@ public class GeographyFileProcessService {
                 GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType, fileId, loggedInUserName);
 
                 if (!GeographyActionType.EXPORT.equals(geographyStagingDetail.getGeographyActionType())) {
-                    GeographyStagingDetail savedDetails = null;
                     try {
-                        savedDetails = saveGeographyStagingDetail(geographyStagingDetail);
+                        saveGeographyStagingDetail(geographyStagingDetail);
 
-                        if(validatorService.validate(savedDetails) &&
-                                GeographyImportStatus.STAGED.equals(savedDetails.getImportStatus())) {
-                            importGeographyStagingDetail(savedDetails);
+                        if(validatorService.validate(geographyStagingDetail) &&
+                                GeographyImportStatus.STAGED.equals(geographyStagingDetail.getImportStatus())) {
+                            importGeographyStagingDetail(geographyStagingDetail);
                         }
 
                     } catch (Exception e) {
                         log.error("Error : " + e.getMessage());
-                        if (savedDetails != null) {
-                            savedDetails.setImportStatus(GeographyImportStatus.FAILED);
-                            savedDetails.setImportStatusReason(e.getMessage());
-                        }
+                        geographyStagingDetail.setImportStatus(GeographyImportStatus.FAILED);
+                        geographyStagingDetail.setImportStatusReason(e.getMessage());
                     }
-                    if (savedDetails != null) {
-                        geographyStagingDetailDao.updateValidationStatus(savedDetails);
-                    }
+                    geographyStagingDetailDao.updateValidationStatus(geographyStagingDetail);
                 }
             }
         };
@@ -164,7 +155,7 @@ public class GeographyFileProcessService {
      * @param geographyStagingDetail
      * @return GeographyStagingDetail
      * */
-    private GeographyStagingDetail saveGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) throws Exception {
+    private void saveGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) throws Exception {
         /*
         * 1. insert geographyStagingDetail
         *       --> geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
@@ -172,14 +163,11 @@ public class GeographyFileProcessService {
         *       --> geographyStagingDetailDao.get(geographyStagingDetail);
         * */
         geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
-        Optional<GeographyStagingDetail> savedDetails = geographyStagingDetailDao.getLatestGeographyStagingDetail(
-                geographyStagingDetail.getGeographyType(), geographyStagingDetail.getStandardName());
+    }
 
-        if (savedDetails.isPresent()) {
-            return savedDetails.get();
-        }
 
-        throw new Exception("Geography staging details not able to saved " + geographyStagingDetail);
+    private void updateFileStatus(Integer fileId, GeographyFileStatus status) {
+        this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, status);
     }
 
 
@@ -196,7 +184,6 @@ public class GeographyFileProcessService {
         * 2. update detail's import status based on import success or failed
         * */
         masterService.importGeographyStagingDetail(geographyStagingDetail);
-        geographyStagingDetail.setImportStatus(GeographyImportStatus.SUCCEED);
     }
 
 

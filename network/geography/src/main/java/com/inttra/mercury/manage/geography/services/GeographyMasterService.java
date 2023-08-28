@@ -9,6 +9,7 @@ import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.GeoMasterDataBuilder;
+import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
@@ -91,6 +92,7 @@ public class GeographyMasterService {
             default:
                 throw new IllegalArgumentException("Invalid Geography Type");
         }
+        detail.setImportStatus(GeographyImportStatus.SUCCEED);
     }
 
     private void importCountry(GeographyStagingDetail detail) throws Exception {

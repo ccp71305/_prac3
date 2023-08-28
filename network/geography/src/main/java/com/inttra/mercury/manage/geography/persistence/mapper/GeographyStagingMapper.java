@@ -231,6 +231,6 @@ public interface GeographyStagingMapper {
             " WHERE fileId = #{fileId} AND geographyType = Location")
     List<LocationDetail> getAllLocation(@Param("fileId") Integer fileId);
 
-    @Select("SELECT COUNT(1) FROM  Network.GeographyStagingDetail WHERE fileId = #{fileId} AND importStatus = #{status}")
-    int countRecord(@Param("fileId") Integer fileId, @Param("status") GeographyImportStatus status);
+    @Select("SELECT COUNT(1) FROM  Network.GeographyStagingDetail WHERE fileId = #{fileId} AND importStatus != 'SUCCEED'")
+    int hasAllRecordsImported(@Param("fileId") Integer fileId);
 }
