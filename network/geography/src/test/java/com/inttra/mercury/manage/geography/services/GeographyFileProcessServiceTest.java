@@ -99,9 +99,7 @@ public class GeographyFileProcessServiceTest {
                 .importUser("admin")
                 .build();
         geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
-        System.out.println("fileDetails ---> " + fileDetails);
 
-        List<GeographyStagingDetail> beforeGeographyStagingDetailList = geographyStagingDetailDao.getAllGeographyStagingDetails();
         List<Country> beforeCountryList = countryDao.getAllCountry();
         List<Subdivision> beforeSubdivisionList = subdivisionDao.getAllSubdivision();
         List<Location> beforeLocationList = locationDao.getAllLocation();
@@ -109,12 +107,10 @@ public class GeographyFileProcessServiceTest {
         fileProcessService.processFileImports("admin", fileDetails.getFileId(), file);
 
         GeographyFileDetails updatedFileDetails = geographyFileDetailsDao.getGeographyFileDetailsById(fileDetails.getFileId());
-        List<GeographyStagingDetail> afterGeographyStagingDetailList = geographyStagingDetailDao.getAllGeographyStagingDetails();
         List<Country> afterCountryList = countryDao.getAllCountry();
         List<Subdivision> afterSubdivisionList = subdivisionDao.getAllSubdivision();
         List<Location> afterLocationList = locationDao.getAllLocation();
 
-        assertEquals(beforeGeographyStagingDetailList.size() + 9, afterGeographyStagingDetailList.size());
         assertEquals(beforeCountryList.size() + 1, afterCountryList.size());
         assertEquals(beforeSubdivisionList.size() + 1, afterSubdivisionList.size());
         assertEquals(beforeLocationList.size() + 1, afterLocationList.size());

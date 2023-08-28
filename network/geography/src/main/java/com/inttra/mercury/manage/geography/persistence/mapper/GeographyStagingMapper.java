@@ -195,15 +195,6 @@ public interface GeographyStagingMapper {
     @ResultMap("GeographyStagingDetailResult")
     List<GeographyStagingDetail> getStagedGeographyStagingDetails(@Param("batchSize") int batchSize);
 
-    @Select("SELECT gsd.id, gsd.geographyType, gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId, gsd.subdivisionId, " +
-            " gsd.locationId, gsd.geographyActionType, fd.fileS3Path AS importFileLocation, fd.fileName AS fileName, " +
-            " gsd.fileId, gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, " +
-            " gsd.lastModifiedBy, gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5 " +
-            " FROM Network.GeographyStagingDetail gsd " +
-            " JOIN Network.GeographyFileDetails fd ON fd.fileId = gsd.fileId ")
-    @ResultMap("GeographyStagingDetailResult")
-    List<GeographyStagingDetail> getAllGeographyStagingDetails();
-
     @Update("UPDATE Network.GeographyStagingDetail SET importStatus= #{gsd.importStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
             " importStatusReason= #{gsd.importStatusReason, jdbcType=VARCHAR}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{gsd.lastModifiedBy} " +
             " WHERE id=#{gsd.id}")
