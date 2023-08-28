@@ -21,6 +21,7 @@ import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
+import com.inttra.mercury.manage.geography.model.GeographyFileDetail;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
@@ -31,6 +32,7 @@ import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.model.ImportedFileDetails;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
+import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -60,6 +62,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -82,6 +85,7 @@ public class GeographyManagementService {
     private final ImportValidationService importValidationService;
     private final GeographyMasterService geographyMasterService;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
+    private final GeographyFileDetailsDao geographyFileDetailsDao;
     private final GeographyFileProcessService geographyFileProcessService;
     private final AmazonS3 amazonS3;
     private final String geo_Management_s3_bucketName;
@@ -93,6 +97,7 @@ public class GeographyManagementService {
     public GeographyManagementService(GeographyMasterService geographyMasterService,
                                       GeographyStagingAuditService auditService,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
+                                      GeographyFileDetailsDao geographyFileDetailsDao,
                                       GeographyFileProcessService geographyFileProcessService,
                                       AmazonS3 amazonS3,
                                       ImportValidationService importValidationService,
@@ -100,6 +105,7 @@ public class GeographyManagementService {
         this.importValidationService = importValidationService;
         this.geographyMasterService = geographyMasterService;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
+        this.geographyFileDetailsDao = geographyFileDetailsDao;
         this.geographyFileProcessService = geographyFileProcessService;
         this.amazonS3 = amazonS3;
         this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
@@ -528,13 +534,9 @@ public class GeographyManagementService {
 
             uploadFile(importedFileDetails, importFile);
 
-            Optional<GeographyFileDetails> fileDetails = geographyFileProcessService.insertGeographyFileDetails(importedFileDetails);
+            geographyFileDetailsDao.insertGeographyFileDetails(importedFileDetails);
+            initiateProcessFile(loggedInUser, importedFileDetails, importFile);
 
-            if (fileDetails.isPresent()) {
-                initiateProcessFile(loggedInUser, fileDetails.get(), importFile);
-            } else {
-                throw new Exception("Geography File details not able to saved ");
-            }
         }
     }
 
@@ -550,8 +552,7 @@ public class GeographyManagementService {
         /*
         *  initiate file reading and validating record process
         * */
-        //CompletableFuture.runAsync(() -> processFileImports(loggedInUser.calcFullName(), fileDetails.getFileId(), file))
-        geographyFileProcessService.initiateProcessFile(loggedInUser, fileDetails, file);
+        CompletableFuture.runAsync(() -> geographyFileProcessService.processFileImports(loggedInUser.calcFullName(), fileDetails.getFileId(), file));
     }
 
 
@@ -562,9 +563,8 @@ public class GeographyManagementService {
      * @param offset
      * @return list of GeographyFileDetails
      * */
-    public List<GeographyFileDetails> getAllGeographyFiles(int batchSize, int offset) {
-        // return geographyFileDetailsService.getAllGeographyFiles(batchSize, offset);
-        return null;
+    public GeographyFileDetail getAllGeographyFiles(int batchSize, int offset) {
+        return geographyFileDetailsDao.getAllGeographyFiles(batchSize, offset);
     }
 
 

@@ -1,5 +1,6 @@
 package com.inttra.mercury.manage.geography.persistence;
 
+import com.inttra.mercury.manage.geography.model.GeographyFileDetail;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyFileDetailsMapper;
@@ -19,10 +20,15 @@ public class GeographyFileDetailsDao {
     }
 
 
-    public List<GeographyFileDetails> getAllGeographyFiles() {
-        return mapper.getAllGeographyFiles();
+    public GeographyFileDetail getAllGeographyFiles(int batchSize, int offset) {
+        List<GeographyFileDetails> batchedResults =  mapper.getAllGeographyFiles(batchSize, offset);
+        int totalCount = mapper.getGeographyFilesTotalCount();
+        return GeographyFileDetail.builder()
+                .totalCount(totalCount)
+                .results(batchedResults)
+                .resultsCount(batchedResults.size())
+                .build();
     }
-
 
     public void insertGeographyFileDetails(GeographyFileDetails importedFileDetails) {
         mapper.insertGeographyFileDetails(importedFileDetails);

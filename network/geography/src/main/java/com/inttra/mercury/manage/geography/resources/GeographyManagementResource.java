@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
+import com.inttra.mercury.manage.geography.model.GeographyFileDetail;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
@@ -105,6 +106,8 @@ public class GeographyManagementResource {
          * 1. get loggedInUser info
          * 2. call geographyManagementService uploadGeographyFile(loggedInUser, fileInputStream, fileName, fileSizeInBytes)
          * */
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        this.geographyManagementService.uploadGeographyFile(loggedInUser, uploadedInputStream, fileDetail.getFileName(), getContentLengthInBytes(request));
     }
 
 
@@ -164,12 +167,12 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/files")
-    public List<GeographyFileDetails> getGeographyFiles(@QueryParam("batchSize") @DefaultValue("50") int batchSize,
-                                                        @QueryParam("offset") int offset) {
+    public GeographyFileDetail getGeographyFiles(@QueryParam("batchSize") @DefaultValue("50") int batchSize,
+                                                 @QueryParam("offset") int offset) {
         /*
          *  return response of service call geographyManagementService getAllGeographyFiles(batchSize, offset);
          * */
-        return null;
+        return this.geographyManagementService.getAllGeographyFiles(batchSize, offset);
     }
 
     @GET
