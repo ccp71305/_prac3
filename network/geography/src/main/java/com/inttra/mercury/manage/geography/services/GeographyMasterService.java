@@ -199,7 +199,6 @@ public class GeographyMasterService {
          * */
 
         Country newCountry = countryDao.addNewCountry(country);
-        System.out.println("id ==  " + newCountry.getId());
         if (newCountry == null) {
             throw new Exception("Not able to add new country");
         }
