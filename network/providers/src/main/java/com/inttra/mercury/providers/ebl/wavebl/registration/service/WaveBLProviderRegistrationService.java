@@ -96,7 +96,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         }
 
         if (!Strings.isNullOrEmpty(request.getGovernmentTaxId())) {
-            legalEntityFormAdto.setAddressLine2(request.getAddress().getStreet2() + " TaxID-" + request.getGovernmentTaxId());
+            legalEntityFormAdto.setAddressLine2(legalEntityFormAdto.getAddressLine2() + " TaxID-" + request.getGovernmentTaxId());
         }
         legalEntityFormAdto.setCity(request.getAddress().getCity());
         legalEntityFormAdto.setRegion(request.getAddress().getSubdivision());
