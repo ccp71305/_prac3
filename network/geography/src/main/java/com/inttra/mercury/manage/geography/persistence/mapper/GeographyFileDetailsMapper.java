@@ -13,9 +13,9 @@ import java.util.List;
 public interface GeographyFileDetailsMapper {
 
     @Insert("INSERT INTO Network.GeographyFileDetails " +
-            " (fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status)" +
+            " (fileName, fileDisplayName, fileS3Path, importUser, importDate, status)" +
             " Values" +
-            " (null, #{fd.fileName}, #{fd.fileDisplayName}, #{fd.fileS3Path}, #{fd.importUser}, " +
+            " (#{fd.fileName}, #{fd.fileDisplayName}, #{fd.fileS3Path}, #{fd.importUser}, " +
             " CURRENT_TIMESTAMP, #{fd.status, typeHandler=org.apache.ibatis.type.EnumTypeHandler})")
     @Options(useGeneratedKeys = true, keyProperty = "fileId")
     int insertGeographyFileDetails(@Param("fd") GeographyFileDetails fd);
