@@ -63,7 +63,7 @@ public class GeoMasterDataBuilder {
 
     public static Location buildLocation(GeographyStagingDetail detail) {
         List<GeographyIdentifier<LocationIdentifierType>> identifiers = detail.getIdentifiers().stream()
-                .map(stgIdentifier -> stgIdentifier.getLocationIdentifier((GeographyType.Location)))
+                .map(stgIdentifier -> stgIdentifier.getLocationIdentifier(GeographyType.Location, detail.getLocationId()))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .collect(Collectors.toList());

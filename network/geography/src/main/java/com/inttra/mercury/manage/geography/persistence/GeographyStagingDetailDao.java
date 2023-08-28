@@ -66,6 +66,10 @@ public class GeographyStagingDetailDao  {
         return mapper.getStagedGeographyStagingDetails(batchSize);
     }
 
+    public List<GeographyStagingDetail> getAllGeographyStagingDetails() {
+        return mapper.getAllGeographyStagingDetails();
+    }
+
     public void updateValidationStatus(GeographyStagingDetail detail) {
         mapper.updateValidationStatus(detail);
     }
