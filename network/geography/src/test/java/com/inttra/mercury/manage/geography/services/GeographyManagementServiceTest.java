@@ -18,6 +18,7 @@ import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.model.ImportedFileDetails;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
+import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import org.apache.commons.io.FileUtils;
 import org.apache.ibatis.io.Resources;
@@ -58,6 +59,9 @@ public class GeographyManagementServiceTest {
     private GeographyStagingDetailDao geographyStagingDetailDao;
 
     @Mock
+    private GeographyFileDetailsDao geographyFileDetailsDao;
+
+    @Mock
     private ImportValidationService importValidationService;
 
     @Mock
@@ -77,6 +81,7 @@ public class GeographyManagementServiceTest {
     @Before
     public void setUp() {
       geographyManagementService = new GeographyManagementService(geographyMasterService, auditService, geographyStagingDetailDao,
+                                                                  geographyFileDetailsDao,
                                                                   geographyFileProcessService, amazonS3, importValidationService,
                                                                   "s3-bucket");
     }
@@ -351,7 +356,7 @@ public class GeographyManagementServiceTest {
         geographyManagementService.uploadGeographyFile(inttraPrincipal, fileInputStream, fileName, FileUtils.sizeOf(file));
 
         verify(amazonS3, times(1)).putObject(anyString(), anyString(), any(File.class));
-        verify(geographyFileProcessService, times(1)).insertGeographyFileDetails(any(GeographyFileDetails.class));
+        verify(geographyFileDetailsDao, times(1)).insertGeographyFileDetails(any(GeographyFileDetails.class));
         // verify(geographyFileProcessService, times(1)).initiateProcessFile(any(InttraPrincipal.class), any(GeographyFileDetails.class), any(File.class));
         verifyNoMoreInteractions(amazonS3, geographyFileProcessService);
     }
