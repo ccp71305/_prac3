@@ -616,7 +616,45 @@ public class GeographyManagementService {
         *       --> GeographyStagingDetailDao.getAllLocation(fileId)
         * return getWorkBookAsStreaming()
         * */
-       return null;
+        //create excel writer
+        ExcelWriter excelWriter = new ExcelWriter();
+
+        //write country data to Excel sheet
+        excelWriter.writeToSheet(getCountryResultSheet(fileId));
+        excelWriter.writeToSheet(getSubdivisionResultSheet(fileId));
+        excelWriter.writeToSheet(getLocationResultSheet(fileId));
+
+        return excelWriter.getWorkBookAsStreaming();
+    }
+
+    private ResultSheet getCountryResultSheet(Integer fileId) {
+        return ResultSheet.builder()
+                .name(COUNTRY_SHEET_NAME)
+                .rowsOffSet(ROW_OFFSET)
+                .results(Collections.unmodifiableList(geographyStagingDetailDao.getAllCountry(fileId)))
+                .headerClass(CountryDetail.class)
+                .addHeaders(true)
+                .build();
+    }
+
+    private ResultSheet getSubdivisionResultSheet(Integer fileId) {
+        return ResultSheet.builder()
+                .name(SUBDIVISION_SHEET_NAME)
+                .rowsOffSet(ROW_OFFSET)
+                .results(Collections.unmodifiableList(geographyStagingDetailDao.getAllSubDivision(fileId)))
+                .headerClass(SubdivisionDetail.class)
+                .addHeaders(true)
+                .build();
+    }
+
+    private ResultSheet getLocationResultSheet(Integer fileId) {
+        return ResultSheet.builder()
+                .name(LOCATION_SHEET_NAME)
+                .rowsOffSet(ROW_OFFSET)
+                .results(Collections.unmodifiableList(geographyStagingDetailDao.getAllLocation(fileId)))
+                .headerClass(LocationDetail.class)
+                .addHeaders(true)
+                .build();
     }
 
 

@@ -145,7 +145,7 @@ public class GeographyManagementResource {
     @Path("/exportfile/{fileId}")
     @Produces(APPLICATION_EXCEL)
     public Response exportGeographyFile(@Context SecurityContext securityContext,
-                                        @NotNull @PathParam("fileId") String fileId) {
+                                        @NotNull @PathParam("fileId") Integer fileId) {
         /*
          * 1. get loggedInUser info
          * 2. check user is inttra user (INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId())
@@ -153,7 +153,15 @@ public class GeographyManagementResource {
          * 3. call geographyManagementService getGeographyDataToExport(fileId) which return StreamingOutput
          * 4. generate & send Response with StreamingOutput obj.
          * */
-        return null;
+
+        StreamingOutput streamingOutput = this.geographyManagementService.getGeographyDataToExport(fileId);
+        String fileName = GEO_MASTER_DATA_FILE_NAME +
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
+                GEO_MASTER_DATA_FILE_EXTENSION;
+        return Response.ok(streamingOutput)
+                .header("Content-Type", APPLICATION_EXCEL)
+                .header("Content-Disposition", "attachment; filename=" + fileName)
+                .build();
     }
 
 

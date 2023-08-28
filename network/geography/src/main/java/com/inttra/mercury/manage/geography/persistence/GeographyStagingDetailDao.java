@@ -80,14 +80,19 @@ public class GeographyStagingDetailDao  {
 
 
     public List<CountryDetail> getAllCountry(Integer fileId) {
-        return null;
+        return mapper.getAllCountry(fileId);
     }
 
     public List<SubdivisionDetail> getAllSubDivision(Integer fileId) {
-        return null;
+        return mapper.getAllSubDivision(fileId);
     }
 
     public List<LocationDetail> getAllLocation(Integer fileId) {
-        return null;
+        return mapper.getAllLocation(fileId);
+    }
+
+    public boolean isAllRecodeSucceed(Integer fileId) {
+        int count = mapper.countRecord(fileId, GeographyImportStatus.FAILED);
+        return (count > 0) ? false : true;
     }
 }
