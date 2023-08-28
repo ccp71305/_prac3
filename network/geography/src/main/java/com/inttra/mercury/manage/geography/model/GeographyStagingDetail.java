@@ -337,7 +337,7 @@ public class GeographyStagingDetail {
 
             case Location:
                 return this.getIdentifiers().stream()
-                        .map(stgIdentifier -> stgIdentifier.getLocationIdentifier(getGeographyType(), getLocationId()))
+                        .map(stgIdentifier -> stgIdentifier.getLocationIdentifier(getGeographyType()))
                         .filter(Optional::isPresent)
                         .map(Optional::get)
                         .collect(Collectors.toList());
