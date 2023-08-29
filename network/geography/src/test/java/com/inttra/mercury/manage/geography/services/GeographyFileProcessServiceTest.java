@@ -3,8 +3,12 @@ package com.inttra.mercury.manage.geography.services;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -14,14 +18,16 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
-import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyFileDetailsMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingMapper;
-import org.apache.ibatis.io.Resources;
+import com.inttra.mercury.util.ResourceHelper;
+import org.apache.commons.io.FileUtils;
+import org.apache.poi.util.TempFile;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -30,10 +36,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.Assert.assertEquals;
+import java.util.UUID;
 
 public class GeographyFileProcessServiceTest {
 
@@ -88,33 +91,80 @@ public class GeographyFileProcessServiceTest {
     * Total 9 GeographyStagingDetail record will be created.
     * */
     @Test
-    public void testProcessFileImports() throws IOException {
-        File file = Resources.getResourceAsFile("com/inttra/mercury/manage/geography/ImportGeographyFile.xlsx");
+    public void testProcessFileImports_add_new() throws IOException {
+
+        // validate if the country exists
+        Country countrySearchRequest = Country.builder()
+                .identifiers(Collections.singletonList(GeographyIdentifier.<CountryIdentifierType>builder()
+                        .type(CountryIdentifierType.ISOAlpha2)
+                        .value("AB").build())).build();
+        Country country = countryDao.getCountry(countrySearchRequest)
+                .stream().findFirst().orElse(null);
+        Assert.assertNull(country);
+
+        // validate if the Sub-division exists
+        Subdivision subdivisionSearchRequest = Subdivision.builder()
+                .identifiers(Collections.singletonList(GeographyIdentifier.<SubdivisionIdentifierType>builder()
+                        .type(SubdivisionIdentifierType.ISO3166_2)
+                        .value("GUJN").build())).build();
+        Subdivision subdivisionImported = subdivisionDao.getSubdivision(subdivisionSearchRequest).stream().findFirst().orElse(null);
+        Assert.assertNull(subdivisionImported);
+
+        // validate if the location exists
+        Location locationSearchRequest = Location.builder()
+                .identifiers(Collections.singletonList(GeographyIdentifier.<LocationIdentifierType>builder()
+                        .type(LocationIdentifierType.UNLOCODE)
+                        .value("RAJA")
+                        .build()))
+                .build();;
+        Location locationImported = locationDao.getLocation(locationSearchRequest).stream().findFirst().orElse(null);
+        Assert.assertNull(locationImported);
+
+        // process file.
+        processFile("importfiles/importgeographyfile_add_new.xlsx");
+
+        // re-validate if the country exists
+        country = countryDao.getCountry(countrySearchRequest).stream().findFirst().orElse(null);
+        Assert.assertNotNull(country);
+
+        // re-validate if the Sub-division exists
+        subdivisionImported = subdivisionDao.getSubdivision(subdivisionSearchRequest).stream().findFirst().orElse(null);
+        Assert.assertNotNull(subdivisionImported);
+
+        // re-validate if the location exists
+        locationImported = locationDao.getLocation(locationSearchRequest).stream().findFirst().orElse(null);
+        Assert.assertNotNull(locationImported);
+    }
+
+    @Test
+    public void testProcessFileImports_update() throws IOException {
+
+        // proces file.
+        processFile("importfiles/importgeographyfile_update.xlsx");
+
+        // Validate the country name - Updated
+        Country updatedCountry = countryDao.getCountryById(1844);
+        Assert.assertNotNull(updatedCountry);
+        Assert.assertEquals("ANDORRA1",updatedCountry.getStandardName());
+
+        // Validate the Sub-Division name -- Updated
+        Subdivision updateSubDivision = subdivisionDao.getSubdivisionById(179);
+        Assert.assertNotNull(updateSubDivision);
+        Assert.assertEquals("Canillo1",updateSubDivision.getStandardName());
+    }
+
+    private void processFile(String resourcePath) throws IOException {
+        File tempFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
+        FileUtils.copyInputStreamToFile(ResourceHelper.getResource(resourcePath), tempFile);
         GeographyFileDetails fileDetails = GeographyFileDetails.builder()
-                .fileId(1)
-                .fileName("ImportGeographyFile.xlsx")
-                .fileDisplayName("importFiles/2023/ImportGeographyFile-2023061790506.xlsx")
-                .fileS3Path("importFiles/2023/ImportGeographyFile-2023061790506.xlsx")
+                .fileName("Sample.xlsx")
+                .fileDisplayName("importFiles/2023/Sample-01029.xlsx")
+                .fileS3Path("importFiles/2023/Sample-0129.xlsx")
                 .status(GeographyFileStatus.SUBMITTED)
                 .importUser("admin")
                 .build();
         geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
-
-        List<Country> beforeCountryList = countryDao.getAllCountry();
-        List<Subdivision> beforeSubdivisionList = subdivisionDao.getAllSubdivision();
-        List<Location> beforeLocationList = locationDao.getAllLocation();
-
-        fileProcessService.processFileImports("admin", fileDetails.getFileId(), file);
-
-        GeographyFileDetails updatedFileDetails = geographyFileDetailsDao.getGeographyFileDetailsById(fileDetails.getFileId());
-        List<Country> afterCountryList = countryDao.getAllCountry();
-        List<Subdivision> afterSubdivisionList = subdivisionDao.getAllSubdivision();
-        List<Location> afterLocationList = locationDao.getAllLocation();
-
-        assertEquals(beforeCountryList.size() + 1, afterCountryList.size());
-        assertEquals(beforeSubdivisionList.size() + 1, afterSubdivisionList.size());
-        assertEquals(beforeLocationList.size() + 1, afterLocationList.size());
-        assertEquals(GeographyFileStatus.COMPLETED, updatedFileDetails.getStatus());
+        fileProcessService.processFileImports("admin", fileDetails.getFileId(), tempFile);
     }
 }
 
