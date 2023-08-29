@@ -91,17 +91,60 @@ public class GeographyStagingDetail {
 
     @JsonIgnore
     public boolean isCountryMissingValues() {
-        return this.countryId == null || this.countryId == 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
+        switch (this.getGeographyActionType()) {
+            case ADD:
+                return isMissingName() || isMissingIdentifiers();
+            case UPDATE:
+                return isMissingEntityId() || isMissingName() || isMissingIdentifiers();
+            case DELETE:
+                return isMissingEntityId();
+            default:
+                return false;
+        }
     }
 
     @JsonIgnore
     public boolean isSubdivisionMissingValues() {
-        return this.subdivisionId == null || this.subdivisionId == 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
+        switch (this.getGeographyActionType()) {
+            case ADD:
+                return isMissingName() || isMissingIdentifiers() || this.countryId == null || this.countryId == 0;
+            case UPDATE:
+                return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || this.countryId == null || this.countryId == 0;
+            case DELETE:
+                return isMissingEntityId();
+            default:
+                return false;
+        }
     }
 
     @JsonIgnore
     public boolean isLocationMissingValues() {
-        return this.locationId == null || this.locationId == 0 || Strings.isNullOrEmpty(this.standardName) || this.geographyActionType == null;
+        switch (this.getGeographyActionType()) {
+            case ADD:
+                return isMissingName() || isMissingIdentifiers() || this.countryId == null || this.countryId == 0;
+            case UPDATE:
+                return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || this.countryId == null || this.countryId == 0;
+            case DELETE:
+                return isMissingEntityId();
+            default:
+                return false;
+        }
+    }
+
+    @JsonIgnore
+    private boolean isMissingName() {
+        return Strings.isNullOrEmpty(this.standardName);
+    }
+
+    @JsonIgnore
+    private boolean isMissingIdentifiers() {
+        return identifiers == null || identifiers.isEmpty();
+    }
+
+    @JsonIgnore
+    private boolean isMissingEntityId() {
+        Integer entityId = getGeographyEntityId();
+        return entityId == null || entityId == 0;
     }
 
     @JsonIgnore
