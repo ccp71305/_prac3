@@ -22,6 +22,7 @@ import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
 import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Collections;
@@ -84,7 +85,7 @@ public class CompanyService {
         }
         catch (Exception ex) {
             log.error("Error during company creation." , ex);
-            throw ex;
+            throw new ProcessingException(ex);
         }
     }
 

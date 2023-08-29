@@ -20,16 +20,16 @@ import java.util.Date;
 public class LocationDetail {
 
     @Column(index = 0, header = "LocationId", columnWidth = 15)
-    private Integer locationId;
+    private String locationId;
 
     @Column(index = 1, header = "StandardName", columnWidth = 40)
     private String standardName;
 
     @Column(index = 2, header = "CountryReferenceId", columnWidth = 20)
-    private Integer countryReferenceId;
+    private String countryReferenceId;
 
     @Column(index = 3, header = "SubdivisionReferenceId", columnWidth = 20)
-    private Integer subdivisionReferenceId;
+    private String subdivisionReferenceId;
 
     @Column(index = 4, header = "Status", columnWidth = 10)
     private String status;

@@ -7,6 +7,8 @@ import com.inttra.mercury.excel.impl.Cell;
 import com.inttra.mercury.excel.impl.Column;
 import com.inttra.mercury.excel.impl.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelRow;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
@@ -18,6 +20,7 @@ import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.math.NumberUtils;
 
 import javax.ws.rs.ProcessingException;
 import java.io.File;
@@ -81,7 +84,7 @@ public class GeographyFileProcessService {
          *      --> update file detail status as FAILED
          * */
 
-        this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.PROCESSING);
+        updateFileStatus(fileId, GeographyFileStatus.PROCESSING);
 
         try (ExcelReader reader = ExcelReader.getNewInstance(file)) {
             for (GeographyType geographyType : Arrays.asList(GeographyType.Country,
@@ -91,16 +94,13 @@ public class GeographyFileProcessService {
             }
 
             // update file detail status based on all record passed / failed
-            boolean isAllRecodeSucceed = geographyStagingDetailDao.isAllRecodeSucceed(fileId);
-            if (isAllRecodeSucceed) {
-                this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.COMPLETED);
-            } else {
-                this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.COMPLETED_WITH_FAILURES);
-            }
+            GeographyFileStatus updateStatus = geographyStagingDetailDao.hasAllRecordsImported(fileId) ?
+                    GeographyFileStatus.COMPLETED :  GeographyFileStatus.COMPLETED_WITH_FAILURES;
+            updateFileStatus(fileId, updateStatus);
 
         } catch (Exception ex) {
             log.error("Error during file import", ex);
-            this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, GeographyFileStatus.FAILED);
+            updateFileStatus(fileId, GeographyFileStatus.FAILED);
             throw new ProcessingException(ex);
         }
     }
@@ -132,25 +132,20 @@ public class GeographyFileProcessService {
                 GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType, fileId, loggedInUserName);
 
                 if (!GeographyActionType.EXPORT.equals(geographyStagingDetail.getGeographyActionType())) {
-                    GeographyStagingDetail savedDetails = null;
                     try {
-                        savedDetails = saveGeographyStagingDetail(geographyStagingDetail);
+                        saveGeographyStagingDetail(geographyStagingDetail);
 
-                        if(validatorService.validate(savedDetails) &&
-                                GeographyImportStatus.STAGED.equals(savedDetails.getImportStatus())) {
-                            importGeographyStagingDetail(savedDetails);
+                        if(validatorService.validate(geographyStagingDetail) &&
+                                GeographyImportStatus.STAGED.equals(geographyStagingDetail.getImportStatus())) {
+                            importGeographyStagingDetail(geographyStagingDetail);
                         }
 
                     } catch (Exception e) {
                         log.error("Error : " + e.getMessage());
-                        if (savedDetails != null) {
-                            savedDetails.setImportStatus(GeographyImportStatus.FAILED);
-                            savedDetails.setImportStatusReason(e.getMessage());
-                        }
+                        geographyStagingDetail.setImportStatus(GeographyImportStatus.FAILED);
+                        geographyStagingDetail.setImportStatusReason(e.getMessage());
                     }
-                    if (savedDetails != null) {
-                        geographyStagingDetailDao.updateValidationStatus(savedDetails);
-                    }
+                    geographyStagingDetailDao.updateValidationStatus(geographyStagingDetail);
                 }
             }
         };
@@ -163,22 +158,19 @@ public class GeographyFileProcessService {
      * @param geographyStagingDetail
      * @return GeographyStagingDetail
      * */
-    private GeographyStagingDetail saveGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) throws Exception {
+    private void saveGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) throws Exception {
         /*
-         * 1. insert geographyStagingDetail
-         *       --> geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
-         * 2. get geographyStagingDetail by param
-         *       --> geographyStagingDetailDao.get(geographyStagingDetail);
-         * */
+        * 1. insert geographyStagingDetail
+        *       --> geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
+        * 2. get geographyStagingDetail by param
+        *       --> geographyStagingDetailDao.get(geographyStagingDetail);
+        * */
         geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
-        Optional<GeographyStagingDetail> savedDetails = geographyStagingDetailDao.getLatestGeographyStagingDetail(
-                geographyStagingDetail.getGeographyType(), geographyStagingDetail.getStandardName());
+    }
 
-        if (savedDetails.isPresent()) {
-            return savedDetails.get();
-        }
 
-        throw new Exception("Geography staging details not able to saved " + geographyStagingDetail);
+    private void updateFileStatus(Integer fileId, GeographyFileStatus status) {
+        this.geographyFileDetailsDao.updateGeographyFileStatus(fileId, status);
     }
 
 
@@ -191,17 +183,16 @@ public class GeographyFileProcessService {
      * */
     private void importGeographyStagingDetail(GeographyStagingDetail geographyStagingDetail) throws Exception {
         /*
-         * 1. import geography detail
-         * 2. update detail's import status based on import success or failed
-         * */
+        * 1. import geography detail
+        * 2. update detail's import status based on import success or failed
+        * */
         masterService.importGeographyStagingDetail(geographyStagingDetail);
-        geographyStagingDetail.setImportStatus(GeographyImportStatus.SUCCEED);
     }
 
 
     /*
-     * methods moved form GeographyManagementService
-     * */
+    * methods moved form GeographyManagementService
+    * */
     private boolean validateSheetColumn(ExcelRow row, GeographyType geographyType) {
         List<String> columnNames = new ArrayList<>();
         for (Field field : geographyType.getMappingHeaderClass().getDeclaredFields()) {
@@ -242,60 +233,94 @@ public class GeographyFileProcessService {
                 .lastModifiedDate(new Date())
                 .build();
 
-        for (Field field : geographyType.getMappingHeaderClass().getDeclaredFields()) {
-            if (Modifier.toString(field.getModifiers()).indexOf("static") > 0) { //ignore static object field like "__$lineHits$__"
-                continue;
+        String countryId = null;
+        String subdivisionId = null;
+        String locationId = null;
+        try {
+            for (Field field : geographyType.getMappingHeaderClass().getDeclaredFields()) {
+                if (Modifier.toString(field.getModifiers()).indexOf("static") > 0) { //ignore static object field like "__$lineHits$__"
+                    continue;
+                }
+                int index = field.getAnnotation(Column.class).index();
+                String value = getCell(row.getCells(), index).getValue();
+                switch (field.getName()) {
+                    case "countryId":
+                    case "countryReferenceId":
+                        countryId = value;
+                        break;
+                    case "subdivisionId":
+                    case "subdivisionReferenceId":
+                        subdivisionId = value;
+                        break;
+                    case "locationId":
+                        locationId = value;
+                        break;
+                    case "standardName":
+                        geographyStagingDetail.setStandardName(value);
+                        break;
+                    case "createdDate":
+                        geographyStagingDetail.setCreatedDate(convertStringToDate(value));
+                        break;
+                    case "createdBy":
+                        geographyStagingDetail.setCreatedBy(value);
+                        break;
+                    case "lastModifiedDate":
+                        geographyStagingDetail.setLastModifiedDate(convertStringToDate(value));
+                        break;
+                    case "lastModifiedBy":
+                        geographyStagingDetail.setLastModifiedBy(value);
+                        break;
+                    case "identifiers":
+                        geographyStagingDetail.setIdentifiers(getIdentifiers(value));
+                        break;
+                    case "functionCodes":
+                        geographyStagingDetail.setFunctionCodes(getFunctionCodes(value));
+                        break;
+                    case "alternateNames":
+                        geographyStagingDetail.setAlternateNames(
+                                Strings.isNullOrEmpty(value) ? Collections.emptyList() : Arrays.stream(value.split("\\|"))
+                                        .collect(Collectors.toList()));
+                        break;
+                    case "action":
+                        geographyStagingDetail.setGeographyActionType(GeographyActionType.fromAttribute(value));
+                        break;
+                }
             }
-            int index = field.getAnnotation(Column.class).index();
-            String value = getCell(row.getCells(), index).getValue();
-            switch (field.getName()) {
-                case "countryId":
-                case "countryReferenceId":
-                    geographyStagingDetail.setCountryId(convertToInteger(value));
-                    break;
-                case "subdivisionId":
-                case "subdivisionReferenceId":
-                    geographyStagingDetail.setSubdivisionId(convertToInteger(value));
-                    break;
-                case "locationId":
-                    geographyStagingDetail.setLocationId(convertToInteger(value));
-                    break;
-                case "standardName":
-                    geographyStagingDetail.setStandardName(value);
-                    break;
-                case "createdDate":
-                    geographyStagingDetail.setCreatedDate(convertStringToDate(value));
-                    break;
-                case "createdBy":
-                    geographyStagingDetail.setCreatedBy(value);
-                    break;
-                case "lastModifiedDate":
-                    geographyStagingDetail.setLastModifiedDate(convertStringToDate(value));
-                    break;
-                case "lastModifiedBy":
-                    geographyStagingDetail.setLastModifiedBy(value);
-                    break;
-                case "identifiers":
-                    geographyStagingDetail.setIdentifiers(getIdentifiers(value));
-                    break;
-                case "functionCodes":
-                    geographyStagingDetail.setFunctionCodes(getFunctionCodes(value));
-                    break;
-                case "alternateNames":
-                    geographyStagingDetail.setAlternateNames(
-                            Strings.isNullOrEmpty(value) ? Collections.emptyList() : Arrays.stream(value.split("\\|"))
-                                    .collect(Collectors.toList()));
-                    break;
-                case "action":
-                    geographyStagingDetail.setGeographyActionType(GeographyActionType.fromAttribute(value));
-                    break;
-            }
-        }
+            if (GeographyActionType.ADD.equals(geographyStagingDetail.getGeographyActionType())) {
+                geographyStagingDetail.setCreatedBy(loggedInUserName);
+                geographyStagingDetail.setCreatedDate(new Date());
 
-        if (GeographyActionType.ADD.equals(geographyStagingDetail.getGeographyActionType())) {
-            geographyStagingDetail.setCreatedBy(loggedInUserName);
-            geographyStagingDetail.setCreatedDate(new Date());
+                switch (geographyType) {
+                    case Subdivision:
+                        if(!NumberUtils.isDigits(countryId)) {
+                            Optional<Country> countryFromCode = masterService.getCountryByCode(countryId);
+                            countryId = countryFromCode.map(Country::getId).orElse(0).toString();
+                        }
+                        break;
+
+                    case Location:
+                        if(!NumberUtils.isDigits(countryId)) {
+                            Optional<Country> countryFromCode = masterService.getCountryByCode(countryId);
+                            countryId = countryFromCode.map(Country::getId).orElse(0).toString();
+                        }
+
+                        if(!NumberUtils.isDigits(subdivisionId)) {
+                            Optional<Subdivision> subdivisionFromCode = masterService.getSubdivisionByCode(subdivisionId);
+                            subdivisionId = subdivisionFromCode.map(Subdivision::getId).orElse(0).toString();
+                        }
+                        break;
+
+                    default:
+                        break;
+                }
+            }
         }
+        catch (Exception ex) {
+            log.error(ex.getMessage(), ex);
+        }
+        geographyStagingDetail.setCountryId(convertToInteger(countryId));
+        geographyStagingDetail.setSubdivisionId(convertToInteger(subdivisionId));
+        geographyStagingDetail.setLocationId(convertToInteger(locationId));
 
         return geographyStagingDetail;
     }

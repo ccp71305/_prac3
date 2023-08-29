@@ -2,13 +2,18 @@ package com.inttra.mercury.manage.geography.services;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.GeoMasterDataBuilder;
+import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
@@ -16,6 +21,7 @@ import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,6 +69,30 @@ public class GeographyMasterService {
         return Optional.ofNullable(locationDao.getLocationById(locationID));
     }
 
+    public Optional<Country> getCountryByCode(String countryCode) throws IOException {
+        Country searchRequestByCode = Country.builder()
+                .identifiers(Collections.singletonList(GeographyIdentifier.<CountryIdentifierType>builder()
+                        .type(CountryIdentifierType.ISOAlpha2).value(countryCode).build()))
+                .build();
+        return countryDao.getCountry(searchRequestByCode).stream().findFirst();
+    }
+
+    public Optional<Subdivision> getSubdivisionByCode(String subdivisionCode) throws IOException {
+        Subdivision searchRequestByCode = Subdivision.builder()
+                .identifiers(Collections.singletonList(GeographyIdentifier.<SubdivisionIdentifierType>builder()
+                        .type(SubdivisionIdentifierType.ISO3166_2).value(subdivisionCode).build()))
+                .build();
+        return subdivisionDao.getSubdivision(searchRequestByCode).stream().findFirst();
+    }
+
+    public Optional<Location> getLocationByCode(String locationCode) throws IOException {
+        Location searchRequestByCode = Location.builder()
+                .identifiers(Collections.singletonList(GeographyIdentifier.<LocationIdentifierType>builder()
+                        .type(LocationIdentifierType.UNLOCODE).value(locationCode).build()))
+                .build();
+        return locationDao.getLocation(searchRequestByCode).stream().findFirst();
+    }
+
 
     /**
      * To import geography file details.
@@ -91,6 +121,7 @@ public class GeographyMasterService {
             default:
                 throw new IllegalArgumentException("Invalid Geography Type");
         }
+        detail.setImportStatus(GeographyImportStatus.SUCCEED);
     }
 
     private void importCountry(GeographyStagingDetail detail) throws Exception {

@@ -21,7 +21,6 @@ public abstract class GeographyValidator {
 
     public boolean validateGeographyStagingDetail(GeographyStagingDetail detail) {
         return validateCellMissingValues(detail)
-                && validateStagingDuplicateDetails(detail)
                 && validateMasterDetails(detail)
                 && validateAutomaticRules(detail);
     }

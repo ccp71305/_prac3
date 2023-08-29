@@ -25,7 +25,6 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static junit.framework.TestCase.assertEquals;
@@ -98,8 +97,6 @@ public class ImportValidatorTest {
                                                    .type(CountryIdentifierType.ISOAlpha2).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(null);
         when(countryDao.getCountry(searchRequest)).thenReturn(Arrays.asList(new Country[]{country}));
 
@@ -108,7 +105,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(countryDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(countryDetail.getImportStatusReason(), Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
-        verify(geographyStagingDetailDao, times(1)).getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, times(1)).getCountry(searchRequest);
     }
@@ -145,8 +141,6 @@ public class ImportValidatorTest {
                                                    .type(CountryIdentifierType.ISOAlpha2).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(country);
 
         boolean result  = importValidator.validate(countryDetail);
@@ -154,7 +148,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(countryDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(countryDetail.getImportStatusReason(), Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
-        verify(geographyStagingDetailDao, times(1)).getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, never()).getCountry(searchRequest);
     }
@@ -184,16 +177,12 @@ public class ImportValidatorTest {
                                      .collect(Collectors.toList()))
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(null);
         when(countryDao.getCountry(searchRequest)).thenReturn(new ArrayList<>());
 
         boolean result  = importValidator.validate(countryDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, times(1)).getCountry(searchRequest);
     }
@@ -223,8 +212,6 @@ public class ImportValidatorTest {
                                      .collect(Collectors.toList()))
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(null);
         when(countryDao.getCountry(searchRequest)).thenReturn(new ArrayList<>());
 
@@ -233,7 +220,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(countryDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(countryDetail.getImportStatusReason(), Constants.FAILED_REASON_ENTITY_NOT_FOUND);
-        verify(geographyStagingDetailDao, times(1)).getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, times(1)).getCountry(searchRequest);
     }
@@ -273,8 +259,6 @@ public class ImportValidatorTest {
                 .aka(null)
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(country);
 
         boolean result  = importValidator.validate(countryDetail);
@@ -282,7 +266,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(countryDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(countryDetail.getImportStatusReason(), Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
-        verify(geographyStagingDetailDao, times(1)).getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, never()).getCountry(searchRequest);
     }
@@ -319,14 +302,10 @@ public class ImportValidatorTest {
                                                    .type(CountryIdentifierType.ISOAlpha2).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(country);
-
         boolean result  = importValidator.validate(countryDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1)).getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getCountryId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, never()).getCountry(searchRequest);
     }
@@ -357,8 +336,6 @@ public class ImportValidatorTest {
                                      .collect(Collectors.toList()))
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(null);
         when(countryDao.getCountry(searchRequest)).thenReturn(new ArrayList<>());
 
@@ -367,7 +344,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(countryDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(countryDetail.getImportStatusReason(), Constants.FAILED_REASON_ENTITY_NOT_FOUND);
-        verify(geographyStagingDetailDao, times(1)).getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, times(1)).getCountry(searchRequest);
     }
@@ -396,14 +372,10 @@ public class ImportValidatorTest {
                                                    .type(CountryIdentifierType.ISOAlpha2).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(country);
-
         boolean result  = importValidator.validate(countryDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1)).getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, never()).getCountry(any());
     }
@@ -425,14 +397,11 @@ public class ImportValidatorTest {
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getId()))
-                .thenReturn(Optional.of(countryDetail));
         when(countryDao.getCountryById(countryDetail.getCountryId())).thenThrow(new IOException());
 
         boolean result  = importValidator.validate(countryDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1)).getLatestGeographyStagingDetailByNameId(countryDetail.getGeographyType(), countryDetail.getStandardName(), countryDetail.getCountryId());
         verify(countryDao, times(1)).getCountryById(countryDetail.getCountryId());
         verify(countryDao, never()).getCountry(any());
     }
@@ -473,8 +442,6 @@ public class ImportValidatorTest {
                                                    .type(SubdivisionIdentifierType.ISO3166_2).value("HUI").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getCountryId())).thenReturn(null);
         when(subdivisionDao.getSubdivision(searchRequest)).thenReturn(Arrays.asList(new Subdivision[]{subdivision}));
 
@@ -483,8 +450,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(subdivisionDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(subdivisionDetail.getImportStatusReason(), Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getSubdivisionId());
         verify(subdivisionDao, times(1)).getSubdivision(searchRequest);
     }
@@ -515,14 +480,9 @@ public class ImportValidatorTest {
                                      .collect(Collectors.toList()))
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
-
         boolean result  = importValidator.validate(subdivisionDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getSubdivisionId());
         verify(subdivisionDao, never()).getSubdivision(searchRequest);
     }
@@ -553,17 +513,12 @@ public class ImportValidatorTest {
                                                   (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
                                      .collect(Collectors.toList()))
                 .build();
-
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
         when(subdivisionDao.getSubdivision(searchRequest)).thenReturn(new ArrayList<>());
 
         boolean result  = importValidator.validate(subdivisionDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getCountryId());
         verify(subdivisionDao, times(1)).getSubdivision(searchRequest);
     }
@@ -595,8 +550,6 @@ public class ImportValidatorTest {
                                      .collect(Collectors.toList()))
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
         when(subdivisionDao.getSubdivision(searchRequest)).thenReturn(new ArrayList<>());
 
@@ -605,8 +558,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(subdivisionDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(subdivisionDetail.getImportStatusReason(), Constants.FAILED_REASON_ENTITY_NOT_FOUND);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getSubdivisionId());
         verify(subdivisionDao, times(1)).getSubdivision(searchRequest);
     }
@@ -637,9 +588,6 @@ public class ImportValidatorTest {
                                                   (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
                                      .collect(Collectors.toList()))
                 .build();
-
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
 
         boolean result  = importValidator.validate(subdivisionDetail);
@@ -647,8 +595,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(subdivisionDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(subdivisionDetail.getImportStatusReason(), Constants.FAILED_REASON_ENTITY_NOT_FOUND);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getSubdivisionId());
         verify(subdivisionDao, times(1)).getSubdivision(searchRequest);
     }
@@ -688,17 +634,12 @@ public class ImportValidatorTest {
                                                    .type(SubdivisionIdentifierType.ISO3166_2).value("HUI").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(subdivision);
-
         boolean result  = importValidator.validate(subdivisionDetail);
 
         assertEquals(result, false);
         assertEquals(subdivisionDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(subdivisionDetail.getImportStatusReason(), Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getCountryId());
         verify(subdivisionDao, never()).getSubdivision(searchRequest);
     }
@@ -739,15 +680,10 @@ public class ImportValidatorTest {
                                                    .type(SubdivisionIdentifierType.ISO3166_2).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(subdivision);
-
         boolean result  = importValidator.validate(subdivisionDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getCountryId());
         verify(subdivisionDao, never()).getSubdivision(searchRequest);
     }
@@ -778,9 +714,6 @@ public class ImportValidatorTest {
                                                   (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
                                      .collect(Collectors.toList()))
                 .build();
-
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
         when(subdivisionDao.getSubdivision(searchRequest)).thenReturn(new ArrayList<>());
 
@@ -789,8 +722,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(subdivisionDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(subdivisionDetail.getImportStatusReason(), Constants.FAILED_REASON_ENTITY_NOT_FOUND);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getSubdivisionId());
         verify(subdivisionDao, times(1)).getSubdivision(searchRequest);
     }
@@ -830,15 +761,10 @@ public class ImportValidatorTest {
                                                    .type(SubdivisionIdentifierType.ISO3166_2).value("HUI").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getSubdivisionId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(subdivision);
-
         boolean result  = importValidator.validate(subdivisionDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getCountryId());
         verify(subdivisionDao, never()).getSubdivision(any());
     }
@@ -861,15 +787,10 @@ public class ImportValidatorTest {
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId()))
-                .thenReturn(Optional.of(subdivisionDetail));
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getCountryId())).thenThrow(new IOException());
-
         boolean result  = importValidator.validate(subdivisionDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(subdivisionDetail.getGeographyType(), subdivisionDetail.getStandardName(), subdivisionDetail.getId());
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getCountryId());
         verify(subdivisionDao, never()).getSubdivision(any());
     }
@@ -914,16 +835,12 @@ public class ImportValidatorTest {
                                                    .type(LocationIdentifierType.ISO3166Alpha3).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
         when(locationDao.getLocation(searchRequest)).thenReturn(Arrays.asList(new Location[]{location}));
 
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, false);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, times(1)).getLocation(searchRequest);
     }
@@ -964,15 +881,10 @@ public class ImportValidatorTest {
                                                    .type(LocationIdentifierType.ISO3166Alpha3).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(location);
-
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, false);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getLocationId());
         verify(locationDao, never()).getLocation(searchRequest);
     }
@@ -1006,16 +918,12 @@ public class ImportValidatorTest {
                                      .collect(Collectors.toList()))
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
         when(locationDao.getLocation(searchRequest)).thenReturn(new ArrayList<>());
 
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, times(1)).getLocation(searchRequest);
     }
@@ -1050,8 +958,6 @@ public class ImportValidatorTest {
                                      .collect(Collectors.toList()))
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
         when(locationDao.getLocation(searchRequest)).thenReturn(new ArrayList<>());
 
@@ -1060,8 +966,6 @@ public class ImportValidatorTest {
         assertEquals(result, false);
         assertEquals(locationDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(locationDetail.getImportStatusReason(), Constants.FAILED_REASON_ENTITY_NOT_FOUND);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, times(1)).getLocation(searchRequest);
 
@@ -1105,17 +1009,12 @@ public class ImportValidatorTest {
                                                    .type(LocationIdentifierType.ISO3166Alpha3).value("784").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
-
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, false);
         assertEquals(locationDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(locationDetail.getImportStatusReason(), Constants.FAILED_REASON_ENTITY_NOT_FOUND);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, times(1)).getLocation(searchRequest);
     }
@@ -1158,17 +1057,12 @@ public class ImportValidatorTest {
                                                    .type(LocationIdentifierType.ISO3166Alpha3).value("784").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(location);
-
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, false);
         assertEquals(locationDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(locationDetail.getImportStatusReason(), Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, never()).getLocation(searchRequest);
     }
@@ -1212,15 +1106,10 @@ public class ImportValidatorTest {
                                                    .type(LocationIdentifierType.ISO3166Alpha3).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(location);
-
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, never()).getLocation(searchRequest);
     }
@@ -1263,18 +1152,13 @@ public class ImportValidatorTest {
                                                    .type(LocationIdentifierType.ISO3166Alpha3).value("784").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
         when(locationDao.getLocation(searchRequest)).thenReturn(new ArrayList<>());
-
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, false);
         assertEquals(locationDetail.getImportStatus(), GeographyImportStatus.FAILED);
         assertEquals(locationDetail.getImportStatusReason(), Constants.FAILED_REASON_ENTITY_NOT_FOUND);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, times(1)).getLocation(searchRequest);
     }
@@ -1317,15 +1201,10 @@ public class ImportValidatorTest {
                                                    .type(LocationIdentifierType.ISO3166Alpha3).value("784").build()))
                 .aka(Arrays.asList()).build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(location);
-
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, never()).getLocation(searchRequest);
     }
@@ -1349,15 +1228,10 @@ public class ImportValidatorTest {
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
 
-        when(geographyStagingDetailDao.getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId()))
-                .thenReturn(Optional.of(locationDetail));
         when(locationDao.getLocationById(locationDetail.getLocationId())).thenThrow(new IOException());
-
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, true);
-        verify(geographyStagingDetailDao, times(1))
-                .getLatestGeographyStagingDetailByNameId(locationDetail.getGeographyType(), locationDetail.getStandardName(), locationDetail.getId());
         verify(locationDao, times(1)).getLocationById(locationDetail.getCountryId());
         verify(locationDao, never()).getLocation(any());
     }

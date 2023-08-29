@@ -534,13 +534,8 @@ public class GeographyManagementService {
 
             uploadFile(importedFileDetails, importFile);
 
-            Optional<GeographyFileDetails> fileDetails = geographyFileDetailsDao.insertGeographyFileDetails(importedFileDetails);
-
-            if (fileDetails.isPresent()) {
-                initiateProcessFile(loggedInUser, fileDetails.get(), importFile);
-            } else {
-                throw new Exception("Geography File details not able to saved ");
-            }
+            geographyFileDetailsDao.insertGeographyFileDetails(importedFileDetails);
+            initiateProcessFile(loggedInUser, importedFileDetails, importFile);
         }
     }
 

@@ -90,8 +90,7 @@ public class GeographyStagingDetailDao  {
         return mapper.getAllLocation(fileId);
     }
 
-    public boolean isAllRecodeSucceed(Integer fileId) {
-        int count = mapper.countRecord(fileId, GeographyImportStatus.FAILED);
-        return (count > 0) ? false : true;
+    public boolean hasAllRecordsImported(Integer fileId) {
+        return  mapper.hasAllRecordsImported(fileId) > 0 ? false : true;
     }
 }
