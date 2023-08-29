@@ -8,13 +8,9 @@ public class GeographyFileDetailsSqlBuilder {
     public String buildGeographyFileDetailsSearchQuery(int batchSize, int offset) {
         return new SQL(){{
             SELECT("fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status ")
-            .FROM("Network.GeographyFileDetails ");
-
-            if(batchSize > 0) {
-                LIMIT(batchSize);
-                OFFSET(offset);
-            }
-
+            .FROM("Network.GeographyFileDetails ")
+            .LIMIT(batchSize)
+            .OFFSET(offset);
         }}.toString();
     }
 

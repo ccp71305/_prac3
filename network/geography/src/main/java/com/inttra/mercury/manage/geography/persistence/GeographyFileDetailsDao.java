@@ -1,10 +1,8 @@
 package com.inttra.mercury.manage.geography.persistence;
 
-import com.inttra.mercury.manage.geography.model.GeographyFileDetail;
+import com.inttra.mercury.manage.geography.model.FileImports;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
-import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
-import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyFileDetailsMapper;
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,10 +21,10 @@ public class GeographyFileDetailsDao {
     }
 
 
-    public GeographyFileDetail getAllGeographyFiles(int batchSize, int offset) {
+    public FileImports getAllGeographyFiles(int batchSize, int offset) {
         List<GeographyFileDetails> batchedResults =  mapper.getAllGeographyFiles(batchSize, offset);
         int totalCount = mapper.getGeographyFilesTotalCount();
-        return GeographyFileDetail.builder()
+        return FileImports.builder()
                 .totalCount(totalCount)
                 .results(batchedResults)
                 .resultsCount(batchedResults.size())
