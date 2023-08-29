@@ -396,10 +396,6 @@ public class GeographyManagementService {
             throw new IllegalArgumentException(
                     "Invalid file extension. Only " + ALLOWED_UPLOAD_FILE_EXTENSION + " files are allowed");
         }
-
-        if (isDuplicateStagingFileName(fileName)) {
-            throw new IllegalArgumentException("File name already exists. Please rename file and try to upload");
-        }
     }
 
     private boolean isDuplicateStagingFileName(String fileName) {
@@ -526,17 +522,16 @@ public class GeographyManagementService {
                 .status(GeographyFileStatus.SUBMITTED)
                 .build();
 
-        if (importedFileDetails.isValid(fileSizeInBytes)) {
+        validateFile(fileName, fileSizeInBytes);
 
-            // create a temp file (will be purged after defined interval)
-            File importFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
-            FileUtils.copyInputStreamToFile(fileInputStream, importFile);
+        // create a temp file (will be purged after defined interval)
+        File importFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
+        FileUtils.copyInputStreamToFile(fileInputStream, importFile);
 
-            uploadFile(importedFileDetails, importFile);
+        uploadFile(importedFileDetails, importFile);
 
-            geographyFileDetailsDao.insertGeographyFileDetails(importedFileDetails);
-            initiateProcessFile(loggedInUser, importedFileDetails, importFile);
-        }
+        geographyFileDetailsDao.insertGeographyFileDetails(importedFileDetails);
+        initiateProcessFile(loggedInUser, importedFileDetails, importFile);
     }
 
 

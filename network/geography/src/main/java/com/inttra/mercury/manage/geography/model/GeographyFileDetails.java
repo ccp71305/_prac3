@@ -36,7 +36,7 @@ public class GeographyFileDetails {
     private GeographyFileStatus status;
 
 
-    public boolean isValid(long fileSizeInBytes) {
+    public boolean validate(long fileSizeInBytes) {
         if (fileSizeInBytes > MAX_UPLOAD_FILE_SIZE) {
             throw new IllegalArgumentException("File size should be less than 20MB");
         }
