@@ -62,4 +62,30 @@ public class LocationDetail {
     @Column(index = 12, header = "Action", columnWidth = 10)
     private GeographyActionType action;
 
+
+    @Column(index = 13, header = "ImportStatus", columnWidth = 15)
+    private GeographyImportStatus importStatus;
+
+    @Column(index = 14, header = "ImportStatusReason", columnWidth = 15)
+    private String importStatusReason;
+
+    @Size(max = 512)
+    @Column(index = 15, header = "Comment1", columnWidth = 15)
+    private String comment1;
+
+    @Size(max = 512)
+    @Column(index = 16, header = "Comment2", columnWidth = 15)
+    private String comment2;
+
+    @Size(max = 512)
+    @Column(index = 17, header = "Comment3", columnWidth = 15)
+    private String comment3;
+
+    @Size(max = 512)
+    @Column(index = 18, header = "Comment4", columnWidth = 15)
+    private String comment4;
+
+    @Size(max = 512)
+    @Column(index = 19, header = "Comment5", columnWidth = 15)
+    private String comment5;
 }
