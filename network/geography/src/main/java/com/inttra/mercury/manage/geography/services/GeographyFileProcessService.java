@@ -127,9 +127,8 @@ public class GeographyFileProcessService {
          * */
         return (row) -> {
             // Row number 0 is Header row.
-            if (row.getRowNumber() == 0 && !validateSheetColumn(row, geographyType)) {
-                throw new IllegalArgumentException("File sheet " + geographyType.getExcelSheetName() + " not having expected column structure");
-            } else if (row.getRowNumber() > 0) {
+
+            if (row.getRowNumber() > 0) {
                 GeographyStagingDetail geographyStagingDetail = getGeographyStagingDetail(row, geographyType, fileId, loggedInUserName);
 
                 if (!GeographyActionType.EXPORT.equals(geographyStagingDetail.getGeographyActionType())) {
