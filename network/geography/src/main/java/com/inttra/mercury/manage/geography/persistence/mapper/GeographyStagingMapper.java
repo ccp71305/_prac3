@@ -171,6 +171,7 @@ public interface GeographyStagingMapper {
                                                                    @Param("standardName") String standardName,
                                                                    @Param("stagingId") int stagingId);
 
+
     @Select("SELECT gsd.id, gsd.geographyType, gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId, gsd.subdivisionId, " +
             " gsd.locationId, gsd.geographyActionType, fd.fileS3Path AS importFileLocation, fd.fileName AS fileName, " +
             " gsd.fileId, gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, " +
@@ -206,20 +207,20 @@ public interface GeographyStagingMapper {
     @Select("SELECT standardName, importStatus, importStatusReason, countryId, " +
             " geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
             " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
-            " WHERE fileId = #{fileId} AND geographyType = Country")
+            " WHERE fileId = #{fileId} AND geographyType = 'Country'")
     List<CountryDetail> getAllCountry(@Param("fileId") Integer fileId);
 
 
     @Select("SELECT standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
             " geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
             " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
-            " WHERE fileId = #{fileId} AND geographyType = Subdivision")
+            " WHERE fileId = #{fileId} AND geographyType = 'Subdivision'")
     List<SubdivisionDetail> getAllSubDivision(@Param("fileId") Integer fileId);
 
     @Select("SELECT standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
             " locationId, geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
             " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
-            " WHERE fileId = #{fileId} AND geographyType = Location")
+            " WHERE fileId = #{fileId} AND geographyType = 'Location'")
     List<LocationDetail> getAllLocation(@Param("fileId") Integer fileId);
 
     @Select("SELECT COUNT(1) FROM  Network.GeographyStagingDetail WHERE fileId = #{fileId} AND importStatus != 'SUCCEED'")

@@ -3,6 +3,7 @@ package com.inttra.mercury.manage.geography.services;
 import com.amazonaws.services.s3.AmazonS3;
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
+import com.google.common.io.Files;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.Cell;
@@ -20,7 +21,9 @@ import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
+import com.inttra.mercury.manage.geography.model.FileImports;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
+import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
@@ -29,6 +32,7 @@ import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.model.ImportedFileDetails;
 import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
+import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +53,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.text.ParseException;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -56,6 +62,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -78,6 +85,8 @@ public class GeographyManagementService {
     private final ImportValidationService importValidationService;
     private final GeographyMasterService geographyMasterService;
     private final GeographyStagingDetailDao geographyStagingDetailDao;
+    private final GeographyFileDetailsDao geographyFileDetailsDao;
+    private final GeographyFileProcessService geographyFileProcessService;
     private final AmazonS3 amazonS3;
     private final String geo_Management_s3_bucketName;
     private final GeographyStagingAuditService auditService;
@@ -88,12 +97,16 @@ public class GeographyManagementService {
     public GeographyManagementService(GeographyMasterService geographyMasterService,
                                       GeographyStagingAuditService auditService,
                                       GeographyStagingDetailDao geographyStagingDetailDao,
+                                      GeographyFileDetailsDao geographyFileDetailsDao,
+                                      GeographyFileProcessService geographyFileProcessService,
                                       AmazonS3 amazonS3,
                                       ImportValidationService importValidationService,
                                       @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
         this.importValidationService = importValidationService;
         this.geographyMasterService = geographyMasterService;
         this.geographyStagingDetailDao = geographyStagingDetailDao;
+        this.geographyFileDetailsDao = geographyFileDetailsDao;
+        this.geographyFileProcessService = geographyFileProcessService;
         this.amazonS3 = amazonS3;
         this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
         this.auditService = auditService;
@@ -383,10 +396,6 @@ public class GeographyManagementService {
             throw new IllegalArgumentException(
                     "Invalid file extension. Only " + ALLOWED_UPLOAD_FILE_EXTENSION + " files are allowed");
         }
-
-        if (isDuplicateStagingFileName(fileName)) {
-            throw new IllegalArgumentException("File name already exists. Please rename file and try to upload");
-        }
     }
 
     private boolean isDuplicateStagingFileName(String fileName) {
@@ -506,6 +515,23 @@ public class GeographyManagementService {
          * 5. Save geography file Details -->  geographyFileDetailsService.insertGeographyFileDetails(fileDetails)
          * 6. initiate File process async process. --> initiateProcessFile(loggedInUser, fileDetails, file)
          * */
+
+        GeographyFileDetails importedFileDetails = GeographyFileDetails.builder()
+                .fileName(fileName)
+                .importUser(loggedInUser.calcFullName())
+                .status(GeographyFileStatus.SUBMITTED)
+                .build();
+
+        validateFile(fileName, fileSizeInBytes);
+
+        // create a temp file (will be purged after defined interval)
+        File importFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
+        FileUtils.copyInputStreamToFile(fileInputStream, importFile);
+
+        uploadFile(importedFileDetails, importFile);
+
+        geographyFileDetailsDao.insertGeographyFileDetails(importedFileDetails);
+        initiateProcessFile(loggedInUser, importedFileDetails, importFile);
     }
 
 
@@ -516,11 +542,11 @@ public class GeographyManagementService {
      * @param file
      * @return
      * */
-    public void initiateProcessFile(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) {
+    public void initiateProcessFile(InttraPrincipal loggedInUser, GeographyFileDetails fileDetails, File file) throws Exception {
         /*
         *  initiate file reading and validating record process
         * */
-        // geographyFileProcessService.initiateProcessFile(loggedInUser, fileDetails, file);
+        CompletableFuture.runAsync(() -> geographyFileProcessService.processFileImports(loggedInUser.calcFullName(), fileDetails.getFileId(), file));
     }
 
 
@@ -531,9 +557,8 @@ public class GeographyManagementService {
      * @param offset
      * @return list of GeographyFileDetails
      * */
-    public List<GeographyFileDetails> getAllGeographyFiles(int batchSize, int offset) {
-        // return geographyFileDetailsService.getAllGeographyFiles(batchSize, offset);
-        return null;
+    public FileImports getAllGeographyFiles(int batchSize, int offset) {
+        return geographyFileDetailsDao.getAllGeographyFiles(batchSize, offset);
     }
 
 
@@ -581,7 +606,45 @@ public class GeographyManagementService {
         *       --> GeographyStagingDetailDao.getAllLocation(fileId)
         * return getWorkBookAsStreaming()
         * */
-       return null;
+        //create excel writer
+        ExcelWriter excelWriter = new ExcelWriter();
+
+        //write country data to Excel sheet
+        excelWriter.writeToSheet(getCountryResultSheet(fileId));
+        excelWriter.writeToSheet(getSubdivisionResultSheet(fileId));
+        excelWriter.writeToSheet(getLocationResultSheet(fileId));
+
+        return excelWriter.getWorkBookAsStreaming();
+    }
+
+    private ResultSheet getCountryResultSheet(Integer fileId) {
+        return ResultSheet.builder()
+                .name(COUNTRY_SHEET_NAME)
+                .rowsOffSet(ROW_OFFSET)
+                .results(Collections.unmodifiableList(geographyStagingDetailDao.getAllCountry(fileId)))
+                .headerClass(CountryDetail.class)
+                .addHeaders(true)
+                .build();
+    }
+
+    private ResultSheet getSubdivisionResultSheet(Integer fileId) {
+        return ResultSheet.builder()
+                .name(SUBDIVISION_SHEET_NAME)
+                .rowsOffSet(ROW_OFFSET)
+                .results(Collections.unmodifiableList(geographyStagingDetailDao.getAllSubDivision(fileId)))
+                .headerClass(SubdivisionDetail.class)
+                .addHeaders(true)
+                .build();
+    }
+
+    private ResultSheet getLocationResultSheet(Integer fileId) {
+        return ResultSheet.builder()
+                .name(LOCATION_SHEET_NAME)
+                .rowsOffSet(ROW_OFFSET)
+                .results(Collections.unmodifiableList(geographyStagingDetailDao.getAllLocation(fileId)))
+                .headerClass(LocationDetail.class)
+                .addHeaders(true)
+                .build();
     }
 
 
@@ -598,6 +661,26 @@ public class GeographyManagementService {
         * 2. Upload file in amazon s3
         * 3. Setting file display name and s3 path to fileDetails
         * */
+
+        String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileDetails.getFileName()),
+                                          LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMDDHHMM")));
+        String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER,
+                                        LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
+                                        s3FileName);
+
+        amazonS3.putObject(geo_Management_s3_bucketName, filePath, file);
+
+        fileDetails.setFileDisplayName(s3FileName);
+        fileDetails.setFileS3Path(filePath);
+    }
+
+    public String getGeographyFileName(Integer fileId) {
+        GeographyFileDetails fileDetails = this.geographyFileDetailsDao.getGeographyFileDetailsById(fileId);
+
+        if (fileDetails != null) {
+            return fileDetails.getFileName();
+        }
+        throw new IllegalArgumentException("Given file id is not exist");
     }
 
 }

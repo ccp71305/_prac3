@@ -7,7 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
-import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
+import com.inttra.mercury.manage.geography.model.FileImports;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
@@ -97,7 +97,7 @@ public class GeographyManagementResource {
     @Timed
     @Path("/import")
     @Consumes({MediaType.MULTIPART_FORM_DATA})
-    // add role content manger
+    @RolesAllowed({"CONTENT_MANAGER"})
     public void uploadGeographyData(@Context SecurityContext securityContext, @Context HttpServletRequest request,
                                     @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
                                     @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
@@ -105,6 +105,8 @@ public class GeographyManagementResource {
          * 1. get loggedInUser info
          * 2. call geographyManagementService uploadGeographyFile(loggedInUser, fileInputStream, fileName, fileSizeInBytes)
          * */
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        this.geographyManagementService.uploadGeographyFile(loggedInUser, uploadedInputStream, fileDetail.getFileName(), getContentLengthInBytes(request));
     }
 
 
@@ -142,7 +144,7 @@ public class GeographyManagementResource {
     @Path("/exportfile/{fileId}")
     @Produces(APPLICATION_EXCEL)
     public Response exportGeographyFile(@Context SecurityContext securityContext,
-                                        @NotNull @PathParam("fileId") String fileId) {
+                                        @NotNull @PathParam("fileId") Integer fileId) {
         /*
          * 1. get loggedInUser info
          * 2. check user is inttra user (INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId())
@@ -150,7 +152,21 @@ public class GeographyManagementResource {
          * 3. call geographyManagementService getGeographyDataToExport(fileId) which return StreamingOutput
          * 4. generate & send Response with StreamingOutput obj.
          * */
-        return null;
+
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId())) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .build();
+        }
+
+        String fileName = this.geographyManagementService.getGeographyFileName(fileId);
+
+        StreamingOutput streamingOutput = this.geographyManagementService.getGeographyDataToExport(fileId);
+
+        return Response.ok(streamingOutput)
+                .header("Content-Type", APPLICATION_EXCEL)
+                .header("Content-Disposition", "attachment; filename=" + fileName)
+                .build();
     }
 
 
@@ -164,12 +180,12 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/files")
-    public List<GeographyFileDetails> getGeographyFiles(@QueryParam("batchSize") @DefaultValue("50") int batchSize,
-                                                        @QueryParam("offset") int offset) {
+    public FileImports getGeographyFiles(@QueryParam("batchSize") @DefaultValue("50") int batchSize,
+                                         @QueryParam("offset") int offset) {
         /*
          *  return response of service call geographyManagementService getAllGeographyFiles(batchSize, offset);
          * */
-        return null;
+        return this.geographyManagementService.getAllGeographyFiles(batchSize, offset);
     }
 
     @GET

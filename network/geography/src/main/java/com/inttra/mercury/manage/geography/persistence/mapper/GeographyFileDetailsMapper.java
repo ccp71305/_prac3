@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
@@ -21,10 +22,11 @@ public interface GeographyFileDetailsMapper {
     int insertGeographyFileDetails(@Param("fd") GeographyFileDetails fd);
 
 
-    @Select("SELECT fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status " +
-            " FROM  Network.GeographyFileDetails")
-    List<GeographyFileDetails> getAllGeographyFiles();
+    @SelectProvider(type = GeographyFileDetailsSqlBuilder.class, method = "buildGeographyFileDetailsSearchQuery")
+    List<GeographyFileDetails> getAllGeographyFiles(int batchSize, int offset);
 
+    @SelectProvider(type = GeographyFileDetailsSqlBuilder.class, method = "buildGeographyFileDetailsTotalCountQuery")
+    int getGeographyFilesTotalCount();
 
     @Select("SELECT fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status " +
             " FROM  Network.GeographyFileDetails " +
