@@ -1,5 +1,6 @@
 package com.inttra.mercury.manage.geography.services;
 
+import ch.qos.logback.core.util.FileUtil;
 import com.amazonaws.services.s3.AmazonS3;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.geography.model.Location;
@@ -23,6 +24,7 @@ import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao
 import com.inttra.mercury.util.ResourceHelper;
 import org.apache.commons.io.FileUtils;
 import org.apache.ibatis.io.Resources;
+import org.apache.poi.util.TempFile;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -31,6 +33,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import javax.ws.rs.core.StreamingOutput;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Paths;
@@ -38,6 +41,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static junit.framework.TestCase.assertEquals;
 import static junit.framework.TestCase.assertNotNull;
@@ -314,9 +318,12 @@ public class GeographyManagementServiceTest {
      */
     @Test
     public void uploadValidFileTest() throws Exception {
-        InputStream fileInputStream = Resources.getResourceAsStream("com/inttra/mercury/manage/geography/GeographyValidFile.xlsx");
-        File file = Resources.getResourceAsFile("com/inttra/mercury/manage/geography/GeographyValidFile.xlsx");
-        String fileName = "GeographyValidFile.xlsx";
+
+        String fileName = "geographyvalidfile.xlsx";
+
+        File tempFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
+        FileUtils.copyInputStreamToFile(ResourceHelper.getResource("importfiles/geographyvalidfile.xlsx"), tempFile);
+        InputStream fileInputStream = new FileInputStream(tempFile);
 
         GeographyFileDetails fileDetails = GeographyFileDetails.builder()
                                                         .fileName(fileName)
@@ -325,7 +332,7 @@ public class GeographyManagementServiceTest {
                                                         .build();
         // when(geographyFileProcessService.insertGeographyFileDetails(fileDetails)).thenReturn(Optional.ofNullable(fileDetails));
 
-        geographyManagementService.uploadGeographyFile(inttraPrincipal, fileInputStream, fileName, FileUtils.sizeOf(file));
+        geographyManagementService.uploadGeographyFile(inttraPrincipal, fileInputStream, fileName, FileUtils.sizeOf(tempFile));
 
         verify(amazonS3, times(1)).putObject(anyString(), anyString(), any(File.class));
         verify(geographyFileDetailsDao, times(1)).insertGeographyFileDetails(any(GeographyFileDetails.class));
