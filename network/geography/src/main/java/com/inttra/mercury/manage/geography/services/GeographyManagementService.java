@@ -684,4 +684,13 @@ public class GeographyManagementService {
         fileDetails.setFileS3Path(filePath);
     }
 
+    public String getGeographyFileName(Integer fileId) {
+        GeographyFileDetails fileDetails = this.geographyFileDetailsDao.getGeographyFileDetailsById(fileId);
+
+        if (fileDetails != null) {
+            return fileDetails.getFileName();
+        }
+        throw new IllegalArgumentException("Given file id is not exist");
+    }
+
 }

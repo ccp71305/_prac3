@@ -97,7 +97,7 @@ public class GeographyManagementResource {
     @Timed
     @Path("/import")
     @Consumes({MediaType.MULTIPART_FORM_DATA})
-    // add role content manger
+    @RolesAllowed({"CONTENT_MANAGER"})
     public void uploadGeographyData(@Context SecurityContext securityContext, @Context HttpServletRequest request,
                                     @Valid @NotNull @FormDataParam("file") InputStream uploadedInputStream,
                                     @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) throws Exception {
@@ -153,10 +153,16 @@ public class GeographyManagementResource {
          * 4. generate & send Response with StreamingOutput obj.
          * */
 
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId())) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .build();
+        }
+
+        String fileName = this.geographyManagementService.getGeographyFileName(fileId);
+
         StreamingOutput streamingOutput = this.geographyManagementService.getGeographyDataToExport(fileId);
-        String fileName = GEO_MASTER_DATA_FILE_NAME +
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
-                GEO_MASTER_DATA_FILE_EXTENSION;
+
         return Response.ok(streamingOutput)
                 .header("Content-Type", APPLICATION_EXCEL)
                 .header("Content-Disposition", "attachment; filename=" + fileName)
