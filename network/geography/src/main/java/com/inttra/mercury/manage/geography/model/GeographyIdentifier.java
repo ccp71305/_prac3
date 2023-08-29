@@ -63,4 +63,16 @@ public class GeographyIdentifier {
         }
         return Optional.empty();
     }
+
+    @JsonIgnore
+    public Optional<com.inttra.mercury.geography.model.GeographyIdentifier<LocationIdentifierType>> getLocationIdentifier(GeographyType geographyType, Integer locationReferenceId) {
+        if(GeographyType.Location.equals(geographyType)) {
+            com.inttra.mercury.geography.model.GeographyIdentifier<LocationIdentifierType> identifier = new com.inttra.mercury.geography.model.GeographyIdentifier<>();
+            identifier.setType(LocationIdentifierType.valueOf(type));
+            identifier.setValue(value);
+            identifier.setParentId(locationReferenceId);
+            return Optional.ofNullable(identifier);
+        }
+        return Optional.empty();
+    }
 }
