@@ -7,8 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.manage.geography.model.Audit;
 import com.inttra.mercury.manage.geography.model.ComparedGeographyDetail;
-import com.inttra.mercury.manage.geography.model.GeographyFileDetail;
-import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
+import com.inttra.mercury.manage.geography.model.FileImports;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetails;
 import com.inttra.mercury.manage.geography.model.GeographyType;
@@ -175,8 +174,8 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/files")
-    public GeographyFileDetail getGeographyFiles(@QueryParam("batchSize") @DefaultValue("50") int batchSize,
-                                                 @QueryParam("offset") int offset) {
+    public FileImports getGeographyFiles(@QueryParam("batchSize") @DefaultValue("50") int batchSize,
+                                         @QueryParam("offset") int offset) {
         /*
          *  return response of service call geographyManagementService getAllGeographyFiles(batchSize, offset);
          * */

@@ -21,7 +21,7 @@ import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
-import com.inttra.mercury.manage.geography.model.GeographyFileDetail;
+import com.inttra.mercury.manage.geography.model.FileImports;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
@@ -563,7 +563,7 @@ public class GeographyManagementService {
      * @param offset
      * @return list of GeographyFileDetails
      * */
-    public GeographyFileDetail getAllGeographyFiles(int batchSize, int offset) {
+    public FileImports getAllGeographyFiles(int batchSize, int offset) {
         return geographyFileDetailsDao.getAllGeographyFiles(batchSize, offset);
     }
 
