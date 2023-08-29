@@ -11,20 +11,12 @@ import java.util.Map;
 @Slf4j
 public class ImportValidator {
 
-    private CountryValidator countryValidator;
-    private SubdivisionValidator subdivisionValidator;
-    private LocationValidator locationValidator;
-
     private final Map<GeographyType,GeographyValidator> geographyValidatorMap;
 
     @Inject
     public ImportValidator(CountryValidator countryValidator,
                            SubdivisionValidator subdivisionValidator,
                            LocationValidator locationValidator) {
-        this.countryValidator = countryValidator;
-        this.locationValidator = locationValidator;
-        this.subdivisionValidator = subdivisionValidator;
-
         geographyValidatorMap = new HashMap<>();
         geographyValidatorMap.put(GeographyType.Country, countryValidator);
         geographyValidatorMap.put(GeographyType.Subdivision, subdivisionValidator);
@@ -32,6 +24,7 @@ public class ImportValidator {
     }
 
     public boolean validate(GeographyStagingDetail geographyStagingDetail) {
-        return geographyValidatorMap.get(geographyStagingDetail.getGeographyType()).validateGeographyStagingDetail(geographyStagingDetail);
+        GeographyValidator validator = geographyValidatorMap.get(geographyStagingDetail.getGeographyType());
+        return validator.validateGeographyStagingDetail(geographyStagingDetail);
     }
 }
