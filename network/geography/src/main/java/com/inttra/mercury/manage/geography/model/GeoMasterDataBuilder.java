@@ -48,7 +48,7 @@ public class GeoMasterDataBuilder {
                 .map(str -> Aka.builder().value(str).build())
                 .collect(Collectors.toList());
         return Subdivision.builder()
-                .id((detail.getSubdivisionId() != null) ? detail.getLocationId() : 0)
+                .id((detail.getSubdivisionId() != null) ? detail.getSubdivisionId() : 0)
                 .countryReference(detail.getCountryId())
                 .standardName(detail.getStandardName())
                 .status(detail.getStatus())
