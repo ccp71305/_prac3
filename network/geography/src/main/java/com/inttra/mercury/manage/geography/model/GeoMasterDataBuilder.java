@@ -72,13 +72,13 @@ public class GeoMasterDataBuilder {
                 .collect(Collectors.toList());
         List<LocationFunction> functions = detail.getFunctionCodes().stream()
                 .map(code -> LocationFunction.builder()
-                        .locationReferenceId(detail.getLocationId())
+                        .locationReferenceId((detail.getLocationId() != null) ? detail.getLocationId() : 0)
                         .functionCode(code.getCode()).build())
                 .collect(Collectors.toList());
         return Location.builder()
-                .id(detail.getLocationId())
+                .id((detail.getLocationId() != null) ? detail.getLocationId() : 0)
                 .countryReference(detail.getCountryId())
-                .subdivisionReference(detail.getSubdivisionId())
+                .subdivisionReference( (detail.getSubdivisionId() != 0) ? detail.getSubdivisionId() : null)
                 .standardName(detail.getStandardName())
                 .status(detail.getStatus())
                 .identifiers(identifiers)

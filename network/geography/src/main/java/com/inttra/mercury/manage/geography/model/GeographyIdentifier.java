@@ -70,7 +70,9 @@ public class GeographyIdentifier {
             com.inttra.mercury.geography.model.GeographyIdentifier<LocationIdentifierType> identifier = new com.inttra.mercury.geography.model.GeographyIdentifier<>();
             identifier.setType(LocationIdentifierType.valueOf(type));
             identifier.setValue(value);
-            identifier.setParentId(locationReferenceId);
+            if (locationReferenceId != null) {
+                identifier.setParentId(locationReferenceId);
+            }
             return Optional.ofNullable(identifier);
         }
         return Optional.empty();
