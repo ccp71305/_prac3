@@ -142,7 +142,6 @@ public class GeographyFileProcessService {
                         }
 
                     } catch (Exception e) {
-                        e.printStackTrace();
                         log.error("Error : " + e.getMessage());
                         geographyStagingDetail.setImportStatus(GeographyImportStatus.FAILED);
                         geographyStagingDetail.setImportStatusReason(e.getMessage());
