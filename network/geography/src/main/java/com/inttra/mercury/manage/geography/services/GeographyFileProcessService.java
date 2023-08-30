@@ -338,7 +338,7 @@ public class GeographyFileProcessService {
 
     private static Date convertStringToDate(String value) {
         try {
-            return Date.from(DEFAULT_DATE_FORMATTER.parse(value).toInstant());
+            return value != null ? Date.from(DEFAULT_DATE_FORMATTER.parse(value).toInstant()) : null;
         } catch (ParseException e) {
             return null;
         }
