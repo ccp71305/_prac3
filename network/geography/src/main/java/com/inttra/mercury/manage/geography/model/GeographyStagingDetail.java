@@ -182,7 +182,7 @@ public class GeographyStagingDetail {
 
     @JsonIgnore
     public boolean hasSameGeographyEntityId(Country country) {
-        return getGeographyEntityId().equals(country.getId());
+        return (getGeographyEntityId() != null) && getGeographyEntityId().equals(country.getId());
     }
 
     @JsonIgnore

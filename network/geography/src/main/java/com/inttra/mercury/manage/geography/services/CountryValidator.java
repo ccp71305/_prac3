@@ -61,7 +61,9 @@ public class CountryValidator extends GeographyValidator {
     private Optional<Country> getCountry(GeographyStagingDetail detail) {
         Optional<Country> country = Optional.empty();
         try {
-            country = Optional.ofNullable(countryDao.getCountryById(detail.getCountryId()));
+            if (detail.getCountryId() != null) {
+                country = Optional.ofNullable(countryDao.getCountryById(detail.getCountryId()));
+            }
 
             if(country.isEmpty()) {
                 Country searchRequest = Country.builder()

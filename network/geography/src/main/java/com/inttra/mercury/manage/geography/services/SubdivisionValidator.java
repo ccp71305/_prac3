@@ -60,7 +60,9 @@ public class SubdivisionValidator extends GeographyValidator {
     private Optional<Subdivision> getSubdivision(GeographyStagingDetail detail) {
         Optional<Subdivision> subdivision = Optional.empty();
         try {
-            subdivision = Optional.ofNullable(subdivisionDao.getSubdivisionById(detail.getSubdivisionId()));
+            if (detail.getSubdivisionId() != null) {
+                subdivision = Optional.ofNullable(subdivisionDao.getSubdivisionById(detail.getSubdivisionId()));
+            }
 
             if(subdivision.isEmpty()) {
                 Subdivision searchRequest = Subdivision.builder()
