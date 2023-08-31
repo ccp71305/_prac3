@@ -142,6 +142,7 @@ public class GeographyFileProcessService {
                         }
 
                     } catch (Exception e) {
+                        e.printStackTrace();
                         log.error("Error : " + e.getMessage());
                         geographyStagingDetail.setImportStatus(GeographyImportStatus.FAILED);
                         geographyStagingDetail.setImportStatusReason(e.getMessage());
@@ -284,6 +285,22 @@ public class GeographyFileProcessService {
                         break;
                     case "action":
                         geographyStagingDetail.setGeographyActionType(GeographyActionType.fromAttribute(value));
+                        break;
+
+                    case "comment1":
+                        geographyStagingDetail.setComment1(value);
+                        break;
+                    case "comment2":
+                        geographyStagingDetail.setComment2(value);
+                        break;
+                    case "comment3":
+                        geographyStagingDetail.setComment3(value);
+                        break;
+                    case "comment4":
+                        geographyStagingDetail.setComment4(value);
+                        break;
+                    case "comment5":
+                        geographyStagingDetail.setComment5(value);
                         break;
                 }
             }

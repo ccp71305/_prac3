@@ -61,7 +61,9 @@ public class LocationValidator extends GeographyValidator {
     private Optional<Location> getLocation(GeographyStagingDetail detail) {
         Optional<Location> location = Optional.empty();
         try {
-            location = Optional.ofNullable(locationDao.getLocationById(detail.getLocationId()));
+            if (detail.getLocationId() != null) {
+                location = Optional.ofNullable(locationDao.getLocationById(detail.getLocationId()));
+            }
 
             if(location.isEmpty()) {
                 Location searchRequest = Location.builder()

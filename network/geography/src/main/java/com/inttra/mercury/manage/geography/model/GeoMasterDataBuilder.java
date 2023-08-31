@@ -26,7 +26,7 @@ public class GeoMasterDataBuilder {
                 .map(str -> Aka.builder().value(str).build())
                 .collect(Collectors.toList());
         return Country.builder()
-                .id(detail.getCountryId())
+                .id((detail.getCountryId() != null) ? detail.getCountryId() : 0)
                 .standardName(detail.getStandardName())
                 .status(detail.getStatus())
                 .identifiers(identifiers)
