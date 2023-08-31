@@ -9,6 +9,7 @@ import com.google.common.base.Supplier;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.elasticsearch.JestClientRetryHandler;
+import com.inttra.mercury.oceanschedules.portpair.generator.interceptor.ElasticRequestInterceptor;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestClientFactory;
 import io.searchbox.client.config.HttpClientConfig;
@@ -20,6 +21,7 @@ import vc.inreach.aws.request.AWSSigner;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 /**
@@ -70,7 +72,7 @@ public class JestModule extends AbstractModule {
         final AWSSigner awsSigner = new AWSSigner(awsCredentialsProvider,
                 regionOrDefault, service, clock);
         final AWSSigningRequestInterceptor requestInterceptor = new AWSSigningRequestInterceptor(awsSigner);
-        final JestClientFactory factory = getFactory(requestInterceptor, retryHandler);
+        final JestClientFactory factory = getFactory(requestInterceptor, retryHandler,new ElasticRequestInterceptor());
 
         factory.setHttpClientConfig(new HttpClientConfig
                 .Builder(endpointUrl)
@@ -92,7 +94,7 @@ public class JestModule extends AbstractModule {
     private static final JestClient newUsernamePasswordClient(String endpointUrl, String username, String password,
                                                               int connTimeoutMillis, int readTimeoutMillis, HttpRequestRetryHandler retryHandler) {
 
-        final JestClientFactory factory = getFactory(null, retryHandler);
+        final JestClientFactory factory = getFactory(null, retryHandler, new ElasticRequestInterceptor());
 
         factory.setHttpClientConfig(new HttpClientConfig
                 .Builder(endpointUrl)
@@ -111,7 +113,7 @@ public class JestModule extends AbstractModule {
 
 
     private static JestClientFactory getFactory(AWSSigningRequestInterceptor requestInterceptor,
-                                                HttpRequestRetryHandler retryHandler) {
+                                                HttpRequestRetryHandler retryHandler, ElasticRequestInterceptor elasticRequestInterceptor) {
         final JestClientFactory factory = new JestClientFactory() {
             @Override
             protected HttpClientBuilder configureHttpClient(HttpClientBuilder builder) {
@@ -121,6 +123,9 @@ public class JestModule extends AbstractModule {
                 if (requestInterceptor != null) {
                     builder.addInterceptorLast(requestInterceptor);
                 }
+                if(elasticRequestInterceptor!=null){
+                    builder.addInterceptorLast(elasticRequestInterceptor);
+                }
                 return builder;
             }
 
@@ -128,6 +133,9 @@ public class JestModule extends AbstractModule {
             protected HttpAsyncClientBuilder configureHttpClient(HttpAsyncClientBuilder builder) {
                 if (requestInterceptor != null) {
                     builder.addInterceptorLast(requestInterceptor);
+                }
+                if(elasticRequestInterceptor!=null){
+                    builder.addInterceptorLast(elasticRequestInterceptor);
                 }
                 return builder;
             }
