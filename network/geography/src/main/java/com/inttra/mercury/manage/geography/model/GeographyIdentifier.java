@@ -12,9 +12,8 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
-import java.util.List;
+import java.util.Arrays;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -32,8 +31,9 @@ public class GeographyIdentifier {
     private String value;
 
     @JsonIgnore
-    public Optional<com.inttra.mercury.geography.model.GeographyIdentifier<CountryIdentifierType>> getCountryIdentifier(GeographyType geographyType) {
-        if(GeographyType.Country.equals(geographyType)) {
+    public Optional<com.inttra.mercury.geography.model.GeographyIdentifier<CountryIdentifierType>> getCountryIdentifier() {
+        // Type value matches Country IdentifierType value
+        if(Arrays.stream(CountryIdentifierType.values()).anyMatch(value -> value.name().equalsIgnoreCase(this.type))) {
             com.inttra.mercury.geography.model.GeographyIdentifier<CountryIdentifierType> identifier = new com.inttra.mercury.geography.model.GeographyIdentifier<>();
             identifier.setType(CountryIdentifierType.valueOf(type));
             identifier.setValue(value);
@@ -43,8 +43,8 @@ public class GeographyIdentifier {
     }
 
     @JsonIgnore
-    public Optional<com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>> getSubdivisionIdentifier(GeographyType geographyType) {
-        if(GeographyType.Subdivision.equals(geographyType)) {
+    public Optional<com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>> getSubdivisionIdentifier() {
+        if(Arrays.stream(SubdivisionIdentifierType.values()).anyMatch(value -> value.name().equalsIgnoreCase(this.type))) {
             com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType> identifier = new com.inttra.mercury.geography.model.GeographyIdentifier<>();
             identifier.setType(SubdivisionIdentifierType.valueOf(type));
             identifier.setValue(value);

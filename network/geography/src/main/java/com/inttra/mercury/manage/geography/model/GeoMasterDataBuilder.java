@@ -18,7 +18,7 @@ public class GeoMasterDataBuilder {
 
     public static Country buildCountry(GeographyStagingDetail detail) {
         List<GeographyIdentifier<CountryIdentifierType>> identifiers = detail.getIdentifiers().stream()
-                .map(stgIdentifier -> stgIdentifier.getCountryIdentifier((GeographyType.Country)))
+                .map(stgIdentifier -> stgIdentifier.getCountryIdentifier())
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .collect(Collectors.toList());
@@ -40,7 +40,7 @@ public class GeoMasterDataBuilder {
 
     public static Subdivision buildSubdivision(GeographyStagingDetail detail) {
         List<GeographyIdentifier<SubdivisionIdentifierType>> identifiers = detail.getIdentifiers().stream()
-                .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier((GeographyType.Subdivision)))
+                .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier())
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .collect(Collectors.toList());

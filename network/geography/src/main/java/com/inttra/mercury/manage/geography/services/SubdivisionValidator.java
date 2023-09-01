@@ -1,8 +1,8 @@
 package com.inttra.mercury.manage.geography.services;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
-import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
@@ -10,6 +10,10 @@ import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -28,27 +32,48 @@ public class SubdivisionValidator extends GeographyValidator {
 
     @Override
     protected boolean validateMasterDetails(GeographyStagingDetail detail) {
-        Optional<Subdivision> subdivision = getSubdivision(detail);
+        List<Subdivision> matchingSubdivisions = getMatchingSubdivisions(detail);
         switch (detail.getGeographyActionType()) {
             case ADD:
-                if(subdivision.isPresent() && detail.matches(subdivision.get(), detail.getGeographyActionType())) {
+
+                 /*
+                    During Add, Make sure no Subdivisions are present with
+                        1. Same ID
+                        2. Same Standard Name (withing a country)
+                        3. At least one matching identifier (along with the country)
+                 */
+
+                if(matchingSubdivisions != null && !matchingSubdivisions.isEmpty()) {
                     detail.setImportStatus(GeographyImportStatus.FAILED);
                     detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
                 }
                 break;
             case UPDATE:
-                if(subdivision.isPresent() && detail.matches(subdivision.get(), detail.getGeographyActionType())) {
-                    detail.setImportStatus(GeographyImportStatus.FAILED);
-                    detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB);
-                }
-                else if(subdivision.isEmpty()) {
+
+                /*
+                    During Update - Make sure
+                    1. Subdivision with the same ID exists
+                    2. No Other Subdivision exists with same name & at least one matching identifier (update request)
+                 */
+
+                if(!matchingSubdivisions.stream().anyMatch(matchingSubdivision -> detail.hasSameGeographyEntityId(matchingSubdivision))) {
                     detail.setImportStatus(GeographyImportStatus.FAILED);
                     detail.setImportStatusReason(Constants.FAILED_REASON_ENTITY_NOT_FOUND);
                 }
-                break;
+                else {
+                    List<Subdivision> otherMatchedSubdivisions = matchingSubdivisions.stream()
+                            .filter(matchingSubdivision -> !detail.hasSameGeographyEntityId(detail))
+                            .collect(Collectors.toList());
 
+                    if(otherMatchedSubdivisions.stream().anyMatch(otherMatchedSubdivision ->
+                            detail.hasSameGeographyStandardName(otherMatchedSubdivision) && detail.hasAtleastOneMatchingIdentifier(otherMatchedSubdivision))) {
+                        detail.setImportStatus(GeographyImportStatus.FAILED);
+                        detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB_NAME);
+                    }
+                }
+                break;
             case DELETE:
-                if(subdivision.isEmpty()) {
+                if(!matchingSubdivisions.stream().anyMatch(matchingSubdivision -> detail.hasSameGeographyEntityId(matchingSubdivision))) {
                     detail.setImportStatus(GeographyImportStatus.FAILED);
                     detail.setImportStatusReason(Constants.FAILED_REASON_ENTITY_NOT_FOUND);
                 }
@@ -57,28 +82,32 @@ public class SubdivisionValidator extends GeographyValidator {
         return !detail.importFailed();
     }
 
-    private Optional<Subdivision> getSubdivision(GeographyStagingDetail detail) {
-        Optional<Subdivision> subdivision = Optional.empty();
+    private List<Subdivision> getMatchingSubdivisions(GeographyStagingDetail detail) {
+        Map<Integer, Subdivision> matchingSubdivisions = new HashMap<>();
         try {
-            if (detail.getSubdivisionId() != null) {
-                subdivision = Optional.ofNullable(subdivisionDao.getSubdivisionById(detail.getSubdivisionId()));
+
+            if (detail.getSubdivisionId() != null && detail.getSubdivisionId() > 0) {
+                Optional.ofNullable(subdivisionDao.getSubdivisionById(detail.getSubdivisionId()))
+                        .ifPresent(matchedSubdivision -> matchingSubdivisions.put(matchedSubdivision.getId(), matchedSubdivision));
             }
 
-            if(subdivision.isEmpty()) {
-                Subdivision searchRequest = Subdivision.builder()
-                        .standardName(detail.getStandardName())
-                        .countryReference(detail.getCountryId())
-                        .identifiers(detail.getGeographyIdentifier().stream().map(identifier ->
-                                (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                .collect(Collectors.toList()))
-                        .build();
-                subdivision = subdivisionDao.getSubdivision(searchRequest).stream().findFirst();
+            if(detail.getGeographyIdentifier() != null) {
+                for (GeographyIdentifier geographyIdentifier: detail.getGeographyIdentifier()) {
+                      Subdivision searchRequestBySubdivision = Subdivision.builder()
+                              .standardName(detail.getStandardName())
+                              .countryReference(detail.getCountryId())
+                              .identifiers(Collections.singletonList(geographyIdentifier))
+                              .build();
+                      subdivisionDao.getSubdivision(searchRequestBySubdivision)
+                              .stream().filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
+                              .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+                    }
+                }
             }
-        }
         catch (Exception ex) {
-            subdivision = Optional.empty();
+            log.error("Exception while fetching matching subdivisions ", ex);
         }
-        return subdivision;
+        return matchingSubdivisions.values().stream().collect(Collectors.toList());
     }
 
     @Override

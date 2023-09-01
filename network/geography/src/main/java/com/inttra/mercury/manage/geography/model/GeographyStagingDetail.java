@@ -251,11 +251,17 @@ public class GeographyStagingDetail {
 
     @JsonIgnore
     public boolean hasAtleastOneMatchingIdentifier(Country country) {
+        if(country == null || country.getIdentifiers() == null || country.getIdentifiers().isEmpty()) {
+            return false;
+        }
         return this.getGeographyIdentifier().stream().anyMatch(identifier -> CollectionSupport.collectionHas(country.getIdentifiers(), identifier));
     }
 
     @JsonIgnore
     public boolean hasAtleastOneMatchingIdentifier(Subdivision subdivision) {
+        if(subdivision == null || subdivision.getIdentifiers() == null || subdivision.getIdentifiers().isEmpty()) {
+            return false;
+        }
         return this.getGeographyIdentifier().stream().anyMatch(identifier -> CollectionSupport.collectionHas(subdivision.getIdentifiers(), identifier));
     }
 
@@ -292,28 +298,6 @@ public class GeographyStagingDetail {
         List<String> locationAlternateNames = location.getAka() == null ? Collections.emptyList() : location.getAka().stream()
                 .map(aka -> aka.getValue()).collect(Collectors.toList());
         return match(reqAlternateNames, locationAlternateNames);
-    }
-
-    @JsonIgnore
-    public boolean matches(Country country, GeographyActionType actionType) {
-        switch (actionType) {
-            case ADD:
-                return (this.hasSameGeographyEntityId(country)
-                        || this.hasSameGeographyStandardName(country)
-                        || this.hasAtleastOneMatchingIdentifier(country));
-
-            case UPDATE:
-                return (this.hasSameGeographyEntityId(country)
-                        && this.hasSameGeographyStandardName(country)
-                        && this.hasSameGeographyIdentifiers(country)
-                        && this.hasSameGeographyAlternateNames(country));
-
-            case DELETE:
-                throw new IllegalStateException("Invalid action for duplicate check");
-
-            default:
-                throw new IllegalArgumentException("Invalid action type");
-        }
     }
 
     @JsonIgnore
@@ -366,14 +350,14 @@ public class GeographyStagingDetail {
         switch (this.getGeographyType()) {
             case Country:
                 return this.getIdentifiers().stream()
-                        .map(stgIdentifier -> stgIdentifier.getCountryIdentifier(getGeographyType()))
+                        .map(stgIdentifier -> stgIdentifier.getCountryIdentifier())
                         .filter(Optional::isPresent)
                         .map(Optional::get)
                         .collect(Collectors.toList());
 
             case Subdivision:
                 return this.getIdentifiers().stream()
-                        .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier(getGeographyType()))
+                        .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier())
                         .filter(Optional::isPresent)
                         .map(Optional::get)
                         .collect(Collectors.toList());
