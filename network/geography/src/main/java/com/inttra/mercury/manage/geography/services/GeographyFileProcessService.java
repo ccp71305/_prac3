@@ -259,18 +259,6 @@ public class GeographyFileProcessService {
                     case "standardName":
                         geographyStagingDetail.setStandardName(value);
                         break;
-                    case "createdDate":
-                        geographyStagingDetail.setCreatedDate(convertStringToDate(value));
-                        break;
-                    case "createdBy":
-                        geographyStagingDetail.setCreatedBy(value);
-                        break;
-                    case "lastModifiedDate":
-                        geographyStagingDetail.setLastModifiedDate(convertStringToDate(value));
-                        break;
-                    case "lastModifiedBy":
-                        geographyStagingDetail.setLastModifiedBy(value);
-                        break;
                     case "identifiers":
                         geographyStagingDetail.setIdentifiers(getIdentifiers(value));
                         break;
