@@ -204,23 +204,57 @@ public interface GeographyStagingMapper {
     @Select("SELECT DISTINCT fileName  from Network.GeographyStagingDetail")
     List<String> getDistinctFileName();
 
-    @Select("SELECT standardName, importStatus, importStatusReason, countryId, " +
-            " geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
-            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
+    @Select("SELECT gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId, " +
+            " gsd.geographyActionType as action, " +
+            " gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, gsd.lastModifiedBy, " +
+            " gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5, " +
+            " an.attribute_value AS alternateNames, idn.identifiers " +
+            " FROM Network.GeographyStagingDetail gsd " +
+            " JOIN (" +
+            " SELECT stagingId, " +
+            " GROUP_CONCAT(DISTINCT (CONCAT(attribute_type, '-', attribute_value)) SEPARATOR '|') AS identifiers " +
+            " FROM Network.GeographyStagingDetail_Attributes WHERE attribute_type NOT IN ('FunctionCode', 'AlternateName')) idn " +
+            " ON gsd.id = idn.stagingId " +
+            " JOIN (" +
+            " SELECT stagingId, attribute_value FROM Network.GeographyStagingDetail_Attributes WHERE attribute_type = 'AlternateName') an " +
+            " ON gsd.id = an.stagingId " +
             " WHERE fileId = #{fileId} AND geographyType = 'Country'")
     List<CountryDetail> getAllCountry(@Param("fileId") Integer fileId);
 
 
-    @Select("SELECT standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
-            " geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
-            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
+    @Select("SELECT gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId AS countryReferenceId, " +
+            " gsd.subdivisionId, gsd.geographyActionType as action, " +
+            " gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, gsd.lastModifiedBy, " +
+            " gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5, " +
+            " an.attribute_value AS alternateNames, idn.identifiers " +
+            " FROM Network.GeographyStagingDetail gsd " +
+            " JOIN (" +
+            " SELECT stagingId, " +
+            " GROUP_CONCAT(DISTINCT (CONCAT(attribute_type, '-', attribute_value)) SEPARATOR '|') AS identifiers " +
+            " FROM Network.GeographyStagingDetail_Attributes WHERE attribute_type NOT IN ('FunctionCode', 'AlternateName')) idn " +
+            " ON gsd.id = idn.stagingId " +
+            " JOIN (" +
+            " SELECT stagingId, attribute_value FROM Network.GeographyStagingDetail_Attributes WHERE attribute_type = 'AlternateName') an " +
+            " ON gsd.id = an.stagingId " +
             " WHERE fileId = #{fileId} AND geographyType = 'Subdivision'")
     List<SubdivisionDetail> getAllSubDivision(@Param("fileId") Integer fileId);
 
-    @Select("SELECT standardName, importStatus, importStatusReason, countryId, subdivisionId, " +
-            " locationId, geographyActionType as action, createdDate, createdBy, lastModifiedDate, " +
-            " lastModifiedBy, comment1, comment2, comment3, comment4, comment5 FROM Network.GeographyStagingDetail " +
-            " WHERE fileId = #{fileId} AND geographyType = 'Location'")
+    @Select("SELECT gsd.standardName, gsd.importStatus, gsd.importStatusReason, gsd.countryId AS countryReferenceId, " +
+            " gsd.subdivisionId AS subdivisionReferenceId, gsd.locationId, gsd.geographyActionType as action, " +
+            " gsd.createdDate, gsd.createdBy, gsd.lastModifiedDate, gsd.lastModifiedBy, " +
+            " gsd.comment1, gsd.comment2, gsd.comment3, gsd.comment4, gsd.comment5, " +
+            " an.attribute_value AS alternateNames, " +
+            " GROUP_CONCAT(DISTINCT (fc.attribute_value) SEPARATOR '|') AS functionCodes, " +
+            " GROUP_CONCAT(DISTINCT (CONCAT(idn.attribute_type, '-', idn.attribute_value)) SEPARATOR '|') AS identifiers " +
+            " FROM Network.GeographyStagingDetail gsd " +
+            " JOIN (SELECT stagingId, attribute_type, attribute_value FROM Network.GeographyStagingDetail_Attributes " +
+            " WHERE attribute_type NOT IN ('FunctionCode', 'AlternateName')) idn " +
+            " ON gsd.id = idn.stagingId " +
+            " JOIN (SELECT stagingId, attribute_value FROM Network.GeographyStagingDetail_Attributes WHERE attribute_type = 'AlternateName') an " +
+            " ON gsd.id = an.stagingId " +
+            " JOIN (SELECT stagingId, attribute_value FROM Network.GeographyStagingDetail_Attributes WHERE attribute_type = 'FunctionCode') fc " +
+            " ON gsd.id = fc.stagingId " +
+            " WHERE gsd.fileId = #{fileId} AND gsd.geographyType = 'Location'")
     List<LocationDetail> getAllLocation(@Param("fileId") Integer fileId);
 
     @Select("SELECT COUNT(1) FROM  Network.GeographyStagingDetail WHERE fileId = #{fileId} AND importStatus != 'SUCCEED'")
