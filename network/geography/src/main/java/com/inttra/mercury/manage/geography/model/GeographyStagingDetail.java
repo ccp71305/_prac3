@@ -187,12 +187,12 @@ public class GeographyStagingDetail {
 
     @JsonIgnore
     public boolean hasSameGeographyEntityId(Subdivision subdivision) {
-        return getGeographyEntityId().equals(subdivision.getId());
+        return (getGeographyEntityId() != null) && getGeographyEntityId().equals(subdivision.getId());
     }
 
     @JsonIgnore
     public boolean hasSameGeographyEntityId(Location location) {
-        return getGeographyEntityId().equals(location.getId());
+        return (getGeographyEntityId() != null) && getGeographyEntityId().equals(location.getId());
     }
 
     @JsonIgnore
