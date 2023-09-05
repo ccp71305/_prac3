@@ -1,5 +1,6 @@
 package com.inttra.mercury.manage.geography.services;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyIdentifier;
@@ -28,7 +29,9 @@ public abstract class GeographyValidator {
     protected boolean validateCellMissingValues(GeographyStagingDetail detail) {
         if(detail.isGeographyEntityMissingValues()) {
             detail.setImportStatus(GeographyImportStatus.FAILED);
-            detail.setImportStatusReason(Constants.FAILED_REASON_MISSING_DATA);
+            if (Strings.isNullOrEmpty(detail.getImportStatusReason())) {
+                detail.setImportStatusReason(Constants.FAILED_REASON_MISSING_DATA);
+            }
         }
         return !detail.importFailed();
     }

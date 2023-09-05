@@ -349,17 +349,20 @@ public class GeographyFileProcessService {
     }
 
     private List<GeographyIdentifier> getIdentifiers(String value) {
-        List<GeographyIdentifier> results = new ArrayList<>();
-        String[] identifiers = value.split("\\|");
-        for (String identifier : identifiers) {
-            String[] typeAndValue = identifier.split("-");
-            if (typeAndValue.length == 2) {
-                results.add(GeographyIdentifier.builder().type(typeAndValue[0]).value(typeAndValue[1]).build());
-            } else if (typeAndValue.length == 1) {
-                results.add(GeographyIdentifier.builder().type(typeAndValue[0]).build());
+        if (!Strings.isNullOrEmpty(value)) {
+            List<GeographyIdentifier> results = new ArrayList<>();
+            String[] identifiers = value.split("\\|");
+            for (String identifier : identifiers) {
+                String[] typeAndValue = identifier.split("-");
+                if (typeAndValue.length == 2) {
+                    results.add(GeographyIdentifier.builder().type(typeAndValue[0]).value(typeAndValue[1]).build());
+                } else if (typeAndValue.length == 1) {
+                    results.add(GeographyIdentifier.builder().type(typeAndValue[0]).build());
+                }
             }
+            return results;
         }
-        return results;
+        return null;
     }
 
     private List<FunctionCode> getFunctionCodes(String value) {

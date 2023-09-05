@@ -20,5 +20,9 @@ public class Constants {
     public static final String FAILED_REASON_DUPLICATE_DATA_MASTER_DB_NAME = "Duplicate data in master database - Standard Name";
     public static final String FAILED_REASON_DUPLICATE_DATA_MASTER_DB_IDENTIFIER = "Duplicate data in master database - Identifier";
     public static final String FAILED_REASON_MISSING_DATA = "Missing Data";
+    public static final String FAILED_REASON_MISSING_STANDARD_NAME = "Missing standard name";
+    public static final String FAILED_REASON_MISSING_IDENTIFIER = "Missing identifier";
+    public static final String FAILED_REASON_MISSING_ENTITY_ID = "Missing entity id";
+    public static final String FAILED_REASON_MISSING_COUNTRY_ID = "Missing country id";
     public static final String FAILED_REASON_ENTITY_NOT_FOUND = "Entity not found in Master database";
 }

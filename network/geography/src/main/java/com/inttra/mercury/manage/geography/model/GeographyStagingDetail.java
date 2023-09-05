@@ -107,9 +107,9 @@ public class GeographyStagingDetail {
     public boolean isSubdivisionMissingValues() {
         switch (this.getGeographyActionType()) {
             case ADD:
-                return isMissingName() || isMissingIdentifiers() || this.countryId == null || this.countryId == 0;
+                return isMissingName() || isMissingIdentifiers() || isMissingCountryId();
             case UPDATE:
-                return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || this.countryId == null || this.countryId == 0;
+                return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isMissingCountryId();
             case DELETE:
                 return isMissingEntityId();
             default:
@@ -121,9 +121,9 @@ public class GeographyStagingDetail {
     public boolean isLocationMissingValues() {
         switch (this.getGeographyActionType()) {
             case ADD:
-                return isMissingName() || isMissingIdentifiers() || this.countryId == null || this.countryId == 0;
+                return isMissingName() || isMissingIdentifiers() || isMissingCountryId();
             case UPDATE:
-                return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || this.countryId == null || this.countryId == 0;
+                return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isMissingCountryId();
             case DELETE:
                 return isMissingEntityId();
             default:
@@ -133,18 +133,39 @@ public class GeographyStagingDetail {
 
     @JsonIgnore
     private boolean isMissingName() {
-        return Strings.isNullOrEmpty(this.standardName);
+        boolean result = Strings.isNullOrEmpty(this.standardName);
+        if (result) {
+            this.setImportStatusReason(Constants.FAILED_REASON_MISSING_STANDARD_NAME);
+        }
+        return result;
     }
 
     @JsonIgnore
     private boolean isMissingIdentifiers() {
-        return identifiers == null || identifiers.isEmpty();
+        boolean result =  identifiers == null || identifiers.isEmpty();
+        if (result) {
+            this.setImportStatusReason(Constants.FAILED_REASON_MISSING_IDENTIFIER);
+        }
+        return result;
     }
 
     @JsonIgnore
     private boolean isMissingEntityId() {
         Integer entityId = getGeographyEntityId();
-        return entityId == null || entityId == 0;
+        boolean result =  entityId == null || entityId == 0;
+        if (result) {
+            this.setImportStatusReason(Constants.FAILED_REASON_MISSING_ENTITY_ID);
+        }
+        return result;
+    }
+
+    @JsonIgnore
+    private boolean isMissingCountryId() {
+        boolean result = this.countryId == null || this.countryId == 0;
+        if (result) {
+            this.setImportStatusReason(Constants.FAILED_REASON_MISSING_COUNTRY_ID);
+        }
+        return result;
     }
 
     @JsonIgnore
