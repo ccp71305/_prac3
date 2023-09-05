@@ -91,43 +91,61 @@ public class GeographyStagingDetail {
 
     @JsonIgnore
     public boolean isCountryMissingValues() {
-        switch (this.getGeographyActionType()) {
-            case ADD:
-                return isMissingName() || isMissingIdentifiers();
-            case UPDATE:
-                return isMissingEntityId() || isMissingName() || isMissingIdentifiers();
-            case DELETE:
-                return isMissingEntityId();
-            default:
-                return false;
+        if (geographyActionType != null) {
+            switch (this.getGeographyActionType()) {
+                case ADD:
+                    return isMissingName() || isMissingIdentifiers();
+                case UPDATE:
+                    return isMissingEntityId() || isMissingName() || isMissingIdentifiers();
+                case DELETE:
+                    return isMissingEntityId();
+                default:
+                    return false;
+            }
+        } else {
+            this.setImportStatus(GeographyImportStatus.FAILED);
+            this.setImportStatusReason(Constants.FAILED_REASON_MISSING_ACTION_TYPE);
+            return true;
         }
     }
 
     @JsonIgnore
     public boolean isSubdivisionMissingValues() {
-        switch (this.getGeographyActionType()) {
-            case ADD:
-                return isMissingName() || isMissingIdentifiers() || isMissingCountryId();
-            case UPDATE:
-                return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isMissingCountryId();
-            case DELETE:
-                return isMissingEntityId();
-            default:
-                return false;
+        if (geographyActionType != null) {
+            switch (this.getGeographyActionType()) {
+                case ADD:
+                    return isMissingName() || isMissingIdentifiers() || isMissingCountryId();
+                case UPDATE:
+                    return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isMissingCountryId();
+                case DELETE:
+                    return isMissingEntityId();
+                default:
+                    return false;
+            }
+        } else {
+            this.setImportStatus(GeographyImportStatus.FAILED);
+            this.setImportStatusReason(Constants.FAILED_REASON_MISSING_ACTION_TYPE);
+            return true;
         }
     }
 
     @JsonIgnore
     public boolean isLocationMissingValues() {
-        switch (this.getGeographyActionType()) {
-            case ADD:
-                return isMissingName() || isMissingIdentifiers() || isMissingCountryId();
-            case UPDATE:
-                return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isMissingCountryId();
-            case DELETE:
-                return isMissingEntityId();
-            default:
-                return false;
+        if (geographyActionType != null) {
+            switch (this.getGeographyActionType()) {
+                case ADD:
+                    return isMissingName() || isMissingIdentifiers() || isMissingCountryId();
+                case UPDATE:
+                    return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isMissingCountryId();
+                case DELETE:
+                    return isMissingEntityId();
+                default:
+                    return false;
+            }
+        } else {
+            this.setImportStatus(GeographyImportStatus.FAILED);
+            this.setImportStatusReason(Constants.FAILED_REASON_MISSING_ACTION_TYPE);
+            return true;
         }
     }
 
