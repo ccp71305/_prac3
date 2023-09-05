@@ -213,7 +213,7 @@ public class GeographyMasterService {
         /*
          * call countryDao.upsertCountry to update country
          * */
-        Country updatedCountry = countryDao.upsertCountry(country);
+        Country updatedCountry = countryDao.updateCountry(country);
         if (updatedCountry == null) {
             throw new Exception("Not able to update country");
         }
@@ -283,7 +283,7 @@ public class GeographyMasterService {
          * call service api to update subdivision
          * */
 
-        Subdivision updatedSubdivision = subdivisionDao.upsertSubdivision(subdivision);
+        Subdivision updatedSubdivision = subdivisionDao.updateSubdivision(subdivision);
         if (updatedSubdivision == null) {
             throw new Exception("Not able to update subdivision");
         }
@@ -341,7 +341,7 @@ public class GeographyMasterService {
          * call locationDao.upsertLocation() to update location
          * */
 
-        Location updatedLocation = locationDao.upsertLocation(location);
+        Location updatedLocation = locationDao.updateLocation(location);
         if (updatedLocation == null) {
             throw new Exception("Not able to update location");
         }

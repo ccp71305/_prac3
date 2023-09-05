@@ -46,6 +46,30 @@ public class SubdivisionDao {
     }
 
     @Transactional
+    public Subdivision updateSubdivision(Subdivision subdivision) throws IOException {
+        subdivision.setLastModifiedDateUtc(new Date());
+        mapper.update(subdivision);
+
+        if (subdivision.getIdentifiers() != null) {
+            mapper.deleteIdentifiers(subdivision.getId());
+            for (GeographyIdentifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
+                identifier.setParentId(subdivision.getId());
+                mapper.insertIdentifiers(identifier);
+            }
+        }
+
+        if (subdivision.getAka() != null) {
+            mapper.deleteAka(subdivision.getId());
+            for (Aka aka : subdivision.getAka()) {
+                aka.setParentId(subdivision.getId());
+                mapper.insertAka(aka);
+            }
+        }
+
+        return getSubdivisionById(subdivision.getId());
+    }
+
+    @Transactional
     public Subdivision upsertSubdivision(Subdivision subdivision) throws IOException {
         subdivision.setLastModifiedDateUtc(new Date());
         mapper.update(subdivision);
