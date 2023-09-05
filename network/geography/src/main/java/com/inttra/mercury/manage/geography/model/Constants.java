@@ -17,6 +17,8 @@ public class Constants {
     
     public static final String FAILED_REASON_DUPLICATE_DATA = "Duplicate Data";
     public static final String FAILED_REASON_DUPLICATE_DATA_MASTER_DB = "Duplicate data in master database";
+    public static final String FAILED_REASON_DUPLICATE_DATA_MASTER_DB_NAME = "Duplicate data in master database - Standard Name";
+    public static final String FAILED_REASON_DUPLICATE_DATA_MASTER_DB_IDENTIFIER = "Duplicate data in master database - Identifier";
     public static final String FAILED_REASON_MISSING_DATA = "Missing Data";
     public static final String FAILED_REASON_ENTITY_NOT_FOUND = "Entity not found in Master database";
 }

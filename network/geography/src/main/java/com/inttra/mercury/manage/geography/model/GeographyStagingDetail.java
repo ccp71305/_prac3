@@ -251,11 +251,17 @@ public class GeographyStagingDetail {
 
     @JsonIgnore
     public boolean hasAtleastOneMatchingIdentifier(Country country) {
+        if(country == null || country.getIdentifiers() == null || country.getIdentifiers().isEmpty()) {
+            return false;
+        }
         return this.getGeographyIdentifier().stream().anyMatch(identifier -> CollectionSupport.collectionHas(country.getIdentifiers(), identifier));
     }
 
     @JsonIgnore
     public boolean hasAtleastOneMatchingIdentifier(Subdivision subdivision) {
+        if(subdivision == null || subdivision.getIdentifiers() == null || subdivision.getIdentifiers().isEmpty()) {
+            return false;
+        }
         return this.getGeographyIdentifier().stream().anyMatch(identifier -> CollectionSupport.collectionHas(subdivision.getIdentifiers(), identifier));
     }
 
@@ -295,85 +301,19 @@ public class GeographyStagingDetail {
     }
 
     @JsonIgnore
-    public boolean matches(Country country, GeographyActionType actionType) {
-        switch (actionType) {
-            case ADD:
-                return (this.hasSameGeographyEntityId(country)
-                        || this.hasSameGeographyStandardName(country)
-                        || this.hasAtleastOneMatchingIdentifier(country));
-
-            case UPDATE:
-                return (this.hasSameGeographyEntityId(country)
-                        && this.hasSameGeographyStandardName(country)
-                        && this.hasSameGeographyIdentifiers(country)
-                        && this.hasSameGeographyAlternateNames(country));
-
-            case DELETE:
-                throw new IllegalStateException("Invalid action for duplicate check");
-
-            default:
-                throw new IllegalArgumentException("Invalid action type");
-        }
-    }
-
-    @JsonIgnore
-    public boolean matches(Subdivision subdivision, GeographyActionType actionType) {
-        switch (actionType) {
-            case ADD:
-                return (this.hasSameGeographyEntityId(subdivision)
-                        || this.hasSameGeographyStandardName(subdivision)
-                        || this.hasAtleastOneMatchingIdentifier(subdivision));
-
-            case UPDATE:
-                return (this.hasSameGeographyEntityId(subdivision)
-                        && this.hasSameGeographyStandardName(subdivision)
-                        && this.hasSameGeographyIdentifiers(subdivision)
-                        && this.hasSameGeographyAlternateNames(subdivision));
-
-            case DELETE:
-                throw new IllegalStateException("Invalid action for duplicate check");
-
-            default:
-                throw new IllegalArgumentException("Invalid action type");
-        }
-    }
-
-    @JsonIgnore
-    public boolean matches(Location location, GeographyActionType actionType) {
-        switch (actionType) {
-            case ADD:
-                return (this.hasSameGeographyEntityId(location)
-                        || this.hasSameGeographyStandardName(location)
-                        || this.hasAtleastOneMatchingIdentifier(location));
-
-            case UPDATE:
-                return (this.hasSameGeographyEntityId(location)
-                        && this.hasSameGeographyStandardName(location)
-                        && this.hasSameGeographyIdentifiers(location)
-                        && this.hasSameGeographyAlternateNames(location));
-
-            case DELETE:
-                throw new IllegalStateException("Invalid action for duplicate check");
-
-            default:
-                throw new IllegalArgumentException("Invalid action type");
-        }
-    }
-
-    @JsonIgnore
     public List<com.inttra.mercury.geography.model.GeographyIdentifier> getGeographyIdentifier() {
 
         switch (this.getGeographyType()) {
             case Country:
                 return this.getIdentifiers().stream()
-                        .map(stgIdentifier -> stgIdentifier.getCountryIdentifier(getGeographyType()))
+                        .map(stgIdentifier -> stgIdentifier.getCountryIdentifier())
                         .filter(Optional::isPresent)
                         .map(Optional::get)
                         .collect(Collectors.toList());
 
             case Subdivision:
                 return this.getIdentifiers().stream()
-                        .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier(getGeographyType()))
+                        .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier())
                         .filter(Optional::isPresent)
                         .map(Optional::get)
                         .collect(Collectors.toList());
@@ -400,6 +340,7 @@ public class GeographyStagingDetail {
         return GeographyImportStatus.FAILED.equals(this.getImportStatus());
     }
 
+    @JsonIgnore
     public static GeographyStagingDetailBuilder buildWithCountry(Country country) {
         List<GeographyIdentifier> identifiers = null;
         if(country.getIdentifiers() != null && !country.getIdentifiers().isEmpty()) {
@@ -419,6 +360,7 @@ public class GeographyStagingDetail {
                 .alternateNames(country.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()));
     }
 
+    @JsonIgnore
     public static GeographyStagingDetailBuilder buildWithSubdivision(Subdivision subdivision) {
         List<GeographyIdentifier> identifiers = null;
         if(subdivision.getIdentifiers() != null && !subdivision.getIdentifiers().isEmpty()) {
@@ -439,6 +381,7 @@ public class GeographyStagingDetail {
                 .alternateNames(subdivision.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()));
     }
 
+    @JsonIgnore
     public static GeographyStagingDetailBuilder buildWithLocation(Location location) {
         List<GeographyIdentifier> identifiers = null;
         if(location.getIdentifiers() != null && !location.getIdentifiers().isEmpty()) {
