@@ -257,7 +257,7 @@ public class GeographyFileProcessService {
                         locationId = value;
                         break;
                     case "standardName":
-                        geographyStagingDetail.setStandardName(value);
+                        geographyStagingDetail.setStandardName((value != null) ? value : "");
                         break;
                     case "identifiers":
                         geographyStagingDetail.setIdentifiers(getIdentifiers(value));
