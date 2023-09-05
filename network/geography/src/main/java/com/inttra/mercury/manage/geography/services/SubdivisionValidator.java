@@ -62,7 +62,7 @@ public class SubdivisionValidator extends GeographyValidator {
                 }
                 else {
                     List<Subdivision> otherMatchedSubdivisions = matchingSubdivisions.stream()
-                            .filter(matchingSubdivision -> !detail.hasSameGeographyEntityId(detail))
+                            .filter(matchingSubdivision -> !detail.hasSameGeographyEntityId(matchingSubdivision))
                             .collect(Collectors.toList());
 
                     if(otherMatchedSubdivisions.stream().anyMatch(otherMatchedSubdivision ->
