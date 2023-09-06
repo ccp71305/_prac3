@@ -7,6 +7,7 @@ import com.inttra.mercury.bl.service.EblDocumentCommonService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.BadRequestException;
@@ -40,7 +41,7 @@ public class EblDocumentCommonResource {
     }
 
     @GET
-    // TODO : add role
+    @RolesAllowed("EBL_ACTION_USER")
     @Path("/summary")
     @Produces(MediaType.APPLICATION_JSON)
     public List<EblDocument> getEblProviderDocuments(
@@ -62,7 +63,7 @@ public class EblDocumentCommonResource {
     }
 
     @GET
-    // TODO : add role
+    @RolesAllowed("EBL_ACTION_USER")
     @Path("/history/{eblNumber}")
     @Produces(MediaType.APPLICATION_JSON)
     public List<EblDocument> getEblProviderDocumentsHistory(
@@ -73,7 +74,7 @@ public class EblDocumentCommonResource {
     }
 
     @GET
-    // TODO : add role
+    @RolesAllowed("EBL_ACTION_USER")
     @Path("/downloadfile/{id}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response downloadEblDocuments(
