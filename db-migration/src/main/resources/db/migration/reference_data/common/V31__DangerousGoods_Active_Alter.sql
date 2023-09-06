@@ -1,0 +1,1 @@
+ALTER table DangerousGoods ADD active varchar(1) DEFAULT 1;

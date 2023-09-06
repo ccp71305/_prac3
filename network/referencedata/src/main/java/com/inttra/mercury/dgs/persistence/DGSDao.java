@@ -32,4 +32,9 @@ public class DGSDao {
                     Response.Status.BAD_REQUEST);
         }
     }
+
+    public int updateStatus(imdg, status){
+        return dgsMapper.updateActiveStatus(imdg,active);
+    }
+
 }

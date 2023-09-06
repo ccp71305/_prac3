@@ -23,4 +23,8 @@ public class DGSService {
     public DGSDetails getDGSByUndgNumberAndVariant(String undg, String variant) {
         return  dgsDao.getDGSByUndgNumberAndVariant(undg, variant);
     }
+
+    public int updateActiveStatus(String imdg, String status) {
+        return  dgsDao.updateStatus(imdg, status);
+    }
 }
