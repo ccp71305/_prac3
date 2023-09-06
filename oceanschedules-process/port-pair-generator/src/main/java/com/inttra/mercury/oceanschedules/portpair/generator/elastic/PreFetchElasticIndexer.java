@@ -22,6 +22,8 @@ import io.searchbox.core.Delete;
 import io.searchbox.core.Ping;
 import io.searchbox.core.Update;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -55,22 +57,39 @@ public class PreFetchElasticIndexer {
 
     public void updatePreFetchCache(Set<InttraSchedule> inttraSchedules) {
         inttraSchedules.parallelStream().forEach(inttraSchedule -> {
-            try {
-                String inttraScheduleString = OBJECT_MAPPER.writeValueAsString(inttraSchedule);
-                String prefetchElasticPayload = "{ \"doc\" : " + inttraScheduleString +
-                        ", \"doc_as_upsert\" : true}";
-                Action action = new Update.Builder(prefetchElasticPayload).index(INDEX_PREFIX+"-"+inttraSchedule.getScac().toLowerCase()+"-"+INDEX_DATE_SUFFIX)
-                        .type("os-pre-fetch")
-                        .id(buildElasticIdentifier(inttraSchedule))
-                        .build();
-                submit(action);
-            } catch (JsonProcessingException e) {
-                throw new RuntimeException(e);
+            if (validInttraScedule(inttraSchedule)) {
+                try {
+                    String inttraScheduleString = OBJECT_MAPPER.writeValueAsString(inttraSchedule);
+                    String prefetchElasticPayload = "{ \"doc\" : " + inttraScheduleString +
+                            ", \"doc_as_upsert\" : true}";
+                    Action action = new Update.Builder(prefetchElasticPayload).index(INDEX_PREFIX + "-" + inttraSchedule.getScac().toLowerCase() + "-" + INDEX_DATE_SUFFIX)
+                            .type("os-pre-fetch")
+                            .id(buildElasticIdentifier(inttraSchedule))
+                            .build();
+                    submit(action);
+                } catch (Exception e) {
+                    log.error("Exception in updating prefetch index for inttraschedule {} ",inttraSchedule ,e);
+                }
+            }else{
+                log.warn("Fields missing. Ignoring prefetch index update for inttraschedule {} ",inttraSchedule);
             }
         });
 
 
 
+    }
+
+    private boolean validInttraScedule(InttraSchedule inttraSchedule) {
+        if (inttraSchedule != null &&
+                StringUtils.isNotBlank(inttraSchedule.getScac()) &&
+                StringUtils.isNotBlank(inttraSchedule.getVesselName()) &&
+                StringUtils.isNotBlank(inttraSchedule.getVoyageNumber()) &&
+                StringUtils.isNotBlank(inttraSchedule.getOriginUnloc()) &&
+                StringUtils.isNotBlank(inttraSchedule.getDestinationUnloc())) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
 
