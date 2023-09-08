@@ -106,12 +106,10 @@ public class PreFetchElasticIndexer {
                 List<IndexDetail> indexDetails = OBJECT_MAPPER.readValue(indexDetailString, new TypeReference<List<IndexDetail>>() {
                 });
                 if (indexDetails != null && indexDetails.size() > 0) {
-                    indexDetails.stream().filter(x -> x.getIndex().startsWith(INDEX_PREFIX)).collect(Collectors.toList());
+                    return indexDetails.stream().filter(x -> x.getIndex().startsWith(INDEX_PREFIX)).collect(Collectors.toList());
                 } else {
-                    Collections.emptyList();
+                    return Collections.emptyList();
                 }
-                return indexDetails;
-
             } catch (JsonProcessingException e) {
                 throw new RuntimeException(e);
             }
