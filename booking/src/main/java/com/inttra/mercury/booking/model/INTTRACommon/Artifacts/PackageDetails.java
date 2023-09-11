@@ -52,7 +52,7 @@ public class PackageDetails {
     @ApiModelProperty(value = "Universal EDI package code. Required if typeCode provided.")
     private String typeValue;
 
-    @Size(max = 35, message = ERROR_999990)
+    //@Size(max = 35, message = ERROR_999990)
     @ApiModelProperty(value = "Description of the outer package type.")
     private String typeDescription;
 
@@ -68,7 +68,7 @@ public class PackageDetails {
     @ApiModelProperty(value = "Universal EDI package code. Required if inTypeCode is provided.")
     private String inTypeValue;
 
-    @Size(max = 35, message = ERROR_999990)
+    //@Size(max = 35, message = ERROR_999990)
     @ApiModelProperty(value = "Description of the inner package type.")
     private String inTypeDescription;
 
@@ -84,7 +84,7 @@ public class PackageDetails {
     @ApiModelProperty(value = "Universal EDI package code.")
     private String inInTypeValue;
 
-    @Size(max = 35, message = ERROR_999990)
+    //@Size(max = 35, message = ERROR_999990)
     @ApiModelProperty(value = "Description of the inner inner package type.")
     private String inInTypeDescription;
 
@@ -126,6 +126,8 @@ public class PackageDetails {
     @Valid
     private List<DangerousGoods> dangerousGoods;
 
+    @JsonIgnore
+    private Integer cargoItemNumber;
 
     public void addSplitGoodsDetail(SplitGoodsDetails splitGoodsDetails) {
         if (this.splitGoodsDetailsList == null) {
@@ -152,6 +154,22 @@ public class PackageDetails {
     public PackageTypeCodeType calcPackageTypeCodeType() {
         try {
             return PackageTypeCodeType.valueOf(typeCode);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    public PackageTypeCodeType calcInPackageTypeCodeType() {
+        try {
+            return PackageTypeCodeType.valueOf(inTypeCode);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    public PackageTypeCodeType calcInInPackageTypeCodeType() {
+        try {
+            return PackageTypeCodeType.valueOf(inInTypeCode);
         } catch (RuntimeException e) {
             return null;
         }

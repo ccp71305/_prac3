@@ -41,20 +41,20 @@ jerseyClient:
   timeout: 2s
 
 metrics:
-  frequency: 20 second
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/
-      tags:
-        - visibility:test
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
+  frequency: 30 second
+#  reporters:
+#    - type: datadog
+#      host: https://app.datadoghq.com/api/
+#      tags:
+#        - visibility-itv:test
+#      transport:
+#        type: http
+#        apiKey: 6e7a9baece7a210a6b377b816338620a
+#      excludes:
+#        - ch.qos
+#        - org.eclipse
+#        - p75
+#        - p999
 
 serviceDefinitions:
   - name: auth

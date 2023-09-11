@@ -23,7 +23,7 @@ public class DGSEquipmentFumigationRule extends DGSEquipmentRule {
         ValidationError error = null;
         if(dangerousGood != null) {
             if(StringUtils.isNotBlank(dangerousGood.getUndgNumber())){
-                if("3359".equals(dangerousGood.getUndgNumber()) && !isFumigationDetailPresent(equipmentList)){
+                if("3359".equals(dangerousGood.getUndgNumber()) && !equipmentList.isEmpty() && !isFumigationDetailPresent(equipmentList)){
                     error = ValidationError.builder(messages, ERROR_997003) .build();
                 }
             }
@@ -31,8 +31,9 @@ public class DGSEquipmentFumigationRule extends DGSEquipmentRule {
         return error;
     }
     
-    private boolean isFumigationDetailPresent(List<Equipment> equipmentList){        
+    private boolean isFumigationDetailPresent(List<Equipment> equipmentList){
+        // equipmentlist is pre-checked to be non-empty since allMatch returns true if list is empty
         return equipmentList.stream()
-                .anyMatch(eq-> eq.getFumigationDateAndTime() != null && !StringUtils.isBlank(eq.getFumigationTypeAndAmount()));
+                .allMatch(eq-> eq.getFumigationDateAndTime() != null && !StringUtils.isBlank(eq.getFumigationTypeAndAmount()));
     }
 }

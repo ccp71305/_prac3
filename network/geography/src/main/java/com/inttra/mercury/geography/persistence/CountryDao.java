@@ -15,6 +15,7 @@ import org.mybatis.guice.transactional.Transactional;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * {@inheritDoc}
@@ -42,6 +43,30 @@ public class CountryDao {
         }
 
         if (country.getAka() != null) {
+            for (Aka aka : country.getAka()) {
+                aka.setParentId(country.getId());
+                mapper.insertAka(aka);
+            }
+        }
+
+        return getCountryById(country.getId());
+    }
+
+    @Transactional
+    public Country updateCountry(Country country) throws IOException {
+        country.setLastModifiedDateUtc(new Date());
+        mapper.update(country);
+
+        if (country.getIdentifiers() != null) {
+            mapper.deleteIdentifiers(country.getId());
+            for (GeographyIdentifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+                identifier.setParentId(country.getId());
+                mapper.insertIdentifiers(identifier);
+            }
+        }
+
+        if (country.getAka() != null) {
+            mapper.deleteAka(country.getId());
             for (Aka aka : country.getAka()) {
                 aka.setParentId(country.getId());
                 mapper.insertAka(aka);
@@ -127,4 +152,7 @@ public class CountryDao {
         return mapperReadOnly.getRegion(countryId, provider);
     }
 
+    public Optional<CountryBasics> getCountryByCode(String countryCode) {
+        return Optional.ofNullable(mapperReadOnly.getCountryBasicsFromCode(countryCode));
+    }
 }

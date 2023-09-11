@@ -1,0 +1,50 @@
+package com.inttra.mercury.networkparticipant.service;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.model.ParticipantIdentifier;
+import com.inttra.mercury.model.ParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * The class is specifically defined to be used by other services for read purposes only.
+ * Do not include any NetworkParticipant modifying functionality
+ */
+@Slf4j
+public class NetworkParticipantReadService {
+
+    private NetworkParticipantService networkParticipantService;
+
+    @Inject
+    public NetworkParticipantReadService(NetworkParticipantService networkParticipantService) {
+        this.networkParticipantService = networkParticipantService;
+    }
+
+    public Optional<NetworkParticipant> getNetworkParticipantById(int networkParticipantId) {
+        return networkParticipantService.getNetworkParticipantById(networkParticipantId);
+    }
+
+    public Optional<NetworkParticipant> getNetworkParticipantByINTTRACompanyId(int inttraCompanyId) {
+        ParticipantIdentifier identifier = ParticipantIdentifier.builder()
+                .type(ParticipantIdentifierType.INTTRACompanyId)
+                .inttraCompanyId(String.valueOf(inttraCompanyId)).build();
+        return networkParticipantService.getNetworkParticipant(identifier);
+    }
+
+    public List<NetworkParticipant> getNetworkParticipantChildren(int parentNetworkParticipantId) {
+        return networkParticipantService.getNetworkParticipantChildren(parentNetworkParticipantId);
+    }
+
+    public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
+        return networkParticipantService.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
+    }
+
+    public Map<String, String> getSubModuleEntitlements(ModuleType moduleType, int networkParticipantId) {
+        return networkParticipantService.getSubmoduleEntitlements(moduleType, networkParticipantId);
+    }
+}

@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:ValidateAdditionalSync xmlns:ns2="http://xml.inttra.com/booking/services/01">
+    <iPayloadHeader>
+        <SenderId>Internal</SenderId>
+        <ReceiverId>Internal</ReceiverId>
+        <Id>urn:uuid:4FF86FAE6758EBDA781676990724654</Id>
+        <DateTimeStamp>2023-02-21T14:45:24.608Z</DateTimeStamp>
+        <Status>ProcessingCompleted</Status>
+        <PayloadVersion>1.0</PayloadVersion>
+    </iPayloadHeader>
+    <iPayloadBody>
+        <Transactions>
+            <Transaction>
+                <Message>
+                    <FormatCode>IFTMINB</FormatCode>
+                    <FormatVersion>2.0</FormatVersion>
+                    <Direction>InBound</Direction>
+                </Message>
+                <Xlog>
+                    <Version>2.0</Version>
+                    <ID>9000000000000000000237324215</ID>
+                    <ParentID>9000000000000000000237324214</ParentID>
+                    <OverallID>9000000000000000000237324214</OverallID>
+                </Xlog>
+                <Service>ShippingOrder2</Service>
+                <ServiceVersion>2.0</ServiceVersion>
+                <Channel>I-LINK</Channel>
+                <ChannelVersion>2.0</ChannelVersion>
+                <Interface>FTP-sFTP-AS1-AS2-AS3</Interface>
+                <ContentSchemaVersion>1.0</ContentSchemaVersion>
+                <Content>
+                    <Properties>
+                        <MessageState>BookingRequest</MessageState>
+                        <Dates>
+                            <Date Format="CCYYMMDDHHMM" Type="MessageDate">202303081110</Date>
+                        </Dates>
+                        <MoveType>PortToPort</MoveType>
+                        <ServiceType>FCLFCL</ServiceType>
+                        <Locations>
+                            <LocationDetails>
+                                <Location Type="BLReleaseOffice">
+                                    <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                                    <City>New York</City>
+                                </Location>
+                                <Date Format="CCYYMMDDHHMM" Type="BLReleaseDate">202303080000</Date>
+                            </LocationDetails>
+                            <LocationDetails>
+                                <Location Type="PaymentLocation">
+                                    <LocationIdentifier Type="UNLOC">NZAKL</LocationIdentifier>
+                                    <City>AUCKLAND</City>
+                                </Location>
+                            </LocationDetails>
+                            <LocationDetails>
+                                <Location Type="PlaceOfDelivery">
+                                    <LocationIdentifier Type="UNLOC">USEWR</LocationIdentifier>
+                                    <City>NEWARK</City>
+                                </Location>
+                            </LocationDetails>
+                            <LocationDetails>
+                                <Location Type="PlaceOfReceipt">
+                                    <LocationIdentifier Type="UNLOC">CNSHA</LocationIdentifier>
+                                    <City>SHANGHAI</City>
+                                </Location>
+                            </LocationDetails>
+                        </Locations>
+                        <Charges>
+                            <Charge>
+                                <ChargeType>OceanFreight</ChargeType>
+                                <FreightTerm>PrePaid</FreightTerm>
+                                <Location Type="PlaceOfPayment">
+                                    <LocationIdentifier Type="UNLOC">NZAKL</LocationIdentifier>
+                                    <City>AUCKLAND</City>
+                                </Location>
+                                <ChargePayer>
+                                    <Role>Requestor</Role>
+                                </ChargePayer>
+                            </Charge>
+                            <Charge>
+                                <ChargeType>DestinationHaulage</ChargeType>
+                                <FreightTerm>PrePaid</FreightTerm>
+                                <Location Type="PlaceOfPayment">
+                                    <LocationIdentifier Type="UNLOC">NZAKL</LocationIdentifier>
+                                    <City>AUCKLAND</City>
+                                </Location>
+                                <ChargePayer>
+                                    <Role>Requestor</Role>
+                                </ChargePayer>
+                            </Charge>
+                            <Charge>
+                                <ChargeType>DestinationTerminalHandling</ChargeType>
+                                <FreightTerm>PayableElsewhere</FreightTerm>
+                                <Location Type="PlaceOfPayment">
+                                    <LocationIdentifier Type="UNLOC">NZAKL</LocationIdentifier>
+                                    <City>AUCKLAND</City>
+                                </Location>
+                                <ChargePayer>
+                                    <Role>Requestor</Role>
+                                </ChargePayer>
+                            </Charge>
+                            <Charge>
+                                <ChargeType>OriginTerminalHandling</ChargeType>
+                                <FreightTerm>ThirdPartyToPay</FreightTerm>
+                                <Location Type="PlaceOfPayment">
+                                    <LocationIdentifier Type="UNLOC">NZAKL</LocationIdentifier>
+                                    <City>AUCKLAND</City>
+                                </Location>
+                                <ChargePayer>
+                                    <Role>Requestor</Role>
+                                </ChargePayer>
+                            </Charge>
+                        </Charges>
+                        <BLDetails>
+                            <RequestedDocuments />
+                        </BLDetails>
+                        <ControlTotals>
+                            <TotalEquipmentCount>2</TotalEquipmentCount>
+                            <TotalPackageCount>6</TotalPackageCount>
+                            <TotalGrossWeight UOM="KGM">22529.6</TotalGrossWeight>
+                            <TotalGrossVolume UOM="MTQ">225.6</TotalGrossVolume>
+                        </ControlTotals>
+                        <Comments>
+                            <Comment Type="GeneralComments">SO PLEASE CHECK FOR EXTRA INFORMATION</Comment>
+                            <Comment Type="RoutingInstructions">ROUTING INSTRUCTIONS</Comment>
+                        </Comments>
+                    </Properties>
+                    <Details>
+                        <References>
+                            <Reference Type="BillOfLadingNumber">SObm_ananya_5</Reference>
+                            <Reference Type="ShipperReferenceNumber">si_ion2067_93_PAT</Reference>
+                            <Reference Type="BookingNumber">SObn_ananya_CRN5</Reference>
+                            <Reference Type="PurchaseOrderNumber">CustON_PRD</Reference>
+                            <Reference Type="ContractPartyReferenceNumber">CustAGB_PRD</Reference>
+                            <Reference Type="ConsigneeOrderNumber">CustCG_PRD</Reference>
+                            <Reference Type="ContractNumber">CustCT_PRD</Reference>
+                            <Reference Type="FreightForwarderRefNumber">CustFF_PRD</Reference>
+                            <Reference Type="GovtAssignedIdentifier">CustGN_PRD</Reference>
+                            <Reference Type="InvoiceNumber">CustIV_PRD</Reference>
+                            <Reference Type="InternalTransactionNumber">CustTN_PRD</Reference>
+                            <Reference Type="ExporterReferenceNumber">CustERN_PRD</Reference>
+                            <Reference Type="ExportLicenseNumber">CustEX_PRD</Reference>
+                            <Reference Type="ShipmentID">SO_ananya_5</Reference>
+                        </References>
+                        <Parties>
+                            <Party>
+                                <Role>Requestor</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                                <PartyName>CTS HI Requestor</PartyName>
+                                <Address />
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>Requestor</Name>
+                                        <CommunicationDetails>
+                                            <Phone>001-973-265-2270</Phone>
+                                            <Fax>001-973-265-2271</Fax>
+                                            <Email>rupam.gogoi@inttra.com</Email>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Forwarder</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                                <PartyName>CTS INTL</PartyName>
+                                <Address />
+                            </Party>
+                            <Party>
+                                <Role>SecondAdditionalNotifyParty</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                                <Address>
+                                    <UnstructuredAddress>
+                                        <AddressLine>Street and number 35 characterfield</AddressLine>
+                                        <AddressLine>Street and number 35 characterfield</AddressLine>
+                                    </UnstructuredAddress>
+                                </Address>
+                            </Party>
+                            <Party>
+                                <Role>Booker</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                                <PartyName>CTS HI Requestor</PartyName>
+                                <Address />
+                            </Party>
+                            <Party>
+                                <Role>Shipper</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                                <PartyName>CTS</PartyName>
+                                <Address />
+                            </Party>
+                            <Party>
+                                <Role>Carrier</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802435</PartyIdentifier>
+                                <PartyName>TestqaCarrier EDIF</PartyName>
+                                <Address />
+                            </Party>
+                            <Party>
+                                <Role>Consignee</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                                <Address>
+                                    <UnstructuredAddress>
+                                        <AddressLine>Street and number 35 characterfield</AddressLine>
+                                        <AddressLine>Street and number 35 characterfield</AddressLine>
+                                    </UnstructuredAddress>
+                                </Address>
+                            </Party>
+                            <Party>
+                                <Role>MessageRecipient</Role>
+                                <Address />
+                                <Contacts>
+                                    <Contact Type="NotificationContact">
+                                        <Name>BOOKING NOTIFICATION</Name>
+                                        <CommunicationDetails>
+                                            <Email>rupam.gogoi@inttra.com</Email>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>MainNotifyParty</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                                <Address>
+                                    <UnstructuredAddress>
+                                        <AddressLine>Street and number 35 characterfield</AddressLine>
+                                        <AddressLine>Street and number 35 characterfield</AddressLine>
+                                    </UnstructuredAddress>
+                                </Address>
+                            </Party>
+                        </Parties>
+                        <Transport>
+                            <Carriage SequenceNo="1">
+                                <TransportStage>MainCarriage</TransportStage>
+                                <CarrierSCAC>MOLU</CarrierSCAC>
+                                <Mode Code="MaritimeTransport" />
+                                <Vessel>
+                                    <VesselName>VesselName35charaters Long Num 0001</VesselName>
+                                    <LloydsCode>Loyds1001</LloydsCode>
+                                </Vessel>
+                                <ConveyanceNumber>VoyageNumber10001</ConveyanceNumber>
+                                <Locations>
+                                    <StartLocation>
+                                        <Location>
+                                            <LocationIdentifier Type="UNLOC">CNSHA</LocationIdentifier>
+                                            <City>SHANGHAI</City>
+                                        </Location>
+                                    </StartLocation>
+                                    <EndLocation>
+                                        <Location>
+                                            <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                                            <City>NEW YORK</City>
+                                        </Location>
+                                    </EndLocation>
+                                </Locations>
+                            </Carriage>
+                        </Transport>
+                        <Cargo>
+                            <CargoLine LineNumber="1">
+                                <OuterPackage>
+                                    <PackageDetails>
+                                        <PackageCount>30</PackageCount>
+                                        <PackageType Code="PK">Package</PackageType>
+                                        <GoodsDescription>FREE TEXT 1 FREE TEXT 1 FREE TEXT 1 FREE
+                                            TEXT 1</GoodsDescription>
+                                        <GoodsClassification>
+                                            <Classification Type="WCO">HARMONIED CODE</Classification>
+                                        </GoodsClassification>
+                                        <GoodsGrossWeight UOM="KGM">10000.001</GoodsGrossWeight>
+                                        <GoodsGrossVolume UOM="MTQ">61.1234</GoodsGrossVolume>
+                                        <GoodsReferences>
+                                            <Reference Type="PurchaseOrderNumber">PO12345</Reference>
+                                            <Reference Type="StockKeepingUnit">SKU number 1</Reference>
+                                            <Reference Type="StockKeepingUnit">SKU number 2 thirty
+                                                characters</Reference>
+                                        </GoodsReferences>
+                                        <PackageMarks>
+                                            <Marks>PENCILS and SHARPENERSMADE IN CHINA</Marks>
+                                            <Marks>PENCILS and SHARPENERSMADE IN</Marks>
+                                            <Marks>PENCILS and SHARPENERSMADE IN CHINA</Marks>
+                                            <Marks>MARK1</Marks>
+                                            <Marks>MARK2</Marks>
+                                            <Marks>MARK3</Marks>
+                                            <Marks>MARK4</Marks>
+                                            <Marks>MARK5</Marks>
+                                            <Marks>MARK6</Marks>
+                                            <Marks>MARK7</Marks>
+                                            <Marks>MARK8</Marks>
+                                            <Marks>MARK9</Marks>
+                                        </PackageMarks>
+                                        <SplitGoodsDetails>
+                                            <SplitGoods>
+                                                <EquipmentIdentifier>CONTAINER11111111</EquipmentIdentifier>
+                                                <PackageCount>1</PackageCount>
+                                                <GrossWeight UOM="KGM">10000.001</GrossWeight>
+                                                <GrossVolume UOM="MTQ">61.1234</GrossVolume>
+                                            </SplitGoods>
+                                        </SplitGoodsDetails>
+                                    </PackageDetails>
+                                    <InnerPackage>
+                                        <PackageDetails>
+                                            <PackageCount>31</PackageCount>
+                                            <PackageType Code="CT">Carton</PackageType>
+                                        </PackageDetails>
+                                        <InnerInnerPackage>
+                                            <PackageDetails>
+                                                <PackageCount>32</PackageCount>
+                                                <PackageType Code="BG">Bag</PackageType>
+                                                <HazardousDetails>
+                                                    <HazardousGoods>
+                                                        <IMOClassCode>3</IMOClassCode>
+                                                        <PackingGroupCode>GreatDanger</PackingGroupCode>
+                                                        <UNDGNumber>4056</UNDGNumber>
+                                                        <ProperShippingName>PROPER SHIPPING
+                                                            NAMEshouldbreakin 30 bytesotherwiseit a
+                                                            problem</ProperShippingName>
+                                                        <FlashpointTemperature UOM="FAH">36</FlashpointTemperature>
+                                                        <PlacardInformation>FLAMMABLE</PlacardInformation>
+                                                        <HazardousGoodsComments>HANDLE VERY
+                                                            CAREFULLY U CLUMSY</HazardousGoodsComments>
+                                                        <SplitHazardousGoodsDetails />
+                                                        <Contacts>
+                                                            <Contact
+                                                                    Type="HazardousMaterialsContact">
+                                                                <Name>KING BOB</Name>
+                                                                <CommunicationDetails>
+                                                                    <Phone>800 555-7777</Phone>
+                                                                </CommunicationDetails>
+                                                            </Contact>
+                                                        </Contacts>
+                                                    </HazardousGoods>
+                                                </HazardousDetails>
+                                            </PackageDetails>
+                                        </InnerInnerPackage>
+                                    </InnerPackage>
+                                </OuterPackage>
+                            </CargoLine>
+                        </Cargo>
+                        <Equipments>
+                            <Equipment>
+                                <EquipmentCount>999</EquipmentCount>
+                                <EquipmentIdentifier Actual="True">CONTAINER11111111</EquipmentIdentifier>
+                                <EquipmentSizeType>
+                                    <Code Type="ISO">42R1</Code>
+                                    <Description>Thermal Refrigerated/Heated</Description>
+                                </EquipmentSizeType>
+                                <EquipmentSupplier>ShipperSupplied</EquipmentSupplier>
+                                <EquipmentNetWeight UOM="LBR">200000019476.123</EquipmentNetWeight>
+                                <Comments>
+                                    <Comment Type="EquipmentComments">THis is just for the
+                                        information</Comment>
+                                </Comments>
+                                <ReeferDetails>
+                                    <Temperature UOM="CEL">0.00</Temperature>
+                                    <TemperatureControlInstructions>TEMPERATURE settings must be
+                                        turned ON</TemperatureControlInstructions>
+                                </ReeferDetails>
+                                <SpecialServices />
+                            </Equipment>
+                        </Equipments>
+                    </Details>
+                </Content>
+            </Transaction>
+        </Transactions>
+    </iPayloadBody>
+</ns2:ValidateAdditionalSync>

@@ -96,8 +96,9 @@ serviceDefinitions:
   - name: dangerous-goods
     uri: https://api-alpha.inttra.com/network/dgs
 
+
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 1800 second                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
@@ -178,6 +179,11 @@ emailSenderConfig:
 nonInttraEnabled: ${awsps:/inttra/int/booking/config/noninttra}
 bookingAppIdentity: INTTRA
 useSequenceId: ${awsps:/inttra/int/booking/config/useSequence}
+
+# for retries using capped exponential backoff w/ jitter in NetworkServiceClient
+maxRetries: 5
+maxDelay: 12000
+baseDelay: 200
 
 customizationConfig:
   regionConfig:
@@ -527,3 +533,6 @@ spotRatesConfig:
 
 mailConfig:
   removeNestedEmailTag: true
+
+watermillConfig:
+  aperakWatermillSQS: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_aperak_bk

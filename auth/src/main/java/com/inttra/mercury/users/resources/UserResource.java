@@ -7,9 +7,11 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserExport;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.excel.impl.csv.CSVWriter;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MergeUserRequest;
@@ -22,6 +24,8 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.utils.misc.Constants;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -40,7 +44,16 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import javax.ws.rs.core.StreamingOutput;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -78,6 +91,8 @@ public class UserResource {
     public static final String COMPANY_USER_ADMIN = "COMPANY_USER_ADMIN";
     public static final String SUPER_ADMIN_ROLE = "SUPER_ADMIN";
     public static final String USER_MGMT_ADMIN_ROLE = "USER_MGMT_ADMIN";
+    public static final List<String> EBL_PROVIDER_ROLES = Arrays.asList("EBL_REG", "EBL_TRANSACT");
+    private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
 
     private final UserDao persistenceLayer;
     private final UserService userService;
@@ -639,6 +654,85 @@ public class UserResource {
 
     @GET
     @Timed
+    @Path("/export")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response userExports(@Context SecurityContext securityContext,
+                                           @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("globalId") Integer globalId,
+                                           @QueryParam("firstName") String firstName,
+                                           @QueryParam("surName") String surName,
+                                           @QueryParam("login") String login,
+                                           @QueryParam("emailAddress") String emailAddress,
+                                           @QueryParam("status") String status) {
+
+        if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
+                && Strings.isNullOrEmpty(surName)
+                && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
+                && (globalId == null || globalId.equals(0))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        StreamingOutput streamingOutput = new StreamingOutput() {
+            @Override
+            public void write(OutputStream output) throws IOException, WebApplicationException {
+                boolean firstBatch = true;
+                int cloudUserOffset = 0;
+                int legacyUserOffset = 0;
+                int counter = 0;
+
+                Writer bufferedWriter = new BufferedWriter(new OutputStreamWriter(output, Charset.forName("UTF-8")));
+                final Integer companyId = !loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) ? loggedInUser.getCompanyId() : inttraCompanyId;
+                UserSearchRequest userSearchRequest = UserSearchRequest.builder()
+                        .companyId(companyId)
+                        .globalId(globalId)
+                        .firstName(padWildcard(firstName))
+                        .surName(padWildcard(surName))
+                        .loginName(padWildcard(login))
+                        .emailAddress(padWildcard(emailAddress))
+                        .status(status)
+                        .build();
+
+                //Fetch Cloud Users.
+                while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+                    counter++;
+                    userSearchRequest.setOffset(cloudUserOffset);
+                    List<User> userList = getCloudUsers(userSearchRequest);
+                    if(userList == null || userList.isEmpty()) {
+                        break;
+                    }
+
+                    writeUserExports(bufferedWriter, firstBatch, userList);
+                    firstBatch = false;
+                    cloudUserOffset = cloudUserOffset + userList.size();
+                }
+                // Reset counter
+                counter = 0;
+
+                //Fetch Legacy Users.
+                while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+                    counter++;
+                    userSearchRequest.setOffset(legacyUserOffset);
+                    List<User> userList = getLegacyUsers(userSearchRequest);
+                    if(userList == null || userList.isEmpty()) {
+                        break;
+                    }
+
+                    writeUserExports(bufferedWriter, firstBatch, userList);
+                    firstBatch = false;
+                    legacyUserOffset = legacyUserOffset + userList.size();
+                }
+            }
+        };
+        return Response.ok(streamingOutput)
+                .header("Content-Disposition","attachment; filename=myadmin-company-user-export.csv")
+                .build();
+
+    }
+
+    @GET
+    @Timed
     @Path("/ofac")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<UserOfacStatus> getUserOfacStatus(@Context SecurityContext securityContext) {
@@ -680,8 +774,12 @@ public class UserResource {
             userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))).collect(Collectors.toList());
         }
 
-        List<UserRole> legacyUserRoles = getPTUIRoles(userCompanyId, userCompanyFunctions);
+        if(!entitlementsService.isCompanyEBillOfLadingProvider(userCompanyId)) {
+            // remove EBLProvider specific roles
+            userRoles = userRoles.stream().filter(userRole -> !CollectionSupport.collectionHas(EBL_PROVIDER_ROLES, userRole.getRole())).collect(Collectors.toList());
+        }
 
+        List<UserRole> legacyUserRoles = getPTUIRoles(userCompanyId, userCompanyFunctions);
         userRoles.addAll(legacyUserRoles);
         return userRoles;
     }
@@ -763,6 +861,47 @@ public class UserResource {
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private void writeUserExports(Writer writer, boolean firstBatch, List<User> userList) throws IOException {
+        List<UserExport> userExports = userList.stream()
+                .filter(Objects::nonNull)
+                .map(user -> UserExport.newBuilder(user).build())
+                .collect(Collectors.toList());
+        CSVWriter.writeToCSV(writer, UserExport.class, firstBatch, Collections.unmodifiableList(userExports));
+    }
+
+    private List<User> getCloudUsers(UserSearchRequest userSearchRequest) {
+        List<User> userList = persistenceLayer.searchUsers(userSearchRequest);
+        setUserRoles(userList);
+        return userList;
+    }
+
+    private List<User> getLegacyUsers(UserSearchRequest userSearchRequest) {
+        List<User> userList = ptuiUserService.searchUsers(userSearchRequest);
+        setUserRoles(userList);
+        return userList;
+    }
+
+    private void setUserRoles(List<User> userList) {
+        if(userList != null && !userList.isEmpty()) {
+            for (User user : userList) {
+                List<UserRole> userRoles = userService.getConsolidatedRoleObjects(user);
+                if(userRoles != null && !userRoles.isEmpty()) {
+                    // reset roles
+                    user.setRoles(userRoles.stream()
+                            .filter(Objects::nonNull)
+                            .filter(role -> Constants.NETWORK_ROLE_TYPE.equalsIgnoreCase(role.getType()))
+                            .map(UserRole::getRole)
+                            .collect(Collectors.toSet()));
+                    user.setLegacyRoles(userRoles.stream()
+                            .filter(Objects::nonNull)
+                            .filter(role -> Constants.LEGACY_ROLE_TYPE.equalsIgnoreCase(role.getType()))
+                            .map(UserRole::getName)
+                            .collect(Collectors.toSet()));
+                }
+            }
         }
     }
 

@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilSchedule
 import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilService;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import lombok.extern.slf4j.Slf4j;
 
@@ -60,8 +61,8 @@ public class SpilClient extends ExternalClient<SpilResponse> {
     @Inject
     public SpilClient(@Named(SPIL_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                       Client client,
-                      ElasticSearchClient elasticSearchClient) {
-        super(externalServiceDefinition, client, elasticSearchClient);
+                      ElasticSearchClient elasticSearchClient, RealTimeCacheDao realTimeCacheDao) {
+        super(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao);
     }
 
     @Override

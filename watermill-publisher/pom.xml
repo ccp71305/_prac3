@@ -24,5 +24,6 @@
     <modules>
         <module>watermill-commons</module>
         <module>watermill-booking</module>
+        <module>watermill-booking-aperak</module>
     </modules>
 </project>

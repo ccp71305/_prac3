@@ -23,7 +23,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -145,6 +144,7 @@ public class ValidationService {
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier(), bookerParty.getPartyId());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             enrichPartyContactInfoFromContract(carrierParty, contract); // to update contacts for carrier party during Req Amend
+
 
             resolvedParties.add(bookerParty);
             resolvedParties.add(carrierParty);
@@ -533,7 +533,7 @@ public class ValidationService {
                                 marksAndNumber.getMarks().forEach(mark -> {
                                     if (mark != null) {
                                         updatedMarks.get().addAll(Stream.of(mark.split(MARKS_AND_NUMBER_TOKEN_REGEX))
-                                                .map(st -> st.replaceAll("\\s", ""))
+                                                .map(st -> st.trim())
                                                 .collect(Collectors.toList()));
                                     }
                                 });
@@ -545,4 +545,5 @@ public class ValidationService {
             }
         }
     }
+    
 }

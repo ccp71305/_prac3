@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.model.CutoffOffset;
 import com.inttra.mercury.oceanschedules.util.SharedUtil;
+import io.searchbox.strings.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_GEOGRAPHY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_GEOGRAPHY;
@@ -46,17 +48,22 @@ public class EnrichmentService {
     }
 
     public void enrichSchedules(List<InttraSchedule> schedules, Map<String, Object> validatedInputQueryParams) {
+        AtomicBoolean legsValid = new AtomicBoolean(true);
         Geography originPort = (Geography) validatedInputQueryParams.get(ENRICH_ORIGIN_GEOGRAPHY);
         Set<String> originPortAlternatives = originPort.getIdentifiersAndAssociations();
         Geography destPort = (Geography) validatedInputQueryParams.get(ENRICH_DESTINATION_GEOGRAPHY);
         Set<String> destPortAlternatives = destPort.getIdentifiersAndAssociations();
         schedules.forEach( schedule -> {
             enrichScheduleCarrierName(schedule);
-            enrichScheduleOriginPort(schedule, originPort, originPortAlternatives);
-            enrichScheduleDestinationPort(schedule, destPort, destPortAlternatives);
+            if(StringUtils.isNotBlank(schedule.getOriginUnloc())){
+                enrichScheduleOriginPort(schedule, originPort, originPortAlternatives);
+            }
+            if(StringUtils.isNotBlank(schedule.getDestinationUnloc())){
+                enrichScheduleDestinationPort(schedule, destPort, destPortAlternatives);
+            }
             enrichScheduleCutoffDate(schedule);
             enrichScheduleDuration(schedule);
-            enrichLegs(schedule.getLegs(), originPort, originPortAlternatives, destPort, destPortAlternatives);
+            legsValid.set(enrichLegs(schedule.getLegs(), originPort, originPortAlternatives, destPort, destPortAlternatives).get());
             enrichVesselName(schedule);
         });
 
@@ -65,7 +72,7 @@ public class EnrichmentService {
                 || ( schedule.getDestinationArrivalDate() == null )
                 || ( schedule.getVoyageNumber() == null || schedule.getVoyageNumber().isEmpty())
                 || ( schedule.getOriginUnloc() == null || schedule.getOriginUnloc().isEmpty())
-                || ( schedule.getDestinationUnloc() == null || schedule.getDestinationUnloc().isEmpty()));
+                || ( schedule.getDestinationUnloc() == null || schedule.getDestinationUnloc().isEmpty()) || !legsValid.get());
     }
 
     // Set carrier name for the given scac code
@@ -127,14 +134,24 @@ public class EnrichmentService {
     }
 
     // Update INTTRA Schedule Legs
-    private void enrichLegs(List<InttraLeg> legs, Geography originPort, Set<String> originPortAlternatives, Geography destPort, Set<String> destPortAlternatives) {
+    private AtomicBoolean enrichLegs(List<InttraLeg> legs, Geography originPort, Set<String> originPortAlternatives, Geography destPort, Set<String> destPortAlternatives) {
+        AtomicBoolean legsValid= new AtomicBoolean(true);
         if (legs != null) {
             legs.forEach( leg -> {
-                enrichScheduleLegDeparturePort(leg, originPort, originPortAlternatives);
-                enrichScheduleLegArrivalPort(leg, destPort, destPortAlternatives);
+                if(StringUtils.isNotBlank(leg.getDepartureUnloc())){
+                    enrichScheduleLegDeparturePort(leg, originPort, originPortAlternatives);
+                }else{
+                    legsValid.set(false);
+                }
+                if(StringUtils.isNotBlank(leg.getArrivalUnloc())){
+                    enrichScheduleLegArrivalPort(leg, destPort, destPortAlternatives);
+                }else{
+                    legsValid.set(false);
+                }
                 enrichLegDuration(leg);
             });
         }
+        return legsValid;
     }
 
     // Set Departure Port Names

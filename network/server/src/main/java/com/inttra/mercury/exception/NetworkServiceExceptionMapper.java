@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.ConstraintViolationException;
 import javax.validation.ValidationException;
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ public class NetworkServiceExceptionMapper {
     private static final int ERROR_CODE_BEAN_VALIDATION_EXCEPTION = 70002;
     private static final int ERROR_CODE_BEAN_VALIDATION_JERSEY = 70003;
     private static final int ERROR_CODE_BEAN_CONSTRAINT_VIOLATION = 70004;
+    private static final int ERROR_CODE_BEAN_CONSTRAINT_PROCESSING_EXCEPTION = 70005;
 
     private static final String CONSTRAINT_VIOLATION_MESSAGE_PATTERN = "%s : %s";
 
@@ -38,14 +40,18 @@ public class NetworkServiceExceptionMapper {
                 return genericToResponse(exception);
             }
         });
+        exceptionMapperList.add(new ServiceExceptionMapper<ProcessingException>(Response.Status.BAD_REQUEST, ERROR_CODE_BEAN_CONSTRAINT_PROCESSING_EXCEPTION) {
+            @Override
+            public Response toResponse(ProcessingException exception) {
+                return genericToResponse(exception);
+            }
+        });
         exceptionMapperList.add(new ServiceExceptionMapper<JerseyViolationException>(Response.Status.BAD_REQUEST, ERROR_CODE_BEAN_VALIDATION_JERSEY) {
             @Override
             public Response toResponse(JerseyViolationException exception) {
                 if(exception.getConstraintViolations() != null) {
                     Set<String> errorMessages = exception.getConstraintViolations().stream()
-                            .map(constraintViolation -> String.format(CONSTRAINT_VIOLATION_MESSAGE_PATTERN,
-                                    constraintViolation.getPropertyPath(),
-                                    constraintViolation.getMessage()))
+                            .map(constraintViolation -> constraintViolation.getMessage())
                             .collect(Collectors.toSet());
                     return genericToResponse(errorMessages);
                 }

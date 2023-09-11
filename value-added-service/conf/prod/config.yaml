@@ -65,7 +65,7 @@ serviceDefinitions:
 
 externalVasServices:
   - name: cmaVas
-    uri: https://digital-services-apis.cma-cgm.com/commercial/product/v1/valueAddedServices/search
+    uri: https://apis.cma-cgm.net/commercial/product/v2/valueAddedServices/search
     method: POST
     queryParams:
     headers:

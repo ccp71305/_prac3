@@ -11,5 +11,10 @@ public class EmailContants {
     public static final String COUNTRY_NAME = "countryName";
     public static final String PHONE_NUMBER = "phoneNumber";
     public static final String INTTRA_COMPANY_ID = "inttraCompanyId";
+    public static final String CARRIER_CONNECTION_V2_ENABLED = "carrierConnectionsV2Enabled";
+
+    public static final String SHIPMENT_PORTAL_URL = "shipmentPortalURL";
+    public static final String MY_ADMIN_URL = "myAdminPortalURL";
+    public static final String MY_ADMIN_HARMONIZED_URL = "myAdminHarmonizedPortalURL";
 
 }

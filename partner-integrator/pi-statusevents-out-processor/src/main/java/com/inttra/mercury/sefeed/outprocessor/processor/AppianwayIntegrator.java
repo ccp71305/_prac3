@@ -8,6 +8,7 @@ import com.inttra.mercury.common.networkservices.integrationprofileformat.Integr
 import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.common.support.Json;
 import com.inttra.mercury.common.workspace.S3WorkspaceService;
+import com.inttra.mercury.sefeed.model.ProcessRequest;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
@@ -17,12 +18,16 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
 public class AppianwayIntegrator {
     private final static String COMPONENT_NAME = "pi-statusevents-out-processor";
     private final static String CONTEXT_CODE = "publishContainerEvent";
+    public static final String TOKEN_FILE_NAME = "fileName";
+    public static final String TOKEN_SUBSCRIPTIONS = "subscriptions";
+    public static final String TOKEN_SUBSCRIPTION_TARGETS = "subscriptionTargets";
     private final S3WorkspaceService workspaceService;
     private final SQSClient sqsClient;
     private final SEFeedApplicationConfig configuration;
@@ -42,24 +47,39 @@ public class AppianwayIntegrator {
         this.dxRouteService = dxRouteService;
     }
 
-    public void outbound(String outContent, List<Subscription> subscriptionList, String keyId) {
+    public void outbound(String outContent, List<Subscription> subscriptionList, String keyId,
+                         com.inttra.mercury.messaging.model.MetaData metaData, Map<String, String> tokens, ProcessRequest processRequest) {
         List<Integer> ipfs = new ArrayList<>();
-        String rootWorkflow = UUID.randomUUID().toString();
-        String fileName = rootWorkflow + "/" + UUID.randomUUID().toString();
+        String rootWorkflow = metaData.getRootWorkflowId();
+        String fileName = rootWorkflow + "/" + UUID.randomUUID();
         workspaceService.putObject(configuration.getS3WorkspaceConfig().getBucket(),
                 fileName,
                 outContent);
-        if (subscriptionList != null && !subscriptionList.isEmpty()) {
-            for (Subscription subscription : subscriptionList) {
-                for (Action action : subscription.getActions()) {
-                    if (action.getActionType().equals(ActionType.EDI) || action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
-                        sendSubscription(rootWorkflow, fileName, keyId, action, subscription.getHashKey());
-                        ipfs.add(Integer.valueOf(action.getRefId()));
-                    }
+        tokens.put(TOKEN_FILE_NAME,fileName);
+        List<String> subscriptionIds = new ArrayList<>();
+        List<String> subscriptionTargets = new ArrayList<>();
+        if (subscriptionList != null && !subscriptionList.isEmpty() &&
+                (processRequest == null || !processRequest.isProcessWatermillAlone())) {
+                processSubscriptions(subscriptionList, keyId, ipfs, rootWorkflow, fileName, subscriptionIds, subscriptionTargets);
+        }
+
+        tokens.put(TOKEN_SUBSCRIPTIONS,subscriptionIds.toString());
+        tokens.put(TOKEN_SUBSCRIPTION_TARGETS,subscriptionTargets.toString());
+        if (processRequest == null || !processRequest.isDisableWatermillProcessing()) {
+            sendToWatermillPublisher(rootWorkflow, fileName, keyId, ipfs);
+        }
+    }
+    private void processSubscriptions(List<Subscription> subscriptionList, String keyId, List<Integer> ipfs, String rootWorkflow, String fileName, List<String> subscriptionIds, List<String> subscriptionTargets) {
+        for (Subscription subscription : subscriptionList) {
+            subscriptionIds.add(subscription.getHashKey());
+            for (Action action : subscription.getActions()) {
+                subscriptionTargets.add(action.getActionType() +"_" + action.getRefId());
+                if (action.getActionType().equals(ActionType.EDI) || action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
+                    sendSubscription(rootWorkflow, fileName, keyId, action, subscription.getHashKey());
+                    ipfs.add(Integer.valueOf(action.getRefId()));
                 }
             }
         }
-        sendToWatermillPublisher(rootWorkflow, fileName, keyId, ipfs);
     }
 
     private void sendSubscription(String rootWorkflow, String fileName, String ceId, Action action, String subscriptionId) {

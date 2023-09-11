@@ -39,11 +39,11 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"productDescription\": \"Cargo Value Serenity is extending Bill of Lading conditions, allowing you to benefit from full compensation in the event of loss or damage to your cargo, subject to Serenity’s Terms and Conditions.\\n\\nIts purpose is to increase the limits of compensation established by International Conventions.\\n\\nWith Cargo Value SERENITY, you can forget about formalities, endless legal disputes with carriers and unpleasant discussions with the bank. With your cargo guaranteed door-to-door, managing your supply chain is smoother, safer and more cost-effective. Take advantage from a worldwide support with the people who know your shipment best constantly by your side.\",\n" +
             "   \"productShortDescription\": \"Focus on your business, we take care of your cargo\",\n" +
             "   \"productMainImage\": null,\n" +
-            "   \"productFlyer\": null,\n" +
+            "   \"productFlyer\": \"https://www.cma-cgm.com/static/ecommerce/VASAssets/en_US/SERENITY%20cargo%20value%20guarantee%20-%20Flyer%20English.pdf\",\n" +
             "   \"bestSeller\": false,\n" +
             "   \"contactEmail\": null,\n" +
             "   \"featured\": true,\n" +
-            "   \"termsAndConditions\": \"Cargo value serenity - TC English -  20190205.pdf\",\n" +
+            "   \"termsAndConditions\": \"https://www.cma-cgm.com/static/eCommerce/VASAssets/en_US/Cargo%20value%20serenity%20-%20TC%20English%20-%20April%202023.pdf\",\n" +
             "   \"termsAndConditionsValidationRequired\": true,\n" +
             "   \"subscribable\": true,\n" +
             "   \"subscriptionMode\": \"cargoline\",\n" +
@@ -57,7 +57,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"taxRate\": null,\n" +
             "   \"taxName\": null,\n" +
             "   \"currencyName\": \"US Dollar\",\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  }\n" +
             " ],\n" +
             " \"blPricedVas\": [\n" +
@@ -69,11 +69,11 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"productDescription\": \"Cargo Value Serenity is extending Bill of Lading conditions, allowing you to benefit from full compensation in the event of loss or damage to your cargo, subject to Serenity’s Terms and Conditions.\\n\\nIts purpose is to increase the limits of compensation established by International Conventions.\\n\\nWith Cargo Value SERENITY, you can forget about formalities, endless legal disputes with carriers and unpleasant discussions with the bank. With your cargo guaranteed door-to-door, managing your supply chain is smoother, safer and more cost-effective. Take advantage from a worldwide support with the people who know your shipment best constantly by your side.\",\n" +
             "   \"productShortDescription\": \"Focus on your business, we take care of your cargo\",\n" +
             "   \"productMainImage\": null,\n" +
-            "   \"productFlyer\": null,\n" +
+            "   \"productFlyer\": \"https://www.cma-cgm.com/static/ecommerce/VASAssets/en_US/SERENITY%20cargo%20value%20guarantee%20-%20Flyer%20English.pdf\",\n" +
             "   \"bestSeller\": false,\n" +
             "   \"contactEmail\": null,\n" +
             "   \"featured\": true,\n" +
-            "   \"termsAndConditions\": \"Cargo value serenity - TC English -  20190205.pdf\",\n" +
+            "   \"termsAndConditions\": \"https://www.cma-cgm.com/static/eCommerce/VASAssets/en_US/Cargo%20value%20serenity%20-%20TC%20English%20-%20April%202023.pdf\",\n" +
             "   \"termsAndConditionsValidationRequired\": true,\n" +
             "   \"subscribable\": true,\n" +
             "   \"subscriptionMode\": \"shipmentlevel\",\n" +
@@ -105,7 +105,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"bestSeller\": false,\n" +
             "   \"contactEmail\": null,\n" +
             "   \"featured\": true,\n" +
-            "   \"termsAndConditions\": \"Cargo value serenity - TC English -  20190205.pdf\",\n" +
+            "   \"termsAndConditions\": \"https://www.cma-cgm.com/static/eCommerce/VASAssets/en_US/Cargo%20value%20serenity%20-%20TC%20English%20-%20April%202023.pdf\",\n" +
             "   \"termsAndConditionsValidationRequired\": true,\n" +
             "   \"subscribable\": true,\n" +
             "   \"subscriptionMode\": \"cargoline\",\n" +
@@ -119,7 +119,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"taxRate\": null,\n" +
             "   \"taxName\": null,\n" +
             "   \"currencyName\": \"US Dollar\",\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  }\n" +
             " ],\n" +
             " \"blPricedVas\": [\n" +
@@ -135,7 +135,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"bestSeller\": false,\n" +
             "   \"contactEmail\": null,\n" +
             "   \"featured\": true,\n" +
-            "   \"termsAndConditions\": \"Cargo value serenity - TC English -  20190205.pdf\",\n" +
+            "   \"termsAndConditions\": \"https://www.cma-cgm.com/static/eCommerce/VASAssets/en_US/Cargo%20value%20serenity%20-%20TC%20English%20-%20April%202023.pdf\",\n" +
             "   \"termsAndConditionsValidationRequired\": true,\n" +
             "   \"subscribable\": true,\n" +
             "   \"subscriptionMode\": \"shipmentlevel\",\n" +
@@ -166,7 +166,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 150,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"XXXX\",\n" +
@@ -179,7 +179,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 125,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"CVS01\",\n" +
@@ -192,7 +192,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 49,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"CVS02\",\n" +
@@ -205,7 +205,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 98,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"DTC01\",\n" +
@@ -218,7 +218,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 25,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"SEA07\",\n" +
@@ -231,7 +231,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"FIX\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 300,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"GUA05\",\n" +
@@ -244,7 +244,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 150,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  },\n" +
             "  {\n" +
             "   \"chargeCode\": \"CAR84\",\n" +
@@ -257,7 +257,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "   \"calculationMethod\": \"UNI\",\n" +
             "   \"quantity\": 1,\n" +
             "   \"rate\": 500,\n" +
-            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "   \"equipmentIsoCode\": \"40ST\"\n" +
             "  }\n" +
             " ],\n" +
             " \"blPricedVas\": [\n" +
@@ -369,7 +369,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmaBlPricedVas.getProductDescription(), inttraProduct.getDescription());
         assertEquals(cmaBlPricedVas.getProductShortDescription(), inttraProduct.getShortDescription());
         assertEquals(encode(cmaBlPricedVas.getProductMainImageUrl()), inttraProduct.getMainImageUrl());
-        assertEquals(encode(cmaBlPricedVas.getProductFlyerUrl()), inttraProduct.getFlyerUrl());
+        assertEquals(cmaBlPricedVas.getProductFlyerUrl(), inttraProduct.getFlyerUrl());
         assertEquals(cmaBlPricedVas.isBestSeller(), inttraProduct.isBestSeller());
         assertEquals(cmaBlPricedVas.getContactEmail(), inttraProduct.getContactEmail());
         assertEquals(cmaBlPricedVas.isFeatured(), inttraProduct.isFeatured());
@@ -396,7 +396,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(RateLevel.Shipment, inttraPricedOffer.getRateLevel());
         assertEquals(cmaBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
         assertEquals(cmaBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
-        assertEquals(encode(cmaBlPricedVas.getTermsAndConditionsUrl()), inttraPricedOffer.getTermsAndConditionsUrl());
+        assertEquals(cmaBlPricedVas.getTermsAndConditionsUrl(), inttraPricedOffer.getTermsAndConditionsUrl());
         assertEquals(cmaBlPricedVas.isTermsAndConditionsValidationRequired(), inttraPricedOffer.isTermsAndConditionsValidationRequired());
 
         ValueAddedServiceOffer inttraContainerPricedOffer = inttraProduct.getValueAddedServiceOffers()
@@ -405,7 +405,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
                 .findFirst()
                 .orElse(null);
         assertNotNull(inttraContainerPricedOffer);
-        assertEquals(cmatContainerPricedVas.getEquipmentSizeType(), inttraContainerPricedOffer.getContainerIsoCode());
+        assertEquals(cmatContainerPricedVas.getEquipmentIsoCode(), inttraContainerPricedOffer.getContainerIsoCode());
         assertEquals(cmatContainerPricedVas.getQuantity(), inttraContainerPricedOffer.getQuantity());
         assertEquals(cmatContainerPricedVas.getCurrencyCode(), inttraContainerPricedOffer.getCurrencyCode());
         assertEquals(cmatContainerPricedVas.getRate(), inttraContainerPricedOffer.getRate());
@@ -420,7 +420,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(RateLevel.ContainerLine, inttraContainerPricedOffer.getRateLevel());
         assertEquals(cmatContainerPricedVas.getVariantName(), inttraContainerPricedOffer.getVariantName());
         assertEquals(cmatContainerPricedVas.getVariantDescription(), inttraContainerPricedOffer.getVariantDescription());
-        assertEquals(encode(cmatContainerPricedVas.getTermsAndConditionsUrl()), inttraContainerPricedOffer.getTermsAndConditionsUrl());
+        assertEquals(cmatContainerPricedVas.getTermsAndConditionsUrl(), inttraContainerPricedOffer.getTermsAndConditionsUrl());
         assertEquals(cmatContainerPricedVas.isTermsAndConditionsValidationRequired(), inttraContainerPricedOffer.isTermsAndConditionsValidationRequired());
     }
 

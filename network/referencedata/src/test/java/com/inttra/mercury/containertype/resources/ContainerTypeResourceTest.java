@@ -42,7 +42,7 @@ public class ContainerTypeResourceTest {
 
     @Test
     public void GetContainerTypeByTypeCategory() throws Exception {
-        assertEquals(2297, instance.getContainerTypes(null, null, "Not Controlled", null, false).size());
+        assertEquals(2298, instance.getContainerTypes(null, null, "Not Controlled", null, false).size());
     }
 
     @Test
@@ -57,7 +57,7 @@ public class ContainerTypeResourceTest {
 
     @Test
     public void GetContainerTypeByStatus() throws Exception {
-        assertEquals(3021, instance.getContainerTypes(null, null, null, null, false).size());
+        assertEquals(3022, instance.getContainerTypes(null, null, null, null, false).size());
     }
 
 }

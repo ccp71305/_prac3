@@ -319,32 +319,52 @@ public class SEFeedService {
             List<TransactionParty> parties = new ArrayList<>();
             //Get all parties from latest customer version except Carrier
             if (latestCustomerBookingDetail != null) {
-                parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList()
-                        .stream()
-                        .filter(party -> !party.getPartyRole().equals("Carrier"))
-                        .collect(Collectors.toList()));
+                boolean enrichmentIsNotNull = latestCustomerBookingDetail.getEnrichedAttributes() != null;
+                if (enrichmentIsNotNull && latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
+                    parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList()
+                            .stream()
+                            .filter(party -> !party.getPartyRole().equals("Carrier"))
+                            .collect(Collectors.toList()));
+                } else {
+                    String message = (enrichmentIsNotNull)
+                            ? "Enrichment is not null, Enrichment.TransactionPartyList IS NULL"
+                            : "Enrichment IS NULL";
+                    log.warn("Latest Customer Booking Detail [HashKey: {} Seq: {}] - {}",
+                            latestCustomerBookingDetail.getHashKey(), latestCustomerBookingDetail.getSequenceNumber(), message);
+
+                }
             }
 
             //Get Carrier from Latest Carrier Version, Also party types that are not present in Latest Customer Version
             if (latestCarrierBookingDetail != null) {
-                for (TransactionParty transactionParty : latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
-                    if (!parties.stream().filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst().isPresent()) {
-                        parties.add(transactionParty);
-                    } else {
-                        Optional<TransactionParty> transParty =
-                                parties.stream()
-                                        .filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst();
-                        if(transParty.isPresent()) {
-                            if(transParty.get().getPartyINTTRACompanyId() != null &&
-                                    transactionParty.getPartyINTTRACompanyId() != null &&
-                                    !transParty.get().getPartyINTTRACompanyId().equalsIgnoreCase(transactionParty.getPartyINTTRACompanyId())){
-                                final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
-                                partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
-                                partyVO.setPartyIdentifierValue(transactionParty.getPartyId());
-                                partiesWithAccess.add(partyVO);
+                boolean enrichmentIsNotNull = latestCarrierBookingDetail.getEnrichedAttributes() != null;
+                if (enrichmentIsNotNull && latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
+                    for (TransactionParty transactionParty : latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
+                        if (!parties.stream().filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst().isPresent()) {
+                            parties.add(transactionParty);
+                        } else {
+                            Optional<TransactionParty> transParty =
+                                    parties.stream()
+                                            .filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst();
+                            if (transParty.isPresent()) {
+                                if (transParty.get().getPartyINTTRACompanyId() != null &&
+                                        transactionParty.getPartyINTTRACompanyId() != null &&
+                                        !transParty.get().getPartyINTTRACompanyId().equalsIgnoreCase(transactionParty.getPartyINTTRACompanyId())) {
+                                    final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
+                                    partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
+                                    partyVO.setPartyIdentifierValue(transactionParty.getPartyId());
+                                    partiesWithAccess.add(partyVO);
+                                }
                             }
                         }
                     }
+                } else {
+                    String message = (enrichmentIsNotNull)
+                            ? "Enrichment is not null, Enrichment.TransactionPartyList IS NULL"
+                            : "Enrichment IS NULL";
+                    log.warn("Latest Carrier Booking Detail [HashKey: {} Seq: {}] - {}",
+                            latestCarrierBookingDetail.getHashKey(), latestCarrierBookingDetail.getSequenceNumber(), message);
+
                 }
             }
 
@@ -357,55 +377,69 @@ public class SEFeedService {
                     partyVO.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
                     partiesWithAccess.add(partyVO);
                 } catch (Exception ex) {
-                    log.debug("Ignoring unidentified parties ", ex);
+                    log.warn("Ignoring unidentified parties ", ex);
                 }
             }
         }
 
         if (matchIndicator.isSi_match_ind()) {
-            partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getSIPartiesWithAccess(transactionId))); //TODO
+            addPartiesWithAccess(partiesWithAccess, repository.getSIPartiesWithAccess(transactionId), null);
         }
 
         if (matchIndicator.isFour_f_match_ind()) {
-            partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getFFPartiesWithAccess(transactionId),
-                    PIPartyIdentifierTransactionTypeValues.FF));
+            addPartiesWithAccess(partiesWithAccess, repository.getFFPartiesWithAccess(transactionId), PIPartyIdentifierTransactionTypeValues.FF);
         }
 
-        Set<CPartiesWithAccessVO> carrier = buildSetForPartiesWithAccess(repository.getCarrierForAccess(transactionId))
-                .stream().map(party -> {
-                    if (booking != null) {
-                        party.setRole(PIPartyIdentifierRoleValues.Carrier);
-                        party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
-                    }
-                    return party;
-                }).collect(Collectors.toSet());
-        partiesWithAccess.addAll(carrier);
+        addCarrierParty(partiesWithAccess, repository.getCarrierForAccess(transactionId), booking);
+
         return partiesWithAccess.stream().collect(Collectors.toList());
     }
 
-    private Set<CPartiesWithAccessVO> buildSetForPartiesWithAccess(Optional<Set<String>> companies) throws Exception {
-        return buildSetForPartiesWithAccess(companies, null);
+    private void addPartiesWithAccess(Set<CPartiesWithAccessVO> partiesWithAccess,
+                                      Optional<Set<String>> companiesToAdd,
+                                      PIPartyIdentifierTransactionTypeValues transactionType) throws Exception {
+        Set<CPartiesWithAccessVO> additionalPartiesWithAccess = buildSetForPartiesWithAccess(companiesToAdd, null);
+        if (additionalPartiesWithAccess != null) {
+            partiesWithAccess.addAll(additionalPartiesWithAccess);
+        }
     }
 
     private Set<CPartiesWithAccessVO> buildSetForPartiesWithAccess(Optional<Set<String>> companies,
                                                                    PIPartyIdentifierTransactionTypeValues transactionType) throws Exception {
         Set<CPartiesWithAccessVO> partiesWithAccess = null;
         if (companies.isPresent()) {
-            partiesWithAccess = new HashSet<CPartiesWithAccessVO>();
+            partiesWithAccess = new HashSet<>();
             for (String company : companies.get()) {
                 final CPartiesWithAccessVO party = new CPartiesWithAccessVO();
                 party.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
-
-                final BigDecimal companyId = new BigDecimal(company);
-                if (null != companyId) {
-                    party.setPartyIdentifierValue(companyId.toString());
-                }
-                if (transactionType != null)
+                // Verify company is a valid Number
+                // Throw exception if not able to convert String to Number
+                BigDecimal companyId = new BigDecimal(company);
+                party.setPartyIdentifierValue(companyId.toString());
+                if (transactionType != null) {
                     party.setTransactionType(transactionType);
+                }
                 partiesWithAccess.add(party);
             }
         }
         return partiesWithAccess;
+    }
+
+    private void addCarrierParty(Set<CPartiesWithAccessVO> partiesWithAccess, Optional<Set<String>> carriers, Booking booking) throws Exception {
+        Set<CPartiesWithAccessVO> carrierParties = buildSetForPartiesWithAccess(carriers, null);
+        if (carrierParties != null) {
+            partiesWithAccess.addAll(
+                    carrierParties
+                            .stream()
+                            .peek(party -> {
+                                if (booking != null) {
+                                    party.setRole(PIPartyIdentifierRoleValues.Carrier);
+                                    party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
+                                }
+                            })
+                            .collect(Collectors.toSet())
+            );
+        }
     }
 
     private Booking getBooking(String carrierId, String carrierReferenceNumber) {

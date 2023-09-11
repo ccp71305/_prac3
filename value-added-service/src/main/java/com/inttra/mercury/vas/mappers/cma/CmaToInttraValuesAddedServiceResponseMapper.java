@@ -92,12 +92,13 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                     .filter(Objects::nonNull)
                     .filter(CargoPricedVas::isSubscribable)
                     .forEach(cmaCargoPricedVas -> {
-                        ContainerType containerType = containerTypeClient.getContainerType(cmaCargoPricedVas.getEquipmentSizeType());
+                        //ION-2755 changing to equipment iso code as part of moving to v2 cma api
+                        ContainerType containerType = containerTypeClient.getContainerType(cmaCargoPricedVas.getEquipmentIsoCode());
                         if (containerType == null) {
-                            log.error("SKIPPING OFFER. Could not find matching ISO Container Code for {}", cmaCargoPricedVas.getEquipmentSizeType());
+                            log.error("SKIPPING OFFER. Could not find matching ISO Container Code for {}", cmaCargoPricedVas.getEquipmentIsoCode());
                         } else {
                             ValueAddedServiceProduct product = buildProduct(cmaCargoPricedVas, locale, scacCode);
-                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas, locale, cmaCargoPricedVas.getEquipmentSizeType());
+                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas, locale, cmaCargoPricedVas.getEquipmentIsoCode());
                             productOffers.add(product, valueAddedServiceOffer);
                         }
                     });
@@ -136,7 +137,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .description(cmaPricedVas.getProductDescription())
                 .shortDescription(cmaPricedVas.getProductShortDescription())
                 .mainImageUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductMainImageUrl()))
-                .flyerUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductFlyerUrl()))
+                .flyerUrl(cmaPricedVas.getProductFlyerUrl())
                 .bestSeller(cmaPricedVas.isBestSeller())
                 .contactEmail(cmaPricedVas.getContactEmail())
                 .family(cmaPricedVas.getFamily())
@@ -163,7 +164,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .taxRate(cmaPricedVas.getTaxRate())
                 .variantName(cmaPricedVas.getVariantName())
                 .variantDescription(cmaPricedVas.getVariantDescription())
-                .termsAndConditionsUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getTermsAndConditionsUrl()))
+                .termsAndConditionsUrl(cmaPricedVas.getTermsAndConditionsUrl())
                 .termsAndConditionsValidationRequired(cmaPricedVas.isTermsAndConditionsValidationRequired())
                 .containerIsoCode(isoContainerType)
                 .build();

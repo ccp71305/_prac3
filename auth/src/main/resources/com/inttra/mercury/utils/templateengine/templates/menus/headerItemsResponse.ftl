@@ -7,7 +7,7 @@
         childItems:
           - itemName: myCompanyAccount
             itemLabel: ${langBundle['header.label.myCompanysAccount']}
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile
+            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/company
           - itemName: myCompanyUsers
             itemLabel: ${langBundle['header.label.adminCompanysUsersLabel']}
             itemLinkUrl: ${environmentConfig.myAdminPortalURL}
@@ -19,11 +19,9 @@
         childItems:
   <#if (companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")) && !(inttraCompanyId?contains("1000"))>
     <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006") || roles?contains("3008"))>
+      <#if (!carrierConnectionsV2Enabled)>
           - itemName: customerConnections
             itemLabel: ${langBundle['header.label.customerConnectionsLabel']}
-      <#if carrierConnectionsV2Enabled>
-            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/customer-connections
-      <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/customerConnections/{ts}
       </#if>
     </#if>
@@ -31,7 +29,7 @@
           - itemName: connectionRequests
             itemLabel: ${langBundle['header.label.connectionRequestsLabel']}
       <#if carrierConnectionsV2Enabled>
-            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/customer-connections
+            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/customer-request
       <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/connectionRequests/{ts}
       </#if>
@@ -57,7 +55,7 @@
           - itemName: newCarrierConnections
             itemLabel: ${langBundle['header.label.adminNewCarrierConnectionLabel']}
     <#if carrierConnectionsV2Enabled>
-            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/connection-requests
+            itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/connection-requests/new
     <#else>
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/carrierConnFromDashBoard?searchType=newCarrierConnection&hashValues=/adminAccount/companyAccount/carrierConnections/{ts}
     </#if>
@@ -88,7 +86,7 @@
     childItems: 
       - itemName: companyName
         itemLabel: ${(companyName)!}
-        itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile
+        itemLinkUrl: ${environmentConfig.myAdminHarmonizedPortalURL}/company
       - itemName: companyLocation
         itemLabel: ${(companyLocation)!}
       - itemName: inttraCompanyId

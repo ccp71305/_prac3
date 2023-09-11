@@ -9,10 +9,8 @@ import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -24,7 +22,6 @@ import java.util.Map;
 import static com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierType.UNLOCODE;
 import static org.junit.Assert.assertEquals;
 
-@RunWith(JMockit.class)
 public class EnrichmentServiceTest {
 
     private EnrichmentService enrichmentService;

@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.util.CollectionSupport;
@@ -21,6 +22,7 @@ import java.util.Objects;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class NetworkParticipant {
 
     private int id;
@@ -28,7 +30,7 @@ public class NetworkParticipant {
     @Size(max = 35)
     private String globalId;
 
-    @Size(max = 80)
+    @Size(min = 1, max = 80, message = "Company name size must be between 1 and 80")
     private String name;
 
     @Size(max = 35)
@@ -113,7 +115,7 @@ public class NetworkParticipant {
     @JsonIgnore
     public String getCustomerPrimaryCountry() {
         if(this.address != null && !this.address.isEmpty()) {
-            this.address.get(0).getCountry();
+            return this.address.get(0).getCountry();
         }
         return null;
     }

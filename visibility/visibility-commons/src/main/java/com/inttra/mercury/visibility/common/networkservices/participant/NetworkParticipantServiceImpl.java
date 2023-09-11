@@ -6,7 +6,9 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.SubModuleEntitlement;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -36,7 +38,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_BY_QUERY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30)
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
@@ -48,10 +49,8 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return participants.orElse(Collections.emptyList());
     }
 
-    /**
-     * No cache annotation needed since already cached by calling getNetworkParticipants(NetworkParticipantQuery query)
-     */
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_INTTRA_COMPANY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .inttraCompanyId(inttraCompanyId)
@@ -61,12 +60,23 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_SCAC_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .scacCode(scacCode)
                 .build();
         final List<NetworkParticipant> networkParticipants = getNetworkParticipants(query);
         return getSingleResult(networkParticipants);
+    }
+
+    @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_SUBMODULE_ENTITLEMENT_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    public List<SubModuleEntitlement> getCompanySubmoduleEntitlements(ModuleType moduleType, int companyId, boolean fromParent) {
+        String URI = serviceDefinition.getUri() +"/"+moduleType.name()+"/submoduleentitlement?fromParent="+fromParent+"&inttraCompanyId="+companyId;
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+
+        final Optional<List<SubModuleEntitlement>> subModuleEntitlements = client.get(URI, params,  new GenericType<List<SubModuleEntitlement>>() { });
+        return subModuleEntitlements.orElse(Collections.emptyList());
     }
 
     private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
@@ -80,6 +90,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_GLOBAL_ID", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getByGlobalId(String globalId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .globalId(globalId)
@@ -89,7 +100,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_BY_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30)
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public Optional<NetworkParticipant> getById(int id) {
         String url = serviceUrl + id;
         return client.get(url,null, NetworkParticipant.class);

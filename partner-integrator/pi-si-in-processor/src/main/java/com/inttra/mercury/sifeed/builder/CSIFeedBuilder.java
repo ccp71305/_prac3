@@ -679,8 +679,7 @@ public class CSIFeedBuilder {
                 
                 int uncode = 0;
                 try{
-                uncode= aliasService.getEntityId(alias, NAliasType.Geography, companyId,
-                                NEntityType.Organization);
+                    uncode= aliasService.getEntityId(alias, List.of(NAliasType.Geography, NAliasType.GeographyUIAlias), companyId, NEntityType.Organization);
                 } catch (EAliasNoDataFound e) {
                     log.warn(e.getMessage());
                     throw new Exception("Alias could not be resolved");
@@ -1769,7 +1768,7 @@ public class CSIFeedBuilder {
                         String alias = locationType.getLocationIdentifier().get(0).getValue().trim();
                         int uncode = 0;
                         try{
-                        uncode= aliasService.getEntityId(alias, NAliasType.Geography, companyId,
+                        uncode= aliasService.getEntityId(alias, List.of(NAliasType.Geography, NAliasType.GeographyUIAlias), companyId,
                                         NEntityType.Organization);
                         }catch (EAliasNoDataFound e) {
                             log.warn(e.getMessage());
@@ -2942,7 +2941,7 @@ public class CSIFeedBuilder {
                             .getValue();
                             int uncode = 0;
                             try{
-                            uncode= aliasService.getEntityId(alias, NAliasType.Geography, companyId,
+                            uncode= aliasService.getEntityId(alias, List.of(NAliasType.Geography, NAliasType.GeographyUIAlias), companyId,
                                             NEntityType.Organization);
                             }catch (EAliasNoDataFound e) {
                                 log.warn(e.getMessage());

@@ -362,7 +362,7 @@
       "lineNumber": 2314,
       "count": 2888,
       "typeCode": "ShortName",
-      "typeValue": "Aerosol",
+      "typeValue": "AE",
       "typeDescription": "TYPEVALUE_Sy12345",
       "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
       "goodsClassificationType": "SchedB",
@@ -455,11 +455,11 @@
           "technicalName": "technicalName",
           "packagingInformation": "packageInfo",
           "sadp": null,
-          "segregationGroup": {
+          "segregationGroups": [{
             "group": 5,
             "groupCode": "SGG5",
             "description": "Chlorites"
-          },
+          }],
           "contacts": [
             {
               "name": "contact name",
@@ -490,7 +490,7 @@
       "lineNumber": 2214,
       "count": 5690,
       "typeCode": "ShortName",
-      "typeValue": "Aerosol",
+      "typeValue": "AM",
       "typeDescription": "TYPEVALUE_Sy12345",
       "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
       "goodsClassificationType": "SchedB",
@@ -560,10 +560,10 @@
     {
       "packageType": "INNER",
       "lineNumber": 2214,
-      "count": 45,
-      "typeCode": "ShortName",
-      "typeValue": "Aerosol",
-      "typeDescription": "2IN-TYPEVALUE_Sy12345",
+      "inCount": 45,
+      "inTypeCode": "ShortName",
+      "inTypeValue": "1G",
+      "inTypeDescription": "2IN-TYPEVALUE_Sy12345",
       "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
       "goodsClassificationType": "SchedB",
       "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
@@ -655,11 +655,11 @@
           "technicalName": "technicalName",
           "packagingInformation": "packageInfo",
           "sadp": null,
-          "segregationGroup": {
+          "segregationGroups":[ {
             "group": 5,
             "groupCode": "SGG5",
             "description": "Chlorites"
-          },
+          }],
           "contacts": [
             {
               "name": "contact name",
@@ -689,10 +689,10 @@
     {
       "packageType": "INNERINNER",
       "lineNumber": 2214,
-      "count": 32,
-      "typeCode": "ShortName",
-      "typeValue": "Aerosol",
-      "typeDescription": "2ININ-TYPEVALUE_Sy12345",
+      "inInCount": 32,
+      "inInTypeCode": "ShortName",
+      "inInTypeValue": "1D",
+      "inInTypeDescription": "2ININ-TYPEVALUE_Sy12345",
       "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
       "goodsClassificationType": "SchedB",
       "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
@@ -784,11 +784,11 @@
           "technicalName": "technicalName",
           "packagingInformation": "packageInfo",
           "sadp": null,
-          "segregationGroup": {
+          "segregationGroups": [{
             "group": 5,
             "groupCode": "SGG5",
             "description": "Chlorites"
-          },
+          }],
           "contacts": [
             {
               "name": "contact name",
@@ -818,10 +818,10 @@
     {
       "packageType": "INNERINNER",
       "lineNumber": 2214,
-      "count": 33,
-      "typeCode": "ShortName",
-      "typeValue": "Aerosol",
-      "typeDescription": "2INN2-TYPEVALUE_Sy12345",
+      "inInCount": 33,
+      "inInTypeCode": "ShortName",
+      "inInTypeValue": "1B1",
+      "inInTypeDescription": "2INN2-TYPEVALUE_Sy12345",
       "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
       "goodsClassificationType": "SchedB",
       "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
@@ -893,7 +893,7 @@
       "lineNumber": 1409,
       "count": 41,
       "typeCode": "ShortName",
-      "typeValue": "Aerosol",
+      "typeValue": "1A1",
       "typeDescription": "3O-OTYPEVALUE_Sy12345",
       "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
       "goodsClassificationType": "SchedB",
@@ -964,10 +964,10 @@
     {
       "packageType": "INNER",
       "lineNumber": 1409,
-      "count": 50,
-      "typeCode": "ShortName",
-      "typeValue": "Aerosol",
-      "typeDescription": "3IN-TYPEVALUE_Sy12345",
+      "inCount": 50,
+      "inTypeCode": "ShortName",
+      "inTypeValue": "1A2",
+      "inTypeDescription": "3IN-TYPEVALUE_Sy12345",
       "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
       "goodsClassificationType": "SchedB",
       "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",

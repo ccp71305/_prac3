@@ -7,8 +7,8 @@
             "name": "Booking-prod-Container",
             "environment": [
                             {
-                              "name": "s3_key",
-                              "value": "inttra-config/prod/Booking-latest.tar.gz"
+                              "name": "JVM_Xmx",
+                              "value": "1024m"
                             },
                             {
                               "name": "ENV",
@@ -16,12 +16,12 @@
                             }
 			],
             "mountPoints": [],
-            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3_jre11_latest",
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:Booking-prod",
             "command": [
-                          "init-s3.sh"
+                  "/app/run.sh"
             ],
             "cpu": 0,
-            "memoryReservation": 768,
+            "memoryReservation": 1024,
 		    "portMappings": [
                 {
                     "containerPort": 8080,

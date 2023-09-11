@@ -1,10 +1,11 @@
 package com.inttra.mercury.oceanschedules;
 
-import com.google.common.collect.Lists;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
+import com.inttra.mercury.oceanschedules.config.DynamoTableCommand;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.controller.RequestExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
@@ -13,8 +14,8 @@ import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptio
 import com.inttra.mercury.oceanschedules.module.OceanschedulesModule;
 import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairMapper;
-import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.userData.UserDataMapper;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.resources.CarrierResource;
 import com.inttra.mercury.oceanschedules.resources.OSProcessResource;
 import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
@@ -23,6 +24,7 @@ import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
 import io.dropwizard.setup.Environment;
+import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
@@ -52,23 +54,31 @@ public class OceanSchedulesApplication {
         resourceList.add(CarrierResource.class);
         resourceList.add(OSProcessResource.class);
 
-        List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+        List<Class<?>> myBatisMapperClasses = Arrays.asList(
                 DatabaseHealthCheckMapper.class,
                 UserDataMapper.class,
                 ScheduleVesselDetailsMapper.class,
                 ScheduleCutoffOffsetMapper.class,
                 PortPairMapper.class
-        ));
+        );
 
-        List<ExceptionMapper> exceptionMappers = Lists.newArrayList(new RequestExceptionMapper(),
+        List<ExceptionMapper> exceptionMappers = Arrays.asList(new RequestExceptionMapper(),
                 new ServiceExceptionMapper(),
                 new SecurityExceptionMapper(),
                 new UnrecognizedPropertyExceptionMapper());
 
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
+                .moduleGenerator(OceanschedulesModule::new)
                 .configurationClass(OceanSchedulesConfig.class)
+                .command(new DynamoTableCommand())
                 .resources(resourceList)
-                .moduleGenerators(getModuleGenerators(myBatisMapperClasses))
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("mySql-oceanschedules")
+                        .jdbcHelper(JdbcHelper.MySQL)
+                        .dataSourceFactory(c.getDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(myBatisMapperClasses)
+                        .build())
                 .exceptionMappers(exceptionMappers)
                 .build();
 

@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 import com.inttra.mercury.watermill.booking.type.AcidConcentrationTypeMap;
 import com.inttra.mercury.watermill.booking.type.DimentionTypeMap;
 import com.inttra.mercury.watermill.booking.type.ExceptedQuantityMap;
@@ -73,12 +74,12 @@ public class CargoTransformer {
                         packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
                 innerPackageBuilder.setPackageDetails(packageDetailsPB);
 
-                if (packageDetail.getTypeCode() != null) {
+                if (packageDetail.getTypeCode() != null || packageDetail.getTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
                     outerPackageBuilder.setPackageDetails(packageMinDetails);
                 }
-                if (packageDetail.getInInTypeCode() != null) {
+                if (packageDetail.getInInTypeCode() != null || packageDetail.getInInTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getInInCount(), packageDetail.getInInTypeValue(), packageDetail.getInInTypeDescription());
                     CargoLine.OuterPackage.InnerPackage.InnerInnerPackage innerInnerPackage =
@@ -95,13 +96,13 @@ public class CargoTransformer {
                         CargoLine.OuterPackage.InnerPackage.InnerInnerPackage.newBuilder().setPackageDetails(packageDetailsPB).build();
                 innerPackageBuilder.addInnerInnerPackage(innerInnerPackage);
 
-                if (packageDetail.getTypeCode() != null) {
+                if (packageDetail.getTypeCode() != null || packageDetail.getTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
                     outerPackageBuilder.setPackageDetails(packageMinDetails);
 
                 }
-                if (packageDetail.getInTypeCode() != null) {
+                if (packageDetail.getInTypeCode() != null || packageDetail.getInTypeDescription() !=null) {
                     com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
                             packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
                     innerPackageBuilder.setPackageDetails(packageMinDetails);
@@ -296,7 +297,7 @@ public class CargoTransformer {
                         .setValue(Double.parseDouble(dangerousGood.getNetNetWeight().getWeightValue()))
                         .build());
 
-            if (dangerousGood.getNetVolume() != null)
+            if (dangerousGood.getNetVolume() != null && dangerousGood.getNetVolume().getVolumeType() !=null &&  dangerousGood.getNetVolume().getVolumeValue()!=null )
                 dangerousBuilder.setNetVolume(com.e2open.watermill.proto.logistics.Volume.newBuilder()
                         .setType(VolumeTypeMap.resolve(dangerousGood.getNetVolume().getVolumeType()))
                         .setValue(Double.parseDouble(dangerousGood.getNetVolume().getVolumeValue()))
@@ -374,6 +375,17 @@ public class CargoTransformer {
 
                 dangerousBuilder.setSegregationGroup(SegregationGroupMap.resolve(dangerousGood.getSegregationGroup()));
             }
+
+            //Segregation groups addition
+            if (dangerousGood.getSegregationGroups() != null) {
+                for (SegregationGroup segregationGroup : dangerousGood.getSegregationGroups()) {
+                    if (segregationGroup != null) {
+                        dangerousBuilder.addSegregationGroups(SegregationGroupMap.resolve(segregationGroup));
+
+                    }
+                }
+
+            }
             dangerousBuilder.setNaNumberApplicable(dangerousGood.isNaNumberApplicable());
             dangerousBuilder.setReportableQuantity(dangerousGood.isReportableQuantity());
             if (dangerousGood.getEmergencyResponseGuideNumber() != null){
@@ -388,9 +400,6 @@ public class CargoTransformer {
             dangerousBuilder.setWaste(dangerousGood.isWaste());
             dangerousBuilder.setHot(dangerousGood.isHot());
             dangerousBuilder.setTechnicalNameRequired(dangerousGood.isTechnicalNameRequired());
-            if (dangerousGood.getShipmentFlashpoint() != null){
-                dangerousBuilder.setShipmentFlashPoint(dangerousGood.getShipmentFlashpoint());
-            }
             packageDetailBuilder.addDangerousGoods(dangerousBuilder.build());
         }
     }

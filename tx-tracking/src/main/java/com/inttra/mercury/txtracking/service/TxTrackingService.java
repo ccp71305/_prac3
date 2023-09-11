@@ -1,7 +1,5 @@
 package com.inttra.mercury.txtracking.service;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.txtracking.model.Component;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
@@ -9,9 +7,6 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
-import com.inttra.mercury.txtracking.model.VisibilityOutbound;
-import com.inttra.mercury.txtracking.model.WorkflowForBooking;
-import com.inttra.mercury.txtracking.model.WorkflowForContainerEvent;
 import com.inttra.mercury.txtracking.service.elasticsearch.ModuleSearch;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
@@ -22,7 +17,6 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -119,100 +113,7 @@ public class TxTrackingService {
         }
     }
 
-    public List<WorkflowForBooking> mapWorkflowDetailsForBooking(GetWorkflowsResult workflowResponse) {
-        List<WorkflowForBooking> workflowList = new ArrayList<>();
 
-        if (workflowResponse.getWorkflows() != null && !workflowResponse.getWorkflows().isEmpty()) {
-            List<Map<String, String>> workflowMapList = workflowResponse.getWorkflows();
-            workflowMapList.forEach(workflow -> {
-                WorkflowForBooking workflowObject = new WorkflowForBooking();
-
-                workflowObject.setWorkflowId(workflow.get("workflowId"));
-                workflowObject.setXlogId(workflow.get("xlogId"));
-                workflowObject.setEdiId(workflow.get("ediId"));
-                workflowObject.setMftId(workflow.get("mftId"));
-                workflowObject.setInttraReferenceNumber(workflow.get("inttraReferenceNumber"));
-                workflowObject.setBookerId(workflow.get("bookerId"));
-                workflowObject.setBookerName(workflow.get("bookerName"));
-                workflowObject.setCarrierId(workflow.get("carrierId"));
-                workflowObject.setCarrierName(workflow.get("carrierName"));
-                workflowObject.setCarrierReferenceNumber(workflow.get("carrierReferenceNumber"));
-                workflowObject.setChannel(workflow.get("channel"));
-                workflowObject.setState(workflow.get("state"));
-                workflowObject.setUser(workflow.get("user"));
-                workflowObject.setShipmentId(workflow.get("shipmentId"));
-                workflowObject.setShipperReferenceNumber(workflow.get("shipperReferenceNumber"));
-                workflowObject.setForwardersReferenceNumber(workflow.get("forwardersReferenceNumber"));
-                workflowObject.setStartTimestamp(workflow.get("startTimestamp"));
-                workflowObject.setInboundS3FileName(workflow.get("inboundS3FileName"));
-                workflowObject.setInftpfilepickuptime(workflow.get("inftpfilepickuptime"));
-                workflowObject.setFormat(workflow.get("format"));
-                workflowObject.setFtpCarrierDeliveryFileName(workflow.get("ftpCarrierDeliveryFileName"));
-                workflowObject.setFtpCarrierArchiveFileName(workflow.get("ftpCarrierArchiveFileName"));
-                workflowObject.setFtpCarrierDeliveryDropOff(workflow.get("ftpCarrierDeliveryDropOff"));
-                workflowObject.setFtpCustomerDeliveryFileName(workflow.get("ftpCustomerDeliveryFileName"));
-                workflowObject.setFtpCustomerArchiveFileName(workflow.get("ftpCustomerArchiveFileName"));
-                workflowObject.setFtpCustomerDeliveryDropOff(workflow.get("ftpCustomerDeliveryDropOff"));
-                workflowObject.setEndTimestamp(workflow.get("endTimestamp"));
-                workflowObject.setNotifyMeEmails(workflow.get("notifyMeEmails"));
-                workflowObject.setSubscription(workflow.get("subscription"));
-                workflowObject.setSubscriptionEmails(workflow.get("subscriptionEmails"));
-                workflowObject.setPushNotificationEmails(workflow.get("pushNotificationEmails"));
-                workflowObject.setTokenErrors(workflow.get("tokenErrors"));
-                workflowObject.setBusinessErrorEmails(workflow.get("businessErrorEmails"));
-
-                workflowList.add(workflowObject);
-            });
-        }
-        return workflowList;
-    }
-
-    public List<WorkflowForContainerEvent> mapWorkflowDetailsForContainerEvent(GetWorkflowsResult workflowResponse) {
-        List<WorkflowForContainerEvent> workflowList = new ArrayList<>();
-        if (workflowResponse.getWorkflows() != null && !workflowResponse.getWorkflows().isEmpty()) {
-            List<Map<String, String>> workflowMapList = workflowResponse.getWorkflows();
-      workflowMapList.forEach(
-          workflow -> {
-            WorkflowForContainerEvent workflowObject = new WorkflowForContainerEvent();
-
-            workflowObject.setWorkflowId(workflow.get("workflowId"));
-            workflowObject.setXlogId(workflow.get("xlogId"));
-            workflowObject.setEdiId(workflow.get("ediId"));
-            workflowObject.setMftId(workflow.get("mftId"));
-            workflowObject.setScac(workflow.get("scac"));
-            workflowObject.setStatusEventCode(workflow.get("statusEventCode"));
-            workflowObject.setStatusEventDate(workflow.get("statusEventDate"));
-            workflowObject.setStatusEventLocation(workflow.get("statusEventLocation"));
-            workflowObject.setEquipmentIdentifier(workflow.get("equipmentIdentifier"));
-            workflowObject.setCarrierBookingReference(workflow.get("carrierBookingReference"));
-            workflowObject.setBillOfLadingReferences(workflow.get("billOfLadingReferences"));
-            workflowObject.setInftpfilepickuptime(workflow.get("inftpfilepickuptime"));
-            workflowObject.setOriginalFileName(workflow.get("originalFileName"));
-            workflowObject.setIntegrationProfileId(workflow.get("integrationProfileId"));
-            workflowObject.setInterchangeControlReferenceNumber(workflow.get("interchangeControlReferenceNumber"));
-            workflowObject.setDocumentControlNumber(workflow.get("documentControlNumber"));
-            workflowObject.setContainerEventId(workflow.get("containerEventId"));
-            workflowObject.setRecipients(workflow.get("recipients"));
-            workflowObject.setMatchedSI(workflow.get("matchedSI"));
-            workflowObject.setMatchedBL(workflow.get("matchedBL"));
-            workflowObject.setMatchedBK(workflow.get("matchedBK"));
-            workflowObject.setFoundMatchingTransactions(workflow.get("foundMatchingTransactions"));
-            workflowObject.setCeSplitter(workflow.get("ce-splitter"));
-            workflowObject.setCeTransformer(workflow.get("ce-transformer"));
-            workflowObject.setVisibilityInbound(workflow.get("visibility-inbound"));
-            workflowObject.setVisibilityMatcher(workflow.get("visibility-matcher"));
-
-            ObjectMapper mapper = new ObjectMapper();
-            List<VisibilityOutbound> outboundList = mapper.convertValue(
-                    workflow.get("visibility-outbound"),
-                    new TypeReference<List<VisibilityOutbound>>() {});
-            workflowObject.setVisibilityOutbound(outboundList);
-
-            workflowList.add(workflowObject);
-          });
-        }
-        return workflowList;
-    }
 
     public GetWorkflowsResult performModuleSearch(ModuleType moduleType, MultivaluedMap<String, String> queryParameters) {
         return (moduleSearchMap.containsKey(moduleType))

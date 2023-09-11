@@ -142,6 +142,9 @@ environmentConfig:
   paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
   paycargoLinkEnabled: ${awsps:/inttra2/qa/mercuryservices/payment/paycargolink/enable}
   paycargoEnabledCountries: [UNITED STATES]
+  eblDashboardUrl: https://ebl-beta.inttra.com
+  shippeoUrl: https://e2open.shippeo.com
+
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
@@ -154,28 +157,6 @@ ptuiConfig:
   adminUserId: delphiAdmin
   adminPassword: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-beta.inttra.com/auth
-
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - auth:beta            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999btab
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
 xlogConfig:
   xlogServiceUrl: http://10.1.37.59:8180/xlog/services/xlogservice

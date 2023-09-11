@@ -20,10 +20,8 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, DynamoHashKey<String>> {
@@ -76,17 +74,6 @@ public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, 
 
     public List<RegistrationDetail> findAll(List<RegistrationDetail> registrationDetailKeys) {
        return findAll(getIterable(registrationDetailKeys));
-    }
-
-    private  Iterable<DynamoHashKey<String>> getIterable(List<RegistrationDetail> registrationDetailKeys) {
-        List<DynamoHashKey<String>> hashKeyList = registrationDetailKeys.stream()
-                .map(key -> (DynamoHashKey<String>) key).collect(Collectors.toList());
-        return new Iterable<DynamoHashKey<String>>() {
-            @Override
-            public Iterator<DynamoHashKey<String>> iterator() {
-                return hashKeyList.iterator();
-            }
-        };
     }
 
     public List<RegistrationDetail> export() {

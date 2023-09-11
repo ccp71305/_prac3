@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.common.base.Stopwatch;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -7,90 +11,245 @@ import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.outbound.custom.model.SpecialCharCustomization;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.javers.common.collections.Arrays;
 
+import javax.inject.Inject;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Scanner;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 @Slf4j
 public class ServiceHelper {
 
-    protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C"};
+    protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C","D"};
+    public static final String SPL_CHAR_CUSTOMIZATION_FILE = "customization/splchar.yaml";
+    public static final String CONTRACT_PAYLOAD = "PAYLOAD";
+    
+    public static final String CONTRACT = "CONTRACT";
+    private final ReferenceDataService referenceDataService;
+    private static HashMap<String, List<SpecialCharCustomization>> splChar; 
+
+
+    @Inject
+    public ServiceHelper(
+            ReferenceDataService referenceDataService) {
+        this.referenceDataService = referenceDataService;
+        this.splChar = loadSpecialCharacterConfig();
+    }
+    
+    private HashMap<String, List<SpecialCharCustomization>> loadSpecialCharacterConfig(){
+        try {
+            ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
+            return objectMapper.readValue(getResourceAsString(), new TypeReference<HashMap<String, List<SpecialCharCustomization>>>() {
+            });
+        } catch (IOException ioException) {
+            log.error("Error in loading Special Character Config file ", ioException);
+        }
+        return null;
+    }
+
+    private String getResourceAsString() throws IOException {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(SPL_CHAR_CUSTOMIZATION_FILE);
+             Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
+            return scanner.hasNext() ? scanner.next() : "";
+        }
+    }
 
     public static Optional<TransactionParty> getResolvedPartyByRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
         return resolvedAttributes
-            .getTransactionPartyList()
-            .stream()
-            .filter(
+                .getTransactionPartyList()
+                .stream()
+                .filter(
 
-                resolvedParty ->
-                    resolvedParty.calcPartyRole() == partyRole)
-            .findFirst();
+                        resolvedParty ->
+                                resolvedParty.calcPartyRole() == partyRole)
+                .findFirst();
     }
-    
-    public static void processSubscriptionPreference(SubscriptionPreferences preference, Contract copyOfContract) {
+
+    public Map<String, Object> processSubscriptionPreference(SubscriptionPreferences preference, Contract copyOfContract) {
+        Map<String, Object> vars = Collections.EMPTY_MAP; 
         if (preference != null && copyOfContract != null) {
             switch (preference) {
                 case INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING :
-                    removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
-                    break;
-                case INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI : 
-                    removeNetWeightAndMarksAndNumber(copyOfContract);
-                    break;
+                   vars = removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
+                   break;
+                case INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI :
+                   vars = removeNetWeightAndMarksAndNumber(copyOfContract);
+                   break;
                 case INCLUDE_LATEST_DGS_IN_EDI:
-                    removeLatestDGSFields(copyOfContract);
-                    break;
-                default : 
+                   vars = removeLatestDGSFields(copyOfContract,referenceDataService);
+                   break;
+                case REMOVEACCENTCHARACTERS:
+                   vars = doSpecialCharTranslation(copyOfContract);
+                   break;
+                default :
                     log.info("No available action for supplied preference : {}", preference.getCode());
             }
-            
         }
+        return vars;
     }
     
-    private static void removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
+    public static boolean carrierScacHasSpecialCharConfig(Contract copyOfContract) {
+        boolean rv = false;
+        if (copyOfContract instanceof BookingRequestContract) {
+            Optional<TransactionParty> carrier = copyOfContract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
+            if (carrier.isPresent()) {
+                String carrierScac = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ? 
+                        carrier.get().getPartyAlias() : 
+                        carrier.get().getPartyResolvedAlias();
+                
+                log.info("check if carrier scac {} has special char translations in splchar.yaml ..", carrierScac);
+                if (splChar != null && !splChar.isEmpty() && splChar.get(carrierScac) != null) {
+                    rv = true;
+                    log.info("Special Character translation config values found for carrier scac {}", carrierScac);
+                }
+            }
+        }
+        return rv;
+    }
+
+    private static Map<String, Object> doSpecialCharTranslation(Contract copyOfContract) {
+        Map<String, Object> vars = new HashMap<>();
+        if (copyOfContract instanceof BookingRequestContract) {
+            log.info("Starting special character translation ..");
+
+            Optional<TransactionParty> carrier = copyOfContract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
+            
+            if (carrier.isPresent()) {
+                String carrierScac = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ? carrier.get().getPartyAlias() : carrier.get().getPartyResolvedAlias();
+                log.info("Carrier SCAC = {}", carrierScac);
+                log.info("SplChar map size ={}", splChar.size());
+                
+                if (splChar != null && !splChar.isEmpty() && splChar.get(carrierScac) != null) {
+                    log.info("Special Character translation config values found for carrier scac {}", carrierScac );                    
+                    
+                    List<SpecialCharCustomization> translations = splChar.get(carrierScac);
+                    log.info("Number of special character translations found in config file {} = {}", SPL_CHAR_CUSTOMIZATION_FILE, translations.size());
+                    
+                    String payload = Json.toJsonString(copyOfContract);
+                    log.info("Contract before translation = {} ", payload);
+
+                    Stopwatch stopwatch = Stopwatch.createStarted();
+                    
+                    payload = translations.stream()
+                                    .map(tr-> (Function<String, String>) s-> s.replaceAll(tr.getFromSpecialChar(), tr.getToChar()))
+                                            .reduce(Function.identity(), Function::andThen)
+                                                    .apply(payload);
+
+                    stopwatch.stop();
+
+                    log.info("Translations completed in {} milliseconds", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+
+                    log.info("Contract after translation = {} ", payload);
+
+                    vars.put(CONTRACT_PAYLOAD, payload);                    
+                }else{
+                    log.info("No Special Character translation config values found for the carrier scac {}", carrierScac);
+                }
+            }
+        } 
+        return vars;
+    }
+
+    private static Map<String, Object> removeSeawayBillAndHouseBillOfLadingNumber(Contract copyOfContract) {
+        Map<String, Object> vars = new HashMap<>();
         if (copyOfContract instanceof ConfirmPendingMessage) {
             log.info("Removing House Bill of Lading Number from outbound for the Confirm message");
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
             confirmPendingMessage.getReferences().removeIf(ref ->ref.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber);
+            vars.put(CONTRACT, confirmPendingMessage);
         }
         if(copyOfContract instanceof BookingRequestContract) {
             log.info("Removing Requested Number of Sea Waybills from outbound for the Request/Amend message");
             BookingRequestContract requestContract = (BookingRequestContract) copyOfContract;
             requestContract.setNumberOfSeaWayBills(null);
+            vars.put(CONTRACT, requestContract);
         }
+        return vars;
     }
-    
-    private static void removeNetWeightAndMarksAndNumber(Contract copyOfContract) {
+
+    private static Map<String, Object> removeNetWeightAndMarksAndNumber(Contract copyOfContract) {
+        Map<String, Object> vars = new HashMap<>();
         if (copyOfContract instanceof BookingRequestContract) {
             log.info("Removing NetWeight, MarksAndNumber for the Request/Amend message");
             BookingRequestContract reqAmend = (BookingRequestContract) copyOfContract;
             List<PackageDetails> details = reqAmend.getPackageDetails();
             details
-                .forEach(packageDetails ->  
-                {
-                    packageDetails.setGoodsNetWeight(null);
-                    packageDetails.setMarksAndNumbers(Collections.emptyList());
-                });
+                    .forEach(packageDetails ->
+                    {
+                        packageDetails.setGoodsNetWeight(null);
+                        packageDetails.setMarksAndNumbers(Collections.emptyList());
+                    });
+            vars.put(CONTRACT, reqAmend);
         }
+        return vars;
     }
 
-    private static void removeLatestDGSFields(Contract copyOfContract) {
+    private Map<String, Object> removeLatestDGSFields(Contract copyOfContract, ReferenceDataService referenceDataService) {
+        Map<String, Object> vars = new HashMap<>();
         if (copyOfContract instanceof BookingRequestContract) {
             BookingRequestContract contract = (BookingRequestContract) copyOfContract;
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
                 packageDetails.forEach(packageDetails1 -> {
+
+                    //if dgs preference is not enabled then dont send IMO package details
+                    if((PackageType.OUTER == packageDetails1.getPackageType() ||
+                            PackageType.SINGLELINE == packageDetails1.getPackageType())
+                            && PackageTypeCodeType.IMO == packageDetails1.calcPackageTypeCodeType() ){
+                        if(StringUtils.isBlank(packageDetails1.getTypeDescription())
+                                && StringUtils.isNotBlank(packageDetails1.getTypeValue())){
+                            Optional<com.inttra.mercury.booking.networkservices.referencedata.model.PackageType> packageType =
+                            referenceDataService.getDangerousPackageType(PackageTypeCodeType.IMO,packageDetails1.getTypeValue());
+                            if (packageType.isPresent()) {
+                                //ION-3295
+                                String description = StringUtils.isNotBlank(packageType.get().getDescription())
+                                        &&packageType.get().getDescription().length()>35
+                                        ?packageType.get().getDescription().substring(0,35)
+                                        :packageType.get().getDescription();
+                                packageDetails1.setTypeDescription(description);
+                                packageDetails1.setTypeCode(null);
+                                packageDetails1.setTypeValue(null);
+                            }
+                        }else{
+                            packageDetails1.setTypeCode(null);
+                            packageDetails1.setTypeValue(null);
+                        }
+
+                    }else if(PackageType.INNER == packageDetails1.getPackageType()
+                            && PackageTypeCodeType.IMO == packageDetails1.calcInPackageTypeCodeType()){
+                        packageDetails1.setInTypeCode(null);
+                        packageDetails1.setInTypeValue(null);
+                    }else if(PackageType.INNERINNER == packageDetails1.getPackageType()
+                            && PackageTypeCodeType.IMO == packageDetails1.calcInInPackageTypeCodeType()){
+                        packageDetails1.setInInTypeCode(null);
+                        packageDetails1.setInInTypeValue(null);
+                    }
+
                     List<DangerousGoods> dangerousGoods = packageDetails1.getDangerousGoods();
                     if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
                         dangerousGoods.forEach(dangerousGoods1 -> {
                             dangerousGoods1.setUndgNumberVariant(null);
-                            dangerousGoods1.setWaste(false);
-                            dangerousGoods1.setHot(false);
+                            dangerousGoods1.setWaste(null);
+                            dangerousGoods1.setHot(null);
                             dangerousGoods1.setEmergencySupportContractReference(null);
                             dangerousGoods1.setSadp(null);
                             dangerousGoods1.setSadt(null);
@@ -99,12 +258,13 @@ public class ServiceHelper {
                             dangerousGoods1.setEndOfHoldingTime(null);
                             dangerousGoods1.setExceptedQuantity(null);
                             dangerousGoods1.setSegregationGroup(null);
-                            dangerousGoods1.setNaNumberApplicable(false);
-                            dangerousGoods1.setReportableQuantity(false);
+                            dangerousGoods1.setSegregationGroups(null);
+                            dangerousGoods1.setNaNumberApplicable(null);
+                            dangerousGoods1.setReportableQuantity(null);
                             dangerousGoods1.setEmergencyResponseGuideNumber(null);
                             if (dangerousGoods1.getInhalantHazard() != null &&
                                     Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {
-                                dangerousGoods1.setInhalantHazard(null);
+                                dangerousGoods1.setInhalantHazard("true");
                             }
                         });
                     }
@@ -117,6 +277,40 @@ public class ServiceHelper {
                     equipment.setFumigationTypeAndAmount(null);
                 });
             }
+            vars.put(CONTRACT, contract);
         }
+        return vars;
+    }
+
+    public static Map<String, Object> modifyForBackwardCompatibility(Contract copyOfContract) {
+        Map<String, Object> vars = new HashMap<>();
+
+        /**If Severe Marine Pollutant is provided in inbound EDI
+         and dgs preference is enabled, then
+         Marine Pollutant Indicator will be sent in outbound EDI.
+         FTX+AAC++P:122:ZZZ
+         If dgs preference is not enabled, then
+         Severe Marine Pollutant is sent in outbound EDI
+         FTX+AAC++PP:122:ZZZ **/
+        if (copyOfContract instanceof BookingRequestContract) {
+            BookingRequestContract contract = (BookingRequestContract) copyOfContract;
+            List<PackageDetails> packageDetails = contract.calcPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                packageDetails.forEach(packageDetails1 -> {
+                    List<DangerousGoods> dangerousGoods = packageDetails1.getDangerousGoods();
+                    if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
+                        dangerousGoods.forEach(dangerousGood -> {
+                            if(dangerousGood.getMarinePollutant() != null
+                                    && MarinePollutantType.SevereMarinePollutant == dangerousGood.getMarinePollutant()) {
+                                dangerousGood.setMarinePollutant(MarinePollutantType.MarinePollutant);
+                            }
+                        });
+                    }
+                });
+            }
+            vars.put(CONTRACT, contract);
+        }
+        return vars;
     }
 }
+

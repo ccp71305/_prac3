@@ -102,6 +102,11 @@ public interface NetworkParticipantMapper {
     })
     Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
 
+    @Select("SELECT `type`, effectiveFrom, effectiveUntil, value, lastModifiedDate, lastModifiedBy " +
+            "FROM Network.Identifier where networkParticipantId = #{id} and `type` = #{type}")
+    @ResultMap("NetworkParticipantIdentifierResult")
+    Identifier<NetworkParticipantIdentifierType> getIdentifierByType(@Param("id") int id, @Param("type") String type);
+
     @Select("select a.functionCode, a.lastModifiedDate, " +
           "a.lastModifiedBy from NetworkFunction a where a.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantFunctionCodeResult", value = {
@@ -169,9 +174,9 @@ public interface NetworkParticipantMapper {
           "WHERE Id = #{id}"})
     int update(NetworkParticipant networkParticipant);
 
-    @Update({"UPDATE NetworkParticipant SET ",
-            "name = #{name}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
-            "WHERE Id = #{id}"})
+    @Update({"UPDATE NetworkParticipant SET name = #{name}, " +
+            "name1 = #{name1}, name2 = #{name2}, lastModifiedDate = #{lastModifiedDateUtc}, " +
+            "lastModifiedBy = #{lastModifiedBy} WHERE Id = #{id}"})
     int updateCompanyName(NetworkParticipant networkParticipant);
 
 
@@ -292,10 +297,6 @@ public interface NetworkParticipantMapper {
     @Select("SELECT id, networkParticipantId, name, value, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
             " FROM Network.ParticipantAttributes where id = #{participantAttributeId, jdbcType=NUMERIC} ")
     NetworkParticipantAttribute getParticipantAttributeById(@Param("participantAttributeId") int participantAttributeId);
-
-
-    @Select("SELECT COUNT(1) FROM NetworkParticipant WHERE name = #{name} ")
-    int isNetworkParticipantExist(@Param("name") String name);
 
     @Select("SELECT COUNT(1) FROM Network.NetworkParticipant np WHERE np.Id = #{networkParticipantId, jdbcType=NUMERIC} " +
             " and np.status = 'Active'")

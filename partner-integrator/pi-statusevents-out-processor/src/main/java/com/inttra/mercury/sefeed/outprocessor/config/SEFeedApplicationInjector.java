@@ -6,6 +6,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
@@ -31,6 +33,9 @@ import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.common.workspace.WorkspaceService;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.messaging.logging.EventPublisher;
+import com.inttra.mercury.messaging.logging.SNSEventPublisher;
+import com.inttra.mercury.messaging.sns.SNSClient;
 import com.inttra.mercury.sefeed.outprocessor.processor.OutboundProcessor;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -85,6 +90,7 @@ public class SEFeedApplicationInjector extends AbstractModule {
                 .toInstance(AmazonSQSClientBuilder.standard().build());
         bind(AmazonS3.class)
                 .toInstance(AmazonS3ClientBuilder.standard().build());
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().build());
         bind(AuthClient.class).asEagerSingleton();
         bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
         bind(IntegrationProfileService.class).to(IntegrationProfileServiceImpl.class);
@@ -128,5 +134,11 @@ public class SEFeedApplicationInjector extends AbstractModule {
 
                 })
                 .build();
+    }
+
+    @Provides
+    @Singleton
+    protected EventPublisher createEventPublisher(SEFeedApplicationConfig config, final SNSClient snsClient) {
+        return new SNSEventPublisher(config.getTxTrackingEventTopicArn(), snsClient);
     }
 }

@@ -5,6 +5,7 @@ import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.Region;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
@@ -25,14 +26,20 @@ public interface CountryMapperReadOnly {
             " AND r.provider = #{provider, jdbcType=VARCHAR} LIMIT 1 ")
     Region getRegion(@Param("countryId") int countryId, @Param("provider") String provider);
 
-
     @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
             "LEFT OUTER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
-            "WHERE ci.`type` = 'ISOAlpha2'")
+            "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
+            "WHERE ci.`type` = 'ISOAlpha2' AND ec.Id  is NULL")
     @Results(id="CountryBasicsResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "standardName", property = "name"),
             @Result(column = "value", property = "isoAlpha2Code")
     })
     List<CountryBasics> selectAllCountryBasics();
+    @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
+            "INNER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId and ci.`type` = 'ISOAlpha2' " +
+            "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
+            "WHERE ec.id IS NULL and ci.value = #{countryCode, jdbcType=VARCHAR}")
+    @ResultMap("CountryBasicsResult")
+    CountryBasics getCountryBasicsFromCode(@Param("countryCode") String countryCode);
 }

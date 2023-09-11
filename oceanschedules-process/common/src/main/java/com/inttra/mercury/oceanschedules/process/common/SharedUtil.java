@@ -10,6 +10,7 @@ import java.util.Map;
 
 @Slf4j
 public class SharedUtil {
+    public static final String PRE_FETCH_INDEX_PREFIX = "pre-fetch";
     public static final int LLOYDS_CHARACTER_LIMIT = 7;
     public static final int LLOYDS_CHARACTER_LIMIT_INDEX = LLOYDS_CHARACTER_LIMIT-1;
     public static final String DEFAULT_LLOYDS_NUMBER = "9999999";

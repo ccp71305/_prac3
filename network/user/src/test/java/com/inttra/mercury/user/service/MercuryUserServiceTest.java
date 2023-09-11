@@ -4,11 +4,14 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import com.inttra.mercury.user.utils.Constants;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
@@ -17,17 +20,23 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -195,5 +204,59 @@ public class MercuryUserServiceTest {
     Assert.assertEquals(userAttribute.getAttributeTypeCode(), Constants.PAYCARGO_PAYNOW_LEGAL_AGREEMENT_ATTR_CODE);
     Assert.assertEquals(userAttribute.getValue(), "true");
     Assert.assertEquals(true, result);
+  }
+
+  @Test
+  public void addCookieConsent() {
+    Map<CookieConsentAttributeType, Object> consentAttributes = new HashMap<>();
+    consentAttributes.put(CookieConsentAttributeType.Cookie_Consent, true);
+    consentAttributes.put(CookieConsentAttributeType.Functional_Cookie_Consent, true);
+    consentAttributes.put(CookieConsentAttributeType.Performance_Cookie_Consent, true);
+    User user = (User) securityContext.getUserPrincipal();
+    UserCompany userCompany = UserCompany.builder()
+            .id(10002)
+            .inttraCompanyId(1000)
+            .companyName("Test Company")
+            .preferred(true)
+            .build();
+    when(userDao.getUserById(10001, false)).thenReturn(user);
+    when(userDao.getUserCompanies(10001, false)).thenReturn(Collections.singletonList(userCompany));
+    when(userDao.getEntitlementModules("1000")).thenReturn(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")));
+    when(userDao.getUserRoles(10001)).thenReturn(Arrays.asList(UserRole.builder().role("BOOKING_USER").build()));
+    mercuryUserService.upsertCookieConsentAttributes(10001, consentAttributes);
+    verify(userDao, times(1)).getUserById(10001, false);
+    verify(userDao, times(1)).getUserCompanies(10001, false);
+    verify(userDao, times(1)).getEntitlementModules("1000");
+    verify(userDao, times(1)).getUserRoles(10001);
+    verify(userDao, times(3)).insertOrUpdateUserAttribute(any(UserAttribute.class));
+    verifyNoMoreInteractions(userDao);
+  }
+
+  @Test(expected = WebApplicationException.class)
+  public void addCookieConsentException() {
+    Map<CookieConsentAttributeType, Object> consentAttributes = new HashMap<>();
+    consentAttributes.put(CookieConsentAttributeType.Cookie_Consent, true);
+    consentAttributes.put(CookieConsentAttributeType.Functional_Cookie_Consent, true);
+    consentAttributes.put(CookieConsentAttributeType.Performance_Cookie_Consent, true);
+    mercuryUserService.upsertCookieConsentAttributes(10002, consentAttributes);
+  }
+
+  @Test
+  public void getCookieConsent() {
+    User user = (User) securityContext.getUserPrincipal();
+    when(userDao.getSingleUserAttribute(10001, false, CookieConsentAttributeType.Cookie_Consent.name()))
+            .thenReturn(Optional.of(UserAttribute.builder().attributeTypeCode(CookieConsentAttributeType.Cookie_Consent.name())
+                    .value(String.valueOf(true)).build()));
+    when(userDao.getSingleUserAttribute(10001, false, CookieConsentAttributeType.Functional_Cookie_Consent.name()))
+            .thenReturn(Optional.of(UserAttribute.builder().attributeTypeCode(CookieConsentAttributeType.Functional_Cookie_Consent.name())
+                    .value(String.valueOf(true)).build()));
+    when(userDao.getSingleUserAttribute(10001, false, CookieConsentAttributeType.Performance_Cookie_Consent.name()))
+            .thenReturn(Optional.of(UserAttribute.builder().attributeTypeCode(CookieConsentAttributeType.Performance_Cookie_Consent.name())
+                    .value(String.valueOf(true)).build()));
+    Map<CookieConsentAttributeType, Object> consentAttributes = mercuryUserService.getCookieConsentAttributes(user);
+    verify(userDao,times(3)).getSingleUserAttribute(eq(10001), eq(false),anyString());
+    Assert.assertNotNull(consentAttributes);
+    Assert.assertEquals(3, consentAttributes.size());
+    System.out.println(JsonSupport.toJson(consentAttributes));
   }
 }

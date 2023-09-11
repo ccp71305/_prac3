@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
@@ -40,6 +41,7 @@ import java.util.Optional;
 public class SubscriptionsResource {
 
     private static final String EITHER_INTTRA_COMPANY_ID_OR_EDI_FTP_ID_ID_IS_MANDATORY = "Either InttraCompanyId or EDI ID or FTP ID is mandatory";
+
     private SubscriptionsService subscriptionsService;
 
     @Inject
@@ -81,6 +83,16 @@ public class SubscriptionsResource {
     public List<Subscription> getModuleSubscriptions(@PathParam("moduleType") @NotNull String module) {
         ModuleType moduleType = ModuleType.fromCode(module);
         return subscriptionsService.findAllSubscriptions(moduleType);
+    }
+
+    @GET
+    @Timed
+    @Path("/subscriptioncustomizationconfigs")
+    public List<CustomizationConfiguration> getSubscriptionCustomizationConfiguration(@QueryParam("subscriptionType") String subscriptionType,
+                                                                                      @QueryParam("moduleType") String module,
+                                                                                      @QueryParam("context") String context) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findCustomizations(subscriptionType, moduleType.name(), context);
     }
 
     @GET

@@ -6,10 +6,11 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.common.messaging.RecoverableException;
 import com.inttra.mercury.common.networkservices.NetworkServicesException;
-import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -38,7 +39,7 @@ public class CacheSubscriptionService {
     public List<Subscription> getSubscriptions(ContainerEvent containerEvent) {
         try {
             List<Subscription> listSubscriptions = subscriptionCache.get(-100);
-            return new SubscriptionHelper().filterSubscriptions(containerEvent, listSubscriptions);
+            return SubscriptionHelper.filterSubscriptions(containerEvent, listSubscriptions);
         } catch (ExecutionException | UncheckedExecutionException e) {
             if (e.getCause() instanceof RecoverableException)
                 throw new RecoverableException(e.getCause());

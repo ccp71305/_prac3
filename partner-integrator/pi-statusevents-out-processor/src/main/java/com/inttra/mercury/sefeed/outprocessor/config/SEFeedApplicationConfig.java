@@ -48,4 +48,11 @@ public class SEFeedApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private DynamoDbConfig dynamoDbConfig;
 
+    @Valid
+    @NotNull
+    private String txTrackingEventTopicArn;
+
+    @Valid
+    @NotNull
+    private boolean enableLoggingPayload;
 }

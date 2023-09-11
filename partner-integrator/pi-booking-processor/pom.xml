@@ -23,9 +23,19 @@
 
     <repositories>
         <repository>
-            <id>booking-model-s3-release</id>
-            <name>booking-model-s3-release</name>
-            <url>s3://inttra-deployment/Booking/repo/release</url>
+            <id>pi-bk-local-repo</id>
+            <name>pi-bk-local-repo</name>
+            <url>file:${project.basedir}/lib</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </snapshots>
         </repository>
     </repositories>
 
@@ -33,7 +43,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>booking</artifactId>
-            <version>1.0.M</version>
+            <version>2.0.M</version>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
@@ -121,7 +131,7 @@
                             <goal>get</goal>
                         </goals>
                         <configuration>
-                            <artifact>com.inttra.mercury:booking:1.0.M</artifact>
+                            <artifact>com.inttra.mercury:booking:2.0.M</artifact>
                         </configuration>
                     </execution>
                 </executions>

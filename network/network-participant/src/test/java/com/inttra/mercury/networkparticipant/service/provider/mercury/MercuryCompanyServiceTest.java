@@ -1,13 +1,22 @@
 package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.ResourceHelper;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -15,10 +24,14 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
 import java.util.HashSet;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -31,12 +44,13 @@ public class MercuryCompanyServiceTest {
   private NetworkParticipantDao networkParticipantDao;
   private EntitlementsDao entitlementsDao;
   private MercuryCompanyService mercuryCompanyService;
+  private GeographyService geographyService;
 
   @Before
   public void setUp() throws Exception {
     this.networkParticipantDao = mock(NetworkParticipantDao.class);
     this.entitlementsDao = mock(EntitlementsDao.class);
-
+    this.geographyService = mock(GeographyService.class);
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
             .firstName("Test").surName("User")
@@ -44,7 +58,27 @@ public class MercuryCompanyServiceTest {
             .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
             .build());
 
-    this.mercuryCompanyService = new MercuryCompanyService(networkParticipantDao, entitlementsDao);
+    Country country_india = Country.builder()
+            .id(101)
+            .standardName("India")
+            .identifiers(Collections.singletonList(GeographyIdentifier.<CountryIdentifierType>builder()
+                    .type(CountryIdentifierType.ISOAlpha2)
+                    .value("IN")
+                    .build()))
+            .build();
+
+    Country country_brazil = Country.builder()
+            .id(102)
+            .standardName("Brazil")
+            .identifiers(Collections.singletonList(GeographyIdentifier.<CountryIdentifierType>builder()
+                    .type(CountryIdentifierType.ISOAlpha2)
+                    .value("BR")
+                    .build()))
+            .build();
+    when(geographyService.getCountryByName(eq(country_india.getStandardName()))).thenReturn(Optional.of(country_india));
+    when(geographyService.getCountryByName(eq(country_brazil.getStandardName()))).thenReturn(Optional.of(country_brazil));
+
+    this.mercuryCompanyService = new MercuryCompanyService(networkParticipantDao, entitlementsDao, geographyService);
   }
 
   @Test
@@ -87,5 +121,132 @@ public class MercuryCompanyServiceTest {
     when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
     mercuryCompanyService.updateCompanyStatus(12345, user, "Active");
     verify(networkParticipantDao, times(1)).upsertNetworkParticipant(networkParticipant);
+  }
+
+  @Test
+  public void testCompanyNameSplit() {
+    NetworkParticipant networkParticipant = null;
+
+    // Set name to name1
+    networkParticipant = NetworkParticipant.builder().name("Test Company").build();
+    mercuryCompanyService.prepNetworkParticipant(networkParticipant);
+    Assert.assertEquals("Test Company", networkParticipant.getName());
+    Assert.assertEquals("Test Company", networkParticipant.getName1());
+    Assert.assertTrue(Strings.isNullOrEmpty(networkParticipant.getName2()));
+
+    networkParticipant = NetworkParticipant.builder().name("Test Company Test Company Test Company Test Company").build();
+    mercuryCompanyService.prepNetworkParticipant(networkParticipant);
+    Assert.assertEquals("Test Company Test Company Test Company Test Company", networkParticipant.getName());
+    Assert.assertEquals("Test Company Test Company Test", networkParticipant.getName1());
+    Assert.assertEquals("Company Test Company", networkParticipant.getName2());
+
+    networkParticipant = NetworkParticipant.builder().name("TestCompanyTestCompanyTestCompanyTestCompany").build();
+    mercuryCompanyService.prepNetworkParticipant(networkParticipant);
+    Assert.assertEquals("TestCompanyTestCompanyTestCompanyTestCompany", networkParticipant.getName());
+    Assert.assertEquals("TestCompanyTestCompanyTestCompanyTe", networkParticipant.getName1());
+    Assert.assertEquals("stCompany", networkParticipant.getName2());
+
+    networkParticipant = NetworkParticipant.builder().name("Test CompanyTestCompanyTestCompanyTestCompany").build();
+    mercuryCompanyService.prepNetworkParticipant(networkParticipant);
+    Assert.assertEquals("Test CompanyTestCompanyTestCompanyTestCompany", networkParticipant.getName());
+    Assert.assertEquals("Test", networkParticipant.getName1());
+    Assert.assertEquals("CompanyTestCompanyTestCompanyTestCo", networkParticipant.getName2());
+  }
+
+  /**
+   * Valid scenarios
+   */
+  @Test
+  public void upsertNetworkIdentifier() {
+    NetworkParticipant networkParticipant = getTestNetworkParticipantWithAddress("United States");
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "MSCU"), networkParticipant);
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.inttraCompanyId, "100102"), networkParticipant);
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.externalCompanyId, "222222"), networkParticipant);
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.carrierId, "MS91"), networkParticipant);
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.governmentTaxId, "8299189282"), networkParticipant);
+  }
+
+  /**
+   * Prevent any empty value inserts
+   */
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertNetworkIdentifierEx0() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, ""),
+            getTestNetworkParticipantWithAddress("United States"));
+  }
+
+  /**
+   * Prevent any null inserts
+   */
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertNetworkIdentifierEx1() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, null),
+            getTestNetworkParticipantWithAddress("United States"));
+  }
+
+  /**
+   * Valid GST number scenarios for Np with registered address as India.
+   */
+  @Test()
+  public void upsertNetworkIdentifier_government_Id_India() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.governmentTaxId, "29AABCU9603R1ZJ"),
+            getTestNetworkParticipantWithAddress("India"));
+  }
+
+
+  /**
+   * Mandatory Government Tax Id for Np with registered address as Brazil
+   */
+  @Test()
+  public void upsertNetworkIdentifier_government_Id_Brazil() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.governmentTaxId, "ANC1223"),
+            getTestNetworkParticipantWithAddress("Brazil"));
+  }
+
+  /**
+   * Invalid GST number scenario
+   */
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertNetworkIdentifierEx3() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.governmentTaxId, "AB129293"),
+            getTestNetworkParticipantWithAddress("India"));
+  }
+
+  /**
+   * Government TaxId larger than 20 characters - scenario
+   */
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertNetworkIdentifierEx5() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.governmentTaxId, "18292819289282918293819283928355554444"),
+            getTestNetworkParticipantWithAddress("United States"));
+  }
+
+  private Identifier<NetworkParticipantIdentifierType> getTestNetworkIdentifier(NetworkParticipantIdentifierType networkParticipantIdentifierType, String value) {
+    return Identifier.<NetworkParticipantIdentifierType>builder()
+            .type(networkParticipantIdentifierType)
+            .value(value)
+            .effectiveFromUtc(new Date())
+            .build();
+  }
+
+  private NetworkParticipant getTestNetworkParticipantWithAddress(String countryName) {
+    return NetworkParticipant.builder().id(101).name("Test Company").inttraCompanyId(100102)
+            .address(Collections.singletonList(Address.builder()
+                    .country(countryName)
+                    .build()))
+            .build();
   }
 }

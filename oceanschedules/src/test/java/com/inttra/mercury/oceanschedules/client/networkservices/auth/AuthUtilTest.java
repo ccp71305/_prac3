@@ -4,10 +4,8 @@ import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.config.ServiceDefinition;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -15,7 +13,6 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
-@RunWith(JMockit.class)
 public class AuthUtilTest {
     ServiceDefinition authServiceDefinition;
     List<ServiceDefinition> serviceDefinitions;

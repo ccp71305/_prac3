@@ -362,7 +362,7 @@
     "lineNumber": 2314,
     "count": 2888,
     "typeCode": "ShortName",
-    "typeValue": "Aerosol",
+    "typeValue": "AE",
     "typeDescription": "TYPEVALUE_Sy12345",
     "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
     "goodsClassificationType": "SchedB",
@@ -455,11 +455,16 @@
         "technicalName": "technicalName",
         "packagingInformation": "packageInfo",
         "sadp": null,
-        "segregationGroup": {
+        "segregationGroups":[ {
           "group": 5,
           "groupCode": "SGG5",
           "description": "Chlorites"
         },
+          {
+            "group": 6,
+            "groupCode": "SGG6",
+            "description": "Cyanides"
+          }],
         "contacts": [
           {
             "name": "contact name",
@@ -490,7 +495,7 @@
     "lineNumber": 2214,
     "count": 5690,
     "typeCode": "ShortName",
-    "typeValue": "Aerosol",
+    "typeValue": "AM",
     "typeDescription": "TYPEVALUE_Sy12345",
     "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
     "goodsClassificationType": "SchedB",
@@ -560,10 +565,10 @@
     {
       "packageType": "INNER",
       "lineNumber": 2214,
-      "count": 2888,
-      "typeCode": "ShortName",
-      "typeValue": "Aerosol",
-      "typeDescription": "TYPEVALUE_Sy12345",
+      "inCount": 2888,
+      "inTypeCode": "ShortName",
+      "inTypeValue": "BG",
+      "inTypeDescription": "TYPEVALUE_Sy12345",
       "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
       "goodsClassificationType": "SchedB",
       "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
@@ -655,11 +660,11 @@
           "technicalName": "technicalName",
           "packagingInformation": "packageInfo",
           "sadp": null,
-          "segregationGroup": {
+          "segregationGroups": [{
             "group": 5,
             "groupCode": "SGG5",
             "description": "Chlorites"
-          },
+          }],
           "contacts": [
             {
               "name": "contact name",

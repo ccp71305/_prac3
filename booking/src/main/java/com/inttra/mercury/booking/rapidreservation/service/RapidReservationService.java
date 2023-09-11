@@ -6,6 +6,9 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.common.event.Event;
+import com.inttra.mercury.booking.common.event.EventGenerator;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -24,6 +27,7 @@ import com.inttra.mercury.booking.rapidreservation.model.Range;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.model.RuleType;
 import com.inttra.mercury.booking.rapidreservation.persistence.RapidReservationDao;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -46,16 +50,23 @@ public class RapidReservationService {
     private RapidReservationDao rapidReservationDao;
     private GeographyService geographyService;
     private NetworkParticipantService networkParticipantService;
+    private final EventLogger eventLogger;
+    
+    private final String RR_TX_TRACKING_COMP_SUFFIX = "-rapidreservation-alert";
 
 
     private static int MAX_RETRY_COUNT = 5;
 
 
     @Inject
-    public RapidReservationService(RapidReservationDao rapidReservationDao, GeographyService geographyService, NetworkParticipantService networkParticipantService) {
+    public RapidReservationService(RapidReservationDao rapidReservationDao, 
+                                   GeographyService geographyService, 
+                                   NetworkParticipantService networkParticipantService,
+                                   EventLogger eventLogger) {
         this.rapidReservationDao = rapidReservationDao;
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
+        this.eventLogger = eventLogger;
     }
 
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
@@ -272,11 +283,32 @@ public class RapidReservationService {
     }
 
     private void checkPercentConsumed(Long nextNumber, Long replenishAt, String inttraCompanyId, String groupName) {
+        
         if (nextNumber != null && replenishAt != null) {
             if (nextNumber.equals(replenishAt)) {
-                log.info(String.format("Rapid reservation numbers exhausting soon for: %s, group %s with last value used as %s", inttraCompanyId, groupName, nextNumber.toString()));
+                logtoTxTrack(nextNumber, replenishAt, inttraCompanyId, groupName);
             }
         }
+    }
+    
+    private void logtoTxTrack(Long nextNumber, Long replenishAt, String inttraCompanyId, String groupName){
+        final MetaData metaData = eventLogger.logStartRootWorkflowEvent(true);
+        
+        Event rapidAlert = eventLogger.logStartRunEvent(metaData,RR_TX_TRACKING_COMP_SUFFIX);
+        
+        log.info(String.format("Rapid reservation numbers exhausting soon for: %s, group %s with last value used as %s", inttraCompanyId, groupName, nextNumber.toString()));
+        
+        Map<String, String> tokenAccumalator = calcTokens(nextNumber, replenishAt, inttraCompanyId, groupName);
+        eventLogger.logCloseRunEvent(rapidAlert, metaData, true, tokenAccumalator);
+    }
+    
+    private Map<String, String> calcTokens(Long nextNumber, Long replenishAt, String inttraCompanyId, String groupName){
+        Map<String, String> tokens = new HashMap<>();
+        tokens.put(EventGenerator.RR_ALERT_REPLENISH_AT, String.valueOf(replenishAt));
+        tokens.put(EventGenerator.RR_ALERT_NEXT_NUMBER, String.valueOf(nextNumber));
+        tokens.put(EventGenerator.RR_ALERT_INTTRA_COMPANY_ID, String.valueOf(inttraCompanyId));
+        tokens.put(EventGenerator.RR_ALERT_GROUP_NAME, String.valueOf(groupName));
+        return tokens;
     }
 
     private boolean isNumberInRange(Long number, Range range) {

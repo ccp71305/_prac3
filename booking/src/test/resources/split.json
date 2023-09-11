@@ -12,12 +12,12 @@
   "bookingResponseType": "ConditionallyAccepted",
   "carrierReferenceNumber": "BN-Split0822",
   "vgmDueDate": {
-    "dateValue": "202205240705",
+    "dateValue": "202405240705",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "siDueDate": {
-    "dateValue": "20190523",
-    "dateFormat": "CCYYMMDD"
+    "dateValue": "201905230000",
+    "dateFormat": "CCYYMMDDHHMM"
   },
   "transactionContact": {
     "name": "Parul Bhardwaj",

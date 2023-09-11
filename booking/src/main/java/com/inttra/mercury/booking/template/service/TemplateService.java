@@ -9,15 +9,15 @@ import com.inttra.mercury.booking.template.model.Template;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.template.persistence.TemplateDao;
 import com.inttra.mercury.booking.template.persistence.TemplateSummaryDao;
+import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 
+import javax.inject.Inject;
+import javax.ws.rs.NotFoundException;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-
-import javax.inject.Inject;
-import javax.ws.rs.NotFoundException;
 
 public class TemplateService {
 
@@ -106,6 +106,7 @@ public class TemplateService {
 	Template getTemplate(User actor, String name, OffsetDateTime now) {
 
 		Template template = templateDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElseThrow(() -> new NotFoundException(String.format("No such template %s for company %d", name, actor.getCompanyId())));
+		BackwardCompatibilityUtil.mergeSegregationGroups(template);
 		TemplateSummary templateSummary = templateSummaryDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElseThrow(() -> new NotFoundException(String.format("No such template %s for company %d", name, actor.getCompanyId())));
 
 		// update the expiry/last used of the template whenever it is fetched

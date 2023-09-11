@@ -1,0 +1,178 @@
+INVALIDSCAC08022023:
+  - fromSpecialChar: Š
+    toChar: S
+  - fromSpecialChar: š
+    toChar: s
+  - fromSpecialChar: Ù
+    toChar: U
+  - fromSpecialChar: Ú
+    toChar: U
+  - fromSpecialChar: û
+    toChar: u
+  - fromSpecialChar: ü
+    toChar: u
+  - fromSpecialChar: ×
+    toChar: x
+  - fromSpecialChar: ÷
+    toChar: /
+  - fromSpecialChar: ²
+    toChar: 2
+  - fromSpecialChar: å
+    toChar: a
+  - fromSpecialChar: œ
+    toChar: oe
+  - fromSpecialChar: Ü
+    toChar: U
+  - fromSpecialChar: ù
+    toChar: u
+  - fromSpecialChar: ú
+    toChar: u
+  - fromSpecialChar: Ž
+    toChar: Z
+  - fromSpecialChar: ñ
+    toChar: n
+  - fromSpecialChar: æ
+    toChar: ae
+  - fromSpecialChar: ï
+    toChar: i
+  - fromSpecialChar: Ï
+    toChar: i
+  - fromSpecialChar: Ï
+    toChar: i
+  - fromSpecialChar: Þ
+    toChar: S
+  - fromSpecialChar: Ì
+    toChar: I
+  - fromSpecialChar: ì
+    toChar: i
+  - fromSpecialChar: Î
+    toChar: i
+  - fromSpecialChar: î
+    toChar: i
+  - fromSpecialChar: ¢
+    toChar: c
+  - fromSpecialChar: Í
+    toChar: I
+  - fromSpecialChar: à
+    toChar: a
+  - fromSpecialChar: á
+    toChar: a
+  - fromSpecialChar: â
+    toChar: a
+  - fromSpecialChar: ã
+    toChar: a
+  - fromSpecialChar: ä
+    toChar: a
+  - fromSpecialChar: ç
+    toChar: c
+  - fromSpecialChar: Ľ
+    toChar: L
+  - fromSpecialChar: ā
+    toChar: a
+  - fromSpecialChar: ă
+    toChar: a
+  - fromSpecialChar: ą
+    toChar: a
+  - fromSpecialChar: ò
+    toChar: o
+  - fromSpecialChar: ó
+    toChar: o
+  - fromSpecialChar: ô
+    toChar: o
+  - fromSpecialChar: õ
+    toChar: o
+  - fromSpecialChar: ö
+    toChar: o
+  - fromSpecialChar: ª
+    toChar: a
+  - fromSpecialChar: ᵫ
+    toChar: ue
+  - fromSpecialChar: Ø
+    toChar: O
+  - fromSpecialChar: ø
+    toChar: o
+  - fromSpecialChar: ð
+    toChar: o
+  - fromSpecialChar: Œ
+    toChar: OE
+  - fromSpecialChar: ÔŽ
+    toChar: OZ
+  - fromSpecialChar: ·½
+    toChar: 0.5
+  - fromSpecialChar: è
+    toChar: e
+  - fromSpecialChar: ë
+    toChar: e
+  - fromSpecialChar: é
+    toChar: e
+  - fromSpecialChar: ê
+    toChar: e
+  - fromSpecialChar: í
+    toChar: i
+  - fromSpecialChar: ³
+    toChar: 3
+  - fromSpecialChar: °
+    toChar: ' ' 
+  - fromSpecialChar: Ã-
+    toChar: A
+  - fromSpecialChar: Ò
+    toChar: O
+  - fromSpecialChar: Ó
+    toChar: O
+  - fromSpecialChar: Ô
+    toChar: O
+  - fromSpecialChar: Õ
+    toChar: O
+  - fromSpecialChar: Ö
+    toChar: O
+  - fromSpecialChar: ž
+    toChar: z
+  - fromSpecialChar: ¡
+    toChar: i
+  - fromSpecialChar: ™
+    toChar: TM
+  - fromSpecialChar: ©
+    toChar: c
+  - fromSpecialChar: ^
+    toChar: ' '
+  - fromSpecialChar: £
+    toChar: ' '
+  - fromSpecialChar: Ñ
+    toChar: N
+  - fromSpecialChar: Ÿ
+    toChar: Y
+  - fromSpecialChar: Ý
+    toChar: Y
+  - fromSpecialChar: ý
+    toChar: y
+  - fromSpecialChar: ÿ
+    toChar: y
+  - fromSpecialChar: §
+    toChar: ' '
+  - fromSpecialChar: ®
+    toChar: ' '
+  - fromSpecialChar: À
+    toChar: A
+  - fromSpecialChar: Á
+    toChar: A
+  - fromSpecialChar: Â
+    toChar: A
+  - fromSpecialChar: Ã
+    toChar: A
+  - fromSpecialChar: Ä
+    toChar: A
+  - fromSpecialChar: Å
+    toChar: A
+  - fromSpecialChar: Æ
+    toChar: AE
+  - fromSpecialChar: Ç
+    toChar: C
+  - fromSpecialChar: È
+    toChar: E
+  - fromSpecialChar: É
+    toChar: E
+  - fromSpecialChar: Ê
+    toChar: E
+  - fromSpecialChar: Ë
+    toChar: E
+    

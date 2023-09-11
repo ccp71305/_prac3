@@ -282,10 +282,6 @@ public class NetworkParticipantDao {
         return getNetworkParticipantById(networkParticipant.getId());
     }
 
-    public boolean isNetworkParticipantExist(String name) {
-        return (mapper.isNetworkParticipantExist(name) > 0) ? true : false;
-    }
-
     public Address updateCompanyAddress(Address address, Integer networkParticipantId) {
         mapper.updateCompanyAddress(address);
         return mapper.getAddress(networkParticipantId);
@@ -297,5 +293,21 @@ public class NetworkParticipantDao {
 
     public boolean doesNetworkParticipantExist(String inttraCompanyId) {
         return mapper.getNetworkParticipantCountByInttraCompanyId(inttraCompanyId) > 0;
+    }
+
+    public List<NetworkParticipant> getNetworkParticipantChildren(int parentNetworkParticipantId) {
+        return readOnlyMapper.getNetworkParticipantChildren(parentNetworkParticipantId);
+    }
+
+    public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
+        return readOnlyMapper.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
+    }
+
+    public void upsertNetworkIdentifier(Identifier<NetworkParticipantIdentifierType> identifier) {
+        mapper.upsertIdentifier(identifier);
+    }
+
+    public Identifier<NetworkParticipantIdentifierType> getIdentifier(int id, String type) {
+        return mapper.getIdentifierByType(id, type);
     }
 }

@@ -1,0 +1,398 @@
+{
+  "hashKey": "ce:b59f073c-c032-47c0-aac9-9cf92d46cb55",
+  "expiresOn": 1725310679,
+  "createdDate": "2021-09-03T20:57:59.077527Z",
+  "equipmentIdentifier": "MEDU7562975",
+  "bookingNumber": "2222",
+  "bkInttraReferenceNumber": "896091",
+  "lastModifiedDateUtc": "2021-09-03T20:57:59.077571Z",
+  "containerEventSubmission": {
+    "carrierScac": "CA20",
+    "eventTypeCode": "VA",
+    "eventDateTime": {
+      "dateValue": "20210101",
+      "dateFormat": "CCYYMMDD"
+    },
+    "eventLocation": {
+      "identifierType": "UnlocOrAlias",
+      "identifierValue": "USNYC",
+      "name": "New York"
+    },
+    "equipmentDetails": {
+      "equipmentReference": "MEDU7562975",
+      "equipmentSizeTypeCode": "4560",
+      "emptyIndicatorCode": "Laden",
+      "sealNumbers": [
+        "Seal-3",
+        "Seal-2",
+        "Seal-1"
+      ]
+    },
+    "references": [
+      {
+        "referenceType": "CarrierBookingReference",
+        "referenceValue": "2222",
+        "ignoreForOutbound": false
+      }
+    ],
+    "recipients": [
+      "802443",
+      "802442",
+      "802438"
+    ],
+    "transportationDetails": {
+      "vesselDetails": {
+        "vesselName": "Vessel Name",
+        "imoNumber": "990990",
+        "mmsiNumber": "Call-Sign",
+        "vesselOperator": "CMDU",
+        "vesselCountryFlag": "US"
+      },
+      "voyageNumber": "Voyage",
+      "transportationLocations": [
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "USEWR",
+          "name": "Newark",
+          "locationType": "PlaceOfDelivery",
+          "transportationDates": [
+            {
+              "dateType": "ActualDepartureDate",
+              "dateTime": {
+                "dateValue": "20210109",
+                "dateFormat": "CCYYMMDD"
+              },
+              "ignoreForOutbound": false
+            },
+            {
+              "dateType": "EstimatedArrivalDate",
+              "dateTime": {
+                "dateValue": "20210108",
+                "dateFormat": "CCYYMMDD"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        },
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "SGSIN",
+          "name": "SGSIN",
+          "locationType": "PlaceOfReceipt",
+          "transportationDates": [
+            {
+              "dateType": "EstimatedArrivalDate",
+              "dateTime": {
+                "dateValue": "20210104030355",
+                "dateFormat": "CCYYMMDDHHMMSS"
+              },
+              "ignoreForOutbound": false
+            },
+            {
+              "dateType": "EstimatedDepartureDate",
+              "dateTime": {
+                "dateValue": "20210105",
+                "dateFormat": "CCYYMMDD"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        },
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "ITGOA",
+          "name": "Genoa",
+          "locationType": "TransshipmentLocation",
+          "transportationDates": [
+            {
+              "dateType": "ActualDepartureDate",
+              "dateTime": {
+                "dateValue": "20210111",
+                "dateFormat": "CCYYMMDD"
+              },
+              "ignoreForOutbound": false
+            },
+            {
+              "dateType": "EstimatedArrivalDate",
+              "dateTime": {
+                "dateValue": "20210110",
+                "dateFormat": "CCYYMMDD"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        },
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "DEHAM",
+          "name": "Hamburg",
+          "locationType": "PortOfDischarge",
+          "transportationDates": [
+            {
+              "dateType": "ActualDepartureDate",
+              "dateTime": {
+                "dateValue": "20210106",
+                "dateFormat": "CCYYMMDD"
+              },
+              "ignoreForOutbound": false
+            },
+            {
+              "dateType": "EstimatedArrivalDate",
+              "dateTime": {
+                "dateValue": "202101070101",
+                "dateFormat": "CCYYMMDDHHMM"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        },
+        {
+          "identifierType": "UnlocOrAlias",
+          "identifierValue": "AUMEL",
+          "name": "Melbourne",
+          "locationType": "PortOfLoad",
+          "transportationDates": [
+            {
+              "dateType": "ActualArrivalDate",
+              "dateTime": {
+                "dateValue": "202101021212",
+                "dateFormat": "CCYYMMDDHHMM"
+              },
+              "ignoreForOutbound": false
+            },
+            {
+              "dateType": "ActualDepartureDate",
+              "dateTime": {
+                "dateValue": "202101031415",
+                "dateFormat": "CCYYMMDDHHMM"
+              },
+              "ignoreForOutbound": false
+            }
+          ],
+          "ignoreForOutbound": false
+        }
+      ]
+    },
+    "comments": [
+      "comments"
+    ],
+    "channel": "WATERMILL",
+    "provider": "Shippeo",
+    "premiumEvent" : true
+  },
+  "enrichedProperties": {
+    "carrierNetworkParticipant": {
+      "id": 199,
+      "name": "TESTqaCARRIER EDIF",
+      "name1": "TESTqaCARRIER EDIF",
+      "name2": null,
+      "inttraCompanyId": "802435",
+      "globalParentId": null,
+      "address": [
+        {
+          "id": 887,
+          "type": "Primary",
+          "street1": "ADDRESS LINE 1",
+          "street2": "Address Line 2",
+          "postalCode": "ZIP",
+          "city": "SINGaPORE",
+          "subdivision": "STATE",
+          "country": "UNITED STATES",
+          "lastModifiedDateUtc": "2021-02-11 04:34:01",
+          "lastModifiedBy": "956360"
+        }
+      ],
+      "scacCode": "CA20",
+      "moduleStatus": [
+        {
+          "id": 73,
+          "module": "Booking",
+          "migrated": 1,
+          "migratedDate": "2021-08-11 04:23:07"
+        }
+      ],
+      "globalId": "100082"
+    },
+    "eventLocationGeography": {
+      "locationName": "New York",
+      "countryName": "UNITED STATES",
+      "unLocode": "USNYC",
+      "countryCode": null
+    },
+    "isoContainerType": {
+      "id": 2686,
+      "typeCode": "4560",
+      "groupCode": "45PL",
+      "typeCategory": "Not Controlled",
+      "description": "Platform (container) - Platform",
+      "shortDescription": "40 High Cube Platform (4560)",
+      "oogFlag": true,
+      "listHeight": "9ft 6in",
+      "height": 9.5,
+      "listLength": "40ft",
+      "length": 40.0,
+      "listWidth": "8ft",
+      "width": 8.0,
+      "spareIndicator": false,
+      "nonStandardType": "7",
+      "displayFlag": false,
+      "displayCategory": "Platform",
+      "statusCode": "Active",
+      "teu": 2.0,
+      "lastModifiedDateUtc": "2018-02-27 16:59:38",
+      "lastModifiedBy": "Admin"
+    },
+    "statusEventCode": 	{
+      "eventCode": "VA",
+      "description": "Vessel Arrived at Place of Delivery",
+      "classifier": "ACT",
+      "active": true,
+      "createdDateUtc": "2021-05-24 01:35:55",
+      "createdBy": "Admin",
+      "lastModifiedDateUtc": "2021-05-24 01:35:55",
+      "lastModifiedBy": "Admin"
+    },
+    "transportationLocationGeography": {
+      "PortOfDischarge": {
+        "locationName": "Hamburg",
+        "countryName": "GERMANY",
+        "unLocode": "DEHAM",
+        "countryCode": null
+      },
+      "PortOfLoad": {
+        "locationName": "Melbourne",
+        "countryName": "AUSTRALIA",
+        "unLocode": "AUMEL",
+        "countryCode": null
+      },
+      "PlaceOfDelivery": {
+        "locationName": "Newark",
+        "countryName": "UNITED STATES",
+        "unLocode": "USEWR",
+        "countryCode": null
+      },
+      "PlaceOfReceipt": {
+        "locationName": "Singapore",
+        "countryName": "SINGAPORE",
+        "unLocode": "SGSIN",
+        "countryCode": null
+      },
+      "TransshipmentLocation": {
+        "locationName": "Genova",
+        "countryName": "ITALY",
+        "unLocode": "ITGOA",
+        "countryCode": null
+      }
+    },
+    "matchedBookings": [
+      {
+        "bookingNumber": "896091",
+        "nonInttraBooking": false
+      }
+    ],
+    "matchedShippingInstructions": [],
+    "matchedBillOfLadings": [],
+    "recipientCompanyIds": [
+      "802435",
+      "1000",
+      "802441"
+    ],
+    "matchedReferences": [
+      {
+        "referenceType": "CarrierBookingReference",
+        "referenceValue": "2222",
+        "ignoreForOutbound": false
+      }
+    ],
+    "subscriptions": null,
+    "requestedRecipients": [
+      {
+        "id": 1658,
+        "name": "TESTqaCONSIGNEE( EDIF)",
+        "name1": "TESTqaCONSIGNEE( EDIF)",
+        "name2": null,
+        "inttraCompanyId": "802443",
+        "globalParentId": null,
+        "address": [
+          {
+            "id": 895,
+            "type": "Primary",
+            "street1": "ADDRESS LINE 1",
+            "street2": "ADDRESS LINE 2",
+            "street3": "ADDRESS LINE 3",
+            "postalCode": "ZIP",
+            "city": "Kochi",
+            "subdivision": "Kerala",
+            "country": "INDIA",
+            "lastModifiedDateUtc": "2018-06-15 22:41:21"
+          }
+        ],
+        "scacCode": null,
+        "moduleStatus": [],
+        "globalId": "50700"
+      },
+      {
+        "id": 1655,
+        "name": "TESTqaFORWARDER X12",
+        "name1": "TESTqaFORWARDER X12",
+        "name2": null,
+        "inttraCompanyId": "802438",
+        "globalParentId": null,
+        "address": [
+          {
+            "id": 890,
+            "type": "Primary",
+            "street1": "Singapore",
+            "street2": "ADDRESS LINE 2",
+            "street3": "ADDRESS LINE 3",
+            "postalCode": "ZIP",
+            "city": "SINGAPORE",
+            "country": "SINGAPORE",
+            "geoLocationId": "288557",
+            "lastModifiedDateUtc": "2018-06-15 22:41:13"
+          }
+        ],
+        "scacCode": null,
+        "moduleStatus": [],
+        "globalId": "50700"
+      },
+      {
+        "id": 201,
+        "name": "TESTqaFORWARDER EDIF",
+        "name1": "TESTqaFORWARDER EDIF",
+        "name2": null,
+        "inttraCompanyId": "802442",
+        "globalParentId": 199,
+        "address": [
+          {
+            "id": 894,
+            "type": "Primary",
+            "street1": "ADDRESS LINE 1",
+            "postalCode": "ZIP",
+            "city": "CITY",
+            "subdivision": "STATE",
+            "country": "UNITED STATES",
+            "lastModifiedDateUtc": "2021-07-23 10:48:36",
+            "lastModifiedBy": "956576"
+          }
+        ],
+        "scacCode": null,
+        "moduleStatus": [
+          {
+            "id": 72,
+            "module": "Booking",
+            "migrated": 1,
+            "migratedDate": "2021-07-23 10:48:36",
+            "lastModifiedDateUtc": "2021-07-23 10:48:35",
+            "lastModifiedBy": "956576"
+          }
+        ],
+        "globalId": null
+      }
+    ]
+  }
+}

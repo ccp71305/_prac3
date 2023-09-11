@@ -6,13 +6,14 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.marfret.model.MarfretLeg;
-import com.inttra.mercury.oceanschedules.client.external.marfret.model.MarfretResponse;
 import com.inttra.mercury.oceanschedules.client.external.marfret.model.MarfretSchedule;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
@@ -29,7 +30,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.MF_DEF_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.MARFRET_DEF_KEY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.OCEAN_VESSEL;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
@@ -40,8 +41,8 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.parseDate;
 
 @Singleton
 @Slf4j
-public class MarfretClient extends ExternalClient<MarfretResponse> {
-    private static final GenericType<MarfretResponse> responseType = new GenericType<MarfretResponse>(){};
+public class MarfretClient extends ExternalClient<List<MarfretSchedule>> {
+    private static final GenericType<List<MarfretSchedule>> responseType = new GenericType<List<MarfretSchedule>>(){};
 
     private static final String MF_RESPONSE_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
     private static final DateTimeFormatter MF_RESPONSE_DATE_FORMATTER = DateTimeFormatter.ofPattern(MF_RESPONSE_DATE_PATTERN);
@@ -70,10 +71,10 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
 
 
     @Inject
-    public MarfretClient(@Named(MF_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
+    public MarfretClient(@Named(MARFRET_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                          Client client,
-                         ElasticSearchClient elasticSearchClient) {
-        super(externalServiceDefinition, client, elasticSearchClient);
+                         ElasticSearchClient elasticSearchClient, RealTimeCacheDao realTimeCacheDao) {
+        super(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao);
     }
 
     @Override
@@ -83,8 +84,10 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
         mfRequest.add(MF_DESTINATION_PORT_KEY, inputQueryParam.get(DESTINATION_PORT));
         mfRequest.add(MF_SCAC_KEY, inputQueryParam.get(SCACS));
         mfRequest.add( MF_WEEKS_OUT_KEY, inputQueryParam.get(SharedConstants.WEEKS_OUT).toString());
-        mfRequest.add( MF_SEARCH_DATE_TYPE_KEY, inputQueryParam.get(SharedConstants.SEARCH_DATE_TYPE));
         mfRequest.add( MF_SEARCH_DATE_KEY, getMfRequestDate(inputQueryParam));
+         /*Only search ByDepartureDate is supported by Marfret and is taken by default. This query parameter is not included in the request*/
+        //mfRequest.add( MF_SEARCH_DATE_TYPE_KEY, inputQueryParam.get(SharedConstants.SEARCH_DATE_TYPE));
+
         return mfRequest;
     }
 
@@ -94,18 +97,14 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
     }
 
     @Override
-    protected GenericType<MarfretResponse> getResponseType() {
+    protected GenericType<List<MarfretSchedule>> getResponseType() {
         return responseType;
     }
 
 
     @Override
-    protected List<InttraSchedule> mapCarrierResponseToSchedules(MarfretResponse carrierResponse) {
-        if (carrierResponse == null) {
-            return Collections.emptyList();
-        }
-        List<MarfretSchedule> marfretSchedules = mergeSchedule(carrierResponse);
-        if (marfretSchedules.isEmpty()) {
+    protected List<InttraSchedule> mapCarrierResponseToSchedules(List<MarfretSchedule> marfretSchedules) {
+        if (marfretSchedules == null || marfretSchedules.isEmpty()) {
             return Collections.emptyList();
         }
         return marfretSchedules
@@ -114,19 +113,7 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
                 .collect(Collectors.toList());
     }
 
-    private List<MarfretSchedule> mergeSchedule(MarfretResponse response) {
-        List<MarfretSchedule> marfretSchedules = new ArrayList<>();
-        List<MarfretSchedule> directs = response.getDirect();
-        if (directs != null && !directs.isEmpty()) {
-            marfretSchedules.addAll(directs);
-        }
 
-        List<MarfretSchedule> transshipments = response.getTransshipment();
-        if (transshipments != null && !transshipments.isEmpty()) {
-            marfretSchedules.addAll(transshipments);
-        }
-        return marfretSchedules;
-    }
 
     private InttraSchedule createInttraSchedule(MarfretSchedule mfSchedule) {
         InttraSchedule inttraSchedule =  InttraSchedule.builder()
@@ -183,7 +170,7 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
                             .arrivalUnloc(mfLeg.getArrivalUnloc())
                             .arrivalTerminal(mfLeg.getArrivalTerminal())
                             .arrivalDate(parseDate(LEG_ARRIVAL_DATE_TYPE, mfLeg.getArrivalDate(), MF_RESPONSE_DATE_FORMATTER))
-                            .transshipmentIndicator(mfLeg.getSequence() != 1)
+                            .transshipmentIndicator(mfLeg.getSequence()!=1)
                             .build();
                 })
                 .collect(Collectors.toList());

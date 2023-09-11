@@ -10,22 +10,23 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.booking.outbound.OutboundSupport;
+import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
-import com.inttra.mercury.booking.outbound.OutboundSupport;
+import org.mockito.Mockito;
+import org.testng.annotations.Test;
+
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import com.inttra.mercury.booking.util.Json;
-import com.inttra.mercury.booking.util.MetaData;
-import org.mockito.Mockito;
-import org.testng.annotations.Test;
 
 public class TransformerServiceTest {
 
@@ -65,7 +66,8 @@ public class TransformerServiceTest {
 
         Event event = eventGenerator.getStartRunEvent(metaData, "runid", Json.toJsonString(metaData.getProjections()), "booking", "booking-inbound" );
 
-        TransformerService transformerService = new TransformerService(appianWayConfig, sqsClient, s3Service, ipfService);
+        WatermillConfig watermillConfig = new WatermillConfig();
+        TransformerService transformerService = new TransformerService(appianWayConfig, sqsClient, s3Service, ipfService,watermillConfig);
         String contextCode = "requestBooking";
         transformerService.sendToTransformer(bookingRequestContract, tranformerActions, metaData, event, new HashMap<>(), bookingRequestContract.getBookingStateValue(), false, "subscriptionId");
 

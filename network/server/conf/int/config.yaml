@@ -138,7 +138,7 @@ securityResources:
   landingPage: https://my-alpha.inttra.com
 
 mailConfig:
-  senderEmailAddress: INTTRA <no-reply@developer-alpha.inttra.com>
+  senderEmailAddress: INTTRA Registration <no-reply@registration-alpha.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
   replyToEmailAddress: inttra-registration-alpha@e2open.com
 
@@ -165,6 +165,9 @@ serviceDefinitions:
   - name: paycargo-signup
     uri: https://apitest.paycargo.com/signup
     retryCount: 1
+  - name: wavebl-registration-by-jwt
+    uri:  https://register.dev.wavebl.com/inttra/submitRegistrationForm
+    clientSecret: '${awsps:/inttra/int/mercuryservices/billoflading/waveblapiprivatekey}'
 
 subscriptionConfig:
   saltKey: /inttra/int/subscriptions/salt
@@ -193,3 +196,11 @@ txReportConfig:
 connectionNotificationServiceConfig:
   invokeNotificationTimeIntervalInHours: 1
   numberOfBatchesToPoll: 10
+
+excelConfiguration:
+  tempFileStorageLocation: /network/temp
+  deleteTempFileAfterIntervalInSeconds: 600
+  tempFileProcessorInvocationInMinutes: 60
+
+geographyManagementConfig:
+  bucketName: inttra-int-network-geomaster

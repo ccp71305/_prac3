@@ -44,8 +44,11 @@ public interface SubdivisionMapper {
     })
     Subdivision selectById(int id);
 
-    @Select("SELECT `Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-          "FROM `Subdivision`")
+    @Select("SELECT s.Id, s.countryReferenceId, s.standardName, s.latitude, s.longitude, s.statusCode, s.statusDate, s.statusBy, s.createdDate, s.createdBy, s.lastModifiedDate, s.lastModifiedBy" +
+            " FROM Subdivision s" +
+            " LEFT OUTER JOIN Country c on  c.Id = s.countryReferenceId" +
+            " LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId" +
+            " WHERE ec.Id is NULL")
     @ResultMap("SubdivisionResult")
     List<Subdivision> selectAll();
 

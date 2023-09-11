@@ -230,6 +230,7 @@ public class InttraCompanyService {
                 .addressId(getInttraAddressId(inttraCompanyId))
                 .addressLine1(address.getStreet1() != null ? address.getStreet1() : "")
                 .addressLine2(address.getStreet2() != null ? address.getStreet2() : "")
+                .addressLine3(address.getStreet3() != null ? address.getStreet3() : "")
                 .country(address.getCountry() != null ? address.getCountry() : "")
                 .state(address.getSubdivision() != null ? address.getSubdivision() : "")
                 .city(address.getCity()  != null ? address.getCity() : "")
@@ -239,5 +240,9 @@ public class InttraCompanyService {
 
     private Long getInttraAddressId(Integer inttraCompanyId) {
         return inttraCompanyDao.getInttraAddressId(inttraCompanyId);
+    }
+
+    public void updateGovernmentTaxId(InttraPrincipal inttraPrincipal, String governmentTaxId, Integer inttraCompanyId) {
+        inttraCompanyDao.updateGovernmentId(governmentTaxId, inttraCompanyId, inttraPrincipal.getLegacyId());
     }
 }

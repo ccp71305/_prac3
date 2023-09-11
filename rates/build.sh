@@ -2,7 +2,7 @@
 set -e
 set -o pipefail
 
-echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app_jar=$app_jar"
+echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app_jar=$app_jar\n${ECR_REPO}"
 
 . git-version.sh ./git.properties
 
@@ -13,18 +13,28 @@ mkdir ${bld_dir}
 
 mv ${app_dir}/target/$app_jar ${bld_dir}/${RELEASE_NAME}.jar
 
+sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
 
-sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/install.sh > ${bld_dir}/install.sh
-chmod a+x ${bld_dir}/install.sh
-
-for i in int qa cvt stress prod
+for i in int qa cvt prod
 do
   if [[ -f ${app_dir}/conf/${i}/config.yaml ]]; then
-    
     cp ${app_dir}/conf/${i}/config.yaml ${bld_dir}/config.yaml_${i}_conf
-
   fi
 done
 
 cd $bld_dir
-tar --owner=root --group=root -czf /build/src/out/${RELEASE_NAME}.tar.gz *
+chmod a+x run.sh; cat run.sh
+
+docker_build=/build/src/out/docker_build
+mkdir -p $docker_build/app
+if [ -z $DEPLOY_USER ]; then
+  DEPLOY_USER=eoadmin
+fi
+mv * $docker_build/app/
+
+if [ -z $DEPLOY_IMG ]; then
+  DEPLOY_IMG=e2openjre11
+fi
+
+echo -e "FROM ${ECR_REPO}:$DEPLOY_IMG\n\
+ADD --chown=$DEPLOY_USER:$DEPLOY_USER app /app/\n" > $docker_build/Dockerfile

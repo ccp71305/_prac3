@@ -10,7 +10,6 @@ import com.inttra.mercury.rates.spot.dynamodb.SpotRatesDao;
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRatesDetail;
-import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
@@ -60,7 +59,7 @@ public class SpotRatesServiceTest {
         String containerQtyType = "1x45PC";
 
         new Expectations() {{
-            spotRatesClientFactory.getNetworkParticipantsWithSpotRates(); result = Sets.newHashSet(carrier);
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRates(); result = Collections.singleton(carrier);
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(carrier.getScacCode()); result = spotRatesClient;
@@ -83,7 +82,7 @@ public class SpotRatesServiceTest {
         String containerQtyType = "1x45PC";
 
         new Expectations() {{
-            spotRatesClientFactory.getNetworkParticipantsWithSpotRates(); result = Sets.newHashSet(carrier);
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRates(); result = Collections.singleton(carrier);
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(carrier.getScacCode()); result = spotRatesClient;

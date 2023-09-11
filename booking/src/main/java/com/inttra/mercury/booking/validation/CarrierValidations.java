@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -28,6 +29,8 @@ import static com.inttra.mercury.booking.validation.OptionalValidations.SMBN_RUL
 public class CarrierValidations {
 
     public static final String SMART_CONTAINER_ALLOWED = "smartContainerAllowed";
+
+    public static final String DGS_NET_WEIGHT_REQUIRED = "dgsNetWeightRequired";
     private OptionalValidationsService optionalValidationsService;
 
     @Inject
@@ -38,6 +41,7 @@ public class CarrierValidations {
     static final String ERROR_200118 = "200118";
     static final String ERROR_200068 = "200068";
     static final String ERROR_300001 = "300001";
+    static final String ERROR_300002 = "300002";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -121,6 +125,34 @@ public class CarrierValidations {
             }
         }
         return Collections.emptyList();
+    }
+
+    public List<ValidationError> dgsNetWeightRequired(BookingRequestContract contract, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+
+        List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+        Optional<OptionalValidation> dgsNetWeightRequiredRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(DGS_NET_WEIGHT_REQUIRED)).findFirst();
+
+        if (dgsNetWeightRequiredRule.isPresent() && ( (dgsNetWeightRequiredRule.get().getConditions().isEmpty()||dgsNetWeightRequiredRule.get().getConditions()==null)
+        || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator())) ) {
+
+            List<PackageDetails> packageDetails = contract.calcPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                for (PackageDetails packageDetail : packageDetails) {
+                    //when a cargo has dangerous goods, cargo net weight becomes mandatory when this OV is chosen.
+                    if (packageDetail!= null && packageDetail.hasDangerousGoods() && packageDetail.getGoodsNetWeight() == null ) {
+                        errors.add(ValidationError.builder(messages,ERROR_300002)
+                                .name(context.getCarrier().getPartyName()).cargoLineNumber(packageDetail.getLineNumber()).build());
+                    }
+                }
+            }
+        }
+
+
+        return errors;
+
     }
 
 }

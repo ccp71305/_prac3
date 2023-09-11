@@ -15,7 +15,7 @@
     </parent>
 
     <properties>
-        <jackson-dataformat-xml>2.13.4</jackson-dataformat-xml>
+        <jackson-dataformat-xml>2.14.1</jackson-dataformat-xml>
         <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
     </properties>
     <dependencies>
@@ -73,17 +73,6 @@
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-csv</artifactId>
             <version>${jackson-dataformat-csv}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                    <artifactId>jackson-databind</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.dataformat</groupId>
-            <artifactId>jackson-dataformat-csv</artifactId>
-            <version>${jackson.databind.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.fasterxml.jackson.core</groupId>

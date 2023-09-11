@@ -27,7 +27,9 @@ import org.mockito.Mock;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.eq;
@@ -73,14 +75,18 @@ public class CompanyResourceTest {
     public static void before() {
         networkParticipantDao = mock(NetworkParticipantDao.class);
         inttraCompanyDao = mock(InttraCompanyDao.class);
-        mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao);
+        geographyService = mock(GeographyService.class);
+        mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao, geographyService);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
         complianceScreeningService = mock(ComplianceScreeningService.class);
-        geographyService = mock(GeographyService.class);
+
         companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).legacyUserId(123455).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).networkParticipantId(119).companyId(1000)
+                .roles(Arrays.asList("NETWORK_ADMIN").stream().collect(Collectors.toSet())).legacyUserId(123455).build());
+        when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(NetworkParticipant.builder().id(119).inttraCompanyId(1000).build());
+
     }
 
 
@@ -114,7 +120,6 @@ public class CompanyResourceTest {
         verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
         verify(inttraCompanyDao, times(1)).updateCompanyName(networkParticipant.getInttraCompanyId(),
                                                              inttraPrincipal.getLegacyId(), networkParticipant.getName());
-        verify(networkParticipantDao, times(1)).isNetworkParticipantExist(eq(networkParticipant.getName()));
         // verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
     }
 
@@ -191,7 +196,7 @@ public class CompanyResourceTest {
         instance.updateCompanyAddress(securityContext, address, 119,false);
 
         verify(networkParticipantDao, times(1)).updateCompanyAddress(address, networkParticipant.getId());
-        verify(networkParticipantDao, times(1)).getNetworkParticipantById(networkParticipant.getId());
+        verify(networkParticipantDao, times(4)).getNetworkParticipantById(networkParticipant.getId());
         verify(inttraCompanyDao, times(2)).getInttraAddressId(networkParticipant.getInttraCompanyId());
         verify(inttraCompanyDao, times(1)).getExistingGeoArea(inttraAddress);
         verify(inttraCompanyDao, times(1)).getNextSequenceNumberForGeographyArea();

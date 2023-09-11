@@ -23,8 +23,10 @@ public class GeographySqlBuilder {
                     .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
                             "Subdivision s on s.Id = l.subdivisionReferenceId",
                             "LocationIdentifier li on li.locationReferenceId  = l.id")
+                    .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId")
                     .WHERE(" li.value = '" + locationCode + "'")
-                    .WHERE( " li.type = '" + LocationIdentifierType.UNLOCODE + "'");
+                    .WHERE( " li.type = '" + LocationIdentifierType.UNLOCODE + "'")
+                    .WHERE("ec.Id  is NULL");
             if (effectiveDate != null) {
                 WHERE(" date(li.effectiveFrom) <= date('" + effectiveDate + "') and  IFNULL(li.effectiveUntil, now()) > date('" + effectiveDate + "')");
             }
@@ -45,8 +47,10 @@ public class GeographySqlBuilder {
                     .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
                             "Subdivision s on s.Id = l.subdivisionReferenceId",
                             "LocationIdentifier li on li.locationReferenceId  = l.id")
+                    .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId")
                     .WHERE(" li.value in " + locationCodesAsString + "")
-                    .WHERE( " li.type = '" + LocationIdentifierType.UNLOCODE + "'");
+                    .WHERE( " li.type = '" + LocationIdentifierType.UNLOCODE + "'")
+                    .WHERE("ec.Id  is NULL");
         }}.toString();
         return sql;
     }
@@ -57,7 +61,9 @@ public class GeographySqlBuilder {
                     "l.standardName as locationName, l.statusCode as status  ")
                     .FROM("Location l")
                     .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
-                            "Subdivision s on s.Id = l.subdivisionReferenceId");
+                            "Subdivision s on s.Id = l.subdivisionReferenceId")
+                    .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId")
+                    .WHERE("ec.Id  is NULL");
 
             if (!Strings.isNullOrEmpty(standardName)) {
                 WHERE("l.standardName = #{standardName}");
@@ -87,7 +93,9 @@ public class GeographySqlBuilder {
                     " (select li.value from LocationIdentifier li where li.locationReferenceId = l.id and li.`type` = 'UNLOCODE' order by effectiveFrom desc limit 1) unLocode ")
                     .FROM("Location l")
                     .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
-                            "Subdivision s on s.Id = l.subdivisionReferenceId");
+                            "Subdivision s on s.Id = l.subdivisionReferenceId")
+                    .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId")
+                    .WHERE("ec.id is NULL ");
 
             if (countryReferenceId != null && countryReferenceId > 0) {
                 WHERE("c.Id = #{countryReferenceId}");

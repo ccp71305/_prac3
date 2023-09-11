@@ -101,6 +101,10 @@ public class EntitlementsService {
         return addDefaultEntitlement(entitlementList);
     }
 
+    public boolean isCompanyEBillOfLadingProvider(Integer inttraCompanyId) {
+        return entitlementsDao.isCompanyEBillOfLadingProvider(inttraCompanyId);
+    }
+
     private List<Entitlement> getDefaultEntitlements() {
         return Arrays.asList(Entitlement.builder().module(MODULE_VAS).rootPath(ROOT_PATH_VAS).build(),
                 Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build(),

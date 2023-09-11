@@ -41,6 +41,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -54,6 +55,7 @@ import static com.inttra.mercury.connections.service.ConnectionInttraService.USE
 import static com.inttra.mercury.connections.service.Utils.addCarrierCommentsDataFieldToConnectionRequest;
 import static com.inttra.mercury.connections.service.Utils.addCompanyAliasDataFieldToConnectionRequest;
 import static com.inttra.mercury.connections.service.Utils.addSharedAliasDataFieldToConnectionRequest;
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsINTTRAAdmin;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForLegacyOperations;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
@@ -205,6 +207,7 @@ public class ConnectionService {
         log.info("Bulk Demap Request - " + JsonSupport.toJson(bulkDemapRequest));
         try {
             validateLoggedInUserForLegacyOperations(loggedInUser);
+            validateLoggedInUserAsINTTRAAdmin(loggedInUser);
             loadAndValidateDetails(bulkDemapRequest);
 
             // decline status update
@@ -249,11 +252,13 @@ public class ConnectionService {
 
     private void requestForAdditionalInfo(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
         // update connection request
+        connectionMercuryService.validateManageConnections(loggedInUser, carrierConnectionDetail);
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
     }
 
     private void declineConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
         // update connection request
+        connectionMercuryService.validateManageConnections(loggedInUser, carrierConnectionDetail);
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
     }
 
@@ -263,13 +268,16 @@ public class ConnectionService {
      * @param carrierConnectionDetail
      */
     private void de_mapConnection(InttraPrincipal loggedInUser, CarrierConnectionDetail carrierConnectionDetail) {
-
+        validateLoggedInUserAsINTTRAAdmin(loggedInUser);
+        log.info("De-map request initiated: CarrierConnectionRequestId: {} ", carrierConnectionDetail.getCarrierConnectionRequestId());
         connectionMercuryService.deMapConnections(carrierConnectionDetail);
 
         connectionInttraService.deMapConnection(loggedInUser, carrierConnectionDetail);
 
         // update connection request
         updateConnectionStatus(loggedInUser, carrierConnectionDetail);
+        log.info("De-map request ended: CarrierConnectionRequestId: {} ", carrierConnectionDetail.getCarrierConnectionRequestId());
+
     }
 
 
@@ -323,9 +331,8 @@ public class ConnectionService {
         if (connectionDetail.getStatusReasonIds() != null && !connectionDetail.getStatusReasonIds().isEmpty()) {
             carrierConnectionRequest.setReasonIds(connectionDetail.getStatusReasonIds());
         }
-        if(!Strings.isNullOrEmpty(connectionDetail.getCarrierComments())) {
-            addCarrierCommentsDataFieldToConnectionRequest(carrierConnectionRequest, connectionDetail.getCarrierComments());
-        }
+
+        addCarrierCommentsDataFieldToConnectionRequest(carrierConnectionRequest, connectionDetail.getCarrierComments());
 
         // Aliases are created or persisted only during Approvals.
         if(APPROVED.equals(connectionDetail.getStatus())) {
@@ -361,6 +368,8 @@ public class ConnectionService {
                             String.join(", ", statusesAllowedForApproval.stream().map(ConnectionRequestStatusType::getDisplayValue).collect(Collectors.toList()))));
                 }
 
+                carrierConnectionRequest.setMappingStatusReasons(new ArrayList<>()); // Flush the mappin reasons.
+
                 connectionDetail.setCarrierConnectionRequest(carrierConnectionRequest);
             }
 
@@ -383,7 +392,8 @@ public class ConnectionService {
                 throw new IllegalArgumentException("Must provide at least one reasonId");
             }
 
-            List<Integer> declinedMasterReasonIdList = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DECLINED).stream().map(StatusReason::getReasonId).collect(Collectors.toList());
+            List<StatusReason> declineMastStatusReasonList = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DECLINED);
+            List<Integer> declinedMasterReasonIdList = declineMastStatusReasonList.stream().map(StatusReason::getReasonId).collect(Collectors.toList());
 
             // Validation 2: Must be a valid reason id
             if(declineReasonIds.stream().anyMatch(declineRequestReasonId -> !CollectionSupport.collectionHas(declinedMasterReasonIdList, declineRequestReasonId))) {
@@ -398,6 +408,15 @@ public class ConnectionService {
                 if (connectionDetail == null) {
                     throw new IllegalArgumentException( "No carrier connection request found for requestId: " + connectionDetail.getCarrierConnectionRequestId());
                 }
+
+                // Populate Mapping Reasons
+                List<String> mappingReasons = declineReasonIds.stream()
+                        .map(declineReasonIdFromRequest -> getStatusReasonFor(declineMastStatusReasonList, declineReasonIdFromRequest))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .map(StatusReason::getReasonDescription)
+                        .collect(Collectors.toList());
+                carrierConnectionRequest.setMappingStatusReasons(mappingReasons);
 
                 // Validation 4: Only allowed state is "Pending Approval or Pending Info"
                 List<ConnectionRequestStatusType> statusesAllowedForDecline = ConnectionRequestStatusType.getAllowedTransitionStatusesFor(DECLINED);
@@ -425,13 +444,26 @@ public class ConnectionService {
 
             carrierConnectionDetail.validateForManageOperation();
 
-            List<Integer> statusReasonIdsFromDB = carrierConnectionService.getStatusReasonList(carrierConnectionDetail.getStatus()).stream().map(StatusReason::getReasonId).collect(Collectors.toList());;
-            if(statusReasonIdsFromDB != null && !statusReasonIdsFromDB.isEmpty()
-                    && carrierConnectionDetail.getStatusReasonIds() != null && !carrierConnectionDetail.getStatusReasonIds().isEmpty()) {
+            List<StatusReason> statusReasonsFromDB = carrierConnectionService.getStatusReasonList(carrierConnectionDetail.getStatus());
+            List<Integer> statusReasonIdsFromRequest = carrierConnectionDetail.getStatusReasonIds();
+            if(statusReasonsFromDB != null && !statusReasonsFromDB.isEmpty()
+                    && statusReasonIdsFromRequest != null && !statusReasonIdsFromRequest.isEmpty()) {
+
+                // Get ReasonIdList
+                List<Integer> statusReasonIdsFromDB = statusReasonsFromDB.stream().map(StatusReason::getReasonId).collect(Collectors.toList());;
                 if(carrierConnectionDetail.getStatusReasonIds().stream().anyMatch(statusReasonId -> !CollectionSupport.collectionHas(statusReasonIdsFromDB, statusReasonId))) {
                     throw new IllegalArgumentException(String.format("Invalid requestId found: Allowed reasonIds are : %s",
                             statusReasonIdsFromDB.stream().map(x -> x.toString()).collect(Collectors.joining(", "))));
                 }
+
+                // Populate Mapping Reasons
+                List<String> mappingReasons = statusReasonIdsFromRequest.stream()
+                        .map(statusReasonIdFromRequest -> getStatusReasonFor(statusReasonsFromDB, statusReasonIdFromRequest))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .map(StatusReason::getReasonDescription)
+                        .collect(Collectors.toList());
+                carrierConnectionRequest.setMappingStatusReasons(mappingReasons);
             }
 
 
@@ -451,6 +483,15 @@ public class ConnectionService {
         }
     }
 
+    private Optional<StatusReason> getStatusReasonFor(List<StatusReason> statusReasonFromDB, Integer statusReasonId) {
+        if(statusReasonFromDB == null || statusReasonId == null || statusReasonId <= 0) {
+            return  Optional.empty();
+        }
+        return statusReasonFromDB.stream().filter(statusReason -> statusReason.getReasonId() == statusReasonId.intValue())
+                .findFirst();
+    }
+
+
     private void loadAndValidateDetails(BulkDeMapRequest bulkDeMapRequest) {
         if(bulkDeMapRequest != null) {
             List<Integer> demapReasonIds = new ArrayList<>();
@@ -463,7 +504,8 @@ public class ConnectionService {
                 throw new IllegalArgumentException("Must provide at least one reasonId");
             }
 
-            List<Integer> demapMasterReasonIds = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED).stream().map(StatusReason::getReasonId).collect(Collectors.toList());
+            List<StatusReason> demapMasterStatusReasonList = carrierConnectionService.getStatusReasonList(ConnectionRequestStatusType.DE_MAPPED);
+            List<Integer> demapMasterReasonIds = demapMasterStatusReasonList.stream().map(StatusReason::getReasonId).collect(Collectors.toList());
 
             // Validation 2: Must be a valid reason id
             if(demapReasonIds.stream().anyMatch(demapRequestReasonId -> !CollectionSupport.collectionHas(demapMasterReasonIds, demapRequestReasonId))) {
@@ -478,6 +520,15 @@ public class ConnectionService {
                 if (connectionDetail == null) {
                     throw new IllegalArgumentException( "No carrier connection request found for requestId: " + connectionDetail.getCarrierConnectionRequestId());
                 }
+
+                // Populate Mapping Reasons
+                List<String> mappingReasons = demapReasonIds.stream()
+                        .map(demapReasonIdFromRequest -> getStatusReasonFor(demapMasterStatusReasonList, demapReasonIdFromRequest))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .map(StatusReason::getReasonDescription)
+                        .collect(Collectors.toList());
+                carrierConnectionRequest.setMappingStatusReasons(mappingReasons);
 
                 // Validation 4: Only allowed state is "Approved"
                 List<ConnectionRequestStatusType> statusesAllowedForDecline = ConnectionRequestStatusType.getAllowedTransitionStatusesFor(DE_MAPPED);

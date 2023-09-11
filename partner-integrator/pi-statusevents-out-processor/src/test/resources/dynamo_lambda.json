@@ -1,0 +1,11 @@
+{
+  "Type": "Notification",
+  "MessageId": "5afe7f8f-52ff-5e61-b7e7-23124fc14060",
+  "TopicArn": "arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_pi_statusevents",
+  "Message": "{\"eventID\":\"d68fa48a9287e75085d3e15b2972c9c2\",\"eventName\":\"MODIFY\",\"eventVersion\":\"1.1\",\"eventSource\":\"aws:dynamodb\",\"awsRegion\":\"us-east-1\",\"dynamodb\":{\"approximateCreationDateTime\":1680022249000,\"keys\":{\"id\":{\"s\":\"ce:e219571b-55f3-42db-a545-1968ef592c0a\",\"n\":null,\"b\":null,\"m\":null,\"l\":null,\"null\":null,\"bool\":null,\"ss\":null,\"ns\":null,\"bs\":null}},\"newImage\":null,\"oldImage\":null,\"sequenceNumber\":\"8064861800000000031906292968\",\"sizeBytes\":41,\"streamViewType\":\"KEYS_ONLY\"},\"userIdentity\":null,\"eventSourceARN\":\"arn:aws:dynamodb:us-east-1:642960533737:table/inttra2_qa_container_events/stream/2019-07-18T17:08:07.085\"}",
+  "Timestamp": "2023-03-28T16:51:10.857Z",
+  "SignatureVersion": "1",
+  "Signature": "GpjIpzoWoVJixodse0PWDd1a93koJdB+TTP7p98JHx5Gn5Zi3OaCfpojbCrfnznipCPmvxb/z6NsNXm/Tccb8KksoXLz1BNPrLz+N2XiQUENtqdje2eZh8shyEaBRm5bXUrS5uWI1hYX5Re/fat8fZiebi4JJ6mZEk0RY/LRRZTerLivUgUxuKytQ1saZhMSpCLpJGXOJfZRI8AGiQR99naJic+xs/ASeZCrxxbMh9iQq+L2i4dn4PA9dNfskY/h81uA0kfaJMjRL+yGOSPS4i3Tl7NPLdefXdprxJSrwiUwt8RQi13wdY8lDhMToQbMKxn3VhpM3Udm9Xb6ojWx8w==",
+  "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-56e67fcb41f6fec09b0196692625d385.pem",
+  "UnsubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_pi_statusevents:0ce5d7e2-485e-495f-93a0-7fbc81f326d9"
+}

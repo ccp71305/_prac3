@@ -58,6 +58,7 @@ public class InttraScheduleCollectorTest {
     public void getDistinctSchedules() {
         List<InttraSchedule> externalSchedules = Arrays.asList(createInttraSchedule(), createInttraSchedule(), createInttraSchedule());
         new Expectations() {{
+            externalClientFactory.containsScac(anyString); result = true;
             externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
         }};
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
@@ -71,6 +72,7 @@ public class InttraScheduleCollectorTest {
         schedule.setImoNumber("IMO");
         List<InttraSchedule> externalSchedules = Arrays.asList(schedule, createInttraSchedule(), createInttraSchedule(), createInttraSchedule());
         new Expectations() {{
+            externalClientFactory.containsScac(anyString); result = true;
             externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
         }};
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
@@ -91,6 +93,7 @@ public class InttraScheduleCollectorTest {
         localValidatedInputQueryParams.put(DIRECT_ONLY, Boolean.TRUE);
 
         new Expectations() {{
+            externalClientFactory.containsScac(anyString); result = true;
             externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
         }};
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(localValidatedInputQueryParams);
@@ -112,6 +115,7 @@ public class InttraScheduleCollectorTest {
         localValidatedInputQueryParams.put(DIRECT_ONLY, Boolean.TRUE);
 
         new Expectations() {{
+            externalClientFactory.containsScac(anyString); result = true;
             externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
         }};
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(localValidatedInputQueryParams);

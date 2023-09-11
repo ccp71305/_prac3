@@ -7,8 +7,11 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.RawEmailSender;
+import com.inttra.mercury.registration.config.EnvironmentConfig;
+import com.inttra.mercury.registration.config.RegistrationConfig;
 import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
+import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigurationService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
 import org.bitbucket.cowwoc.diffmatchpatch.DiffMatchPatch;
@@ -44,6 +47,7 @@ public class EmailSenderTest {
           "Declined_UserAddedEmailTemplate.json");
 
   private DiffMatchPatch diffMatchPatch;
+  private UIConfigurationService uiConfigurationService;
 
   @Before
   public void setUp() throws Exception {
@@ -52,9 +56,20 @@ public class EmailSenderTest {
     EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader(emailTemplateList);
 
     handlebarsTemplateEmailSender = new HandlebarsTemplateEmailSender(null, rawEmailSender, emailTemplatesLoader);
-    EmailSenderConfig config = new EmailSenderConfig();
-    config.setSourceEmail(fromEmailAddress);
-    emailSender = new EmailSender(handlebarsTemplateEmailSender, config);
+    EmailSenderConfig emailSenderConfig = new EmailSenderConfig();
+    emailSenderConfig.setSourceEmail(fromEmailAddress);
+    RegistrationConfig registrationConfig = RegistrationConfig.builder()
+            .emailSenderConfig(emailSenderConfig)
+            .environmentConfig(EnvironmentConfig.builder()
+                    .shipmentPortalURL("https://ship.inttra.com")
+                    .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
+                    .build())
+            .build();
+
+
+    uiConfigurationService = mock(UIConfigurationService.class);
+    when(uiConfigurationService.getCarrierConnectionsV2Configuration()).thenReturn(false);
+    emailSender = new EmailSender(handlebarsTemplateEmailSender, registrationConfig, uiConfigurationService);
     diffMatchPatch = new DiffMatchPatch();
 
   }
@@ -78,6 +93,14 @@ public class EmailSenderTest {
     // send welcome email
     RegistrationDetail submittedRegistration = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/completed.json"), RegistrationDetail.class);
     validateEmail(submittedRegistration, EmailType.APR, "approved.html");
+  }
+
+  @Test
+  public void sendOnApprovedEmailV2() throws IOException {
+    // send welcome email
+    when(uiConfigurationService.getCarrierConnectionsV2Configuration()).thenReturn(true);
+    RegistrationDetail submittedRegistration = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/completed.json"), RegistrationDetail.class);
+    validateEmail(submittedRegistration, EmailType.APR, "approvedv2.html");
   }
 
   @Test
@@ -111,8 +134,8 @@ public class EmailSenderTest {
 
     Assert.assertNotNull(emailContent);
     Assert.assertEquals(fromEmailAddress, emailContent.getSource());
-    expectedEmailHtmlString = expectedEmailHtmlString.replaceAll("\\r", "").replaceAll("\\n", "");
-    String actualString = emailContent.getContentHtml().replaceAll("\\r", "").replaceAll("\\n", "");
+    expectedEmailHtmlString = expectedEmailHtmlString.replaceAll("\\r", "").replaceAll("\\n", "").replaceAll("    ", "");
+    String actualString = emailContent.getContentHtml().replaceAll("\\r", "").replaceAll("\\n", "").replaceAll("    ", "");
 
     LinkedList<DiffMatchPatch.Diff> diff = diffMatchPatch.diffMain(expectedEmailHtmlString, actualString, false);
     Assert.assertEquals(1, diff.size());

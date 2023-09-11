@@ -59,36 +59,48 @@ serviceDefinitions:
   - name: country
     uri: https://api-test.inttra.com/network/reference/country
 
-externalServiceDefinitions:
-  - name: maersk
-    uri: https://api.maersk.com/products/ocean-products
-    method: GET
-    queryParams:
-    headers:
-      Consumer-Key: ltHMpp0lykdfdHOR1oxGMtDBs3w7TmkX
-    retry: 1
-    scacs:
-      - MAEU
-      - MAEI
-      - MCCQ
-      - SEAU
-      - SEJJ
-
 scheduleCollectorConfig:
-  inboundPortPairSqs:
-    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_cv_sqs_os_collector
-    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_cv_sqs_os_collector_dlq
-    messagesPerRead: 10
-    waitInSeconds: 10
-    noMessageWaitIntervalInSeconds: 1
-    noMessageRetryCount: 1
-
-  inboundPortPairThreadPoolConfig:
-    threadCount: 8
-    maximumTasks: 10
-    keepThreadAliveAfterExecutionInSeconds: 2
-
+  threadPoolConfig:
+    threadCount: 15
+    maximumTasks: 15
+    keepThreadAliveAfterExecutionInSeconds: 180
   outboundScheduleSqs:
-    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_cv_sqs_os_port_pair_generator
-    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_cv_sqs_os_port_pair_generator_dlq
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_os_port_pair_generator
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_os_port_pair_generator_dlq
 
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: software.aws.rds.jdbc.mysql.Driver
+  # the username
+  user: ${awsps:/inttra2/cvt/oceanschedules/db/user}
+  # the password
+  password: ${awsps:/inttra2/cvt/oceanschedules/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aws://cv-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/OceanSchedules
+  properties:
+    verifyServerCertificate: false
+    useSSL: true
+    requireSSL: true
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 5
+
+readOnlyDatabase:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: software.aws.rds.jdbc.mysql.Driver
+  # the username
+  user: ${awsps:/inttra2/cvt/oceanschedules/db/user}
+  # the password
+  password: ${awsps:/inttra2/cvt/oceanschedules/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aws://cv-network-db-cluster.cluster-ro-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/OceanSchedules
+  properties:
+    verifyServerCertificate: false
+    useSSL: true
+    requireSSL: true
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 5

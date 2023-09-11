@@ -125,10 +125,7 @@ public class VisibilityOutboundPoller {
     }
 
     private void setInitialSessionState(Connection conn) throws SQLException {
-        // Your code here for the initial connection setup.
-        try (Statement stmt1 = conn.createStatement()) {
-            stmt1.executeUpdate("SET time_zone = \"+00:00\"");
-        }
+        // Add other non update code if needed
     }
 
     // A better executing query method when autocommit is set as the default value - true.

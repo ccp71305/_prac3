@@ -4,11 +4,8 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.client.networkservices.auth.model.Token;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.internal.util.reflection.FieldSetter;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
@@ -21,7 +18,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-@RunWith(JMockit.class)
 public class AuthClientTest {
 
     @Mocked
@@ -65,7 +61,13 @@ public class AuthClientTest {
 
     @Test
     public void newTokenWhenTokenIsInvalid() throws Exception {
-        FieldSetter.setField(authclient, authclient.getClass().getDeclaredField("token"), token );
+        new Expectations() {{
+            client.target(anyString); result = webTarget;
+            webTarget.request(); result = builder;
+            builder.header(anyString, any); result = builder;
+            builder.get(Token.class); result = token;
+        }};
+        authclient.newToken();
         assertNotNull(authclient.getToken());
 
         new Expectations() {{
@@ -82,7 +84,13 @@ public class AuthClientTest {
 
     @Test
     public void noNewToken() throws Exception {
-        FieldSetter.setField(authclient, authclient.getClass().getDeclaredField("token"), token );
+        new Expectations() {{
+            client.target(anyString); result = webTarget;
+            webTarget.request(); result = builder;
+            builder.header(anyString, any); result = builder;
+            builder.get(Token.class); result = token;
+        }};
+        authclient.newToken();
         assertNotNull(authclient.getToken());
 
         new Expectations() {{

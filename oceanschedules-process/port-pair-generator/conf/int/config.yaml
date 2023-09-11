@@ -65,14 +65,26 @@ portPairGeneratorConfig:
     dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator_dlq
     messagesPerRead: 10
     waitInSeconds: 10
-    noMessageWaitIntervalInSeconds: 1
-    noMessageRetryCount: 1
+    noMessageWaitIntervalInSeconds: 120
+    noMessageRetryCount: 5
 
   inboundPortPairThreadPoolConfig:
-    threadCount: 8
-    maximumTasks: 10
+    threadCount: 12
+    maximumTasks: 15
     keepThreadAliveAfterExecutionInSeconds: 2
 
   outboundBucket: inttra-int-osng-workspace
-  outboundPath: os/staging
-
+  outboundPath: os/portpairgen
+  stagingPath: os/staging
+  carrierConfigs:
+    - name : maersk
+      scacs:
+        - MAEU
+        - MAEI
+        - MCCQ
+        - SEAU
+        - SEJJ
+  esConfiguration:
+    endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
+    region: us-east-1
+    service: es

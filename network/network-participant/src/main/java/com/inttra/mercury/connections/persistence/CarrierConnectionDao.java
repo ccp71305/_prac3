@@ -11,7 +11,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,7 +61,8 @@ public class CarrierConnectionDao {
         }
     }
 
-    public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(int customerNetworkParticipantId,
+    public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCustomer(List<Integer> customerNetworkParticipantIds,
+                                                                                 List<Integer> carrierNetworkParticipantIds,
                                                                                  List<String> sortByFieldNames,
                                                                                  String carrierName,
                                                                                  String status,
@@ -69,7 +70,8 @@ public class CarrierConnectionDao {
                                                                                  String sortOrder,
                                                                                  int offset,
                                                                                  int batchSize) {
-        return mapper.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantId,
+        return mapper.getCarrierConnectionRequestsByCustomer(customerNetworkParticipantIds,
+                carrierNetworkParticipantIds,
                 sortByFieldNames,
                 carrierName,
                 status,
@@ -79,32 +81,32 @@ public class CarrierConnectionDao {
                 batchSize);
     }
 
-    public int getCarrierConnectionRequestsCountByCustomer(int customerNetworkParticipantId, String carrierName,
+    public int getCarrierConnectionRequestsCountByCustomer(List<Integer> customerNetworkParticipantIds, List<Integer> carrierNetworkParticipantIds, String carrierName,
                                                            String status,
                                                            String loaStatus) {
-        return mapper.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantId, carrierName, status, loaStatus);
+        return mapper.getCarrierConnectionRequestsCountByCustomer(customerNetworkParticipantIds,  carrierNetworkParticipantIds, carrierName, status, loaStatus);
     }
 
-    public int getCarrierConnectionRequestsCountByCarrier(int carrierNetworkParticipantId,
-                                                          Integer customerNetworkParticipantId,
+    public int getCarrierConnectionRequestsCountByCarrier(List<Integer> carrierNetworkParticipantIds,
+                                                          List<Integer> customerNetworkParticipantIds,
                                                           String status,
-                                                          Date fromDate,
-                                                          Date toDate,
+                                                          LocalDate fromDate,
+                                                          LocalDate toDate,
                                                           String customerCountryName) {
-        return mapper.getCarrierConnectionRequestsCountByCarrier(carrierNetworkParticipantId, customerNetworkParticipantId, status, fromDate, toDate, customerCountryName);
+        return mapper.getCarrierConnectionRequestsCountByCarrier(carrierNetworkParticipantIds, customerNetworkParticipantIds, status, fromDate, toDate, customerCountryName);
     }
 
-    public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCarrier(int carrierNetworkParticipantId,
-                                                                                Integer customerNetworkParticipantId,
+    public List<CarrierConnectionRequest> getCarrierConnectionRequestsByCarrier(List<Integer> carrierNetworkParticipantIds,
+                                                                                List<Integer> customerNetworkParticipantIds,
                                                                                 String status,
-                                                                                Date fromDate,
-                                                                                Date toDate,
+                                                                                LocalDate fromDate,
+                                                                                LocalDate toDate,
                                                                                 String customerCountryName,
                                                                                 List<String> sortByFieldNames,
                                                                                 String sortOrder,
                                                                                 int offset,
                                                                                 int batchSize) {
-        return mapper.getCarrierConnectionRequestsCarrier(carrierNetworkParticipantId, customerNetworkParticipantId, status,
+        return mapper.getCarrierConnectionRequestsCarrier(carrierNetworkParticipantIds, customerNetworkParticipantIds, status,
                 fromDate, toDate, customerCountryName, sortByFieldNames, sortOrder, offset, batchSize);
     }
 
@@ -149,10 +151,10 @@ public class CarrierConnectionDao {
     public void updateCarrierConnectionStatus(CarrierConnectionRequest carrierConnectionRequest) {
         mapper.updateCarrierConnectionRequestStatus(carrierConnectionRequest.getId(), carrierConnectionRequest.getStatus().getType());
 
+        mapper.deleteStatusReasonForRequest(carrierConnectionRequest.getId());
         if(carrierConnectionRequest.getStatus().getType().isHasReasons()
                 && carrierConnectionRequest.getReasonIds() != null
                 && !carrierConnectionRequest.getReasonIds().isEmpty()) {
-            mapper.deleteStatusReasonForRequest(carrierConnectionRequest.getId());
             mapper.insertCarrierConnectionRequestStatusReasons(carrierConnectionRequest);
         }
     }
@@ -167,5 +169,24 @@ public class CarrierConnectionDao {
 
     public List<Integer> getExistingAssociatedCarrierNpIdList(int customerNetworkParticipantId) {
         return mapper.getExistingAssociatedCarrierNpIdList(customerNetworkParticipantId);
+    }
+
+    public void updateAudit(CarrierConnectionRequest carrierConnectionRequest) {
+        mapper.updateAudit(carrierConnectionRequest);
+    }
+
+    public void deleteConnectionRequest(CarrierConnectionRequest carrierConnectionRequest) {
+        if(carrierConnectionRequest.getId() > 0) {
+            mapper.deleteConnectionStatusReason(carrierConnectionRequest.getId());
+            mapper.deleteConnectionServices(carrierConnectionRequest.getId());
+            mapper.deleteConnectionDataFields(carrierConnectionRequest.getId());
+
+            if(carrierConnectionRequest.getLoaId() != null && carrierConnectionRequest.getLoaId() > 0) {
+                mapper.deleteConnectionLOA(carrierConnectionRequest.getLoaId().intValue());
+            }
+
+            mapper.deleteConnectionRequest(carrierConnectionRequest.getId());
+        }
+
     }
 }

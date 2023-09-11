@@ -217,11 +217,17 @@ INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`regist
 INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) VALUES (199,NULL,'TESTqaCARRIER EDIF','TESTqaCARRIER EDIF',NULL,1,NULL,'Active','2017-08-22 00:00:00','Admin','2017-08-22 00:00:00','Admin');
 INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) VALUES (200,NULL,'TESTqaSHIPPER (EDIF)1','TESTqaSHIPPER (EDIF)1',NULL,1,NULL,'Active','2017-08-22 00:00:00','Admin','2017-08-22 00:00:00','Admin');
 INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) VALUES (201,NULL,'TESTqaFORWARDER EDIF','TESTqaFORWARDER EDIF',NULL,1,NULL,'Active','2017-08-22 00:00:00','Admin','2017-08-22 00:00:00','Admin');
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) VALUES (202,NULL,'TESTqaFORWARDER EDIF Parent','TESTqaFORWARDER EDIF Parent',NULL,1,NULL,'Active','2017-08-22 00:00:00','Admin','2017-08-22 00:00:00','Admin');
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) VALUES (203,NULL,'TESTqaFORWARDER EDIF Child','TESTqaFORWARDER EDIF child',NULL,1,NULL,'Active','2017-08-22 00:00:00','Admin','2017-08-22 00:00:00','Admin');
+
 
 INSERT INTO `NetworkFunction` (`networkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (198,'Carrier_VO',1,'2017-08-22 12:00:00','Admin');
 INSERT INTO `NetworkFunction` (`networkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (199,'Carrier_VO',1,'2017-08-22 12:00:00','Admin');
 INSERT INTO `NetworkFunction` (`networkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (200,'Shipper',1,'2017-08-22 12:00:00','Admin');
 INSERT INTO `NetworkFunction` (`networkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (201,'Forwarder',1,'2017-08-22 12:00:00','Admin');
+INSERT INTO `NetworkFunction` (`networkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (202,'Forwarder',1,'2017-08-22 12:00:00','Admin');
+INSERT INTO `NetworkFunction` (`networkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (203,'Shipper',1,'2017-08-22 12:00:00','Admin');
+
 
 INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES (198,'carrierId','2017-01-01 12:00:00',NULL,'10','2017-08-22 00:00:00','Admin');
 INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES (198,'inttraCompanyId','2017-01-01 12:00:00',NULL,'802434','2017-08-22 00:00:00','Admin');
@@ -231,6 +237,9 @@ INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effecti
 INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES (199,'scacCode','2017-01-01 12:00:00',NULL,'CA20','2017-08-22 00:00:00','Admin');
 INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES (200,'inttraCompanyId','2017-01-01 12:00:00',NULL,'802441','2017-08-22 00:00:00','Admin');
 INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES (201,'inttraCompanyId','2017-01-01 12:00:00',NULL,'802442','2017-08-22 00:00:00','Admin');
+INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES (202,'inttraCompanyId','2017-01-01 12:00:00',NULL,'802443','2017-08-22 00:00:00','Admin');
+INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES (203,'inttraCompanyId','2017-01-01 12:00:00',NULL,'802444','2017-08-22 00:00:00','Admin');
+
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
@@ -262,5 +271,14 @@ VALUES
        (121,'Primary','Esplanaden 50',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
        (122,'Primary','Esplanaden 50',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
        (123,'Primary','Esplanaden 50',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
-       (170,'Primary','Esplanaden 55',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292');
+       (170,'Primary','Esplanaden 55',NULL,NULL,'COPENHAGEN(KOBENHAVN)',NULL,'DENMARK',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (202,'Primary','1000 Street 1',NULL,NULL,'Bengaluru','Karnataka','INDIA',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (203,'Primary','1000 Street 1',NULL,NULL,'Parsippany','New Jersey','UNITED STATES',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (130,'Primary','1000 Street 1',NULL,NULL,'Bengaluru','Karnataka','INDIA',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (131,'Primary','1000 Street 1',NULL,NULL,'Parsippany','New Jersey','UNITED STATES',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (126,'Primary','1000 Street 1',NULL,NULL,'Parsippany','New Jersey','UNITED STATES',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (172,'Primary','1000 Street 1',NULL,NULL,'Parsippany','New Jersey','UNITED STATES',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292'),
+       (180,'Primary','1000 Street 1',NULL,NULL,'Parsippany','New Jersey','UNITED STATES',NULL,NULL,NULL,NULL,'2022-07-21 13:40:24','100292');
+
+
 

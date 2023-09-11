@@ -170,7 +170,7 @@
       "Type": "AWS::Events::Rule",
       "Properties": {
         "Description": "OceanSchedulesPortPairReaderRule",
-        "ScheduleExpression": "cron(0 20 * * ? *)",
+        "ScheduleExpression": "cron(0 2 * * ? *)",
         "State": "ENABLED",
         "Targets": [{
           "Arn": { "Fn::GetAtt": ["OceanSchedulesPortPairReaderLambda", "Arn"] },

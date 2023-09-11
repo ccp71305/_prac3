@@ -1,32 +1,41 @@
 package com.inttra.mercury.oceanschedules.collector.service;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollectorConfig;
-import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyDao;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
+import com.inttra.mercury.oceanschedules.process.common.threading.BoundedBlockingThreadPool;
+import com.inttra.mercury.oceanschedules.process.common.threading.model.ThreadPoolConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.ProcessingException;
-import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Singleton
 public class ScheduleCollectorProcessor {
+    public static final int TERMINATION_WAIT_TIMEOUT_IN_SECONDS = 120;
     private final Map<String, OceanSchedulesMapper> oceanSchedulesMappers;
     private final SQSClient sqsClient;
     private final String outboundSqsUrl;
+    private PortPairReadOnlyDao portPairReadOnlyDao;
+    private OceanSchedulesCollectorConfig configuration;
 
     @Inject
     public ScheduleCollectorProcessor(Set<OceanSchedulesMapper> externalOceanSchedulesClients,
-                                      SQSClient sqsClient,
+                                      SQSClient sqsClient, PortPairReadOnlyDao portPairReadOnlyDao,
                                       OceanSchedulesCollectorConfig configuration) {
         this.oceanSchedulesMappers = new HashMap<>();
         externalOceanSchedulesClients.forEach(externalOceanSchedulesClient -> {
@@ -34,44 +43,77 @@ public class ScheduleCollectorProcessor {
         });
         this.sqsClient = sqsClient;
         this.outboundSqsUrl = configuration.getScheduleCollectorConfig().getOutboundScheduleSqs().getUrl();
+        this.portPairReadOnlyDao=portPairReadOnlyDao;
+        this.configuration=configuration;
     }
 
-    public void process(Message sqsMessage) throws ProcessingException {
-        PortPair portPair = null;
+    public void process() throws ProcessingException {
         try {
-            portPair = ObjectMapperUtil.fromJsonString(sqsMessage.getBody(), PortPair.class);
-            log.info("Processing SQS ID: {}, Port Pair[ scac:{}, load:{}, destination:{} ]",
-                    sqsMessage.getMessageId(),
-                    portPair.getScac(),
-                    portPair.getLoadPortUnCode(),
-                    portPair.getDestinationPortUnCode());
-
-            // Apply any custom transformations
-            OceanSchedulesMapper mapper = oceanSchedulesMappers.get(portPair.getScac().toUpperCase());
-            Set<InttraSchedule> schedules = (mapper != null) ? mapper.getSchedules(portPair) : Collections.emptySet() ;
-            log.info("Processing SQS ID: {}, Port Pair[ scac:{}, load:{}, destination:{} ], found {} schedules",
-                    sqsMessage.getMessageId(),
-                    portPair.getScac(),
-                    portPair.getLoadPortUnCode(),
-                    portPair.getDestinationPortUnCode(),
-                    schedules.size());
-
-            schedules.forEach(this::sendToOutboundSqs);
+            if(portPairReadOnlyDao.isEnabled(configuration.getExternalServiceDefinition().getName())) {
+                BoundedBlockingThreadPool boundedBlockingThreadPool = new BoundedBlockingThreadPool(configuration.getScheduleCollectorConfig().getThreadPoolConfig());
+                List<PortPair> portPairs = portPairReadOnlyDao.collectPortPairs(configuration.getExternalServiceDefinition().getScacs());
+                log.info("Total port pairs fetched {} ", portPairs.size());
+                for (PortPair portPair : portPairs) {
+                    boundedBlockingThreadPool.execute(() -> {
+                        processPortPair(portPair);
+                    });
+                }
+                Thread.sleep(120000);
+                shutdownAndAwaitTermination(boundedBlockingThreadPool);
+            }else{
+                log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ",configuration.getExternalServiceDefinition().getName());
+            }
         } catch (Exception e) {
-            String message = (portPair != null)
-                    ? String.format("Port Pair: %s", portPair)
-                    : "Unknown Port Pair. SQS Body: " + sqsMessage.getBody();
-
-            // If provisioning error, then don't copy to DLQ, don't delete SQS message - will be reprocessed
-            // If validation error, then don't copy to DLQ, delete SQS message
-            // Any other error, then  copy to DLQ, delete SQS message
-            log.error("{} - Failed processing", message, e);
+            log.error("{} - Failed processing", e);
             throw new ProcessingException(e);
+        }
+
+    }
+
+    private void processPortPair(PortPair portPair){
+        try {
+            log.info("Processing Port Pair[ id: {} scac:{}, load:{}, destination:{} ]", portPair.getId(), portPair.getScac(), portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
+
+            OceanSchedulesMapper mapper = oceanSchedulesMappers.get(portPair.getScac().toUpperCase());
+            List<ExternalAPIResponse> carrierApiResponse = mapper.invokeExternalApi(portPair);
+            if (carrierApiResponse != null && !carrierApiResponse.isEmpty()) {
+                log.info("Sending SQS payload for PortPair {}", portPair.getId());
+                carrierApiResponse.forEach(this::sendToOutboundSqs);
+            } else {
+                log.info("No SQS payload for PortPair {}", portPair.getId());
+            }
+            log.info("Processing Completed Port Pair[ id: {} scac:{}, load:{}, destination:{} ]", portPair.getId(), portPair.getScac(), portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
+        }catch (Exception e){
+            log.info("Processing Failed Port Pair[ id: {} scac:{}, load:{}, destination:{} ]. Exception {}", portPair.getId(), portPair.getScac(), portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode(),e);
+
         }
     }
 
-    private void sendToOutboundSqs(InttraSchedule inttraSchedule) {
-        String sqsMessageBody = ObjectMapperUtil.toJsonString(inttraSchedule);
+    private void sendToOutboundSqs(ExternalAPIResponse externalAPIResponse) {
+        String sqsMessageBody = ObjectMapperUtil.toJsonString(externalAPIResponse);
+        log.info("SQS Payload {} ",sqsMessageBody);
         sqsClient.sendMessage(outboundSqsUrl, sqsMessageBody);
+    }
+
+
+    public void shutdownAndAwaitTermination(ExecutorService executor) {
+        log.info("Executor shutdown initiated");
+        executor.shutdown(); // Disable new tasks from being submitted
+        try {
+            // Wait a while for existing tasks to terminate
+            if (!executor.awaitTermination(TERMINATION_WAIT_TIMEOUT_IN_SECONDS, TimeUnit.SECONDS)) {
+                log.info("Executor force shutdown initiated");
+                executor.shutdownNow(); // Cancel currently executing tasks
+                // Wait a while for tasks to respond to being cancelled
+                if (!executor.awaitTermination(TERMINATION_WAIT_TIMEOUT_IN_SECONDS, TimeUnit.SECONDS)) {
+                    log.error("Executor service did not terminate");
+                }
+            }
+        } catch (InterruptedException ie) {
+            // (Re-)Cancel if current thread also interrupted
+            executor.shutdownNow();
+            // Preserve interrupt status
+            Thread.currentThread().interrupt();
+        }
     }
 }

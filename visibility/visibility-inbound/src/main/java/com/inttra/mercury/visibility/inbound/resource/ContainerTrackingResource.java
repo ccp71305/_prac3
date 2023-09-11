@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.inbound.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.visibility.common.model.containerEvent.Channel;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -62,7 +63,8 @@ public class ContainerTrackingResource {
                                                                                                         @QueryParam("bill_of_lading_number") String billOfLadingNumber,
                                                                                                         @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
                                                                                                         @QueryParam("equipment_reference") String equipmentReference) {
-        return containerTrackingSearchService.getEvents_v1(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference);
+        final InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+        return containerTrackingSearchService.getEvents_v1(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference, actor.getCompanyId());
     }
 
     // VERSION 1
@@ -77,8 +79,10 @@ public class ContainerTrackingResource {
     @Path("/track/{broad_search_key}")
     @Produces(MediaType.APPLICATION_JSON)
     public List<com.inttra.mercury.visibility.common.model.versions.v1.external.Container> broadSearchEvents_v_1(@Context SecurityContext sc,
+
                                                                                                                  @PathParam("broad_search_key") String broadSearchKey) {
-        return containerTrackingSearchService.broadSearchEvents_v1(broadSearchKey);
+        final InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+        return containerTrackingSearchService.broadSearchEvents_v1(broadSearchKey, actor.getCompanyId());
     }
 
     // VERSION 1.2
@@ -99,7 +103,8 @@ public class ContainerTrackingResource {
                                           @QueryParam("bill_of_lading_number") String billOfLadingNumber,
                                           @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
                                           @QueryParam("equipment_reference") String equipmentReference) {
-        return containerTrackingSearchService.getEvents_v1_2(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return containerTrackingSearchService.getEvents_v1_2(inttraBookingReference, carrierBookingReference, billOfLadingNumber, equipmentReference, actor.getCompanyId());
     }
 
     // VERSION 1.2
@@ -112,7 +117,8 @@ public class ContainerTrackingResource {
     @Produces(MediaType.APPLICATION_JSON)
     public List<Container> broadSearchEvents_v_1_2(@Context SecurityContext sc,
                                                    @PathParam("broad_search_key") String broadSearchKey) {
-        return containerTrackingSearchService.broadSearchEvents_v1_2(broadSearchKey);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return containerTrackingSearchService.broadSearchEvents_v1_2(broadSearchKey, actor.getCompanyId());
     }
 
     // VERSION 1.2
@@ -122,11 +128,20 @@ public class ContainerTrackingResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/v1.2/event")
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public ContainerEventResponse createContainerEvent(@Context SecurityContext sc,
                                                        ContainerEventSubmission containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        populateChannelAndProvider(containerEventSubmission, actor);
+
         return containerEventService.createContainerEvent(containerEventSubmission);
+    }
+
+    private static void populateChannelAndProvider(ContainerEventSubmission containerEventSubmission, InttraPrincipal actor) {
+        if (containerEventSubmission.getChannel() == null || containerEventSubmission.getChannel() != Channel.WATERMILL) {
+            containerEventSubmission.setChannel(Channel.API);
+            containerEventSubmission.setProvider(String.valueOf(actor.getCompanyId()));
+        }
     }
 
     // VERSION 1.2
@@ -137,7 +152,7 @@ public class ContainerTrackingResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/v1.2/event/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public List<ContainerEvent> getContainerEvent(@Context SecurityContext sc,
                                                   @PathParam("id") String id) {
         return containerEventService.getById(id);

@@ -80,6 +80,7 @@ message BookingTransaction {
   Split split_details = 29;
   ManifestFiler compliance_details = 30;
   Channel channel = 31;
+  string number_of_seaway_bills = 33;
 
   message Party {
     PartyType party_type = 1;

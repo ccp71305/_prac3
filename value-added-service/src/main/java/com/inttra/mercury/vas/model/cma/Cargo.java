@@ -13,14 +13,18 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Cargo {
     private String equipmentSizeType;
-    private Integer quantity;
+    //added for v2 vas CMA ION-2755 - start
+    private String equipmentIsoCode;
+    private String equipmentGroupIsoCode;
+    //added for v2 vas CMA ION-2755 - end
+    private Integer numberOfPackages;
     private String commodityCode;
     private Double totalNetWeight;
-    private WeightUom uomWeight;
+    private WeightUom weightUom;
     private Double volume;
-    private VolumeUom uomVolume;
+    private VolumeUom volumeUom;
     private Boolean hazardous;
     private Boolean oversize;
-    private Boolean refrigerated;
-    private Boolean shipperOwned;
+    private Boolean reefer;
+    private Boolean shipperOwnedContainer;
 }

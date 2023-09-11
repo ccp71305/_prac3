@@ -27,10 +27,20 @@
         <guava.version>31.1-jre</guava.version>
         <commons-io.version>2.11.0</commons-io.version>
     </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>3.24.2</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
 
     <modules>
         <module>visibility-commons</module>
         <module>visibility-inbound</module>
+        <module>visibility-wm-inbound-processor</module>
         <module>visibility-matcher</module>
         <module>visibility-outbound</module>
         <module>visibility-pending</module>

@@ -9,5 +9,13 @@ public enum ModuleType {
     OceanSchedule,
     ShippingInstruction,
     Network,
-    Pipeline
+    Pipeline,
+    Rates,
+    Uploads,
+    AIS,
+    IOT,
+    VAS,
+    Registration,
+    WebBL,
+    InternalSystems;
 }

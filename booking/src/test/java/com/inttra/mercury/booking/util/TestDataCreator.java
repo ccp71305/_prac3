@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
@@ -45,7 +46,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDangerousGoodWithSpecificUNDGAndGeneralComments(String undg) {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
+        dgs.setCode("3");
         dgs.setUndgNumber(undg);
         dgs.setShippingName("shippingName");
         dgs.setAdditionalInformation("General comments entered");
@@ -55,8 +56,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDGSWithSpecificUNDGAndMedDangerPkGrpAndFlashpointTemp(String undg) {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
-        dgs.setImoCode2("1234");
+        dgs.setCode("3");
         dgs.setUndgNumber(undg);
         dgs.setShippingName("shippingName");
         dgs.setPackageDangerType(DangerType.MediumDanger);
@@ -68,8 +68,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDGSWithSpecificUNDGAndMinorDangerPkGrpAndFlashpointTemp(String undg) {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
-        dgs.setImoCode2("1234");
+        dgs.setCode("3");
         dgs.setUndgNumber(undg);
         dgs.setShippingName("shippingName");
         dgs.setPackageDangerType(DangerType.MinorDanger);
@@ -81,8 +80,7 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDGSWithMinorDangerPkGrpAndFlashpointTempAndViscousInfo() {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
-        dgs.setImoCode2("1234");
+        dgs.setCode("3");        
         dgs.setUndgNumber("1212");
         dgs.setShippingName("shippingName");
         dgs.setPackageDangerType(DangerType.MinorDanger);
@@ -95,11 +93,19 @@ public class TestDataCreator {
     @NotNull
     public static DangerousGoods getDangerousGoodWithTechnicalNameRequired() {
         DangerousGoods dgs = new DangerousGoods();
-        dgs.setCode("22");
+        dgs.setCode("3");
         dgs.setUndgNumber("2345");
         dgs.setShippingName("shippingName");
         dgs.setTechnicalName("Technical Name present");
         dgs.setTechnicalNameRequired(true);
         return dgs;
+    }
+
+    @NotNull
+    public static Equipment getEquipmentWithFumigationDateTimeTypeAndAmount() {
+        Equipment equipment = new Equipment();
+        equipment.setFumigationDateAndTime(new Date(LocalDateTime.parse(LocalDateTime.now().toString())));
+        equipment.setFumigationTypeAndAmount("25 ml of Aerosol spray AERO used");
+        return equipment;
     }
 }

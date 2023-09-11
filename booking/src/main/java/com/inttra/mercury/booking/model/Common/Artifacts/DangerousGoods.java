@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ExceptedQuantity;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
-import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -78,7 +77,7 @@ public class DangerousGoods {
     private Temperature controlTemperature;
 
     @ApiModelProperty(value = "Lowest temperature in which self-accelerating polymerization may occur in a substance. ")
-    private Temperature sadp;
+    private Temperature sadp;//sapt
 
     @ApiModelProperty(value = "Lowest temperature in which self-accelerating decomposition may occur in a substance. ")
     private Temperature sadt;
@@ -86,14 +85,17 @@ public class DangerousGoods {
     @ApiModelProperty(value = "Date by when the refrigerated liquid needs to be delivered. ")
     private Date endOfHoldingTime;
 
-    @ApiModelProperty(value = "Grouping of Dangerous Goods having certain similar chemical properties. ")
+    @ApiModelProperty(value = "Grouping of Dangerous Goods having certain similar chemical properties. Retained only for backward compatibility")
     private SegregationGroup segregationGroup;
 
+    @ApiModelProperty(value = "Grouping of Dangerous Goods having certain similar chemical properties. ")
+    private List<SegregationGroup> segregationGroups;
+
     @ApiModelProperty(value = "Indicated if NA Number is applicable for US shipments. ")
-    private boolean naNumberApplicable;
+    private Boolean naNumberApplicable;
 
     @ApiModelProperty(value = "DG per US laws - sailing from/to US. ")
-    private boolean reportableQuantity;
+    private Boolean reportableQuantity;
 
     @ApiModelProperty(value = "US HAZ Substances. Emergency Response Guide Number is a 3-digit code. In some cases, " +
             "the letter ”P” follows the digits.")
@@ -143,7 +145,7 @@ public class DangerousGoods {
     private String packagingInformation;
 
     @ApiModelProperty(value = "True for Empty, Uncleaned Receptacle selection")
-    private boolean emptyUncleanedReceptacle;
+    private Boolean emptyUncleanedReceptacle;
 
     private HazMatSubstanceType substanceType;
 
@@ -156,13 +158,13 @@ public class DangerousGoods {
     private String shippingName;
 
     @ApiModelProperty(value = "True if waste is being shipped")
-    private boolean waste;
+    private Boolean waste;
 
     @ApiModelProperty(value = "True if shipped dangerous good is hot")
-    private boolean hot;
+    private Boolean hot;
 
     @ApiModelProperty(value = "True if hazardous goods in limited quantities")
-    private boolean limitedQuantities;
+    private Boolean limitedQuantities;
 
     @Size(max = 1024, message = ERROR_999990)
     private String technicalName;

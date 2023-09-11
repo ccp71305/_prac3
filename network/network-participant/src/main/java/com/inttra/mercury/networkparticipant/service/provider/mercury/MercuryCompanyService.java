@@ -1,7 +1,11 @@
 package com.inttra.mercury.networkparticipant.service.provider.mercury;
 
+import com.google.common.base.Strings;
+import com.google.common.base.Supplier;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -16,7 +20,9 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyCreationReques
 import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.text.WordUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -24,18 +30,30 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class MercuryCompanyService {
 
+    private static final int MAX_LENGTH_NP_NAME = 35;
+    private static final String WHITE_SPACE_SEPARATOR = " ";
+    private static final String EMPTY_SEPARATOR = "";
     private final NetworkParticipantDao networkParticipantDao;
     private final EntitlementsDao entitlementsDao;
+    private final GeographyService geographyService;
+
+    public static final String INDIA_COUNTRY_CODE = "IN";
+    public static final String BRAZIL_COUNTRY_CODE = "BR";
+    public static final String INDIA_GST_REGULAR_EXPRESSION = "\\d{2}[A-Z]{5}\\d{4}[A-Z]{1}[A-Z\\d]{1}[Z]{1}[A-Z\\d]{1}";
+    public static final int MAX_LENGTH_GOVERNMENT_TAX_ID = 35;
 
     @Inject
     public MercuryCompanyService(NetworkParticipantDao networkParticipantDao,
-                                 EntitlementsDao entitlementsDao) {
+                                 EntitlementsDao entitlementsDao,
+                                 GeographyService geographyService) {
         this.networkParticipantDao = networkParticipantDao;
         this.entitlementsDao = entitlementsDao;
+        this.geographyService = geographyService;
     }
 
     public void createNetworkParticipant(InttraPrincipal inttraPrincipal, CompanyCreationRequest companyCreationRequest) {
@@ -68,6 +86,7 @@ public class MercuryCompanyService {
         buildCompanyAddress(networkParticipant, companyCreationRequest);
         buildCompanyContact(networkParticipant, companyCreationRequest);
         buildParticipantModules(networkParticipant);
+        prepNetworkParticipant(networkParticipant);
         return networkParticipant;
     }
 
@@ -202,6 +221,7 @@ public class MercuryCompanyService {
     }
 
     public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant) {
+        prepNetworkParticipant(networkParticipant);
         return networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant);
     }
 
@@ -213,7 +233,111 @@ public class MercuryCompanyService {
         return networkParticipantDao.getNetworkParticipantById(networkParticipantId);
     }
 
-    public boolean isNetworkParticipantExist(String name) {
-        return networkParticipantDao.isNetworkParticipantExist(name);
+    public NetworkParticipant getNetworkParticipantByInttraCompanyId(String inttraCompanyId) {
+        return networkParticipantDao.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
+    }
+
+    public void prepNetworkParticipant(NetworkParticipant networkParticipant) {
+        if(networkParticipant != null) {
+            // prep Network Participant Name
+
+            /**
+             * Split NetworkParticipantName into Name1 and Name2
+             * Name1 and Name2  has character limits of 35 characters. They need to be populated from Name field (80) characters.
+             * Logic to split
+             * 1. Split the name by Space and Size (and call it namePart).Each namePart has name(text) <=35 and a separator (space ore empty)
+             * 2. Append each namePart to Name1 until it reaches 35,
+             * 3. Append the remaining namePart to Name2 (until it reaches 35)
+             * 4. Trim the rest
+             * @param npName
+             * @return
+             */
+            String[] npNames = WordUtils.wrap(networkParticipant.getName(), MAX_LENGTH_NP_NAME, "|", true).split("\\|");
+            if(npNames != null) {
+                networkParticipant.setName1(npNames.length > 0 ? npNames[0] : null);
+                networkParticipant.setName2(npNames.length > 1 ? npNames[1] : null);
+            }
+        }
+    }
+
+    public void upsertNetworkIdentifier(InttraPrincipal inttraPrincipal,  Identifier<NetworkParticipantIdentifierType> identifier, NetworkParticipant networkParticipant) {
+        identifier.setParentId(networkParticipant.getId());
+        identifier.setLastModifiedBy(inttraPrincipal.getName());
+        identifier.setLastModifiedDateUtc(new Date());
+
+        if(identifier.getEffectiveFromUtc() == null) {
+            identifier.setEffectiveFromUtc(new Date());
+        }
+        validateNetworkIdentifiers(Collections.singletonList(identifier), networkParticipant);
+        networkParticipantDao.upsertNetworkIdentifier(identifier);
+    }
+
+    public Identifier<NetworkParticipantIdentifierType> getIdentifier(int networkParticipantId, NetworkParticipantIdentifierType networkParticipantIdentifierType) {
+        return networkParticipantDao.getIdentifier(networkParticipantId, networkParticipantIdentifierType.name());
+    }
+
+    private void validateNetworkIdentifiers(List<Identifier<NetworkParticipantIdentifierType>> identifiers, NetworkParticipant networkParticipant) {
+        if(identifiers != null && !identifiers.isEmpty()) {
+            identifiers.forEach(identifier -> {
+                identifierMustHaveValue(identifier); // Identifiers cannot be null/empty
+                switch (identifier.getType()) {
+                    case governmentTaxId:
+                        validateGovernmentIdTaxId(identifier, networkParticipant);
+                        break;
+
+                        // No additional validations required here.
+                    case carrierId:
+                    case inttraCompanyId:
+                    case externalCompanyId:
+                    case scacCode:
+                    default:
+                        break;
+
+                }
+            });
+        }
+    }
+
+    private void identifierMustHaveValue(Identifier<NetworkParticipantIdentifierType> identifier) {
+        if(identifier == null || Strings.isNullOrEmpty(identifier.getValue())) {
+            throw new IllegalArgumentException(String.format("Identifier %s cannot be empty/null", identifier.getType().name()));
+        }
+    }
+
+    private void validateGovernmentIdTaxId(Identifier<NetworkParticipantIdentifierType> identifier, NetworkParticipant networkParticipant) {
+        if(identifier != null && NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
+            Optional<Country> primaryCountry = geographyService.getCountryByName(networkParticipant.getCustomerPrimaryCountry());
+            String countryUNLocCode = primaryCountry.map(Country::getISOAlpha2Code).orElse("");
+            switch (countryUNLocCode) {
+                case INDIA_COUNTRY_CODE:
+                    if(!identifier.getValue().matches(INDIA_GST_REGULAR_EXPRESSION)){
+                        throw new IllegalArgumentException("Invalid GST Value.");
+                    }
+
+                case BRAZIL_COUNTRY_CODE:
+                    identifierMustHaveValue(identifier);
+
+                default:
+                    break; // No Validation for all other countries.
+            }
+
+            if(identifier.getValue().length() > MAX_LENGTH_GOVERNMENT_TAX_ID) {
+                throw new IllegalArgumentException(String.format("Government Tax Id cannot exceed %s characters", MAX_LENGTH_GOVERNMENT_TAX_ID));
+            }
+        }
+    }
+
+    public Supplier<Optional<NetworkParticipant>> getLoggedInUserNetworkParticipantSupplier(InttraPrincipal inttraPrincipal) {
+        if (inttraPrincipal.getNetworkParticipantId() != null && inttraPrincipal.getNetworkParticipantId() > 0) {
+            return () -> Optional.ofNullable(networkParticipantDao.getNetworkParticipantById(inttraPrincipal.getNetworkParticipantId()));
+        }
+        return () -> Optional.ofNullable(networkParticipantDao.getNetworkParticipantByInttraCompanyId(inttraPrincipal.getCompanyId().toString()));
+    }
+
+    public boolean checkIfParentChildRelationshipExists(int parentNetworkParticipantId, int childNetworkParticipantId) {
+        if(parentNetworkParticipantId == childNetworkParticipantId) {
+            return true;
+        }
+        return CollectionSupport.collectionHas(networkParticipantDao.getChildrenNetworkParticipantIds(parentNetworkParticipantId), childNetworkParticipantId);
     }
 }

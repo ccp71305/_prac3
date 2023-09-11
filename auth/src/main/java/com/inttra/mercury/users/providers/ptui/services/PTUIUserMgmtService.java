@@ -132,19 +132,19 @@ public class PTUIUserMgmtService {
         validateToken();
 
         List<PTUIRole> ptuiRoles = new ArrayList<>();
-        UserRoleRequest userRoleRequest = new UserRoleRequest();
-
         if (roles != null && roles.size() > 0) {
             roles.forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole.getRole()).build()));
-            userRoleRequest = UserRoleRequest.builder()
-                    .userRoleResponse(UserRoleResponse.builder()
-                            .userId(String.valueOf(userId)).companyId(String.valueOf(companyId))
-                            .loggedInCompanyId(String.valueOf(adminCompanyId))
-                            .loggedInUserId(String.valueOf(adminUserId))
-                            .newRoles(ptuiRoles)
-                            .build())
-                    .build();
         }
+        UserRoleRequest userRoleRequest = UserRoleRequest.builder()
+                .userRoleResponse(UserRoleResponse.builder()
+                        .userId(String.valueOf(userId)).companyId(String.valueOf(companyId))
+                        .loggedInCompanyId(String.valueOf(adminCompanyId))
+                        .loggedInUserId(String.valueOf(adminUserId))
+                        .newRoles(ptuiRoles)
+                        .build())
+                .build();
+
+
         log.info("UpdateUserRoles- Request" + JsonSupport.toJson(userRoleRequest));
         Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_UPDATE_ROLE_SERVICE_URL).request();
         Entity requestEntity = Entity.entity(userRoleRequest, MediaType.APPLICATION_JSON);

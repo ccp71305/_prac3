@@ -141,7 +141,7 @@ securityResources:
   landingPage: https://my-beta.inttra.com
 
 mailConfig:
-  senderEmailAddress: INTTRA <no-reply@developer-beta.inttra.com>
+  senderEmailAddress: INTTRA Registration <no-reply@registration-beta.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
   replyToEmailAddress: inttra-registration-beta@e2open.com
 
@@ -149,28 +149,6 @@ txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/
    region: us-east-1
    service: es
-
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - network:beta            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
 reprocessConfig:
   queues: inttra2_qa_sqs_dispatcher_pu,inttra2_qa_sqs_ident_sec_pu,inttra2_qa_sqs_splitter_pu,inttra2_qa_sqs_router,inttra2_qa_sqs_transformer_inbound,inttra2_qa_sqs_transformer_os_inbound,inttra2_qa_sqs_subscription_errors,inttra2_qa_sqs_email_outbound,inttra2_qa_sqs_file_delivery,inttra2_qa_sqs_bridgeob_pu,inttra2_qa_sqs_event,inttra2_qa_sqs_ingest
@@ -190,6 +168,9 @@ serviceDefinitions:
   - name: paycargo-signup
     uri: https://apitest.paycargo.com/signup
     retryCount: 1
+  - name: wavebl-registration-by-jwt
+    uri:  https://register.dev.wavebl.com/inttra/submitRegistrationForm
+    clientSecret: '${awsps:/inttra2/qa/mercuryservices/billoflading/waveblapiprivatekey}'
 
 subscriptionConfig:
   saltKey: /inttra2/qa/subscriptions/salt
@@ -218,3 +199,11 @@ txReportConfig:
 connectionNotificationServiceConfig:
   invokeNotificationTimeIntervalInHours: 1
   numberOfBatchesToPoll: 10
+
+excelConfiguration:
+  tempFileStorageLocation: /network/temp
+  deleteTempFileAfterIntervalInSeconds: 600
+  tempFileProcessorInvocationInMinutes: 60
+
+geographyManagementConfig:
+  bucketName: inttra2-qa-network-geomaster

@@ -59,6 +59,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifie
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -1069,11 +1070,16 @@ public class CBookingCarrierPropertiesBuilder {
                 piBCSplitDetailsType = getObject(PIBCSplitDetailsType.class, piBCSplitDetailsType);
                 piBCSplitDetailsType.setSplitDescription(splitDescription);
             }
-            if (null != bookingVO.getParentBookingId()) {
+            /*if (null != bookingVO.getParentBookingId()) {
                 piBCSplitDetailsType = getObject(PIBCSplitDetailsType.class, piBCSplitDetailsType);
                 piBCSplitDetailsType.setParentInttraReference(bookingVO
                         .getParentBookingId().toString());
+            }*/
+            String parentInttraRef = bkHarmSplitDetails.getParentInttraReference();
+            if(StringUtils.isNotBlank(parentInttraRef)){
+                piBCSplitDetailsType.setParentInttraReference(parentInttraRef);
             }
+
             if (null != piBCSplitDetailsType) {
                 piBCPropertiesType.setBCSplitDetails(piBCSplitDetailsType);
             }

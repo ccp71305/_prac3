@@ -809,7 +809,7 @@
             {{~#if Contract.siDueDate }}
             <strong>SI DOCUMENT DUE DATE</strong><br/>
             <span class="data_nopad">
-            {{ Contract.siDueDate.formattedDate }}<br/><br/>
+            {{ Contract.siDueDate.formattedDateWithTime }}<br/><br/>
             </span>
             {{~/if ~}}
 
@@ -1139,12 +1139,12 @@
     {{~#each Contract.packageDetails }}
     <tr valign="top">
         <td>
-            <span class="data_nopad">{{#equals 'OUTER' packageType.description ~}}({{ lineNumber }}) Outer{{~ else equals 'INNER' packageType ~}}Inner{{~ else equals 'INNERINNER' packageType ~}}Inner-Inner{{~/equals }}</span>
+            <span class="data_nopad">{{#equals 'INNER' packageType ~}}Inner{{~ else equals 'INNERINNER' packageType ~}}Inner-Inner{{else}}({{ lineNumber }}) Outer{{~/equals~}}</span>
         </td>
         <td>
             <span class="data_nopad">
-                {{ count }}&nbsp;
-                {{ typeDescription }}
+                {{#equals 'INNER' packageType}}{{ inCount }}{{else equals 'INNERINNER' packageType}}{{ inInCount }}{{else}}{{ count }}{{/equals}}
+                {{#equals 'INNER' packageType}}{{#if inTypeValue}}({{inTypeValue}}) {{/if}}{{ inTypeDescription }}{{else equals 'INNERINNER' packageType}}{{#if inInTypeValue}}({{inInTypeValue}}) {{/if}}{{ inInTypeDescription }}{{else}}{{#if typeValue}}({{typeValue}}) {{/if}}{{ typeDescription }}{{/equals}}
             </span>
         </td>
         <td>
@@ -1194,10 +1194,14 @@
                     Number of Transportable Units : {{ outOfGaugeDetails.numberOfTransportableUnits }}
                 {{/if}}
             </span>{{~/if }}
+{{~#equals 'SINGLELINE' packageType}}
 {{~#xif 'or'  inTypedescription inCount inInTypedescription inInCount }}
 {{~else }}
         {{> templates/CommonTemplateParts/DangerousGoodsHtmlPart ~}}
 {{/xif~}}
+{{else}}
+        {{> templates/CommonTemplateParts/DangerousGoodsHtmlPart ~}}
+{{/equals~}}
         </td>
         <td>
            {{~#each marksAndNumbers}}
@@ -1222,12 +1226,12 @@
    {{~#xif 'or'  inTypedescription inCount }}
     <tr valign="top">
        <td>
-           <span class="data_nopad">({{ lineNumber }}) Inner</span>
+           <span class="data_nopad">Inner</span>
        </td>
        <td>
             <span class="data_nopad">
-                {{ inCount }}&nbsp;
-                {{ inTypeDescription }}
+                {{ inCount }}
+                {{#if inTypeValue}}({{inTypeValue}}) {{/if}}{{ inTypeDescription }}
             </span>
        </td>
        <td>
@@ -1248,12 +1252,12 @@
     {{~#xif 'or'  inInTypedescription inInCount }}
     <tr valign="top">
        <td>
-           <span class="data_nopad">({{ lineNumber }}) Inner-Inner</span>
+           <span class="data_nopad">Inner-Inner</span>
        </td>
        <td>
             <span class="data_nopad">
-                {{ inInCount }}&nbsp;
-                {{ inInTypeDescription }}
+                {{ inInCount }}
+                {{#if inInTypeValue}}({{inInTypeValue}}) {{/if}}{{ inInTypeDescription }}
             </span>
        </td>
        <td>
@@ -1616,7 +1620,7 @@
             5. For bookings involving cargo destined for or carried/transshipped via the USA: Booking confirmations are given subject to customer providing the correct cargo description in accordance with US
                Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.<br/>
             6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website
-               at &nbsp; &nbsp;<a href="http://www.inttra.com/legal.">www.inttra.com/legal</a> &nbsp;.<br/>
+               at &nbsp; &nbsp;<a href="https://www.inttra.com/legal.">www.inttra.com/legal</a> &nbsp;.<br/>
         </td>
     </tr>
 </table>
@@ -1639,8 +1643,8 @@
             To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.<br/>
             <br/>
             INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA<br/>
-            Legal Terms & Conditions at <a href="http://www.inttra.com/legal.">www.inttra.com/legal</a>.<br/>
-            Privacy Policy at <a href="http://www.inttra.com/privacy.">www.inttra.com/privacy</a>.
+            Legal Terms & Conditions at <a href="https://www.inttra.com/legal.">www.inttra.com/legal</a>.<br/>
+            Privacy Policy at <a href="https://www.inttra.com/privacy.">www.inttra.com/privacy</a>.
         </td>
     </tr>
 </table>

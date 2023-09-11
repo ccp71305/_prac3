@@ -77,6 +77,10 @@ public class PTUIUserSearchSQLBuilder {
                 }else{
                     LIMIT(200);
                 }
+
+                if(userSearchRequest.getOffset() != null) {
+                    OFFSET(userSearchRequest.getOffset());
+                }
             }
         }.toString();
 

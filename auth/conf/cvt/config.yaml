@@ -141,6 +141,8 @@ environmentConfig:
   paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
   paycargoLinkEnabled: ${awsps:/inttra2/cvt/mercuryservices/payment/paycargolink/enable}
   paycargoEnabledCountries: [UNITED STATES]
+  eblDashboardUrl: https://ebl-test.inttra.com
+  shippeoUrl: https://e2open.shippeo.com
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
@@ -156,21 +158,20 @@ ptuiConfig:
   networkAuthURL: https://api-test.inttra.com/auth
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 30 seconds                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
         - auth:test            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      useRegexFilters: true
+      includes:                             # Optional. Defaults to (all).
+        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
+      expansions:
+        - COUNT
+        - P99
       transport:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a

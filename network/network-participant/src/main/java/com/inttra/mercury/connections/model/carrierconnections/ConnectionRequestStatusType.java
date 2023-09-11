@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_APPROVAL;
 import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_DECLINE;
@@ -11,19 +12,20 @@ import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_
 import static com.inttra.mercury.connections.service.Utils.STATUSES_ALLOWED_FOR_PENDING_ADD_INFO;
 
 public enum ConnectionRequestStatusType {
-    SUBMITTED("SUBMITTED", false, false, false),
-    PENDING_APPROVAL("PENDING APPROVAL", false, true, false),
-    APPROVED("APPROVED", false, false, false),
-    DECLINED("DECLINED", true, true, true),
-    PENDING_ADDITIONAL_INFO("PENDING ADDL INFO", true, true, true),
-    PENDING_DECLINE("PENDING DECLINE", false, false, false),
-    DE_MAPPED("DECLINED", false,false, true);
+    SUBMITTED("SUBMITTED", false, false, false, 0),
+    PENDING_APPROVAL("PENDING APPROVAL", true, true, false, 3),
+    APPROVED("APPROVED", false, false, false, 1),
+    DECLINED("DECLINED", true, true, true, 2),
+    PENDING_ADDITIONAL_INFO("PENDING ADDL INFO", true, true, true, 5),
+    PENDING_DECLINE("PENDING DECLINE", false, false, false, 4),
+    DE_MAPPED("DECLINED (DEMAPPED)", false,false, true, -1);
 
-    private ConnectionRequestStatusType(String displayValue, boolean allowCustomerEdit, boolean allowCarrierEdit, boolean hasReasons) {
+    private ConnectionRequestStatusType(String displayValue, boolean allowCustomerEdit, boolean allowCarrierEdit, boolean hasReasons, int legacyId) {
         this.displayValue = displayValue;
         this.allowCustomerEdit = allowCustomerEdit;
         this.allowCarrierEdit = allowCarrierEdit;
         this.hasReasons = hasReasons;
+        this.legacyId = legacyId;
     }
 
     @Getter
@@ -37,6 +39,9 @@ public enum ConnectionRequestStatusType {
 
     @Getter
     private boolean hasReasons;
+
+    @Getter
+    private int legacyId;
 
     public static List<ConnectionRequestStatusType> getAllowedTransitionStatusesFor(ConnectionRequestStatusType statusType) {
         switch (statusType) {
@@ -55,5 +60,9 @@ public enum ConnectionRequestStatusType {
             default:
                 return Collections.emptyList();
         }
+    }
+
+    public static Stream<ConnectionRequestStatusType> stream() {
+        return Stream.of(ConnectionRequestStatusType.values());
     }
 }

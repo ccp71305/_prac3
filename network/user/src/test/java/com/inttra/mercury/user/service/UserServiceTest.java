@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
@@ -23,7 +24,9 @@ import javax.ws.rs.core.SecurityContext;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -363,5 +366,95 @@ public class UserServiceTest {
     verify(mercuryUserService, times(1)).getUserById(1002, true);
     verify(authClient, times(1)).getAuthProviderNames(anyString());
     verifyNoMoreInteractions(mercuryUserService, inttraUserService);
+  }
+
+  @Test
+  public void getCookieConsent() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    User user = (User) inttraPrincipal;
+    Map<CookieConsentAttributeType, Object> consentAttributes = new HashMap<>();
+    consentAttributes.put(CookieConsentAttributeType.Cookie_Consent, true);
+    consentAttributes.put(CookieConsentAttributeType.Functional_Cookie_Consent, true);
+    consentAttributes.put(CookieConsentAttributeType.Performance_Cookie_Consent, true);
+    when(mercuryUserService.getCookieConsentAttributes(any(User.class))).thenReturn(consentAttributes);
+    when(mercuryUserService.getUserById(10001)).thenReturn(user);
+    Map<CookieConsentAttributeType, Object> consentAttributeResults = userService.getCookieConsentAttributes(inttraPrincipal, 10001);
+    Assert.assertNotNull(consentAttributeResults);
+    Assert.assertEquals(3, consentAttributeResults.size());
+    verify(mercuryUserService, times(1)).getCookieConsentAttributes(any(User.class));
+  }
+
+  @Test(expected = WebApplicationException.class)
+  public void getCookieConsentException() {
+    when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(10001).companyId(800000).companyName("Inttra")
+            .firstName("Test").surName("User")
+            .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+            .roles(new HashSet<>(Arrays.asList("BOOKING_USER")))
+            .legacyUserId(10001)
+            .build());
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    Map<CookieConsentAttributeType, Object> consentAttributeResults = userService.getCookieConsentAttributes(inttraPrincipal, 10002);
+  }
+  @Test
+  public void upsertCookieConsent() {
+    when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(10002).companyId(800000).companyName("Inttra")
+            .firstName("Test").surName("User")
+            .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+            .roles(new HashSet<>(Arrays.asList("BOOKING_USER")))
+            .legacyUserId(10001)
+            .build());
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    Map<CookieConsentAttributeType, Object> consentAttributeRequests = new HashMap<>();
+    consentAttributeRequests.put(CookieConsentAttributeType.Performance_Cookie_Consent, true);
+    consentAttributeRequests.put(CookieConsentAttributeType.Functional_Cookie_Consent, true);
+
+     userService.upsertCookieConsentAttributes(inttraPrincipal,10002, consentAttributeRequests);
+     verify(mercuryUserService, times(1)).upsertCookieConsentAttributes(eq(10002), eq(consentAttributeRequests));
+     verifyNoMoreInteractions(mercuryUserService);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertCookieConsentEx1() {
+    when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(10002).companyId(800000).companyName("Inttra")
+            .firstName("Test").surName("User")
+            .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+            .roles(new HashSet<>(Arrays.asList("BOOKING_USER")))
+            .legacyUserId(10001)
+            .build());
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    Map<CookieConsentAttributeType, Object> consentAttributeRequests = new HashMap<>();
+    consentAttributeRequests.put(CookieConsentAttributeType.Cookie_Consent, false);
+
+    userService.upsertCookieConsentAttributes(inttraPrincipal,10002, consentAttributeRequests);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertCookieConsentEx2() {
+    when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(10002).companyId(800000).companyName("Inttra")
+            .firstName("Test").surName("User")
+            .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+            .roles(new HashSet<>(Arrays.asList("BOOKING_USER")))
+            .legacyUserId(10001)
+            .build());
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    Map<CookieConsentAttributeType, Object> consentAttributeRequests = new HashMap<>();
+    consentAttributeRequests.put(CookieConsentAttributeType.Functional_Cookie_Consent, 1);
+    consentAttributeRequests.put(CookieConsentAttributeType.Performance_Cookie_Consent, "ABC");
+    userService.upsertCookieConsentAttributes(inttraPrincipal,10002, consentAttributeRequests);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertCookieConsentEx3() {
+    when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(10002).companyId(800000).companyName("Inttra")
+            .firstName("Test").surName("User")
+            .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+            .roles(new HashSet<>(Arrays.asList("BOOKING_USER")))
+            .legacyUserId(10001)
+            .build());
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    Map<CookieConsentAttributeType, Object> consentAttributeRequests = new HashMap<>();
+    consentAttributeRequests.put(CookieConsentAttributeType.Functional_Cookie_Consent, false);
+    consentAttributeRequests.put(CookieConsentAttributeType.Performance_Cookie_Consent, true);
+    userService.upsertCookieConsentAttributes(inttraPrincipal,10002, consentAttributeRequests);
   }
 }

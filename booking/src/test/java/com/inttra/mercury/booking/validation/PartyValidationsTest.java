@@ -365,6 +365,26 @@ public class PartyValidationsTest {
   }
 
   @Test
+  public void checkNullContactName(){
+      Contact contact = Contact.builder()
+              .contactType(ContactType.InformationContact)
+              .emails(Arrays.asList("email1@e2open.com", "email2@e2open.com"))
+              .build();
+      
+      List<ValidationError> errors = new ArrayList<>();
+      errors = validations.checkContactName(errors, contact, PartyRole.Shipper);
+      // this validation checks that name should not be just dot or spaces in which case it throws ERROR_200131
+      // it was throwing NPE at runtime when name was null      
+      assertThat(errors).isEmpty();
+
+      validations.checkContactNameExists(errors, contact, PartyRole.Shipper);
+      assertThat(errors).isNotEmpty().hasSize(1);
+      
+      ValidationError error = errors.get(0);
+      assertThat(error).isNotNull().hasFieldOrPropertyWithValue("code", PartyValidations.ERROR_200130);
+      
+  }
+  @Test
   public void checkContactNameExists() {
 
     List<String> emails = new ArrayList<>();

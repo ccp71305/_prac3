@@ -32,6 +32,10 @@ database:
   minSize: 5
   maxSize: 5
 
+dynamoDbConfig:
+  environment: inttra_int
+  sseEnabled: false
+
 logging:
   level: INFO
   loggers:
@@ -93,8 +97,8 @@ elasticSearchConfig:
 mercuryServiceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
-    clientId: /inttra/int/oceanschedules/admin/authclientid
-    clientSecret: /inttra/int/oceanschedules/admin/authclientsecret
+    clientId: ${awsps:/inttra/int/oceanschedules/admin/authclientid}
+    clientSecret: ${awsps:/inttra/int/oceanschedules/admin/authclientsecret}
   - name: participants
     uri: https://api-alpha.inttra.com/network/reference/participants
   - name: geography
@@ -119,6 +123,8 @@ externalServiceDefinitions:
       - ANNU
       - APLU
       - CHNL
+    cacheExpiryMinutes: 10
+    useCacheControlHeader: true
   - name: spil
     uri: http://api.spil.co.id:6492/spilapi/api/services.json
     method: POST
@@ -138,6 +144,7 @@ externalServiceDefinitions:
     scacs:
       - SUDU
       - ANRM
+    cacheExpiryMinutes: 10
   - name: wecc
     uri: http://odyssey.weclines.com/Odyssey/seam/resource/rest/schedules
     queryParams:
@@ -147,6 +154,7 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - WECC
+    cacheExpiryMinutes: 10
   - name: msc
     uri: https://api.tech.msc.com/msc/ovconnectsch/routes/v1/sailingRoutes
     method: GET
@@ -155,6 +163,7 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - MSCU
+    cacheExpiryMinutes: 10
   - name: one
     uri: https://apis-test.one-line.com/v1/vessel/schedules
     method: GET
@@ -163,6 +172,45 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - ONEY
+    cacheExpiryMinutes: 10
+  - name: maersk-os
+    uri: https://api.maersk.com/products/ocean-products
+    method: GET
+    queryParams:
+    headers:
+      Consumer-Key: ltHMpp0lykdfdHOR1oxGMtDBs3w7TmkX
+    retry: 1
+    scacs:
+      - MAEU
+      - MAEI
+      - MCCQ
+      - SEAU
+      - SEJJ
+    cacheExpiryMinutes: 10
+  - name: maersk-location
+    uri: https://api.maersk.com/reference-data/locations
+    method: GET
+    queryParams:
+    headers:
+      Consumer-Key: ltHMpp0lykdfdHOR1oxGMtDBs3w7TmkX
+    retry: 1
+    scacs:
+      - MAEU
+      - MAEI
+      - MCCQ
+      - SEAU
+      - SEJJ
+    cacheExpiryMinutes: 10
+  - name: mf
+    uri: https://marfret-uat-api.dr.locussoftware.com/Odyssey/seam/resource/rest/schedules
+    queryParams:
+      pin: c116946e-2b91-4594-b654-a1c1454625e1
+    method: GET
+    headers:
+    retry: 1
+    scacs:
+      - MFUS
+    cacheExpiryMinutes: 10
 
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com

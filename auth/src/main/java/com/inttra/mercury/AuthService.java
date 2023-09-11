@@ -47,6 +47,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static com.inttra.mercury.controller.StandardExceptionMappers.ILLEGAL_ARGUMENT_EXCEPTION_MAPPER;
+
 public class AuthService {
     /**
      * Main entry point to the service application.
@@ -101,13 +103,13 @@ public class AuthService {
         //Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
         // Interceptor is no longer used, when mariadb driver is replaced with AWS recommended driver.
 
-
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraUserMapper.class);
 
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)
                 .resources(resourceList)
                 .command(new DynamoTableCommand())
+                .exceptionMappers(Arrays.asList(ILLEGAL_ARGUMENT_EXCEPTION_MAPPER))
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                                            .name("mysql-aurora-auth-readonly")
                                            .jdbcHelper(JdbcHelper.MySQL)

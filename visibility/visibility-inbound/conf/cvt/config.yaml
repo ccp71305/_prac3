@@ -30,6 +30,49 @@ inttraDatabase:
   logValidationErrors: true
   validationQuery: select 1 from dual
 
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: software.aws.rds.jdbc.mysql.Driver
+  # the username
+  user: ${awsps:/inttra2/cvt/mercuryservices/db/user}
+  # the password
+  password: ${awsps:/inttra2/cvt/mercuryservices/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aws://cv-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent
+  properties:
+    trustServerCertificate: true
+    useSSL: true
+    requireSSL: true
+    autoReconnect: true
+    charSet: UTF-8
+    characterEncoding: UTF-8
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+
+readOnlyDatabase:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: software.aws.rds.jdbc.mysql.Driver
+  # the username
+  user: ${awsps:/inttra2/cvt/mercuryservices/db/user}
+  # the password
+  password: ${awsps:/inttra2/cvt/mercuryservices/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aws://cv-network-db-cluster.cluster-ro-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent
+  properties:
+    trustServerCertificate: true
+    useSSL: true
+    requireSSL: true
+    autoReconnect: true
+    charSet: UTF-8
+    characterEncoding: UTF-8
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+
 dynamoDbConfig:
   environment: inttra2_test
 
@@ -99,20 +142,16 @@ jerseyClient:
   timeout: 2s
 
 metrics:
-  frequency: 20 second
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/
-      tags:
-        - visibility:test
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
+  frequency: 30 second
+#  reporters:
+#    - type: datadog
+#      host: https://app.datadoghq.com/api/
+#      tags:
+#        - visibility:test
+#      transport:
+#        type: http
+#        apiKey: 6e7a9baece7a210a6b377b816338620a
+#      includes:
 
 serviceDefinitions:
   - name: auth
@@ -161,6 +200,9 @@ inboundProcessorConfig:
   outboundSqsConfig:
     url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_outbound
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_outbound_dlq
+  piSqsConfig:
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_pi_statusevents
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_pi_statusevents_dlq
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event_ce

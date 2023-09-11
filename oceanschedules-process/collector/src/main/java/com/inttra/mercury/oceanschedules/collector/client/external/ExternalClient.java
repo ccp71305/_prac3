@@ -3,20 +3,19 @@ package com.inttra.mercury.oceanschedules.collector.client.external;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.collector.client.APIClient;
 import com.inttra.mercury.oceanschedules.collector.client.APIRequest;
+import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
-import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
-import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
-import java.util.Set;
+
 @Slf4j
-public abstract class ExternalClient<T> implements OceanSchedulesMapper {
+public abstract class ExternalClient implements OceanSchedulesMapper {
     protected final ExternalServiceDefinition externalServiceDefinition;
     protected final APIClient client;
-    protected final APIRequest<T> externalRequest;
+    protected final APIRequest<String> externalRequest;
     protected final MultivaluedMap<String, Object> headers;
     @Inject
     public ExternalClient(ExternalServiceDefinition externalServiceDefinition,
@@ -40,6 +39,5 @@ public abstract class ExternalClient<T> implements OceanSchedulesMapper {
         }
     }
 
-    protected abstract MultivaluedMap<String, Object> createRequest(PortPair portPair);
-    protected abstract Set<InttraSchedule> processRequest(MultivaluedMap<String, Object> requestPayload);
+    protected abstract ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac);
 }

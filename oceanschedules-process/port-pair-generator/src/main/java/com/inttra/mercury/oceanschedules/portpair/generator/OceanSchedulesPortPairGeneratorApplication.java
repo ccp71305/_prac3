@@ -4,9 +4,12 @@ import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorConfig;
-import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorModule;
+import com.inttra.mercury.oceanschedules.portpair.generator.module.OceanSchedulesPortPairGeneratorModule;
+import com.inttra.mercury.oceanschedules.portpair.generator.service.PrefetchElasticService;
 import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
+import com.inttra.mercury.oceanschedules.portpair.generator.service.S3MergeService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -28,11 +31,36 @@ public class OceanSchedulesPortPairGeneratorApplication {
         InttraServer<OceanSchedulesPortPairGeneratorConfig> server = InttraServer.<OceanSchedulesPortPairGeneratorConfig>builder()
                 .configurationClass(OceanSchedulesPortPairGeneratorConfig.class)
                 .moduleGenerator(OceanSchedulesPortPairGeneratorModule::new)
+                .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .build();
 
         server.run(args);
         startListeners(server);
+        deleteOldPrefetchIndexes(server);
+        try {
+             mergeS3Files(server);
+        }catch (Exception e){
+            log.error("Exception in merging files ", e);
+        }
         System.exit(0);
+    }
+
+    private static void deleteOldPrefetchIndexes(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) {
+        try {
+            Injector injector = server.getInjector();
+            PrefetchElasticService prefetchService = injector.getInstance(PrefetchElasticService.class);
+            prefetchService.deleteOldPrefetchIndexes();
+
+        } catch (Exception e) {
+            log.error("Exception in deleting prefetch indexes", e);
+        }
+    }
+
+    private static void mergeS3Files(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) {
+        Injector injector = server.getInjector();
+        S3MergeService s3MergeService= injector.getInstance(S3MergeService.class);
+        s3MergeService.mergeFiles();
+
     }
 
     private static void startListeners(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) throws Exception {

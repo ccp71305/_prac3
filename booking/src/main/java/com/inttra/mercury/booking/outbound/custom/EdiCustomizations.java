@@ -7,16 +7,21 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
@@ -151,7 +156,16 @@ public class EdiCustomizations {
         return true;
     }
 
-
+    /**
+     * Heinekens Carrier confirmations are customized to send the address
+     * from NAD+TR (equipment haulage full drop off party) in the LOC+9 segment (main carriage)
+     *
+     * @param contract
+     * @param carrierSCAC - unused
+     * @param customizedCarrierScacs - unused
+     * @param customerReferernces - unused
+     * @return
+     */
     public boolean heinekenCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
 
         if (BookingState.PENDING.equals(contract.getBookingStateValue())) {
@@ -159,46 +173,62 @@ public class EdiCustomizations {
             return false;
         }
 
-        contract.calcTrasnportLegs().stream()
-                .map(TransportLeg::getStartLocation)
-                .forEach(location -> location.setCountry(null));
-        
-
         if (heinekenCustomizationData != null && heinekenCustomizationData.size() > 0) {
+
+            contract.calcTrasnportLegs().stream()
+                    .map(TransportLeg::getStartLocation)
+                    .forEach(location -> location.setCountry(null));
+
             Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
-            if (carrier.isPresent()) {
+
+            Optional<TransactionParty> fullDropOffParty = contract.calcEquipment().stream()
+                    .map(Equipment::getHaulage)
+                    .map(EquipmentHaulage::getPoints)
+                    .flatMap(Collection::stream)
+                    .map(HaulagePoint::getHaulageParty)
+                    .filter(p -> p.calcPartyRole().equals(PartyRole.FullDropOFF))
+                    .findFirst();
+            TransactionParty fullDropOff = fullDropOffParty.get();
+
+            String carrierSentAddress = getCarrierSentAddress(fullDropOff);
+
+            if (carrier.isPresent() && fullDropOffParty.isPresent()) {
                 String carrierScacOnConfirm = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ? carrier.get().getPartyAlias() : carrier.get().getPartyResolvedAlias();
                 List<HeinekenCustomization> carrierData = heinekenCustomizationData.get(carrierScacOnConfirm);
-                if (carrierData != null && !carrierData.isEmpty()) {
-                    Optional<TransactionParty> fullDropOffParty = contract.calcEquipment().stream()
-                            .map(Equipment::getHaulage)
-                            .map(EquipmentHaulage::getPoints)
-                            .flatMap(Collection::stream)
-                            .map(HaulagePoint::getHaulageParty)
-                            .filter(p -> p.calcPartyRole().equals(PartyRole.FullDropOFF))
-                            .findFirst();
 
-                    if (fullDropOffParty.isPresent()) {
+                if (carrierData != null && !carrierData.isEmpty()) {
+
                         HeinekenCustomization heinekenCustomization = null;
                         String inttraCode, inttraAddress;
-                        TransactionParty fullDropOff = fullDropOffParty.get();
-
-                        String carrierSentAddress = getCarrierSentAddress(fullDropOff);
                         if (StringUtils.isNotBlank(fullDropOff.getPassThroughCode())) {
-                            heinekenCustomization = carrierData.stream()
+
+                            //this may return multiple results. eg 3811 and 42184 for CMDU
+                            List<HeinekenCustomization> passThroughCodeMatches = carrierData.stream()
                                     .filter(c -> StringUtils.isNotBlank(c.getCarrierNADCodeToInttra())
                                             && c.getCarrierNADCodeToInttra().equalsIgnoreCase(fullDropOff.getPassThroughCode()))
-                                    .findFirst()
-                                    .orElse(null);
+                                    .collect(Collectors.toList());
+
+                            if(passThroughCodeMatches!=null && !passThroughCodeMatches.isEmpty()){
+                                /**more than 1 result for the pass through code was found - hence equate with the carrier sent address
+                                to get the correct value**/
+                                if(passThroughCodeMatches.size()>1 && StringUtils.isNotBlank(carrierSentAddress)) {
+                                    String finalCarrierSentAddress = carrierSentAddress;
+                                    heinekenCustomization = passThroughCodeMatches.stream()
+                                            .filter(m -> StringUtils.isNotBlank(m.getCarrierNADAddressToInttra())
+                                    && finalCarrierSentAddress.equalsIgnoreCase(m.getCarrierNADAddressToInttra()))
+                                            .findFirst().orElse(null);
+
+                                }else{
+                                    //direct single match found
+                                    heinekenCustomization = passThroughCodeMatches.get(0);
+                                }
+                            }else{
+                                //when pass-through code cannot be resolved, match with address.
+                                heinekenCustomization = carrierAddressMatch(carrierData, heinekenCustomization, carrierSentAddress);
+                            }
                         } else {
 
-                            if (StringUtils.isNotBlank(carrierSentAddress)) {
-                                heinekenCustomization = carrierData.stream()
-                                        .filter(c -> StringUtils.isNotBlank(c.getCarrierNADAddressToInttra())
-                                                && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
-                                        .findFirst()
-                                        .orElse(null);
-                            }
+                            heinekenCustomization = carrierAddressMatch(carrierData, heinekenCustomization, carrierSentAddress);
                         }
 
                         if (heinekenCustomization != null) {
@@ -206,15 +236,138 @@ public class EdiCustomizations {
                             inttraAddress = StringUtils.isNotBlank(carrierSentAddress)
                                     ? carrierSentAddress
                                     : heinekenCustomization.getInttraAddressToHeineken();
-
+                            inttraAddress = inttraAddress.length() > 70 ? trimAddress(inttraAddress) : inttraAddress;
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.PreCarriage);
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.MainCarriage);
                         }
-                    }
+                        else{
+                            log.info("No heineken customization was resolved--sending nad+tr in loc+9:"+carrierSentAddress);
+                            setLocationForNonMappedCarriers(contract, carrierSentAddress);
+                        }
+                }else{
+                    log.info("No mapping for the carrier--sending nad+tr in loc+9:"+carrierSentAddress);
+                    setLocationForNonMappedCarriers(contract, carrierSentAddress);
                 }
             }
         }
         return true;
+    }
+
+    /**
+     * Currently requested by heineken, this customization does the below:
+     * •	If closing date time is provided in any of the main carriage legs start location, it will be mapped to OB as is.
+     * •	If the closing date time is not provided in any of the main carriage legs start location,
+     * but Closing date type haulage date is provided in the full drop off party haulage point,
+     * this will be mapped to closing date of first main carriage leg start location.
+     * •	If the closing date time is provided in any of the main carriage legs start location
+     * and Closing date type haulage date is also provided in the full drop off party haulage point,
+     * the closing date time provided the main carriage legs start location will be mapped to OB as is.
+     * •	If the closing date time is not provided in any of the main carriage legs start
+     * location and the Closing date type haulage date is also not provided in the full drop off party haulage point,
+     * ob will not have a closing date in the main carriage legs .
+     * @param contract
+     * @param carrierSCAC
+     * @param customizedCarrierScacs
+     * @param customerReferernces
+     */
+    public static boolean closingDateCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+
+        LocationDate closingDate = null;
+        //check if closing date exists in atleast one main carriage start location
+        for(TransportLeg leg : contract.calcTrasnportLegs()){
+           if( leg.getStage() == TransportStageType.MainCarriage
+                   && leg.getStartLocation() != null
+                   && leg.getStartLocation().getLocationDates() != null){
+                closingDate = leg.getStartLocation().getLocationDates()
+                       .stream().filter(dt->dt.getType() == LocationDateType.ClosingDate).findAny().orElse(null);
+           }
+        }
+
+        //if closing date doesn't exist in even one main carriages' start location, check for closing date from haulage full drop off party.
+        //get the first occurrence of closing date if multiple equipment exist with different full drop off party and closing dates.
+        if(closingDate == null){
+            String haulageClosingDate = null;
+            DateFormat haulageDateFormat = null;
+            for(Equipment equipment: contract.calcEquipment()){
+                if(equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null
+                        && !equipment.getHaulage().getPoints().isEmpty()){
+                    for(HaulagePoint point : equipment.getHaulage().getPoints()){
+                        if(point.getHaulageParty() != null
+                                && point.getHaulageParty().calcPartyRole()==PartyRole.FullDropOFF &&
+                        point.getDates() != null && !point.getDates().isEmpty()){
+
+                            for(HaulageDate hDate : point.getDates()){
+                                if(hDate.getDateType() != null && hDate.getDateType()== HaulageDateType.ClosingDate
+                                        && StringUtils.isNotBlank(hDate.getDateValue()) && hDate.getDateFormat() != null){
+                                    haulageClosingDate = hDate.getDateValue();
+                                    haulageDateFormat = hDate.getDateFormat();
+                                    break;
+                                }
+                            }
+
+                        }
+                        if(haulageClosingDate != null && haulageDateFormat != null){
+                            break;
+                        }
+                    }
+
+                }
+                if(haulageClosingDate != null && haulageDateFormat != null){
+                    break;
+                }
+            }
+
+            if(haulageClosingDate != null && haulageDateFormat!= null){
+
+                LocationDate lDate= new LocationDate(LocationDateType.ClosingDate,haulageClosingDate,haulageDateFormat);
+                List<LocationDate> lDates = new ArrayList<>();
+                lDates.add(lDate);
+                contract.calcTrasnportLegs().stream()
+                        .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
+                        .map(TransportLeg::getStartLocation)
+                        .findFirst().ifPresent(
+                                stLoc -> {
+                                    if (stLoc.getLocationDates() != null) {
+                                        stLoc.getLocationDates().add(lDate);
+                                    } else {
+                                        stLoc.setLocationDates(lDates);
+                                    }
+                                });
+
+            }
+        }
+
+        log.info("Closing date in MC after customization : "+ contract.calcTrasnportLegs().stream()
+                .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
+                .map(TransportLeg::getStartLocation)
+                .findFirst().orElse(null));
+
+        return true;
+    }
+
+    private void setLocationForNonMappedCarriers(Contract contract, String carrierSentAddress) {
+        if(null!= carrierSentAddress){
+            carrierSentAddress = carrierSentAddress.length() > 70 ? trimAddress(carrierSentAddress) : carrierSentAddress;
+            setCountryForHeinekenWhenNoMatch(contract, carrierSentAddress, TransportStageType.PreCarriage);
+            setCountryForHeinekenWhenNoMatch(contract, carrierSentAddress, TransportStageType.MainCarriage);
+        }
+    }
+
+    private static HeinekenCustomization carrierAddressMatch(List<HeinekenCustomization> carrierData, HeinekenCustomization heinekenCustomization, String carrierSentAddress) {
+       log.info("---Going to match carrierSentAddress---"+carrierSentAddress);
+        if (StringUtils.isNotBlank(carrierSentAddress)) {
+            heinekenCustomization = carrierData.stream()
+                    .filter(c -> StringUtils.isNotBlank(c.getCarrierNADAddressToInttra())
+                            && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
+                    .findFirst()
+                    .orElse(null);
+        }
+        return heinekenCustomization;
+    }
+
+    private static String trimAddress(String inttraAddress) {
+        log.info("---Trimming the address since its more than 70 characters--");
+        return inttraAddress.substring(0, 70);
     }
 
     private void setCountryForHeineken(Contract contract, String inttraCode, String inttraAddress, TransportStageType transportStageType) {
@@ -226,6 +379,16 @@ public class EdiCustomizations {
                         .countryCodeValue(inttraCode)
                         .countryName(inttraAddress)
                         .build()));
+    }
+
+    private void setCountryForHeinekenWhenNoMatch(Contract contract, String inttraAddress, TransportStageType transportStageType) {
+        contract.calcTrasnportLegs().stream()
+                .filter(l -> l.getStage().equals(transportStageType))
+                .map(TransportLeg::getStartLocation)
+                .findFirst().ifPresent(
+                        s -> s.setCountry(Country.builder()
+                                .countryName(inttraAddress)
+                                .build()));
     }
 
     private String getCarrierSentAddress(TransactionParty fullDropOff) {
@@ -243,10 +406,11 @@ public class EdiCustomizations {
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getStreet01());
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getStreet02());
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getCity());
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getPostalCode());
         }
 
-        String address = carrierSentAddress.toString();
-        return address.length() > 70 ? address.substring(0, 70) : address;
+        return carrierSentAddress.toString().trim();
+        //return address.length() > 70 ? address.substring(0, 70) : address;
     }
 
     private void appendAddressLine(StringBuilder carrierSentAddress, String addressLine) {
@@ -296,6 +460,7 @@ public class EdiCustomizations {
                 }
             }
         }
+
         return true;
     }
 
@@ -420,6 +585,18 @@ public class EdiCustomizations {
         return true;
     }
 
+    public boolean convertToConfirm(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        if (contract.getBookingStateValue() != null
+                && contract.getBookingStateValue().isCarrierStatus()) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+            if(BookingResponseType.ConditionallyAccepted == confirmPendingMessage.getBookingResponseType()){
+                confirmPendingMessage.setBookingResponseType(BookingResponseType.Accepted);
+                log.info(" booking response type change : "+confirmPendingMessage.getBookingResponseType());
+            }
+        }
+        return true;
+    }
+
     private void mergeMaritimeAndInLandWaterLegsToSingleMainCarriage(Contract contract) {
         if (contract.getBookingStateValue().isCarrierStatus()) {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
@@ -447,4 +624,105 @@ public class EdiCustomizations {
             log.info("Bayer transport after customization : "+JsonSupport.toJson(confirmPendingMessage.getTransportLegs()));
         }
     }
+
+    /**
+     * Currently not used
+     * @param contract
+     * @param carrierSCAC
+     * @param customizedCarrierScacs
+     * @param customerReferernces
+     * @return
+     */
+    public boolean transportLegCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        switch (contract.getBookingStateValue()) {
+            case REQUEST :
+            case AMEND :
+            case CANCEL :
+            BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
+            List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
+            if (transportLegs != null && !transportLegs.isEmpty()) {
+                //get the total number of main carriages
+                long totalMainCarriageCount = transportLegs.stream()
+                        .filter(leg -> leg.getStage() == TransportStageType.MainCarriage)
+                        .count();
+
+                //logic needs to be applied only if total number of main carriages is more than 2
+                if (totalMainCarriageCount > 2) {
+                    log.info("Transport before customization : " + JsonSupport.toJson(transportLegs));
+                    int counter = 1;//used to count the main carriages
+                    List<Leg> toBeRemovedMC = new ArrayList<>();
+                    for (Leg leg : transportLegs) {
+                        if (leg.getStage() != null && leg.getStage() == TransportStageType.MainCarriage) {
+                            if (counter > 1 && counter < totalMainCarriageCount) {
+                                //main carriages between first and last
+                                toBeRemovedMC.add(leg);
+                            } else if (counter >= totalMainCarriageCount) {
+                                //stop iterating once the last main carriage is encountered
+                                break;
+                            }
+                            //increment counter each time main carriage is encountered
+                            counter++;
+                        }
+
+                    }
+                    //remove main carriages between first and last
+                    transportLegs.removeAll(toBeRemovedMC);
+                    bookingRequestContract.setTransportLegs(transportLegs);
+                    log.info("Transport after customization : "+JsonSupport.toJson(contract.calcTrasnportLegs()));
+                }
+            }
+            break;
+            default:
+                break;
+
+        }
+
+        return true;
+    }
+
+    /**
+     *
+     * Customization logic :
+     *if there is more than one main carriage present, then the end location from the
+     * last main carriage is set into the first main carriage.
+     * Vessel/voyage and other details from the first main carriage is retained
+     */
+
+    public boolean mainCarriageCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+
+        switch (contract.getBookingStateValue()) {
+            case REQUEST:
+            case AMEND:
+            case CANCEL:
+                BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
+                List<Leg> transportLegs = bookingRequestContract.getTransportLegs();
+                if (bookingRequestContract.getTransportLegs() != null) {
+                    List<Leg> mainCarriages = getLegsByType(transportLegs, TransportStageType.MainCarriage);
+
+                    if (mainCarriages.size() > 1) {
+                        Leg fistMainLeg = mainCarriages.get(0);
+                        TransportLeg lastMainLeg = mainCarriages.get(mainCarriages.size() - 1);
+                        fistMainLeg.setEndLocation(lastMainLeg.getEndLocation());
+
+                        List<Leg> legs = new ArrayList<>();
+                        List<Leg> preCarriages = getLegsByType(transportLegs, TransportStageType.PreCarriage);
+                        List<Leg> onCarriages = getLegsByType(transportLegs, TransportStageType.OnCarriage);
+
+                        if (preCarriages.size() > 0) {
+                            legs.addAll(preCarriages);
+                        }
+
+                        legs.add(fistMainLeg);
+
+                        if (onCarriages.size() > 0) {
+                            legs.addAll(onCarriages);
+                        }
+
+                        bookingRequestContract.setTransportLegs(legs);
+                    }
+                }
+        }
+        return true;
+    }
+
 }

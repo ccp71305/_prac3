@@ -142,7 +142,7 @@ OUTER PACK 3160 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
-   Package Type:  TYPEVALUE_Sy12345
+   Package Type:  (AE) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -151,18 +151,18 @@ OUTER PACK 3160 DETAILS:
    GOODSDESCRIPTION_kh4oRzSpo
 
 --------------------------------------------------
-INNER PACK 3160 DETAILS:
+INNER PACK DETAILS (OUTER PACK 3160):
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  4
-   Package Type:  IN-TYPEVALUE_Sy12345
+   Package Type:  (AM) IN-TYPEVALUE_Sy12345
 
 --------------------------------------------------
-INNER INNER PACK 3160 DETAILS:
+INNER INNER PACK DETAILS (OUTER PACK 3160):
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  5
-   Package Type:  ININ-TYPEVALUE_Sy12345
+   Package Type:  (BG) ININ-TYPEVALUE_Sy12345
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  617.094 Pounds
@@ -210,7 +210,7 @@ INNER INNER PACK 3160 DETAILS:
    Net Explosive Content:  123 Pounds
    Net Volume:  234 Gallons
    Flash Point Temperature:  shipmentFlashpoint Centigrade
-   Segregation Group:  SGG5
+   Segregation Group(s):  SGG5
 
    EMERGENCY CONTACT
 
@@ -251,7 +251,7 @@ OUTER PACK 3159 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
-   Package Type:  TYPEVALUE_Sy12345
+   Package Type:  (1A1) TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
@@ -658,10 +658,10 @@ vessel(s) with another vessel or vessels, at any time.
    4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
    5. For bookings involving cargo destined for or carried/transshipped via the USA:
 Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
-   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at https://www.inttra.com/legal.
 
 If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
-http://www.inttra.com
+https://www.inttra.com
 
 Thank you for using INTTRA.
 

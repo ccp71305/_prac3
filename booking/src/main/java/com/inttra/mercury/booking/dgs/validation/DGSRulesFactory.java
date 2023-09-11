@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.dgs.validation;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.booking.dgs.service.DGSService;
 import com.inttra.mercury.booking.dgs.validation.cargo.DGSCargoRule;
 import com.inttra.mercury.booking.dgs.validation.cargo.DGSEndOfHoldingRule;
 import com.inttra.mercury.booking.dgs.validation.cargo.DGSExplosiveCargoRule;
@@ -18,18 +21,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+@Singleton
 public class DGSRulesFactory {
+
+    private DGSService dgsService;
     
     private List<DGSCargoRule> dgsCargoRuleList = new ArrayList<>();
     private List<DGSEquipmentRule> dgsEquipmentRuleList = new ArrayList<>();
     
     private Map<String, DGSCargoRule> dgsCargoRuleMap = new HashMap<>();
     private Map<String, DGSEquipmentRule> dgsEquipmentRuleMap = new HashMap<>();
-    
-    public static final DGSRulesFactory instance = new DGSRulesFactory(); 
-    
-    public static DGSRulesFactory getInstance(){        
-        return instance;        
+
+    @Inject
+    protected DGSRulesFactory(DGSService dgsService){
+        this.dgsService = dgsService;
+//        initDGSCargoRules(); // TODO Enable all once PM approves.
+        //initSpecificCargoRules();
+        //initDGSEquipmentRules();
     }
     
     public Stream<DGSCargoRule> getDgsRuleList() {
@@ -48,11 +56,6 @@ public class DGSRulesFactory {
         return Collections.unmodifiableMap(dgsEquipmentRuleMap);
     }
     
-    private DGSRulesFactory(){
-        initDGSCargoRules();
-        initDGSEquipmentRules();
-    }
-    
     private void initDGSCargoRules(){
         // DGS Cargo Rules 
         DGSCargoRule eohCargoRule = new DGSEndOfHoldingRule();
@@ -61,7 +64,7 @@ public class DGSRulesFactory {
         DGSCargoRule medDangerPkGrpFlashTempRule = new DGSMedDangerPackingGrpFlashTempRule();
         DGSCargoRule minorDangerPkGrpFlashTempRule = new DGSMinorDangerPackingGrpFlashTempRule();
         DGSCargoRule minorDangerPkGrpFlashTempViscousRule = new DGSMinorDangerPackingGrpFlashTempViscousRule();
-        DGSCargoRule techNameReqdRule = new DGSTechnicalNameReqdRule();
+        DGSCargoRule techNameReqdRule = new DGSTechnicalNameReqdRule(dgsService);
         
         dgsCargoRuleList.add(explosiveCargoRule);
         dgsCargoRuleList.add(eohCargoRule);
@@ -82,9 +85,18 @@ public class DGSRulesFactory {
     }
     
     private void initDGSEquipmentRules(){
-        // DGS Equipment Rules 
-        DGSEquipmentRule dgsEqFumigation = new DGSEquipmentFumigationRule();
+        // DGS Equipment Rules (NOTE : Only one DGS equipment rule is enabled for now) 
+        DGSEquipmentRule dgsEqFumigation = new DGSEquipmentFumigationRule(); // enable
         dgsEquipmentRuleList.add(dgsEqFumigation);
         dgsEquipmentRuleMap.put(DGSEquipmentFumigationRule.class.getCanonicalName(), dgsEqFumigation);
+    }
+    
+    private void initSpecificCargoRules() {
+        DGSCargoRule explosiveCargoRule = new DGSExplosiveCargoRule();
+        DGSCargoRule techNameReqdRule = new DGSTechnicalNameReqdRule(dgsService);
+        dgsCargoRuleList.add(explosiveCargoRule);
+        dgsCargoRuleList.add(techNameReqdRule);
+        dgsCargoRuleMap.put(DGSExplosiveCargoRule.class.getCanonicalName(), explosiveCargoRule);
+        dgsCargoRuleMap.put(DGSTechnicalNameReqdRule.class.getCanonicalName(), techNameReqdRule);
     }
 }

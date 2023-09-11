@@ -6,20 +6,23 @@ import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Collections;
@@ -28,10 +31,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsAdmin;
+
 @Slf4j
 public class CompanyService {
 
-    private static final String COMPANY_NAME_EXISTS_MSG = "Company is already exist for given name.";
+    private static final String COMPANY_NAME_EXISTS_MSG = "Company name already exists.";
     private static final String COMPANY_IS_CARRIER_MSG = "Carrier company name can not update.";
     private static final String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
     private static final String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
@@ -80,7 +85,7 @@ public class CompanyService {
         }
         catch (Exception ex) {
             log.error("Error during company creation." , ex);
-            throw ex;
+            throw new ProcessingException(ex);
         }
     }
 
@@ -103,10 +108,17 @@ public class CompanyService {
     }
 
     @Transactional
-    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
-
+    public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal, boolean ofacOverride) {
         if (networkParticipant != null && networkParticipant.getId() > 0) {
             validateCompanyName(networkParticipant);
+
+            /**
+             * Access Validation
+             * Validate if the loggedIn User is either inttra admin or company admin
+             * Check for parent child relation-ship between the logged-User Np and Networkparticipant that is updated
+             */
+            NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+            validateCompanyRelationship(loggedInUserNp, networkParticipant);
 
             //ION-889
             if(!ofacOverride) {
@@ -123,12 +135,40 @@ public class CompanyService {
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
     }
 
-    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal,boolean ofacOverride) {
+    @Transactional
+    public Identifier<NetworkParticipantIdentifierType> createOrUpdateNetworkIdentifier(InttraPrincipal inttraPrincipal, int networkParticipantId, Identifier<NetworkParticipantIdentifierType> identifier) {
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        if(networkParticipant == null) {
+            throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
+        }
+
+        mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, networkParticipant);
+
+        /**
+         * Only Update Government Tax Id to Oracle.
+         * Remaining fields are only applicable to Networks as of March 2023.
+         */
+        if(NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
+            inttraCompanyService.updateGovernmentTaxId(inttraPrincipal, identifier.getValue(), networkParticipant.getInttraCompanyId());
+        }
+
+        return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
+    }
+
+    public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal, boolean ofacOverride) {
 
         if (address != null && networkParticipantId != null) {
             NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
-
             validateCompanyAddress(address, np);
+
+            /**
+             * Access Validation
+             * Validate if the loggedIn User is either inttra admin or company admin
+             * Check for parent child relation-ship between the logged-User Np and Networkparticipant that is updated
+             */
+            NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+            validateCompanyRelationship(loggedInUserNp, np);
+
 
             //ION-889
             if(!ofacOverride) {
@@ -176,11 +216,6 @@ public class CompanyService {
             throw new WebApplicationException(COMPANY_NAME_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
         } else if (networkParticipant.getName().length() > 80) {
             throw new WebApplicationException(COMPANY_NAME_LENGTH_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
-        } else {
-            boolean isExist = mercuryCompanyService.isNetworkParticipantExist(networkParticipant.getName());
-            if (isExist) {
-                throw new WebApplicationException(COMPANY_NAME_EXISTS_MSG, Response.Status.BAD_REQUEST);
-            }
         }
     }
 
@@ -223,24 +258,40 @@ public class CompanyService {
             Country paramCountry = new Country();
             paramCountry.setStandardName(address.getCountry());
             Country country = geographyService.getCountry(paramCountry);
-            String countryCode = country.getISOAlpha2Code();
-            if(StringUtils.isNotBlank(countryCode)) {
+            if(country != null) {
+                String countryCode = country.getISOAlpha2Code();
                 return NPComplianceRequest.builder()
                         .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
                         .companyName(networkParticipant.getName())
                         .address(com.inttra.mercury.compliance.model.Request.Address.builder()
                                 .addressLine1(address.getStreet1())
                                 .addressLine2(address.getStreet2())
+                                .addressLine3(address.getStreet3())
                                 .cityName(address.getCity())
                                 .countryCode(countryCode)
                                 .postalCode(address.getPostalCode())
                                 .build()).build();
-            }else{
-                throw new WebApplicationException("Invalid companyCode",Response.Status.BAD_REQUEST);
+            }
+            else{
+                throw new WebApplicationException("Invalid Country",Response.Status.BAD_REQUEST);
             }
         }else {
             return null;
         }
     }
 
+    private void validateCompanyRelationship(NetworkParticipant parentNetworkParticipant, NetworkParticipant relatedNetworkParticipant) {
+        if(parentNetworkParticipant.isINTTRA()) {
+            return;
+        }
+
+        if(parentNetworkParticipant.getId() == relatedNetworkParticipant.getId()) {
+            return;
+        }
+
+        if(mercuryCompanyService.checkIfParentChildRelationshipExists(parentNetworkParticipant.getId(), relatedNetworkParticipant.getId())) {
+            return;
+        }
+        throw new ForbiddenException(String.format("User from %s is not allowed to perform the action on %s", parentNetworkParticipant.getInttraCompanyId(), relatedNetworkParticipant.getInttraCompanyId()));
+    }
 }

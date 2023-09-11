@@ -141,7 +141,7 @@ public class ContainerEventTableDao {
             }
         });
         ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
-        results.getContainerTrackingEventList().addAll(containerTrackingEventDao.findAll(cteHashKeys));
+        //results.getContainerTrackingEventList().addAll(containerTrackingEventDao.findAll(cteHashKeys));
         results.getContainerEventList().addAll(containerEventDao.findAll(ceHashKeys));
         return results;
     }

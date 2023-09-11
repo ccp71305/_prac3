@@ -25,6 +25,8 @@ public class IndexAttributes {
     public static final String CARRIER_ID_ATTRIBUTE_KEY = "carrierId";
     public static final String COMPANY_ID_LIST_ATTRIBUTE_KEY = "companyId";
 
+    public static final String NON_INTTRA_BOOKING_ATTRIBUTE_KEY = "nonInttraBooking";
+
     private final ElasticsearchTypeName indexType;
     private final Map<String, String> attributeMap = new HashMap<>();
 
@@ -79,7 +81,7 @@ public class IndexAttributes {
     }
 
     public static IndexAttributes getBookingAttributes() {
-        return new IndexAttributes(ElasticsearchTypeName.Booking,
+        IndexAttributes bookingAttributes = new IndexAttributes(ElasticsearchTypeName.Booking,
                 "lastModifiedDateUtc",
                 "carrierId",
                 "companyIds",
@@ -94,6 +96,8 @@ public class IndexAttributes {
                         ReferenceType.INTTRAReferenceNumber, "inttraReferenceNumber",
                         ReferenceType.ShipmentID, "shipmentId"
                 ));
+        bookingAttributes.attributeMap.put(NON_INTTRA_BOOKING_ATTRIBUTE_KEY, NON_INTTRA_BOOKING_ATTRIBUTE_KEY);
+        return bookingAttributes;
     }
 
     /**

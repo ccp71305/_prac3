@@ -4,8 +4,10 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +29,9 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+
+import static com.inttra.mercury.user.utils.Constants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
 @Singleton
 @Path("/company")
@@ -76,7 +81,7 @@ public class CompanyResource {
     @PUT
     @Timed
     @Path("/companyname")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public NetworkParticipant updateCompanyName(@Context SecurityContext context,
                                                 @Valid @NotNull NetworkParticipant networkParticipant,
                                                 @DefaultValue("false") @QueryParam("ofacOverride") boolean ofacOverride) {
@@ -87,7 +92,7 @@ public class CompanyResource {
     @PUT
     @Timed
     @Path("/companyaddress/{networkparticipantid}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public Address updateCompanyAddress(@Context SecurityContext context,
                                         @Valid @NotNull Address address,
                                         @NotNull @PathParam("networkparticipantid") Integer networkParticipantId,
@@ -96,4 +101,14 @@ public class CompanyResource {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return companyService.updateCompanyAddress(address, networkParticipantId, inttraPrincipal,ofacOverride);
     }
+
+    @PUT
+    @Timed
+    @Path("/{networkparticipantid}/companyidentifier")
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public Identifier<NetworkParticipantIdentifierType> upsertNetworkIdentifier(@Context SecurityContext context, @NotNull Identifier<NetworkParticipantIdentifierType> identifier, @PathParam("networkparticipantid") Integer networkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return companyService.createOrUpdateNetworkIdentifier(inttraPrincipal,networkParticipantId, identifier);
+    }
+
 }
