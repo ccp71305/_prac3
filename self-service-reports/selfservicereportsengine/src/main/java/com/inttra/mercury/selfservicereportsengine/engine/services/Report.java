@@ -138,6 +138,8 @@ public abstract class Report implements AutoCloseable {
                 log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "Notification sent.", Duration.between(tempInstance, Instant.now()).toMillis()));
             }catch (Exception e){
                 log.error("Email send failed for reportId "+this.requestId+ " with error ",e);
+                String errorMessage = e.getMessage().length() > ERROR_TEXT_MAX_LENGTH ? e.getMessage().substring(0, ERROR_TEXT_MAX_LENGTH) : e.getMessage();
+                this.reportRequestService.logDBError(this.requestId, "Email send Error:"+errorMessage);
             }
             log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.requestId, "Report Generated.", Duration.between(reportProcessingStart, Instant.now()).toMillis()));
 
