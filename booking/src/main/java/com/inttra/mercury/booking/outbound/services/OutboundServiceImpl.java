@@ -564,8 +564,12 @@ public class OutboundServiceImpl implements OutboundService {
     
             // fetch non-grouped subscriptions.
             List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
+            
             List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
+            
             log.info("Subscriptions count after condition evaluation (Non-Grouped ){} ", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size());
+            log.info("Non-grouped subscriptions with condition evaluation true are : {}", evaluatedNonGroupedSubscriptionList == null ? "0" : evaluatedNonGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")));
+            
             resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
     
             // fetch Grouped Subscriptions.
@@ -578,7 +582,9 @@ public class OutboundServiceImpl implements OutboundService {
             resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
 
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+                log.info("Begin Supplement OB ..");
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
+                log.info("End Supplement OB ..");
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
         
                 for (Subscription subscription : resultSubscriptionList) {
