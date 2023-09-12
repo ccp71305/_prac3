@@ -22,9 +22,7 @@ mv ${app_dir}/generated/swagger-ui/booking-customer-2.0.json /build/src/out/book
 for i in int qa cvt prod
 do
   if [[ -f ${app_dir}/conf/${i}/config.yaml ]]; then
-
     cp ${app_dir}/conf/${i}/config.yaml ${bld_dir}/config.yaml_${i}_conf
-
   fi
 done
 
@@ -32,8 +30,15 @@ cd $bld_dir
 chmod a+x run.sh; cat run.sh
 
 docker_build=/build/src/out/docker_build
-mkdir $docker_build
-tar --owner=root --group=root -czf $docker_build/${RELEASE_NAME}.tar.gz *
+mkdir -p $docker_build/app
+if [ -z $DEPLOY_USER ]; then
+  DEPLOY_USER=eoadmin
+fi
+mv * $docker_build/app/
 
-echo -e "FROM ${ECR_REPO}:openjre11\n\
-ADD ${RELEASE_NAME}.tar.gz /app/\n" > $docker_build/Dockerfile
+if [ -z $DEPLOY_IMG ]; then
+  DEPLOY_IMG=e2openjre11
+fi
+
+echo -e "FROM ${ECR_REPO}:$DEPLOY_IMG\n\
+ADD --chown=$DEPLOY_USER:$DEPLOY_USER app /app/\n" > $docker_build/Dockerfile
