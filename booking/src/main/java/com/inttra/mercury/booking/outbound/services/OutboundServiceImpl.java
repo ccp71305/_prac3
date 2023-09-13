@@ -1345,7 +1345,7 @@ public class OutboundServiceImpl implements OutboundService {
         aperakActions.addAll(subscription.getWatermillAperakActions());
 
         for (Action action : aperakActions) {
-            if (transformerService.isWatermillAperak(action) || matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
+            if (transformerService.isWatermillAperak(action) || isAperakForB2BOnly(action.getRefId(), ediId, mftId)) {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
                         metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());
@@ -1407,7 +1407,7 @@ public class OutboundServiceImpl implements OutboundService {
         return null;
     }
 
-    private boolean matchEdiIdMftIdForAperak(String aperakRefId, String ediId, String mftId) {
+    private boolean isAperakForB2BOnly(String aperakRefId, String ediId, String mftId) {
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(aperakRefId);
         if (integrationProfileFormat != null) {
             IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
