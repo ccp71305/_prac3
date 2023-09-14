@@ -20,6 +20,7 @@ import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 
 import javax.ws.rs.ProcessingException;
@@ -264,7 +265,7 @@ public class GeographyFileProcessService {
                         locationId = value;
                         break;
                     case "standardName":
-                        geographyStagingDetail.setStandardName((value != null) ? value : "");
+                        geographyStagingDetail.setStandardName(!(Strings.isNullOrEmpty(value) || StringUtils.isBlank(value) )? value : "");
                         break;
                     case "identifiers":
                         geographyStagingDetail.setIdentifiers(getIdentifiers(value));
