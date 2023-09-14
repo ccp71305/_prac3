@@ -139,6 +139,9 @@ public class GeographyFileProcessService {
                         if(validatorService.validate(geographyStagingDetail) &&
                                 GeographyImportStatus.STAGED.equals(geographyStagingDetail.getImportStatus())) {
                             importGeographyStagingDetail(geographyStagingDetail);
+                            if (GeographyActionType.ADD.equals(geographyStagingDetail.getGeographyActionType())) {
+                                updateEntityId(geographyStagingDetail);
+                            }
                         }
 
                     } catch (Exception e) {
@@ -150,6 +153,10 @@ public class GeographyFileProcessService {
                 }
             }
         };
+    }
+
+    private void updateEntityId(GeographyStagingDetail geographyStagingDetail) {
+        geographyStagingDetailDao.updateEntityId(geographyStagingDetail);
     }
 
 
@@ -273,21 +280,27 @@ public class GeographyFileProcessService {
                     case "action":
                         geographyStagingDetail.setGeographyActionType(GeographyActionType.fromAttribute(value));
                         break;
+                    case "createdDate":
+                        geographyStagingDetail.setCreatedDate(convertStringToDate(value));
+                        break;
+                    case "createdBy":
+                        geographyStagingDetail.setCreatedBy(value);
+                        break;
 
                     case "comment1":
-                        geographyStagingDetail.setComment1(value);
+                        geographyStagingDetail.setComment1(value != null ? value.substring(0, 512) : null);
                         break;
                     case "comment2":
-                        geographyStagingDetail.setComment2(value);
+                        geographyStagingDetail.setComment2(value != null ? value.substring(0, 512) : null);
                         break;
                     case "comment3":
-                        geographyStagingDetail.setComment3(value);
+                        geographyStagingDetail.setComment3(value != null ? value.substring(0, 512) : null);
                         break;
                     case "comment4":
-                        geographyStagingDetail.setComment4(value);
+                        geographyStagingDetail.setComment4(value != null ? value.substring(0, 512) : null);
                         break;
                     case "comment5":
-                        geographyStagingDetail.setComment5(value);
+                        geographyStagingDetail.setComment5(value != null ? value.substring(0, 512) : null);
                         break;
                 }
             }

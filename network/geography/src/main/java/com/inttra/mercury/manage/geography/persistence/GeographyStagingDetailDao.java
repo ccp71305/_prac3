@@ -93,4 +93,8 @@ public class GeographyStagingDetailDao  {
     public boolean hasAllRecordsImported(Integer fileId) {
         return  mapper.hasAllRecordsImported(fileId) > 0 ? false : true;
     }
+
+    public void updateEntityId(GeographyStagingDetail detail) {
+        mapper.updateEntityId(detail);
+    }
 }
