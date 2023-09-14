@@ -1416,7 +1416,9 @@ public class BookingServiceTest {
 
         setupSplit(originalBookingId, originalInttraReference, null, splitCarrierReferenceNumber, null, decline);
         String longInputString = "LongStringBeyondMaxLength1234567890abcdefghijklmnopqrstuvwxyz";
+        String inputString = "LongStringBeyondMaxLength1234567890abcdefghijklmnopqrstuvwxyz12345678912345";
         String resultTruncatedString = "LongStringBeyondMaxLength1234567890";
+        String truncatedStr_70Char = "LongStringBeyondMaxLength1234567890abcdefghijklmnopqrstuvwxyz123456789";
         Contact contact = new Contact();
         contact.setName(longInputString);
         contact.setContactType(ContactType.InformationContact);
@@ -1428,7 +1430,7 @@ public class BookingServiceTest {
                 street01(longInputString).
                 street02(longInputString).
                 city(longInputString).
-                state(longInputString).
+                state(inputString).
                 postalCode(longInputString).
                 build();
 
@@ -1462,7 +1464,7 @@ public class BookingServiceTest {
         Assert.assertEquals(tp.getAddress().getStreet01(), resultTruncatedString);
         Assert.assertEquals(tp.getAddress().getStreet02(), resultTruncatedString);
         Assert.assertEquals(tp.getAddress().getCity(), resultTruncatedString);
-        Assert.assertEquals(tp.getAddress().getState(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getState(), truncatedStr_70Char);
         //Postcal code is maxLen 17
         Assert.assertEquals(tp.getAddress().getPostalCode(), resultTruncatedString.substring(0, 17));
         if(tp.getContacts().size() > 0) {

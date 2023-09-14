@@ -10,10 +10,7 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
-
 import java.util.Set;
-
-import static org.junit.Assert.*;
 
 public class AddressTest {
 
@@ -94,7 +91,7 @@ public class AddressTest {
   @Test
   public void getState() {
     Address address = new Address();
-    address.setState(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
+    address.setState(TestSupport.genRandomString(TestSupport.genRandomString("",71)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
     Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("state"));
