@@ -148,10 +148,17 @@ public class SubscriptionsService {
             }
         }
 
-        if(subscription.getAperakWatermilActions().size()>1){
-            throw new IllegalArgumentException("More than one aperak action is not allowed.");
-        }
+        validateWatermillActions(subscription);
 
+    }
+
+    private static void validateWatermillActions(Subscription subscription) throws IllegalArgumentException {
+        if(subscription.getAperakWatermillActions().size()>1){
+            throw new IllegalArgumentException("More than one aperak watermill action is not allowed.");
+        }
+        if(subscription.getWatermillActions().size()>1){
+            throw new IllegalArgumentException("More than one edi watermill action is not allowed.");
+        }
     }
 
     private boolean validCustomization(Customization customizationToValidate, List<CustomizationConfiguration> acceptedCustomizationConfigurations) {

@@ -81,8 +81,10 @@ public class WMEventProcessor implements StatusEventProcessor<Message> {
             ContainerEventSubmission containerEventSubmission = objectMapper.readValue(payload, ContainerEventSubmission.class);
             if (containerEventSubmission != null) {
                 ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
-                containerEvent = containerEventDao.save(containerEvent);
                 tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+                containerEvent.setMetaData(metaData);
+                containerEvent = containerEventDao.save(containerEvent);
+                tokens.putIfAbsent("containerEventId", containerEvent.getHashKey());
                 processStatusSuccess = true;
             }
         } catch (Exception e) {

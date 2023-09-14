@@ -564,8 +564,12 @@ public class OutboundServiceImpl implements OutboundService {
     
             // fetch non-grouped subscriptions.
             List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
+            
             List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
+            
             log.info("Subscriptions count after condition evaluation (Non-Grouped ){} ", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size());
+            log.info("Non-grouped subscriptions with condition evaluation true are : {}", evaluatedNonGroupedSubscriptionList == null ? "0" : evaluatedNonGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")));
+            
             resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
     
             // fetch Grouped Subscriptions.
@@ -578,7 +582,9 @@ public class OutboundServiceImpl implements OutboundService {
             resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
 
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+                log.info("Begin Supplement OB ..");
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
+                log.info("End Supplement OB ..");
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
         
                 for (Subscription subscription : resultSubscriptionList) {
@@ -667,6 +673,8 @@ public class OutboundServiceImpl implements OutboundService {
                                 subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
                                         metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
                                 actionsPerformed.addAll(ediAndEdiWebHookActions);
+                            }else{
+                                subscriptionTokens.put(EventGenerator.TOKEN_ERRORS,"Customization Failed.Outbound not sent");
                             }
                         }
 
@@ -1337,7 +1345,7 @@ public class OutboundServiceImpl implements OutboundService {
         aperakActions.addAll(subscription.getWatermillAperakActions());
 
         for (Action action : aperakActions) {
-            if (transformerService.isWatermillAperak(action) || matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
+            if (transformerService.isWatermillAperak(action) || isAperakForB2BOnly(action.getRefId(), ediId, mftId)) {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
                         metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());
@@ -1399,7 +1407,7 @@ public class OutboundServiceImpl implements OutboundService {
         return null;
     }
 
-    private boolean matchEdiIdMftIdForAperak(String aperakRefId, String ediId, String mftId) {
+    private boolean isAperakForB2BOnly(String aperakRefId, String ediId, String mftId) {
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(aperakRefId);
         if (integrationProfileFormat != null) {
             IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));

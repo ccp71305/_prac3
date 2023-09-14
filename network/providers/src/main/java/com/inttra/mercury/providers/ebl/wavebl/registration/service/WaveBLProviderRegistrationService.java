@@ -94,6 +94,10 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         } else {
             legalEntityFormAdto.setAddressLine2(request.getAddress().getStreet2() + " " + request.getAddress().getStreet3());
         }
+
+        if (!Strings.isNullOrEmpty(request.getGovernmentTaxId())) {
+            legalEntityFormAdto.setAddressLine2(legalEntityFormAdto.getAddressLine2() + " TaxID-" + request.getGovernmentTaxId());
+        }
         legalEntityFormAdto.setCity(request.getAddress().getCity());
         legalEntityFormAdto.setRegion(request.getAddress().getSubdivision());
         legalEntityFormAdto.setCountry(request.getAddress().getCountryCode());
@@ -121,9 +125,8 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         }
         waveBlRegistrationFormRequestDto.setTrustedIssuers(trustedIssuerDtos.toArray(TrustedIssuerDto[]::new));
         // Follow wavebl integration doc and provide unique invitation code like 'wave123' for each registration call
-        String invitationCode = "wave" + providerInvocation.getId();
         log.info(String.format("wave bl request for invocation id : %s  Request: %s ", providerInvocation.getId(), JsonSupport.toJson(waveBlRegistrationFormRequestDto)));
-        Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
+        Optional<WaveBLResponse> optionalWaveBLResponse = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto);
         providerInvocation.setStatus(WaveBLInvocationStatus.ERROR.name());
         optionalWaveBLResponse.ifPresent(response -> {
             log.info("wave bl response: %s", JsonSupport.toJson(response));

@@ -12,10 +12,13 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
@@ -170,12 +173,12 @@ public class EdiCustomizations {
             return false;
         }
 
-        contract.calcTrasnportLegs().stream()
-                .map(TransportLeg::getStartLocation)
-                .forEach(location -> location.setCountry(null));
-        
-
         if (heinekenCustomizationData != null && heinekenCustomizationData.size() > 0) {
+
+            contract.calcTrasnportLegs().stream()
+                    .map(TransportLeg::getStartLocation)
+                    .forEach(location -> location.setCountry(null));
+
             Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
 
             Optional<TransactionParty> fullDropOffParty = contract.calcEquipment().stream()
@@ -247,6 +250,98 @@ public class EdiCustomizations {
                 }
             }
         }
+        return true;
+    }
+
+    /**
+     * Currently requested by heineken, this customization does the below:
+     * •	If closing date time is provided in any of the main carriage legs start location, it will be mapped to OB as is.
+     * •	If the closing date time is not provided in any of the main carriage legs start location,
+     * but Closing date type haulage date is provided in the full drop off party haulage point,
+     * this will be mapped to closing date of first main carriage leg start location.
+     * •	If the closing date time is provided in any of the main carriage legs start location
+     * and Closing date type haulage date is also provided in the full drop off party haulage point,
+     * the closing date time provided the main carriage legs start location will be mapped to OB as is.
+     * •	If the closing date time is not provided in any of the main carriage legs start
+     * location and the Closing date type haulage date is also not provided in the full drop off party haulage point,
+     * ob will not have a closing date in the main carriage legs .
+     * @param contract
+     * @param carrierSCAC
+     * @param customizedCarrierScacs
+     * @param customerReferernces
+     */
+    public static boolean closingDateCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+
+        LocationDate closingDate = null;
+        //check if closing date exists in atleast one main carriage start location
+        for(TransportLeg leg : contract.calcTrasnportLegs()){
+           if( leg.getStage() == TransportStageType.MainCarriage
+                   && leg.getStartLocation() != null
+                   && leg.getStartLocation().getLocationDates() != null){
+                closingDate = leg.getStartLocation().getLocationDates()
+                       .stream().filter(dt->dt.getType() == LocationDateType.ClosingDate).findAny().orElse(null);
+           }
+        }
+
+        //if closing date doesn't exist in even one main carriages' start location, check for closing date from haulage full drop off party.
+        //get the first occurrence of closing date if multiple equipment exist with different full drop off party and closing dates.
+        if(closingDate == null){
+            String haulageClosingDate = null;
+            DateFormat haulageDateFormat = null;
+            for(Equipment equipment: contract.calcEquipment()){
+                if(equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null
+                        && !equipment.getHaulage().getPoints().isEmpty()){
+                    for(HaulagePoint point : equipment.getHaulage().getPoints()){
+                        if(point.getHaulageParty() != null
+                                && point.getHaulageParty().calcPartyRole()==PartyRole.FullDropOFF &&
+                        point.getDates() != null && !point.getDates().isEmpty()){
+
+                            for(HaulageDate hDate : point.getDates()){
+                                if(hDate.getDateType() != null && hDate.getDateType()== HaulageDateType.ClosingDate
+                                        && StringUtils.isNotBlank(hDate.getDateValue()) && hDate.getDateFormat() != null){
+                                    haulageClosingDate = hDate.getDateValue();
+                                    haulageDateFormat = hDate.getDateFormat();
+                                    break;
+                                }
+                            }
+
+                        }
+                        if(haulageClosingDate != null && haulageDateFormat != null){
+                            break;
+                        }
+                    }
+
+                }
+                if(haulageClosingDate != null && haulageDateFormat != null){
+                    break;
+                }
+            }
+
+            if(haulageClosingDate != null && haulageDateFormat!= null){
+
+                LocationDate lDate= new LocationDate(LocationDateType.ClosingDate,haulageClosingDate,haulageDateFormat);
+                List<LocationDate> lDates = new ArrayList<>();
+                lDates.add(lDate);
+                contract.calcTrasnportLegs().stream()
+                        .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
+                        .map(TransportLeg::getStartLocation)
+                        .findFirst().ifPresent(
+                                stLoc -> {
+                                    if (stLoc.getLocationDates() != null) {
+                                        stLoc.getLocationDates().add(lDate);
+                                    } else {
+                                        stLoc.setLocationDates(lDates);
+                                    }
+                                });
+
+            }
+        }
+
+        log.info("Closing date in MC after customization : "+ contract.calcTrasnportLegs().stream()
+                .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
+                .map(TransportLeg::getStartLocation)
+                .findFirst().orElse(null));
+
         return true;
     }
 
@@ -365,6 +460,7 @@ public class EdiCustomizations {
                 }
             }
         }
+
         return true;
     }
 
@@ -529,7 +625,15 @@ public class EdiCustomizations {
         }
     }
 
-    public void transportLegCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+    /**
+     * Currently not used
+     * @param contract
+     * @param carrierSCAC
+     * @param customizedCarrierScacs
+     * @param customerReferernces
+     * @return
+     */
+    public boolean transportLegCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
         switch (contract.getBookingStateValue()) {
             case REQUEST :
             case AMEND :
@@ -573,6 +677,7 @@ public class EdiCustomizations {
 
         }
 
+        return true;
     }
 
     /**
@@ -583,7 +688,7 @@ public class EdiCustomizations {
      * Vessel/voyage and other details from the first main carriage is retained
      */
 
-    public void mainCarriageCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+    public boolean mainCarriageCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
 
         switch (contract.getBookingStateValue()) {
             case REQUEST:
@@ -617,6 +722,7 @@ public class EdiCustomizations {
                     }
                 }
         }
+        return true;
     }
 
 }

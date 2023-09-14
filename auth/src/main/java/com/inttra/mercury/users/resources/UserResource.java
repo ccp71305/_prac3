@@ -24,6 +24,7 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.utils.misc.Constants;
 import lombok.extern.slf4j.Slf4j;
 
@@ -51,6 +52,7 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -89,6 +91,7 @@ public class UserResource {
     public static final String COMPANY_USER_ADMIN = "COMPANY_USER_ADMIN";
     public static final String SUPER_ADMIN_ROLE = "SUPER_ADMIN";
     public static final String USER_MGMT_ADMIN_ROLE = "USER_MGMT_ADMIN";
+    public static final List<String> EBL_PROVIDER_ROLES = Arrays.asList("EBL_REG", "EBL_TRANSACT");
     private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
 
     private final UserDao persistenceLayer;
@@ -771,8 +774,12 @@ public class UserResource {
             userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))).collect(Collectors.toList());
         }
 
-        List<UserRole> legacyUserRoles = getPTUIRoles(userCompanyId, userCompanyFunctions);
+        if(!entitlementsService.isCompanyEBillOfLadingProvider(userCompanyId)) {
+            // remove EBLProvider specific roles
+            userRoles = userRoles.stream().filter(userRole -> !CollectionSupport.collectionHas(EBL_PROVIDER_ROLES, userRole.getRole())).collect(Collectors.toList());
+        }
 
+        List<UserRole> legacyUserRoles = getPTUIRoles(userCompanyId, userCompanyFunctions);
         userRoles.addAll(legacyUserRoles);
         return userRoles;
     }

@@ -230,7 +230,7 @@ public class MercuryCompanyServiceTest {
   public void upsertNetworkIdentifierEx5() {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal,
-            getTestNetworkIdentifier(NetworkParticipantIdentifierType.governmentTaxId, "182928192892829182938192839283"),
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.governmentTaxId, "18292819289282918293819283928355554444"),
             getTestNetworkParticipantWithAddress("United States"));
   }
 

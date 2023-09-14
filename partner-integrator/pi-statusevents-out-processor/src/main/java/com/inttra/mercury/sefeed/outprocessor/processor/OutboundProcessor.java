@@ -11,10 +11,12 @@ import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.common.task.AbstractTask;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.sefeed.model.ProcessRequest;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
 import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
+import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionService;
 import com.inttra.mercury.sefeed.outprocessor.support.Utils;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.util.JsonSupport;
@@ -23,11 +25,13 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class OutboundProcessor extends AbstractTask {
@@ -41,19 +45,22 @@ public class OutboundProcessor extends AbstractTask {
     public static final String TOKEN_EXCEPTION = "exception";
     public static final String GPS_EVENT_CODE = "CI";
     public static final String TOKENS_EVENT_CODE = "eventCode";
+    public static final String TOKENS_REPROCESS = "reprocessFlag";
     private final ContainerEventDao dao;
-    private final CacheSubscriptionService subscriptionService;
+    private final CacheSubscriptionService cacheSubscriptionService;
+    private final SubscriptionService subscriptionService;
     private final AppianwayIntegrator appianwayIntegrator;
     private final PISEFeedHandler feedHandler;
     private final EventLogger eventLogger;
-
     private final SEFeedApplicationConfig configuration;
 
-
     @Inject
-    public OutboundProcessor(final SQSClient sqsClient, final ContainerEventDao dao, final CacheSubscriptionService subscriptionService, final AppianwayIntegrator appianwayIntegrator, PISEFeedHandler feedHandler, EventLogger eventLogger, SEFeedApplicationConfig configuration) {
+    public OutboundProcessor(final SQSClient sqsClient, final ContainerEventDao dao, final CacheSubscriptionService cacheSubscriptionService,
+                             SubscriptionService subscriptionService, final AppianwayIntegrator appianwayIntegrator,
+                             PISEFeedHandler feedHandler, EventLogger eventLogger, SEFeedApplicationConfig configuration) {
         super(sqsClient);
         this.dao = dao;
+        this.cacheSubscriptionService = cacheSubscriptionService;
         this.subscriptionService = subscriptionService;
         this.appianwayIntegrator = appianwayIntegrator;
         this.feedHandler = feedHandler;
@@ -63,14 +70,26 @@ public class OutboundProcessor extends AbstractTask {
 
     @Override
     public void process(final Message message, final String pickupQueueUrl) {
-        String containerEventId = getKey(message);
-        if (null != containerEventId) {
-            processMessage(containerEventId);
+        ProcessRequest request  = getProcessRequest(message);
+        if (null != request) {
+            processMessage(request);
         }
     }
 
-    public void processMessage(String keyId) {
-        log.info("Starting processing of visibility Container Event message with id :" + keyId);
+    public void processMessage(ProcessRequest request) {
+        if (!request.isReprocess()) {
+            log.info("Starting processing of visibility Container Event message with id :" + request.getContainerEventId());
+            processContainerEvent(request.getContainerEventId(), null);
+        } else {
+            log.info("Starting re-processing of visibility Container Events with ids :" +
+                    request.getContainerEventIds().stream().collect(Collectors.joining(",")));
+            request.getContainerEventIds().stream().forEach(containerEventId -> {
+                processContainerEvent(containerEventId, request);
+            });
+        }
+    }
+
+    private void processContainerEvent(String keyId, ProcessRequest processRequest) {
         String workflowId = UUID.randomUUID().toString();
         boolean processingStatus = false;
         Map<String, String> tokens = new HashMap<>();
@@ -80,6 +99,11 @@ public class OutboundProcessor extends AbstractTask {
         try {
             if (keyId.startsWith(AWS_CONTAINER_EVENT_KEY)) {
                 ContainerEvent containerEvent = getContainerEvent(keyId);
+                metaData = updateMetaData(containerEvent, metaData);
+                if (processRequest!= null && processRequest.isReprocess()) {
+                    tokens.put(TOKENS_REPROCESS, Boolean.TRUE.toString());
+                }
+
                 log.info("Fetched Container Event from DB with Id :" + keyId);
                 if (containerEvent != null && containerEvent.getEnrichedProperties() != null) {
                     String payload = feedHandler.exportContainerEventAsXML(containerEvent);
@@ -90,9 +114,15 @@ public class OutboundProcessor extends AbstractTask {
                     tokens.put(TOKENS_BOOKING_NUMBER,containerEvent.getBookingNumber());
                     tokens.put(TOKENS_EQUIPMENT_IDENTIFIER,containerEvent.getEquipmentIdentifier());
                     tokens.put(TOKENS_EVENT_CODE,containerEvent.getContainerEventSubmission().getEventTypeCode());
-                    List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
+                    List<Subscription> subscriptionList =  new ArrayList<>();
+                    if (processRequest != null && processRequest.isReprocess() && processRequest.getSubscriptionIds() != null && !processRequest.getSubscriptionIds().isEmpty()) {
+                        subscriptionList.addAll(subscriptionService.getSubscriptionsByHashKeys(processRequest.getSubscriptionIds()));
+                    } else {
+                        subscriptionList.addAll(cacheSubscriptionService.getSubscriptions(containerEvent));
+                    }
+
                     if (!GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getContainerEventSubmission().getEventTypeCode())) {
-                        appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens);
+                        appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens, processRequest);
                         log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
                         processingStatus = true;
                     } else {
@@ -111,20 +141,31 @@ public class OutboundProcessor extends AbstractTask {
         }
     }
 
-    private String getKey(final Message message) {
+    private ProcessRequest getProcessRequest(final Message message) {
+        ProcessRequest request = null;
         ObjectMapper objectMapper = Utils.newObjectMapper();
-        SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
-        DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
-        Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-        if (Objects.requireNonNull(OperationType.fromValue(dynamodbStreamRecord.getEventName())) == OperationType.MODIFY) {
-            if (!keys.containsKey("id")) {
-                throw new RuntimeException("id key not found.");
+        try {
+            SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
+            DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
+            Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
+            if (Objects.requireNonNull(OperationType.fromValue(dynamodbStreamRecord.getEventName())) == OperationType.MODIFY) {
+                if (!keys.containsKey("id")) {
+                    throw new RuntimeException("id key not found.");
+                }
+                request = ProcessRequest.builder().containerEventId( keys.get("id").getS()).isReprocess(false).build();
+            } else {
+                log.info(String.format("Ignoring the non-modify events for container event with  :%s for event %s", keys.get("id").getS(), dynamodbStreamRecord.getEventName()));
             }
-            return keys.get("id").getS();
-        } else {
-            log.info(String.format("Ignoring the non-modify events for container event with  :%s for event %s", keys.get("id").getS(), dynamodbStreamRecord.getEventName()));
+        } catch (Exception e) {
+            log.info("Attempting to check if the request is for reprocess");
+            request = Utils.fromJson(objectMapper, message.getBody(), ProcessRequest.class);
+            if (request != null) {
+                request.setReprocess(true);
+                request.setContainerEventId(null);
+            }
         }
-       return null;
+
+       return request;
     }
 
     private ContainerEvent getContainerEvent(String keyId) {
@@ -137,5 +178,12 @@ public class OutboundProcessor extends AbstractTask {
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
                 .setMessageId(workflowId)
                 .setProjections(new HashMap<>()).build();
+    }
+
+    private MetaData updateMetaData(ContainerEvent containerEvent, MetaData metaData) {
+        if (containerEvent != null && containerEvent.getMetaData() != null) {
+             metaData = containerEvent.getMetaData();
+        }
+        return  metaData;
     }
 }

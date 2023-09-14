@@ -298,10 +298,6 @@ public interface NetworkParticipantMapper {
             " FROM Network.ParticipantAttributes where id = #{participantAttributeId, jdbcType=NUMERIC} ")
     NetworkParticipantAttribute getParticipantAttributeById(@Param("participantAttributeId") int participantAttributeId);
 
-
-    @Select("SELECT COUNT(1) FROM NetworkParticipant WHERE name = #{name} ")
-    int isNetworkParticipantExist(@Param("name") String name);
-
     @Select("SELECT COUNT(1) FROM Network.NetworkParticipant np WHERE np.Id = #{networkParticipantId, jdbcType=NUMERIC} " +
             " and np.status = 'Active'")
     int getNetworkParticipantCountById(@Param("networkParticipantId") int networkParticipantId);

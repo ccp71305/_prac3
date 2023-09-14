@@ -53,6 +53,30 @@ public class CountryDao {
     }
 
     @Transactional
+    public Country updateCountry(Country country) throws IOException {
+        country.setLastModifiedDateUtc(new Date());
+        mapper.update(country);
+
+        if (country.getIdentifiers() != null) {
+            mapper.deleteIdentifiers(country.getId());
+            for (GeographyIdentifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+                identifier.setParentId(country.getId());
+                mapper.insertIdentifiers(identifier);
+            }
+        }
+
+        if (country.getAka() != null) {
+            mapper.deleteAka(country.getId());
+            for (Aka aka : country.getAka()) {
+                aka.setParentId(country.getId());
+                mapper.insertAka(aka);
+            }
+        }
+
+        return getCountryById(country.getId());
+    }
+
+    @Transactional
     public Country upsertCountry(Country country) throws IOException {
         country.setLastModifiedDateUtc(new Date());
         mapper.update(country);

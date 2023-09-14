@@ -55,6 +55,38 @@ public class LocationDao {
     }
 
     @Transactional
+    public Location updateLocation(Location location) throws IOException {
+        location.setLastModifiedDateUtc(new Date());
+        mapper.update(location);
+
+        if (location.getIdentifiers() != null) {
+            mapper.deleteIdentifiers(location.getId());
+            for (GeographyIdentifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
+                identifier.setParentId(location.getId());
+                mapper.insertIdentifiers(identifier);
+            }
+        }
+
+        if (location.getAka() != null) {
+            mapper.deleteAka(location.getId());
+            for (Aka aka : location.getAka()) {
+                aka.setParentId(location.getId());
+                mapper.insertAka(aka);
+            }
+        }
+
+        if (location.getFunctions() != null) {
+            mapper.deleteLocationFunction(location.getId());
+            for (LocationFunction locationFunction : location.getFunctions()) {
+                mapper.insertLocationFunction(locationFunction);
+            }
+        }
+
+        return getLocationById(location.getId());
+    }
+
+
+    @Transactional
     public Location upsertLocation(Location location) throws IOException {
         location.setLastModifiedDateUtc(new Date());
         mapper.update(location);

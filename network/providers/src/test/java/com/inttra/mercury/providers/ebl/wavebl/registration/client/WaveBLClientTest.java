@@ -64,8 +64,7 @@ public class WaveBLClientTest {
         trustedIssuerDto.setTrustedIssuer("MSCU");
         waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
-        String invitationCode = "wave25854";
-        Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
+        Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto);
         Assert.assertEquals(response.get().getErrorMessage(), "The third party id is already registered on Wave BL");
         Assert.assertEquals(response.get().getErrorCode(), 10);
         log.info("response {}", response);
@@ -116,8 +115,7 @@ public class WaveBLClientTest {
         trustedIssuerDto.setTrustedIssuer("MSCU");
         waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
-        String invitationCode = "wave25858";
-        Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
+        Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto);
         log.info("response {}", response);
     }
 
@@ -167,8 +165,7 @@ public class WaveBLClientTest {
         trustedIssuerDto.setTrustedIssuer("MSCU");
         waveBlRegistrationFormRequestDto.setTrustedIssuers(new TrustedIssuerDto[]{trustedIssuerDto});
 
-        String invitationCode = "wave25859";
-        Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto, invitationCode);
+        Optional<WaveBLResponse> response = waveBlClient.registerWaveBlBusinessUnit(waveBlRegistrationFormRequestDto);
         log.info("response {}", response);
     }
 

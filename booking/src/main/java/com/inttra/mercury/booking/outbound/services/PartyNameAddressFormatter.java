@@ -164,7 +164,7 @@ public class PartyNameAddressFormatter {
                     }
                 }
             } catch (Exception e) {
-                log.info("Exception in formatting header address fields, message = {}", e.getMessage());
+                log.error("Exception in formatting header address fields, message = {}", e.getMessage());
             }
         }
     }
@@ -181,7 +181,7 @@ public class PartyNameAddressFormatter {
             return getFormattedFieldComponent(generalCommentTokens, GENERAL_COMMENTS_MAX_FIELD_LENGTH) + 
                 getFormattedFieldComponent(generalCommentTokens, GENERAL_COMMENTS_MAX_FIELD_LENGTH);
         } catch (Exception e) {
-            log.info("Exception in formatting general comments, message = {}", e.getMessage());
+            log.error("Exception in formatting general comments, message = {}", e.getMessage());
         }
         return null;
     }
@@ -208,7 +208,7 @@ public class PartyNameAddressFormatter {
                 }
             }
         } catch (Exception ex) {
-            log.info("Exception during formatting long header party names, message = {}", ex.getMessage());
+            log.error("Exception during formatting long header party names, message = {}", ex.getMessage());
         }
     }
     

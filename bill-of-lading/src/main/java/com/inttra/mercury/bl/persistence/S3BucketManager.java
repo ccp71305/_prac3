@@ -40,7 +40,7 @@ public class S3BucketManager {
      * https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ebldocuments
      * https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ebldocuments
      */
-    private static final String ARCHIVE_FILE_TYPE = "json";
+    private static final String ARCHIVE_FILE_TYPE = "document";
 
     @Inject
     public S3BucketManager(AmazonS3 amazonS3,
@@ -55,8 +55,8 @@ public class S3BucketManager {
 
     public String saveEblDocument(EblDocument eblDocument) {
         String s3Key = getS3Key(eblDocument);
-        String jsonStr = JsonSupport.toJson(eblDocument);
-        amazonS3.putObject(eblJsonS3BucketName, s3Key, jsonStr);
+        String documentEncoded = new String(eblDocument.getDocument());
+        amazonS3.putObject(eblJsonS3BucketName, s3Key, documentEncoded);
 
         String fullUri = toS3FullURI(s3Key);
         log.info("Wrote s3 to uri: {}", fullUri);
@@ -65,7 +65,8 @@ public class S3BucketManager {
 
     public void saveEblJsonForEtlJob(EblDocument eblDocument) {
         OffsetDateTime actionDateTime = eblDocument.getActionDateTime();
-        String s3Key = actionDateTime.getYear() + "/" + actionDateTime.getMonth().getValue() + "/" + actionDateTime.getDayOfMonth() + "/" + actionDateTime.getHour() + "/" + eblDocument.getHashKey() + ".JSON";
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd/HH/");
+        String s3Key = dateTimeFormatter.format(actionDateTime) + eblDocument.getHashKey() + ".json";
         // remove document before saving json for etl job
         eblDocument.setDocument(null);
         String jsonStr = JsonSupport.toJson(eblDocument);
@@ -97,8 +98,12 @@ public class S3BucketManager {
         String s3Key = locationURI.replace(EBL_DOCUMENTS_S3_BUCKET_PREFIX, "");
         S3Object s3Object = amazonS3.getObject(eblJsonS3BucketName, s3Key);
         String jsonStr = read(s3Object.getObjectContent(), Charset.defaultCharset());
-        EblDocument eblDocument  = JsonSupport.fromJson(jsonStr, EblDocument.class);
-        return eblDocument.getDocument();
+        if (s3Key.startsWith(ARCHIVE_FILE_TYPE)) {
+            return jsonStr.getBytes();
+        } else {
+            EblDocument eblDocument = JsonSupport.fromJson(jsonStr, EblDocument.class);
+            return eblDocument.getDocument();
+        }
     }
 
     private String toS3FullURI(String s3Key) {

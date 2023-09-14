@@ -22,6 +22,7 @@ import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
 import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Collections;
@@ -84,7 +85,7 @@ public class CompanyService {
         }
         catch (Exception ex) {
             log.error("Error during company creation." , ex);
-            throw ex;
+            throw new ProcessingException(ex);
         }
     }
 
@@ -215,11 +216,6 @@ public class CompanyService {
             throw new WebApplicationException(COMPANY_NAME_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
         } else if (networkParticipant.getName().length() > 80) {
             throw new WebApplicationException(COMPANY_NAME_LENGTH_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
-        } else {
-            boolean isExist = mercuryCompanyService.isNetworkParticipantExist(networkParticipant.getName());
-            if (isExist) {
-                throw new WebApplicationException(COMPANY_NAME_EXISTS_MSG, Response.Status.BAD_REQUEST);
-            }
         }
     }
 

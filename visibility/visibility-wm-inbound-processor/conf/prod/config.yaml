@@ -104,7 +104,7 @@ securityResources:
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
 
-gpsEventProcessorConfig:
+wmEventProcessorConfig:
   enabled: true
   threadPoolConfig:
     threads: 8
@@ -112,8 +112,8 @@ gpsEventProcessorConfig:
   inboundSqsConfig:
     messagesPerRead: 10
     waitInSeconds: 10
-    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_watermill_itv_gps
-    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_watermill_itv_gps_dlq
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_wm_inbound
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_wm_inbound_dlq
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event_ce

@@ -20,16 +20,16 @@ import java.util.Date;
 public class LocationDetail {
 
     @Column(index = 0, header = "LocationId", columnWidth = 15)
-    private Integer locationId;
+    private String locationId;
 
     @Column(index = 1, header = "StandardName", columnWidth = 40)
     private String standardName;
 
     @Column(index = 2, header = "CountryReferenceId", columnWidth = 20)
-    private Integer countryReferenceId;
+    private String countryReferenceId;
 
     @Column(index = 3, header = "SubdivisionReferenceId", columnWidth = 20)
-    private Integer subdivisionReferenceId;
+    private String subdivisionReferenceId;
 
     @Column(index = 4, header = "Status", columnWidth = 10)
     private String status;
@@ -62,4 +62,30 @@ public class LocationDetail {
     @Column(index = 12, header = "Action", columnWidth = 10)
     private GeographyActionType action;
 
+
+    @Column(index = 13, header = "ImportStatus", columnWidth = 15)
+    private GeographyImportStatus importStatus;
+
+    @Column(index = 14, header = "ImportStatusReason", columnWidth = 15)
+    private String importStatusReason;
+
+    @Size(max = 512)
+    @Column(index = 15, header = "Comment1", columnWidth = 15)
+    private String comment1;
+
+    @Size(max = 512)
+    @Column(index = 16, header = "Comment2", columnWidth = 15)
+    private String comment2;
+
+    @Size(max = 512)
+    @Column(index = 17, header = "Comment3", columnWidth = 15)
+    private String comment3;
+
+    @Size(max = 512)
+    @Column(index = 18, header = "Comment4", columnWidth = 15)
+    private String comment4;
+
+    @Size(max = 512)
+    @Column(index = 19, header = "Comment5", columnWidth = 15)
+    private String comment5;
 }

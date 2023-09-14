@@ -45,6 +45,7 @@ public class ElasticSearchUtil {
     public static final String INDEX_SEPARATOR = "-";
     public static final String INDEX_DATE_FORMAT = "yyyyMMddHHmmss";
     public static final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
+    public static final String OS_PRE_FETCH = "os-pre-fetch";
     private static final String OS_INDEX_RESOURCE_FILENAME = "OceanSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;
     private static final int VALID_INDEX_COUNT = 3;
@@ -103,7 +104,7 @@ public class ElasticSearchUtil {
         filter = filter.toLowerCase();
         String[][] indicesArray = getPlainText(result);
         for (String[] elements : indicesArray) {
-            if (elements.length > 2 && !Strings.isNullOrEmpty(elements[2]) && elements[2].contains(filter)) {
+            if (elements.length > 2 && !Strings.isNullOrEmpty(elements[2]) && elements[2].contains(filter) && !elements[2].contains(OS_PRE_FETCH)) {
                 carrierDateIndices.add(elements[2]);
             }
         }

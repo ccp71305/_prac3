@@ -16,9 +16,13 @@ import com.inttra.mercury.bl.model.DocumentType;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
 import com.inttra.mercury.bl.model.EncodeType;
+import com.inttra.mercury.bl.model.TitleSignature;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
+import com.inttra.mercury.bl.resources.dto.wavebl.IdentifyingCodeDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.LightWavePayload;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
+import com.inttra.mercury.bl.resources.dto.wavebl.TitleSignatureDto;
+import com.inttra.mercury.bl.resources.dto.wavebl.TitleStatus;
 import com.inttra.mercury.bl.service.RSA;
 import com.inttra.mercury.bl.persistence.S3BucketManager;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -30,7 +34,10 @@ import javax.ws.rs.NotFoundException;
 import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.UUID;
@@ -116,10 +123,18 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setActionUserId(titleDocumentSummaryADto.getExternalUserId());
         eblDocument.setRegisteredUserId(titleDocumentSummaryADto.getThirdPartyReferenceId());
         eblDocument.setDocumentOwnerCompanyId(inttraCompanyId);
-        Instant actionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
-        OffsetDateTime actionDateTime = OffsetDateTime.ofInstant(actionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
-        eblDocument.setActionDateTime(actionDateTime);
+        if (documentDirection == DocumentDirection.INCOMING) {
+            eblDocument.setDocumentOwnerCompanyName(titleDocumentSummaryADto.getTo());
+        } else {
+            eblDocument.setDocumentOwnerCompanyName(titleDocumentSummaryADto.getFrom());
+        }
+
+        eblDocument.setActionDateTime(audit.getCreatedDateUtc());
         eblDocument.setAudit(audit);
+
+        Instant eblProviderActionDateTimeInstant = Instant.ofEpochMilli(titleDocumentSummaryADto.getTimestamp());
+        OffsetDateTime eblProviderActionDateTime = OffsetDateTime.ofInstant(eblProviderActionDateTimeInstant, TimeZone.getTimeZone("UTC").toZoneId());
+        eblDocument.setEblProviderActionDateTime(eblProviderActionDateTime);
 
         // Transaction Meta Data
         eblDocument.setEblProviderCode(EblProviderCode.WaveBL);
@@ -130,6 +145,15 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setConsigneeName(consigneeName);
         String issuerName = titleDocumentSummaryADto.getIssuerName();
         eblDocument.setIssuerName(issuerName);
+        IdentifyingCodeDto[] identifyingCodes = titleDocumentSummaryADto.getIdentifyingCodes();
+        if (identifyingCodes != null) {
+            for (IdentifyingCodeDto code : identifyingCodes) {
+                if ("SCAC".equals(code.getDCSAResponsibleAgencyCode()) && code.getPartyCode() != null) {
+                    eblDocument.setCarrierScac(code.getPartyCode());
+                }
+            }
+        }
+
         if (!Strings.isNullOrEmpty(issuerName) && !issuerName.equals(shipperName) && !issuerName.equals(consigneeName)) {
             eblDocument.setCarrierName(titleDocumentSummaryADto.getIssuerName());
         }
@@ -140,14 +164,36 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         eblDocument.setShipmentReference(titleDocumentSummaryADto.getShipmentReference());
         eblDocument.setShippersReference(titleDocumentSummaryADto.getShippersReference());
 
+        if (titleDocumentSummaryADto.getTitleSignatures() != null) {
+            List<TitleSignature> titleSignatureList = new ArrayList<>();
+            for (TitleSignatureDto titleSignatureDto : titleDocumentSummaryADto.getTitleSignatures()) {
+                TitleSignature titleSignature = new TitleSignature();
+                titleSignature.setSignatureType(titleSignatureDto.getSignatureType());
+                titleSignature.setSignatoryName(titleSignatureDto.getSignatoryName());
+                titleSignature.setSignatureTime(new Date(titleSignatureDto.getSignatureTime()));
+                titleSignatureList.add(titleSignature);
+            }
+            eblDocument.setTitleSignatures(titleSignatureList);
+        }
+
         // Status fields
         eblDocument.setDocumentDirection(documentDirection);
-        if (documentDirection == DocumentDirection.OUTGOING) {
+        if (documentDirection == DocumentDirection.OUTGOING || "ACCEPTED_IN".equalsIgnoreCase(titleDocumentSummaryADto.getStatus())) {
             eblDocument.setCurrentStatus(DocumentStatus.OUT_OF_POSSESSION);
         } else {
             eblDocument.setCurrentStatus(DocumentStatus.UNDER_POSSESSION);
         }
         eblDocument.setThirdPartyStatus(titleDocumentSummaryADto.getStatus());
+        eblDocument.setTitleStatus(titleDocumentSummaryADto.getTitleStatus());
+        if (titleDocumentSummaryADto.getTitleStatus() != null) {
+            try {
+                TitleStatus titleStatus = TitleStatus.valueOf(titleDocumentSummaryADto.getTitleStatus());
+                eblDocument.setDisplayStatus(titleStatus.getDescription());
+            } catch (IllegalArgumentException e) {
+                log.warn("Value is not resolvable " + titleDocumentSummaryADto.getTitleStatus());
+                eblDocument.setDisplayStatus(titleDocumentSummaryADto.getTitleStatus());
+            }
+        }
         return eblDocument;
     }
 

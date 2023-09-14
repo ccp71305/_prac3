@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
+import com.inttra.mercury.booking.dgs.validation.DGSApiValidations;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -22,7 +23,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
-import com.inttra.mercury.booking.dgs.validation.DGSApiValidations;
 import com.inttra.mercury.booking.model.request.validation.EquipmentValidations;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -48,13 +48,13 @@ import org.testng.annotations.Test;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.mercury.booking.service.ValidationService.INTTRA_ALIAS_OWNER;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doNothing;
@@ -62,7 +62,6 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class ValidationServiceTest {
 
@@ -426,7 +425,7 @@ public class ValidationServiceTest {
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
         ValidationContext context = validationService.buildValidationContext(null, contract);
         List<MarksAndNumber> actualMarksAndNumbers = contract.getPackageDetails().get(0).getMarksAndNumbers();
-        List<String> firstMarks = Arrays.asList(("MARK1#$%MARK2#$%MARK3#$%MARK4#$%MARK5#$%MARK6#$%MARK7#$%MARK8" +
+        List<String> firstMarks = Arrays.asList(("MA RK1#$%MARK2#$%MA RK3#$%MARK4#$%MARK5#$%MARK6#$%MARK7#$%MARK8" +
                 "#$%MARK9#$%MARk10").split(ValidationService.MARKS_AND_NUMBER_TOKEN_REGEX));
         List<String> secondMarks = Arrays.asList(("MARK21#$%MARK22#$%MARK23#$%MARK24#$%MARK25#$%MARK26#$%MARK27" +
                 "#$%MARK28#$%MARK29#$%MARK210").split(ValidationService.MARKS_AND_NUMBER_TOKEN_REGEX));
@@ -462,12 +461,12 @@ public class ValidationServiceTest {
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
         ValidationContext context = validationService.buildValidationContext(null, contract);
         List<MarksAndNumber> actualMarksAndNumbers = contract.getPackageDetails().get(0).getMarksAndNumbers();
-        List<String> firstMarks = Arrays.asList(new String[]{"PACKAGINGMARKS1",
-                "PACKAGINGMARKS2",
-                "PACKAGINGMARKS3"});
-        List<String> secondMarks = Arrays.asList(new String[]{"PACKAGINGMARKS21",
-                "PACKAGINGMARKS22",
-                "PACKAGINGMARKS23"});
+        List<String> firstMarks = Arrays.asList(new String[]{"PACKAGING MARKS 1",
+                "PACKAGING MARKS 2",
+                "PACKAGING MARKS 3"});
+        List<String> secondMarks = Arrays.asList(new String[]{"PACKAGING MARKS 21",
+                "PACKAGING MARKS 22",
+                "PACKAGING MARKS 23"});
 
         assertThat(actualMarksAndNumbers).isNotNull();
         assertThat(actualMarksAndNumbers.get(0).getMarks()).isEqualTo(firstMarks);

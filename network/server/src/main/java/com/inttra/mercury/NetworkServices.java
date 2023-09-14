@@ -88,6 +88,7 @@ import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.Int
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFResource;
+import com.inttra.mercury.manage.geography.persistence.mapper.GeographyFileDetailsMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyManagementMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingAuditMapper;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingMapper;
@@ -151,6 +152,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+
+import static com.inttra.mercury.controller.StandardExceptionMappers.ILLEGAL_ARGUMENT_EXCEPTION_MAPPER;
 
 /**
  * Represents a DropWizard web service that operates on
@@ -222,6 +225,7 @@ public class NetworkServices {
                 ProviderConfigurationMapper.class,
                 ProviderInvocationMapper.class,
                 GeographyStagingMapper.class,
+                GeographyFileDetailsMapper.class,
                 GeographyStagingAuditMapper.class);
 
         // Add mapper classes to XlogDB
@@ -329,6 +333,7 @@ public class NetworkServices {
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
                 .command(new DynamoTableCommand())
+                .exceptionMappers(Arrays.asList(ILLEGAL_ARGUMENT_EXCEPTION_MAPPER))
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator((c, e) -> new LocalCacheModule(c.getCustomLocationCacheConfig(),e))
