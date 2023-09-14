@@ -313,19 +313,19 @@ public class GeographyFileProcessService {
                     case Subdivision:
                         if(!NumberUtils.isDigits(countryId)) {
                             Optional<Country> countryFromCode = masterService.getCountryByCode(countryId);
-                            countryId = countryFromCode.map(Country::getId).orElse(0).toString();
+                            countryId = countryFromCode.map(Country::getId).orElse(null).toString();
                         }
                         break;
 
                     case Location:
                         if(!NumberUtils.isDigits(countryId)) {
                             Optional<Country> countryFromCode = masterService.getCountryByCode(countryId);
-                            countryId = countryFromCode.map(Country::getId).orElse(0).toString();
+                            countryId = countryFromCode.map(Country::getId).orElse( null).toString();
                         }
 
                         if(!NumberUtils.isDigits(subdivisionId)) {
                             Optional<Subdivision> subdivisionFromCode = masterService.getSubdivisionByCode(subdivisionId);
-                            subdivisionId = subdivisionFromCode.map(Subdivision::getId).orElse(0).toString();
+                            subdivisionId = subdivisionFromCode.map(Subdivision::getId).orElse(null).toString();
                         }
                         break;
 

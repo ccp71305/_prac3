@@ -48,8 +48,8 @@ public class GeoMasterDataBuilder {
                 .map(str -> Aka.builder().value(str).build())
                 .collect(Collectors.toList());
         return Subdivision.builder()
-                .id((detail.getSubdivisionId() != null) ? detail.getSubdivisionId() : 0)
-                .countryReference(detail.getCountryId())
+                .id((detail.getSubdivisionId() != null && detail.getSubdivisionId() != 0) ? detail.getSubdivisionId() : null)
+                .countryReference((detail.getCountryId() != null && detail.getCountryId() != 0) ? detail.getCountryId() : null)
                 .standardName(detail.getStandardName())
                 .status(detail.getStatus())
                 .identifiers(identifiers)
@@ -77,8 +77,8 @@ public class GeoMasterDataBuilder {
                 .collect(Collectors.toList());
         return Location.builder()
                 .id((detail.getLocationId() != null) ? detail.getLocationId() : 0)
-                .countryReference(detail.getCountryId())
-                .subdivisionReference( (detail.getSubdivisionId() != 0) ? detail.getSubdivisionId() : null)
+                .countryReference( (detail.getCountryId() != null && detail.getCountryId() != 0) ? detail.getCountryId() : null)
+                .subdivisionReference( (detail.getSubdivisionId() != null && detail.getSubdivisionId() != 0) ? detail.getSubdivisionId() : null)
                 .standardName(detail.getStandardName())
                 .status(detail.getStatus())
                 .identifiers(identifiers)
