@@ -65,6 +65,7 @@ import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.joda.time.DateTime;
 import org.joda.time.LocalDate;
 
@@ -210,7 +211,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
-        log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
+        log.info("Outbound proccesing started for inttraRef: " + Strings.nullToEmpty(inputContract.getInttraReference()) + "with workflowId: "+Booking.getWorkflowId(metaData));
         Channel channel = booking.getChannel();
 
         // get subscriptions
@@ -549,7 +550,8 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event,
-                                      BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes, boolean enrichContract, List<ValidationError> errors) {
+                                      BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes,
+                                      boolean enrichContract, List<ValidationError> errors) {
         log.debug("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
     
         List<Action> actionsPerformed = new ArrayList<Action>();
@@ -567,8 +569,8 @@ public class OutboundServiceImpl implements OutboundService {
             
             List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
             
-            log.info("Subscriptions count after condition evaluation (Non-Grouped ){} ", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size());
-            log.info("Non-grouped subscriptions with condition evaluation true are : {}", evaluatedNonGroupedSubscriptionList == null ? "0" : evaluatedNonGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")));
+            log.info("Subscriptions count after condition evaluation (Non-Grouped ) {} for workflowId {}", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size() ,Booking.getWorkflowId(metaData));
+            log.info("Non-grouped subscriptions with condition evaluation true are : {} for workflowId {}", evaluatedNonGroupedSubscriptionList == null ? "0" : evaluatedNonGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")),Booking.getWorkflowId(metaData));
             
             resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
     
@@ -578,13 +580,13 @@ public class OutboundServiceImpl implements OutboundService {
     
             // evaluated grouped subscriptions.
             List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
-            log.info("Subscriptions count after condition evaluation (Grouped ){} ", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size());
+            log.info("Subscriptions count after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size(),Booking.getWorkflowId(metaData));
             resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
 
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
-                log.info("Begin Supplement OB ..");
+                log.info("Begin Supplement OB for workflowId:"+Booking.getWorkflowId(metaData));
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
-                log.info("End Supplement OB ..");
+                log.info("End Supplement OB for workflowId:"+Booking.getWorkflowId(metaData));
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
         
                 for (Subscription subscription : resultSubscriptionList) {
@@ -600,7 +602,7 @@ public class OutboundServiceImpl implements OutboundService {
                         if(vars != null && !vars.isEmpty()){
                             String payload = (String) vars.get(ServiceHelper.CONTRACT_PAYLOAD);
                             if(StringUtils.isNotEmpty(payload)){
-                                log.info("Payload returned from check subscription preferences");
+                                log.info("Payload returned from check subscription preferences for workflowId:"+Booking.getWorkflowId(metaData));
                                 copyOfContract = Json.fromJsonString(payload, inputContract.getClass());
                             }
                         }
@@ -608,7 +610,8 @@ public class OutboundServiceImpl implements OutboundService {
                         if (!ServiceHelper.carrierScacHasSpecialCharConfig(copyOfContract) && subscription.isRemoveAccentCharacters() ) {
                             // Per requirement, same REMOVE_ACCENT_CHAR preference is used for both Spl Char and Accent. 
                             // When Carrier Scac has Spl Char translations in config splchar.yaml that takes precedence over removing Accent chars
-                            log.info("No Special char translation was found for carrier scac and REMOVE_ACCENT preference is ON, removing diacritics ..");
+                            log.info("No Special char translation was found for carrier scac and REMOVE_ACCENT preference is ON, " +
+                                    "removing diacritics for workflowId:"+Booking.getWorkflowId(metaData));
                             copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(copyOfContract)), copyOfContract.getClass());
                         }
 
@@ -673,6 +676,7 @@ public class OutboundServiceImpl implements OutboundService {
                                 subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
                                         metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
                                 actionsPerformed.addAll(ediAndEdiWebHookActions);
+                                log.info("EDI/SQS OB sent for workflowId:"+Booking.getWorkflowId(metaData));
                             }else{
                                 subscriptionTokens.put(EventGenerator.TOKEN_ERRORS,"Customization Failed.Outbound not sent");
                             }
@@ -681,7 +685,7 @@ public class OutboundServiceImpl implements OutboundService {
                         // send to web hook if web hook action exists
                         log.debug("Checking for Webhooks");
                         if (!webHookActions.isEmpty()) {
-                            log.info("Webhooks found " + webHookActions.size());
+                            log.info("Webhooks found for workflowId "+Booking.getWorkflowId(metaData)+": " + webHookActions.size());
                             processWebHooks(copyOfContract, webHookActions);
                             actionsPerformed.addAll(webHookActions);
                         }
@@ -689,18 +693,16 @@ public class OutboundServiceImpl implements OutboundService {
                         //Send INTTRA Accepted APERAK to submitter if subscription exists
                         if (booker.isPresent() && subscription.getInttraCompanyId()
                                 .equals(Integer.parseInt(booker.get().getPartyId()))){
-                            //no need to filter aperaks if only watermill aperaks go to watermill sqs
-                           // filterWatermillAperaks(actionsPerformed, subscription,false);
-
+                            log.info("sending aperak for workflowId:"+Booking.getWorkflowId(metaData));
                             actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
 
                         actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
                                 subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
-
+                            log.info("Email processing done for workflowId:"+Booking.getWorkflowId(metaData));
                     }catch (Exception e) {
-                        log.error(String.format("Error in processing subscription for inttraref: %s for subscription hashkey: %s",
-                                booking.getInttraReferenceNumber(), subscription.getHashKey()), e);
+                        log.error(String.format("Error in processing subscription for inttraref: %s for subscription hashkey: %s and workflowId: %s",
+                                booking.getInttraReferenceNumber(), subscription.getHashKey(),Booking.getWorkflowId(metaData)), e);
                         subscriptionTokens.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(e));
                         subscriptionProcessingStatus = false;
                     } finally {
@@ -971,7 +973,8 @@ public class OutboundServiceImpl implements OutboundService {
                                 ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                     } catch (Exception e) {
                         // eat it. sending errors on a bad contract so enrichment might fail.
-                        log.info("Exception caught after enrichmentService call when processing business errors. Message is : %s, Cause is : %s", e.getMessage(), e.getCause());
+                        log.error("Exception caught after enrichmentService call when " +
+                                "processing business errors for workflowId:"+Booking.getWorkflowId(metaData), ExceptionUtils.getStackTrace(e));
                         enrichedContract = inputContract;
                     }
                     if (actions != null && !actions.isEmpty()) {
@@ -1044,7 +1047,7 @@ public class OutboundServiceImpl implements OutboundService {
         } else {
             // Internal email is configured in booking config.
             // if this is empty then it is either not configured or has been blacklisted
-            log.info("Internal Email {} is blacklisted or not configured", emailSenderConfig.getInternalEmails());
+            log.info("Internal Email {} is blacklisted or not configured for workflowId:"+Booking.getWorkflowId(metaData), emailSenderConfig.getInternalEmails());
         }
         publishErrorsToTracking(inputContract, metaData, null, tokenAccumalator, event, exception);
     }
@@ -1070,7 +1073,7 @@ public class OutboundServiceImpl implements OutboundService {
         } else {
             // Internal email is configured in booking config.
             // if this is empty then it is either not configured or has been blacklisted
-            log.info("Internal Email [%s] is blacklisted or not configured", emailSenderConfig.getInternalEmails());
+            log.info("Internal Email [%s] is blacklisted or not configured for workflowId:"+Booking.getWorkflowId(metaData), emailSenderConfig.getInternalEmails());
         }
         publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
     }
@@ -1266,7 +1269,7 @@ public class OutboundServiceImpl implements OutboundService {
         try {
             return integrationProfileService.getIntegrationProfileById(metaData.getProjections().get(MetaData.Projection.INTEGRATION_PROFILE_ID));
         } catch (Exception e) {
-            log.warn("Unable to resolve integrationProfileId: ", e);
+            log.error("Unable to resolve integrationProfileId: ", e);
         }
         return null;
     }
@@ -1276,7 +1279,7 @@ public class OutboundServiceImpl implements OutboundService {
             return formatService.findFormat(metaData.getProjections().get(MetaData.Projection.FORMAT_ID));
         } catch (Exception e) {
             //eat exception email should go out regardless.
-            log.warn("Unable to resolve Format: ", e);
+            log.error("Unable to resolve Format: ", e);
         }
         return null;
     }
@@ -1338,8 +1341,8 @@ public class OutboundServiceImpl implements OutboundService {
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
         String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
 
-        log.info(" ==> IB file ediId: " + ediId);
-        log.info("APERAK ==> IB file ftpID: " + mftId);
+        log.info("APERAK ==> IB file ediId for workflowId:"+Booking.getWorkflowId(metaData)+":" + ediId);
+        log.info("APERAK ==> IB file ftpID for workflowId:"+Booking.getWorkflowId(metaData)+ ":" + mftId);
 
         List<Action> aperakActions = subscription.getAperakActions();
         aperakActions.addAll(subscription.getWatermillAperakActions());
@@ -1379,7 +1382,7 @@ public class OutboundServiceImpl implements OutboundService {
             try {
                 diff = diffGenerator.generateDiff(booking);
             } catch (Exception ex) {
-                log.info("Error in Diff :" + ex.getMessage());
+                log.error("Error in Diff :" + ExceptionUtils.getStackTrace(ex));
             }
         }
         return diff;
@@ -1395,7 +1398,7 @@ public class OutboundServiceImpl implements OutboundService {
                     webHookService.postToWebHookUrl(action, inputContract);
                 }
             } catch (Exception ex) {
-                log.error("Error in WebHook :" + ex.getMessage());
+                log.error("Error in WebHook :" + ExceptionUtils.getStackTrace(ex));
             }
         }
     }
