@@ -27,7 +27,7 @@ public class HSCodeResourceTest {
 
     @Test
     public void getAllChapters() {
-        Assert.assertEquals(97, instance.getAllChapters().size());
+        Assert.assertEquals(98, instance.getAllChapters().size());
     }
 
     @Test
@@ -47,21 +47,21 @@ public class HSCodeResourceTest {
 
     @Test
     public void getHSCodesForSubChapter() {
-        Assert.assertEquals(4, instance.getHSCodesForSubChapter("01", "0101").size());
+        Assert.assertEquals(1, instance.getHSCodesForSubChapter("01", "0101").size());
     }
 
     @Test
     public void getHSCode() {
-        Assert.assertEquals(1, instance.getHSCode("01", "0101", "010121").size());
+        Assert.assertEquals(1, instance.getHSCode("01", "0101", "010190").size());
     }
 
     @Test
     public void searchHSCode() {
-        Assert.assertEquals(756, instance.searchHSCode("01").size());
+        Assert.assertEquals(322, instance.searchHSCode("01").size());
     }
 
     @Test
     public void searchHSCodeString() {
-        Assert.assertEquals(14, instance.searchHSCode("Mules").size());
+        Assert.assertEquals(1, instance.searchHSCode("Mules").size());
     }
 }
