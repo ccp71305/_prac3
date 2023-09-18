@@ -9,7 +9,7 @@
         "messageId": "95df01b4-ee98-5cb9-9903-4c221d41eb5e",
         "topicArn": "arn:{partition}:sns:EXAMPLE",
         "subject": "TestInvoke",
-        "message": "Hello from SNS!",
+        "message": "Hello , from , SNS! , 1 , 2",
         "signatureVersion": "1",
         "signature": "EXAMPLE",
         "signingCertUrl": "EXAMPLE",
