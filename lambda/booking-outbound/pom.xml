@@ -47,7 +47,7 @@
     <properties>
         <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
         <aws-lambda-java-core.version>1.2.0</aws-lambda-java-core.version>
-        <mockito.version>2.7.13</mockito.version>
+        <mockito.version>2.27.0</mockito.version>
     </properties>
 
     <dependencies>
@@ -62,21 +62,9 @@
             <version>1.0.0</version>
         </dependency>
         <dependency>
-            <groupId>org.powermock</groupId>
-            <artifactId>powermock-module-junit4</artifactId>
-            <version>2.0.0-RC.3</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.powermock</groupId>
-            <artifactId>powermock-api-mockito2</artifactId>
-            <version>1.7.0</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.powermock</groupId>
-            <artifactId>powermock-core</artifactId>
-            <version>1.7.0</version>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
